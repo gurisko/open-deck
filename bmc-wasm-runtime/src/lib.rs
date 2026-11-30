@@ -124,6 +124,7 @@ pub mod platform_catalog;
 mod renderer_assets;
 mod runtime;
 pub mod system;
+mod widget_translations;
 
 pub use package_assets::{PackageAssetError, PackageAssetStore};
 

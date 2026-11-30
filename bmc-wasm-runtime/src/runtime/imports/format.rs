@@ -18,7 +18,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-//! Guest imports that write dates, figures and units as the owner and the language ask.
+//! Guest imports that write dates, figures, units and messages as the owner and the language ask.
 
 use anyhow::Result;
 use bmc_wasm_protocol::date_text::{
@@ -29,18 +29,22 @@ use bmc_wasm_protocol::figure::{
     FIGURE_REQUEST_MAX_LEN, UNIT_LIST_MAX_LEN, decode_figure, decode_unit_list, encode_affixed,
     encode_list_text,
 };
+use bmc_wasm_protocol::message::{REQUEST_MAX_LEN, Request, Value, decode_request};
 use bmc_wasm_protocol::system::{NumberFormat, TemperatureUnit, UnitSystem};
 use bmc_wasm_protocol::time::{CalendarDate, LocalDateTime};
 use wasmi::{Caller, Linker};
 
 use crate::host_api::HostState;
+use crate::widget_translations::Registration;
 
-use super::super::memory::{read_bytes, write_bytes_to_wasm, write_to_wasm};
+use super::super::memory::{read_bytes, read_string, write_bytes_to_wasm, write_to_wasm};
 use super::super::time::format_number_with_prefs;
 
 pub(super) fn register(linker: &mut Linker<HostState>) -> Result<()> {
     register_date_shape_imports(linker)?;
     register_figure_import(linker)?;
+    register_message_import(linker)?;
+    register_translator_file_import(linker)?;
     register_unit_list_import(linker)?;
     register_number_format_import(linker)?;
     register_speed_format_import(linker)?;
@@ -275,6 +279,112 @@ fn figure(caller: &Caller<'_, HostState>, ptr: u32, len: u32) -> Option<Vec<u8>>
     let state = caller.data();
     let numbers = state.system.snapshot().settings.number_format.into();
     encode_affixed(&state.host_intl.figure(&asked, numbers)?)
+}
+
+fn register_message_import(linker: &mut Linker<HostState>) -> Result<()> {
+    linker.func_wrap(
+        "env",
+        "host_format_message",
+        |mut caller: Caller<'_, HostState>,
+         request_ptr: u32,
+         request_len: u32,
+         out_ptr: u32,
+         out_len: u32|
+         -> i32 {
+            match message(&mut caller, request_ptr, request_len) {
+                Some(worded) => {
+                    write_bytes_to_wasm(&mut caller, worded.as_bytes(), out_ptr, out_len)
+                }
+                None => -1,
+            }
+        },
+    )?;
+
+    Ok(())
+}
+
+fn register_translator_file_import(linker: &mut Linker<HostState>) -> Result<()> {
+    linker.func_wrap(
+        "env",
+        "host_register_translator_file",
+        |mut caller: Caller<'_, HostState>,
+         language_ptr: u32,
+         language_len: u32,
+         reference_ptr: u32|
+         -> i32 {
+            // Refused before the copy: the guest names the length,
+            // and no translator asset carries an empty language
+            // or one longer than `TranslatorAsset::MAX_LANGUAGE_LEN`.
+            let unfit = usize::try_from(language_len).map_or(true, |len| {
+                len == 0 || len > bmc_ui::TranslatorAsset::MAX_LANGUAGE_LEN
+            });
+            if unfit {
+                return -1;
+            }
+            let Some(language) = read_string(&caller, language_ptr, language_len) else {
+                return -1;
+            };
+            let Some(asset) = super::read_package_ref(
+                &caller,
+                reference_ptr,
+                bmc_ui::PackageAssetKind::TranslatorFile,
+            ) else {
+                return -1;
+            };
+            let state = caller.data_mut();
+            let why = match state.translations.register(language.clone(), asset) {
+                Registration::Taken | Registration::AlreadyHeld => return 0,
+                Registration::Full => "the widget holds as many as it may",
+                Registration::LanguageHeld => "the widget holds another for that language",
+            };
+            tracing::warn!(
+                widget = ?state.widget_uid,
+                "refused a translator file for {language:?}: {why}"
+            );
+            -1
+        },
+    )?;
+
+    Ok(())
+}
+
+/// The message of the encoded request at `ptr`,
+/// worded in the runtime's language by the translations in effect.
+///
+/// `None` for a length past what a host reads,
+/// bytes outside the guest's memory and bytes that are no request.
+fn message(caller: &mut Caller<'_, HostState>, ptr: u32, len: u32) -> Option<String> {
+    // Refused before the copy: the guest names the length.
+    if usize::try_from(len).map_or(true, |len| len > REQUEST_MAX_LEN) {
+        return None;
+    }
+    let Request {
+        id,
+        default_message,
+        values,
+    } = decode_request(&read_bytes(caller, ptr, len)?)?;
+    let values = values
+        .into_iter()
+        .map(|(name, value)| (name.into_owned(), message_value(value)))
+        .collect();
+    let state = caller.data_mut();
+    Some(state.widget_catalog().format(
+        &bmc_intl::Translations::shared(),
+        state.host_intl.language(),
+        &id,
+        &default_message,
+        &values,
+    ))
+}
+
+fn message_value(value: Value<'_>) -> bmc_intl::Value {
+    match value {
+        Value::Text(text) => bmc_intl::Value::String(text.into_owned()),
+        Value::Integer(integer) => bmc_intl::Value::Integer(integer),
+        Value::Unsigned(unsigned) => bmc_intl::Value::Unsigned(unsigned),
+        Value::Number(number) => bmc_intl::Value::Number(number),
+        Value::Flag(flag) => bmc_intl::Value::Boolean(flag),
+    }
 }
 
 fn register_unit_list_import(linker: &mut Linker<HostState>) -> Result<()> {

@@ -366,6 +366,10 @@ pub struct RuntimeConfig {
     pub asset_cache: Option<crate::disk_cache::DiskCache>,
     /// Immutable package source for assets extracted from this widget's WASM.
     pub package_assets: Option<crate::PackageAssetStore>,
+    /// The uid of the widget's manifest, which a language
+    /// pack files its translations of the widget under.
+    /// `None` where whoever runs the widget does not know it.
+    pub widget_uid: Option<String>,
     /// Compositor token for asset-tag namespacing; `None` → synthetic `dev-N`.
     pub instance_token: Option<String>,
     /// The stored files the params name, by id; replaced whole by [`WasmWidgetRuntime::set_files`].
@@ -398,6 +402,7 @@ impl Default for RuntimeConfig {
             credential_secrets: bmc_widget_protocol::CredentialSecrets::default(),
             asset_cache: None,
             package_assets: None,
+            widget_uid: None,
             instance_token: None,
             files: HashMap::new(),
         }
@@ -1070,6 +1075,7 @@ impl WasmWidgetRuntime {
             credential_secrets,
             asset_cache,
             package_assets,
+            widget_uid,
             instance_token,
             files,
             ..
@@ -1100,6 +1106,7 @@ impl WasmWidgetRuntime {
         state.kv_store_path = kv_store_path;
         state.asset_cache = asset_cache;
         state.package_assets = package_assets;
+        state.widget_uid = widget_uid;
         state.image_decode_lock_path = image_decode_lock_path;
         if let Some(token) = instance_token {
             state.set_instance_id(token);

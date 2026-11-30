@@ -1373,8 +1373,14 @@ pub(crate) struct HostState {
 
     /// The host's own formatter, for the text the host words rather than the widget.
     /// The process-wide one for the language the system snapshot carries,
-    /// so a widget costs a pointer and a frame takes no lock.
+    /// so it costs a widget a pointer and reading it takes no lock.
     pub(crate) host_intl: std::sync::Arc<bmc_intl::Intl>,
+
+    /// The widget's uid, which a language pack
+    /// files its translations of it under.
+    pub(crate) widget_uid: Option<String>,
+
+    pub(crate) translations: crate::widget_translations::WidgetTranslations,
 
     /// Third channel of the same shape as `params` and `system`.
     pub credentials: VersionedSnapshotCache<CredentialView>,
@@ -1568,14 +1574,21 @@ impl HostState {
             .is_some()
     }
 
-    /// Swap in the formatter for `language`, which words the host's own text
-    /// and cases the widget text that asks to be cased.
+    /// Swap in the formatter for `language`, which words the widget's messages
+    /// and the host's own text, and cases the widget text that asks to be cased.
     /// Whether it changed, as [`crate::SystemDelivered::host_text_stale`] reports.
     pub(crate) fn set_language(&mut self, language: bmc_intl::Language) -> bool {
         let formatter = bmc_intl::shared_formatter(language);
         let changed = !std::sync::Arc::ptr_eq(&self.host_intl, &formatter);
         self.host_intl = formatter;
         changed
+    }
+
+    /// The catalog that words the widget's messages,
+    /// shared with every slot of the same package.
+    pub(crate) fn widget_catalog(&mut self) -> std::sync::Arc<bmc_intl::WidgetCatalog> {
+        self.translations
+            .catalog(self.widget_uid.as_deref(), self.package_assets.as_ref())
     }
 
     /// Close every WebSocket that spent a slot whose account `incoming` changes.
@@ -1735,6 +1748,8 @@ impl HostState {
             system: VersionedSnapshotCache::new(SystemSnapshot::default()),
             network_info: NetworkInfo::default(),
             host_intl: bmc_intl::shared_formatter(bmc_intl::Language::default()),
+            widget_uid: None,
+            translations: crate::widget_translations::WidgetTranslations::default(),
             credentials: VersionedSnapshotCache::new(CredentialView::default()),
             credential_secrets: bmc_widget_protocol::CredentialSecrets::default(),
             last_timings: FrameTimings::default(),
@@ -1983,6 +1998,25 @@ mod tests {
     use crate::image_decode_lock::ImageDecodePermit;
     use crate::runtime::FetchAgent;
     use crate::runtime_limits::RuntimeResourceLimits;
+    use crate::widget_translations::WidgetTranslations;
+
+    #[test]
+    fn a_slots_catalog_is_the_one_of_its_widget() {
+        let asset = bmc_ui::PackageAssetId::from_bytes([6; 32]);
+        let mut state = HostState::new(
+            RuntimeResourceLimits::default(),
+            chrono::Local::now().fixed_offset(),
+            FetchAgent::default(),
+        );
+        state.widget_uid = Some("probe".to_owned());
+        let _ = state.translations.register("zh".to_owned(), asset);
+        let mut of_its_widget = WidgetTranslations::default();
+        let _ = of_its_widget.register("zh".to_owned(), asset);
+        assert!(std::sync::Arc::ptr_eq(
+            &state.widget_catalog(),
+            &of_its_widget.catalog(Some("probe"), None)
+        ));
+    }
 
     #[test]
     fn decoded_image_holds_permit_while_rgba_is_consumed() {

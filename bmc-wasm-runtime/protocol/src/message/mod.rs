@@ -47,8 +47,10 @@
 //! a name the pattern does not have, a name given twice,
 //! a number that is no quantity and a value of the wrong kind all decode,
 //! and are the formatter's to refuse.
+//! Of a name given twice, a host words the later value.
 //!
-//! A message is bounded only by what its prefixes carry.
+//! The layout bounds a message only by what its prefixes carry,
+//! and a host reads none longer than [`REQUEST_MAX_LEN`].
 //!
 //! The layout does not grow in place.
 //! A peer built before a new kind of value refuses each message that carries one.
@@ -62,6 +64,15 @@ use std::borrow::Cow;
 use bmc_ui::wire::{Reader, Writer};
 
 use crate::wire::{Text, Wire, decode, encode};
+
+/// The longest encoded request a host copies
+/// out of a widget's memory, one wasm page.
+///
+/// The layout itself carries some 16.9 MB, in 257 texts of 65,535 bytes,
+/// and the copy is the host's work, which no widget's fuel pays for.
+/// Nor does fuel pay for the answer, which is longer than its request
+/// where a pattern places one value many times.
+pub const REQUEST_MAX_LEN: usize = 65_536;
 
 /// A message for the host to word in the device language.
 #[derive(Clone, Debug, PartialEq)]
@@ -88,6 +99,7 @@ pub enum Value<'a> {
     Unsigned(u64),
     Number(f64),
     /// What a `select` branches on, by `true` and `false`.
+    /// Placed on its own it prints `true`, or nothing where it is clear.
     Flag(bool),
 }
 
