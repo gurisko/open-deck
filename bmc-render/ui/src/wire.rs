@@ -98,6 +98,10 @@ impl<'a> Writer<'a> {
         self.out.extend_from_slice(&v.to_le_bytes());
     }
 
+    pub fn u64(&mut self, v: u64) {
+        self.out.extend_from_slice(&v.to_le_bytes());
+    }
+
     pub fn f32(&mut self, v: f32) {
         self.out.extend_from_slice(&v.to_le_bytes());
     }
@@ -207,6 +211,10 @@ impl<'a> Reader<'a> {
 
     pub fn i64(&mut self) -> Result<i64, ReadError> {
         Ok(i64::from_le_bytes(self.array()?))
+    }
+
+    pub fn u64(&mut self) -> Result<u64, ReadError> {
+        Ok(u64::from_le_bytes(self.array()?))
     }
 
     /// Any bit pattern, NaN and the infinities included.
