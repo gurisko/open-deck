@@ -30,6 +30,7 @@ mod figures;
 mod markers;
 mod pseudo;
 mod text_case;
+mod widget;
 
 type R<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
@@ -79,6 +80,12 @@ fn fixture_blob(tag: &str) -> Vec<u8> {
 
 /// What git leaves of a git-lfs file in a checkout that never pulled it.
 const LFS_POINTER_FILE: &str = "version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 1\n";
+
+const WIDGET: &str = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
+
+fn widget_file() -> String {
+    format!("widgets/{WIDGET}.json")
+}
 
 /// A root holding packs written by the test.
 struct Root(tempfile::TempDir);
@@ -494,6 +501,7 @@ fn a_pack_is_named_by_its_pack_language_which_is_neither_a_built_in_english_nor_
     root.language("zh-Hans")
         .language("sr-Cyrl")
         .language("CS")
+        .language("EN")
         .language("en")
         .language("en-GB")
         .language("en-AU")
@@ -505,6 +513,10 @@ fn a_pack_is_named_by_its_pack_language_which_is_neither_a_built_in_english_nor_
     assert!(skipped.contains("zh-Hans: name it `zh`"), "{report}");
     assert!(skipped.contains("sr-Cyrl: name it `sr`"), "{report}");
     assert!(skipped.contains("CS: name it `cs`"), "{report}");
+    assert!(
+        skipped.contains("EN: English is the code's own") && !skipped.contains("name it `en`"),
+        "a name no spelling would mend is not told to respell: {report}"
+    );
     assert!(
         skipped.contains("en: English is the code's own"),
         "{report}"
@@ -818,7 +830,7 @@ fn web_and_widget_translations_are_kept_by_language() {
     )
     .write(
         "zh",
-        "widgets/clock.json",
+        &widget_file(),
         &translator_file(&[("tick", "Tick", Some("滴答"))]),
     );
     let (translations, report) = Translations::load(&[profile(), root.path()]);
@@ -827,10 +839,76 @@ fn web_and_widget_translations_are_kept_by_language() {
         .web(Language::ZH)
         .expect("BUG: the pack's web.json");
     assert_eq!(web.get("web").map(String::as_str), Some("设置"));
-    let clock = translations
-        .widget("clock", Language::ZH)
+    let widget = translations
+        .widget(WIDGET, Language::ZH)
         .expect("BUG: the pack's widget file");
-    assert_eq!(clock.get("tick").map(String::as_str), Some("滴答"));
+    assert_eq!(widget.get("tick").map(String::as_str), Some("滴答"));
+}
+
+#[test]
+fn a_widget_file_not_named_by_its_canonical_uid_is_skipped() {
+    let root = Root::new();
+    let translated = translator_file(&[("tick", "Tick", Some("滴答"))]);
+    root.write(
+        "zh",
+        "widgets/6BA7B810-9DAD-11D1-80B4-00C04FD430C8.json",
+        &translated,
+    )
+    .write("zh", "widgets/clock.json", &translated);
+    let (translations, report) = Translations::load(&[profile(), root.path()]);
+    let skipped = skipped(&report);
+    assert!(
+        skipped.contains(&format!("name it `{WIDGET}.json`")),
+        "{report}"
+    );
+    assert!(skipped.contains("clock.json: not a widget uid"), "{report}");
+    for key in [WIDGET, "6BA7B810-9DAD-11D1-80B4-00C04FD430C8", "clock"] {
+        assert!(
+            translations.widget(key, Language::ZH).is_none(),
+            "a skipped file must not be read, so nothing is filed under `{key}`"
+        );
+    }
+}
+
+#[test]
+fn a_widget_file_is_filed_under_the_uid_after_its_label() {
+    let root = Root::new();
+    root.write(
+        "zh",
+        &format!("widgets/clock.v2.{WIDGET}.json"),
+        &translator_file(&[("tick", "Tick", Some("滴答"))]),
+    )
+    .write(
+        "zh",
+        "widgets/clock.v2.6BA7B810-9DAD-11D1-80B4-00C04FD430C8.json",
+        &translator_file(&[]),
+    );
+    let (translations, report) = Translations::load(&[profile(), root.path()]);
+    let widget = translations
+        .widget(WIDGET, Language::ZH)
+        .expect("BUG: the labelled file is read");
+    assert_eq!(widget.get("tick").map(String::as_str), Some("滴答"));
+    assert!(
+        skipped(&report).contains(&format!("name it `clock.v2.{WIDGET}.json`")),
+        "a respelling keeps the label: {report}"
+    );
+}
+
+#[test]
+fn of_two_files_for_one_widget_neither_is_read() {
+    let root = Root::new();
+    let translated = translator_file(&[("tick", "Tick", Some("滴答"))]);
+    root.write("zh", &format!("widgets/clock.{WIDGET}.json"), &translated)
+        .write("zh", &format!("widgets/{WIDGET}.json"), &translated);
+    let (translations, report) = Translations::load(&[profile(), root.path()]);
+    assert!(translations.widget(WIDGET, Language::ZH).is_none());
+    let skipped = skipped(&report);
+    for file in [format!("clock.{WIDGET}.json"), format!("/{WIDGET}.json")] {
+        assert!(
+            skipped.contains(&format!("{file}: more than one file for its widget")),
+            "{file}: {report}"
+        );
+    }
 }
 
 #[test]
@@ -894,7 +972,7 @@ fn pack_with_broken_contents(root: &Root) {
         .write_bytes("cs", "flag.bin", &flag_bin)
         .write("cs", "system.json", "not json")
         .write("cs", "web.json", "[")
-        .write("cs", "widgets/clock.json", "x")
+        .write("cs", &widget_file(), "x")
         .write("cs", units::FILE, "x")
         .cldr("cs", b"not a blob");
 }
@@ -921,7 +999,7 @@ fn reading_the_facts_opens_no_translation_or_cldr_data() -> R {
     for file in [
         "system.json",
         "web.json",
-        "widgets/clock.json",
+        widget_file().as_str(),
         units::FILE,
         "cldr.postcard",
     ] {
@@ -1200,7 +1278,7 @@ fn a_refused_regional_pack_names_only_its_own_files_as_left_out() {
     let root = regional_over_parent();
     root.cldr("zh-SG", &base_blob()).write(
         "zh-SG",
-        "widgets/clock.json",
+        &widget_file(),
         &translator_file(&[("clock", "Clock", Some("钟"))]),
     );
     let (_, report) = Translations::load(&[profile(), root.path()]);
@@ -1213,7 +1291,7 @@ fn a_refused_regional_pack_names_only_its_own_files_as_left_out() {
     );
     let skipped = skipped(&report);
     assert!(
-        skipped.contains("widgets/clock.json in zh-SG"),
+        skipped.contains(&format!("{} in zh-SG", widget_file())),
         "its own file is named: {report}"
     );
     assert!(
@@ -1241,10 +1319,10 @@ fn a_parent_refused_on_its_facts_still_lends_its_text() -> R {
 #[test]
 fn a_parents_finding_is_reported_once_with_a_regional_pack_over_it() {
     let root = regional_over_parent();
-    root.write("zh", "widgets/clock.json", "x");
+    root.write("zh", &widget_file(), "x");
     let (_, report) = Translations::load(&[profile(), root.path()]);
     let skipped = skipped(&report);
-    assert_eq!(skipped.matches("clock.json").count(), 1, "{report}");
+    assert_eq!(skipped.matches(&widget_file()).count(), 1, "{report}");
 }
 
 #[test]
@@ -1300,16 +1378,6 @@ fn a_lazy_message_is_worded_by_id_and_falls_back_to_its_english() {
 
     let en = translations.formatter(Language::EN);
     assert_eq!(format_lazy(&en, &translated), "Probe");
-}
-
-#[test]
-fn a_pattern_parses_as_the_runtime_parses_it() {
-    assert!(parse_pattern("Connect to {ssid}").is_ok());
-    assert!(parse_pattern("Connect to {ssid").is_err());
-    assert!(
-        parse_pattern("{count, plural, one {{count} probe}}").is_err(),
-        "the runtime requires an `other` branch"
-    );
 }
 
 #[test]

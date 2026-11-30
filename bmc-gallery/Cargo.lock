@@ -909,6 +909,7 @@ dependencies = [
  "bmc-intl-date",
  "bmc-intl-figure",
  "bmc-intl-message",
+ "bmc-intl-pattern",
  "bmc-intl-units",
  "bmc-shared-time",
  "bmc-shared-utils",
@@ -937,6 +938,7 @@ dependencies = [
  "strum",
  "strum_macros",
  "tracing",
+ "uuid",
  "writeable",
 ]
 
@@ -957,6 +959,15 @@ name = "bmc-intl-message"
 version = "0.1.0"
 dependencies = [
  "formatjs_intl_macros",
+]
+
+[[package]]
+name = "bmc-intl-pattern"
+version = "0.1.0"
+dependencies = [
+ "bmc-intl-message",
+ "formatjs_icu_messageformat",
+ "formatjs_icu_messageformat_parser",
 ]
 
 [[package]]
@@ -8044,9 +8055,9 @@ checksum = "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
 
 [[package]]
 name = "uuid"
-version = "1.28.0"
+version = "1.29.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7cc1186384beb7dd8eedea376413fd654937285ea6c9cfbb928dc3043ea4b606"
+checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
 dependencies = [
  "getrandom 0.4.3",
  "js-sys",

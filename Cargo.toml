@@ -236,6 +236,7 @@ bmc-intl-console = { path = "bmc-intl/console" }
 bmc-intl-date = { path = "bmc-intl/date" }
 bmc-intl-figure = { path = "bmc-intl/figure" }
 bmc-intl-message = { path = "bmc-intl/message" }
+bmc-intl-pattern = { path = "bmc-intl/pattern" }
 bmc-intl-pseudo = { path = "bmc-intl/pseudo" }
 bmc-intl-units = { path = "bmc-intl/units" }
 bmc-ipc = { path = "bmc-ipc" }
