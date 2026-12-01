@@ -2161,6 +2161,7 @@ impl TestbedApp {
         };
         config.mesh_msaa_samples = 4;
         config.package_assets = Some(self.prepared_widget.asset_store());
+        config.widget_uid = Some(bmc_widget_protocol::WidgetUid::new(self.manifest.uid));
         // Sealed here rather than on the first tick, so `init()`'s own fetch
         // meets the seal the operator asked for.
         config.hermetic = take_conditions(self.state(), chrono::Local::now()).1;

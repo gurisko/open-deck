@@ -102,8 +102,8 @@ pub use client::deck_widget_surface_v2::LifecycleState;
 pub use types::{
     ActionPayload, CredentialSecrets, DeclaredSlot, DisplayInfo, DisplayShape, LED_REQUEST_ID_ALL,
     LedEffect, LedRequestId, LedRequestStatus, LedScope, Localization, NextAlarm,
-    ParseWidgetInstanceKeyError, RgbColor, SecretsShapeError, SettingUpdate, Settings,
-    ViewportShape, WidgetInitialConfig, WidgetInstanceKey,
+    ParseWidgetInstanceKeyError, ParseWidgetUidError, RgbColor, SecretsShapeError, SettingUpdate,
+    Settings, ViewportShape, WidgetInitialConfig, WidgetInstanceKey, WidgetUid,
 };
 pub use wayland_client;
 
@@ -143,6 +143,83 @@ fn parse_widget_key_env(
 /// or not a canonical lowercase hyphenated UUID.
 pub fn widget_key_from_env() -> Result<WidgetInstanceKey, WidgetKeyEnvError> {
     parse_widget_key_env(std::env::var(BMC_WIDGET_KEY_ENV))
+}
+
+pub const BMC_WIDGET_UID_ENV: &str = "BMC_WIDGET_UID";
+
+#[derive(Debug, thiserror::Error)]
+pub enum WidgetUidEnvError {
+    #[error("{BMC_WIDGET_UID_ENV} is not valid Unicode")]
+    NotUnicode,
+    #[error("{BMC_WIDGET_UID_ENV} is not a canonical widget uid")]
+    Invalid(#[source] ParseWidgetUidError),
+}
+
+fn parse_widget_uid_env(
+    value: Result<String, std::env::VarError>,
+) -> Result<Option<WidgetUid>, WidgetUidEnvError> {
+    let value = match value {
+        Ok(value) => value,
+        Err(std::env::VarError::NotPresent) => return Ok(None),
+        Err(std::env::VarError::NotUnicode(_)) => return Err(WidgetUidEnvError::NotUnicode),
+    };
+    value.parse().map(Some).map_err(WidgetUidEnvError::Invalid)
+}
+
+/// Reads the uid of the manifest a widget process was
+/// started from, `None` where whoever started it gave none.
+///
+/// # Errors
+///
+/// Returns an error if the variable is set but is not valid
+/// Unicode or not a canonical lowercase hyphenated UUID.
+pub fn widget_uid_from_env() -> Result<Option<WidgetUid>, WidgetUidEnvError> {
+    parse_widget_uid_env(std::env::var(BMC_WIDGET_UID_ENV))
+}
+
+#[cfg(test)]
+mod widget_uid_env_tests {
+    use super::*;
+
+    #[test]
+    fn a_uid_is_optional() {
+        assert!(matches!(
+            parse_widget_uid_env(Err(std::env::VarError::NotPresent)),
+            Ok(None)
+        ));
+    }
+
+    #[test]
+    fn a_uid_that_is_not_unicode_is_refused() {
+        assert!(matches!(
+            parse_widget_uid_env(Err(std::env::VarError::NotUnicode("uid".into()))),
+            Err(WidgetUidEnvError::NotUnicode)
+        ));
+    }
+
+    #[test]
+    fn only_the_canonical_spelling_is_a_uid() {
+        for spelling in [
+            "not-a-uuid",
+            "550E8400-E29B-41D4-A716-446655440000",
+            "{550e8400-e29b-41d4-a716-446655440000}",
+            "550e8400e29b41d4a716446655440000",
+        ] {
+            assert!(
+                matches!(
+                    parse_widget_uid_env(Ok(spelling.to_owned())),
+                    Err(WidgetUidEnvError::Invalid(_))
+                ),
+                "{spelling} must be refused, as a pack names its files only in the canonical form"
+            );
+        }
+        let uid = parse_widget_uid_env(Ok("550e8400-e29b-41d4-a716-446655440000".to_owned()))
+            .expect("BUG: the canonical spelling is a uid");
+        assert_eq!(
+            uid.map(|uid| uid.to_string()).as_deref(),
+            Some("550e8400-e29b-41d4-a716-446655440000")
+        );
+    }
 }
 
 #[cfg(test)]

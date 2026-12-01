@@ -93,10 +93,10 @@ proxy modes, the `BMC_INDEX_URL` device override, and the example `index.v1.json
 
 ### [Widget Runtime Configuration](widget-runtime-configuration.md)
 
-How a widget process receives its stable routing key through `BMC_WIDGET_KEY`, then receives geometry, per-instance
-params, credentials, and current system settings over the `deck_widget` Wayland protocol. Covers keyed compositor
-registration and attachment, the configure-batch handshake, runtime parameter and credential updates, process restart,
-and upgrade/shutdown ordering.
+How a widget process receives its stable routing key through `BMC_WIDGET_KEY` and its manifest's uid through
+`BMC_WIDGET_UID`, then receives geometry, per-instance params, credentials, and current system settings over the
+`deck_widget` Wayland protocol. Covers keyed compositor registration and attachment, the configure-batch handshake,
+runtime parameter and credential updates, process restart, and upgrade/shutdown ordering.
 
 ### [Widget Lifecycle](widget-lifecycle.md)
 

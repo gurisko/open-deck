@@ -141,6 +141,7 @@ fn hello_with_fd_round_trip() {
             widget_key: "550e8400-e29b-41d4-a716-446655440000".into(),
             wasm_path: "/path/to/widget.wasm".into(),
             asset_root: Some("/path/to/assets".into()),
+            widget_uid: Some("6ba7b810-9dad-11d1-80b4-00c04fd430c8".into()),
         },
         fd_a.as_fd(),
     )
@@ -154,10 +155,15 @@ fn hello_with_fd_round_trip() {
             widget_key,
             wasm_path,
             asset_root,
+            widget_uid,
         } => {
             assert_eq!(widget_key, "550e8400-e29b-41d4-a716-446655440000");
             assert_eq!(wasm_path, "/path/to/widget.wasm");
             assert_eq!(asset_root.as_deref(), Some("/path/to/assets"));
+            assert_eq!(
+                widget_uid.as_deref(),
+                Some("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+            );
         }
     }
     assert!(
@@ -187,6 +193,7 @@ fn nonblocking_receiver_retains_fd_across_fragmented_header_and_body() {
         widget_key: "550e8400-e29b-41d4-a716-446655440000".into(),
         wasm_path: "/path/to/widget.wasm".into(),
         asset_root: Some("/path/to/assets".into()),
+        widget_uid: None,
     };
     let frame = build_frame_bytes(FRAME_VERSION, &expected);
     let mut decoder = HelloReceiver::new();
@@ -237,6 +244,7 @@ fn eof_mid_frame_closes_the_retained_fd() {
             widget_key: "550e8400-e29b-41d4-a716-446655440000".into(),
             wasm_path: "/path/to/widget.wasm".into(),
             asset_root: None,
+            widget_uid: None,
         },
     );
     let mut decoder = HelloReceiver::new();
@@ -324,6 +332,7 @@ fn hello_without_scm_rights_is_protocol_error() {
             widget_key: "550e8400-e29b-41d4-a716-446655440000".into(),
             wasm_path: "/x".into(),
             asset_root: None,
+            widget_uid: None,
         },
     );
     (&sender)
@@ -352,6 +361,7 @@ fn too_many_fds_are_rejected_without_leaking_received_fd() {
             widget_key: "550e8400-e29b-41d4-a716-446655440000".into(),
             wasm_path: "/x".into(),
             asset_root: None,
+            widget_uid: None,
         },
     );
 
@@ -418,6 +428,7 @@ fn hello_with_wrong_version_is_rejected_before_payload() {
             widget_key: "550e8400-e29b-41d4-a716-446655440000".into(),
             wasm_path: "/tmp/x.wasm".into(),
             asset_root: None,
+            widget_uid: None,
         },
     );
     raw_sendmsg_with_fd(&a, &frame, dummy.as_fd());

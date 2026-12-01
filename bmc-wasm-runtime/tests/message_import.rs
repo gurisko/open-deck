@@ -38,7 +38,7 @@ use bmc_wasm_runtime::{
 };
 use indoc::{formatdoc, writedoc};
 
-const UID: &str = "0b5f6a3e-probe";
+const UID: &str = "0b5f6a3e-7c2d-4b91-a8e4-5f1c3d9b2a60";
 const PAGE: usize = 65_536;
 /// Where the import leaves its answer.
 const OUT: usize = 0;
@@ -205,7 +205,7 @@ fn runtime(wat: &str, package: Option<&Package>, language: Language) -> WasmWidg
         ..RuntimeConfig::default()
     };
     if let Some(package) = package {
-        config.widget_uid = Some(UID.to_owned());
+        config.widget_uid = Some(UID.parse().expect("BUG: the probe's uid is canonical"));
         config.package_assets = Some(PackageAssetStore::new(package.root.path()));
     }
     let wasm = wat::parse_str(wat).expect("BUG: probe WAT must parse");
@@ -328,6 +328,34 @@ fn a_widget_reads_its_message_in_the_device_language() {
         ),
     ];
     let mut runtime = registered(&package, &cases, Language::ZH);
+    assert_each_case_holds(&cases, &mut runtime);
+}
+
+#[test]
+fn a_packs_file_under_the_widgets_uid_words_over_its_package() {
+    let _installed = TRANSLATIONS.lock().unwrap_or_else(PoisonError::into_inner);
+    let packed = tempfile::tempdir().expect("BUG: a temporary directory");
+    let widgets = packed.path().join("zh").join("widgets");
+    std::fs::create_dir_all(&widgets).expect("BUG: the root was just made");
+    std::fs::write(
+        widgets.join(format!("{UID}.json")),
+        format!(
+            r#"{{"active": {{"source": "{PROBES}", "translation": "{{count, plural, other {{{{count}} 个探头}}}}"}}}}"#
+        ),
+    )
+    .expect("BUG: the directory was just made");
+    let profile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/intl/profile-languages");
+    let (translations, report) = Translations::load(&[profile, packed.path().to_owned()]);
+    assert!(report.is_clean(), "{report}");
+    Translations::install(translations);
+    let cases = [asking(
+        "a message both the pack and the package translate",
+        "active",
+        PROBES,
+        vec![("count", Value::Integer(1))],
+        "1 个探头",
+    )];
+    let mut runtime = registered(&package(), &cases, Language::ZH);
     assert_each_case_holds(&cases, &mut runtime);
 }
 

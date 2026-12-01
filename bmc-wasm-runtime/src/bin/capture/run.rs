@@ -565,6 +565,7 @@ fn run_unified_capture(
         kv_store_path: Some(kv_dir),
         asset_cache: Some(DiskCache::new(blob_dir, CAPTURE_CACHE_MAX_BYTES)),
         package_assets: Some(PackageAssetStore::new(&ctx.asset_root)),
+        widget_uid: Some(bmc_widget_protocol::WidgetUid::new(manifest.uid)),
         mesh_msaa_samples: 4,
         rng_seed: Some(42),
         // Captures are hermetic (unmatched live I/O fails the run) except in

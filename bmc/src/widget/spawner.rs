@@ -53,7 +53,13 @@ impl WaylandSpawner {
         env: &WidgetEnv,
         xdg_runtime_dir: &str,
     ) -> Result<Child, SpawnError> {
-        let mut cmd = self.command(&widget.binary_path, widget_key, env, xdg_runtime_dir);
+        let mut cmd = self.command(
+            &widget.binary_path,
+            widget.manifest.uid,
+            widget_key,
+            env,
+            xdg_runtime_dir,
+        );
         let child = cmd.spawn().map_err(SpawnError::SpawnProcess)?;
 
         tracing::info!(
@@ -68,6 +74,7 @@ impl WaylandSpawner {
     fn command(
         &self,
         binary_path: &Path,
+        widget_uid: Uuid,
         widget_key: Uuid,
         env: &WidgetEnv,
         xdg_runtime_dir: &str,
@@ -78,6 +85,10 @@ impl WaylandSpawner {
             .env(
                 bmc_widget_protocol::BMC_WIDGET_KEY_ENV,
                 widget_key.to_string(),
+            )
+            .env(
+                bmc_widget_protocol::BMC_WIDGET_UID_ENV,
+                widget_uid.to_string(),
             )
             .env("XDG_RUNTIME_DIR", xdg_runtime_dir)
             .env_remove(ETNA_MESA_DEBUG_ENV);
@@ -111,6 +122,7 @@ mod tests {
         };
         let command = WaylandSpawner::new(false).command(
             Path::new("/bin/true"),
+            Uuid::nil(),
             Uuid::nil(),
             &env,
             "/run/user/0",

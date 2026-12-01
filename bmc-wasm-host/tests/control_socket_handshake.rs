@@ -77,6 +77,7 @@ fn handshake_with_nonwayland_fd_returns_err_ack() {
             widget_key: "550e8400-e29b-41d4-a716-446655440000".into(),
             wasm_path: "/nonexistent/widget.wasm".into(),
             asset_root: Some("/nonexistent/assets".into()),
+            widget_uid: None,
         },
         fd_to_send.as_fd(),
     )

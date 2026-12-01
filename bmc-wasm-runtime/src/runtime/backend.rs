@@ -366,10 +366,8 @@ pub struct RuntimeConfig {
     pub asset_cache: Option<crate::disk_cache::DiskCache>,
     /// Immutable package source for assets extracted from this widget's WASM.
     pub package_assets: Option<crate::PackageAssetStore>,
-    /// The uid of the widget's manifest, which a language
-    /// pack files its translations of the widget under.
-    /// `None` where whoever runs the widget does not know it.
-    pub widget_uid: Option<String>,
+    /// `None` where whoever runs the widget does not know its manifest's uid.
+    pub widget_uid: Option<bmc_widget_protocol::WidgetUid>,
     /// Compositor token for asset-tag namespacing; `None` → synthetic `dev-N`.
     pub instance_token: Option<String>,
     /// The stored files the params name, by id; replaced whole by [`WasmWidgetRuntime::set_files`].

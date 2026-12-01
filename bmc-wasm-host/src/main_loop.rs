@@ -1002,6 +1002,7 @@ mod tests {
                 widget_key: widget_key.to_owned(),
                 wasm_path: "/test/widget.wasm".to_owned(),
                 asset_root: None,
+                widget_uid: None,
             },
             wayland_host.as_fd(),
         )

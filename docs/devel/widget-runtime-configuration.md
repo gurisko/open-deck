@@ -12,6 +12,7 @@ A widget process's environment is:
 WAYLAND_DISPLAY=<socket>
 XDG_RUNTIME_DIR=<dir>
 BMC_WIDGET_KEY=<canonical configured-widget UUID>
+BMC_WIDGET_UID=<the manifest's uid>
 ```
 
 plus the coordinator's own environment passed through unchanged (`PATH`, `HOME`, locale, `RUST_LOG`, and anything else
@@ -24,6 +25,10 @@ the init system set up for BMC).
 `widget_key` argument and serializes it into `BMC_WIDGET_KEY`. The client supplies it to `get_widget_surface`. The
 compositor accepts only when the key names an `Accepting` retained registration. The key is routing identity, not a
 secret or an authentication boundary: all native widget components currently run as root and may read or reuse it.
+
+`BMC_WIDGET_UID` is the widget's own uid from its `manifest.json`, the same for every instance of it. A language pack
+files the widget's translations under it. The WASM thin reads it as optional and refuses a value that is not a canonical
+lowercase hyphenated UUID.
 
 The coordinator registers a configured instance before spawning its process. That registration survives child crashes,
 ordinary stops, and upgrade pauses, and holds the latest placement and initial configuration. A registration is either

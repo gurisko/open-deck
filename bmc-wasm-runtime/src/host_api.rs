@@ -1376,9 +1376,7 @@ pub(crate) struct HostState {
     /// so it costs a widget a pointer and reading it takes no lock.
     pub(crate) host_intl: std::sync::Arc<bmc_intl::Intl>,
 
-    /// The widget's uid, which a language pack
-    /// files its translations of it under.
-    pub(crate) widget_uid: Option<String>,
+    pub(crate) widget_uid: Option<bmc_widget_protocol::WidgetUid>,
 
     pub(crate) translations: crate::widget_translations::WidgetTranslations,
 
@@ -1588,7 +1586,7 @@ impl HostState {
     /// shared with every slot of the same package.
     pub(crate) fn widget_catalog(&mut self) -> std::sync::Arc<bmc_intl::WidgetCatalog> {
         self.translations
-            .catalog(self.widget_uid.as_deref(), self.package_assets.as_ref())
+            .catalog(self.widget_uid, self.package_assets.as_ref())
     }
 
     /// Close every WebSocket that spent a slot whose account `incoming` changes.
@@ -2002,19 +2000,24 @@ mod tests {
 
     #[test]
     fn a_slots_catalog_is_the_one_of_its_widget() {
+        let uid = Some(
+            "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+                .parse()
+                .expect("BUG: a test package's uid is canonical"),
+        );
         let asset = bmc_ui::PackageAssetId::from_bytes([6; 32]);
         let mut state = HostState::new(
             RuntimeResourceLimits::default(),
             chrono::Local::now().fixed_offset(),
             FetchAgent::default(),
         );
-        state.widget_uid = Some("probe".to_owned());
+        state.widget_uid = uid;
         let _ = state.translations.register("zh".to_owned(), asset);
         let mut of_its_widget = WidgetTranslations::default();
         let _ = of_its_widget.register("zh".to_owned(), asset);
         assert!(std::sync::Arc::ptr_eq(
             &state.widget_catalog(),
-            &of_its_widget.catalog(Some("probe"), None)
+            &of_its_widget.catalog(uid, None)
         ));
     }
 

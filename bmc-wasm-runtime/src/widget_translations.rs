@@ -24,6 +24,7 @@ use std::sync::Arc;
 
 use bmc_intl::{TranslatorFile, WidgetCatalog};
 use bmc_ui::PackageAssetId;
+use bmc_widget_protocol::WidgetUid;
 
 use crate::PackageAssetStore;
 
@@ -75,7 +76,7 @@ impl WidgetTranslations {
     /// shared with every slot of the same package.
     pub(crate) fn catalog(
         &mut self,
-        uid: Option<&str>,
+        uid: Option<WidgetUid>,
         store: Option<&PackageAssetStore>,
     ) -> Arc<WidgetCatalog> {
         if let Some(catalog) = &self.catalog {
@@ -86,7 +87,8 @@ impl WidgetTranslations {
             .iter()
             .map(|(language, asset)| translator_file(store.cloned(), language, *asset))
             .collect();
-        let catalog = WidgetCatalog::shared(uid, files);
+        let uid = uid.map(|uid| uid.to_string());
+        let catalog = WidgetCatalog::shared(uid.as_deref(), files);
         self.catalog = Some(catalog.clone());
         catalog
     }
@@ -128,12 +130,15 @@ mod tests {
 
     use bmc_intl::WidgetCatalog;
     use bmc_ui::PackageAssetId;
+    use bmc_widget_protocol::WidgetUid;
 
     use super::{MAX_TRANSLATOR_FILES, Registration, WidgetTranslations};
 
+    const PROBE: &str = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
+
     /// A slot of the package with `uid`.
     struct Slot {
-        uid: String,
+        uid: WidgetUid,
         translations: WidgetTranslations,
     }
 
@@ -142,7 +147,7 @@ mod tests {
         /// each a language and its asset's byte.
         fn of(uid: &str, files: &[(&str, u8)]) -> Self {
             let mut slot = Self {
-                uid: uid.to_owned(),
+                uid: uid.parse().expect("BUG: a test package's uid is canonical"),
                 translations: WidgetTranslations::default(),
             };
             for (language, asset) in files {
@@ -157,16 +162,16 @@ mod tests {
         }
 
         fn catalog(&mut self) -> Arc<WidgetCatalog> {
-            self.translations.catalog(Some(&self.uid), None)
+            self.translations.catalog(Some(self.uid), None)
         }
     }
 
     #[test]
     fn slots_of_one_package_word_through_one_catalog() {
         let package = [("zh", 1), ("zh-SG", 2)];
-        let (mut one, mut another) = (Slot::of("probe", &package), Slot::of("probe", &package));
+        let (mut one, mut another) = (Slot::of(PROBE, &package), Slot::of(PROBE, &package));
         assert!(Arc::ptr_eq(&one.catalog(), &another.catalog()));
-        let mut of_other_files = Slot::of("probe", &[("zh", 3)]);
+        let mut of_other_files = Slot::of(PROBE, &[("zh", 3)]);
         assert!(
             !Arc::ptr_eq(&one.catalog(), &of_other_files.catalog()),
             "a package of other files is another package"
@@ -174,8 +179,20 @@ mod tests {
     }
 
     #[test]
+    fn a_slots_catalog_is_filed_under_its_uid_as_a_pack_names_its_file() {
+        let mut slot = Slot::of(PROBE, &[("zh", 5)]);
+        let asset = PackageAssetId::from_bytes([5; 32]);
+        let filed =
+            WidgetCatalog::shared(Some(PROBE), vec![super::translator_file(None, "zh", asset)]);
+        assert!(
+            Arc::ptr_eq(&slot.catalog(), &filed),
+            "a pack names its file by the uid's canonical spelling, so the catalog must be filed under it"
+        );
+    }
+
+    #[test]
     fn a_file_registered_later_is_worded_by_a_catalog_that_has_it() {
-        let mut slot = Slot::of("probe", &[("zh", 1)]);
+        let mut slot = Slot::of(PROBE, &[("zh", 1)]);
         let before = slot.catalog();
         assert_eq!(slot.register("zh-SG", 2), Registration::Taken);
         assert!(!Arc::ptr_eq(&before, &slot.catalog()));
@@ -183,7 +200,7 @@ mod tests {
 
     #[test]
     fn another_file_for_a_language_held_is_refused_and_the_first_kept() {
-        let mut slot = Slot::of("probe", &[("zh", 1)]);
+        let mut slot = Slot::of(PROBE, &[("zh", 1)]);
         let before = slot.catalog();
         assert_eq!(slot.register("zh", 2), Registration::LanguageHeld);
         assert_eq!(
@@ -196,8 +213,8 @@ mod tests {
 
     #[test]
     fn a_file_registered_again_keeps_the_catalog_its_package_shares() {
-        let mut once = Slot::of("probe", &[("zh", 4)]);
-        let mut twice = Slot::of("probe", &[("zh", 4), ("zh", 4)]);
+        let mut once = Slot::of(PROBE, &[("zh", 4)]);
+        let mut twice = Slot::of(PROBE, &[("zh", 4), ("zh", 4)]);
         assert_eq!(twice.translations.files.len(), 1, "taken once");
         assert!(Arc::ptr_eq(&once.catalog(), &twice.catalog()));
         // Read off the cache itself:
@@ -216,7 +233,7 @@ mod tests {
 
     #[test]
     fn a_slot_holds_no_more_translator_files_than_the_limit() {
-        let mut slot = Slot::of("probe-limit", &[]);
+        let mut slot = Slot::of("9a3c4f2e-5b1d-4e7a-8c6f-2d0b1e3a4c5d", &[]);
         let byte = |n: usize| u8::try_from(n).expect("BUG: the limit fits a byte");
         for n in 0..MAX_TRANSLATOR_FILES {
             assert_eq!(
