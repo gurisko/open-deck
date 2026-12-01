@@ -26,7 +26,8 @@
 //! Proc macros for compiling and embedding assets at build time.
 //!
 //! Provides `include_svg!`, `include_bitmap!`, `include_mesh!`,
-//! `include_nine_patch!`, `include_skin!`, and `include_audio!`.
+//! `include_nine_patch!`, `include_skin!`, `include_audio!`
+//! and `include_translator_files!`.
 //!
 //! Each takes the crate root to name the descriptor types through, then the asset path:
 //! `include_svg!(bmc_ui, "assets/star.svg")`.
@@ -36,6 +37,7 @@
 mod asset_file;
 mod etc1;
 mod mesh;
+mod translator_files;
 
 use std::path::{Path, PathBuf};
 
@@ -144,6 +146,7 @@ fn static_asset_source(
         PackageAssetKind::Bitmap => quote!(#root::PackageAssetKind::Bitmap),
         PackageAssetKind::Mesh => quote!(#root::PackageAssetKind::Mesh),
         PackageAssetKind::Audio => quote!(#root::PackageAssetKind::Audio),
+        PackageAssetKind::TranslatorFile => quote!(#root::PackageAssetKind::TranslatorFile),
     };
     quote! {
         {
@@ -214,6 +217,36 @@ pub fn include_bitmap(input: TokenStream) -> TokenStream {
     };
 
     expanded.into()
+}
+
+/// Package a directory's translator files as `Translation` assets at compile time.
+///
+/// # Usage
+///
+/// ```ignore
+/// const TRANSLATIONS: &[Translation] = include_translator_files!(bmc_ui, "lang");
+/// ```
+///
+/// Every `<language>.json` of the directory, in the order of their names,
+/// each embedded as a `TranslatorAsset` under the language its name gives.
+/// The directory is the crate's own, under its `CARGO_MANIFEST_DIR`,
+/// and one that is not there fails the build.
+///
+/// Cargo tracks each file found for recompilation.
+///
+/// A file added later is embedded once the crate is built again
+/// for another reason: a proc macro can name no directory
+/// to track while `proc_macro::tracked_path` is unstable.
+#[proc_macro]
+pub fn include_translator_files(input: TokenStream) -> TokenStream {
+    let AssetInput {
+        root,
+        path: path_lit,
+    } = parse_macro_input!(input as AssetInput);
+    match translator_files::embed(&root, &path_lit) {
+        Ok(expanded) => expanded.into(),
+        Err(error) => error.to_compile_error().into(),
+    }
 }
 
 /// Package an audio file (WAV, OGG, MP3) as an `Audio` asset at compile time.

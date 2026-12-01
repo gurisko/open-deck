@@ -26,7 +26,7 @@ use std::path::Path;
 use anyhow::{Context, Result, bail, ensure};
 use bmc_ui::{
     PACKAGE_ASSET_REF_LEN, PACKAGE_ASSET_REF_MAGIC, PackageAssetId, PackageAssetKind,
-    PackageAssetRef,
+    PackageAssetRef, TranslatorAsset,
 };
 use bmc_wasm_protocol::PACKAGE_ASSET_RECORD_MAGIC;
 use tempfile::{Builder, NamedTempFile};
@@ -71,6 +71,7 @@ pub fn extract_package_assets(
     }
     let selected = select_referenced_records(&references, &candidates)?;
     ensure_payloads_absent_from_linear_memory(&rewritten.wasm, selected.values())?;
+    ensure_one_translator_file_per_language(selected.values())?;
 
     let asset_parent = asset_root
         .parent()
@@ -262,6 +263,25 @@ fn ensure_payloads_absent_from_linear_memory<'a>(
                 record.id
             );
         }
+    }
+    Ok(())
+}
+
+/// A device words a package's widget by the first file it registers for a language,
+/// while `bmc` reads neither of two, so the web would show the widget in English.
+fn ensure_one_translator_file_per_language<'a>(
+    records: impl Iterator<Item = &'a OwnedRecord>,
+) -> Result<()> {
+    let mut languages = BTreeSet::new();
+    for record in records.filter(|record| record.kind == PackageAssetKind::TranslatorFile) {
+        let asset = TranslatorAsset::from_bytes(&record.payload)
+            .with_context(|| format!("asset {} is no translator asset", record.id))?;
+        ensure!(
+            languages.insert(asset.language),
+            "the package carries more than one translator file for {}: \
+             only the widget's own crate embeds its `lang/` files",
+            asset.language
+        );
     }
     Ok(())
 }

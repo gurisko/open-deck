@@ -20,8 +20,9 @@
 
 use bmc_render_macros::{
     include_audio, include_bitmap, include_mesh, include_nine_patch, include_skin, include_svg,
+    include_translator_files,
 };
-use bmc_ui::{Audio, Bitmap, Mesh, NinePatchAsset, Skin, Svg};
+use bmc_ui::{Audio, Bitmap, Mesh, NinePatchAsset, Skin, Svg, Translation};
 
 #[cfg(target_arch = "wasm32")]
 type Source = bmc_ui::PackageSource;
@@ -40,6 +41,28 @@ const AUDIO: Audio<Source> = include_audio!(
     bmc_ui,
     "widgets-wasm-examples/metronome/assets/sounds/Perc_MetronomeQuartz_lo.wav"
 );
+const TRANSLATIONS: &[Translation<Source>] = include_translator_files!(bmc_ui, "lang");
+
+const _: () = assert!(
+    same(TRANSLATIONS[0].language, "zh-SG") && same(TRANSLATIONS[1].language, "zh"),
+    "each file in the order of their names, under the language its name gives"
+);
+
+/// Whether two strings are the same, where a constant cannot compare them with `==`.
+const fn same(a: &str, b: &str) -> bool {
+    let (a, b) = (a.as_bytes(), b.as_bytes());
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut at = 0;
+    while at < a.len() {
+        if a[at] != b[at] {
+            return false;
+        }
+        at += 1;
+    }
+    true
+}
 
 #[unsafe(no_mangle)]
 #[cfg(target_arch = "wasm32")]
@@ -51,6 +74,8 @@ pub extern "C" fn selected_asset_ref(index: u32) -> *const u8 {
         3 => NINE_PATCH.source,
         4 => SKIN.assets[0].source,
         5 => AUDIO.source,
+        6 => TRANSLATIONS[0].source,
+        7 => TRANSLATIONS[1].source,
         _ => return core::ptr::null(),
     };
     source.package_ref().as_bytes().as_ptr()
@@ -66,6 +91,8 @@ pub extern "C" fn selected_asset_lengths() -> usize {
         NINE_PATCH.source,
         SKIN.assets[0].source,
         AUDIO.source,
+        TRANSLATIONS[0].source,
+        TRANSLATIONS[1].source,
     ]
     .iter()
     .map(|source| source.data().len())

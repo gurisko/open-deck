@@ -10,7 +10,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use bmc_ui::{PackageAssetId, PackageAssetKind};
+use bmc_ui::{PackageAssetId, PackageAssetKind, TranslatorAsset};
 use bmc_wasm_assets::{extract_package_assets, package_asset_id, rewrite_package_asset_sections};
 use wasmparser::{DataKind, Parser, Payload};
 
@@ -109,8 +109,39 @@ fn asset_macros_emit_every_kind_only_in_custom_sections() {
         assert_eq!(
             kinds,
             [
-                "audio", "bitmap", "bitmap", "bitmap", "bitmap", "bitmap", "mesh", "svg"
+                "audio", "bitmap", "bitmap", "bitmap", "bitmap", "bitmap", "lang", "lang", "mesh",
+                "svg"
             ]
+        );
+        let mut translator_files = rewritten
+            .records
+            .iter()
+            .filter(|record| record.kind == PackageAssetKind::TranslatorFile)
+            .map(|record| {
+                let asset = TranslatorAsset::from_bytes(record.payload)
+                    .expect("BUG: the macro embeds a translator file with its language");
+                (
+                    record.logical_name.to_owned(),
+                    asset.language,
+                    asset.file.to_vec(),
+                )
+            })
+            .collect::<Vec<_>>();
+        translator_files.sort_unstable();
+        let as_the_fixture_has_them = ["zh-SG", "zh"].map(|language| {
+            let file = fs::read(workspace.join(format!(
+                "bmc-wasm-assets/tests/fixtures/macro-widget/lang/{language}.json"
+            )))
+            .expect("read the fixture's translator file");
+            (
+                format!("bmc-wasm-assets-macro-widget::lang/{language}.json"),
+                language,
+                file,
+            )
+        });
+        assert_eq!(
+            translator_files, as_the_fixture_has_them,
+            "each file whole, under the language its name gives"
         );
         assert_macro_payloads_absent_from_data_segments(&workspace, &wasm);
     }
@@ -194,6 +225,8 @@ fn assert_macro_payloads_absent_from_data_segments(workspace: &Path, wasm: &[u8]
     for relative in [
         "widgets-wasm/spacex-launch/assets/unknown.png",
         "widgets-wasm-examples/metronome/assets/sounds/Perc_MetronomeQuartz_lo.wav",
+        "bmc-wasm-assets/tests/fixtures/macro-widget/lang/zh.json",
+        "bmc-wasm-assets/tests/fixtures/macro-widget/lang/zh-SG.json",
     ] {
         let payload = fs::read(workspace.join(relative)).expect("read macro fixture payload");
         assert!(

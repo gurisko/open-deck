@@ -21,7 +21,7 @@
 use std::fs;
 
 use assert_matches::assert_matches;
-use bmc_ui::{PackageAssetKind, PackageAssetRef};
+use bmc_ui::{PackageAssetKind, PackageAssetRef, TranslatorAsset};
 use bmc_wasm_assets::{
     MAX_PACKAGE_ASSET_PAYLOAD_LEN, RecordError, Records, contains_package_asset_section,
     encode_record, extract_package_assets, rewrite_package_asset_sections,
@@ -43,6 +43,7 @@ fn records_round_trip_every_kind_and_concatenate_without_padding() {
         PackageAssetKind::Bitmap,
         PackageAssetKind::Mesh,
         PackageAssetKind::Audio,
+        PackageAssetKind::TranslatorFile,
     ];
     let mut section = Vec::new();
     for kind in kinds {
@@ -271,6 +272,53 @@ fn extractor_rejects_a_package_payload_duplicated_into_linear_memory() {
         error
             .to_string()
             .contains("remains in WebAssembly linear memory"),
+        "unexpected extraction error: {error:#}"
+    );
+}
+
+#[test]
+fn extractor_rejects_a_package_with_two_translator_files_for_one_language() {
+    let mut records = Vec::new();
+    let mut module = module_with_custom_sections(&[]);
+    for (language, file) in [("zh", "{}"), ("zh", r#"{ "probe": {} }"#), ("cs", "{}")] {
+        let payload = TranslatorAsset {
+            language,
+            file: file.as_bytes(),
+        }
+        .to_bytes()
+        .expect("BUG: a short language fits its length byte");
+        let record = encode_record(PackageAssetKind::TranslatorFile, language, &payload)
+            .expect("encode translator record");
+        let id = Records::new(&record)
+            .next()
+            .expect("one record")
+            .expect("parse translator record")
+            .id;
+        append_passive_data_segment(
+            &mut module,
+            PackageAssetRef::new(PackageAssetKind::TranslatorFile, id).as_bytes(),
+        );
+        records.extend(record);
+    }
+    module.section(&CustomSection {
+        name: PACKAGE_ASSET_SECTION_NAME.into(),
+        data: records.as_slice().into(),
+    });
+    let temporary = tempdir().expect("create fixture directory");
+    let input = temporary.path().join("compiler.wasm");
+    fs::write(&input, module.finish()).expect("write compiler fixture");
+
+    let error = extract_package_assets(
+        &input,
+        None,
+        &temporary.path().join("packaged.wasm"),
+        &temporary.path().join("assets"),
+    )
+    .expect_err("two files for one language must fail packaging");
+    assert!(
+        error
+            .to_string()
+            .contains("more than one translator file for zh:"),
         "unexpected extraction error: {error:#}"
     );
 }
