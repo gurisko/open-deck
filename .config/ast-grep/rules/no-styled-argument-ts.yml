@@ -1,0 +1,20 @@
+# The web twin of `no-styled-argument`: `react-intl` formats these by the language alone,
+# and the device's preferences are just as absent from the browser.
+
+id: no-styled-argument-ts
+language: tsx
+severity: error
+
+message: "`{x, number}`, `{x, date}` and `{x, time}` ignore the device's preferences — format the value first and pass it as `{x}`."
+
+files:
+  - "frontend/src/**/*.{ts,tsx}"
+ignores:
+  - "**/*.d.ts"
+  - "frontend/src/proto/gen/**"
+
+rule:
+  any:
+    - kind: string
+    - kind: template_string
+  regex: "\\{\\s*[^,{}\\s]+\\s*,\\s*(number|date|time)\\b"

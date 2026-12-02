@@ -18,19 +18,20 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-//! What a translation must be beside its English: a pattern the runtime parses,
+//! What a translation must be beside its English: not blank, a pattern
+//! the runtime parses, within the length and nesting it parses at all,
 //! with the same arguments of the same types, no locale-grouped `#`,
+//! no argument styled as a number, date or time,
 //! and none of the characters reserved for marking a bold stretch.
 
-use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
-use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::sync::Once;
 
-use formatjs_icu_messageformat::Options;
+use bmc_intl_pattern::{
+    MAX_PATTERN_BYTES_FILED, caught, check_translation, parse_pattern, pattern_refusal,
+};
 use formatjs_icu_messageformat_parser::types::Type;
 use formatjs_icu_messageformat_parser::{
-    ArgumentKind, MessageFormatElement, Parser, StructuralComparisonError, is_structurally_same,
+    ArgumentKind, MessageFormatElement, StructuralComparisonError, is_structurally_same,
     message_arguments,
 };
 
@@ -53,14 +54,24 @@ pub fn translations(extracted: &Extraction, entries: &Entries) -> Vec<String> {
         .collect()
 }
 
+/// What a translation may not do in the translator's terms,
+/// then the device's own verdict, so nothing passes here
+/// that a device leaves out.
 fn translation_problem(id: &str, english: &str, translation: &str) -> Option<String> {
-    if translation.contains(bmc_intl_message::BOLD_MARKS) {
+    if translation.trim().is_empty() {
         return Some(format!(
-            "{id}: carries a character reserved for marking a bold stretch"
+            "{id}: the translation is blank; write one, or null to leave it untranslated"
         ));
     }
-    let parse = |pattern: &str| Parser::new(pattern, Options::default_parser_options()).parse();
-    let translated = match parse(translation) {
+    // Before any parse: a pattern nested deep enough overflows the parser's stack,
+    // which no guard catches.
+    if let Some(why) = pattern_refusal(translation, MAX_PATTERN_BYTES_FILED) {
+        return Some(format!("{id}: the translation {why}"));
+    }
+    if let Some(why) = pattern_refusal(english, MAX_PATTERN_BYTES_FILED) {
+        return Some(format!("{id}: the English {why}"));
+    }
+    let translated = match parse_pattern(translation) {
         Ok(ast) => ast,
         Err(error) => return Some(format!("{id}: {error}")),
     };
@@ -69,12 +80,20 @@ fn translation_problem(id: &str, english: &str, translation: &str) -> Option<Str
             "{id}: `#` in a plural branch is locale-grouped; write the argument by name"
         ));
     }
-    let source = match parse(english) {
+    if let Some(name) = styled_argument(&translated) {
+        return Some(format!(
+            "{id}: a number, date or time style on {{{name}}} ignores the device's preferences; \
+             write it as {{{name}}}"
+        ));
+    }
+    let source = match parse_pattern(english) {
         Ok(ast) => ast,
         Err(error) => return Some(format!("{id}: the English does not parse: {error}")),
     };
     match structurally_same(&source, &translated, id) {
-        Ok(()) => None,
+        Ok(()) => check_translation(Some(english), translation)
+            .err()
+            .map(|why| format!("{id}: {why}")),
         Err(Difference::Structure(difference)) => Some(format!(
             "{id}: {}",
             describe(&difference, &source, &translated)
@@ -152,27 +171,54 @@ fn kind_name(kind: Type) -> &'static str {
 /// `#` formats the count for the locale ("1,234"), while `{count}` prints it as passed.
 /// Outside a plural, `#` parses as plain text, so it never shows up here.
 fn has_pound(elements: &[MessageFormatElement]) -> bool {
-    elements.iter().any(|element| match element {
-        MessageFormatElement::Pound(_) => true,
-        MessageFormatElement::Plural(plural) => plural
-            .options
-            .values()
-            .any(|option| has_pound(&option.value)),
-        MessageFormatElement::Select(select) => select
-            .options
-            .values()
-            .any(|option| has_pound(&option.value)),
-        MessageFormatElement::Tag(tag) => has_pound(&tag.children),
+    find_element(elements, &|element| {
+        matches!(element, MessageFormatElement::Pound(_)).then_some(())
+    })
+    .is_some()
+}
+
+/// The name of the first argument formatted by the language alone,
+/// as `{x, number}`, `{x, date}` or `{x, time}`, which none of the device's preferences reach.
+fn styled_argument(elements: &[MessageFormatElement]) -> Option<&str> {
+    find_element(elements, &|element| match element {
+        MessageFormatElement::Number(styled) => Some(styled.value.as_str()),
+        MessageFormatElement::Date(styled) | MessageFormatElement::Time(styled) => {
+            Some(styled.value.as_str())
+        }
         MessageFormatElement::Literal(_)
         | MessageFormatElement::Argument(_)
-        | MessageFormatElement::Number(_)
-        | MessageFormatElement::Date(_)
-        | MessageFormatElement::Time(_) => false,
+        | MessageFormatElement::Plural(_)
+        | MessageFormatElement::Select(_)
+        | MessageFormatElement::Pound(_)
+        | MessageFormatElement::Tag(_) => None,
     })
 }
 
-thread_local! {
-    static COMPARING: Cell<bool> = const { Cell::new(false) };
+/// What `found` picks out of the first element it picks anything out of,
+/// a plural's, a select's or a tag's included.
+fn find_element<'a, T>(
+    elements: &'a [MessageFormatElement],
+    found: &impl Fn(&'a MessageFormatElement) -> Option<T>,
+) -> Option<T> {
+    elements.iter().find_map(|element| {
+        found(element).or_else(|| match element {
+            MessageFormatElement::Plural(plural) => plural
+                .options
+                .values()
+                .find_map(|option| find_element(&option.value, found)),
+            MessageFormatElement::Select(select) => select
+                .options
+                .values()
+                .find_map(|option| find_element(&option.value, found)),
+            MessageFormatElement::Tag(tag) => find_element(&tag.children, found),
+            MessageFormatElement::Literal(_)
+            | MessageFormatElement::Argument(_)
+            | MessageFormatElement::Number(_)
+            | MessageFormatElement::Date(_)
+            | MessageFormatElement::Time(_)
+            | MessageFormatElement::Pound(_) => None,
+        })
+    })
 }
 
 enum Difference {
@@ -188,31 +234,9 @@ fn structurally_same(
     translated: &[MessageFormatElement],
     id: &str,
 ) -> Result<(), Difference> {
-    static QUIET_WHILE_COMPARING: Once = Once::new();
-    QUIET_WHILE_COMPARING.call_once(|| {
-        let previous = std::panic::take_hook();
-        std::panic::set_hook(Box::new(move |info| {
-            if !COMPARING.get() {
-                previous(info);
-            }
-        }));
-    });
-    COMPARING.set(true);
-    let compared = catch_unwind(AssertUnwindSafe(|| {
-        is_structurally_same(source, translated, id.to_owned())
-    }));
-    COMPARING.set(false);
-    match compared {
-        Ok(Ok(())) => Ok(()),
-        Ok(Err(difference)) => Err(Difference::Structure(difference)),
-        Err(panic) => Err(Difference::Panic(
-            panic
-                .downcast_ref::<String>()
-                .cloned()
-                .or_else(|| panic.downcast_ref::<&str>().map(|s| (*s).to_owned()))
-                .unwrap_or_else(|| "a variable used with two types".to_owned()),
-        )),
-    }
+    caught(|| is_structurally_same(source, translated, id.to_owned()))
+        .map_err(|panic| Difference::Panic(panic.said))?
+        .map_err(Difference::Structure)
 }
 
 #[cfg(test)]
@@ -245,6 +269,20 @@ mod tests {
             .filter_map(|problem| problem.split_once(':').map(|(id, _)| id))
             .collect();
         assert_eq!(ids, ["no-other", "pound"], "{found:?}");
+    }
+
+    #[test]
+    fn a_blank_translation_is_reported_and_an_untranslated_entry_is_not() {
+        let found = problems(&[
+            ("empty", "Clear", Some("")),
+            ("spaces", "Clear", Some(" \u{a0}")),
+            ("waiting", "Clear", None),
+        ]);
+        let ids: Vec<&str> = found
+            .iter()
+            .filter_map(|problem| problem.split_once(':').map(|(id, _)| id))
+            .collect();
+        assert_eq!(ids, ["empty", "spaces"], "{found:?}");
     }
 
     #[test]
@@ -351,8 +389,95 @@ mod tests {
     }
 
     #[test]
+    fn a_translation_formatjs_panics_on_is_named_not_a_crash() {
+        let found = problems(&[(
+            "panics",
+            "Probe {n, number, 'x'}",
+            Some("探探探探探探探{n, number, 'x'}"),
+        )]);
+        assert!(
+            matches!(&found[..], [one] if one.starts_with("panics: formatjs panicked on it")),
+            "{found:?}"
+        );
+    }
+
+    #[test]
+    fn a_translation_the_device_leaves_out_for_its_length_is_named() {
+        let long = format!("{{n}} {}", "探".repeat(MAX_PATTERN_BYTES_FILED));
+        let found = problems(&[("long", "{n} probes", Some(&long))]);
+        assert!(
+            matches!(&found[..], [one] if one.starts_with("long: the translation holds") && one.contains("past the")),
+            "{found:?}"
+        );
+    }
+
+    #[test]
+    fn a_translation_nested_past_the_parsers_reach_is_named_before_it_is_parsed() {
+        let nested = "<a>".repeat(2_700);
+        let found = problems(&[("nested", "Probe", Some(&nested))]);
+        assert!(
+            matches!(&found[..], [one] if one.starts_with("nested: the translation holds") && one.contains("of `{` and `<`")),
+            "{found:?}"
+        );
+    }
+
+    #[test]
+    fn an_english_too_long_to_parse_is_named_as_the_english() {
+        let long = "Probe ".repeat(MAX_PATTERN_BYTES_FILED);
+        let found = problems(&[("long", &long, Some("探针"))]);
+        assert!(
+            matches!(&found[..], [one] if one.starts_with("long: the English holds")),
+            "{found:?}"
+        );
+    }
+
+    #[test]
+    fn a_translation_may_not_style_an_argument() {
+        for style in ["number", "date", "time"] {
+            let cases = [
+                ("{n} items".to_owned(), format!("{{n, {style}}} 项"), "n"),
+                (
+                    "{n, plural, other {{v} items}}".to_owned(),
+                    format!("{{n, plural, other {{{{v, {style}}} 项}}}}"),
+                    "v",
+                ),
+                (
+                    "{n, plural, other {{n} items}}".to_owned(),
+                    format!("{{n, {style}}} {{n, plural, other {{项}}}}"),
+                    "n",
+                ),
+                (
+                    "{k, select, other {{v}}}".to_owned(),
+                    format!("{{k, select, other {{{{v, {style}}}}}}}"),
+                    "v",
+                ),
+                (
+                    "<b>{v}</b> items".to_owned(),
+                    format!("<b>{{v, {style}}}</b> 项"),
+                    "v",
+                ),
+            ];
+            for (english, translation, name) in &cases {
+                let found = problems(&[("styled", english, Some(translation))]);
+                assert_eq!(
+                    found,
+                    [format!(
+                        "styled: a number, date or time style on {{{name}}} \
+                         ignores the device's preferences; write it as {{{name}}}"
+                    )],
+                    "{translation}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn a_variable_used_with_two_types_is_a_problem_not_a_crash() {
-        let found = problems(&[("mixed", "{x, number} {x}", Some("{x, number} {x, date}"))]);
-        assert_eq!(found.len(), 1, "{found:?}");
+        // formatjs panics on a tag and an argument of one name, in that order.
+        let found = problems(&[("mixed", "{x} <x>a</x>", Some("<x>a</x> {x}"))]);
+        assert!(
+            matches!(&found[..], [only] if only.contains("conflicting types")),
+            "{found:?}"
+        );
     }
 }

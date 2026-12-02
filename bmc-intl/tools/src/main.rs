@@ -98,7 +98,7 @@ enum Command {
     /// The translator files must hold exactly the extracted messages
     /// with current `source` and `description`, and every translation
     /// must parse as the runtime parses it, with the English's arguments
-    /// of the same types.
+    /// of the same types, and none may be blank.
     ///
     /// An untranslated message fails nothing;
     /// the surface's line counts them.
