@@ -32,6 +32,8 @@
 
 use std::str::FromStr;
 
+use bmc_wasm_sdk::figure::{CldrUnit, Figure, Part};
+use bmc_wasm_sdk::prelude::*;
 use bmc_wasm_sdk::*;
 
 // ── Assets ───────────────────────────────────────────────────────────
@@ -263,6 +265,12 @@ fn timer_color(timer: Timer) -> Color {
             Session::LongBreak => BLUE_50,
         },
     }
+}
+
+/// A duration setting as the device language
+/// writes minutes: `25 min`, `25分钟`.
+fn minutes(count: u32) -> Option<String> {
+    Figure::new(f64::from(count), Part::cldr(CldrUnit::DurationMinute), 0).format_text()
 }
 
 fn pad2_colon(mins: u32, secs: u32) -> String {
@@ -640,16 +648,18 @@ impl Pomodoro {
             self.settings_open,
             "Settings",
             vec![
-                number_input!("work", work.cast_signed(), label: "Work", suffix: "min", min: 1, max: 60),
-                number_input!("short", short.cast_signed(), label: "Short break", suffix: "min", min: 1, max: 30),
-                number_input!("long", long.cast_signed(), label: "Long break", suffix: "min", min: 1, max: 60),
+                number_input!("work", work.cast_signed(), label: Some("Work".into()), written: minutes(work), min: 1, max: 60),
+                number_input!("short", short.cast_signed(), label: Some("Short break".into()), written: minutes(short), min: 1, max: 30),
+                number_input!("long", long.cast_signed(), label: Some("Long break".into()), written: minutes(long), min: 1, max: 60),
             ],
             Some(ModalProps {
                 height: content_h,
                 margin,
                 max_width: SizeVariant::Medium.width() as u16,
                 footer: Some(ModalFooter {
-                    primary: ModalAction { label: "Save" },
+                    primary: ModalAction {
+                        label: "Save".into(),
+                    },
                     secondary: None,
                     danger: false,
                 }),
@@ -861,6 +871,46 @@ mod tests {
             session,
             elapsed_ms,
             clock: Clock::Running,
+        }
+    }
+
+    /// The paragraphs in the tree's columns, rows,
+    /// centres and modal body, in order.
+    fn texts(node: &Node) -> Vec<String> {
+        let mut out = Vec::new();
+        collect_texts(node, &mut out);
+        out
+    }
+
+    fn collect_texts(node: &Node, out: &mut Vec<String>) {
+        match node {
+            Node::Column(_, children)
+            | Node::Row(_, children)
+            | Node::Center(_, children)
+            | Node::Modal { body: children, .. } => {
+                for child in children {
+                    collect_texts(child, out);
+                }
+            }
+            Node::Paragraph { spans, .. } => {
+                out.push(spans.iter().map(|span| span.text.as_str()).collect());
+            }
+            _ => {}
+        }
+    }
+
+    #[wasm_test]
+    fn the_settings_show_each_duration_in_minutes_under_its_label() {
+        let shown = texts(&pomodoro().settings_modal(WidgetSize::from_dimensions(1_280, 480)));
+        for (label, count) in [("Work", 25), ("Short break", 5), ("Long break", 15)] {
+            let nbsp = typography::NBSP;
+            let minutes = fmt!("{count}{nbsp}min");
+            assert!(
+                shown
+                    .windows(2)
+                    .any(|pair| pair[0] == label && pair[1] == minutes),
+                "{label} is not followed by {minutes} in {shown:?}"
+            );
         }
     }
 

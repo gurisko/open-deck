@@ -29,7 +29,7 @@ use crate::tree::Node;
 /// or `{modal_key}::secondary`. The close button uses `{modal_key}::close`.
 #[derive(Clone, Debug)]
 pub struct ModalAction {
-    pub label: &'static str,
+    pub label: String,
 }
 
 /// Modal footer descriptor — the host renders buttons at the appropriate size.
@@ -112,11 +112,11 @@ fn modal_sub_key(modal_key: &str, suffix: &str) -> String {
 ///
 /// // With footer + props
 /// modal("settings", SETTINGS_OPEN.get(), "Settings",
-///     vec![number_input!("work", 25, label: "Work")],
+///     vec![number_input!("work", 25, label: Some("Work".into()))],
 ///     Some(ModalProps {
 ///         height: 200.0,
 ///         footer: Some(ModalFooter {
-///             primary: ModalAction { label: "Save" },
+///             primary: ModalAction { label: "Save".into() },
 ///             secondary: None,
 ///             danger: false,
 ///         }),
@@ -142,12 +142,12 @@ pub fn modal(
     let (pk, pl, sk, sl, danger) = match &props.footer {
         Some(f) => {
             let (sk, sl) = match &f.secondary {
-                Some(s) => (modal_sub_key(&modal_key, "::secondary"), s.label.to_owned()),
+                Some(s) => (modal_sub_key(&modal_key, "::secondary"), s.label.clone()),
                 None => (String::new(), String::new()),
             };
             (
                 modal_sub_key(&modal_key, "::primary"),
-                f.primary.label.to_owned(),
+                f.primary.label.clone(),
                 sk,
                 sl,
                 f.danger,

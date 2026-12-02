@@ -260,7 +260,11 @@ macro_rules! progress_bar {
 ///
 /// # Examples
 /// ```ignore
-/// number_input!("work", 25, label: "Work", suffix: "min", min: 1, max: 60)
+/// use bmc_wasm_sdk::figure::{CldrUnit, Figure, Part};
+/// use bmc_wasm_sdk::prelude::*;
+///
+/// let minutes = Figure::new(25.0, Part::cldr(CldrUnit::DurationMinute), 0);
+/// number_input!("work", 25, label: Some("Work".into()), written: minutes.format_text(), min: 1, max: 60)
 /// number_input!("count", n)  // minimal, all defaults
 /// ```
 #[macro_export]

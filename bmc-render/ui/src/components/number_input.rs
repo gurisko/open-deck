@@ -20,9 +20,12 @@
 
 //! CDS-style NumberInput compound component.
 //!
-//! Renders a labeled numeric field with +/- stepper buttons, optional suffix,
-//! helper text, warning and error states. Built entirely from existing tree
-//! primitives — no custom host-side rendering needed.
+//! Renders a labeled numeric field with +/- stepper buttons,
+//! its value as the caller writes it, helper text, warning
+//! and error states.
+//!
+//! Built entirely from existing tree primitives
+//! — no custom host-side rendering needed.
 
 use ufmt::uwrite;
 
@@ -37,14 +40,18 @@ use crate::tree::{Draw, Node, TreeRenderResult, canvas, col, make_button, row, s
 /// Configuration for a number input.
 #[derive(Clone, Debug, Default)]
 pub struct NumberInputProps {
-    pub label: &'static str,
-    pub suffix: &'static str,
+    pub label: Option<String>,
+    /// The value as the device language writes it
+    /// with its unit: `25 min`, `25分钟`.
+    ///
+    /// `None` shows the bare digits.
+    pub written: Option<String>,
     pub min: i32,
     pub max: i32,
     pub step: i32,
-    pub helper: &'static str,
-    pub warning: &'static str,
-    pub error: &'static str,
+    pub helper: Option<String>,
+    pub warning: Option<String>,
+    pub error: Option<String>,
     pub disabled: bool,
 }
 
@@ -59,8 +66,8 @@ fn stepper_key(key: &str, suffix: &str) -> String {
 #[must_use]
 #[expect(clippy::too_many_lines)]
 pub fn number_input(key: &str, value: i32, p: &NumberInputProps) -> Node {
-    let has_error = !p.error.is_empty();
-    let has_warning = !p.warning.is_empty();
+    let has_error = p.error.is_some();
+    let has_warning = p.warning.is_some();
     let text_color = if p.disabled { GRAY_60 } else { WHITE };
     let border_color = if has_error {
         RED_50
@@ -74,10 +81,9 @@ pub fn number_input(key: &str, value: i32, p: &NumberInputProps) -> Node {
 
     let mut children: Vec<Node> = Vec::new();
 
-    // Label (optional)
-    if !p.label.is_empty() {
+    if let Some(label) = &p.label {
         children.push(text(
-            p.label.to_owned(),
+            label.clone(),
             StyleResult(
                 TextStyle {
                     size: 12,
@@ -91,12 +97,11 @@ pub fn number_input(key: &str, value: i32, p: &NumberInputProps) -> Node {
     }
 
     // Value text
-    let mut value_text = String::new();
-    let Ok(()) = uwrite!(value_text, "{}", value);
-    if !p.suffix.is_empty() {
-        value_text.push(' ');
-        value_text.push_str(p.suffix);
-    }
+    let value_text = p.written.clone().unwrap_or_else(|| {
+        let mut digits = String::new();
+        let Ok(()) = uwrite!(digits, "{}", value);
+        digits
+    });
 
     let minus_key = stepper_key(key, "_minus");
     let plus_key = stepper_key(key, "_plus");
@@ -172,19 +177,15 @@ pub fn number_input(key: &str, value: i32, p: &NumberInputProps) -> Node {
         ],
     ));
 
-    // Helper / warning / error text (optional)
-    let bottom_text = if has_error {
-        Some((p.error, RED_50))
-    } else if has_warning {
-        Some((p.warning, GRAY_50))
-    } else if !p.helper.is_empty() {
-        Some((p.helper, GRAY_50))
-    } else {
-        None
-    };
+    let bottom_text = p
+        .error
+        .as_ref()
+        .map(|error| (error, RED_50))
+        .or_else(|| p.warning.as_ref().map(|warning| (warning, GRAY_50)))
+        .or_else(|| p.helper.as_ref().map(|helper| (helper, GRAY_50)));
     if let Some((msg, color)) = bottom_text {
         children.push(text(
-            msg.to_owned(),
+            msg.clone(),
             StyleResult(
                 TextStyle {
                     size: 12,
