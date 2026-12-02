@@ -90,7 +90,9 @@ macro_rules! message_descriptor {
 }
 
 #[doc(hidden)]
-pub use formatjs_intl_macros::{__message_descriptor, __validate_message_values};
+pub use formatjs_intl_macros::{
+    __check_message_value, __message_descriptor, __validate_message_values,
+};
 
 #[cfg(test)]
 mod tests {

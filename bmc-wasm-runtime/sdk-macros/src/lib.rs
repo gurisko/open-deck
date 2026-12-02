@@ -133,6 +133,33 @@ pub fn wasm_test(attr: TokenStream, item: TokenStream) -> TokenStream {
 ///     fn render(&mut self, _delta_ms: u32) { /* … */ }
 /// }
 /// ```
+///
+/// `intl` hands out, as `me.intl()`, the handle the crate's `intl_handle!()` keeps,
+/// so the widget and the gallery scenes drawing its views word through one catalog.
+///
+/// ```ignore
+/// use bmc_wasm_sdk::{Building, Intl, Widget, format_message, request_frame, widget};
+///
+/// bmc_wasm_sdk::intl_handle!();
+///
+/// struct RandomFact { intl: Intl, fact: Option<String> }
+///
+/// #[widget(intl)]
+/// impl Widget for RandomFact {
+///     fn init(me: &Building<Self>) -> Self {
+///         Self { intl: me.intl(), fact: None }
+///     }
+///     fn render(&mut self, _delta_ms: u32) {
+///         let waiting = format_message!(self.intl, default_message: "No fact yet",
+///             description: "Random facts widget, shown before the first fact arrives");
+///         /* … */
+///     }
+///     // Without a frame here, a change of language could leave the old words on screen.
+///     fn on_system_update(&mut self) {
+///         request_frame();
+///     }
+/// }
+/// ```
 #[proc_macro_attribute]
 pub fn widget(attr: TokenStream, item: TokenStream) -> TokenStream {
     widget::expand(attr.into(), item.into()).into()

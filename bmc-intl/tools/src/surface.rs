@@ -46,6 +46,10 @@ fn pseudo_pack(repo: &Path) -> PathBuf {
 /// `format_message!` through the formatter, `message_descriptor!` through the lazy-message crate.
 const MESSAGE_CRATES: [&str; 2] = ["bmc-intl", "bmc-intl-message"];
 
+/// Where a module's tests live, as the repository lays them out: `name/tests.rs`,
+/// or `name/tests/` once they grow. A test's messages are fixtures, not copy.
+pub const HOST_TEST_FILES: [&str; 2] = ["**/tests.rs", "**/tests/**"];
+
 /// A surface as the command line names it, so a name
 /// that is not one is refused before any work.
 #[derive(Clone, Copy, ValueEnum)]
@@ -233,7 +237,7 @@ fn surface(name: SurfaceName, repo: &Path) -> Result<Surface, String> {
             packs: repo.join(PROFILE_PACKS),
             file_name: "system.json",
             pseudo: pseudo_pack(repo),
-            ignore: Vec::new(),
+            ignore: HOST_TEST_FILES.map(str::to_owned).to_vec(),
         },
         SurfaceName::Web => Surface {
             name: "web".to_owned(),

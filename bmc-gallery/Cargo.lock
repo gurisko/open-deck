@@ -1269,10 +1269,12 @@ name = "bmc-wasm-sdk"
 version = "0.2.0"
 dependencies = [
  "bmc-intl",
+ "bmc-intl-message",
  "bmc-led",
  "bmc-render-macros",
  "bmc-shared-utils",
  "bmc-ui",
+ "bmc-wasm-assets",
  "bmc-wasm-protocol",
  "bmc-wasm-sdk-macros",
  "bmc-wasm-test-abi",

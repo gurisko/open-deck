@@ -398,6 +398,27 @@ mod tests {
     }
 
     #[test]
+    fn the_host_surface_skips_the_messages_of_tests() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let message = |english: &str| {
+            format!("fn f(intl: I) {{ format_message!(intl, default_message: \"{english}\"); }}\n")
+        };
+        write_source(root, "src/lib.rs", &message("Copy"));
+        write_source(root, "src/part/tests.rs", &message("Fixture in tests.rs"));
+        write_source(
+            root,
+            "src/part/tests/topic.rs",
+            &message("Fixture under tests/"),
+        );
+        let surface = Surface {
+            ignore: crate::surface::HOST_TEST_FILES.map(str::to_owned).to_vec(),
+            ..probe_surface(root, "src/**/*.rs")
+        };
+        assert_eq!(messages(&surface), ["Copy"]);
+    }
+
+    #[test]
     fn a_format_message_handed_in_as_a_parameter_is_extracted() {
         let dir = tempfile::tempdir().expect("BUG: a temporary directory");
         let root = dir.path();

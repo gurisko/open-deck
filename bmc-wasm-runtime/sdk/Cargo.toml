@@ -7,6 +7,10 @@ license = "GPL-3.0-or-later"
 [lib]
 crate-type = ["rlib"]
 
+# The translator file the `intl` tests embed.
+[package.metadata.nix]
+include = ["tests/fixtures/lang/*.json"]
+
 [features]
 math-3d = ["glam", "bmc-ui/math-3d"]
 # Enable `profile::span`/`report` (fuel-based section profiling).
@@ -18,6 +22,7 @@ profiling = []
 test-support = []
 
 [dependencies]
+bmc-intl-message = { path = "../../bmc-intl/message" }
 bmc-led = { path = "../../bmc-led", default-features = false }
 bmc-render-macros = { path = "../../bmc-render/macros" }
 bmc-ui = { path = "../../bmc-render/ui" }
@@ -35,6 +40,7 @@ ufmt = { workspace = true }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 bmc-intl = { workspace = true }
 bmc-shared-utils = { workspace = true }
+bmc-wasm-assets = { path = "../../bmc-wasm-assets", default-features = false }
 bmc-wasm-protocol = { path = "../protocol", features = ["host"] }
 tracing.workspace = true
 

@@ -103,6 +103,19 @@ pub enum Value<'a> {
     Flag(bool),
 }
 
+#[cfg(feature = "host")]
+impl From<Value<'_>> for bmc_intl::Value {
+    fn from(value: Value<'_>) -> Self {
+        match value {
+            Value::Text(text) => Self::String(text.into_owned()),
+            Value::Integer(integer) => Self::Integer(integer),
+            Value::Unsigned(unsigned) => Self::Unsigned(unsigned),
+            Value::Number(number) => Self::Number(number),
+            Value::Flag(flag) => Self::Boolean(flag),
+        }
+    }
+}
+
 /// `None` for an id, English or text past 65,535 bytes,
 /// a name past 255, or more than 255 values.
 #[must_use]

@@ -29,7 +29,7 @@ use bmc_wasm_protocol::figure::{
     FIGURE_REQUEST_MAX_LEN, UNIT_LIST_MAX_LEN, decode_figure, decode_unit_list, encode_affixed,
     encode_list_text,
 };
-use bmc_wasm_protocol::message::{REQUEST_MAX_LEN, Request, Value, decode_request};
+use bmc_wasm_protocol::message::{REQUEST_MAX_LEN, Request, decode_request};
 use bmc_wasm_protocol::system::{NumberFormat, TemperatureUnit, UnitSystem};
 use bmc_wasm_protocol::time::{CalendarDate, LocalDateTime};
 use wasmi::{Caller, Linker};
@@ -365,7 +365,7 @@ fn message(caller: &mut Caller<'_, HostState>, ptr: u32, len: u32) -> Option<Str
     } = decode_request(&read_bytes(caller, ptr, len)?)?;
     let values = values
         .into_iter()
-        .map(|(name, value)| (name.into_owned(), message_value(value)))
+        .map(|(name, value)| (name.into_owned(), value.into()))
         .collect();
     let state = caller.data_mut();
     Some(state.widget_catalog().format(
@@ -375,16 +375,6 @@ fn message(caller: &mut Caller<'_, HostState>, ptr: u32, len: u32) -> Option<Str
         &default_message,
         &values,
     ))
-}
-
-fn message_value(value: Value<'_>) -> bmc_intl::Value {
-    match value {
-        Value::Text(text) => bmc_intl::Value::String(text.into_owned()),
-        Value::Integer(integer) => bmc_intl::Value::Integer(integer),
-        Value::Unsigned(unsigned) => bmc_intl::Value::Unsigned(unsigned),
-        Value::Number(number) => bmc_intl::Value::Number(number),
-        Value::Flag(flag) => bmc_intl::Value::Boolean(flag),
-    }
 }
 
 fn register_unit_list_import(linker: &mut Linker<HostState>) -> Result<()> {

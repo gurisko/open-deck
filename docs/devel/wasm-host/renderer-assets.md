@@ -36,7 +36,8 @@ memory.
 ## Static package assets
 
 Widget source keeps using `include_svg!`, `include_bitmap!`, `include_mesh!`, `include_nine_patch!`, `include_skin!`,
-and `include_audio!`. No widget-side packaging annotation or wake hook is required.
+and `include_audio!`. Translator files are package assets too, one per `lang/<key>.json`, packaged by `intl_handle!()`.
+No widget-side packaging annotation or wake hook is required.
 
 For a WASM build, each macro emits:
 

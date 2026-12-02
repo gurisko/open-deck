@@ -470,6 +470,7 @@ mod file;
 pub mod format;
 pub mod host;
 pub mod http_listener;
+pub mod intl;
 pub mod json;
 pub mod json_str;
 pub mod kv;
@@ -561,7 +562,7 @@ pub use bmc_ui::components::skeleton;
 pub use bmc_wasm_protocol::{ids, time};
 
 // The descriptors as this target registers them, over `bmc_ui`'s source-generic ones.
-pub use assets::{Audio, Bitmap, Mesh, NinePatchAsset, Skin, SkinAsset, Svg};
+pub use assets::{Audio, Bitmap, Mesh, NinePatchAsset, Skin, SkinAsset, Svg, Translation};
 
 pub use assets::*;
 pub use switcher::*;
@@ -606,9 +607,213 @@ macro_rules! fmt {
     };
 }
 
+pub use intl::Intl;
+
 #[doc(hidden)]
 pub mod __macros {
+    pub use bmc_intl_message::{__check_message_value, message_descriptor};
     pub use bmc_render_macros::*;
+}
+
+/// What `__check_message_value!` asks of
+/// a value by its role in the pattern.
+///
+/// A date enters a widget's message as text the SDK wrote,
+/// so no value is a date, and a tag has no value a widget can give.
+///
+/// A plural counted by text fails the build:
+///
+/// ```compile_fail
+/// # fn words(intl: &bmc_wasm_sdk::Intl) {
+/// bmc_wasm_sdk::format_message!(intl,
+///     default_message: "{count, plural, one {{count} probe} other {{count} probes}}",
+///     values: { count: "3" });
+/// # }
+/// ```
+///
+/// So does one counted by a float,
+/// which may be no number at all:
+///
+/// ```compile_fail
+/// # fn words(intl: &bmc_wasm_sdk::Intl) {
+/// bmc_wasm_sdk::format_message!(intl,
+///     default_message: "{count, plural, one {{count} probe} other {{count} probes}}",
+///     values: { count: f64::NAN });
+/// # }
+/// ```
+///
+/// The same message given a whole number builds:
+///
+/// ```
+/// # fn words(intl: &bmc_wasm_sdk::Intl) {
+/// bmc_wasm_sdk::format_message!(intl,
+///     default_message: "{count, plural, one {{count} probe} other {{count} probes}}",
+///     values: { count: 3 });
+/// # }
+/// ```
+#[doc(hidden)]
+pub mod __argument_types {
+    mod sealed {
+        pub trait Sealed {}
+    }
+
+    pub trait Number: sealed::Sealed {}
+    pub trait DateTime: sealed::Sealed {}
+    pub trait Select: sealed::Sealed {}
+
+    macro_rules! numeric {
+        ($($numeric:ty),*) => {$(
+            impl sealed::Sealed for $numeric {}
+            impl Number for $numeric {}
+            impl Select for $numeric {}
+        )*};
+    }
+    // No float fills a number argument, a plural's count among them:
+    // formatjs refuses one that is not finite,
+    // and the message then shows its pattern as written.
+    numeric!(i8, i16, i32, i64, isize, u8, u16, u32, u64, usize);
+    // No `f32` at all: widened, it would print
+    // its binary noise, `0.1` as `0.10000000149011612`.
+    impl sealed::Sealed for f64 {}
+    impl Select for f64 {}
+
+    impl sealed::Sealed for str {}
+    impl Select for str {}
+    impl sealed::Sealed for String {}
+    impl Select for String {}
+    impl sealed::Sealed for std::borrow::Cow<'_, str> {}
+    impl Select for std::borrow::Cow<'_, str> {}
+    impl sealed::Sealed for bool {}
+    impl Select for bool {}
+    impl<T: sealed::Sealed + ?Sized> sealed::Sealed for &T {}
+    impl<T: Number + ?Sized> Number for &T {}
+    impl<T: Select + ?Sized> Select for &T {}
+
+    pub fn number<T: Number + ?Sized>(_: &T) {}
+    pub fn datetime<T: DateTime + ?Sized>(_: &T) {}
+    pub fn select<T: Select + ?Sized>(_: &T) {}
+}
+
+/// A message in the device language, worded by `intl`, an [`Intl`]:
+///
+/// ```ignore
+/// let text = format_message!(intl,
+///     default_message: "{count, plural, one {{count} probe} other {{count} probes}}",
+///     description: "How many probes the pool reports", values: { count: probes.len() });
+/// ```
+///
+/// The grammar is the host's `format_message!`,
+/// the form `formatjs extract` collects.
+///
+/// `default_message` is the English ICU pattern,
+/// `id` a hash of it and the description unless given.
+///
+/// The build checks the `values` against the pattern:
+/// each placeholder is named once, and a value fits its role,
+/// such as a whole number for a `plural`.
+///
+/// A value is any [`intl::MessageValue`]: text,
+/// a whole number, a number or a flag.
+///
+/// A date or a figure goes in as text
+/// the `format` functions wrote.
+///
+/// Each is taken as the host's macro takes it,
+/// so a field or a local used again is lent:
+/// `values: { name: &self.name }`.
+///
+/// A request too long to send shows the English
+/// pattern as written, logged once for its id.
+#[macro_export]
+macro_rules! format_message {
+    (
+        $intl:expr,
+        $(id: $id:literal,)?
+        default_message: $default_message:literal
+        $(, description: $description:literal)?
+        $(, values: { $($name:ident : $value:expr),* $(,)? })?
+        $(,)?
+    ) => {{
+        let message = $crate::__macros::message_descriptor!(
+            $(id: $id,)?
+            default_message: $default_message
+            $(, description: $description)?
+            , arguments: [$($($name),*)?]
+        );
+        $crate::Intl::__format(
+            &$intl,
+            message.id,
+            message.default_message,
+            &[$($((
+                stringify!($name),
+                $crate::intl::MessageValue::message_value(
+                    &$crate::__macros::__check_message_value!($crate; $default_message; $name; $value),
+                ),
+            )),*)?],
+        )
+    }};
+}
+
+/// A new [`Intl`] wording by the translator files in the crate's `lang/`,
+/// each call registering them again: [`intl_handle!`] keeps the one a widget uses.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! intl {
+    () => {{
+        const FILES: &[$crate::Translation] =
+            $crate::__macros::include_translator_files!($crate, "lang");
+        $crate::Intl::__with_files(FILES)
+    }};
+}
+
+/// The widget's `pub fn intl()`, handing out the one [`Intl`]
+/// the crate keeps, wording by the translator files in its `lang/`,
+/// one `<language>.json` each, embedded in the build.
+///
+/// Its views and the gallery scenes that draw them word alike.
+///
+/// Invoked once, in the widget's own crate:
+/// a library it draws with takes the widget's [`Intl`].
+///
+/// A widget on the [`Widget`] trait invokes it at the crate's root
+/// and takes the handle as `me.intl()`, through `#[widget(intl)]`.
+///
+/// A crate without `lang/` fails to build.
+/// A package carrying a second file for a language fails to package:
+/// the device would read only the first, and the web neither.
+///
+/// Natively each handle words by its own files, so tests
+/// and the gallery would not show the second one going unread.
+///
+/// ```ignore
+/// bmc_wasm_sdk::intl_handle!();
+///
+/// #[widget(intl)]
+/// impl Widget for Pomodoro {
+///     fn init(me: &Building<Self>) -> Self {
+///         Self { intl: me.intl(), /* … */ }
+///     }
+/// }
+///
+/// // A gallery scene of one of its views.
+/// fn idle() -> Node {
+///     timer_view(&intl(), &Timer::Idle)
+/// }
+/// ```
+#[macro_export]
+macro_rules! intl_handle {
+    () => {
+        ::std::thread_local! {
+            static INTL: $crate::Intl = $crate::intl!();
+        }
+
+        /// What the widget words its copy through,
+        /// its translator files registered once.
+        #[must_use]
+        pub fn intl() -> $crate::Intl {
+            INTL.with($crate::Intl::clone)
+        }
+    };
 }
 
 // The proc macros name the descriptor types through the root they are handed,

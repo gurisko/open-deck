@@ -1,0 +1,6 @@
+{
+  "sdk.probe.greeting": {
+    "source": "Probe {name}",
+    "translation": "探针 {name}"
+  }
+}
