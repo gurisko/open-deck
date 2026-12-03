@@ -23,13 +23,16 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use crate::surface::{self, Surface, SurfaceName};
+use bmc_shared_utils::language::Language;
+
+use crate::surface::{self, Surface, SurfaceName, Translations};
 use crate::{check, console, formatjs, translator};
 
 /// A translator file as `verify` found it.
 #[derive(Debug)]
 pub struct Checked {
     pub file: PathBuf,
+    pub language: String,
     pub untranslated: usize,
     /// How the file lags the extraction, then what its translations get wrong.
     pub problems: Vec<String>,
@@ -44,10 +47,13 @@ pub fn run(surfaces: &[SurfaceName], repo: &Path) -> Result<ExitCode, String> {
     formatjs::require_pinned(repo)?;
     let id_pattern = formatjs::id_pattern(repo)?;
     let mut failures = 0;
-    for surface in surface::select(surfaces, repo)? {
-        let checked = verify_surface(&surface, &id_pattern)?;
+    let selected = surface::select(surfaces, repo)?;
+    for surface in &selected {
+        let checked = verify_surface(surface, &id_pattern)?;
         let count: usize = checked.iter().map(|file| file.problems.len()).sum();
-        if count == 0 {
+        if checked.is_empty() {
+            console::warn(&surface.no_messages());
+        } else if count == 0 {
             console::ok(&summary(&surface.name, &checked));
         } else {
             console::error(&format!(
@@ -64,6 +70,41 @@ pub fn run(surfaces: &[SurfaceName], repo: &Path) -> Result<ExitCode, String> {
         }
         failures += count;
     }
+    let stray = surface::stray_widget_pseudo_files(surfaces, repo, &selected)?;
+    if !stray.is_empty() {
+        let fix = console::command(&SurfaceName::Widgets.fix_command());
+        console::error(&format!(
+            "{}: {} pseudo-locale file(s) no widget files",
+            console::name("widgets"),
+            console::lit(&stray.len().to_string())
+        ));
+        for file in &stray {
+            console::details(
+                &console::path(surface::relative(repo, file)),
+                &[format!(
+                    "no widget files its pseudo-locale here; run {fix} to drop it"
+                )],
+            );
+        }
+        failures += stray.len();
+    }
+    let unchecked = surface::unchecked_pack_widget_files(surfaces, repo)?;
+    if !unchecked.is_empty() {
+        console::error(&format!(
+            "{}: {} language pack widget file(s) nothing checks",
+            console::name("widgets"),
+            console::lit(&unchecked.len().to_string())
+        ));
+        for file in &unchecked {
+            console::details(
+                &console::path(surface::relative(repo, file)),
+                &["`intl verify` does not hold a pack's widget file to the widget's English yet; \
+                   translate in the widget's own `lang/` file instead"
+                    .to_owned()],
+            );
+        }
+        failures += unchecked.len();
+    }
     Ok(if failures == 0 {
         ExitCode::SUCCESS
     } else {
@@ -76,8 +117,11 @@ pub fn run(surfaces: &[SurfaceName], repo: &Path) -> Result<ExitCode, String> {
 #[must_use]
 pub fn summary(surface: &str, checked: &[Checked]) -> String {
     let name = console::name(surface);
-    if checked.is_empty() {
-        return format!("{name}: no translator files yet");
+    if checked
+        .iter()
+        .all(|file| file.language == Language::EN_XA.tag())
+    {
+        return format!("{name}: translator files current, no language yet");
     }
     let counts: Vec<String> = checked
         .iter()
@@ -86,7 +130,7 @@ pub fn summary(surface: &str, checked: &[Checked]) -> String {
             format!(
                 "{} in {}",
                 console::lit(&file.untranslated.to_string()),
-                console::lit(&surface::language_of(&file.file))
+                console::lit(&file.language)
             )
         })
         .collect();
@@ -101,30 +145,59 @@ pub fn summary(surface: &str, checked: &[Checked]) -> String {
 }
 
 /// Each of the surface's translator files, the pseudo-locale's last, checked against its extraction.
+/// A file a device does not read whole fails for what it reports of it alone.
+/// The pseudo-locale's also carries the English a device will not translate.
+/// None for a surface with no messages, no entry in a translator file and no pseudo-locale file.
 ///
 /// # Errors
 /// The extraction's failure, or a translator file that cannot be read.
 pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked>, String> {
     let extracted = formatjs::extract(surface, id_pattern)?;
-    let fix = console::command(&surface.fix_command());
-    let by_language = surface.translator_entries()?;
+    let fix = console::command(&surface.fix_command);
+    let Translations {
+        entries: by_language,
+        refused,
+    } = surface.translations()?;
+    let nothing_filed =
+        by_language.values().all(translator::Entries::is_empty) && refused.is_empty();
+    if extracted.is_empty() && nothing_filed && !surface.pseudo_file.exists() {
+        return Ok(Vec::new());
+    }
     let mut checked: Vec<Checked> = by_language
         .iter()
         .map(|(language, entries)| {
             let mut problems = translator::stale_entries(&extracted, entries, &fix);
-            problems.extend(check::translations(&extracted, entries));
+            problems.extend(check::translations(
+                &extracted,
+                entries,
+                surface.max_english_bytes,
+            ));
             Checked {
-                file: surface.translator_file(language),
+                file: surface.translators.file(language),
+                language: language.clone(),
                 untranslated: translator::untranslated(language, &by_language).count(),
                 problems,
             }
         })
         .collect();
-    let pseudo_file = surface.pseudo_file();
-    let pseudo = translator::read_entries(&pseudo_file)?;
+    checked.extend(refused.into_iter().map(|(file, findings)| {
+        Checked {
+            language: surface.translators.language_of(&file),
+            problems: findings
+                .iter()
+                .map(|finding| format!("a device reports {finding}"))
+                .collect(),
+            file,
+            untranslated: 0,
+        }
+    }));
+    let pseudo = translator::read_entries(&surface.pseudo_file)?;
+    let mut problems = pseudo_problems(&extracted, &pseudo, &fix, surface.max_english_bytes);
+    problems.extend(check::english(&extracted, surface.max_english_bytes));
     checked.push(Checked {
-        problems: pseudo_problems(&extracted, &pseudo, &fix),
-        file: pseudo_file,
+        problems,
+        file: surface.pseudo_file.clone(),
+        language: Language::EN_XA.tag(),
         untranslated: 0,
     });
     Ok(checked)
@@ -132,13 +205,25 @@ pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked
 
 /// The pseudo-locale's file checked as a pack's is, beside its lag behind the transform:
 /// comparing it with the transform alone would pass a transform that breaks a message.
+///
+/// An entry respelled past what a device parses is left to [`check::english`].
 fn pseudo_problems(
     extracted: &translator::Extraction,
     entries: &translator::Entries,
     fix: &str,
+    max_english_bytes: usize,
 ) -> Vec<String> {
     let mut problems = translator::stale_pseudo(extracted, entries, fix);
-    problems.extend(check::translations(extracted, entries));
+    let parsed: translator::Entries = entries
+        .iter()
+        .filter(|(id, _)| {
+            extracted
+                .get(*id)
+                .is_none_or(|english| check::respelling_refusal(&english.message).is_none())
+        })
+        .map(|(id, entry)| (id.clone(), entry.clone()))
+        .collect();
+    problems.extend(check::translations(extracted, &parsed, max_english_bytes));
     problems
 }
 
@@ -154,12 +239,38 @@ mod tests {
         if let Some(entry) = entries.get_mut("aaa") {
             entry.translation = Some("[Ħḗḗŀŀǿǿ]".to_owned());
         }
-        let problems = pseudo_problems(&extracted, &entries, "fix");
+        let problems = pseudo_problems(
+            &extracted,
+            &entries,
+            "fix",
+            bmc_intl_pattern::MAX_PATTERN_BYTES_FILED,
+        );
         assert!(
             problems
                 .iter()
                 .any(|problem| problem.contains("drops {name}")),
             "{problems:?}"
+        );
+    }
+
+    #[test]
+    fn english_respelled_too_long_to_parse_is_named_once_not_again_as_its_pseudo_translation() {
+        let long = "x".repeat(4_096);
+        let extracted = Extraction::from([("aaa".to_owned(), Extracted::new(&long))]);
+        let entries = pseudo_entries(&extracted);
+        assert_eq!(
+            pseudo_problems(
+                &extracted,
+                &entries,
+                "fix",
+                bmc_intl_pattern::MAX_PATTERN_BYTES_FILED
+            ),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            check::english(&extracted, bmc_intl_pattern::MAX_PATTERN_BYTES_FILED).len(),
+            1,
+            "named as the English"
         );
     }
 }

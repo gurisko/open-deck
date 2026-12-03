@@ -491,6 +491,20 @@ fn one_file_each<K: Ord, F>(
         .collect()
 }
 
+/// What a device reports, reading a widget's translator `file` alone:
+/// why it leaves the file or one of its entries unread, as the load report words it.
+/// Empty where it reads every entry.
+///
+/// A translation that will not parse is not among them:
+/// the report counts it as invalid, not skipped.
+#[must_use]
+pub fn widget_file_findings(file: &TranslatorFile) -> Vec<String> {
+    let chain: Vec<Language> = widget_file_language(&file.language).into_iter().collect();
+    let mut report = LoadReport::default();
+    read_widget_package(std::slice::from_ref(file), &chain, &mut report);
+    report.skipped
+}
+
 /// The language a widget's `lang/<name>.json` translates into,
 /// spelt as a pack's directory is.
 ///

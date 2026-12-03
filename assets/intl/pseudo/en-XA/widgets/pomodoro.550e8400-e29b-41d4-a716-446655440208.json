@@ -1,0 +1,57 @@
+{
+  "+RoIW/1to6": {
+    "source": "Short Break",
+    "translation": "[Şħǿǿřŧ Ɓřḗḗȧȧķ]",
+    "description": "Pomodoro widget, above the time left, the timer's state during the short break between work sessions; at most 220 px at 14 px type"
+  },
+  "1eNcXUhPPD": {
+    "source": "Pomodoro",
+    "translation": "[Ƥǿǿḿǿǿḓǿǿřǿǿ]",
+    "description": "Pomodoro widget, its title; the name of the time-management technique of timed work sessions"
+  },
+  "7lBFZbfGh9": {
+    "source": "Working",
+    "translation": "[Ẇǿǿřķīƞɠ]",
+    "description": "Pomodoro widget, above the time left, the timer's state during a focused work session; at most 220 px at 14 px type"
+  },
+  "QAjh08vQw7": {
+    "source": "Long Break",
+    "translation": "[Ŀǿǿƞɠ Ɓřḗḗȧȧķ]",
+    "description": "Pomodoro widget, above the time left, the timer's state during the long break after four work sessions; at most 220 px at 14 px type"
+  },
+  "X4ORKzncyk": {
+    "source": "Short break",
+    "translation": "[Şħǿǿřŧ ƀřḗḗȧȧķ]",
+    "description": "Pomodoro widget, settings dialog, label of how long the break between work sessions lasts"
+  },
+  "Z2pgrFhvZy": {
+    "source": "Save",
+    "translation": "[Şȧȧṽḗḗ]",
+    "description": "Pomodoro widget, settings dialog, button keeping the durations as set"
+  },
+  "cPSC4pMF0z": {
+    "source": "{total, plural, one {{total} pomodoro today} other {{total} pomodoros today}}",
+    "translation": "[{total, plural, one {{total} ƥǿǿḿǿǿḓǿǿřǿǿ ŧǿǿḓȧȧẏ} other {{total} ƥǿǿḿǿǿḓǿǿřǿǿş ŧǿǿḓȧȧẏ}}]",
+    "description": "Pomodoro widget, how many work sessions were completed today; total is their count, e.g. 3"
+  },
+  "dK1Ja0umVI": {
+    "source": "Idle",
+    "translation": "[Īḓŀḗḗ]",
+    "description": "Pomodoro widget, above the time, the timer's state when stopped; at most 220 px at 14 px type"
+  },
+  "dszgMUf0wf": {
+    "source": "Work",
+    "translation": "[Ẇǿǿřķ]",
+    "description": "Pomodoro widget, settings dialog, label of how long a work session lasts"
+  },
+  "rKr7DWxAXE": {
+    "source": "Long break",
+    "translation": "[Ŀǿǿƞɠ ƀřḗḗȧȧķ]",
+    "description": "Pomodoro widget, settings dialog, label of how long the break after four work sessions lasts"
+  },
+  "zHCGfSDv7h": {
+    "source": "Settings",
+    "translation": "[Şḗḗŧŧīƞɠş]",
+    "description": "Pomodoro widget, title of the dialog setting how long work sessions and breaks last"
+  }
+}

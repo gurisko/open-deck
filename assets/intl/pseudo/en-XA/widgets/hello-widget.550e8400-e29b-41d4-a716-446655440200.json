@@ -1,0 +1,12 @@
+{
+  "Axsyr+J0rm": {
+    "source": "Primary {count}",
+    "translation": "[Ƥřīḿȧȧřẏ {count}]",
+    "description": "Example widget, label of the primary-style button; count is how often it was tapped, e.g. 3"
+  },
+  "noSksg8h4f": {
+    "source": "Buttons",
+    "translation": "[Ɓŭŭŧŧǿǿƞş]",
+    "description": "Example widget, heading of the section showing the button styles"
+  }
+}

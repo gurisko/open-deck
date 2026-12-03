@@ -31,14 +31,22 @@
 //!  - intl bump-icu4x
 //!  - intl bump-formatjs
 //!
-//! A *surface* is a source tree whose message sites are one extraction,
-//! with a translator file in each of the BMC application's language packs
-//! (`assets/intl/profile-languages/<key>/`): `system.json` for `host`,
-//! every crate that can declare copy, and `web.json` for `web`, the web app.
+//! A *surface* is a source tree whose message sites
+//! are one extraction, with a translator file per language.
 //!
-//! The device reads the packs at run time, so the translator file is the only artifact.
+//! `host`, every crate that can declare copy, and `web`,
+//! the web app, keep theirs in the BMC application's language packs
+//! (`assets/intl/profile-languages/<key>/`), as `system.json`
+//! and `web.json`.
 //!
-//! `formatjs` is the CLI `nix/intl/formatjs-cli.nix` builds, on PATH in the dev shell.
+//! The device reads the packs at run time,
+//! so the translator file is the only artifact.
+//!
+//! Each widget is a surface of its own, its files
+//! in its crate's `lang/<key>.json`, which its build embeds.
+//!
+//! `formatjs` is the CLI `nix/intl/formatjs-cli.nix` builds,
+//! on PATH in the dev shell.
 
 mod bump;
 mod check;
@@ -74,7 +82,7 @@ const HELP: Styles = clap_cargo::style::CLAP_STYLING.error(AnsiColor::Red.on_def
 struct Cli {
     #[command(subcommand)]
     command: Command,
-    /// Checkout to work in; its git toplevel when omitted.
+    /// Checkout to work in, taken as its git toplevel. The working directory's when omitted.
     #[arg(long, global = true)]
     repo: Option<PathBuf>,
 }
@@ -90,8 +98,9 @@ enum Command {
     ///
     /// Never writes a translation into a translator's file.
     /// en-XA's files under `assets/intl/pseudo/` are written whole, every entry respelled.
-    /// A language is added by adding an empty `<key>/system.json` or `<key>/web.json`
-    /// under `assets/intl/profile-languages/`.
+    /// A language is added by adding an empty translator file:
+    /// `<key>/system.json` or `<key>/web.json` under `assets/intl/profile-languages/`,
+    /// or `lang/<key>.json` in a widget's crate.
     Extract(Surfaces),
     /// Fail on a surface whose translator files are stale or broken.
     ///
@@ -99,6 +108,10 @@ enum Command {
     /// with current `source` and `description`, and every translation
     /// must parse as the runtime parses it, with the English's arguments
     /// of the same types, and none may be blank.
+    ///
+    /// A widget's English must be short enough for a device to parse,
+    /// and each pseudo-locale file under `widgets/` must be a widget's.
+    /// A profile pack may hold no `widgets/` file, as nothing checks one yet.
     ///
     /// An untranslated message fails nothing;
     /// the surface's line counts them.
@@ -160,7 +173,10 @@ struct Surfaces {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    let repo = cli.repo.unwrap_or_else(surface::repo_root);
+    let start = cli
+        .repo
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
+    let repo = surface::repo_root(&start);
     console::run(|| match &cli.command {
         Command::Extract(Surfaces { surfaces }) => extract::run(surfaces, &repo),
         Command::Verify(Surfaces { surfaces }) => verify::run(surfaces, &repo),
@@ -183,7 +199,7 @@ mod tests {
     use clap::CommandFactory;
 
     use super::*;
-    use crate::surface::{Surface, language_of, probe_surface, probe_translator_file};
+    use crate::surface::{Surface, probe_surface, probe_translator_file};
     use crate::translator::{read_entries, write_json};
 
     /// The id pattern the checkout hashes by, read as the tool reads it.
@@ -330,7 +346,7 @@ mod tests {
             panic!("one translator file, then the pseudo-locale's: {checked:?}");
         };
         assert_eq!(file.file, translator_file);
-        assert_eq!(pseudo.file, surface.pseudo_file());
+        assert_eq!(pseudo.file, surface.pseudo_file);
         assert!(pseudo.problems.is_empty(), "{checked:?}");
         assert!(
             matches!(&file.problems[..], [one] if one.contains(&id)),
@@ -358,6 +374,188 @@ mod tests {
             .into_iter()
             .flat_map(|file| file.problems)
             .collect()
+    }
+
+    #[test]
+    fn english_a_device_will_not_parse_fails_untranslated() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let opening = "Hello {name} ";
+        let english = format!(
+            "{opening}{}",
+            "x".repeat(bmc_intl_pattern::MAX_PATTERN_BYTES_SENT + 1 - opening.len())
+        );
+        let surface = Surface {
+            max_english_bytes: bmc_intl_pattern::MAX_PATTERN_BYTES_SENT,
+            ..rust_surface(root, &english)
+        };
+        let pattern = id_pattern();
+        extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+        let problems = findings(&surface, &pattern);
+        assert!(
+            problems
+                .iter()
+                .any(|problem| problem.contains("the English holds 2049 bytes, past the 2048")),
+            "{problems:?}"
+        );
+    }
+
+    #[test]
+    fn a_widget_file_a_device_leaves_unread_fails_and_is_left_alone() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let lang = root.join("lang");
+        let surface = Surface {
+            translators: surface::Translators::Dir(lang.clone()),
+            ..rust_surface(root, "Hello {name}")
+        };
+        std::fs::create_dir_all(&lang).expect("BUG: a writable temporary directory");
+        let country = lang.join("cn.json");
+        for file in [lang.join("zh.json"), country.clone()] {
+            std::fs::write(file, "{}").expect("BUG: a writable temporary directory");
+        }
+        let pattern = id_pattern();
+        extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+        assert_eq!(
+            std::fs::read_to_string(&country).expect("BUG: kept"),
+            "{}",
+            "extract writes nothing into a file a device leaves unread"
+        );
+        let checked = verify::verify_surface(&surface, &pattern).expect("BUG: readable");
+        let refused: Vec<&[String]> = checked
+            .iter()
+            .filter(|file| !file.problems.is_empty())
+            .map(|file| {
+                assert_eq!(file.file, country, "only the country's file fails");
+                &file.problems[..]
+            })
+            .collect();
+        assert_eq!(
+            refused,
+            [&["a device reports lang/cn.json: names no language CLDR knows".to_owned()][..]]
+        );
+    }
+
+    #[test]
+    fn a_widget_file_a_device_does_not_read_whole_fails_with_its_report_and_is_left_alone() {
+        let too_long = vec![b' '; bmc_intl::packs::MAX_TRANSLATOR_FILE_BYTES + 1];
+        let cases: [(&[u8], &str); 3] = [
+            (&too_long, "1048577 bytes, past the 1048576"),
+            (&[0xff], "unreadable: invalid utf-8"),
+            (
+                br#"{"aaa": {"source": "Hello {name}"}}"#,
+                "`aaa` has no `translation`",
+            ),
+        ];
+        for (bytes, reported) in cases {
+            let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+            let root = dir.path();
+            let lang = root.join("lang");
+            let surface = Surface {
+                translators: surface::Translators::Dir(lang.clone()),
+                ..rust_surface(root, "Hello {name}")
+            };
+            std::fs::create_dir_all(&lang).expect("BUG: a writable temporary directory");
+            let file = lang.join("zh.json");
+            std::fs::write(&file, bytes).expect("BUG: a writable temporary directory");
+            let pattern = id_pattern();
+            extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+            assert!(
+                std::fs::read(&file).expect("BUG: kept") == bytes,
+                "extract writes nothing into a file a device does not read whole"
+            );
+            let problems = findings(&surface, &pattern);
+            assert!(
+                problems.iter().any(|problem| problem.contains(reported)),
+                "{problems:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_pseudo_file_left_by_a_surface_with_nothing_filed_is_stale() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let surface = rust_surface(root, "Hello {name}");
+        let pattern = id_pattern();
+        extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+        write_source(root, "src/lib.rs", "fn f() {}\n");
+        assert!(
+            findings(&surface, &pattern)
+                .iter()
+                .any(|problem| problem.contains("no longer in the source")),
+            "no message and no translator file, yet the pseudo file still ships"
+        );
+    }
+
+    #[test]
+    fn a_translator_file_left_by_a_surface_with_no_messages_is_stale() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let surface = rust_surface(root, "Hello {name}");
+        let _ = empty_translator_file(root);
+        let pattern = id_pattern();
+        extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+        std::fs::remove_file(&surface.pseudo_file).expect("BUG: extract wrote it");
+        write_source(root, "src/lib.rs", "fn f() {}\n");
+        assert!(
+            findings(&surface, &pattern)
+                .iter()
+                .any(|problem| problem.contains("no longer in the source")),
+            "no message and no pseudo file, yet the translator file still holds entries"
+        );
+    }
+
+    #[test]
+    fn a_widget_file_a_device_leaves_unread_fails_with_no_messages_either() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let lang = root.join("lang");
+        write_source(root, "src/lib.rs", "fn f() {}\n");
+        std::fs::create_dir_all(&lang).expect("BUG: a writable temporary directory");
+        std::fs::write(lang.join("cn.json"), "{}").expect("BUG: a writable temporary directory");
+        let surface = Surface {
+            translators: surface::Translators::Dir(lang),
+            ..probe_surface(root, "src/**/*.rs")
+        };
+        assert!(
+            findings(&surface, &id_pattern())
+                .iter()
+                .any(|problem| problem.contains("a device reports")),
+            "not passed over as a surface with nothing yet"
+        );
+    }
+
+    #[test]
+    fn a_surface_whose_last_message_is_gone_loses_its_pseudo_file_and_then_its_checks() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let surface = rust_surface(root, "Hello {name}");
+        let translator_file = empty_translator_file(root);
+        let pattern = id_pattern();
+        extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+        write_source(root, "src/lib.rs", "fn f() {}\n");
+
+        assert!(
+            findings(&surface, &pattern)
+                .iter()
+                .any(|problem| problem.contains("no longer in the source")),
+            "a pseudo file left from the last message is stale until extract clears it"
+        );
+        extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+        assert!(!surface.pseudo_file.exists());
+        assert!(
+            read_entries(&translator_file)
+                .expect("BUG: kept")
+                .is_empty(),
+            "the translator file stays, its entries gone with their messages"
+        );
+        assert!(
+            verify::verify_surface(&surface, &pattern)
+                .expect("BUG: readable")
+                .is_empty(),
+            "nothing is left to check"
+        );
     }
 
     #[test]
@@ -398,9 +596,9 @@ mod tests {
     }
 
     #[test]
-    fn the_host_surface_skips_the_messages_of_tests() {
+    fn the_rust_test_files_are_skipped_even_in_a_checkout_under_tests() {
         let dir = tempfile::tempdir().expect("BUG: a temporary directory");
-        let root = dir.path();
+        let root = &dir.path().join("tests/repo");
         let message = |english: &str| {
             format!("fn f(intl: I) {{ format_message!(intl, default_message: \"{english}\"); }}\n")
         };
@@ -412,7 +610,7 @@ mod tests {
             &message("Fixture under tests/"),
         );
         let surface = Surface {
-            ignore: crate::surface::HOST_TEST_FILES.map(str::to_owned).to_vec(),
+            ignore: crate::surface::rust_test_files(root).collect(),
             ..probe_surface(root, "src/**/*.rs")
         };
         assert_eq!(messages(&surface), ["Copy"]);
@@ -457,8 +655,8 @@ mod tests {
         let counts: Vec<(String, usize)> = verify::verify_surface(&surface, &pattern)
             .expect("BUG: readable")
             .iter()
-            .filter(|file| file.file != surface.pseudo_file())
-            .map(|file| (language_of(&file.file), file.untranslated))
+            .filter(|file| file.file != surface.pseudo_file)
+            .map(|file| (file.language.clone(), file.untranslated))
             .collect();
         assert_eq!(
             counts,
@@ -471,6 +669,7 @@ mod tests {
     fn verify_counts_what_waits_on_the_surface_line() {
         let checked = |language: &str, untranslated| verify::Checked {
             file: format!("packs/{language}/system.json").into(),
+            language: language.to_owned(),
             untranslated,
             problems: Vec::new(),
         };
@@ -478,6 +677,21 @@ mod tests {
         assert_eq!(
             ::console::strip_ansi_codes(&line),
             "probe: translator files current; untranslated: 2 in zh"
+        );
+    }
+
+    #[test]
+    fn a_surface_with_only_its_pseudo_locale_is_translated_into_no_language() {
+        let pseudo = verify::Checked {
+            file: "pseudo/probe.json".into(),
+            language: bmc_shared_utils::language::Language::EN_XA.tag(),
+            untranslated: 0,
+            problems: Vec::new(),
+        };
+        assert_eq!(
+            ::console::strip_ansi_codes(&verify::summary("probe", &[pseudo])),
+            "probe: translator files current, no language yet",
+            "not \"everything translated\" with nothing filed"
         );
     }
 }

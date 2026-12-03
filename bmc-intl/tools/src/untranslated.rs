@@ -26,7 +26,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use crate::console;
-use crate::surface::{self, Surface, SurfaceName, git};
+use crate::surface::{self, Surface, SurfaceName, Translations, git};
 use crate::translator::{self, ByLanguage, Entries};
 
 /// The `--since` that stands for the merge request's base.
@@ -54,11 +54,17 @@ pub fn run(surfaces: &[SurfaceName], since: Option<&str>, repo: &Path) -> Result
     }
     let mut found = 0;
     for surface in surface::select(surfaces, repo)? {
-        let rows = waiting(&surface, since.as_deref().map(|rev| (repo, rev)))?;
+        let translations = surface.translations()?;
+        let rows = waiting(
+            &surface,
+            &translations,
+            since.as_deref().map(|rev| (repo, rev)),
+        )?;
         if !rows.is_empty() {
             render(&surface.name, &rows);
             found += rows.len();
         }
+        surface.warn_passed_over(repo, &translations.refused);
     }
     if found == 0 {
         let since_text = since
@@ -148,8 +154,12 @@ pub struct Waiting {
 ///
 /// # Errors
 /// A translator file that cannot be read, now or at `since`.
-pub fn waiting(surface: &Surface, since: Option<(&Path, &str)>) -> Result<Vec<Waiting>, String> {
-    let by_language = surface.translator_entries()?;
+pub fn waiting(
+    surface: &Surface,
+    translations: &Translations,
+    since: Option<(&Path, &str)>,
+) -> Result<Vec<Waiting>, String> {
+    let by_language = translations.entries.clone();
     let before = match since {
         Some((repo, rev)) => at_commit_layered(surface, &by_language, repo, rev)?,
         None => ByLanguage::new(),
@@ -189,7 +199,7 @@ fn at_commit_layered(
     languages
         .into_iter()
         .map(|language| {
-            at_commit(repo, rev, &surface.translator_file(&language))
+            at_commit(repo, rev, &surface.translators.file(&language))
                 .map(|entries| (language, entries))
         })
         .collect()
@@ -256,13 +266,17 @@ mod tests {
             &[("aaa", "Clear", Some("晴")), ("bbb", "Loading…", None)],
         );
         assert_eq!(
-            waiting(&surface::probe_surface(&root, "src/**/*.rs"), None),
+            waiting_in(&surface::probe_surface(&root, "src/**/*.rs"), None),
             Ok(vec![Waiting {
                 language: "zh".to_owned(),
                 id: "bbb".to_owned(),
                 english: "Loading…".to_owned(),
             }])
         );
+    }
+
+    fn waiting_in(surface: &Surface, since: Option<(&Path, &str)>) -> Result<Vec<Waiting>, String> {
+        waiting(surface, &surface.translations()?, since)
     }
 
     #[test]
@@ -284,7 +298,7 @@ mod tests {
                 ("override", "Rain", Some("雨")),
             ],
         );
-        let found = waiting(&surface::probe_surface(&root, "src/**/*.rs"), None)
+        let found = waiting_in(&surface::probe_surface(&root, "src/**/*.rs"), None)
             .expect("BUG: readable files");
         let listed: Vec<(&str, &str)> = found
             .iter()
@@ -308,7 +322,7 @@ mod tests {
         run_git(&root, &["add", "."]);
         run_git(&root, &["commit", "-q", "-m", "base"]);
         write_translator_file(&parent, &[("clear", "Clear", None)]);
-        let found = waiting(
+        let found = waiting_in(
             &surface::probe_surface(&root, "src/**/*.rs"),
             Some((&root, "HEAD")),
         )
@@ -337,7 +351,7 @@ mod tests {
         run_git(&root, &["add", "."]);
         run_git(&root, &["commit", "-q", "-m", "base"]);
         std::fs::remove_file(&parent).expect("BUG: just written");
-        let found = waiting(
+        let found = waiting_in(
             &surface::probe_surface(&root, "src/**/*.rs"),
             Some((&root, "HEAD")),
         )
@@ -377,7 +391,7 @@ mod tests {
                 ("new", "Rain", None),
             ],
         );
-        let found = waiting(
+        let found = waiting_in(
             &surface::probe_surface(&root, "src/**/*.rs"),
             Some((&root, "HEAD")),
         )

@@ -38,9 +38,14 @@ use formatjs_icu_messageformat_parser::{
 use crate::translator::{Entries, Extraction};
 
 /// The problems of each translated entry of `entries` against the English `extracted` holds,
-/// in id order; an untranslated entry, or one the extraction lacks, is the stale check's.
+/// in id order. An untranslated entry, or one the extraction lacks, is the stale check's.
+/// One whose English a device would not parse is passed over, as [`english`] reports it.
 #[must_use]
-pub fn translations(extracted: &Extraction, entries: &Entries) -> Vec<String> {
+pub fn translations(
+    extracted: &Extraction,
+    entries: &Entries,
+    max_english_bytes: usize,
+) -> Vec<String> {
     entries
         .iter()
         .filter_map(|(id, entry)| {
@@ -50,8 +55,41 @@ pub fn translations(extracted: &Extraction, entries: &Entries) -> Vec<String> {
                 &extracted.get(id)?.message,
             ))
         })
+        // A device reads such a message as written and never looks at its translations.
+        .filter(|(_, _, english)| english_refusal(english, max_english_bytes).is_none())
         .filter_map(|(id, translation, english)| translation_problem(id, english, translation))
         .collect()
+}
+
+/// The messages of `extracted`, in id order, whose English
+/// is past `max_english_bytes`, nested deeper than a device parses,
+/// or respelled for en-XA past what a device parses.
+#[must_use]
+pub fn english(extracted: &Extraction, max_english_bytes: usize) -> Vec<String> {
+    extracted
+        .iter()
+        .filter_map(|(id, message)| {
+            if let Some(why) = english_refusal(&message.message, max_english_bytes) {
+                return Some(format!("{id}: the English {why}"));
+            }
+            let why = respelling_refusal(&message.message)?;
+            Some(format!("{id}: the English, respelled for en-XA, {why}"))
+        })
+        .collect()
+}
+
+/// Why `english` is not a device's to parse on a surface whose English may run to `max_english_bytes`.
+/// Never past the filed limit, beyond which the parser's stack would overflow.
+fn english_refusal(english: &str, max_english_bytes: usize) -> Option<String> {
+    pattern_refusal(english, max_english_bytes.min(MAX_PATTERN_BYTES_FILED))
+}
+
+/// Why the en-XA respelling of `english` is not a device's to parse.
+/// The pseudo-locale stands in for a wordier language,
+/// so the English leaves a translation that much room.
+#[must_use]
+pub fn respelling_refusal(english: &str) -> Option<String> {
+    pattern_refusal(&bmc_intl_pseudo::respell(english), MAX_PATTERN_BYTES_FILED)
 }
 
 /// What a translation may not do in the translator's terms,
@@ -67,9 +105,6 @@ fn translation_problem(id: &str, english: &str, translation: &str) -> Option<Str
     // which no guard catches.
     if let Some(why) = pattern_refusal(translation, MAX_PATTERN_BYTES_FILED) {
         return Some(format!("{id}: the translation {why}"));
-    }
-    if let Some(why) = pattern_refusal(english, MAX_PATTERN_BYTES_FILED) {
-        return Some(format!("{id}: the English {why}"));
     }
     let translated = match parse_pattern(translation) {
         Ok(ast) => ast,
@@ -243,8 +278,17 @@ fn structurally_same(
 mod tests {
     use super::*;
     use crate::translator::{Entry, Extracted};
+    use bmc_intl_pattern::MAX_PATTERN_BYTES_SENT;
 
     fn problems(cases: &[(&str, &str, Option<&str>)]) -> Vec<String> {
+        problems_within(cases, MAX_PATTERN_BYTES_FILED)
+    }
+
+    /// The translation problems of `cases` on a surface whose English may run to `max_english_bytes`.
+    fn problems_within(
+        cases: &[(&str, &str, Option<&str>)],
+        max_english_bytes: usize,
+    ) -> Vec<String> {
         let (extracted, entries) = cases
             .iter()
             .map(|(id, english, translation)| {
@@ -254,7 +298,7 @@ mod tests {
                 )
             })
             .unzip::<_, _, Extraction, Entries>();
-        translations(&extracted, &entries)
+        translations(&extracted, &entries, max_english_bytes)
     }
 
     #[test]
@@ -424,10 +468,66 @@ mod tests {
     #[test]
     fn an_english_too_long_to_parse_is_named_as_the_english() {
         let long = "Probe ".repeat(MAX_PATTERN_BYTES_FILED);
-        let found = problems(&[("long", &long, Some("探针"))]);
+        let extracted = Extraction::from([("long".to_owned(), Extracted::new(&long))]);
+        let found = english(&extracted, MAX_PATTERN_BYTES_FILED);
         assert!(
             matches!(&found[..], [one] if one.starts_with("long: the English holds")),
             "{found:?}"
+        );
+    }
+
+    #[test]
+    fn an_english_whose_respelling_is_too_long_to_parse_is_named_as_the_english() {
+        let long = "x".repeat(4_096);
+        let extracted = Extraction::from([("long".to_owned(), Extracted::new(&long))]);
+        let found = english(&extracted, MAX_PATTERN_BYTES_FILED);
+        assert!(
+            matches!(&found[..], [one] if one.starts_with("long: the English, respelled for en-XA, holds")),
+            "{found:?}"
+        );
+    }
+
+    #[test]
+    fn a_translation_of_english_too_long_to_parse_leaves_it_to_the_english_check() {
+        let long = "Probe ".repeat(MAX_PATTERN_BYTES_FILED);
+        assert_eq!(
+            problems(&[("long", &long, Some(&long))]),
+            Vec::<String>::new(),
+            "reported once per message, not once per translator file, however long its translation"
+        );
+    }
+
+    #[test]
+    fn english_past_the_filed_limit_is_caught_once_whatever_the_surfaces_limit() {
+        let long = "x".repeat(MAX_PATTERN_BYTES_FILED + 1);
+        let unbounded = usize::MAX;
+        assert_eq!(
+            problems_within(&[("long", &long, Some("{broken"))], unbounded),
+            Vec::<String>::new(),
+            "its translations are passed over"
+        );
+        let extracted = Extraction::from([("long".to_owned(), Extracted::new(&long))]);
+        assert_eq!(
+            english(&extracted, unbounded).len(),
+            1,
+            "and the English reported"
+        );
+    }
+
+    #[test]
+    fn a_widget_message_a_device_reads_as_written_has_its_translations_unchecked() {
+        let opening = "Hello ";
+        let english = format!(
+            "{opening}{}",
+            "x".repeat(MAX_PATTERN_BYTES_SENT + 1 - opening.len())
+        );
+        assert_eq!(
+            problems_within(
+                &[("long", &english, Some("{broken"))],
+                MAX_PATTERN_BYTES_SENT
+            ),
+            Vec::<String>::new(),
+            "the device never looks at a translation of English past what it parses"
         );
     }
 

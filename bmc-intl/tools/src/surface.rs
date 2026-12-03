@@ -23,6 +23,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use bmc_intl::{Digest, TranslatorFile};
+use bmc_intl_pattern::{MAX_PATTERN_BYTES_FILED, MAX_PATTERN_BYTES_SENT};
 use bmc_shared_utils::language::Language;
 use clap::ValueEnum;
 use icu_locale::LocaleFallbacker;
@@ -42,56 +44,134 @@ fn pseudo_pack(repo: &Path) -> PathBuf {
         .join(Language::EN_XA.tag())
 }
 
+/// Where the pseudo-locale's pack files each widget's catalog, by uid.
+fn widget_pseudo_dir(repo: &Path) -> PathBuf {
+    pseudo_pack(repo).join("widgets")
+}
+
 /// A crate that depends on one of these can declare host copy:
 /// `format_message!` through the formatter, `message_descriptor!` through the lazy-message crate.
 const MESSAGE_CRATES: [&str; 2] = ["bmc-intl", "bmc-intl-message"];
 
 /// Where a module's tests live, as the repository lays them out: `name/tests.rs`,
 /// or `name/tests/` once they grow. A test's messages are fixtures, not copy.
-pub const HOST_TEST_FILES: [&str; 2] = ["**/tests.rs", "**/tests/**"];
+const RUST_TEST_FILES: [&str; 2] = ["src/**/tests.rs", "src/**/tests/**"];
+
+/// The [`RUST_TEST_FILES`] of the crate in `dir`.
+/// formatjs matches an ignore against the whole path:
+/// a bare `**/tests/**` would skip every file
+/// of a checkout under a `tests/` directory.
+pub fn rust_test_files(dir: &Path) -> impl Iterator<Item = String> {
+    RUST_TEST_FILES
+        .map(|glob| dir.join(glob).display().to_string())
+        .into_iter()
+}
+
+/// The cargo workspaces whose members with a `manifest.json`
+/// beside their `Cargo.toml` are widgets.
+const WIDGET_WORKSPACES: [&str; 2] = ["widgets-wasm", "widgets-wasm-examples"];
 
 /// A surface as the command line names it, so a name
 /// that is not one is refused before any work.
-#[derive(Clone, Copy, ValueEnum)]
+#[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum SurfaceName {
     /// Every crate that can declare copy.
     Host,
     /// The web app.
     Web,
+    /// Every widget, one surface each.
+    Widgets,
 }
 
-#[derive(Debug)]
-pub struct Surface {
-    pub name: String,
-    /// Globs of the sources, as `formatjs extract` takes them.
-    pub sources: Vec<String>,
-    /// The language packs, one `<key>/` directory each, holding the surface's translator files.
-    pub packs: PathBuf,
-    /// Each pack's translator file for the surface.
-    pub file_name: &'static str,
-    /// Where the pseudo-locale's translator file for the surface goes, under `file_name`.
-    pub pseudo: PathBuf,
-    /// Globs `formatjs extract` skips.
-    pub ignore: Vec<String>,
+impl SurfaceName {
+    pub fn fix_command(self) -> String {
+        let name = self
+            .to_possible_value()
+            .expect("BUG: no surface name is skipped");
+        format!("just intl::extract {}", name.get_name())
+    }
 }
 
-impl Surface {
-    /// One per language besides English; a language is added by adding its pack's file.
+/// Where a surface's translator files lie,
+/// one per language besides English.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Translators {
+    /// In the language packs under `root`,
+    /// one `<key>/` directory each, as `<key>/<file_name>`.
+    Packs {
+        root: PathBuf,
+        file_name: &'static str,
+    },
+    /// Side by side in one directory, as `<key>.json`.
+    /// A device reads one only once it has that language's pack,
+    /// so a file may wait for a pack a later release brings.
+    Dir(PathBuf),
+}
+
+/// What a device reports reading `bytes`
+/// as a widget's file for `language`.
+#[must_use]
+pub fn widget_file_findings(language: &str, bytes: Vec<u8>) -> Vec<String> {
+    let file = TranslatorFile::new(language.to_owned(), Digest::default(), move || {
+        Ok(bytes.clone())
+    });
+    bmc_intl::packs::widget_file_findings(&file)
+}
+
+/// A translator file a device does not read whole,
+/// with what it reports of it.
+pub type Refused = (PathBuf, Vec<String>);
+
+/// The translator files, parted by whether
+/// a device reads each whole.
+#[derive(Debug, Default)]
+pub struct Judged {
+    pub files: Vec<PathBuf>,
+    pub refused: Vec<Refused>,
+}
+
+impl Translators {
+    /// Every translator file, judged as a device reads it, each half sorted.
+    /// A pack's files are judged as the pack loads, so only a widget's are read here.
     ///
     /// # Errors
-    /// The packs' directory named, when it is there but cannot be listed.
-    pub fn translator_files(&self) -> Result<Vec<PathBuf>, String> {
-        let listing = match std::fs::read_dir(&self.packs) {
+    /// The directory named, when it is there but cannot be listed,
+    /// or a widget's file it lists that cannot be read.
+    pub fn judged(&self) -> Result<Judged, String> {
+        let mut judged = Judged::default();
+        for file in self.listed()? {
+            let findings = match self {
+                Self::Packs { .. } => Vec::new(),
+                Self::Dir(_) => {
+                    let bytes = std::fs::read(&file).map_err(|error| console::at(&file, error))?;
+                    widget_file_findings(&self.language_of(&file), bytes)
+                }
+            };
+            if findings.is_empty() {
+                judged.files.push(file);
+            } else {
+                judged.refused.push((file, findings));
+            }
+        }
+        Ok(judged)
+    }
+
+    /// Every file of the kind the directory holds, sorted.
+    fn listed(&self) -> Result<Vec<PathBuf>, String> {
+        let (Self::Packs { root, .. } | Self::Dir(root)) = self;
+        let listing = match std::fs::read_dir(root) {
             Ok(listing) => listing,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-            Err(error) => return Err(console::at(&self.packs, error)),
+            Err(error) => return Err(console::at(root, error)),
         };
         let mut files = Vec::new();
         for entry in listing {
-            let file = entry
-                .map_err(|error| console::at(&self.packs, error))?
-                .path()
-                .join(self.file_name);
+            let path = entry.map_err(|error| console::at(root, error))?.path();
+            let file = match self {
+                Self::Packs { file_name, .. } => path.join(file_name),
+                Self::Dir(_) if path.extension().is_some_and(|ext| ext == "json") => path,
+                Self::Dir(_) => continue,
+            };
             if file.is_file() {
                 files.push(file);
             }
@@ -100,42 +180,87 @@ impl Surface {
         Ok(files)
     }
 
-    /// The entries of every translator file the surface has.
-    ///
-    /// # Errors
-    /// As [`Self::translator_files`], or a translator file that cannot be read.
-    pub fn translator_entries(&self) -> Result<ByLanguage, String> {
-        self.translator_files()?
-            .iter()
-            .map(|file| Ok((language_of(file), read_entries(file)?)))
-            .collect()
+    /// `language`'s translator file, whether or not it exists.
+    #[must_use]
+    pub fn file(&self, language: &str) -> PathBuf {
+        match self {
+            Self::Packs { root, file_name } => root.join(language).join(file_name),
+            Self::Dir(dir) => dir.join(format!("{language}.json")),
+        }
     }
 
-    /// `language`'s translator file for the surface, whether or not it exists.
+    /// The language `translator_file` translates into, as its place names it.
     #[must_use]
-    pub fn translator_file(&self, language: &str) -> PathBuf {
-        self.packs.join(language).join(self.file_name)
-    }
-
-    #[must_use]
-    pub fn pseudo_file(&self) -> PathBuf {
-        self.pseudo.join(self.file_name)
-    }
-
-    #[must_use]
-    pub fn fix_command(&self) -> String {
-        format!("just intl::extract {}", self.name)
+    pub fn language_of(&self, translator_file: &Path) -> String {
+        let name = match self {
+            Self::Packs { .. } => translator_file.parent().and_then(Path::file_name),
+            Self::Dir(_) => translator_file.file_stem(),
+        };
+        name.map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default()
     }
 }
 
-/// The language a translator file translates into, as its pack's directory names it.
-#[must_use]
-pub fn language_of(translator_file: &Path) -> String {
-    translator_file
-        .parent()
-        .and_then(Path::file_name)
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default()
+/// A surface's translator files, read once.
+#[derive(Debug)]
+pub struct Translations {
+    pub entries: ByLanguage,
+    pub refused: Vec<Refused>,
+}
+
+#[derive(Debug)]
+pub struct Surface {
+    pub name: String,
+    /// Globs of the sources, as `formatjs extract` takes them.
+    pub sources: Vec<String>,
+    pub translators: Translators,
+    /// The pseudo-locale's translator file for the surface,
+    /// which `intl extract` writes whole.
+    pub pseudo_file: PathBuf,
+    /// Globs `formatjs extract` skips.
+    pub ignore: Vec<String>,
+    /// What brings the surface's translator files up to date.
+    pub fix_command: String,
+    /// The longest English whose translations a device uses.
+    /// A device shows a widget's longer English as written.
+    pub max_english_bytes: usize,
+}
+
+impl Surface {
+    /// The warning for a surface with nothing to translate yet.
+    #[must_use]
+    pub fn no_messages(&self) -> String {
+        format!("{}: no messages yet", console::name(&self.name))
+    }
+
+    /// Warn of each translator file the tool passed over,
+    /// as a device does not read it whole, with what the device reports.
+    pub fn warn_passed_over(&self, repo: &Path, refused: &[Refused]) {
+        if !refused.is_empty() {
+            console::warn(&format!(
+                "{}: {} translator file(s) passed over, as a device does not read them whole",
+                console::name(&self.name),
+                console::lit(&refused.len().to_string())
+            ));
+        }
+        for (file, findings) in refused {
+            console::details(&console::path(relative(repo, file)), findings);
+        }
+    }
+
+    /// The entries of every translator file a device
+    /// reads whole, and the files it does not.
+    ///
+    /// # Errors
+    /// As [`Translators::judged`], or a translator file that cannot be read.
+    pub fn translations(&self) -> Result<Translations, String> {
+        let Judged { files, refused } = self.translators.judged()?;
+        let entries = files
+            .iter()
+            .map(|file| Ok((self.translators.language_of(file), read_entries(file)?)))
+            .collect::<Result<_, String>>()?;
+        Ok(Translations { entries, refused })
+    }
 }
 
 /// The languages `language`'s pack layers over, nearest first: `zh` for `zh-SG`.
@@ -171,10 +296,37 @@ struct Package {
     targets: Vec<Target>,
 }
 
+impl Package {
+    fn dir(&self) -> &Path {
+        self.manifest_path.parent().unwrap_or(Path::new(""))
+    }
+
+    fn sources(&self) -> String {
+        self.dir().join("src/**/*.rs").display().to_string()
+    }
+}
+
+/// The globs of the `crates`' sources, sorted.
+fn sources_of(crates: &[&Package]) -> Vec<String> {
+    let mut sources: Vec<String> = crates.iter().map(|package| package.sources()).collect();
+    sources.sort();
+    sources
+}
+
+/// The globs of the `crates`' tests, which `formatjs extract` skips.
+fn test_files_of(crates: &[&Package]) -> Vec<String> {
+    crates
+        .iter()
+        .flat_map(|package| rust_test_files(package.dir()))
+        .collect()
+}
+
 #[derive(Deserialize)]
 struct Dependency {
     name: String,
     kind: Option<String>,
+    /// Where a path dependency's package lies.
+    path: Option<PathBuf>,
 }
 
 #[derive(Deserialize)]
@@ -197,17 +349,20 @@ pub fn git(dir: &Path, args: &[&str]) -> Result<Output, String> {
         .map_err(|error| console::spawn_failed("git", &error))
 }
 
-/// The checkout the command runs in: its git toplevel, else the working directory.
+/// The checkout `start` is in: its git toplevel, else `start` itself.
 /// Not derived from this binary, which the nix app runs from the store.
+///
+/// The toplevel is the path cargo names packages by,
+/// so a path the tool builds and one cargo hands it share their root.
 #[must_use]
-pub fn repo_root() -> PathBuf {
-    let current = std::env::current_dir().unwrap_or_default();
-    git(&current, &["rev-parse", "--show-toplevel"])
+pub fn repo_root(start: &Path) -> PathBuf {
+    git(start, &["rev-parse", "--show-toplevel"])
         .ok()
         .filter(|output| output.status.success())
-        .map_or(current, |output| {
-            PathBuf::from(String::from_utf8_lossy(&output.stdout).trim())
-        })
+        .map_or_else(
+            || start.to_owned(),
+            |output| PathBuf::from(String::from_utf8_lossy(&output.stdout).trim()),
+        )
 }
 
 /// `path` as the checkout names it, when it is inside.
@@ -219,26 +374,78 @@ pub fn relative<'a>(repo: &Path, path: &'a Path) -> &'a Path {
 /// The named surfaces, or every surface when no names are given.
 ///
 /// # Errors
-/// Why `cargo metadata` failed, which the host surface is read from.
+/// Why `cargo metadata` failed, which the host and widget surfaces
+/// are read from, or a widget manifest that does not load.
 pub fn select(names: &[SurfaceName], repo: &Path) -> Result<Vec<Surface>, String> {
-    let names = if names.is_empty() {
+    let mut surfaces = Vec::new();
+    for name in named(names) {
+        surfaces.extend(surfaces_named(*name, repo)?);
+    }
+    Ok(surfaces)
+}
+
+/// `names`, or every surface's when none are given.
+fn named(names: &[SurfaceName]) -> &[SurfaceName] {
+    if names.is_empty() {
         SurfaceName::value_variants()
     } else {
         names
-    };
-    names.iter().map(|name| surface(*name, repo)).collect()
+    }
 }
 
-fn surface(name: SurfaceName, repo: &Path) -> Result<Surface, String> {
-    Ok(match name {
-        SurfaceName::Host => Surface {
-            name: "host".to_owned(),
-            sources: host_sources(&workspace_packages(repo)?),
-            packs: repo.join(PROFILE_PACKS),
-            file_name: "system.json",
-            pseudo: pseudo_pack(repo),
-            ignore: HOST_TEST_FILES.map(str::to_owned).to_vec(),
-        },
+/// The pseudo-locale files that no widget among the `surfaces` selected by `names` files.
+/// Only a run over every widget can tell a stray one, so a run without them finds none.
+///
+/// # Errors
+/// The pseudo-locale's widget directory, when it is there but cannot be listed.
+pub fn stray_widget_pseudo_files(
+    names: &[SurfaceName],
+    repo: &Path,
+    surfaces: &[Surface],
+) -> Result<Vec<PathBuf>, String> {
+    if !named(names).contains(&SurfaceName::Widgets) {
+        return Ok(Vec::new());
+    }
+    let mut files = Translators::Dir(widget_pseudo_dir(repo)).listed()?;
+    files.retain(|file| !surfaces.iter().any(|surface| surface.pseudo_file == *file));
+    Ok(files)
+}
+
+/// The translator files of the profile packs' `widgets/` directories,
+/// which no surface holds to a widget's English yet.
+/// Only a run over the widgets looks for them.
+///
+/// # Errors
+/// The packs' root or a pack's `widgets/`, when it is there but cannot be listed.
+pub fn unchecked_pack_widget_files(
+    names: &[SurfaceName],
+    repo: &Path,
+) -> Result<Vec<PathBuf>, String> {
+    if !named(names).contains(&SurfaceName::Widgets) {
+        return Ok(Vec::new());
+    }
+    let root = repo.join(PROFILE_PACKS);
+    let packs = match std::fs::read_dir(&root) {
+        Ok(listing) => listing,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(console::at(&root, error)),
+    };
+    let mut files = Vec::new();
+    for pack in packs {
+        let pack = pack.map_err(|error| console::at(&root, error))?.path();
+        if !pack.is_dir() {
+            continue;
+        }
+        files.extend(Translators::Dir(pack.join("widgets")).listed()?);
+    }
+    files.sort();
+    Ok(files)
+}
+
+fn surfaces_named(name: SurfaceName, repo: &Path) -> Result<Vec<Surface>, String> {
+    Ok(vec![match name {
+        SurfaceName::Host => host_surface(repo, &workspace_packages(&repo.join("Cargo.toml"))?),
+        SurfaceName::Widgets => return widget_surfaces(repo),
         SurfaceName::Web => Surface {
             name: "web".to_owned(),
             sources: vec![
@@ -246,20 +453,166 @@ fn surface(name: SurfaceName, repo: &Path) -> Result<Surface, String> {
                     .display()
                     .to_string(),
             ],
-            packs: repo.join(PROFILE_PACKS),
-            file_name: "web.json",
-            pseudo: pseudo_pack(repo),
+            translators: Translators::Packs {
+                root: repo.join(PROFILE_PACKS),
+                file_name: "web.json",
+            },
+            pseudo_file: pseudo_pack(repo).join("web.json"),
             // A spec's messages are fixtures, not copy.
             ignore: vec!["**/*.d.ts".to_owned(), "**/*.spec.{ts,tsx}".to_owned()],
+            fix_command: name.fix_command(),
+            max_english_bytes: MAX_PATTERN_BYTES_FILED,
         },
-    })
+    }])
 }
 
-/// Every member of the root workspace, as `cargo metadata` describes it.
+/// The host's surface over the [`host_crates`] of the workspace's `packages`.
+fn host_surface(repo: &Path, packages: &[Package]) -> Surface {
+    let crates = host_crates(packages);
+    Surface {
+        name: "host".to_owned(),
+        sources: sources_of(&crates),
+        translators: Translators::Packs {
+            root: repo.join(PROFILE_PACKS),
+            file_name: "system.json",
+        },
+        pseudo_file: pseudo_pack(repo).join("system.json"),
+        ignore: test_files_of(&crates),
+        fix_command: SurfaceName::Host.fix_command(),
+        max_english_bytes: MAX_PATTERN_BYTES_FILED,
+    }
+}
+
+/// One surface per widget of the [`WIDGET_WORKSPACES`],
+/// named as its crate, with its translator files in its `lang/`
+/// and the pseudo-locale's filed under its manifest's uid,
+/// as a device looks it up, labelled with the crate's name.
+///
+/// # Errors
+/// As [`workspace_packages`], a widget manifest that does not load,
+/// or two widgets that [`refuse_shared`] refuses.
+fn widget_surfaces(repo: &Path) -> Result<Vec<Surface>, String> {
+    let mut found = Vec::new();
+    for workspace in WIDGET_WORKSPACES {
+        let members = workspace_packages(&repo.join(workspace).join("Cargo.toml"))?;
+        found.extend(found_in(repo, &members)?);
+    }
+    refuse_shared(&found)?;
+    let mut surfaces: Vec<Surface> = found.into_iter().map(|widget| widget.surface).collect();
+    surfaces.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(surfaces)
+}
+
+/// The widgets among a workspace's `members`: those with a `manifest.json` beside their `Cargo.toml`.
+///
+/// # Errors
+/// A widget manifest that does not load.
+fn found_in(repo: &Path, members: &[Package]) -> Result<Vec<Found>, String> {
+    let mut found = Vec::new();
+    for widget in members {
+        let manifest = widget.dir().join("manifest.json");
+        if !manifest.is_file() {
+            continue;
+        }
+        let uid = widget_uid(&manifest)?;
+        found.push(Found {
+            dir: relative(repo, widget.dir()).to_owned(),
+            surface: widget_surface(repo, widget, members, &uid),
+            uid,
+        });
+    }
+    Ok(found)
+}
+
+/// The surface of `widget`, one of the workspace's `members`, whose manifest names `uid`.
+fn widget_surface(repo: &Path, widget: &Package, members: &[Package], uid: &str) -> Surface {
+    let crates = widget_crates(widget, members);
+    Surface {
+        name: widget.name.clone(),
+        sources: sources_of(&crates),
+        translators: Translators::Dir(widget.dir().join("lang")),
+        pseudo_file: widget_pseudo_dir(repo).join(format!("{}.{uid}.json", widget.name)),
+        ignore: test_files_of(&crates),
+        fix_command: SurfaceName::Widgets.fix_command(),
+        max_english_bytes: MAX_PATTERN_BYTES_SENT,
+    }
+}
+
+/// A widget as discovery found it.
+struct Found {
+    dir: PathBuf,
+    uid: String,
+    surface: Surface,
+}
+
+/// Two widgets may share neither a crate name, under which both would report,
+/// nor a uid, for which a device would read neither's pseudo-locale file
+/// and would give both the same pack translations.
+///
+/// # Errors
+/// The first two widgets that share one, by their directories.
+fn refuse_shared(found: &[Found]) -> Result<(), String> {
+    for (index, widget) in found.iter().enumerate() {
+        for other in found.iter().skip(index + 1) {
+            let shared = if widget.surface.name == other.surface.name {
+                format!("the crate name {}", widget.surface.name)
+            } else if widget.uid == other.uid {
+                format!("the uid {}", widget.uid)
+            } else {
+                continue;
+            };
+            return Err(format!(
+                "{} and {} share {shared}",
+                widget.dir.display(),
+                other.dir.display()
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// `widget` and every one of the workspace's `members`
+/// it depends on, directly or through another,
+/// leaving out a dependency only its tests have.
+fn widget_crates<'a>(widget: &'a Package, members: &'a [Package]) -> Vec<&'a Package> {
+    let mut reached = vec![widget];
+    let mut next = 0;
+    while let Some(&package) = reached.get(next) {
+        for path in package
+            .dependencies
+            .iter()
+            .filter(|dep| dep.kind.is_none())
+            .filter_map(|dep| dep.path.as_deref())
+        {
+            if let Some(member) = members.iter().find(|member| member.dir() == path)
+                && !reached.iter().any(|seen| seen.name == member.name)
+            {
+                reached.push(member);
+            }
+        }
+        next += 1;
+    }
+    reached
+}
+
+/// The uid in canonical form, the only one
+/// a device files a widget's translations under.
+///
+/// # Errors
+/// Why the manifest does not load.
+fn widget_uid(manifest: &Path) -> Result<String, String> {
+    let text = std::fs::read_to_string(manifest).map_err(|error| console::at(manifest, error))?;
+    text.parse::<bmc_widget_manifest::Manifest>()
+        .map(|loaded| loaded.uid.hyphenated().to_string())
+        .map_err(|error| console::at(manifest, error))
+}
+
+/// Every member of the workspace `manifest` roots,
+/// as `cargo metadata` describes it.
 ///
 /// # Errors
 /// What `cargo metadata` printed when it failed.
-fn workspace_packages(repo: &Path) -> Result<Vec<Package>, String> {
+fn workspace_packages(manifest: &Path) -> Result<Vec<Package>, String> {
     let output = Command::new("cargo")
         .args([
             "metadata",
@@ -269,7 +622,7 @@ fn workspace_packages(repo: &Path) -> Result<Vec<Package>, String> {
             "--offline",
             "--manifest-path",
         ])
-        .arg(repo.join("Cargo.toml"))
+        .arg(manifest)
         .output()
         .map_err(|error| console::spawn_failed("cargo", &error))?;
     if !output.status.success() {
@@ -282,7 +635,7 @@ fn workspace_packages(repo: &Path) -> Result<Vec<Package>, String> {
         .map_err(|error| format!("cargo metadata: {error}"))
 }
 
-/// The `src/**/*.rs` glob of every package that can declare host copy:
+/// Every package that can declare host copy:
 /// one with a [`MESSAGE_CRATES`] member among its normal dependencies.
 ///
 /// A proc macro runs at build time and shows nothing on a device,
@@ -292,8 +645,8 @@ fn workspace_packages(repo: &Path) -> Result<Vec<Package>, String> {
 /// The message crates themselves are left out, and so is this tool,
 /// their own tests' messages being fixtures too.
 #[must_use]
-fn host_sources(packages: &[Package]) -> Vec<String> {
-    let mut sources: Vec<String> = packages
+fn host_crates(packages: &[Package]) -> Vec<&Package> {
+    packages
         .iter()
         .filter(|package| !MESSAGE_CRATES.contains(&package.name.as_str()))
         .filter(|package| package.name != env!("CARGO_PKG_NAME"))
@@ -309,18 +662,7 @@ fn host_sources(packages: &[Package]) -> Vec<String> {
                 .iter()
                 .any(|dep| MESSAGE_CRATES.contains(&dep.name.as_str()) && dep.kind.is_none())
         })
-        .map(|package| {
-            package
-                .manifest_path
-                .parent()
-                .unwrap_or(Path::new(""))
-                .join("src/**/*.rs")
-                .display()
-                .to_string()
-        })
-        .collect();
-    sources.sort();
-    sources
+        .collect()
 }
 
 /// A surface named `probe` over `root`'s `sources` glob, its packs in `root/packs`.
@@ -329,17 +671,23 @@ pub fn probe_surface(root: &Path, sources: &str) -> Surface {
     Surface {
         name: "probe".to_owned(),
         sources: vec![root.join(sources).display().to_string()],
-        packs: root.join("packs"),
-        file_name: "system.json",
-        pseudo: root.join("pseudo"),
+        translators: Translators::Packs {
+            root: root.join("packs"),
+            file_name: "system.json",
+        },
+        pseudo_file: root.join("pseudo/system.json"),
         ignore: Vec::new(),
+        fix_command: "just intl::extract probe".to_owned(),
+        max_english_bytes: MAX_PATTERN_BYTES_FILED,
     }
 }
 
 /// The probe surface's translator file for `language`.
 #[cfg(test)]
 pub fn probe_translator_file(root: &Path, language: &str) -> PathBuf {
-    probe_surface(root, "src/**/*.rs").translator_file(language)
+    probe_surface(root, "src/**/*.rs")
+        .translators
+        .file(language)
 }
 
 #[cfg(test)]
@@ -362,12 +710,271 @@ mod tests {
                 .map(|dep| Dependency {
                     name: (*dep).to_owned(),
                     kind: dep_kind.map(str::to_owned),
+                    path: None,
                 })
                 .collect(),
             targets: vec![Target {
                 kind: vec![kind.to_owned()],
             }],
         }
+    }
+
+    /// A library at `path` under `root`, depending on `deps` by path, each `(path, kind)`.
+    fn member(root: &Path, path: &str, deps: &[(&str, Option<&str>)]) -> Package {
+        Package {
+            name: path.to_owned(),
+            manifest_path: root.join(path).join("Cargo.toml"),
+            dependencies: deps
+                .iter()
+                .map(|(dep, kind)| Dependency {
+                    name: (*dep).to_owned(),
+                    kind: kind.map(str::to_owned),
+                    path: Some(root.join(dep)),
+                })
+                .collect(),
+            targets: vec![Target {
+                kind: vec!["lib".to_owned()],
+            }],
+        }
+    }
+
+    /// A widget found at `dir` under the crate `name`, its manifest naming `uid`.
+    fn found(dir: &str, name: &str, uid: &str) -> Found {
+        Found {
+            dir: dir.into(),
+            uid: uid.to_owned(),
+            surface: Surface {
+                name: name.to_owned(),
+                ..probe_surface(Path::new("/widgets"), "src/**/*.rs")
+            },
+        }
+    }
+
+    #[test]
+    fn two_widgets_under_one_crate_name_are_refused_by_their_directories() {
+        let refused = refuse_shared(&[
+            found("widgets-wasm/probe", "probe", "uid-a"),
+            found("widgets-wasm/other", "other", "uid-b"),
+            found("widgets-wasm-examples/probe", "probe", "uid-c"),
+        ]);
+        assert_eq!(
+            refused,
+            Err(
+                "widgets-wasm/probe and widgets-wasm-examples/probe share the crate name probe"
+                    .to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn two_widgets_under_one_uid_are_refused_by_their_directories() {
+        let refused = refuse_shared(&[
+            found("widgets-wasm/probe", "probe", "uid-a"),
+            found("widgets-wasm-examples/copy", "copy", "uid-a"),
+        ]);
+        assert_eq!(
+            refused,
+            Err("widgets-wasm/probe and widgets-wasm-examples/copy share the uid uid-a".to_owned())
+        );
+    }
+
+    #[test]
+    fn widgets_sharing_nothing_pass() {
+        let passed = refuse_shared(&[
+            found("widgets-wasm/probe", "probe", "uid-a"),
+            found("widgets-wasm-examples/other", "other", "uid-b"),
+        ]);
+        assert_eq!(passed, Ok(()));
+    }
+
+    #[test]
+    fn a_widget_surface_files_where_a_device_reads_under_the_widget_limit() {
+        let repo = Path::new("/repo");
+        let widgets = repo.join("widgets-wasm");
+        let probe = member(&widgets, "probe", &[]);
+        let surface = widget_surface(repo, &probe, std::slice::from_ref(&probe), "uid-a");
+        assert_eq!(
+            surface.pseudo_file,
+            repo.join("assets/intl/pseudo/en-XA/widgets/probe.uid-a.json")
+        );
+        assert_eq!(
+            surface.translators,
+            Translators::Dir(widgets.join("probe/lang")),
+            "the directory `intl_handle!()` embeds"
+        );
+        assert_eq!(surface.max_english_bytes, MAX_PATTERN_BYTES_SENT);
+    }
+
+    #[test]
+    fn a_pseudo_locale_file_no_widget_files_is_stray_to_a_run_over_every_widget() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let repo = dir.path();
+        let probe = member(&repo.join("widgets-wasm"), "probe", &[]);
+        let surfaces = [widget_surface(
+            repo,
+            &probe,
+            std::slice::from_ref(&probe),
+            "uid-a",
+        )];
+        let stray = widget_pseudo_dir(repo).join("uid-gone.json");
+        for file in [
+            &surfaces[0].pseudo_file,
+            &stray,
+            &widget_pseudo_dir(repo).join("README.md"),
+        ] {
+            crate::translator::write_json(file, &crate::translator::Entries::new())
+                .expect("BUG: a writable temporary directory");
+        }
+        let found = |names: &[SurfaceName]| {
+            stray_widget_pseudo_files(names, repo, &surfaces).expect("BUG: a listable directory")
+        };
+        assert_eq!(found(&[SurfaceName::Widgets]), std::slice::from_ref(&stray));
+        assert_eq!(found(&[]), [stray], "no names is every surface");
+        assert_eq!(
+            found(&[SurfaceName::Host]),
+            Vec::<PathBuf>::new(),
+            "a run without the widgets cannot tell"
+        );
+    }
+
+    #[test]
+    fn a_packs_widget_file_is_unchecked_to_a_run_over_the_widgets() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let repo = dir.path();
+        let file = repo.join(PROFILE_PACKS).join("zh/widgets/probe.uid-a.json");
+        crate::translator::write_json(&file, &crate::translator::Entries::new())
+            .expect("BUG: a writable temporary directory");
+        std::fs::write(repo.join(PROFILE_PACKS).join("README.md"), "")
+            .expect("BUG: a writable temporary directory");
+        let found = |names: &[SurfaceName]| {
+            unchecked_pack_widget_files(names, repo).expect("BUG: listable directories")
+        };
+        assert_eq!(found(&[SurfaceName::Widgets]), std::slice::from_ref(&file));
+        assert_eq!(found(&[]), [file], "no names is every surface");
+        assert_eq!(found(&[SurfaceName::Host]), Vec::<PathBuf>::new());
+    }
+
+    #[test]
+    fn a_directory_named_by_a_roundabout_path_is_its_checkouts_toplevel() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let init = git(root, &["init", "-q"]).expect("BUG: git on PATH");
+        assert!(init.status.success(), "git init in a temporary directory");
+        std::fs::create_dir(root.join("sub")).expect("BUG: a writable temporary directory");
+        assert_eq!(
+            repo_root(&root.join("sub/../sub")),
+            std::fs::canonicalize(root).expect("BUG: the directory exists"),
+            "the root cargo names packages under"
+        );
+    }
+
+    #[test]
+    fn only_a_member_with_a_manifest_beside_it_is_a_widget() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let repo = dir.path();
+        let workspace = repo.join("widgets-wasm");
+        let members = [
+            member(&workspace, "", &[]),
+            member(&workspace, "probe", &[("lib/data", None)]),
+            member(&workspace, "lib/data", &[]),
+        ];
+        let uid = "550e8400-e29b-41d4-a716-446655440000";
+        write_manifest(&workspace.join("probe"), uid);
+        let found: Vec<(PathBuf, String)> = found_in(repo, &members)
+            .expect("BUG: the fixture manifest loads")
+            .into_iter()
+            .map(|widget| (widget.dir, widget.uid))
+            .collect();
+        assert_eq!(
+            found,
+            [(PathBuf::from("widgets-wasm/probe"), uid.to_owned())],
+            "the workspace's root package and a library are no widgets"
+        );
+    }
+
+    #[test]
+    fn a_widget_uid_is_filed_in_canonical_form() {
+        let uid = "550e8400-e29b-41d4-a716-446655440000";
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let manifest = write_manifest(dir.path(), &uid.to_uppercase());
+        assert_eq!(
+            widget_uid(&manifest),
+            Ok(uid.to_owned()),
+            "a device looks the uid up in lowercase only"
+        );
+    }
+
+    /// A manifest the loader accepts, naming `uid`, written into `dir`.
+    fn write_manifest(dir: &Path, uid: &str) -> PathBuf {
+        let manifest = serde_json::json!({
+            "uid": uid,
+            "version": "0.1.0",
+            "name": "Probe",
+            "description": "Fixture",
+            "binary": "bin/probe",
+            "supported_viewports": [{
+                "type": "rectangular",
+                "min_width": 317,
+                "max_width": 317,
+                "min_height": 238,
+                "max_height": 238,
+                "min_dpi": 1,
+                "max_dpi": 1,
+            }],
+        });
+        std::fs::create_dir_all(dir).expect("BUG: a writable temporary directory");
+        let path = dir.join("manifest.json");
+        std::fs::write(&path, manifest.to_string()).expect("BUG: a writable temporary directory");
+        path
+    }
+
+    #[test]
+    fn a_widget_takes_the_sources_of_the_members_it_depends_on_through_any_other() {
+        let root = Path::new("/widgets");
+        let members = [
+            member(
+                root,
+                "probe",
+                &[
+                    ("lib/a", None),
+                    ("lib/fixture", Some("dev")),
+                    ("../sdk", None),
+                ],
+            ),
+            member(root, "lib/a", &[("lib/b", None)]),
+            member(root, "lib/b", &[("lib/a", None)]),
+            member(root, "lib/fixture", &[]),
+            member(root, "other", &[]),
+        ];
+        assert_eq!(
+            sources_of(&widget_crates(&members[0], &members)),
+            [
+                "/widgets/lib/a/src/**/*.rs",
+                "/widgets/lib/b/src/**/*.rs",
+                "/widgets/probe/src/**/*.rs"
+            ],
+            "a test-only member, a member it does not use and a crate outside are left out"
+        );
+    }
+
+    #[test]
+    fn a_widget_surface_skips_the_tests_of_each_crate_it_reads_and_nothing_above() {
+        let root = Path::new("/tests/widgets");
+        let members = [
+            member(root, "probe", &[("lib/a", None)]),
+            member(root, "lib/a", &[]),
+        ];
+        let mut ignore = widget_surface(root, &members[0], &members, "uid").ignore;
+        ignore.sort();
+        assert_eq!(
+            ignore,
+            [
+                "/tests/widgets/lib/a/src/**/tests.rs",
+                "/tests/widgets/lib/a/src/**/tests/**",
+                "/tests/widgets/probe/src/**/tests.rs",
+                "/tests/widgets/probe/src/**/tests/**",
+            ]
+        );
     }
 
     #[test]
@@ -377,7 +984,7 @@ mod tests {
         let [web] = &surfaces[..] else {
             panic!("only the surface named: {surfaces:?}");
         };
-        assert_eq!(web.fix_command(), "just intl::extract web");
+        assert_eq!(web.fix_command, "just intl::extract web");
     }
 
     #[test]
@@ -392,15 +999,41 @@ mod tests {
             crate::translator::write_json(&file, &crate::translator::Entries::new())
                 .expect("BUG: a writable temporary directory");
         }
-        let files = probe_surface(root, "src/**/*.rs")
-            .translator_files()
-            .expect("BUG: a listable directory");
-        let languages: Vec<String> = files.iter().map(|file| language_of(file)).collect();
+        let surface = probe_surface(root, "src/**/*.rs");
+        let files = surface
+            .translators
+            .judged()
+            .expect("BUG: a listable directory")
+            .files;
+        let languages: Vec<String> = files
+            .iter()
+            .map(|file| surface.translators.language_of(file))
+            .collect();
         assert_eq!(
             languages,
             ["cs", "zh"],
             "a pack without the surface's file is skipped"
         );
+    }
+
+    #[test]
+    fn each_json_file_in_a_translators_directory_is_one_language() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let lang = dir.path().join("lang");
+        std::fs::create_dir_all(&lang).expect("BUG: a writable temporary directory");
+        for name in ["zh.json", "cs.json", "README.md"] {
+            std::fs::write(lang.join(name), "{}").expect("BUG: a writable temporary directory");
+        }
+        let translators = Translators::Dir(lang.clone());
+        let languages: Vec<String> = translators
+            .judged()
+            .expect("BUG: a listable directory")
+            .files
+            .iter()
+            .map(|file| translators.language_of(file))
+            .collect();
+        assert_eq!(languages, ["cs", "zh"], "a file other than JSON is skipped");
+        assert_eq!(translators.file("zh-SG"), lang.join("zh-SG.json"));
     }
 
     #[test]
@@ -434,7 +1067,9 @@ mod tests {
         let dir = tempfile::tempdir().expect("BUG: a temporary directory");
         let packs = dir.path().join("packs");
         std::fs::write(&packs, "").expect("BUG: a writable temporary directory");
-        let refused = probe_surface(dir.path(), "src/**/*.rs").translator_files();
+        let refused = probe_surface(dir.path(), "src/**/*.rs")
+            .translators
+            .judged();
         assert!(
             refused.as_ref().is_err_and(|error| error.contains("packs")),
             "{refused:?}"
@@ -497,11 +1132,27 @@ mod tests {
             ),
         ];
         assert_eq!(
-            host_sources(&packages),
+            sources_of(&host_crates(&packages)),
             [
                 "/repo/bmc-field-schema/src/**/*.rs",
                 "/repo/bmc/src/**/*.rs",
                 "/repo/system-overlays/bmc-overlay-probe/src/**/*.rs",
+            ]
+        );
+    }
+
+    #[test]
+    fn the_host_surface_skips_the_tests_of_each_crate_it_reads_and_nothing_above() {
+        let root = Path::new("/tests/repo");
+        let packages = [
+            package(root, "bmc", "bmc", &["bmc-intl"], "lib", None),
+            package(root, "bmc-audio", "bmc-audio", &["anyhow"], "lib", None),
+        ];
+        assert_eq!(
+            host_surface(root, &packages).ignore,
+            [
+                "/tests/repo/bmc/src/**/tests.rs",
+                "/tests/repo/bmc/src/**/tests/**"
             ]
         );
     }

@@ -198,6 +198,9 @@ let
       programs = map (crate: profile.buildCrate crate { }) (widgetPrograms.${name} or [ ]);
       declaredProgramPaths = map (program: program.path) (lib.attrValues (manifestJson.programs or { }));
       iconSrc = if icon == null then null else mkPublicIcon manifest icon;
+      langDir = dirOf manifest + "/lang";
+      isTranslated = builtins.pathExists langDir
+        && lib.any (lib.hasSuffix ".json") (lib.attrNames (builtins.readDir langDir));
       # Read from the template the device checks uploaded wrappers against,
       # so the two cannot drift.
       profileWrapper = pkgs.writeText "bmc-widget-${name}-wrapper"
@@ -229,6 +232,12 @@ let
       cp ${wasmDir}/${wasmFile} "$base/lib/wasm/${name}.wasm"
       cp -r ${wasmDir}/assets/. "$base/lib/assets/"
       cp ${manifest}            "$base/manifest.json"
+      ${lib.optionalString isTranslated ''
+        if [ ! -d "$base/lib/assets/v1/lang" ]; then
+          echo "the ${name} widget has lang/*.json but embeds none of it: embed it with intl_handle!(), and list it in the include of [package.metadata.nix]" >&2
+          exit 1
+        fi
+      ''}
       ${lib.optionalString (icon != null) ''
         mkdir -p "$(dirname "$base/${icon}")"
         cp ${iconSrc} "$base/${icon}"

@@ -950,12 +950,14 @@ dependencies = [
 name = "bmc-intl-tools"
 version = "0.1.0"
 dependencies = [
+ "bmc-intl",
  "bmc-intl-console",
  "bmc-intl-message",
  "bmc-intl-pattern",
  "bmc-intl-pseudo",
  "bmc-intl-units",
  "bmc-shared-utils",
+ "bmc-widget-manifest",
  "clap",
  "clap-cargo",
  "console",

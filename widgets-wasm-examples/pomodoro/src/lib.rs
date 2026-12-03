@@ -36,6 +36,8 @@ use bmc_wasm_sdk::figure::{CldrUnit, Figure, Part};
 use bmc_wasm_sdk::prelude::*;
 use bmc_wasm_sdk::*;
 
+bmc_wasm_sdk::intl_handle!();
+
 // ── Assets ───────────────────────────────────────────────────────────
 
 const CHIME_WORK: Audio = include_audio!("assets/sounds/chime_work.wav");
@@ -97,6 +99,7 @@ struct Pomodoro {
     durations: Durations,
     /// Whether the settings modal is open.
     settings_open: bool,
+    intl: Intl,
 }
 
 /// Session lengths in minutes, edited in the settings modal.
@@ -207,10 +210,11 @@ fn play_chime(audio: &Audio) {
 
 // ── Widget ───────────────────────────────────────────────────────────
 
-#[widget]
+#[widget(intl)]
 impl Widget for Pomodoro {
-    fn init(_: &Building<Self>) -> Self {
+    fn init(me: &Building<Self>) -> Self {
         Self {
+            intl: me.intl(),
             state: Timer::Idle,
             session_count: 0,
             durations: Durations::load(),
@@ -222,6 +226,11 @@ impl Widget for Pomodoro {
     /// Re-render in response to touch — the host never renders on touch by
     /// itself, so an interactive widget must ask for the frame here.
     fn on_touch(&mut self) {
+        request_frame();
+    }
+
+    /// Redraws the copy at once in a newly chosen language.
+    fn on_system_update(&mut self) {
         request_frame();
     }
 
@@ -245,15 +254,40 @@ impl Widget for Pomodoro {
 
 // ── Timer UI helpers ─────────────────────────────────────────────────
 
-fn timer_label(timer: Timer) -> &'static str {
+fn timer_label(intl: &Intl, timer: Timer) -> String {
     let Timer::Active { session, .. } = timer else {
-        return "Idle";
+        return format_message!(
+            intl,
+            default_message: "Idle",
+            description: "Pomodoro widget, above the time, the timer's state when stopped; at most 220 px at 14 px type",
+        );
     };
     match session {
-        Session::Working => "Working",
-        Session::ShortBreak => "Short Break",
-        Session::LongBreak => "Long Break",
+        Session::Working => format_message!(
+            intl,
+            default_message: "Working",
+            description: "Pomodoro widget, above the time left, the timer's state during a focused work session; at most 220 px at 14 px type",
+        ),
+        Session::ShortBreak => format_message!(
+            intl,
+            default_message: "Short Break",
+            description: "Pomodoro widget, above the time left, the timer's state during the short break between work sessions; at most 220 px at 14 px type",
+        ),
+        Session::LongBreak => format_message!(
+            intl,
+            default_message: "Long Break",
+            description: "Pomodoro widget, above the time left, the timer's state during the long break after four work sessions; at most 220 px at 14 px type",
+        ),
     }
+}
+
+/// The widget's title, the same in every layout.
+fn title(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "Pomodoro",
+        description: "Pomodoro widget, its title; the name of the time-management technique of timed work sessions",
+    )
 }
 
 fn timer_color(timer: Timer) -> Color {
@@ -535,7 +569,10 @@ impl Pomodoro {
         else {
             return pad2_colon(self.durations.work, 0);
         };
-        let remaining_ms = self.durations.session_ms(session).saturating_sub(elapsed_ms);
+        let remaining_ms = self
+            .durations
+            .session_ms(session)
+            .saturating_sub(elapsed_ms);
         let total_secs = remaining_ms / 1_000;
         let mins = total_secs / 60;
         let secs = total_secs % 60;
@@ -571,12 +608,12 @@ impl Pomodoro {
     }
 
     fn completed_text(&self) -> Node {
-        let total = self.total_completed;
-        let label = if total == 1 {
-            fmt!("{total} pomodoro today")
-        } else {
-            fmt!("{total} pomodoros today")
-        };
+        let label = format_message!(
+            self.intl,
+            default_message: "{total, plural, one {{total} pomodoro today} other {{total} pomodoros today}}",
+            description: "Pomodoro widget, how many work sessions were completed today; total is their count, e.g. 3",
+            values: { total: self.total_completed },
+        );
         row(
             props!(inset_bottom: 8.0, inset_left: 8.0),
             [text(label, style!(size: 14, color: GRAY_50))],
@@ -643,23 +680,48 @@ impl Pomodoro {
         // 3 number inputs (~53px each) + 2 gaps (8px) + helper/error text (~32px)
         let content_h = 250.0;
 
+        let intl = &self.intl;
+        let heading = format_message!(
+            intl,
+            default_message: "Settings",
+            description: "Pomodoro widget, title of the dialog setting how long work sessions and breaks last",
+        );
+        let work_label = format_message!(
+            intl,
+            default_message: "Work",
+            description: "Pomodoro widget, settings dialog, label of how long a work session lasts",
+        );
+        let short_label = format_message!(
+            intl,
+            default_message: "Short break",
+            description: "Pomodoro widget, settings dialog, label of how long the break between work sessions lasts",
+        );
+        let long_label = format_message!(
+            intl,
+            default_message: "Long break",
+            description: "Pomodoro widget, settings dialog, label of how long the break after four work sessions lasts",
+        );
+        let save = format_message!(
+            intl,
+            default_message: "Save",
+            description: "Pomodoro widget, settings dialog, button keeping the durations as set",
+        );
+
         modal(
             "settings",
             self.settings_open,
-            "Settings",
+            heading,
             vec![
-                number_input!("work", work.cast_signed(), label: Some("Work".into()), written: minutes(work), min: 1, max: 60),
-                number_input!("short", short.cast_signed(), label: Some("Short break".into()), written: minutes(short), min: 1, max: 30),
-                number_input!("long", long.cast_signed(), label: Some("Long break".into()), written: minutes(long), min: 1, max: 60),
+                number_input!("work", work.cast_signed(), label: Some(work_label), written: minutes(work), min: 1, max: 60),
+                number_input!("short", short.cast_signed(), label: Some(short_label), written: minutes(short), min: 1, max: 30),
+                number_input!("long", long.cast_signed(), label: Some(long_label), written: minutes(long), min: 1, max: 60),
             ],
             Some(ModalProps {
                 height: content_h,
                 margin,
                 max_width: SizeVariant::Medium.width() as u16,
                 footer: Some(ModalFooter {
-                    primary: ModalAction {
-                        label: "Save".into(),
-                    },
+                    primary: ModalAction { label: save },
                     secondary: None,
                     danger: false,
                 }),
@@ -674,7 +736,7 @@ impl Pomodoro {
         col(
             props!(background: GRAY_100, padding: 8.0, gap: 4.0),
             [
-                header_row(Some(("Pomodoro", 14))),
+                header_row(Some((&title(&self.intl), 14))),
                 spacer(2.0),
                 row(
                     props!(gap: 8.0),
@@ -685,7 +747,7 @@ impl Pomodoro {
                                 center(
                                     props!(),
                                     [text(
-                                        timer_label(self.state),
+                                        timer_label(&self.intl, self.state),
                                         style!(size: 14, weight: FontWeight::BOLD, color: timer_color(self.state)),
                                     )],
                                 ),
@@ -724,7 +786,7 @@ impl Pomodoro {
         col(
             props!(background: GRAY_100, padding: 12.0, gap: 4.0),
             [
-                header_row(Some(("Pomodoro", 18))),
+                header_row(Some((&title(&self.intl), 18))),
                 row(
                     props!(gap: 12.0),
                     [
@@ -734,7 +796,7 @@ impl Pomodoro {
                                 center(
                                     props!(),
                                     [text(
-                                        timer_label(self.state),
+                                        timer_label(&self.intl, self.state),
                                         style!(size: 16, weight: FontWeight::BOLD, color: timer_color(self.state)),
                                     )],
                                 ),
@@ -779,12 +841,12 @@ impl Pomodoro {
         col(
             props!(background: GRAY_100, padding: pad, gap: 8.0),
             [
-                header_row(Some(("Pomodoro", title_size))),
+                header_row(Some((&title(&self.intl), title_size))),
                 spacer(1.0),
                 center(
                     props!(),
                     [text(
-                        timer_label(self.state),
+                        timer_label(&self.intl, self.state),
                         style!(size: 20, weight: FontWeight::BOLD, color: timer_color(self.state)),
                     )],
                 ),
@@ -863,6 +925,7 @@ mod tests {
                 long_break: 15,
             },
             settings_open: false,
+            intl: intl(),
         }
     }
 
