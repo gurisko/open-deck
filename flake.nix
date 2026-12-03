@@ -87,7 +87,7 @@
           inherit pkgs commonDeps;
           inherit (workspace.bmc) profiles;
           inherit (workspace) wasmExamples wasmWidgetsBundle wasmStackSize;
-          inherit (workspace.deps) fonts;
+          inherit (workspace.deps) fonts intlPacks;
         };
         checks = import ./nix/checks.nix {
           inherit pkgs python-lint-venv intl-cldr-blob intl-tools cldr-json;

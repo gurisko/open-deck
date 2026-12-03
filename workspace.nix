@@ -417,11 +417,22 @@ let
       || pkgs.lib.hasPrefix "LICENSE-" (baseNameOf path);
   };
 
+  # The packs the wasm test runner and the capture tool word in,
+  # installed from BMC_INTL_DIR: the profile's and the pseudo-locale's,
+  # laid out as under assets/intl.
+  intlPacks = builtins.path {
+    name = "bmc-intl-packs";
+    path = ./assets/intl;
+    filter = path: _type:
+      let rel = pkgs.lib.removePrefix (toString ./assets/intl + "/") (toString path);
+      in pkgs.lib.any (dir: rel == dir || pkgs.lib.hasPrefix (dir + "/") rel) [ "profile-languages" "pseudo" ];
+  };
+
   # Runtime deps for dlopen'd libraries, split by widget type.
   # Functions accepting pkgs — resolved at the point of use.
   deps = {
     frontend = frontend.build;
-    inherit sounds fonts;
+    inherit sounds fonts intlPacks;
     widgetRuntimeDeps = {
       # The custom Mesa provides EGL directly; upstream Mesa needs libGL's GLVND loader.
       native = pkgs: with pkgs; [
@@ -747,6 +758,7 @@ in
     bmc-nix-cli = bmc.profiles.fast.buildCrate bmc.crates.bmc-nix-cli { };
     wasm-test-runner = bmc.profiles.ci-optimised.buildCrate bmc.crates.wasm-test-runner {
       env.BMC_FONTS_DIR = "${fonts}";
+      env.BMC_INTL_DIR = "${intlPacks}";
     };
     bmc-nix-cli-armv7-release =
       let package = bmc.profiles.armv7-musl-release.buildCrate bmc.crates.bmc-nix-cli { features = [ "release-log-debug" ]; };

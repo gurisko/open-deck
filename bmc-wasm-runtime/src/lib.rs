@@ -136,6 +136,8 @@ pub mod fixture_languages;
 pub mod fixtures;
 #[cfg(feature = "hermetic-host")]
 pub mod hermetic_host;
+#[cfg(any(feature = "hermetic-host", feature = "fixtures"))]
+pub mod hermetic_languages;
 #[cfg(feature = "prepared-widget")]
 pub mod prepared_widget;
 #[cfg(feature = "capture")]

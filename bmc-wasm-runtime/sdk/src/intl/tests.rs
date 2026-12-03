@@ -84,6 +84,18 @@ fn the_host_takes_each_translator_file_a_handle_registers() {
     );
 }
 
+#[cfg(target_arch = "wasm32")]
+#[wasm_test]
+fn the_host_words_a_registered_file_in_the_device_language() {
+    const FILES: &[crate::Translation] =
+        crate::__macros::include_translator_files!(crate, "tests/fixtures/lang");
+    let intl = Intl::__with_files(FILES, None);
+    crate::system::set_current(crate::system::SnapshotBuilder::new().language("zh").build());
+    let worded = format_message!(intl, id: "sdk.probe.greeting", default_message: "Probe {name}",
+        values: { name: "Sonda" });
+    assert_eq!(worded, "探针 Sonda");
+}
+
 #[wasm_test]
 fn a_request_whose_parts_fit_but_whole_does_not_shows_its_english_pattern() {
     let half = "x".repeat(40_000);

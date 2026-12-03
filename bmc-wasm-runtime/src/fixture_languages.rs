@@ -20,19 +20,13 @@
 
 //! The languages a fixture is recorded and replayed in.
 
-use std::path::Path;
 use std::sync::LazyLock;
 
 use anyhow::{Result, bail};
 use bmc_intl::{Language, LoadReport, Translations};
 
+use crate::hermetic_languages::{intl_dir, pack_roots};
 use crate::unified_fixture::{UnifiedEvent, UnifiedFixture};
-
-/// Holds `assets/intl`: a store path in the Nix `capture` package, else the checkout.
-const PACKS_ROOT: &str = match option_env!("BMC_FIXTURE_LANGUAGES_ROOT") {
-    Some(root) => root,
-    None => concat!(env!("CARGO_MANIFEST_DIR"), "/.."),
-};
 
 #[derive(Debug)]
 pub struct FixtureLanguages {
@@ -47,11 +41,7 @@ pub struct FixtureLanguages {
 /// `BMC_LANGUAGES_PATH` has no say, so a replay
 /// renders the same on every machine.
 pub static FIXTURE_LANGUAGES: LazyLock<FixtureLanguages> = LazyLock::new(|| {
-    let root = Path::new(PACKS_ROOT);
-    let (translations, report) = Translations::load(&[
-        root.join("assets/intl/profile-languages"),
-        root.join(bmc_intl_pseudo::PACK_ROOT),
-    ]);
+    let (translations, report) = Translations::load(&pack_roots(&intl_dir()));
     let offered = translations.languages();
     Translations::install(translations);
     FixtureLanguages { offered, report }

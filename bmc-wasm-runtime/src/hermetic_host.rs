@@ -23,8 +23,9 @@
 
 use std::path::Path;
 
-use anyhow::{Context as _, Result};
+use anyhow::{Context as _, Result, anyhow};
 use bmc_wasm_thin_protocol::WIDGET_CACHE_BUCKET_MAX_BYTES;
+use bmc_widget_protocol::WidgetUid;
 use chrono::{DateTime, FixedOffset, TimeZone as _, Utc};
 
 use crate::platform_catalog::Target;
@@ -36,6 +37,7 @@ use crate::{DiskCache, EntryPolicy, RuntimeConfig, WasmWidgetModule, WasmWidgetR
 pub struct HermeticHost {
     module: WasmWidgetModule,
     widget: PreparedWidget,
+    widget_uid: Option<WidgetUid>,
     cache_root: tempfile::TempDir,
 }
 
@@ -45,7 +47,10 @@ impl HermeticHost {
     pub const FUEL_PER_TEST: u64 = WasmWidgetRuntime::FUEL_PER_FRAME;
 
     /// Unpack the widget module at `wasm_path` and compile it.
-    pub fn prepare(wasm_path: &Path) -> Result<Self> {
+    /// The uid of `crate_dir`'s `manifest.json`, if it has one,
+    /// lets a language pack's file for the widget be found.
+    pub fn prepare(wasm_path: &Path, crate_dir: Option<&Path>) -> Result<Self> {
+        let widget_uid = crate_dir.map(manifest_uid).transpose()?.flatten();
         let widget = PreparedWidget::new(wasm_path, None)?;
         let wasm = std::fs::read(widget.wasm_path())
             .with_context(|| format!("read {}", widget.wasm_path().display()))?;
@@ -58,6 +63,7 @@ impl HermeticHost {
         Ok(Self {
             module,
             widget,
+            widget_uid,
             cache_root,
         })
     }
@@ -76,6 +82,7 @@ impl HermeticHost {
             package_assets: Some(self.widget.asset_store()),
             fuel_per_frame: Self::FUEL_PER_TEST,
             instance_token: Some("test".to_owned()),
+            widget_uid: self.widget_uid,
             ..RuntimeConfig::default()
         })
     }
@@ -110,12 +117,29 @@ impl HermeticHost {
     }
 }
 
+fn manifest_uid(crate_dir: &Path) -> Result<Option<WidgetUid>> {
+    let path = crate_dir.join("manifest.json");
+    let text = match std::fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error).with_context(|| format!("read {}", path.display())),
+    };
+    let manifest: bmc_widget_manifest::Manifest = text
+        .parse()
+        .map_err(|error| anyhow!("parse {}: {error}", path.display()))?;
+    Ok(Some(WidgetUid::new(manifest.uid)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::platform_catalog;
 
     fn host() -> HermeticHost {
+        host_of(None)
+    }
+
+    fn host_of(crate_dir: Option<&Path>) -> HermeticHost {
         let wasm = wat::parse_str(format!(
             r#"
             (module
@@ -130,7 +154,45 @@ mod tests {
         let directory = tempfile::tempdir().expect("BUG: a temporary directory is available");
         let path = directory.path().join("tests.wasm");
         std::fs::write(&path, wasm).expect("BUG: the temporary directory is writable");
-        HermeticHost::prepare(&path).expect("BUG: a plain test module prepares")
+        HermeticHost::prepare(&path, crate_dir).expect("BUG: a plain test module prepares")
+    }
+
+    fn uid_of(host: &HermeticHost) -> Option<String> {
+        let config = host.config().expect("BUG: a config builds");
+        config.widget_uid.map(|uid| uid.to_string())
+    }
+
+    #[test]
+    fn an_instance_is_the_widget_its_crate_manifest_names() {
+        let crate_dir = tempfile::tempdir().expect("BUG: a temporary directory is available");
+        let uid = "550e8400-e29b-41d4-a716-446655440000";
+        let manifest = format!(
+            r#"{{
+                "uid": "{uid}",
+                "version": "1.0.0",
+                "name": "Probe",
+                "description": "A probe",
+                "binary": "bin/probe",
+                "supported_viewports": [
+                    {{"type":"rectangular","min_width":317,"max_width":317,
+                      "min_height":238,"max_height":238,"min_dpi":1,"max_dpi":1}}
+                ]
+            }}"#
+        );
+        std::fs::write(crate_dir.path().join("manifest.json"), manifest)
+            .expect("BUG: the temporary directory is writable");
+
+        assert_eq!(
+            uid_of(&host_of(Some(crate_dir.path()))).as_deref(),
+            Some(uid)
+        );
+    }
+
+    #[test]
+    fn a_crate_with_no_manifest_names_no_widget() {
+        let crate_dir = tempfile::tempdir().expect("BUG: a temporary directory is available");
+
+        assert_eq!(uid_of(&host_of(Some(crate_dir.path()))), None);
     }
 
     fn target() -> Target {

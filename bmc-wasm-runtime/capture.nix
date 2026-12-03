@@ -22,7 +22,7 @@
 #
 # Source-filtered to avoid recompilation when unrelated workspace crates change.
 # Wrapped with runtime deps (odiff, ffmpeg, mesa llvmpipe) for headless CI use.
-{ pkgs, commonDeps, profiles, wasmExamples, wasmWidgetsBundle, wasmStackSize, fonts }:
+{ pkgs, commonDeps, profiles, wasmExamples, wasmWidgetsBundle, wasmStackSize, fonts, intlPacks }:
 let
   lib = pkgs.lib;
   inherit (pkgs) ii;
@@ -33,20 +33,12 @@ let
     binName = "capture";
   };
 
-  languages = lib.fileset.toSource {
-    root = ../.;
-    fileset = lib.fileset.unions [
-      ../assets/intl/profile-languages
-      ../assets/intl/pseudo
-    ];
-  };
-
   unwrapped = profiles.ci-optimised.buildCrate crate {
     features = [ "capture" ];
     # The checkout is gone by the time a capture runs.
     env = {
       BMC_FONTS_DIR = "${fonts}";
-      BMC_FIXTURE_LANGUAGES_ROOT = "${languages}";
+      BMC_INTL_DIR = "${intlPacks}";
     };
   };
 
