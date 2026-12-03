@@ -78,6 +78,28 @@ Read `system::current()` on the render path. Because values are formatted from r
 shows on the next frame. Implement the `on_system_update` hook and call `request_frame()` from it when a change should
 appear immediately instead of waiting for the next data tick. See [System Settings](system-settings.md).
 
+## Word text for translation
+
+Word every text a person reads with `format_message!`, where it is drawn. Text kept from an earlier frame stays in the
+language it was worded in.
+
+```rust
+let waiting = format_message!(
+    self.intl, // intl(), kept from init
+    default_message: "No fact yet",
+    description: "Random facts widget, shown before the first fact arrives",
+);
+```
+
+- Ask for a frame in `on_system_update`, or a change of language can leave the old text on screen.
+- Put the translations in `lang/<key>.json` and declare the handle once with `bmc_wasm_sdk::intl_handle!()`. Its
+  `intl()` embeds them, and gallery scenes of the widget's views word through it too. A widget on the widget trait takes
+  the same handle in `init` as `me.intl()`, through `#[widget(intl)]`. List `lang/*.json` and `manifest.json` under
+  `include` in the crate's `[package.metadata.nix]`.
+- `just intl::extract widgets` adds the new entries, and `just intl::verify` checks them.
+
+[User-Facing Copy](../../../.ai/skills/bmc-ui-copy/SKILL.md) has the rules for messages and their descriptions.
+
 ## Align both axes CSS-style
 
 The layout engine mirrors CSS flexbox on both axes: `cross_align` (`CrossAlign`) across the container, and
