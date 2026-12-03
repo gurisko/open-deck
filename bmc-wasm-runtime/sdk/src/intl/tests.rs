@@ -21,7 +21,7 @@
 use crate::{Intl, format_message, wasm_test};
 
 fn no_files() -> Intl {
-    Intl::__with_files(&[])
+    Intl::__with_files(&[], None)
 }
 
 #[wasm_test]
@@ -76,7 +76,7 @@ fn an_answer_longer_than_the_first_room_is_read_whole() {
 fn the_host_takes_each_translator_file_a_handle_registers() {
     const FILES: &[crate::Translation] =
         crate::__macros::include_translator_files!(crate, "tests/fixtures/lang");
-    let _registering = Intl::__with_files(FILES);
+    let _registering = Intl::__with_files(FILES, None);
     assert_eq!(
         super::wasm::answers(),
         (FILES.len(), 0),
@@ -146,6 +146,38 @@ mod native {
         const FILES: &[crate::Translation] =
             crate::__macros::include_translator_files!(crate, "tests/fixtures/lang");
         let _chinese = speaking_chinese();
-        assert_eq!(greeting(&Intl::__with_files(FILES)), "探针 Sonda");
+        assert_eq!(greeting(&Intl::__with_files(FILES, None)), "探针 Sonda");
+    }
+
+    /// The uid the fixture pack files a widget's translations under.
+    const PACKED_UID: &str = "550e8400-e29b-41d4-a716-4466554402ff";
+
+    #[test]
+    fn a_pack_file_under_the_widgets_uid_words_over_its_own() {
+        const FILES: &[crate::Translation] =
+            crate::__macros::include_translator_files!(crate, "tests/fixtures/lang");
+        let _chinese = speaking_chinese();
+        let packed = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/packs");
+        let profile =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/intl/profile-languages");
+        let (translations, report) = Translations::load(&[profile, packed]);
+        assert!(report.is_clean(), "{report}");
+        Translations::install(translations);
+        assert_eq!(
+            greeting(&Intl::__with_files(FILES, Some(PACKED_UID))),
+            "探头 Sonda",
+            "the pack's entry wins over the widget's own"
+        );
+        assert_eq!(
+            greeting(&Intl::__with_files(FILES, None)),
+            "探针 Sonda",
+            "with no uid, only the widget's own file"
+        );
+    }
+
+    #[test]
+    fn a_crate_with_no_manifest_gives_no_uid() {
+        let uid: Option<&str> = crate::__macros::widget_uid!();
+        assert_eq!(uid, None);
     }
 }

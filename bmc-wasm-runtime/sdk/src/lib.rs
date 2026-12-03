@@ -613,6 +613,7 @@ pub use intl::Intl;
 pub mod __macros {
     pub use bmc_intl_message::{__check_message_value, message_descriptor};
     pub use bmc_render_macros::*;
+    pub use bmc_wasm_sdk_macros::widget_uid;
 }
 
 /// What `__check_message_value!` asks of
@@ -762,7 +763,7 @@ macro_rules! intl {
     () => {{
         const FILES: &[$crate::Translation] =
             $crate::__macros::include_translator_files!($crate, "lang");
-        $crate::Intl::__with_files(FILES)
+        $crate::Intl::__with_files(FILES, $crate::__macros::widget_uid!())
     }};
 }
 

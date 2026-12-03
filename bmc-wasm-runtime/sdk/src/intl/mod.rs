@@ -24,8 +24,8 @@
 //! and the host words it: by the widget's own translator files, a language pack's
 //! file for the widget laid over them, and English under both.
 //!
-//! Natively the same `bmc_intl` words it, so a native test reads what the device shows,
-//! but for the pack's file: a native run has no manifest, so no uid to find it by.
+//! Natively the same `bmc_intl` words it, so a native test reads what the device shows.
+//! It finds the pack's file by the uid of the crate's `manifest.json`, and none without one.
 //!
 //! On the device a handle words by every file its widget registered,
 //! natively by its own: several widgets share one native thread.
@@ -64,10 +64,12 @@ pub struct Intl(Wording);
 impl Intl {
     /// A handle wording by `files`, on the device
     /// registered with the host as it is made.
+    /// `uid` finds a language pack's file for the widget natively,
+    /// where the device's host has it from the widget's manifest.
     #[doc(hidden)]
     #[must_use]
-    pub fn __with_files(files: &'static [Translation]) -> Self {
-        Self(Wording::with_files(files))
+    pub fn __with_files(files: &'static [Translation], uid: Option<&'static str>) -> Self {
+        Self(Wording::with_files(files, uid))
     }
 
     /// The message in the device language, or its English pattern

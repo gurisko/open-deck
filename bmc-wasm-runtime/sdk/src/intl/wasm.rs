@@ -57,7 +57,7 @@ pub(super) struct Wording;
 impl Wording {
     /// The host keeps each file once,
     /// however often a handle registers it.
-    pub(super) fn with_files(files: &'static [Translation]) -> Self {
+    pub(super) fn with_files(files: &'static [Translation], _uid: Option<&'static str>) -> Self {
         for file in files {
             let language = file.language;
             // SAFETY: both stay borrowed for the call,

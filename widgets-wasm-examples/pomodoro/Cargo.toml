@@ -4,10 +4,12 @@ version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
-# SVG assets and translator files embedded at compile time by the SDK's macros.
+# SVG assets, translator files and the manifest's uid
+# embedded at compile time by the SDK's macros.
+#
 # The nix source filter keeps only rust/toml/lock unless opted in here.
 [package.metadata.nix]
-include = ["assets/**", "lang/*.json"]
+include = ["assets/**", "lang/*.json", "manifest.json"]
 
 [lib]
 crate-type = ["cdylib"]

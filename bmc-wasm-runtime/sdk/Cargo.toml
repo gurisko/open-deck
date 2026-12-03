@@ -7,9 +7,9 @@ license = "GPL-3.0-or-later"
 [lib]
 crate-type = ["rlib"]
 
-# The translator file the `intl` tests embed.
+# The translator file the `intl` tests embed, and the pack they load.
 [package.metadata.nix]
-include = ["tests/fixtures/lang/*.json"]
+include = ["tests/fixtures/lang/*.json", "tests/fixtures/packs/**"]
 
 [features]
 math-3d = ["glam", "bmc-ui/math-3d"]

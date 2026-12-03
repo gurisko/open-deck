@@ -33,6 +33,7 @@ mod json;
 mod tz;
 mod wasm_test;
 mod widget;
+mod widget_uid;
 
 use proc_macro::TokenStream;
 
@@ -163,4 +164,24 @@ pub fn wasm_test(attr: TokenStream, item: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn widget(attr: TokenStream, item: TokenStream) -> TokenStream {
     widget::expand(attr.into(), item.into()).into()
+}
+
+/// The uid the crate's `manifest.json` gives the widget,
+/// as `Some("…")` in canonical form, the form a language
+/// pack files the widget's translations under.
+/// `None` for a crate with no manifest.
+///
+/// A manifest that is there but gives no uid fails the build.
+#[doc(hidden)]
+#[proc_macro]
+pub fn widget_uid(input: TokenStream) -> TokenStream {
+    if !input.is_empty() {
+        return syn::Error::new(
+            proc_macro2::Span::call_site(),
+            "`widget_uid!` takes nothing",
+        )
+        .to_compile_error()
+        .into();
+    }
+    widget_uid::expand().into()
 }

@@ -1871,7 +1871,11 @@ dependencies = [
  "bmc-wasm-test-abi",
  "proc-macro2",
  "quote",
+ "serde",
+ "serde_json",
  "syn 2.0.119",
+ "tempfile",
+ "uuid",
 ]
 
 [[package]]

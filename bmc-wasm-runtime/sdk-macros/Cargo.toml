@@ -10,7 +10,10 @@ proc-macro = true
 [dependencies]
 proc-macro2 = { workspace = true }
 quote = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
 syn = { workspace = true }
+uuid = { workspace = true }
 # Proc-macros run host-side at compile time; pulling bmc-shared-time
 # (and its chrono-tz / serde deps) into the macro's compile closure
 # does not affect wasm widget binaries. Used by `tz!` to validate
@@ -19,6 +22,9 @@ syn = { workspace = true }
 bmc-shared-time = { path = "../../bmc-shared/time" }
 # `#[wasm_test]` names its exports and reads its fuel budget by the test runner's ABI.
 bmc-wasm-test-abi = { path = "../../bmc-wasm-test-runner/abi" }
+
+[dev-dependencies]
+tempfile = { workspace = true }
 
 [lints.rust]
 unused_must_use = "deny"

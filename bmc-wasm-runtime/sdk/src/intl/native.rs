@@ -27,12 +27,12 @@ use bmc_wasm_protocol::message::Request;
 use crate::Translation;
 
 /// The catalog of the handle's own files, held for as long
-/// as the handle, with no uid, as no manifest is at hand.
+/// as the handle, under the uid its crate's manifest gives, if any.
 #[derive(Clone)]
 pub(super) struct Wording(Arc<WidgetCatalog>);
 
 impl Wording {
-    pub(super) fn with_files(files: &'static [Translation]) -> Self {
+    pub(super) fn with_files(files: &'static [Translation], uid: Option<&'static str>) -> Self {
         let files = files
             .iter()
             .map(|file| {
@@ -46,7 +46,7 @@ impl Wording {
                 })
             })
             .collect();
-        Self(WidgetCatalog::shared(None, files))
+        Self(WidgetCatalog::shared(uid, files))
     }
 
     pub(super) fn word(&self, _sent: &[u8], request: Request<'_>) -> String {
