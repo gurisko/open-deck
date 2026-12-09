@@ -102,6 +102,18 @@ fn the_host_words_a_registered_file_in_the_device_language() {
     assert_eq!(worded, "探针 Sonda");
 }
 
+#[cfg(target_arch = "wasm32")]
+#[wasm_test]
+fn the_host_words_a_lazy_message_by_its_id() {
+    const FILES: &[crate::Translation] =
+        crate::__macros::include_translator_files!(crate, "tests/fixtures/lang");
+    const TITLE: crate::Message =
+        crate::message_descriptor!(id: "sdk.probe.title", default_message: "Probe");
+    let intl = Intl::__with_files(FILES, None);
+    crate::system::set_current(crate::system::SnapshotBuilder::new().language("zh").build());
+    assert_eq!(crate::format_lazy(&intl, &TITLE), "探针");
+}
+
 #[wasm_test]
 fn a_request_whose_parts_fit_but_whole_does_not_shows_its_english_pattern() {
     let half = "x".repeat(40_000);
@@ -325,6 +337,19 @@ mod native {
             crate::__macros::include_translator_files!(crate, "tests/fixtures/lang");
         let _chinese = speaking_chinese();
         assert_eq!(greeting(&Intl::__with_files(FILES, None)), "探针 Sonda");
+    }
+
+    #[test]
+    fn a_package_file_words_a_lazy_message_by_its_id() {
+        const FILES: &[crate::Translation] =
+            crate::__macros::include_translator_files!(crate, "tests/fixtures/lang");
+        const TITLE: crate::Message =
+            crate::message_descriptor!(id: "sdk.probe.title", default_message: "Probe");
+        let _chinese = speaking_chinese();
+        assert_eq!(
+            crate::format_lazy(&Intl::__with_files(FILES, None), &TITLE),
+            "探针"
+        );
     }
 
     #[test]

@@ -3,6 +3,10 @@
     "source": "Probe {name}",
     "translation": "探针 {name}"
   },
+  "sdk.probe.title": {
+    "source": "Probe",
+    "translation": "探针"
+  },
   "sdk.probe.swipe": {
     "source": "Then <b>swipe down</b>",
     "translation": "<b>向下滑动</b>即可"

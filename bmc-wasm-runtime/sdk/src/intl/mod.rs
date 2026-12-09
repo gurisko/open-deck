@@ -84,6 +84,21 @@ impl Intl {
     }
 }
 
+/// Word a [`Message`](crate::Message) declared elsewhere with
+/// [`message_descriptor!`](crate::message_descriptor), as `format_message!` would where it stands.
+///
+/// ```ignore
+/// const LOADING: Message = message_descriptor!(
+///     default_message: "Loading…",
+///     description: "Weather widget, shown until the first forecast arrives",
+/// );
+/// let text = format_lazy(intl, &LOADING);
+/// ```
+#[must_use]
+pub fn format_lazy(intl: &Intl, message: &crate::Message) -> String {
+    intl.__format(message.id, message.default_message, &[])
+}
+
 impl core::fmt::Debug for Intl {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("Intl").finish_non_exhaustive()

@@ -613,7 +613,8 @@ macro_rules! fmt {
     };
 }
 
-pub use intl::{Intl, Prose};
+pub use bmc_intl_message::{Message, message_descriptor};
+pub use intl::{Intl, Prose, format_lazy};
 
 #[doc(hidden)]
 pub mod __macros {

@@ -87,11 +87,12 @@ the extractor collects.
 crate's `intl()` gives it at init (`me.intl()` on the widget trait, through `#[widget(intl)]`), and words each message
 with the SDK's `format_message!(intl, …)` where it is drawn, as `widgets-wasm-examples/pomodoro` does. The handle builds
 in its translator files, `lang/<key>.json` beside its `Cargo.toml`, the one directory the `intl` tool reads. Gallery
-scenes that draw the widget's views word through the same `intl()`, so they show what the widget ships.
-`[package.metadata.nix] include` lists `lang/*.json` and `manifest.json`, whose uid finds a pack's file for the widget
-natively. The Nix source filter would otherwise drop both. A widget message's English stays within 2,048 bytes and 64
-`{` or `<`. Past either, a device shows the raw pattern, braces and all, in every language, and `intl verify` refuses
-it.
+scenes that draw the widget's views word through the same `intl()`, so they show what the widget ships. An argument-free
+message may be a constant there too: `bmc_wasm_sdk::message_descriptor!`, worded with `bmc_wasm_sdk::format_lazy`, its
+tests comparing against the constant's `default_message`. `[package.metadata.nix] include` lists `lang/*.json` and
+`manifest.json`, whose uid finds a pack's file for the widget natively. The Nix source filter would otherwise drop both.
+A widget message's English stays within 2,048 bytes and 64 `{` or `<`. Past either, a device shows the raw pattern,
+braces and all, in every language, and `intl verify` refuses it.
 
 ## The description
 
