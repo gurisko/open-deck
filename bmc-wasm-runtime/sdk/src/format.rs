@@ -242,7 +242,7 @@ pub fn strftime(timestamp: i64, format: &str) -> String {
 
 use core::time::Duration;
 
-use bmc_ui::{IntoSpanStyle, Span, span};
+use bmc_ui::{IntoSpanStyle, Span, TextTransform, span};
 pub use bmc_wasm_protocol::date_text::{
     Clock, DateShape, DayPeriod, NameWidth, Side, TimePart, TimePiece, TimePrecision,
 };
@@ -540,6 +540,10 @@ pub trait WrittenExt {
     /// is as wide as the number's type, and the unit's text on either
     /// side takes `unit`, as do the language's words between
     /// joined figures, such as Basque `eta`.
+    ///
+    /// Each span keeps its text whatever case the paragraph or a tag sets,
+    /// since `PH/s` or `kWh` cased reads as another unit,
+    /// unless its style sets a case of its own.
     #[must_use]
     fn spans(
         &self,
@@ -589,6 +593,10 @@ fn spans<'a>(
         .map(|piece| match piece {
             Piece::Sign(text) | Piece::Digits(text) | Piece::Gap(text) => span(text, number),
             Piece::Unit(text) | Piece::Literal(text) => span(text, unit),
+        })
+        .map(|span| Span {
+            text_transform: span.text_transform.or(Some(TextTransform::None)),
+            ..span
         })
         .collect()
 }

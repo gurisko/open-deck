@@ -349,6 +349,11 @@ pub enum FontFamily {
 /// of the language the device words its copy in.
 /// The text itself stays as written.
 /// A script without case is left alone.
+/// Only words of that language take its case.
+/// A span that is not one, such as a symbol, a code or a name, keeps its text
+/// as written with [`Span::text_transform`](crate::Span::text_transform)
+/// `(TextTransform::None)`, and where the design wants it in capitals,
+/// the widget writes it so.
 ///
 /// A paragraph's upper or lower case applies to each span on its own,
 /// so keep a word in one span: `ΟΣ` split in two lowers to `οσ`, not `ος`.

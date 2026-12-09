@@ -693,7 +693,7 @@ mod figures {
 mod spans {
     use super::WrittenExt;
     use crate::figure::{Affix, Affixed, Joined, ListText, NonEmptyText, SignAt, Signed};
-    use crate::{FontWeight, Span, style, wasm_test};
+    use crate::{FontWeight, Span, TextTransform, style, wasm_test};
 
     const NUMBER_WEIGHT: FontWeight = FontWeight::BOLD;
     const UNIT_SIZE: u32 = 12;
@@ -783,5 +783,36 @@ mod spans {
                 ("h".to_owned(), true),
             ]
         );
+    }
+
+    fn hashrate() -> Affixed {
+        Affixed {
+            sign: None,
+            digits: "500".to_owned(),
+            before: None,
+            after: Some(Affix {
+                text: shown("PH/s"),
+                gap: " ".to_owned(),
+            }),
+        }
+    }
+
+    #[wasm_test]
+    fn a_figure_stays_as_written_in_a_paragraph_set_in_capitals() {
+        let cases: Vec<_> = hashrate()
+            .spans((), ())
+            .into_iter()
+            .map(|span| span.text_transform)
+            .collect();
+        assert_eq!(cases, [Some(TextTransform::None); 3]);
+    }
+
+    #[wasm_test]
+    fn a_case_the_unit_style_sets_is_kept() {
+        let unit = hashrate()
+            .spans((), style!(text_transform: TextTransform::Uppercase))
+            .pop()
+            .expect("BUG: the unit comes last");
+        assert_eq!(unit.text_transform, Some(TextTransform::Uppercase));
     }
 }
