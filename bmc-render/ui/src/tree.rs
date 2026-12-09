@@ -106,7 +106,7 @@ pub enum Interpolation {
 ///
 /// `Hash` is derived rather than written out, so a field
 /// added here reaches the paragraph layout cache's key on its own.
-#[derive(Clone, Debug, Hash)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Span<C = SpanContent> {
     pub content: C,
     pub weight: Option<FontWeight>,
@@ -180,6 +180,36 @@ impl<C> Span<C> {
             underline,
             strikethrough,
             text_transform,
+        }
+    }
+
+    /// This span, each style field it leaves unset taken from `fallback`;
+    /// its content stays its own.
+    #[must_use]
+    #[expect(
+        clippy::unneeded_field_pattern,
+        reason = "every field named, so a new style field fails to compile here rather than go unmerged"
+    )]
+    pub fn or_style(self, fallback: &Self) -> Self {
+        let Self {
+            content: _,
+            weight,
+            color,
+            size,
+            italic,
+            underline,
+            strikethrough,
+            text_transform,
+        } = *fallback;
+        Self {
+            weight: self.weight.or(weight),
+            color: self.color.or(color),
+            size: self.size.or(size),
+            italic: self.italic || italic,
+            underline: self.underline || underline,
+            strikethrough: self.strikethrough || strikethrough,
+            text_transform: self.text_transform.or(text_transform),
+            ..self
         }
     }
 

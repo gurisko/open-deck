@@ -18,13 +18,19 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-use bmc_wasm_protocol::message::Request;
+use bmc_wasm_protocol::message::{Part, Request, decode_parts};
 
 use crate::Translation;
 
 #[link(wasm_import_module = "env")]
 unsafe extern "C" {
     fn host_format_message(
+        request_ptr: *const u8,
+        request_len: u32,
+        out_ptr: *mut u8,
+        out_len: u32,
+    ) -> i32;
+    fn host_format_message_parts(
         request_ptr: *const u8,
         request_len: u32,
         out_ptr: *mut u8,
@@ -92,5 +98,22 @@ impl Wording {
             host_format_message(sent.as_ptr(), crate::ffi_u32(sent.len()), out_ptr, out_len)
         })
         .unwrap_or_else(|| request.default_message.into_owned())
+    }
+
+    #[expect(
+        clippy::unused_self,
+        reason = "the host holds the catalog here, and natively the handle does, so both take it"
+    )]
+    pub(super) fn word_parts(
+        &self,
+        sent: &[u8],
+        _request: Request<'_>,
+    ) -> Option<Vec<Part<'static>>> {
+        // SAFETY: the host reads `sent` and writes
+        // at most `out_len` bytes at `out_ptr`.
+        let answer = crate::read_host_bytes(READ_HINT, |out_ptr, out_len| unsafe {
+            host_format_message_parts(sent.as_ptr(), crate::ffi_u32(sent.len()), out_ptr, out_len)
+        })?;
+        decode_parts(&answer)
     }
 }

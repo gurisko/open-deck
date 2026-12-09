@@ -43,8 +43,18 @@ button and a title that read alike in English may not in another language, so th
 
 **A sentence is one message, never halves laid side by side.** Two messages fix their order, and a language that wants
 it the other way cannot follow. A stretch drawn differently, such as a bold gesture, is a `<b>…</b>` tag in that one
-message: `values: { b: bmc_intl::bold }`, then `bmc_intl::runs` splits the text into the plain and bold runs a paragraph
-draws as spans. The description says the tag may move.
+message, and the description says the tag may move. Worded through `intl.prose()`, the message becomes one paragraph's
+spans, each tag's value the style it gives the spans it wraps; a live time inside the sentence is an argument whose
+value is a `LiveText`:
+
+```rust
+let spans = format_message!(
+    intl.prose(),
+    default_message: "Last refresh <b>{ago}</b>",
+    description: "…; <b> marks the time, drawn bold, and may go wherever the sentence needs it",
+    values: { b: |span| Span { weight: Some(FontWeight::BOLD), ..span }, ago: refreshed },
+);
+```
 
 Hold the formatter, never build one per render: `bmc_intl::Localized` keeps one for the surface's language and says when
 it changes; code answering many callers takes `bmc_intl::shared_formatter`.

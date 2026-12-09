@@ -30,7 +30,7 @@ use bmc_shared_utils::number_format::{NumberFormat, NumberStyle};
 use bmc_shared_utils::typography::ENDASH;
 use bmc_ui::TextTransform;
 use chrono::{Datelike as _, NaiveDate, NaiveTime};
-use formatjs_icu_messageformat::Locale;
+use formatjs_icu_messageformat::{Locale, Part};
 use formatjs_intl::{IntlContext, MessageCatalog, MessageDescriptor, MessageDescriptorRef};
 use icu_datetime::input::Time;
 
@@ -42,8 +42,6 @@ use crate::{Clock, DateShape, NameWidth, Side, TimePiece, TimePrecision};
 use crate::{DEFAULT_LOCALE, Language, Values};
 
 /// A `formatjs_intl::Intl` for one device language.
-///
-/// The methods are those `format_message!` expands to, so the macro works on this as on the original.
 pub struct Intl {
     language: Language,
     /// The language its dates and letter case follow: `language`,
@@ -424,6 +422,17 @@ impl Intl {
     ) -> String {
         self.inner
             .format_message_to_string_or_default_ref(descriptor, values)
+    }
+
+    /// [`Self::format_message_to_string_or_default_ref`] in parts, its values' objects among them.
+    pub(crate) fn format_message_to_parts_or_default<T: Clone>(
+        &self,
+        descriptor: MessageDescriptorRef<'_>,
+        values: &Values<T>,
+    ) -> Vec<Part<T>> {
+        self.inner
+            .format_message_to_parts_ref(descriptor, values)
+            .unwrap_or_else(|_| vec![Part::Literal(descriptor.default_message.to_owned())])
     }
 }
 

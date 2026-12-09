@@ -20,6 +20,7 @@
 
 use std::path::{Path, PathBuf};
 
+use bmc_ui::{FontWeight, Span};
 use formatjs_icu_messageformat::Locale;
 
 use super::*;
@@ -28,6 +29,7 @@ mod currency_patterns;
 mod dates;
 mod figures;
 mod markers;
+mod prose;
 mod pseudo;
 mod text_case;
 mod widget;
@@ -296,54 +298,27 @@ fn a_translation_puts_the_bold_stretch_where_its_language_wants_it() {
     );
     let (translations, report) = Translations::load(&[profile(), root.path()]);
     assert!(report.is_clean(), "{report}");
-    let runs_in = |language| {
+    let spans_in = |language| {
         let intl = translations.formatter(language);
-        runs(&format_message!(
-            intl,
+        format_message!(
+            intl.prose(),
             id: "probe.runs",
             default_message: "Then <b>swipe down</b>",
-            values: { b: bold },
-        ))
+            values: { b: |span| Span { weight: Some(FontWeight::BOLD), ..span } },
+        )
     };
-    let run = |text: &str, bold| Run {
-        text: text.to_owned(),
-        bold,
+    let bold = |text: &str| Span {
+        weight: Some(FontWeight::BOLD),
+        ..Span::plain(text)
     };
 
     assert_eq!(
-        runs_in(Language::EN),
-        [run("Then ", false), run("swipe down", true)]
+        spans_in(Language::EN),
+        [Span::plain("Then "), bold("swipe down")]
     );
     assert_eq!(
-        runs_in(Language::ZH),
-        [run("向下滑动", true), run("即可", false)]
-    );
-}
-
-#[test]
-fn a_translation_carrying_a_bold_mark_is_refused() {
-    let [open, _] = bmc_intl_message::BOLD_MARKS;
-    let root = Root::new();
-    root.write(
-        "zh",
-        "system.json",
-        &translator_file(&[("probe.marked", "Plain", Some(&format!("{open}纯文本")))]),
-    );
-
-    let (translations, report) = Translations::load(&[profile(), root.path()]);
-
-    assert!(
-        report
-            .invalid
-            .iter()
-            .any(|line| line.contains("probe.marked")),
-        "{report}"
-    );
-    let zh = translations.formatter(Language::ZH);
-    let text = format_message!(zh, id: "probe.marked", default_message: "Plain");
-    assert_eq!(
-        text, "Plain",
-        "a refused translation falls back to the English"
+        spans_in(Language::ZH),
+        [bold("向下滑动"), Span::plain("即可")]
     );
 }
 

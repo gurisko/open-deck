@@ -51,6 +51,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
+use formatjs_icu_messageformat::Part;
 use formatjs_intl::{MessageCatalog, MessageDescriptorRef};
 
 use crate::{
@@ -290,6 +291,46 @@ impl WidgetCatalog {
         default_message: &str,
         values: &Values<String>,
     ) -> String {
+        self.worded(
+            translations,
+            language,
+            id,
+            default_message,
+            str::to_owned,
+            |intl, descriptor| intl.format_message_to_string_or_default_ref(descriptor, values),
+        )
+    }
+
+    /// [`Self::format`] in parts, its values' objects among them,
+    /// and what reads as written one literal part.
+    #[must_use]
+    pub fn format_to_parts<T: Clone>(
+        &self,
+        translations: &Translations,
+        language: Language,
+        id: &str,
+        default_message: &str,
+        values: &Values<T>,
+    ) -> Vec<Part<T>> {
+        self.worded(
+            translations,
+            language,
+            id,
+            default_message,
+            |verbatim| vec![Part::Literal(verbatim.to_owned())],
+            |intl, descriptor| intl.format_message_to_parts_or_default(descriptor, values),
+        )
+    }
+
+    fn worded<R>(
+        &self,
+        translations: &Translations,
+        language: Language,
+        id: &str,
+        default_message: &str,
+        verbatim: impl Fn(&str) -> R,
+        format: impl FnOnce(&Intl, MessageDescriptorRef<'_>) -> R,
+    ) -> R {
         if let Some(why) = crate::pattern_refusal(default_message, MAX_PATTERN_BYTES_SENT) {
             if !self.reported_refusal.swap(true, Ordering::Relaxed) {
                 tracing::warn!(
@@ -298,7 +339,7 @@ impl WidgetCatalog {
                     "widget message reads as written: its English {why}"
                 );
             }
-            return default_message.to_owned();
+            return verbatim(default_message);
         }
         let message = {
             let mut hasher = DefaultHasher::new();
@@ -335,7 +376,7 @@ impl WidgetCatalog {
         };
         let worded = held
             .insert(wording)
-            .format(message, id, default_message, values);
+            .format(message, id, default_message, format);
         worded.unwrap_or_else(|panic| {
             if let Some(panic) = panic
                 && !self.reported_panic.swap(true, Ordering::Relaxed)
@@ -346,7 +387,7 @@ impl WidgetCatalog {
                     "widget message reads as written: {panic}"
                 );
             }
-            default_message.to_owned()
+            verbatim(default_message)
         })
     }
 
@@ -435,26 +476,21 @@ impl Wording {
 
     /// The message worded, or why formatjs could not be handed it:
     /// what it panicked with, the first time, and nothing after.
-    fn format(
+    fn format<R>(
         &mut self,
         message: u64,
         id: &str,
         default_message: &str,
-        values: &Values<String>,
-    ) -> Result<String, Option<String>> {
+        format: impl FnOnce(&Intl, MessageDescriptorRef<'_>) -> R,
+    ) -> Result<R, Option<String>> {
         if self.panicked.contains(&message) {
             return Err(None);
         }
         self.parsed.insert(message);
-        crate::caught(|| {
-            self.intl.format_message_to_string_or_default_ref(
-                MessageDescriptorRef::new(id, default_message),
-                values,
-            )
-        })
-        .map_err(|panic| {
-            self.panicked.insert(message);
-            Some(format!("formatjs panicked on it: {panic}"))
-        })
+        crate::caught(|| format(&self.intl, MessageDescriptorRef::new(id, default_message)))
+            .map_err(|panic| {
+                self.panicked.insert(message);
+                Some(format!("formatjs panicked on it: {panic}"))
+            })
     }
 }

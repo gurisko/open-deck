@@ -6,7 +6,6 @@ license = "GPL-3.0-or-later"
 description = "What the runtime takes as a message pattern: its limits, its guarded parse and a translation's checks"
 
 [dependencies]
-bmc-intl-message.workspace = true
 formatjs_icu_messageformat.workspace = true
 formatjs_icu_messageformat_parser.workspace = true
 

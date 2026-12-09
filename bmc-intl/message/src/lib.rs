@@ -40,10 +40,6 @@ pub struct Message {
     pub description: Option<&'static str>,
 }
 
-/// The private-use characters a formatted `<b>` tag's text is bracketed in, opening then closing,
-/// for the drawing side to split back out; a translation may carry neither.
-pub const BOLD_MARKS: [char; 2] = ['\u{E000}', '\u{E001}'];
-
 /// Declare a message where its data is, in the grammar of `format_message!` without `values`.
 /// `default_message` is the English ICU pattern, `description` the translator's context,
 /// `id` a hash of both unless given. The pattern is parsed at compile time
@@ -93,6 +89,35 @@ macro_rules! message_descriptor {
 pub use formatjs_intl_macros::{
     __check_message_value, __message_descriptor, __validate_message_values,
 };
+
+/// The number role check of the host's and the SDK's
+/// `format_message!` alike, so which types count
+/// a plural is decided once.
+#[doc(hidden)]
+pub mod __argument_types {
+    mod sealed {
+        pub trait Sealed {}
+    }
+
+    /// What a number argument takes, a plural's count
+    /// among them: a whole number.
+    ///
+    /// formatjs refuses a float that is not finite,
+    /// and the plural then shows its pattern as written.
+    pub trait Number: sealed::Sealed {}
+
+    macro_rules! whole {
+        ($($whole:ty),*) => {$(
+            impl sealed::Sealed for $whole {}
+            impl Number for $whole {}
+        )*};
+    }
+    whole!(i8, i16, i32, i64, isize, u8, u16, u32, u64, usize);
+    impl<T: sealed::Sealed + ?Sized> sealed::Sealed for &T {}
+    impl<T: Number + ?Sized> Number for &T {}
+
+    pub fn number<T: Number + ?Sized>(_: &T) {}
+}
 
 #[cfg(test)]
 mod tests {

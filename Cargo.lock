@@ -931,7 +931,6 @@ dependencies = [
 name = "bmc-intl-pattern"
 version = "0.1.0"
 dependencies = [
- "bmc-intl-message",
  "formatjs_icu_messageformat",
  "formatjs_icu_messageformat_parser",
 ]
@@ -1767,6 +1766,7 @@ dependencies = [
  "rrule",
  "serde",
  "serde_json",
+ "strum",
 ]
 
 [[package]]

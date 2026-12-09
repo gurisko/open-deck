@@ -22,9 +22,10 @@ use std::sync::Arc;
 
 use bmc_intl::{Translations, WidgetCatalog};
 use bmc_ui::{PackageAssetKind, TranslatorAsset};
-use bmc_wasm_protocol::message::Request;
+use bmc_wasm_protocol::message::{Part, Request};
 
 use crate::Translation;
+use crate::system::device_language;
 
 /// The catalog of the handle's own files, held for as long
 /// as the handle, under the uid its crate's manifest gives, if any.
@@ -50,17 +51,21 @@ impl Wording {
     }
 
     pub(super) fn word(&self, _sent: &[u8], request: Request<'_>) -> String {
-        let values = request
-            .values
-            .into_iter()
-            .map(|(name, value)| (name.into_owned(), value.into()))
-            .collect();
-        self.0.format(
-            &Translations::shared(),
-            crate::system::device_language(),
-            &request.id,
-            &request.default_message,
-            &values,
-        )
+        let english = request.default_message.clone();
+        request
+            .word(&self.0, &Translations::shared(), device_language())
+            .unwrap_or_else(|| english.into_owned())
+    }
+
+    #[expect(
+        clippy::unnecessary_wraps,
+        reason = "on the device the answer crosses from the host and may not decode"
+    )]
+    pub(super) fn word_parts(
+        &self,
+        _sent: &[u8],
+        request: Request<'_>,
+    ) -> Option<Vec<Part<'static>>> {
+        Some(request.word_parts(&self.0, &Translations::shared(), device_language()))
     }
 }

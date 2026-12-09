@@ -30,7 +30,6 @@ use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Once;
 
-use bmc_intl_message::BOLD_MARKS;
 use formatjs_icu_messageformat::Options;
 use formatjs_icu_messageformat_parser::parser::Parser;
 use formatjs_icu_messageformat_parser::{ArgumentKind, MessageFormatElement, message_arguments};
@@ -226,7 +225,6 @@ fn placeholder(name: &str, kind: ArgumentKind) -> String {
 /// A pack's translation as the runtime will take it: ICU MessageFormat that parses,
 /// with the same arguments as the `source` beside it, in roles they fill,
 /// when the entry carries one,
-/// none of the [`BOLD_MARKS`] that `bmc_intl::runs` would read as a bold stretch,
 /// and neither of the two past [`MAX_PATTERN_BYTES_FILED`] or [`MAX_PATTERN_OPENERS`].
 ///
 /// # Errors
@@ -238,9 +236,6 @@ pub fn check_translation(source: Option<&str>, translation: &str) -> Result<(), 
     }
     if let Some(why) = source.and_then(|source| pattern_refusal(source, MAX_PATTERN_BYTES_FILED)) {
         return Err(format!("its source {why}"));
-    }
-    if translation.contains(BOLD_MARKS) {
-        return Err("carries a character reserved for marking a bold stretch".to_owned());
     }
     let parsed = parse_pattern(translation)?;
     source.map_or(Ok(()), |source| same_arguments(source, &parsed))

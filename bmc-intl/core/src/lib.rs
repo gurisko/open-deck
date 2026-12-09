@@ -49,6 +49,15 @@
 //! let intl = bmc_intl::formatter(bmc_intl::Language::EN);
 //! bmc_intl::format_message!(intl, default_message: "Connect", values: { ssid: "deck" });
 //! ```
+//!
+//! And so does a plural counted by anything but a whole number:
+//!
+//! ```compile_fail
+//! let intl = bmc_intl::formatter(bmc_intl::Language::EN);
+//! bmc_intl::format_message!(intl,
+//!     default_message: "{n, plural, one {{n} probe} other {{n} probes}}",
+//!     values: { n: f64::NAN });
+//! ```
 
 mod data;
 mod date;
@@ -56,6 +65,7 @@ mod figures;
 mod formatter;
 mod localized;
 pub mod packs;
+mod prose;
 mod text_case;
 mod time;
 mod widget;
@@ -71,7 +81,8 @@ pub use bmc_intl_date::{
     Clock, DateShape, DayPeriod, NameWidth, Side, TimePart, TimePiece, TimePrecision,
 };
 pub use bmc_intl_figure as figure;
-use bmc_intl_message::BOLD_MARKS;
+#[doc(hidden)]
+pub use bmc_intl_message::__check_message_value;
 pub use bmc_intl_message::{Message, message_descriptor};
 pub use bmc_intl_pattern::{MAX_PATTERN_BYTES_FILED, MAX_PATTERN_BYTES_SENT, MAX_PATTERN_OPENERS};
 pub(crate) use bmc_intl_pattern::{caught, check_translation, pattern_refusal};
@@ -81,10 +92,9 @@ pub use bmc_shared_utils::number_format::NumberStyle;
 pub use data::Data;
 use date::DateTimeFormats;
 pub use date::NamesOrder;
-use formatjs_icu_messageformat::Part;
-pub use formatjs_icu_messageformat::{Value, Values};
+pub use formatjs_icu_messageformat::{Part, Value, Values};
+pub use formatjs_intl::Messages;
 use formatjs_intl::{IntlContext, MessageCatalog, MessageDescriptorRef};
-pub use formatjs_intl::{Messages, format_message};
 pub use formatter::Intl;
 use icu_experimental::dimension::provider::currency::essentials::{
     CurrencyEssentials, CurrencyEssentialsV1,
@@ -94,6 +104,9 @@ use icu_locale_core::LanguageIdentifier;
 use icu_provider::{DataMarkerAttributes, DataPayload};
 pub use localized::Localized;
 pub use packs::{LanguageInfo, LoadReport, TextDirection};
+pub use prose::Prose;
+#[doc(hidden)]
+pub use prose::{__Format, __IntoValue, __Piece, __argument_types};
 pub use text_case::holds_first_letter;
 use time::QuantityFormats;
 pub use time::{Direction, TimeUnit, TimeWidth};
@@ -154,58 +167,6 @@ pub fn format_lazy(intl: &Intl, message: &Message) -> String {
         descriptor = descriptor.with_description(description);
     }
     intl.format_message_to_string_or_default_ref(descriptor, &Values::new())
-}
-
-/// A stretch of a formatted message, bold where the message wraps it in `<b>…</b>`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Run {
-    pub text: String,
-    pub bold: bool,
-}
-
-/// The value of a message's `<b>` tag, `format_message!(…, values: { b: bmc_intl::bold })`,
-/// for a sentence with a bold stretch that a translation is free to move;
-/// [`runs`] splits the formatted text back into its stretches.
-/// Translations cannot carry the [`BOLD_MARKS`] it brackets the stretch in, but a value can,
-/// so keep its message free of values that hold arbitrary text, such as a network's name.
-///
-/// # Errors
-///
-/// Never: the signature is the one a tag's value must have.
-pub fn bold(children: Vec<Part<String>>) -> formatjs_icu_messageformat::Result<Vec<Part<String>>> {
-    let [open, close] = BOLD_MARKS;
-    let mut parts = Vec::with_capacity(children.len() + 2);
-    parts.push(Part::Literal(open.into()));
-    parts.extend(children);
-    parts.push(Part::Literal(close.into()));
-    Ok(parts)
-}
-
-/// `text`, formatted with [`bold`] as its `<b>` tag, as its plain and bold [`Run`]s.
-#[must_use]
-pub fn runs(text: &str) -> Vec<Run> {
-    let [open, close] = BOLD_MARKS;
-    let mut runs: Vec<Run> = Vec::new();
-    let mut depth = 0_usize;
-    for character in text.chars() {
-        if character == open {
-            depth += 1;
-            continue;
-        }
-        if character == close {
-            depth = depth.saturating_sub(1);
-            continue;
-        }
-        let bold = depth > 0;
-        match runs.last_mut() {
-            Some(last) if last.bold == bold => last.text.push(character),
-            _ => runs.push(Run {
-                text: character.into(),
-                bold,
-            }),
-        }
-    }
-    runs
 }
 
 /// A formatter over the translations in effect for `language`.

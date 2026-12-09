@@ -2,5 +2,9 @@
   "sdk.probe.greeting": {
     "source": "Probe {name}",
     "translation": "探针 {name}"
+  },
+  "sdk.probe.swipe": {
+    "source": "Then <b>swipe down</b>",
+    "translation": "<b>向下滑动</b>即可"
   }
 }

@@ -21,8 +21,7 @@
 //! What a translation must be beside its English: not blank, a pattern
 //! the runtime parses, within the length and nesting it parses at all,
 //! with the same arguments of the same types, no locale-grouped `#`,
-//! no argument styled as a number, date or time,
-//! and none of the characters reserved for marking a bold stretch.
+//! and no argument styled as a number, date or time.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -371,20 +370,6 @@ mod tests {
                 "grouped: `#` in a plural branch is locale-grouped; write the argument by name",
                 "ordinal: `#` in a plural branch is locale-grouped; write the argument by name",
             ]
-        );
-    }
-
-    #[test]
-    fn a_translation_carrying_a_bold_mark_is_named() {
-        let [open, _] = bmc_intl_message::BOLD_MARKS;
-        let found = problems(&[(
-            "marked",
-            "Then <b>swipe</b>",
-            Some(&format!("<b>滑动</b>{open}")),
-        )]);
-        assert!(
-            matches!(&found[..], [one] if one.starts_with("marked: ")),
-            "{found:?}"
         );
     }
 

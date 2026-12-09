@@ -30,7 +30,9 @@ use bmc_ui::{
     DisplayShape, PackageAssetId, PackageAssetKind, PackageAssetRef, TranslatorAsset, ViewportShape,
 };
 use bmc_wasm_assets::package_asset_id;
-use bmc_wasm_protocol::message::{REQUEST_MAX_LEN, Request, Value, encode_request};
+use bmc_wasm_protocol::message::{
+    Part, REQUEST_MAX_LEN, Request, Value, encode_parts, encode_request,
+};
 use bmc_wasm_protocol::{PROTOCOL_VERSION, version_pack};
 use bmc_wasm_runtime::{
     PackageAssetStore, RuntimeConfig, RuntimeDisplayInfo, SystemSettings, SystemSnapshot,
@@ -47,12 +49,43 @@ const OUT_ROOM: usize = 1_024;
 
 const PROBES: &str = "{count, plural, one {{count} probe} other {{count} probes}}";
 
-/// One call of the import, and the text it must leave
+/// One call of an import, and the bytes it must leave
 /// at `OUT`, or `None` for a refusal.
 struct Case {
     what: &'static str,
+    call: Call,
     request: Vec<u8>,
-    expected: Option<&'static str>,
+    expected: Option<Vec<u8>>,
+}
+
+/// Which import a case asks.
+#[derive(Clone, Copy)]
+enum Call {
+    /// `host_format_message`, answering text.
+    Message,
+    /// `host_format_message_parts`, answering encoded parts.
+    Parts,
+}
+
+impl Call {
+    fn func(self) -> &'static str {
+        match self {
+            Self::Message => "$message",
+            Self::Parts => "$parts",
+        }
+    }
+}
+
+fn encoded(id: &str, english: &str, values: Vec<(&str, Value<'_>)>) -> Vec<u8> {
+    let request = Request {
+        id: id.into(),
+        default_message: english.into(),
+        values: values
+            .into_iter()
+            .map(|(name, value)| (name.into(), value))
+            .collect(),
+    };
+    encode_request(&request).expect("BUG: the case fits its prefixes")
 }
 
 fn asking(
@@ -62,18 +95,26 @@ fn asking(
     values: Vec<(&str, Value<'_>)>,
     expected: &'static str,
 ) -> Case {
-    let request = Request {
-        id: id.into(),
-        default_message: english.into(),
-        values: values
-            .into_iter()
-            .map(|(name, value)| (name.into(), value))
-            .collect(),
-    };
     Case {
         what,
-        request: encode_request(&request).expect("BUG: the case fits its prefixes"),
-        expected: Some(expected),
+        call: Call::Message,
+        request: encoded(id, english, values),
+        expected: Some(expected.as_bytes().to_vec()),
+    }
+}
+
+fn asking_parts(
+    what: &'static str,
+    id: &str,
+    english: &str,
+    values: Vec<(&str, Value<'_>)>,
+    expected: &[Part<'_>],
+) -> Case {
+    Case {
+        what,
+        call: Call::Parts,
+        request: encoded(id, english, values),
+        expected: Some(encode_parts(expected).expect("BUG: the parts fit their prefixes")),
     }
 }
 
@@ -130,21 +171,22 @@ fn probe_wat_registering(files: &[(&str, PackageAssetId)], cases: &[Case]) -> St
         at += case.request.len();
         let call = formatdoc!(
             "
-            (call $message (i32.const {request_at}) (i32.const {len})
+            (call {func} (i32.const {request_at}) (i32.const {len})
                 (i32.const {OUT}) (i32.const {OUT_ROOM}))",
+            func = case.call.func(),
             len = case.request.len()
         );
-        let check = match case.expected {
-            Some(text) => {
+        let check = match &case.expected {
+            Some(answer) => {
                 let expected_at = at;
-                data(&mut body, expected_at, text.as_bytes());
-                at += text.len();
+                data(&mut body, expected_at, answer);
+                at += answer.len();
                 formatdoc!(
                     "
                     (if (result i32) (i32.eq (local.get $len) (i32.const {len}))
                       (then (call $same (i32.const {OUT}) (i32.const {expected_at}) (i32.const {len})))
                       (else (i32.const 0)))",
-                    len = text.len()
+                    len = answer.len()
                 )
             }
             None => "(i32.eq (local.get $len) (i32.const -1))".to_owned(),
@@ -164,6 +206,8 @@ fn probe_wat_registering(files: &[(&str, PackageAssetId)], cases: &[Case]) -> St
         (module
           (import "env" "host_format_message"
             (func $message (param i32 i32 i32 i32) (result i32)))
+          (import "env" "host_format_message_parts"
+            (func $parts (param i32 i32 i32 i32) (result i32)))
           (import "env" "host_register_translator_file"
             (func $register (param i32 i32 i32) (result i32)))
 
@@ -676,7 +720,7 @@ fn a_flag_picks_a_select_branch_and_prints_true_or_nothing_on_its_own() {
 
 #[test]
 fn bytes_that_are_no_request_are_refused() {
-    const UNKNOWN_KIND: u8 = 4;
+    const UNKNOWN_KIND: u8 = 6;
     let sound = asking(
         "a flag, sound",
         "x",
@@ -691,11 +735,13 @@ fn bytes_that_are_no_request_are_refused() {
         sound,
         Case {
             what: "the same with a tag no value has",
+            call: Call::Message,
             request: unknown_tag,
             expected: None,
         },
         Case {
             what: "a request cut short",
+            call: Call::Message,
             request: vec![0],
             expected: None,
         },
@@ -766,11 +812,13 @@ fn a_request_longer_than_a_host_reads_is_refused() {
     let cases = [
         Case {
             what: "the longest a host reads",
+            call: Call::Message,
             request: request_of(REQUEST_MAX_LEN),
-            expected: Some("ok"),
+            expected: Some(b"ok".to_vec()),
         },
         Case {
             what: "one byte more",
+            call: Call::Message,
             request: request_of(REQUEST_MAX_LEN + 1),
             expected: None,
         },
@@ -803,4 +851,79 @@ fn each_message_is_worded_by_the_translations_in_effect() {
         "{}",
         cases[1].what
     );
+}
+
+const SWIPE: &str = "Then <b>swipe</b>";
+
+fn tagged_and_slotted() -> Vec<(&'static str, Value<'static>)> {
+    vec![("b", Value::Tag), ("ago", Value::Slot)]
+}
+
+#[test]
+fn a_message_drawn_as_one_paragraph_is_answered_in_parts() {
+    let cases = [asking_parts(
+        "a tag and a slot",
+        "parts",
+        "Then <b>swipe</b> {ago}",
+        tagged_and_slotted(),
+        &[
+            Part::Text("Then ".into()),
+            Part::Open(0),
+            Part::Text("swipe".into()),
+            Part::Close,
+            Part::Text(" ".into()),
+            Part::Slot(1),
+        ],
+    )];
+    let mut runtime = runtime(&probe_wat(&cases), None, Language::EN_GB);
+    assert_each_case_holds(&cases, &mut runtime);
+}
+
+#[test]
+fn a_translation_moves_the_parts_a_tag_wraps() {
+    let _installed = install_the_profiles_languages();
+    let file = format!(r#"{{"swipe": {{"source": "{SWIPE}", "translation": "<b>滑动</b>即可"}}}}"#);
+    let package = package_of(&[("zh", "zh", file)]);
+    let cases = [asking_parts(
+        "a tag its package moves",
+        "swipe",
+        SWIPE,
+        vec![("b", Value::Tag)],
+        &[
+            Part::Open(0),
+            Part::Text("滑动".into()),
+            Part::Close,
+            Part::Text("即可".into()),
+        ],
+    )];
+    let mut runtime = registered(&package, &cases, Language::ZH);
+    assert_each_case_holds(&cases, &mut runtime);
+}
+
+#[test]
+fn a_tag_or_a_slot_asked_for_as_text_is_refused() {
+    let as_text = |what, values| Case {
+        what,
+        call: Call::Message,
+        request: encoded("parts", "Then <b>swipe</b> {ago}", values),
+        expected: None,
+    };
+    let cases = [
+        as_text("a tag and a slot", tagged_and_slotted()),
+        as_text("a slot alone", vec![("ago", Value::Slot)]),
+    ];
+    let mut runtime = runtime(&probe_wat(&cases), None, Language::EN_GB);
+    assert_each_case_holds(&cases, &mut runtime);
+}
+
+#[test]
+fn bytes_that_are_no_request_are_refused_parts_too() {
+    let cases = [Case {
+        what: "a request cut short",
+        call: Call::Parts,
+        request: vec![0],
+        expected: None,
+    }];
+    let mut runtime = runtime(&probe_wat(&cases), None, Language::EN_GB);
+    assert_each_case_holds(&cases, &mut runtime);
 }

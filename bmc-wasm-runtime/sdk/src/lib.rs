@@ -561,6 +561,12 @@ pub use xml::XmlDoc;
 pub use bmc_ui::components::skeleton;
 pub use bmc_wasm_protocol::{ids, time};
 
+#[expect(
+    hidden_glob_reexports,
+    reason = "keeps `message` from widgets: a new kind of its `Value` would break a match on it"
+)]
+use bmc_wasm_protocol::message;
+
 // The descriptors as this target registers them, over `bmc_ui`'s source-generic ones.
 pub use assets::{Audio, Bitmap, Mesh, NinePatchAsset, Skin, SkinAsset, Svg, Translation};
 
@@ -607,7 +613,7 @@ macro_rules! fmt {
     };
 }
 
-pub use intl::Intl;
+pub use intl::{Intl, Prose};
 
 #[doc(hidden)]
 pub mod __macros {
@@ -619,8 +625,15 @@ pub mod __macros {
 /// What `__check_message_value!` asks of
 /// a value by its role in the pattern.
 ///
-/// A date enters a widget's message as text the SDK wrote,
-/// so no value is a date, and a tag has no value a widget can give.
+/// A date enters a widget's message as text the SDK wrote, so no value is a date.
+/// A tag's value is a style, which only [`Intl::prose`] has spans to give:
+///
+/// ```compile_fail
+/// # fn words(intl: &bmc_wasm_sdk::Intl) {
+/// bmc_wasm_sdk::format_message!(intl, default_message: "Then <b>swipe</b>",
+///     values: { b: |span: bmc_wasm_sdk::Span| span });
+/// # }
+/// ```
 ///
 /// A plural counted by text fails the build:
 ///
@@ -654,25 +667,22 @@ pub mod __macros {
 /// ```
 #[doc(hidden)]
 pub mod __argument_types {
+    pub use bmc_intl_message::__argument_types::{Number, number};
+
     mod sealed {
         pub trait Sealed {}
     }
 
-    pub trait Number: sealed::Sealed {}
     pub trait DateTime: sealed::Sealed {}
     pub trait Select: sealed::Sealed {}
 
-    macro_rules! numeric {
-        ($($numeric:ty),*) => {$(
-            impl sealed::Sealed for $numeric {}
-            impl Number for $numeric {}
-            impl Select for $numeric {}
+    macro_rules! selectable {
+        ($($selectable:ty),*) => {$(
+            impl sealed::Sealed for $selectable {}
+            impl Select for $selectable {}
         )*};
     }
-    // No float fills a number argument, a plural's count among them:
-    // formatjs refuses one that is not finite,
-    // and the message then shows its pattern as written.
-    numeric!(i8, i16, i32, i64, isize, u8, u16, u32, u64, usize);
+    selectable!(i8, i16, i32, i64, isize, u8, u16, u32, u64, usize);
     // No `f32` at all: widened, it would print
     // its binary noise, `0.1` as `0.10000000149011612`.
     impl sealed::Sealed for f64 {}
@@ -687,12 +697,14 @@ pub mod __argument_types {
     impl sealed::Sealed for bool {}
     impl Select for bool {}
     impl<T: sealed::Sealed + ?Sized> sealed::Sealed for &T {}
-    impl<T: Number + ?Sized> Number for &T {}
     impl<T: Select + ?Sized> Select for &T {}
 
-    pub fn number<T: Number + ?Sized>(_: &T) {}
     pub fn datetime<T: DateTime + ?Sized>(_: &T) {}
     pub fn select<T: Select + ?Sized>(_: &T) {}
+
+    pub fn tag<F: Fn(crate::Span) -> crate::Span>(style: F) -> crate::intl::__Tag<F> {
+        crate::intl::__Tag(style)
+    }
 }
 
 /// A message in the device language, worded by `intl`, an [`Intl`]:
@@ -719,6 +731,12 @@ pub mod __argument_types {
 /// A date or a figure goes in as text
 /// the `format` functions wrote.
 ///
+/// Through [`Intl::prose`] the message is the spans of one paragraph,
+/// and a value may also be a [`Span`], several of them such as a figure's,
+/// or a [`LiveText`], placed as it is, or for a tag, the style it gives
+/// the spans it wraps, `Fn(Span) -> Span`; where nested tags set one field,
+/// the inner tag's wins, and a value's own style outranks both.
+///
 /// Each is taken as the host's macro takes it,
 /// so a field or a local used again is lent:
 /// `values: { name: &self.name }`.
@@ -735,19 +753,19 @@ macro_rules! format_message {
         $(, values: { $($name:ident : $value:expr),* $(,)? })?
         $(,)?
     ) => {{
+        use $crate::intl::__Format as _;
         let message = $crate::__macros::message_descriptor!(
             $(id: $id,)?
             default_message: $default_message
             $(, description: $description)?
             , arguments: [$($($name),*)?]
         );
-        $crate::Intl::__format(
-            &$intl,
+        $intl.__format(
             message.id,
             message.default_message,
             &[$($((
                 stringify!($name),
-                $crate::intl::MessageValue::message_value(
+                $crate::intl::__Arg::__arg(
                     &$crate::__macros::__check_message_value!($crate; $default_message; $name; $value),
                 ),
             )),*)?],

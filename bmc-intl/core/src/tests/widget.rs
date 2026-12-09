@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use formatjs_icu_messageformat::{Value, Values};
+use formatjs_icu_messageformat::{Part, Value, Values};
 
 use super::{
     R, Root, pack_with_broken_contents, profile, pseudo_root, regional_over_parent, skipped,
@@ -634,6 +634,22 @@ fn english_past_the_byte_limit_is_never_parsed_and_reads_as_written() {
         catalog.format(&device(), Language::ZH, "long", &english, &Values::new()),
         english
     );
+    assert_eq!(catalog.parsed(), 0, "kept from the parser");
+}
+
+#[test]
+fn english_past_the_byte_limit_reads_as_written_in_one_part() {
+    let (_root, lang_dir) = package(&[]);
+    let catalog = catalog_of(&lang_dir, UID);
+    let english = format!("<b>{}</b>", "x".repeat(MAX_PATTERN_BYTES_SENT));
+    let parts = catalog.format_to_parts(
+        &device(),
+        Language::ZH,
+        "long",
+        &english,
+        &Values::<String>::new(),
+    );
+    assert_eq!(parts, [Part::Literal(english)]);
     assert_eq!(catalog.parsed(), 0, "kept from the parser");
 }
 

@@ -28,7 +28,7 @@ use std::time::Instant;
 
 use bmc_forge_ui::RippleSample;
 use bmc_forge_ui::spacing::BLOCK_GAP;
-use bmc_intl::{Intl, Message, bold, format_lazy, format_message, message_descriptor, runs};
+use bmc_intl::{Intl, Message, format_lazy, format_message, message_descriptor};
 use bmc_render::renderer::Renderer;
 use bmc_render::ui::{
     ArcCap, ArcFill, ArcSegments, BLACK, ButtonSize, ButtonStyle, CrossAlign, Draw, Fill,
@@ -787,16 +787,11 @@ pub(crate) fn close_affordance(icon_id: Icon) -> Node {
 /// `connect_info` screen, which said the same thing about a swipe up.
 fn tray_hint(intl: &Intl, tier: Tier, icon_id: Icon) -> Node {
     let hint = format_message!(
-        intl,
+        intl.prose(),
         default_message: "To access the controls, IP and Wi-Fi info, <b>swipe down</b>",
         description: "Device-info connect screen, corner hint; <b> marks the gesture that opens the settings tray, drawn bold, and may go wherever the sentence needs it",
-        values: { b: bold },
+        values: { b: |span| Span { weight: Some(FontWeight::BOLD), color: Some(WHITE), ..span } },
     );
-    let hint = runs(&hint).into_iter().map(|run| Span {
-        weight: run.bold.then_some(FontWeight::BOLD),
-        color: run.bold.then_some(WHITE),
-        ..Span::plain(run.text)
-    });
     let (glyph_width, glyph_height) = icon_id.size;
     let glyph = Node::Canvas {
         props: PropsData {
