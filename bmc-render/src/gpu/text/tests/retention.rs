@@ -21,19 +21,10 @@
 use cosmic_text::FontSystem;
 
 use super::{ParagraphLayoutCache, font_system};
-use bmc_ui::{Span, TextStyle};
+use bmc_ui::{TextSpan, TextStyle};
 
-fn span(text: &str) -> [Span; 1] {
-    [Span {
-        text: text.to_owned(),
-        weight: None,
-        color: None,
-        size: None,
-        italic: false,
-        underline: false,
-        strikethrough: false,
-        text_transform: None,
-    }]
+fn span(text: &str) -> [TextSpan; 1] {
+    [TextSpan::new(text)]
 }
 
 /// Draw one slot's text, as `layout_and_render` would: the shared counter

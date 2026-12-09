@@ -46,7 +46,7 @@ use bmc_render::renderer::prelude::*;
 use bmc_render::renderer::{FrameBackground, FrameClear};
 use bmc_render::ui::{
     ArcAnchor, ArcCap, ArcFill, ArcSegments, ArcTextFacing, AutoFit, BitmapId, Color, Fill, MeshId,
-    Span, SvgId, TextOverflow, TextStyle,
+    SvgId, TextOverflow, TextSpan, TextStyle,
 };
 use bmc_system_overlay::{
     DisplayShape, FrameKind, Layering, OverlayFrame, OverlayViewport, SettingsCaps,
@@ -218,7 +218,7 @@ impl RenderText for ProbeRenderer {
     fn measure_paragraph(
         &mut self,
         style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         max_width: Option<f32>,
     ) -> (f32, f32) {
         // Greedy word wrap like a real text backend: lines break at
@@ -227,7 +227,7 @@ impl RenderText for ProbeRenderer {
         // split across styled spans as one word.
         let char_w = style.size as f32 * 0.6;
         let line_h = style.size as f32 * style.line_height;
-        let text: String = spans.iter().map(|s| s.text.as_str()).collect();
+        let text: String = spans.iter().map(|s| s.content.as_str()).collect();
         if style.text_overflow != TextOverflow::Wrap {
             let lines = text.split('\n');
             let line_count = lines.clone().count() as f32;
@@ -287,13 +287,13 @@ impl RenderText for ProbeRenderer {
     fn draw_paragraph(
         &mut self,
         style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         _x: f32,
         y: f32,
         max_width: f32,
     ) {
         let (_, height) = self.measure_paragraph(style, spans, Some(max_width));
-        let text: String = spans.iter().map(|s| s.text.as_str()).collect();
+        let text: String = spans.iter().map(|s| s.content.as_str()).collect();
         self.paragraph_bottoms
             .push((text.clone(), self.offset.1 + y + height));
         self.paragraphs.push((text, max_width));
@@ -302,7 +302,7 @@ impl RenderText for ProbeRenderer {
     fn draw_paragraph_clipped(
         &mut self,
         _style: &TextStyle,
-        _spans: &[Span],
+        _spans: &[TextSpan],
         _x: f32,
         _y: f32,
         _max_width: f32,

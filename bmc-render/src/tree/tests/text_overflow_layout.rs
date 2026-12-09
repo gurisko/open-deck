@@ -20,6 +20,7 @@
 
 use super::*;
 use crate::renderer::test_support::{DrawnParagraph, ShapingRecorder};
+use bmc_ui::LiveText;
 
 const FRAME_W: f32 = 400.0;
 const FRAME_H: f32 = 200.0;
@@ -34,16 +35,7 @@ fn style(text_overflow: TextOverflow) -> TextStyle {
 }
 
 fn span(text: &str) -> Span {
-    Span {
-        text: text.to_owned(),
-        weight: None,
-        color: None,
-        size: None,
-        italic: false,
-        underline: false,
-        strikethrough: false,
-        text_transform: None,
-    }
+    Span::plain(text)
 }
 
 fn para(base_style: TextStyle, text: &str) -> Node {
@@ -68,7 +60,7 @@ fn render(tree: &Node) -> Vec<DrawnParagraph> {
 
 fn natural_width(base_style: TextStyle, text: &str) -> f32 {
     ShapingRecorder::default()
-        .measure_paragraph(&base_style, &[span(text)], None)
+        .measure_paragraph(&base_style, &[TextSpan::new(text)], None)
         .0
 }
 
@@ -217,7 +209,7 @@ fn a_clipped_paragraph_stays_one_line_tall() {
         ],
     ));
     let (_, one_line) =
-        ShapingRecorder::default().measure_paragraph(&base_style, &[span("Hash")], None);
+        ShapingRecorder::default().measure_paragraph(&base_style, &[TextSpan::new("Hash")], None);
 
     assert!(
         (drawn[1].y - drawn[0].y - one_line).abs() < 0.5,
@@ -229,8 +221,11 @@ fn a_clipped_paragraph_stays_one_line_tall() {
 #[test]
 fn an_ellipsis_squeezed_to_nothing_keeps_its_ellipsis() {
     let base_style = style(TextOverflow::Ellipsis);
-    let (ellipsis_only, _) =
-        ShapingRecorder::default().measure_paragraph(&base_style, &[span(OVERWIDE)], Some(0.0));
+    let (ellipsis_only, _) = ShapingRecorder::default().measure_paragraph(
+        &base_style,
+        &[TextSpan::new(OVERWIDE)],
+        Some(0.0),
+    );
     let drawn = render(&Node::Row(sized(1.0), vec![para(base_style, OVERWIDE)]));
 
     assert!(
@@ -301,6 +296,56 @@ fn a_live_relative_time_that_never_breaks_keeps_its_line_in_a_row_with_a_lead() 
     });
 }
 
+/// The width a paragraph of a lead and a live time
+/// is laid out in, in a row 40 px short of its line,
+/// and the width of that line.
+fn laid_out_and_line_width(lead: &str) -> (f32, f32) {
+    const WORDED: &str = "43 minutes ago";
+    let base_style = style(TextOverflow::Wrap);
+    let text = format!("{lead}{WORDED}");
+    let line = natural_width(base_style, &text);
+    let live = Span::live(LiveText::RelTime {
+        anchor: -43 * 60,
+        format: RelTimeFormat {
+            length: RelTimeLength::Long,
+            segments: RelTimeSegments::Single,
+            breaks: RelTimeBreaks::Never,
+        },
+        clamp: RelTimeClamp::Auto,
+    });
+    let drawn = render(&Node::Row(
+        sized(line - 40.0),
+        vec![Node::Paragraph {
+            props: PropsData::default(),
+            base_style,
+            spans: vec![span(lead), live],
+        }],
+    ));
+    let paragraph = drawn
+        .iter()
+        .find(|drawn| drawn.text == text)
+        .unwrap_or_else(|| panic!("BUG: the row draws {text:?}"));
+    (paragraph.max_width, line)
+}
+
+#[test]
+fn a_live_relative_time_with_a_glued_lead_keeps_its_line() {
+    let (laid_out, line) = laid_out_and_line_width("~\u{A0}");
+    assert!(
+        (laid_out - line).abs() < 0.5,
+        "laid out {laid_out} wide, not its line's {line}"
+    );
+}
+
+#[test]
+fn a_sentence_with_a_live_relative_time_gives_way() {
+    let (laid_out, line) = laid_out_and_line_width("Last refresh ");
+    assert!(
+        laid_out < line - 0.5,
+        "laid out {laid_out} wide, its line's {line}, in a shorter row"
+    );
+}
+
 #[test]
 fn wrap_still_wraps() {
     let base_style = style(TextOverflow::Wrap);
@@ -309,7 +354,7 @@ fn wrap_still_wraps() {
         vec![para(base_style, OVERWIDE), para(base_style, "after")],
     ));
     let (_, one_line) =
-        ShapingRecorder::default().measure_paragraph(&base_style, &[span("Hash")], None);
+        ShapingRecorder::default().measure_paragraph(&base_style, &[TextSpan::new("Hash")], None);
 
     assert_eq!(drawn[0].clip, None);
     assert!(

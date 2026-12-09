@@ -23,16 +23,16 @@
 //! `Tag` for a bespoke one.
 
 use crate::colors::{Color, ORANGE_40, RED_50};
-use crate::components::relative_time::relative_time_live;
+use crate::components::relative_time::relative_time_span;
 use crate::components::tag::tag;
-use crate::components::text::text;
+use crate::components::text::{paragraph, span, text};
 use crate::display::ViewportShape;
 use crate::nodes::TagKind;
 use crate::props;
 use crate::relative_time::{
     RelTimeBreaks, RelTimeClamp, RelTimeFormat, RelTimeLength, RelTimeSegments,
 };
-use crate::text::{CrossAlign, TextStyle};
+use crate::text::TextStyle;
 use crate::time::SystemTime;
 use crate::tree::{Node, TagIcon, row, spacer};
 
@@ -55,11 +55,11 @@ pub fn stale_tag(anchor: SystemTime) -> Node {
     tag(
         TagKind::Warning,
         TagIcon::Default,
-        row(
-            props!(cross_align: CrossAlign::Center),
+        paragraph(
+            label_style(ORANGE_40).into(),
             [
-                text("Last refresh ", label_style(ORANGE_40)),
-                relative_time_live(
+                span("Last refresh ", ()),
+                relative_time_span(
                     anchor,
                     RelTimeFormat {
                         length: RelTimeLength::Short,
@@ -68,7 +68,6 @@ pub fn stale_tag(anchor: SystemTime) -> Node {
                     },
                     // A last-refresh pill only counts up; never "in …" on a clock step back.
                     RelTimeClamp::ElapsedOnly,
-                    label_style(ORANGE_40),
                 ),
             ],
         ),

@@ -711,14 +711,17 @@ mod spans {
         spans
             .into_iter()
             .map(|span| {
+                let text = span
+                    .text()
+                    .expect("BUG: a figure has no live text")
+                    .to_owned();
                 let unit = span.size == Some(UNIT_SIZE);
                 assert_eq!(
                     span.weight == Some(NUMBER_WEIGHT),
                     !unit,
-                    "{:?} takes one style or the other",
-                    span.text
+                    "{text:?} takes one style or the other",
                 );
-                (span.text, unit)
+                (text, unit)
             })
             .collect()
     }

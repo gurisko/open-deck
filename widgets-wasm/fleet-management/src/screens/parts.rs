@@ -882,7 +882,7 @@ mod tests {
         else {
             panic!("BUG: the current level is plain text");
         };
-        assert_eq!(spans[0].text, LABEL);
+        assert_eq!(spans[0].text(), Some(LABEL));
         assert_eq!(
             (base_style.max_width, base_style.text_overflow),
             (CRUMB_MAX_W, TextOverflow::Ellipsis)

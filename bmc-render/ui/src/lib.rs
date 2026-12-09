@@ -35,6 +35,7 @@ pub mod components;
 pub mod display;
 pub mod fill;
 pub mod ids;
+pub mod live_text;
 pub mod macros;
 pub mod mesh;
 pub mod nodes;
@@ -68,6 +69,7 @@ pub use components::{
 pub use display::{DisplayShape, ViewportShape};
 pub use fill::*;
 pub use ids::*;
+pub use live_text::LiveText;
 pub use macros::__macro_string_from;
 pub use mesh::*;
 pub use nodes::*;

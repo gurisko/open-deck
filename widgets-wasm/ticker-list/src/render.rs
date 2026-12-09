@@ -663,7 +663,12 @@ mod tests {
                 }
             }
             Node::Paragraph { spans, .. } => {
-                out.push(spans.iter().map(|span| span.text.as_str()).collect());
+                out.push(
+                    spans
+                        .iter()
+                        .map(|span| span.text().unwrap_or_default())
+                        .collect(),
+                );
             }
             _ => {}
         }
@@ -683,7 +688,7 @@ mod tests {
                 base_style, spans, ..
             } if spans
                 .iter()
-                .map(|span| span.text.as_str())
+                .map(|span| span.text().unwrap_or_default())
                 .collect::<String>()
                 == wanted =>
             {
@@ -746,7 +751,10 @@ mod tests {
             Node::Column(_, children) | Node::Row(_, children) | Node::Center(_, children) => {
                 children.iter().map(count_ages).sum()
             }
-            Node::RelTime { .. } => 1,
+            Node::Paragraph { spans, .. } => spans
+                .iter()
+                .filter(|span| span.live_text().is_some())
+                .count(),
             _ => 0,
         }
     }
@@ -922,7 +930,7 @@ mod tests {
         else {
             panic!("BUG: the company name follows the symbol line");
         };
-        assert_eq!(spans[0].text, NAME);
+        assert_eq!(spans[0].text(), Some(NAME));
         assert_eq!(base_style.text_overflow, TextOverflow::Ellipsis);
     }
 }

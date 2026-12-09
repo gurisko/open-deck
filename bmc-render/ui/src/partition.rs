@@ -34,7 +34,7 @@
 //! The decoder records the dynamic byte ranges while it reads,
 //! so which kinds are dynamic is defined here, beside the types.
 
-use crate::tree::{Draw, Node};
+use crate::tree::{Draw, Node, Span};
 
 /// Whether `draw`, or anything it wraps, can change while the guest is idle.
 #[must_use]
@@ -143,9 +143,9 @@ pub fn node_is_dynamic(node: &Node) -> bool {
         // Host-driven: these advance without the guest running. Calling a
         // modal always-dynamic is cheap — a closed one draws nothing.
         Node::RelTime { .. } | Node::ProgressBar { .. } | Node::Modal { .. } => true,
+        Node::Paragraph { spans, .. } => spans_are_live(spans),
         // Leaves the guest owns; a skeleton's bar has no progress of its own.
-        Node::Paragraph { .. }
-        | Node::Button { .. }
+        Node::Button { .. }
         | Node::Spacer { .. }
         | Node::Switcher { .. }
         | Node::Skeleton(_)
@@ -167,19 +167,26 @@ pub fn node_self_is_dynamic(node: &Node) -> bool {
         // Its taffy node is the child's own.
         Node::Dimmed { child, .. } => node_self_is_dynamic(child),
         Node::RelTime { .. } | Node::ProgressBar { .. } | Node::Modal { .. } => true,
+        Node::Paragraph { spans, .. } => spans_are_live(spans),
         Node::Column(..)
         | Node::Row(..)
         | Node::Center(..)
         | Node::Scroll { .. }
         | Node::Tag { .. }
         | Node::Canvas { .. }
-        | Node::Paragraph { .. }
         | Node::Button { .. }
         | Node::Spacer { .. }
         | Node::Switcher { .. }
         | Node::Skeleton(_)
         | Node::Notification { .. } => false,
     }
+}
+
+/// Whether a paragraph's spans hold text
+/// the host rewords as time passes.
+#[must_use]
+pub fn spans_are_live(spans: &[Span]) -> bool {
+    spans.iter().any(|span| span.live_text().is_some())
 }
 
 #[cfg(test)]
@@ -191,13 +198,15 @@ mod tests {
     use crate::animation::{AnimProperty, ColorSpace, Easing, LoopMode};
     use crate::arc::{ArcCap, ArcFill, ArcSegments};
     use crate::colors::Color;
+    use crate::live_text::LiveText;
     use crate::nodes::TagKind;
     use crate::relative_time::{
         RelTimeBreaks, RelTimeClamp, RelTimeFormat, RelTimeLength, RelTimeSegments,
     };
     use crate::text::{PropsData, TextStyle};
     use crate::tree::{
-        AnimationDef, Draw, Node, NotificationKind, ProgressMode, TagIcon, TransitionDef, dimmed,
+        AnimationDef, Draw, Node, NotificationKind, ProgressMode, Span, TagIcon, TransitionDef,
+        dimmed,
     };
 
     fn leaf() -> Draw {
@@ -395,6 +404,39 @@ mod tests {
     #[test]
     fn host_driven_nodes_are_always_dynamic() {
         assert!(node_is_dynamic(&rel_time()));
+    }
+
+    /// The live span takes the words around it along,
+    /// since its width moves them as it ticks.
+    #[test]
+    fn a_paragraph_holding_live_text_is_host_driven_whole() {
+        let paragraph = |spans| Node::Paragraph {
+            props: PropsData::default(),
+            base_style: TextStyle::default(),
+            spans,
+        };
+        let live = paragraph(vec![
+            Span::plain("Next payout "),
+            Span::live(LiveText::RelTime {
+                anchor: 0,
+                format: RelTimeFormat {
+                    length: RelTimeLength::Long,
+                    segments: RelTimeSegments::Single,
+                    breaks: RelTimeBreaks::Anywhere,
+                },
+                clamp: RelTimeClamp::RemainingOnly,
+            }),
+        ]);
+        let plain = paragraph(vec![Span::plain("Next payout")]);
+
+        assert_eq!(
+            [node_is_dynamic(&live), node_self_is_dynamic(&live)],
+            [true, true]
+        );
+        assert_eq!(
+            [node_is_dynamic(&plain), node_self_is_dynamic(&plain)],
+            [false, false]
+        );
     }
 
     /// Both predicates answer for the host-driven nodes from their own arms,

@@ -22,41 +22,40 @@
 //! cased before measuring so the layout holds the text that is drawn.
 
 use bmc_intl::Intl;
-use bmc_ui::{Span, TextTransform};
+use bmc_ui::{TextSpan, TextTransform};
+use std::borrow::Cow;
 
 /// A span's own case applies to that span alone.
 /// Otherwise the paragraph's upper or lower case reaches every span,
 /// and its first letter only the first span that [holds one](bmc_intl::holds_first_letter).
 /// Each comes back with no case of its own, its letters already as drawn.
-pub(crate) fn cased_spans(spans: &[Span], paragraph: TextTransform, intl: &Intl) -> Vec<Span> {
+pub(crate) fn cased_spans(
+    mut spans: Vec<TextSpan>,
+    paragraph: TextTransform,
+    intl: &Intl,
+) -> Vec<TextSpan> {
     let mut first_letter_ahead = paragraph == TextTransform::FirstLetter;
+    for span in &mut spans {
+        let starts_paragraph = first_letter_ahead && bmc_intl::holds_first_letter(&span.content);
+        first_letter_ahead &= !starts_paragraph;
+        let inherited = match paragraph {
+            TextTransform::FirstLetter if starts_paragraph => TextTransform::FirstLetter,
+            TextTransform::FirstLetter | TextTransform::None => TextTransform::None,
+            whole @ (TextTransform::Uppercase | TextTransform::Lowercase) => whole,
+        };
+        let transform = span.text_transform.take().unwrap_or(inherited);
+        if let Cow::Owned(cased) = intl.cased(&span.content, transform) {
+            span.content = cased;
+        }
+    }
     spans
-        .iter()
-        .map(|span| {
-            let starts_paragraph = first_letter_ahead && bmc_intl::holds_first_letter(&span.text);
-            first_letter_ahead &= !starts_paragraph;
-            let inherited = match paragraph {
-                TextTransform::FirstLetter if starts_paragraph => TextTransform::FirstLetter,
-                TextTransform::FirstLetter | TextTransform::None => TextTransform::None,
-                whole @ (TextTransform::Uppercase | TextTransform::Lowercase) => whole,
-            };
-            let text = intl
-                .cased(&span.text, span.text_transform.unwrap_or(inherited))
-                .into_owned();
-            Span {
-                text,
-                text_transform: None,
-                ..*span
-            }
-        })
-        .collect()
 }
 
 #[cfg(test)]
 mod tests {
     use bmc_intl::{Intl, Language, Translations};
     use bmc_ui::typography::BLACK_STAR;
-    use bmc_ui::{Span, TextTransform};
+    use bmc_ui::{TextSpan, TextTransform};
 
     use super::cased_spans;
 
@@ -64,21 +63,21 @@ mod tests {
         Translations::load(&[]).0.formatter(Language::EN_GB)
     }
 
-    fn span(text: &str, text_transform: Option<TextTransform>) -> Span {
-        Span {
+    fn span(text: &str, text_transform: Option<TextTransform>) -> TextSpan {
+        TextSpan {
             text_transform,
-            ..Span::plain(text)
+            ..TextSpan::new(text)
         }
     }
 
-    fn texts(spans: &[Span]) -> Vec<&str> {
-        spans.iter().map(|span| span.text.as_str()).collect()
+    fn texts(spans: &[TextSpan]) -> Vec<&str> {
+        spans.iter().map(|span| span.content.as_str()).collect()
     }
 
     #[test]
     fn a_paragraphs_first_letter_is_the_first_span_with_a_letter_in_it() {
         let spans = [span(" ", None), span("wed", None), span(" dec", None)];
-        let cased = cased_spans(&spans, TextTransform::FirstLetter, &english());
+        let cased = cased_spans(spans.to_vec(), TextTransform::FirstLetter, &english());
         assert_eq!(texts(&cased), [" ", "Wed", " dec"]);
     }
 
@@ -94,7 +93,7 @@ mod tests {
             [" ", "wed"],
         ] {
             let spans = parts.map(|part| span(part, None));
-            let cased = cased_spans(&spans, TextTransform::FirstLetter, &intl);
+            let cased = cased_spans(spans.to_vec(), TextTransform::FirstLetter, &intl);
             let whole = parts.concat();
             assert_eq!(
                 texts(&cased).concat(),
@@ -112,14 +111,14 @@ mod tests {
             span("signal", None),
             span(" (wi-fi)", Some(TextTransform::None)),
         ];
-        let cased = cased_spans(&spans, TextTransform::Uppercase, &english());
+        let cased = cased_spans(spans.to_vec(), TextTransform::Uppercase, &english());
         assert_eq!(texts(&cased), ["NO ", "SIGNAL", " (wi-fi)"]);
     }
 
     #[test]
     fn a_paragraphs_lower_case_reaches_every_span() {
         let spans = [span("NO ", None), span("SIGNAL", None)];
-        let cased = cased_spans(&spans, TextTransform::Lowercase, &english());
+        let cased = cased_spans(spans.to_vec(), TextTransform::Lowercase, &english());
         assert_eq!(texts(&cased), ["no ", "signal"]);
     }
 
@@ -129,7 +128,7 @@ mod tests {
             span("9:41", None),
             span(" pm", Some(TextTransform::Uppercase)),
         ];
-        let cased = cased_spans(&spans, TextTransform::None, &english());
+        let cased = cased_spans(spans.to_vec(), TextTransform::None, &english());
         assert_eq!(texts(&cased), ["9:41", " PM"]);
     }
 
@@ -139,7 +138,7 @@ mod tests {
             span("pm", Some(TextTransform::Uppercase)),
             span("9:41", None),
         ];
-        let cased = cased_spans(&spans, TextTransform::Uppercase, &english());
+        let cased = cased_spans(spans.to_vec(), TextTransform::Uppercase, &english());
         assert!(
             cased.iter().all(|span| span.text_transform.is_none()),
             "a renderer resolving them over the paragraph must not case them again: {cased:?}"

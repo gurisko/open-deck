@@ -344,7 +344,7 @@ mod tests {
             panic!("BUG: the points cell holds its text");
         };
         assert_eq!(
-            (spans[0].text.as_str(), base_style.color),
+            (spans[0].text().unwrap_or_default(), base_style.color),
             (NO_TABLE_VALUE, color::TEXT_MUTED),
             "a total the payload left out must not read as 0 points",
         );
@@ -381,7 +381,10 @@ mod tests {
             panic!("BUG: the run holds the team name");
         };
         assert_eq!(
-            (spans[0].text.as_str(), base_style.text_overflow),
+            (
+                spans[0].text().unwrap_or_default(),
+                base_style.text_overflow
+            ),
             (TEAM, TextOverflow::Ellipsis)
         );
     }

@@ -191,9 +191,12 @@ mod tests {
         nodes
             .into_iter()
             .filter_map(|node| match node {
-                Node::Paragraph { spans, .. } => {
-                    Some(spans.iter().map(|span| span.text.as_str()).collect())
-                }
+                Node::Paragraph { spans, .. } => Some(
+                    spans
+                        .iter()
+                        .map(|span| span.text().unwrap_or_default())
+                        .collect(),
+                ),
                 _ => None,
             })
             .collect()

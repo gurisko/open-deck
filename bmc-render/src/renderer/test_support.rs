@@ -36,7 +36,7 @@ use std::hash::Hash;
 use bmc_ui::colors::Color;
 use bmc_ui::{
     ArcAnchor, ArcCap, ArcFill, ArcSegments, ArcTextFacing, AutoFit, BitmapId, Fill, MeshId,
-    SVG_RESERVED_MIN, Span, SvgId, TextStyle,
+    SVG_RESERVED_MIN, SvgId, TextSpan, TextStyle,
 };
 use bmc_wasm_protocol::ReusableId;
 use femtovg::ImageFlags;
@@ -363,7 +363,7 @@ impl RenderText for ShapingRecorder {
     fn measure_paragraph(
         &mut self,
         style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         max_width: Option<f32>,
     ) -> (f32, f32) {
         self.layouts
@@ -373,13 +373,13 @@ impl RenderText for ShapingRecorder {
     fn draw_paragraph(
         &mut self,
         _style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         x: f32,
         y: f32,
         max_width: f32,
     ) {
         self.paragraphs.push(DrawnParagraph {
-            text: spans.iter().map(|span| span.text.as_str()).collect(),
+            text: spans.iter().map(|span| span.content.as_str()).collect(),
             x,
             y,
             max_width,
@@ -390,7 +390,7 @@ impl RenderText for ShapingRecorder {
     fn draw_paragraph_clipped(
         &mut self,
         _style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         x: f32,
         y: f32,
         max_width: f32,
@@ -398,7 +398,7 @@ impl RenderText for ShapingRecorder {
         clip_bottom: f32,
     ) {
         self.paragraphs.push(DrawnParagraph {
-            text: spans.iter().map(|span| span.text.as_str()).collect(),
+            text: spans.iter().map(|span| span.content.as_str()).collect(),
             x,
             y,
             max_width,

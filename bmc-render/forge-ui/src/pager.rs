@@ -166,7 +166,11 @@ mod tests {
         };
         let texts: Vec<String> = paragraphs(&view(labelled))
             .into_iter()
-            .flat_map(|(_, spans)| spans.into_iter().map(|span| span.text))
+            .flat_map(|(_, spans)| {
+                spans
+                    .into_iter()
+                    .filter_map(|span| span.text().map(str::to_owned))
+            })
             .collect();
         assert_eq!(texts, ["2/3"]);
     }

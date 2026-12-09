@@ -1065,7 +1065,10 @@ mod tests {
                 else {
                     panic!("BUG: the account run holds text only, got {node:?}");
                 };
-                (spans[0].text.as_str(), base_style.text_overflow)
+                (
+                    spans[0].text().unwrap_or_default(),
+                    base_style.text_overflow,
+                )
             })
             .collect();
         assert_eq!(

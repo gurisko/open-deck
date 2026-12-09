@@ -138,7 +138,12 @@ mod tests {
                 }
             }
             Node::Paragraph { spans, .. } => {
-                out.push(spans.iter().map(|span| span.text.as_str()).collect());
+                out.push(
+                    spans
+                        .iter()
+                        .map(|span| span.text().unwrap_or_default())
+                        .collect(),
+                );
             }
             _ => {}
         }
@@ -156,7 +161,7 @@ mod tests {
                 base_style, spans, ..
             } => spans
                 .iter()
-                .any(|span| span.text == content)
+                .any(|span| span.text() == Some(content))
                 .then_some(base_style.text_overflow),
             _ => None,
         }

@@ -2192,7 +2192,7 @@ mod tests {
         };
         let drawn: Vec<_> = spans
             .iter()
-            .map(|span| (span.text.as_str(), span.weight, span.color))
+            .map(|span| (span.text().unwrap_or_default(), span.weight, span.color))
             .collect();
         assert_eq!(
             drawn,
@@ -2418,7 +2418,11 @@ mod tests {
     pub(super) fn texts(node: &Node) -> Vec<String> {
         let mut out = Vec::new();
         if let Node::Paragraph { spans, .. } = node {
-            out.extend(spans.iter().map(|span| span.text.clone()));
+            out.extend(
+                spans
+                    .iter()
+                    .map(|span| span.text().unwrap_or_default().to_owned()),
+            );
         }
         for kid in children(node).unwrap_or_default() {
             out.extend(texts(kid));

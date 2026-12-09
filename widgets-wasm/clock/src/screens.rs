@@ -123,7 +123,12 @@ mod tests {
                 }
             }
             Node::Paragraph { spans, .. } => {
-                out.push(spans.iter().map(|span| span.text.as_str()).collect());
+                out.push(
+                    spans
+                        .iter()
+                        .map(|span| span.text().unwrap_or_default())
+                        .collect(),
+                );
             }
             Node::Canvas { draws, .. } => {
                 for draw in draws {
@@ -146,7 +151,7 @@ mod tests {
                 spans, base_style, ..
             } => (spans
                 .iter()
-                .map(|span| span.text.as_str())
+                .map(|span| span.text().unwrap_or_default())
                 .collect::<String>()
                 == wanted)
                 .then_some(*base_style),

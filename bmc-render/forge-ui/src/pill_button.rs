@@ -209,7 +209,7 @@ mod tests {
             .into_iter()
             .next()
             .expect("BUG: a pill has a label");
-        spans.into_iter().map(|span| span.text).collect()
+        spans.iter().filter_map(bmc_ui::Span::text).collect()
     }
 
     #[test]

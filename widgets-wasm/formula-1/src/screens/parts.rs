@@ -731,7 +731,10 @@ mod tests {
         else {
             panic!("BUG: a stat row's value is a paragraph");
         };
-        let written: String = spans.iter().map(|span| span.text.as_str()).collect();
+        let written: String = spans
+            .iter()
+            .map(|span| span.text().unwrap_or_default())
+            .collect();
         assert!(written.ends_with("pm"), "{written:?}");
         assert_eq!(
             (
@@ -763,7 +766,10 @@ mod tests {
                     else {
                         panic!("BUG: a stat row holds text only, got {child:?}");
                     };
-                    (spans[0].text.clone(), base_style.text_overflow)
+                    (
+                        spans[0].text().unwrap_or_default().to_owned(),
+                        base_style.text_overflow,
+                    )
                 })
                 .collect()
         };

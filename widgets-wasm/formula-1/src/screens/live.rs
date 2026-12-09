@@ -765,7 +765,7 @@ mod tests {
             panic!("a change the payload left out must draw no chevron beside its text");
         };
         assert_eq!(
-            (spans[0].text.as_str(), base_style.color),
+            (spans[0].text().unwrap_or_default(), base_style.color),
             (NO_TABLE_VALUE, color::TEXT_MUTED),
             "an unknown change must not read as holding station",
         );

@@ -18,12 +18,13 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-//! `RelativeTimeLive` node builder.
+//! Self-updating relative-time labels, alone and inside prose.
 
+use crate::live_text::LiveText;
 use crate::relative_time::{RelTimeClamp, RelTimeFormat};
-use crate::text::TextStyle;
+use crate::text::{PropsData, TextStyle};
 use crate::time::SystemTime;
-use crate::tree::Node;
+use crate::tree::{Node, Span};
 
 /// Self-updating relative-time label anchored at `anchor`; the host formats
 /// `now - anchor` against its clock. `clamp` pins the direction (e.g.
@@ -35,16 +36,28 @@ pub fn relative_time_live(
     clamp: RelTimeClamp,
     style: TextStyle,
 ) -> Node {
-    Node::RelTime {
+    Node::Paragraph {
+        props: PropsData::default(),
+        base_style: style,
+        spans: vec![relative_time_span(anchor, format, clamp)],
+    }
+}
+
+/// [`relative_time_live`]'s label as a span,
+/// for a paragraph that words more around it.
+#[must_use]
+pub fn relative_time_span(anchor: SystemTime, format: RelTimeFormat, clamp: RelTimeClamp) -> Span {
+    Span::live(LiveText::RelTime {
         anchor: anchor.unix_secs,
         format,
         clamp,
-        style,
-    }
+    })
 }
 
 #[cfg(test)]
 mod tests {
+    use crate::Span;
+    use crate::live_text::LiveText;
     use crate::relative_time::{
         RelTimeBreaks, RelTimeClamp, RelTimeFormat, RelTimeLength, RelTimeSegments,
     };
@@ -59,20 +72,24 @@ mod tests {
     };
 
     #[test]
-    fn builder_carries_anchor_seconds_and_requested_clamp() {
+    fn a_label_is_a_paragraph_of_one_live_span_carrying_anchor_and_clamp() {
         let node = super::relative_time_live(
             SystemTime { unix_secs: 42 },
             FMT,
             RelTimeClamp::ElapsedOnly,
             TextStyle::default(),
         );
-        assert!(matches!(
-            node,
-            Node::RelTime {
+        let Node::Paragraph { spans, .. } = node else {
+            panic!("a relative-time label should be a paragraph, got {node:?}");
+        };
+        let lives: Vec<_> = spans.iter().map(Span::live_text).collect();
+        assert_eq!(
+            lives,
+            [Some(LiveText::RelTime {
                 anchor: 42,
+                format: FMT,
                 clamp: RelTimeClamp::ElapsedOnly,
-                ..
-            }
-        ));
+            })]
+        );
     }
 }

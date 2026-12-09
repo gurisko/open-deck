@@ -113,7 +113,11 @@ mod tests {
         let node = bar(true, true).view(&Theme::default());
         let texts: Vec<String> = paragraphs(&node)
             .into_iter()
-            .flat_map(|(_, spans)| spans.into_iter().map(|span| span.text))
+            .flat_map(|(_, spans)| {
+                spans
+                    .into_iter()
+                    .filter_map(|span| span.text().map(str::to_owned))
+            })
             .collect();
         assert_eq!(texts.first().map(String::as_str), Some("Alarms"));
     }

@@ -422,7 +422,7 @@ mod tests {
         };
 
         assert_eq!(spans.len(), 1);
-        assert_eq!(spans[0].text, "Prague, Czech Republic");
+        assert_eq!(spans[0].text(), Some("Prague, Czech Republic"));
         assert_eq!(base_style.text_overflow, TextOverflow::Ellipsis);
         assert_eq!(base_style.max_width, metrics.location_max_width(size));
         assert_eq!(base_style.size, metrics.location_font_size);

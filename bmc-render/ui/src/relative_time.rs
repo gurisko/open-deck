@@ -23,7 +23,7 @@
 use core::fmt;
 
 /// Whether the unit label is abbreviated or spelled out.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum RelTimeLength {
     /// Abbreviated: `7m`, `2h`, `3d`.
@@ -33,7 +33,7 @@ pub enum RelTimeLength {
 }
 
 /// How many whole units the label carries.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum RelTimeSegments {
     /// The largest unit only (`7m`); ticks at that unit's boundary.
@@ -44,7 +44,7 @@ pub enum RelTimeSegments {
 }
 
 /// Where the label may wrap.
-#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum RelTimeBreaks {
     /// Wherever its language lets text wrap,
@@ -60,7 +60,7 @@ pub enum RelTimeBreaks {
 /// How a `RelativeTimeLive` label is spelled and laid out — label width,
 /// unit count and breaks picked independently. No `Default` — always explicit.
 /// `{ Short, Single, .. }` → `7m`; `{ Long, Double, .. }` → `7 minutes 30 seconds`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct RelTimeFormat {
     pub length: RelTimeLength,
     pub segments: RelTimeSegments,
@@ -123,7 +123,7 @@ impl TryFrom<u8> for RelTimeFormat {
 }
 
 /// Direction handling for a relative-time label.
-#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum RelTimeClamp {
     /// Sign of `now - anchor` picks direction; flips through `now`.

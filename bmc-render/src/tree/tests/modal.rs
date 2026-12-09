@@ -29,16 +29,7 @@ fn modal_tree_with_body_text(text: &str) -> Node {
         *body = vec![Node::Paragraph {
             props: PropsData::default(),
             base_style: TextStyle::default(),
-            spans: vec![Span {
-                text: text.to_owned(),
-                weight: None,
-                color: None,
-                size: None,
-                italic: false,
-                underline: false,
-                strikethrough: false,
-                text_transform: None,
-            }],
+            spans: vec![Span::plain(text)],
         }];
     }
     Node::Column(props, children)

@@ -35,7 +35,7 @@ use crate::renderer::prelude::*;
 use crate::test_harness::{GlHarness, create_readback_fbo};
 use bmc_ui::Color;
 use bmc_ui::text::{ArcAnchor, ArcTextFacing};
-use bmc_ui::{Span, TextStyle};
+use bmc_ui::{TextSpan, TextStyle};
 
 pub mod counting_allocator {
     //! A `#[global_allocator]` wrapper
@@ -278,15 +278,9 @@ impl AllocGateHarness {
             outline_width: 2.0,
             ..style
         };
-        let spans = [Span {
-            text: MULTI_SCRIPT.to_owned(),
-            weight: None,
+        let spans = [TextSpan {
             color: Some(white),
-            size: None,
-            italic: false,
-            underline: false,
-            strikethrough: false,
-            text_transform: None,
+            ..TextSpan::new(MULTI_SCRIPT)
         }];
 
         self.renderer.begin_frame(W, H, 1.0);

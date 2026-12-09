@@ -956,7 +956,12 @@ mod tests {
                 }
             }
             Node::Paragraph { spans, .. } => {
-                out.push(spans.iter().map(|span| span.text.as_str()).collect());
+                out.push(
+                    spans
+                        .iter()
+                        .map(|span| span.text().unwrap_or_default())
+                        .collect(),
+                );
             }
             _ => {}
         }

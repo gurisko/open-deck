@@ -34,7 +34,7 @@ use bmc_ui::colors::Color;
 pub use bmc_ui::partition::{
     Band, canvas_bands, canvas_bands_after, draw_is_dynamic, node_is_dynamic, node_self_is_dynamic,
 };
-use bmc_ui::{BitmapId, PropsData};
+use bmc_ui::{BitmapId, LiveText, PropsData};
 
 use crate::ScrollState;
 use crate::tree::Node;
@@ -132,8 +132,10 @@ pub fn static_hash(static_bytes: StaticBytesKey, host: &HostPaintState<'_>) -> S
 /// running past its own background.
 ///
 /// The decoder keys none of a dynamic node's bytes, its sizing props included,
-/// so those come in here too: a `RelTime`'s style and a `ProgressBar`'s track,
-/// but not its value. A `Modal` lays out as `Display::None`.
+/// so those come in here too: a `RelTime`'s style, a live paragraph's spans
+/// and a `ProgressBar`'s track, but not its value.
+///
+/// A `Modal` lays out as `Display::None`.
 ///
 /// Cheap on purpose — an animation-only replay recomputes this every frame,
 /// along with [`static_hash`].
@@ -152,15 +154,35 @@ fn hash_layout_contribution<H: Hasher>(node: &Node, now_unix_secs: i64, hasher: 
             clamp,
             style,
         } => {
-            // Taffy measures the worded label, which the counts and the formatter decide.
-            // `LayerKey::wording` keys the formatter.
-            // Hash the counts, not the anchor nor the words, so a frame formats nothing
-            // and an unchanged label has moved nothing, whatever the clock did.
-            crate::components::rel_parts(now_unix_secs.saturating_sub(*anchor), *format, *clamp)
-                .hash(hasher);
-            // Whether it breaks sizes its row's static siblings.
-            hash_debug(&format.breaks, hasher);
+            hash_live_text(
+                LiveText::RelTime {
+                    anchor: *anchor,
+                    format: *format,
+                    clamp: *clamp,
+                },
+                now_unix_secs,
+                hasher,
+            );
             hash_debug(style, hasher);
+        }
+        // Its bytes are all left out of the static key,
+        // the words around the live text too.
+        Node::Paragraph {
+            props,
+            base_style,
+            spans,
+        } if bmc_ui::partition::spans_are_live(spans) => {
+            hash_debug(props, hasher);
+            hash_debug(base_style, hasher);
+            for span in spans {
+                match span.live_text() {
+                    None => span.hash(hasher),
+                    Some(live) => {
+                        hash_live_text(live, now_unix_secs, hasher);
+                        span.with_content(()).hash(hasher);
+                    }
+                }
+            }
         }
         Node::ProgressBar {
             track_h,
@@ -190,6 +212,26 @@ fn hash_layout_contribution<H: Hasher>(node: &Node, now_unix_secs: i64, hasher: 
         | Node::Switcher { .. }
         | Node::Skeleton(_)
         | Node::Notification { .. } => {}
+    }
+}
+
+/// Taffy measures the worded label, which the counts and the formatter decide.
+/// `LayerKey::wording` keys the formatter.
+///
+/// The counts are hashed, not the anchor nor the words, so a frame formats
+/// nothing and an unchanged label has moved nothing, whatever the clock did.
+fn hash_live_text<H: Hasher>(live: LiveText, now_unix_secs: i64, hasher: &mut H) {
+    match live {
+        LiveText::RelTime {
+            anchor,
+            format,
+            clamp,
+        } => {
+            crate::components::rel_parts(now_unix_secs.saturating_sub(anchor), format, clamp)
+                .hash(hasher);
+            // Whether it breaks sizes its row's static siblings.
+            hash_debug(&format.breaks, hasher);
+        }
     }
 }
 
@@ -264,9 +306,9 @@ pub fn has_static_content(node: &Node) -> bool {
         | Node::ProgressBar { .. }
         | Node::Modal { .. }
         | Node::Spacer { .. } => false,
+        Node::Paragraph { spans, .. } => !bmc_ui::partition::spans_are_live(spans),
         // Always paints something.
-        Node::Paragraph { .. }
-        | Node::Button { .. }
+        Node::Button { .. }
         | Node::Switcher { .. }
         | Node::Skeleton(_)
         | Node::Notification { .. } => true,

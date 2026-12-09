@@ -43,7 +43,7 @@ mod tree {
                 base_style, spans, ..
             } => spans
                 .iter()
-                .any(|span| span.text == content)
+                .any(|span| span.text() == Some(content))
                 .then_some(base_style.text_overflow),
             _ => None,
         }
@@ -64,7 +64,12 @@ mod tree {
                 }
             }
             Node::Paragraph { spans, .. } => {
-                out.push(spans.iter().map(|span| span.text.as_str()).collect());
+                out.push(
+                    spans
+                        .iter()
+                        .map(|span| span.text().unwrap_or_default())
+                        .collect(),
+                );
             }
             Node::Canvas { draws, .. } => {
                 for draw in draws {

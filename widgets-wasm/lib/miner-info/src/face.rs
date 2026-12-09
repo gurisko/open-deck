@@ -469,7 +469,10 @@ mod tests {
         else {
             panic!("BUG: a block's value follows its name");
         };
-        let text = spans.iter().map(|span| span.text.as_str()).collect();
+        let text = spans
+            .iter()
+            .map(|span| span.text().unwrap_or_default())
+            .collect();
         (text, base_style.color)
     }
 
@@ -514,7 +517,12 @@ pub(crate) mod test_support {
                 }
             }
             Node::Paragraph { spans, .. } => {
-                out.push(spans.iter().map(|span| span.text.as_str()).collect());
+                out.push(
+                    spans
+                        .iter()
+                        .map(|span| span.text().unwrap_or_default())
+                        .collect(),
+                );
             }
             _ => {}
         }

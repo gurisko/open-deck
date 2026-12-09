@@ -465,7 +465,7 @@ mod tests {
                         panic!("a notice line is a paragraph")
                     };
                     (
-                        spans[0].text.clone(),
+                        spans[0].text().unwrap_or_default().to_owned(),
                         base_style.size,
                         base_style.weight,
                         base_style.color,

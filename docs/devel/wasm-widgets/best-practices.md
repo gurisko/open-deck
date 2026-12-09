@@ -70,7 +70,8 @@ Under a fixed layout, a date with names puts the day before the month, even wher
 `M/D/YYYY` puts the month first. A day's `format_range` writes a range in the same order. For a shape with no range
 written yet, it returns `None`, and the widget joins two formatted days. A date and a time shown as one text come from a
 `LocalDateTime`'s `format`, which joins them as the language does; do not join a date and a time by hand. For "5 minutes
-ago" kept current by the host, use `relative_time_live`.
+ago" kept current by the host, use `relative_time_live`, or `relative_time_span` where the time sits inside a sentence
+of the same paragraph.
 
 ## Read system settings and react to changes
 

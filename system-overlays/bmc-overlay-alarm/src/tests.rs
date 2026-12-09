@@ -143,7 +143,10 @@ fn paragraphs(node: &Node, out: &mut Vec<(String, TextTransform)>) {
         Node::Paragraph {
             base_style, spans, ..
         } => out.push((
-            spans.iter().map(|span| span.text.as_str()).collect(),
+            spans
+                .iter()
+                .map(|span| span.text().unwrap_or_default())
+                .collect(),
             base_style.text_transform,
         )),
         Node::Button { .. }

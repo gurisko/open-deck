@@ -145,7 +145,7 @@ mod tests {
             .spans((), style!(size: UNIT_SIZE))
             .into_iter()
             .filter(|span| span.size == Some(UNIT_SIZE))
-            .map(|span| span.text)
+            .map(|span| span.text().unwrap_or_default().to_owned())
             .collect()
     }
 

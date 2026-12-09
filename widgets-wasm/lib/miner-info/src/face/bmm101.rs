@@ -128,7 +128,7 @@ mod tests {
         };
         let sizes: Vec<_> = spans
             .into_iter()
-            .map(|span| (span.text, span.size))
+            .map(|span| (span.text().unwrap_or_default().to_owned(), span.size))
             .collect();
         assert_eq!(
             sizes,

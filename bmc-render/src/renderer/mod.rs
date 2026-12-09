@@ -25,8 +25,8 @@
 
 use bmc_ui::colors::Color;
 use bmc_ui::{
-    ArcAnchor, ArcCap, ArcFill, ArcSegments, ArcTextFacing, AutoFit, BitmapId, Fill, MeshId, Span,
-    SvgId, TextStyle,
+    ArcAnchor, ArcCap, ArcFill, ArcSegments, ArcTextFacing, AutoFit, BitmapId, Fill, MeshId, SvgId,
+    TextSpan, TextStyle,
 };
 
 use crate::gpu::mesh::MeshDrawArgs;
@@ -328,11 +328,18 @@ pub trait RenderText {
     fn measure_paragraph(
         &mut self,
         style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         max_width: Option<f32>,
     ) -> (f32, f32);
 
-    fn draw_paragraph(&mut self, style: &TextStyle, spans: &[Span], x: f32, y: f32, max_width: f32);
+    fn draw_paragraph(
+        &mut self,
+        style: &TextStyle,
+        spans: &[TextSpan],
+        x: f32,
+        y: f32,
+        max_width: f32,
+    );
 
     /// [`Self::draw_paragraph`], scissored to `x..x + max_width`
     /// horizontally and `clip_top..clip_bottom` vertically.
@@ -340,7 +347,7 @@ pub trait RenderText {
     fn draw_paragraph_clipped(
         &mut self,
         style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         x: f32,
         y: f32,
         max_width: f32,

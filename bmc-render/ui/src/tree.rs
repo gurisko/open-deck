@@ -31,6 +31,7 @@ use crate::arc::{ArcCap, ArcFill, ArcSegments};
 use crate::colors::{BLACK, Color, RED_50, WHITE};
 use crate::fill::{Dash, Fill, PathPaint};
 use crate::ids::{BitmapId, MeshId, SvgId};
+use crate::live_text::LiveText;
 use crate::mesh::{MeshDrawArgs, MeshView};
 use crate::nodes::{ButtonSize, ButtonStyle, DROP_SHADOW_BLUR_MAX, TagKind};
 use crate::progress::ProgressKind;
@@ -106,8 +107,8 @@ pub enum Interpolation {
 /// `Hash` is derived rather than written out, so a field
 /// added here reaches the paragraph layout cache's key on its own.
 #[derive(Clone, Debug, Hash)]
-pub struct Span {
-    pub text: String,
+pub struct Span<C = SpanContent> {
+    pub content: C,
     pub weight: Option<FontWeight>,
     pub color: Option<Color>,
     /// Font size for this span alone; it keeps the paragraph's baseline.
@@ -119,12 +120,30 @@ pub struct Span {
     pub text_transform: Option<TextTransform>,
 }
 
-impl Span {
+/// What a [`Span`] reads: its own words,
+/// or words the host keeps current.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum SpanContent {
+    Text(String),
+    Live(LiveText),
+}
+
+/// A span with its live text worded,
+/// as the renderer shapes it.
+pub type TextSpan = Span<String>;
+
+impl TextSpan {
     /// A span of `text` in the paragraph's own style.
     #[must_use]
-    pub fn plain(text: impl Into<String>) -> Self {
+    pub fn new(text: impl Into<String>) -> Self {
+        Self::unstyled(text.into())
+    }
+}
+
+impl<C> Span<C> {
+    fn unstyled(content: C) -> Self {
         Self {
-            text: text.into(),
+            content,
             weight: None,
             color: None,
             size: None,
@@ -135,28 +154,41 @@ impl Span {
         }
     }
 
+    /// This span's style around `content`.
+    #[must_use]
+    #[expect(
+        clippy::unneeded_field_pattern,
+        reason = "every field named, so a new style field fails to compile here rather than go missing"
+    )]
+    pub fn with_content<D>(&self, content: D) -> Span<D> {
+        let Self {
+            content: _,
+            weight,
+            color,
+            size,
+            italic,
+            underline,
+            strikethrough,
+            text_transform,
+        } = *self;
+        Span {
+            content,
+            weight,
+            color,
+            size,
+            italic,
+            underline,
+            strikethrough,
+            text_transform,
+        }
+    }
+
     /// This span's own letter case, over the paragraph's.
     /// `TextTransform::None` keeps it as written under a paragraph in capitals.
     #[must_use]
     pub fn text_transform(mut self, text_transform: TextTransform) -> Self {
         self.text_transform = Some(text_transform);
         self
-    }
-
-    /// This span's two wire flag words, packed by [`SpanFlags`]
-    /// — the one place the bit positions are defined, host side included.
-    #[must_use]
-    pub fn wire_flags(&self) -> (u16, u8) {
-        SpanFlags {
-            weight: self.weight,
-            has_color: self.color.is_some(),
-            has_size: self.size.is_some(),
-            italic: self.italic,
-            underline: self.underline,
-            strikethrough: self.strikethrough,
-            text_transform: self.text_transform,
-        }
-        .pack()
     }
 
     /// This span's effective style over the paragraph's `base` style.
@@ -172,6 +204,57 @@ impl Span {
             text_transform: self.text_transform.unwrap_or(base.text_transform),
             ..*base
         }
+    }
+}
+
+impl Span {
+    /// A span of `text` in the paragraph's own style.
+    #[must_use]
+    pub fn plain(text: impl Into<String>) -> Self {
+        Self::unstyled(SpanContent::Text(text.into()))
+    }
+
+    /// A span the host words and keeps current,
+    /// in the paragraph's own style.
+    #[must_use]
+    pub fn live(live: LiveText) -> Self {
+        Self::unstyled(SpanContent::Live(live))
+    }
+
+    /// The span's own words; `None` for live text,
+    /// which only the host words.
+    #[must_use]
+    pub fn text(&self) -> Option<&str> {
+        match &self.content {
+            SpanContent::Text(text) => Some(text),
+            SpanContent::Live(_) => None,
+        }
+    }
+
+    /// The live text the host words in this span's place.
+    #[must_use]
+    pub fn live_text(&self) -> Option<LiveText> {
+        match self.content {
+            SpanContent::Text(_) => None,
+            SpanContent::Live(live) => Some(live),
+        }
+    }
+
+    /// This span's two wire flag words, packed by [`SpanFlags`]
+    /// — the one place the bit positions are defined, host side included.
+    #[must_use]
+    pub fn wire_flags(&self) -> (u16, u8) {
+        SpanFlags {
+            weight: self.weight,
+            has_color: self.color.is_some(),
+            has_size: self.size.is_some(),
+            italic: self.italic,
+            underline: self.underline,
+            strikethrough: self.strikethrough,
+            text_transform: self.text_transform,
+            has_live: matches!(self.content, SpanContent::Live(_)),
+        }
+        .pack()
     }
 }
 
@@ -1225,7 +1308,11 @@ pub enum Node {
         title: String,
         subtitle: String,
     },
-    /// Host-rendered relative-time label — self-updating "N ago" / "in N".
+    /// The older wire form of a relative time,
+    /// before a paragraph's span could hold one.
+    ///
+    /// Kept so widgets built against it still decode,
+    /// and laid out as a paragraph of that one live span.
     RelTime {
         anchor: i64,
         format: RelTimeFormat,

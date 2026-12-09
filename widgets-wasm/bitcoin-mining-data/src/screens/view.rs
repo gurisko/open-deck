@@ -705,7 +705,7 @@ pub fn bitcoin_mining_view(view: &ViewData) -> Node {
 
 #[cfg(test)]
 mod tests {
-    use bmc_wasm_sdk::wasm_test;
+    use bmc_wasm_sdk::{LiveText, wasm_test};
 
     use super::*;
     use crate::screens::fixtures;
@@ -823,9 +823,13 @@ mod tests {
         });
 
         assert_eq!(spans.len(), 2);
-        assert_eq!((spans[0].text.as_str(), spans[0].size), ("142.3", None));
+        assert_eq!((spans[0].text(), spans[0].size), (Some("142.3"), None));
         assert_eq!(
-            (spans[1].text.as_str(), spans[1].size, spans[1].color),
+            (
+                spans[1].text().unwrap_or_default(),
+                spans[1].size,
+                spans[1].color
+            ),
             (
                 format!("{}T", typography::NBSP).as_str(),
                 Some(20),
@@ -839,14 +843,18 @@ mod tests {
         let written = parts::hashprice(56.2).expect("BUG: a hashprice is written");
         let spans = primary_spans(Quantity::Figure(written.clone()));
 
-        let text: String = spans.iter().map(|span| span.text.as_str()).collect();
+        let text: String = spans
+            .iter()
+            .map(|span| span.text().unwrap_or_default())
+            .collect();
         assert_eq!(text, written.to_string());
         let unit = written
             .after
             .as_ref()
             .expect("BUG: English writes a rate after the digits");
         for span in &spans {
-            let in_number_voice = span.text == written.digits || span.text == unit.gap;
+            let text = span.text().unwrap_or_default();
+            let in_number_voice = text == written.digits || text == unit.gap;
             assert_eq!(
                 (span.size, span.color),
                 if in_number_voice {
@@ -854,8 +862,7 @@ mod tests {
                 } else {
                     (Some(20), Some(color::LABEL))
                 },
-                "{:?}",
-                span.text
+                "{text:?}",
             );
         }
         assert!(
@@ -931,9 +938,11 @@ mod tests {
     /// with its non-breaking spaces read as plain ones.
     fn first_text(node: &Node) -> Option<String> {
         match node {
-            Node::Paragraph { spans, .. } => spans
-                .first()
-                .map(|span| span.text.replace(typography::NBSP, " ")),
+            Node::Paragraph { spans, .. } => spans.first().map(|span| {
+                span.text()
+                    .unwrap_or_default()
+                    .replace(typography::NBSP, " ")
+            }),
             Node::Column(_, children) | Node::Row(_, children) | Node::Center(_, children) => {
                 children.iter().find_map(first_text)
             }
@@ -944,7 +953,12 @@ mod tests {
     /// Each live time under `node`, in tree order: its anchor and its clamp.
     fn live_times(node: &Node) -> Vec<(i64, RelTimeClamp)> {
         match node {
-            Node::RelTime { anchor, clamp, .. } => vec![(*anchor, *clamp)],
+            Node::Paragraph { spans, .. } => spans
+                .iter()
+                .filter_map(|span| match span.live_text()? {
+                    LiveText::RelTime { anchor, clamp, .. } => Some((anchor, clamp)),
+                })
+                .collect(),
             Node::Column(_, children) | Node::Row(_, children) | Node::Center(_, children) => {
                 children.iter().flat_map(live_times).collect()
             }

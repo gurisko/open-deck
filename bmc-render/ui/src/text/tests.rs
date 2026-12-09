@@ -38,7 +38,7 @@ fn span_flags_round_trip_through_every_combination() {
         .into_iter()
         .flat_map(|weight| text_transforms.map(|text_transform| (weight, text_transform)));
     for (weight, text_transform) in styles {
-        for bits in 0..(1_u8 << 5) {
+        for bits in 0..(1_u8 << 6) {
             let flags = SpanFlags {
                 weight,
                 has_color: bits & 1 != 0,
@@ -47,6 +47,7 @@ fn span_flags_round_trip_through_every_combination() {
                 underline: bits & 8 != 0,
                 strikethrough: bits & 16 != 0,
                 text_transform,
+                has_live: bits & 32 != 0,
             };
             let (packed, extra) = flags.pack();
             assert_eq!(
@@ -77,6 +78,7 @@ fn the_flag_words_keep_the_layout_shipped_widgets_wrote() {
         underline: true,
         strikethrough: true,
         text_transform: None,
+        has_live: false,
     };
     assert_eq!(every_bit.pack(), (EVERY_OLD_FLAG, EXTRA_WITH_SIZE));
     assert_eq!(
@@ -100,6 +102,7 @@ fn the_flag_words_keep_the_layout_shipped_widgets_wrote() {
             underline: true,
             strikethrough: true,
             text_transform: None,
+            has_live: false,
         }
     );
 }
@@ -126,6 +129,18 @@ fn a_spans_letter_case_sits_in_bits_two_to_four_of_the_extra_byte() {
         ],
         [0, 1 << 2, 2 << 2, 3 << 2, 4 << 2]
     );
+}
+
+/// A widget that predates live text writes a zero here,
+/// which must read as a span with nothing after its size.
+#[test]
+fn a_live_text_is_announced_by_bit_five_of_the_extra_byte() {
+    let live = SpanFlags {
+        has_live: true,
+        ..SpanFlags::default()
+    };
+    assert_eq!(live.pack(), (0, 1 << 5));
+    assert!(!SpanFlags::unpack(u16::MAX, !(1 << 5)).has_live);
 }
 
 /// The weight shares its word with the flag bits, so a weight

@@ -44,6 +44,7 @@ mod hit_order;
 mod intrinsic_size;
 mod layer_nodes;
 mod layout_cache;
+mod live_text;
 mod modal;
 mod text_case;
 mod text_overflow_layout;
@@ -221,7 +222,7 @@ impl RenderText for KeyRecordingRenderer {
     fn measure_paragraph(
         &mut self,
         _style: &TextStyle,
-        _spans: &[Span],
+        _spans: &[TextSpan],
         _max_width: Option<f32>,
     ) -> (f32, f32) {
         (0.0, 0.0)
@@ -230,19 +231,19 @@ impl RenderText for KeyRecordingRenderer {
     fn draw_paragraph(
         &mut self,
         _style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         _x: f32,
         _y: f32,
         _max_width: f32,
     ) {
         self.paragraphs
-            .extend(spans.iter().map(|span| span.text.clone()));
+            .extend(spans.iter().map(|span| span.content.clone()));
     }
 
     fn draw_paragraph_clipped(
         &mut self,
         _style: &TextStyle,
-        _spans: &[Span],
+        _spans: &[TextSpan],
         _x: f32,
         _y: f32,
         _max_width: f32,
@@ -649,7 +650,7 @@ fn a_guest_anchor_at_the_ends_of_time_keeps_its_direction() {
             .and_then(|context| context.paragraph.as_ref())
             .expect("BUG: a RelTime leaf carries its label")
             .spans[0]
-            .text;
+            .content;
         assert_eq!(
             label.ends_with(" ago"),
             elapsed,
