@@ -70,10 +70,13 @@ pub const DECK_TICKS: TickSpec = TickSpec {
     shared_worker_scale: false,
 };
 
-/// Per-layout plot geometry; every field mirrors
-/// a knob the design varies between frames.
+/// Per-layout plot geometry: the canvas the frame leaves the chart,
+/// and the knobs the design varies between frames.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ChartSpec {
+    /// The canvas, gutters and x-band included.
+    pub width: f32,
+    pub height: f32,
     /// Horizontal room for the hashrate ticks left of the plot ("390P")
     /// and the worker counts right of it ("2,5k"); zero bleeds the plot
     /// to that edge.
@@ -135,21 +138,30 @@ pub fn time_axis(history: &Series) -> XLabels {
     XLabels { marks }
 }
 
+/// What a [`line_chart`] plots, whatever frame it is drawn in.
+#[derive(Clone, Copy, Debug)]
+pub struct ChartData<'a> {
+    pub hashrate: &'a Series,
+    pub workers: Option<&'a Series>,
+    /// Drawn in the band under the plot when the spec has one.
+    pub x_labels: &'a XLabels,
+    /// Drawn when the spec sizes them.
+    pub payout_markers: &'a [(f32, PayoutKind)],
+}
+
 /// The hashrate line and optionally the active-workers line, overlaid on
 /// one plot with dashed gridlines; each series carries its own y scale,
 /// labelled at the gridlines so labels always align.
-/// `x_labels` draw in the band under the plot when the spec has one.
 /// Geometry comes from [`crate::chart`].
 #[must_use]
-pub fn line_chart(
-    hashrate: &Series,
-    workers: Option<&Series>,
-    width: f32,
-    height: f32,
-    spec: &ChartSpec,
-    x_labels: &XLabels,
-    payout_markers: &[(f32, PayoutKind)],
-) -> Node {
+pub fn line_chart(intl: &Intl, data: &ChartData<'_>, spec: &ChartSpec) -> Node {
+    let ChartData {
+        hashrate,
+        workers,
+        x_labels,
+        payout_markers,
+    } = *data;
+    let ChartSpec { width, height, .. } = *spec;
     debug_assert!(
         (!spec.hashrate_ticks && !spec.workers_ticks) || spec.grid_steps == 3,
         "BUG: tick labels assume thirds gridlines"
@@ -205,7 +217,7 @@ pub fn line_chart(
         draws.push(path!(points, stroke: CHART_STROKE, color: color::HASHRATE, smooth));
     }
     if spec.hashrate_ticks {
-        draws.extend(hashrate_tick_draws(spec, hashrate_top, grid_y));
+        draws.extend(hashrate_tick_draws(intl, spec, hashrate_top, grid_y));
     }
 
     if let Some(workers) = workers {
@@ -219,6 +231,7 @@ pub fn line_chart(
         }
         if spec.workers_ticks {
             draws.extend(workers_tick_draws(
+                intl,
                 spec,
                 workers_top,
                 width,
@@ -252,7 +265,12 @@ pub fn line_chart(
 }
 
 /// The hashrate ticks down the left side, each on its gridline.
-fn hashrate_tick_draws(spec: &ChartSpec, top: f64, grid_y: impl Fn(f32) -> f32) -> Vec<Draw> {
+fn hashrate_tick_draws(
+    intl: &Intl,
+    spec: &ChartSpec,
+    top: f64,
+    grid_y: impl Fn(f32) -> f32,
+) -> Vec<Draw> {
     let (x, align) = if spec.ticks.at_edges {
         (0.0, TextAlign::Left)
     } else {
@@ -265,7 +283,7 @@ fn hashrate_tick_draws(spec: &ChartSpec, top: f64, grid_y: impl Fn(f32) -> f32) 
             tick_text(
                 x,
                 grid_y(fraction),
-                hashrate_tick(value, scale),
+                hashrate_tick(intl, value, scale),
                 align,
                 spec.ticks.font,
             )
@@ -276,6 +294,7 @@ fn hashrate_tick_draws(spec: &ChartSpec, top: f64, grid_y: impl Fn(f32) -> f32) 
 /// The worker ticks down the right side, each on its gridline,
 /// off the canvas's right edge or the plot's.
 fn workers_tick_draws(
+    intl: &Intl,
     spec: &ChartSpec,
     top: f64,
     canvas_right: f32,
@@ -293,7 +312,7 @@ fn workers_tick_draws(
             tick_text(
                 x,
                 grid_y(fraction),
-                workers_tick(value, top, spec.ticks.shared_worker_scale),
+                workers_tick(intl, value, top, spec.ticks.shared_worker_scale),
                 align,
                 spec.ticks.font,
             )
@@ -413,11 +432,11 @@ fn hashrate_scale(ticks: &TickSpec, top_terahashes: f64) -> HashrateScale {
 /// A hashrate tick, no unit per the design (H/s is implied),
 /// its prefix letter on the number where no hero names it ("390P", "3,9Z"),
 /// mirroring the worker side's "2,5k".
-fn hashrate_tick(terahashes: f64, scale: HashrateScale) -> String {
+fn hashrate_tick(intl: &Intl, terahashes: f64, scale: HashrateScale) -> String {
     let hashrate = Hashrate::from_terahashes_per_second(terahashes);
     match scale {
         HashrateScale::Shared { prefix, lettered } => {
-            let number = trimmed_number(hashrate.as_si(prefix));
+            let number = trimmed_number(intl, hashrate.as_si(prefix));
             if lettered {
                 fmt!("{number}{}", prefix.symbol())
             } else {
@@ -426,27 +445,27 @@ fn hashrate_tick(terahashes: f64, scale: HashrateScale) -> String {
         }
         HashrateScale::OwnPrefix => {
             let si = hashrate.si_prefix(OWN_PREFIX_DIGITS);
-            let number = parts::bare_significant(hashrate.as_si(si), OWN_PREFIX_DIGITS);
+            let number = parts::bare_significant(intl, hashrate.as_si(si), OWN_PREFIX_DIGITS);
             fmt!("{}{}", number.as_str(), si.symbol())
         }
     }
 }
 
 /// Worker counts label: plain up to a thousand, "2,5k" above, per the design.
-fn workers_count_label(value: f64) -> String {
-    parts::condensed_count(value, 1_000.0)
+fn workers_count_label(intl: &Intl, value: f64) -> String {
+    parts::condensed_count(intl, value, 1_000.0)
 }
 
-fn workers_tick(value: f64, top: f64, shared_scale: bool) -> String {
+fn workers_tick(intl: &Intl, value: f64, top: f64, shared_scale: bool) -> String {
     if shared_scale && top >= 1_000.0 {
-        fmt!("{}k", trimmed_number(value / 1_000.0))
+        fmt!("{}k", trimmed_number(intl, value / 1_000.0))
     } else {
-        workers_count_label(value)
+        workers_count_label(intl, value)
     }
 }
 
 /// A tick value with only the decimals it needs, at most two: "5", "2,5", "0,32".
-fn trimmed_number(value: f64) -> String {
+fn trimmed_number(intl: &Intl, value: f64) -> String {
     let whole = |value: f64| (value - value.round()).abs() < 1e-6;
     let decimals = if whole(value) {
         0
@@ -455,7 +474,7 @@ fn trimmed_number(value: f64) -> String {
     } else {
         2
     };
-    parts::bare(value, decimals)
+    parts::bare(intl, value, decimals)
 }
 
 #[cfg(test)]
@@ -466,6 +485,8 @@ mod tests {
     use crate::model::Sample;
 
     const LABELLED: ChartSpec = ChartSpec {
+        width: 620.0,
+        height: CHART_HEIGHT,
         left_gutter: 64.0,
         right_gutter: 68.0,
         hashrate_ticks: true,
@@ -477,6 +498,8 @@ mod tests {
         marker_size: Some(36.0),
     };
     const BARE: ChartSpec = ChartSpec {
+        width: 620.0,
+        height: 200.0,
         left_gutter: 0.0,
         right_gutter: 0.0,
         hashrate_ticks: false,
@@ -488,6 +511,8 @@ mod tests {
         marker_size: None,
     };
     const AT_EDGES: ChartSpec = ChartSpec {
+        width: 448.0,
+        height: 212.0,
         left_gutter: 36.0,
         right_gutter: 40.0,
         hashrate_ticks: true,
@@ -530,33 +555,39 @@ mod tests {
         };
         let markers = [(0.25, PayoutKind::Onchain), (0.8, PayoutKind::Lightning)];
         let none = XLabels::default();
-        let _ = line_chart(&series(), None, 620.0, 200.0, &BARE, &none, &[]);
+        let intl = crate::intl();
+        let (hashrate, workers) = (series(), series());
+        let bare = ChartData {
+            hashrate: &hashrate,
+            workers: None,
+            x_labels: &none,
+            payout_markers: &[],
+        };
+        let labelled = ChartData {
+            workers: Some(&workers),
+            x_labels: &x_labels,
+            payout_markers: &markers,
+            ..bare
+        };
+        let _ = line_chart(&intl, &bare, &BARE);
+        let _ = line_chart(&intl, &labelled, &LABELLED);
         let _ = line_chart(
-            &series(),
-            Some(&series()),
-            620.0,
-            200.0,
+            &intl,
+            &ChartData {
+                hashrate: &Series::default(),
+                workers: None,
+                ..labelled
+            },
             &LABELLED,
-            &x_labels,
-            &markers,
         );
         let _ = line_chart(
-            &Series::default(),
-            None,
-            620.0,
-            200.0,
-            &LABELLED,
-            &x_labels,
-            &markers,
-        );
-        let _ = line_chart(
-            &series(),
-            Some(&series()),
-            448.0,
-            212.0,
+            &intl,
+            &ChartData {
+                x_labels: &none,
+                payout_markers: &[],
+                ..labelled
+            },
             &AT_EDGES,
-            &none,
-            &[],
         );
     }
 
@@ -645,9 +676,13 @@ mod tests {
 
     /// Where and how each of `axis`'s marks is drawn: its `y` and style.
     fn drawn_marks(axis: &XLabels) -> Vec<(f32, TextStyle)> {
-        let Node::Canvas { draws, .. } =
-            line_chart(&series(), None, 620.0, CHART_HEIGHT, &LABELLED, axis, &[])
-        else {
+        let data = ChartData {
+            hashrate: &series(),
+            workers: None,
+            x_labels: axis,
+            payout_markers: &[],
+        };
+        let Node::Canvas { draws, .. } = line_chart(&crate::intl(), &data, &LABELLED) else {
             panic!("BUG: a line chart is one canvas");
         };
         draws
@@ -706,25 +741,30 @@ mod tests {
 
     #[wasm_test]
     fn hashrate_ticks_the_hero_names_are_bare_numbers() {
+        let intl = crate::intl();
         let peta = shared(SiPrefix::Peta, false);
-        assert_eq!(hashrate_tick(900_000.0, peta), "900");
-        assert_eq!(hashrate_tick(0.0, peta), "0");
+        assert_eq!(hashrate_tick(&intl, 900_000.0, peta), "900");
+        assert_eq!(hashrate_tick(&intl, 0.0, peta), "0");
         assert_eq!(
-            hashrate_tick(400_000.0, shared(SiPrefix::Exa, false)),
+            hashrate_tick(&intl, 400_000.0, shared(SiPrefix::Exa, false)),
             "0,4"
         );
         assert_eq!(
-            hashrate_tick(320_000.0, shared(SiPrefix::Exa, false)),
+            hashrate_tick(&intl, 320_000.0, shared(SiPrefix::Exa, false)),
             "0,32"
         );
     }
 
     #[wasm_test]
     fn hashrate_ticks_letter_the_prefix_no_hero_names() {
+        let intl = crate::intl();
         let tera = shared(SiPrefix::Tera, true);
-        assert_eq!(hashrate_tick(3.0, tera), "3T");
-        assert_eq!(hashrate_tick(0.0, tera), "0T");
-        assert_eq!(hashrate_tick(390_000.0, HashrateScale::OwnPrefix), "390P");
+        assert_eq!(hashrate_tick(&intl, 3.0, tera), "3T");
+        assert_eq!(hashrate_tick(&intl, 0.0, tera), "0T");
+        assert_eq!(
+            hashrate_tick(&intl, 390_000.0, HashrateScale::OwnPrefix),
+            "390P"
+        );
     }
 
     #[wasm_test]
@@ -779,22 +819,23 @@ mod tests {
 
     #[wasm_test]
     fn worker_ticks_on_a_shared_scale_all_take_k_past_a_thousand() {
+        let intl = crate::intl();
         let ticks: Vec<String> = [3_000.0, 2_000.0, 1_000.0, 0.0]
             .into_iter()
-            .map(|value| workers_tick(value, 3_000.0, true))
+            .map(|value| workers_tick(&intl, value, 3_000.0, true))
             .collect();
         assert_eq!(ticks, ["3k", "2k", "1k", "0k"]);
-        assert_eq!(workers_tick(1_500.0, 4_500.0, true), "1,5k");
-        assert_eq!(workers_tick(300.0, 900.0, true), "300");
-        assert_eq!(workers_tick(0.0, 3_000.0, false), "0");
+        assert_eq!(workers_tick(&intl, 1_500.0, 4_500.0, true), "1,5k");
+        assert_eq!(workers_tick(&intl, 300.0, 900.0, true), "300");
+        assert_eq!(workers_tick(&intl, 0.0, 3_000.0, false), "0");
     }
-
     #[wasm_test]
     fn worker_counts_label_switches_to_k_above_a_thousand() {
+        let intl = crate::intl();
         // The digits come from the host number format (locale-dependent
         // decimal mark); only the scaling and suffix are ours to assert.
-        assert_eq!(workers_count_label(750.0), "750");
-        let scaled = workers_count_label(2_500.0);
+        assert_eq!(workers_count_label(&intl, 750.0), "750");
+        let scaled = workers_count_label(&intl, 2_500.0);
         assert!(scaled.ends_with('k'), "{scaled}");
         assert!(scaled.starts_with('2'), "{scaled}");
     }

@@ -76,10 +76,9 @@ mod budget {
     pub const L_TILES: f32 = 124.0;
     /// The Medium frame's three columns, sized to their runs, not their content.
     /// Each run has a bound: an SI-scaled mantissa beside its unit,
-    /// eight decimals of bitcoin with its sign and the gap a language parts them by,
-    /// and a count that condenses past four digits,
-    /// so no column can borrow width off its neighbour and wrap it,
-    /// which is what a longer reward did to the hashrate label.
+    /// eight decimals of bitcoin with its sign and the gap a language
+    /// parts them by, and a count that condenses past four digits,
+    /// so no column can borrow width off its neighbour and cut its label short.
     ///
     /// The hashrate width is a cap, not a fixed size: the column flexes up
     /// to it, and gives back the 2 px the band's 620 px design width lacks.
@@ -88,29 +87,18 @@ mod budget {
     pub const M_WORKERS_W: f32 = 160.0;
 }
 
-const SPARKLINE: ChartSpec = ChartSpec {
-    left_gutter: 0.0,
-    right_gutter: 0.0,
-    hashrate_ticks: false,
-    workers_ticks: false,
-    x_band: None,
-    solid_baseline: false,
-    grid_steps: 2,
-    ticks: DECK_TICKS,
-    marker_size: None,
-};
-
 /// Medium's design frame width, from the band table in `model`.
 const MEDIUM_DESIGN_W: f32 = 620.0;
 
 /// The Overview screen for one widget viewport.
 #[must_use]
-pub fn overview_view(view: &OverviewViewData) -> Node {
+pub fn overview_view(intl: &Intl, view: &OverviewViewData) -> Node {
     if view.account.is_none() {
         return state_frame(
+            intl,
             view.bucket,
             None,
-            parts::unbound_body(view.bucket, view.width, &view.bind_hint),
+            parts::unbound_body(intl, view.bucket, view.width, &view.bind_hint),
         );
     }
     if view.data.access_denied {
@@ -121,18 +109,23 @@ pub fn overview_view(view: &OverviewViewData) -> Node {
                 view.account.as_deref()
             }
         };
-        return state_frame(view.bucket, account, parts::denied_body(view.bucket));
+        return state_frame(
+            intl,
+            view.bucket,
+            account,
+            parts::denied_body(intl, view.bucket, view.width),
+        );
     }
     match view.bucket {
-        SizeBucket::Small => small(view),
-        SizeBucket::Bmm101 => bmm101(view),
+        SizeBucket::Small => small(intl, view),
+        SizeBucket::Bmm101 => bmm101(intl, view),
         // Below Medium's 620 px design frame the two stat columns
-        // and the workers card have to wrap to fit.
+        // and the workers card do not fit side by side.
         // The layout drawn for a narrow frame carries it whole instead.
-        SizeBucket::Medium if view.width < MEDIUM_DESIGN_W => small(view),
-        SizeBucket::Medium => medium(view),
-        SizeBucket::Large => large(view),
-        SizeBucket::Full => full(view),
+        SizeBucket::Medium if view.width < MEDIUM_DESIGN_W => small(intl, view),
+        SizeBucket::Medium => medium(intl, view),
+        SizeBucket::Large => large(intl, view),
+        SizeBucket::Full => full(intl, view),
     }
 }
 
@@ -143,39 +136,40 @@ fn frame(children: Vec<Node>) -> Node {
     )
 }
 
-fn header(account: Option<&str>) -> Node {
+fn header(intl: &Intl, account: Option<&str>) -> Node {
     row(
         props!(height: budget::HEADER, cross_align: CrossAlign::Center),
-        [parts::header_left(account, TitleSize::DECK)],
+        [parts::header_left(intl, account, TitleSize::DECK)],
     )
 }
 
 /// A state's body under its frame's header.
-fn state_frame(bucket: SizeBucket, account: Option<&str>, body: Node) -> Node {
+fn state_frame(intl: &Intl, bucket: SizeBucket, account: Option<&str>, body: Node) -> Node {
     if bucket == SizeBucket::Bmm101 {
-        return parts::bmm101_frame(account, body);
+        return parts::bmm101_frame(intl, account, body);
     }
-    frame(vec![header(account), body])
+    frame(vec![header(intl, account), body])
 }
 
 /// A single centered hashrate hero, no card.
-fn small(view: &OverviewViewData) -> Node {
+fn small(intl: &Intl, view: &OverviewViewData) -> Node {
     frame(vec![
-        header(None),
-        narrow_hero(view, font::BODY, font::BODY),
+        header(intl, None),
+        narrow_hero(intl, view, font::BODY, font::BODY),
     ])
 }
 
 /// Small's hero in BMM101's frame and type.
-fn bmm101(view: &OverviewViewData) -> Node {
+fn bmm101(intl: &Intl, view: &OverviewViewData) -> Node {
     parts::bmm101_frame(
+        intl,
         view.account.as_deref(),
-        narrow_hero(view, font::bmm101::BODY, font::bmm101::SUB),
+        narrow_hero(intl, view, font::bmm101::BODY, font::bmm101::SUB),
     )
 }
 
 /// The hashrate between its label and 5m sub, centered in what the header leaves.
-fn narrow_hero(view: &OverviewViewData, label_size: u32, sub_size: u32) -> Node {
+fn narrow_hero(intl: &Intl, view: &OverviewViewData, label_size: u32, sub_size: u32) -> Node {
     let written = parts::hashrate_figure(&view.data.hashrate_5m);
     let slot = parts::Slot::new(
         written.as_ref().map(parts::Shown::Figure),
@@ -184,14 +178,19 @@ fn narrow_hero(view: &OverviewViewData, label_size: u32, sub_size: u32) -> Node 
     let hero = match slot {
         parts::Slot::Value(value) => parts::hero_value(value, label_size),
         parts::Slot::Loading => parts::skeleton_value(chars::HASHRATE, font::HERO),
-        parts::Slot::Unavailable => {
-            parts::absent_value(parts::callout::UNAVAILABLE, font::HERO, label_size)
-        }
+        parts::Slot::Unavailable => parts::absent_value(
+            &format_lazy(intl, &parts::callout::UNAVAILABLE),
+            font::HERO,
+            label_size,
+        ),
     };
-    let mut lines = vec![parts::label(HASHRATE_LABEL, label_size), hero];
+    let mut lines = vec![
+        parts::label(&format_lazy(intl, &HASHRATE_LABEL), label_size),
+        hero,
+    ];
     // The sub qualifies a value, so it goes where there is one to qualify.
     if !matches!(slot, parts::Slot::Unavailable) {
-        lines.push(parts::label("5m Average", sub_size));
+        lines.push(parts::label(&average_sub(intl), sub_size));
     }
     center(
         props!(flex: 1.0),
@@ -204,11 +203,11 @@ fn narrow_hero(view: &OverviewViewData, label_size: u32, sub_size: u32) -> Node 
 
 /// Borderless stat blocks beside a compact workers card; the card centers
 /// on the whole frame height, so the columns split before the header.
-fn medium(view: &OverviewViewData) -> Node {
+fn medium(intl: &Intl, view: &OverviewViewData) -> Node {
     let left = col(
         props!(gap: space::GAP, flex: 1.0),
         vec![
-            header(view.account.as_deref()),
+            header(intl, view.account.as_deref()),
             // Center the stats in the space under the header instead of
             // packing them against it.
             col(
@@ -218,11 +217,11 @@ fn medium(view: &OverviewViewData) -> Node {
                     [
                         col(
                             props!(flex: 1.0, max_width: budget::M_HASHRATE_W),
-                            [hashrate_block(&view.data, None, parts::STAT_OPEN)],
+                            [hashrate_block(intl, &view.data, None, parts::STAT_OPEN)],
                         ),
                         col(
                             props!(width: budget::M_REWARD_W),
-                            [reward_block(&view.data, parts::STAT_OPEN)],
+                            [reward_block(intl, &view.data, parts::STAT_OPEN)],
                         ),
                     ],
                 )],
@@ -235,7 +234,7 @@ fn medium(view: &OverviewViewData) -> Node {
             props!(width: budget::M_WORKERS_W, justify_content: Justify::Center),
             [parts::card(
                 parts::CARD_M,
-                parts::workers_panel(&view.data.workers, &parts::WORKERS_COMPACT),
+                parts::workers_panel(intl, &view.data.workers, &parts::WORKERS_COMPACT),
             )],
         ));
     }
@@ -246,19 +245,19 @@ fn medium(view: &OverviewViewData) -> Node {
 }
 
 /// Full-width payout card, two stat cards, and a bare sparkline.
-fn large(view: &OverviewViewData) -> Node {
+fn large(intl: &Intl, view: &OverviewViewData) -> Node {
     let content_w = view.width - 2.0 * space::PADDING;
     let content_h = view.height - 2.0 * space::PADDING - budget::HEADER - space::GAP;
     let spark_h = content_h - budget::L_PAYOUT - budget::L_TILES - 2.0 * space::GAP;
     let mut rows = vec![
-        header(view.account.as_deref()),
+        header(intl, view.account.as_deref()),
         // Natural height, unlike the fill-to-row tiles below it.
         parts::card(
             parts::CardSpec {
                 fill: false,
                 ..parts::CARD_L
             },
-            payout_body(&view.data, parts::STAT_TIGHT),
+            payout_body(intl, &view.data, parts::STAT_TIGHT),
         ),
         row(
             props!(gap: space::GAP, height: budget::L_TILES, cross_align: CrossAlign::Stretch),
@@ -267,14 +266,14 @@ fn large(view: &OverviewViewData) -> Node {
                     props!(flex: 1.0),
                     [parts::card(
                         parts::CARD_L,
-                        hashrate_block(&view.data, Some(color::HASHRATE), parts::STAT_TIGHT),
+                        hashrate_block(intl, &view.data, Some(color::HASHRATE), parts::STAT_TIGHT),
                     )],
                 ),
                 col(
                     props!(flex: 1.0),
                     [parts::card(
                         parts::CARD_L,
-                        reward_block(&view.data, parts::STAT_TIGHT),
+                        reward_block(intl, &view.data, parts::STAT_TIGHT),
                     )],
                 ),
             ],
@@ -282,17 +281,35 @@ fn large(view: &OverviewViewData) -> Node {
     ];
     rows.push(match view.data.hashrate_history.as_option() {
         Some(history) => plot::line_chart(
-            history,
-            None,
-            content_w,
-            spark_h,
-            &SPARKLINE,
-            &plot::XLabels::default(),
-            &[],
+            intl,
+            &plot::ChartData {
+                hashrate: history,
+                workers: None,
+                x_labels: &plot::XLabels::default(),
+                payout_markers: &[],
+            },
+            &ChartSpec {
+                width: content_w,
+                height: spark_h,
+                left_gutter: 0.0,
+                right_gutter: 0.0,
+                hashrate_ticks: false,
+                workers_ticks: false,
+                x_band: None,
+                solid_baseline: false,
+                grid_steps: 2,
+                ticks: DECK_TICKS,
+                marker_size: None,
+            },
         ),
         None => parts::placeholder(
             &view.data.hashrate_history,
-            parts::absent_block(content_w, spark_h, parts::callout::HISTORY, font::BODY),
+            parts::absent_block(
+                content_w,
+                spark_h,
+                &format_lazy(intl, &parts::callout::HISTORY),
+                font::BODY,
+            ),
             parts::skeleton_block(content_w, spark_h),
         ),
     });
@@ -300,7 +317,7 @@ fn large(view: &OverviewViewData) -> Node {
 }
 
 /// Carded tiles row, the chart section, and the roomy workers card.
-fn full(view: &OverviewViewData) -> Node {
+fn full(intl: &Intl, view: &OverviewViewData) -> Node {
     let content_w = view.width - 2.0 * space::PADDING;
     let content_h = view.height - 2.0 * space::PADDING - budget::HEADER - space::GAP;
     let main_w = if view.worker_states {
@@ -318,21 +335,21 @@ fn full(view: &OverviewViewData) -> Node {
                 props!(flex: 1.0),
                 [parts::card(
                     parts::CARD_FULL_TILE,
-                    hashrate_block(&view.data, Some(color::HASHRATE), parts::STAT_ROOMY),
+                    hashrate_block(intl, &view.data, Some(color::HASHRATE), parts::STAT_ROOMY),
                 )],
             ),
             col(
                 props!(width: 440.0),
                 [parts::card(
                     parts::CARD_FULL_TILE,
-                    payout_body(&view.data, parts::STAT_ROOMY),
+                    payout_body(intl, &view.data, parts::STAT_ROOMY),
                 )],
             ),
             col(
                 props!(flex: 1.0),
                 [parts::card(
                     parts::CARD_FULL_TILE,
-                    reward_block(&view.data, parts::STAT_ROOMY),
+                    reward_block(intl, &view.data, parts::STAT_ROOMY),
                 )],
             ),
         ],
@@ -345,6 +362,8 @@ fn full(view: &OverviewViewData) -> Node {
             .then(|| view.data.workers_history.as_option())
             .flatten();
         let spec = ChartSpec {
+            width: main_w,
+            height: chart_h,
             left_gutter: 60.0,
             right_gutter: 72.0,
             hashrate_ticks: true,
@@ -356,18 +375,24 @@ fn full(view: &OverviewViewData) -> Node {
             marker_size: None,
         };
         main.push(plot::line_chart(
-            history,
-            workers_history,
-            main_w,
-            chart_h,
+            intl,
+            &plot::ChartData {
+                hashrate: history,
+                workers: workers_history,
+                x_labels: &plot::XLabels::default(),
+                payout_markers: &[],
+            },
             &spec,
-            &plot::XLabels::default(),
-            &[],
         ));
     } else {
         main.push(parts::placeholder(
             &view.data.hashrate_history,
-            parts::absent_block(main_w, chart_h, parts::callout::HISTORY, font::BODY),
+            parts::absent_block(
+                main_w,
+                chart_h,
+                &format_lazy(intl, &parts::callout::HISTORY),
+                font::BODY,
+            ),
             parts::skeleton_block(main_w, chart_h),
         ));
     }
@@ -382,19 +407,38 @@ fn full(view: &OverviewViewData) -> Node {
             props!(width: budget::FULL_WORKERS_W),
             [parts::card(
                 parts::CARD_FULL_WORKERS,
-                parts::workers_panel(&view.data.workers, &parts::WORKERS_ROOMY),
+                parts::workers_panel(intl, &view.data.workers, &parts::WORKERS_ROOMY),
             )],
         ));
     }
     frame(vec![
-        header(view.account.as_deref()),
+        header(intl, view.account.as_deref()),
         row(props!(gap: space::GAP, height: content_h), cells),
     ])
 }
 
 /// The title over every hashrate slot.
 /// The SI unit rides with the value, so the title holds still as the scale moves.
-const HASHRATE_LABEL: &str = "Hashrate";
+const HASHRATE_LABEL: Message = message_descriptor!(
+    default_message: "Hashrate",
+    description: "Braiins Pool widget, the title over the account's hashrate; at most 170 px at 24 px type",
+);
+
+fn average_sub(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "5m Average",
+        description: "Braiins Pool widget, under the hashrate: it is averaged over the last five minutes; at most 170 px at 24 px type",
+    )
+}
+
+fn todays_reward_label(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "Today’s Reward",
+        description: "Braiins Pool widget, the title over the bitcoin the account has earned so far today; at most 220 px at 24 px type",
+    )
+}
 
 /// A bitcoin amount behind its sign, down to the satoshi: "₿0.17046800".
 fn bitcoin(amount: BitcoinAmount) -> Option<String> {
@@ -405,32 +449,42 @@ fn bitcoin(amount: BitcoinAmount) -> Option<String> {
 
 /// The hashrate stat block, dot-led in the layouts that pair it with the
 /// chart's own legend colour.
-fn hashrate_block(data: &PoolData, dot: Option<Color>, gaps: parts::StatGaps) -> Node {
+fn hashrate_block(intl: &Intl, data: &PoolData, dot: Option<Color>, gaps: parts::StatGaps) -> Node {
     let written = parts::hashrate_figure(&data.hashrate_5m);
     parts::stat_block(
+        intl,
         dot,
-        HASHRATE_LABEL,
+        &format_lazy(intl, &HASHRATE_LABEL),
         parts::Slot::new(
             written.as_ref().map(parts::Shown::Figure),
             &data.hashrate_5m,
         ),
-        Some("5m Average"),
+        Some(&average_sub(intl)),
         gaps,
         chars::HASHRATE,
     )
 }
 
-fn reward_block(data: &PoolData, gaps: parts::StatGaps) -> Node {
+fn reward_block(intl: &Intl, data: &PoolData, gaps: parts::StatGaps) -> Node {
+    let title = todays_reward_label(intl);
     match data.rewards.as_option() {
         Some(rewards) => {
             let btc = bitcoin(rewards.today_btc);
             let usd = Money::new(rewards.today_usd, Currency::UsDollar)
                 .figure(CurrencyDisplay::Code, Currency::UsDollar.decimals())
                 .format_text()
-                .map(|usd| fmt!("≈ {}", usd.as_str()));
+                .map(|usd| {
+                    format_message!(
+                        intl,
+                        default_message: "≈ {amount}",
+                        description: "Braiins Pool widget, under today's reward in bitcoin: roughly what it is worth in dollars; amount is the dollar figure with its currency, such as USD 10.04; the whole line at most 220 px at 24 px type",
+                        values: { amount: usd.as_str() },
+                    )
+                });
             parts::stat_block(
+                intl,
                 None,
-                "Today’s Reward",
+                &title,
                 parts::Slot::new(btc.as_deref().map(parts::Shown::Text), &data.rewards),
                 // An answer the language cannot write leaves the line empty, not loading.
                 Some(usd.as_deref().unwrap_or_default()),
@@ -439,8 +493,9 @@ fn reward_block(data: &PoolData, gaps: parts::StatGaps) -> Node {
             )
         }
         None => parts::stat_block(
+            intl,
             None,
-            "Today’s Reward",
+            &title,
             parts::Slot::new(None, &data.rewards),
             None,
             gaps,
@@ -451,15 +506,14 @@ fn reward_block(data: &PoolData, gaps: parts::StatGaps) -> Node {
 
 /// "Next Payout in ~" with a self-updating remaining time, the progress
 /// meter, and the last completed payout's amount.
-fn payout_body(data: &PoolData, gaps: parts::StatGaps) -> Node {
+fn payout_body(intl: &Intl, data: &PoolData, gaps: parts::StatGaps) -> Node {
     let payout = data.next_payout.as_option();
     let title = match payout.and_then(|p| p.estimate_at) {
-        // The reltime label carries its own "in" prefix (RemainingOnly).
-        Some(estimate_at) => row(
-            props!(cross_align: CrossAlign::End),
-            [
-                parts::label("Next Payout ", font::BODY),
-                relative_time_live(
+        Some(estimate_at) => {
+            let time = Span {
+                weight: Some(FontWeight::SEMIBOLD),
+                color: Some(color::TEXT),
+                ..relative_time_span(
                     SystemTime {
                         unix_secs: estimate_at,
                     },
@@ -469,12 +523,27 @@ fn payout_body(data: &PoolData, gaps: parts::StatGaps) -> Node {
                         breaks: RelTimeBreaks::Anywhere,
                     },
                     RelTimeClamp::RemainingOnly,
-                    style!(size: font::BODY, weight: FontWeight::SEMIBOLD, color: color::TEXT, line_height: 1.0)
-                        .into(),
-                ),
-            ],
+                )
+            };
+            let spans = format_message!(
+                intl.prose(),
+                default_message: "Next Payout {time}",
+                description: "Braiins Pool widget, the title over the progress toward the account's next payout; time is how soon the pool expects it, a relative time such as in 5 hours, kept current as time passes; the whole line at most 390 px at 24 px type",
+                values: { time: time },
+            );
+            paragraph(
+                style!(size: font::BODY, color: color::TEXT_MUTED, line_height: 1.0),
+                spans,
+            )
+        }
+        None => parts::label(
+            &format_message!(
+                intl,
+                default_message: "Next Payout",
+                description: "Braiins Pool widget, the title over the progress toward the account's next payout, when the pool gives no estimate of when it comes; at most 390 px at 24 px type",
+            ),
+            font::BODY,
         ),
-        None => parts::label("Next Payout", font::BODY),
     };
     // Every line keeps its slot while loading, so the card never reflows
     // as the sources land one by one. A skeleton stands for a source still
@@ -499,28 +568,42 @@ fn payout_body(data: &PoolData, gaps: parts::StatGaps) -> Node {
             let fraction = (pct / 100.0).clamp(0.0, 1.0) as f32;
             (parts::meter_row(fraction), gaps)
         }
-        Some(None) => stated("No payout scheduled"),
-        None if data.next_payout.failed() => stated(parts::callout::UNAVAILABLE),
+        Some(None) => stated(&format_message!(
+            intl,
+            default_message: "No payout scheduled",
+            description: "Braiins Pool widget, in place of the progress toward the next payout when the pool has none planned; at most 390 px at 24 px type",
+        )),
+        None if data.next_payout.failed() => {
+            stated(&format_lazy(intl, &parts::callout::UNAVAILABLE))
+        }
         None => (parts::skeleton_meter(), gaps),
     };
     let last_line = match data.payouts.as_option() {
         Some(payouts) => match payouts.last().map(|payout| bitcoin(payout.amount_btc)) {
             Some(Some(amount)) => parts::text_run(
-                vec![
-                    span("Last payout: ", ()),
-                    span(
-                        amount,
-                        style!(weight: FontWeight::SEMIBOLD, color: color::TEXT),
-                    ),
-                ],
+                format_message!(
+                    intl.prose(),
+                    default_message: "Last payout: {amount}",
+                    description: "Braiins Pool widget, the bitcoin the account's last payout paid; amount is that sum with its sign, such as ₿0.00038000; the whole line at most 390 px at 24 px type",
+                    values: { amount: span(amount, style!(weight: FontWeight::SEMIBOLD, color: color::TEXT)) },
+                ),
                 font::BODY,
             ),
-            Some(None) => parts::absent(parts::callout::LAST_PAYOUT, font::BODY),
-            None => parts::absent("No payouts yet", font::BODY),
+            Some(None) => {
+                parts::absent(&format_lazy(intl, &parts::callout::LAST_PAYOUT), font::BODY)
+            }
+            None => parts::absent(
+                &format_message!(
+                    intl,
+                    default_message: "No payouts yet",
+                    description: "Braiins Pool widget, in place of the last payout's amount when the account has never been paid; at most 390 px at 24 px type",
+                ),
+                font::BODY,
+            ),
         },
         None => parts::placeholder(
             &data.payouts,
-            parts::absent(parts::callout::LAST_PAYOUT, font::BODY),
+            parts::absent(&format_lazy(intl, &parts::callout::LAST_PAYOUT), font::BODY),
             parts::skeleton(chars::LAST_PAYOUT, font::BODY),
         ),
     };
@@ -542,10 +625,14 @@ mod tests {
     fn the_bmm101_hero_reads_top_down_under_the_designed_header() {
         let view = fixtures::sample_overview(SizeBucket::Bmm101, true, 5.0);
         assert_eq!(
-            texts(&overview_view(&view)),
+            texts(&overview_view(&crate::intl(), &view)),
             [
                 BMM101_HEADER.as_slice(),
-                &["Hashrate", &format!("500,0{NBSP}PH/s"), "5m Average"]
+                &[
+                    HASHRATE_LABEL.default_message,
+                    &format!("500,0{NBSP}PH/s"),
+                    "5m Average"
+                ]
             ]
             .concat()
         );
@@ -554,7 +641,7 @@ mod tests {
     #[wasm_test]
     fn the_reward_reads_in_bitcoin_and_its_estimate_in_dollars() {
         let view = fixtures::sample_overview(SizeBucket::Large, true, 5.0);
-        let texts = texts(&overview_view(&view));
+        let texts = texts(&overview_view(&crate::intl(), &view));
         for expected in [
             "₿0,17046800".to_owned(),
             fmt!("≈ USD{}10,04", NBSP),
@@ -568,12 +655,58 @@ mod tests {
     fn a_denied_bmm101_key_names_its_account_in_the_designed_header() {
         let view = fixtures::sample_overview_denied(SizeBucket::Bmm101);
         assert_eq!(
-            texts(&overview_view(&view)),
+            texts(&overview_view(&crate::intl(), &view)),
             [
                 BMM101_HEADER.as_slice(),
                 &["Access denied", "Check the API key's permissions"]
             ]
             .concat()
         );
+    }
+
+    fn paragraph_spans(node: &Node) -> Vec<Vec<Span>> {
+        match node {
+            Node::Column(_, children) | Node::Row(_, children) | Node::Center(_, children) => {
+                children.iter().flat_map(paragraph_spans).collect()
+            }
+            Node::Paragraph { spans, .. } => vec![spans.clone()],
+            _ => Vec::new(),
+        }
+    }
+
+    #[wasm_test]
+    fn the_next_payout_title_keeps_its_time_live_and_semibold() {
+        let view = fixtures::sample_overview(SizeBucket::Full, true, 5.0);
+        let title = paragraph_spans(&overview_view(&crate::intl(), &view))
+            .into_iter()
+            .find(|spans| {
+                spans
+                    .first()
+                    .is_some_and(|span| span.text() == Some("Next Payout "))
+            })
+            .expect("BUG: a scheduled payout titles its progress");
+        let [_, time] = title.as_slice() else {
+            panic!("BUG: the title is its words, then the time: {title:?}");
+        };
+        assert!(
+            time.live_text().is_some() && time.weight == Some(FontWeight::SEMIBOLD),
+            "the time the host keeps current, in semibold: {time:?}"
+        );
+    }
+
+    #[wasm_test]
+    fn the_bmm101_bind_instruction_keeps_the_article_with_deck() {
+        let view = fixtures::sample_overview_unbound(SizeBucket::Bmm101);
+        let texts = texts(&overview_view(&crate::intl(), &view));
+        let expected = fmt!("Bind an account in the{}Deck web app", NBSP);
+        assert!(texts.contains(&expected), "{expected:?} in {texts:?}");
+    }
+
+    #[wasm_test]
+    fn the_full_denied_detail_breaks_between_its_sentences() {
+        let view = fixtures::sample_overview_denied(SizeBucket::Full);
+        let texts = texts(&overview_view(&crate::intl(), &view));
+        let expected = "The account's API key cannot read pool stats.\nReissue it in the pool's settings with monitoring access.";
+        assert!(texts.contains(&expected.to_owned()), "{texts:?}");
     }
 }

@@ -122,6 +122,7 @@ fn bind_url_knob(ctx: &mut SceneCtx) -> String {
 
 #[scene(default)]
 fn overview(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     let worker_states = ctx.toggle("Worker states", true).get();
     let spread = spread_knob(ctx);
     settings_stages(ctx, ui, |bucket, width, height| {
@@ -130,7 +131,7 @@ fn overview(ctx: &mut SceneCtx, ui: &mut Ui) {
             height,
             ..fixtures::sample_overview(bucket, worker_states, spread)
         };
-        move || overview::overview_view(&view)
+        move || overview::overview_view(intl, &view)
     });
 }
 
@@ -147,6 +148,7 @@ fn window_knob(ctx: &mut SceneCtx) -> i64 {
 
 #[scene]
 fn big_chart(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     let worker_states = ctx.toggle("Worker states", true).get();
     let spread = spread_knob(ctx);
     let window = window_knob(ctx);
@@ -158,12 +160,13 @@ fn big_chart(ctx: &mut SceneCtx, ui: &mut Ui) {
             worker_states,
             ..fixtures::big_chart_with(bucket, data)
         };
-        move || big_chart::big_chart_view(&view)
+        move || big_chart::big_chart_view(intl, &view)
     });
 }
 
 #[scene]
 fn overview_unbound(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     let url = bind_url_knob(ctx);
     size_stages(ctx, ui, |bucket, width, height| {
         let mut view = OverviewViewData {
@@ -172,60 +175,65 @@ fn overview_unbound(ctx: &mut SceneCtx, ui: &mut Ui) {
             ..fixtures::sample_overview_unbound(bucket)
         };
         view.bind_hint.url.clone_from(&url);
-        move || overview::overview_view(&view)
+        move || overview::overview_view(intl, &view)
     });
 }
 
 #[scene]
 fn overview_loading(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     size_stages(ctx, ui, |bucket, width, height| {
         let view = OverviewViewData {
             width,
             height,
             ..fixtures::sample_overview_loading(bucket)
         };
-        move || overview::overview_view(&view)
+        move || overview::overview_view(intl, &view)
     });
 }
 
 #[scene]
 fn overview_empty(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     size_stages(ctx, ui, |bucket, width, height| {
         let view = OverviewViewData {
             width,
             height,
             ..fixtures::sample_overview_empty(bucket)
         };
-        move || overview::overview_view(&view)
+        move || overview::overview_view(intl, &view)
     });
 }
 
 #[scene]
 fn overview_failed(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     size_stages(ctx, ui, |bucket, width, height| {
         let view = OverviewViewData {
             width,
             height,
             ..fixtures::sample_overview_failed(bucket)
         };
-        move || overview::overview_view(&view)
+        move || overview::overview_view(intl, &view)
     });
 }
 
 #[scene]
 fn overview_denied(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     size_stages(ctx, ui, |bucket, width, height| {
         let view = OverviewViewData {
             width,
             height,
             ..fixtures::sample_overview_denied(bucket)
         };
-        move || overview::overview_view(&view)
+        move || overview::overview_view(intl, &view)
     });
 }
 
 #[scene]
 fn big_chart_unbound(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     let url = bind_url_knob(ctx);
     size_stages(ctx, ui, |bucket, width, height| {
         let mut view = BigChartViewData {
@@ -234,54 +242,58 @@ fn big_chart_unbound(ctx: &mut SceneCtx, ui: &mut Ui) {
             ..fixtures::sample_big_chart_unbound(bucket)
         };
         view.bind_hint.url.clone_from(&url);
-        move || big_chart::big_chart_view(&view)
+        move || big_chart::big_chart_view(intl, &view)
     });
 }
 
 #[scene]
 fn big_chart_loading(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     size_stages(ctx, ui, |bucket, width, height| {
         let view = BigChartViewData {
             width,
             height,
             ..fixtures::sample_big_chart_loading(bucket)
         };
-        move || big_chart::big_chart_view(&view)
+        move || big_chart::big_chart_view(intl, &view)
     });
 }
 
 #[scene]
 fn big_chart_empty(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     settings_stages(ctx, ui, |bucket, width, height| {
         let view = BigChartViewData {
             width,
             height,
             ..fixtures::sample_big_chart_empty(bucket)
         };
-        move || big_chart::big_chart_view(&view)
+        move || big_chart::big_chart_view(intl, &view)
     });
 }
 
 #[scene]
 fn big_chart_failed(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     size_stages(ctx, ui, |bucket, width, height| {
         let view = BigChartViewData {
             width,
             height,
             ..fixtures::sample_big_chart_failed(bucket)
         };
-        move || big_chart::big_chart_view(&view)
+        move || big_chart::big_chart_view(intl, &view)
     });
 }
 
 #[scene]
 fn big_chart_denied(ctx: &mut SceneCtx, ui: &mut Ui) {
+    let intl = &braiins_pool::intl();
     size_stages(ctx, ui, |bucket, width, height| {
         let view = BigChartViewData {
             width,
             height,
             ..fixtures::sample_big_chart_denied(bucket)
         };
-        move || big_chart::big_chart_view(&view)
+        move || big_chart::big_chart_view(intl, &view)
     });
 }

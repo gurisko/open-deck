@@ -639,25 +639,32 @@ pub extern "C" fn render(_delta_ms: u32) {
     // serialization alone rather than nesting inside the tree's build.
     let root = {
         let _tree = profile::span("tree");
+        let intl = crate::intl();
         match params.style {
-            Style::Overview => overview_view(&OverviewViewData {
-                bucket,
-                width,
-                height,
-                account,
-                bind_hint,
-                worker_states: params.worker_states,
-                data,
-            }),
-            Style::BigChart => big_chart_view(&BigChartViewData {
-                bucket,
-                width,
-                height,
-                account,
-                bind_hint,
-                worker_states: params.worker_states,
-                data,
-            }),
+            Style::Overview => overview_view(
+                &intl,
+                &OverviewViewData {
+                    bucket,
+                    width,
+                    height,
+                    account,
+                    bind_hint,
+                    worker_states: params.worker_states,
+                    data,
+                },
+            ),
+            Style::BigChart => big_chart_view(
+                &intl,
+                &BigChartViewData {
+                    bucket,
+                    width,
+                    height,
+                    account,
+                    bind_hint,
+                    worker_states: params.worker_states,
+                    data,
+                },
+            ),
         }
     };
     let _submit = profile::span("submit");

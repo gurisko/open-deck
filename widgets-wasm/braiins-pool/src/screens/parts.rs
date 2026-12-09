@@ -33,7 +33,7 @@ use core::num::NonZeroUsize;
 use bmc_wasm_sdk::figure::{Affixed, Digits, Figure};
 use bmc_wasm_sdk::prelude::*;
 use bmc_wasm_sdk::types::{Availability, Hashrate};
-use bmc_wasm_sdk::typography::{LDQUO, NBSP, RDQUO};
+use bmc_wasm_sdk::typography::NBSP;
 use bmc_wasm_sdk::*;
 
 use crate::model::{SizeBucket, WorkerCounts};
@@ -122,7 +122,7 @@ impl TitleSize {
 /// The account takes only the width the title leaves:
 /// a long name ends in "…", inside its parentheses, and the title never wraps.
 #[must_use]
-pub fn header_left(account: Option<&str>, size: TitleSize) -> Node {
+pub fn header_left(intl: &Intl, account: Option<&str>, size: TitleSize) -> Node {
     let mut children = vec![
         inline_icon(&icons::LOGO, size.logo, Color::default()),
         text(
@@ -132,19 +132,56 @@ pub fn header_left(account: Option<&str>, size: TitleSize) -> Node {
     ];
     if let Some(account) = account {
         let muted = || style!(size: size.text, color: color::TEXT_MUTED);
+        // The name alone gives way, so the brackets stay whole around it.
+        let (spans, name) = bracketed_account(intl, account);
+        let (open, close) = around(&spans, &name);
         children.push(row(
             props!(flex: 1.0, cross_align: CrossAlign::Center),
             [
-                text("(", muted()),
+                text(open, muted()),
                 text(
                     account,
                     style!(size: size.text, color: color::TEXT_MUTED, text_overflow: TextOverflow::Ellipsis),
                 ),
-                text(")", muted()),
+                text(close, muted()),
             ],
         ));
     }
     row(props!(gap: 8.0, cross_align: CrossAlign::Center), children)
+}
+
+/// The account in its brackets, and the account's own span among them.
+/// The span's colour is never drawn: no literal span sets one
+/// while the message has no tags, so it tells the account apart for [`around`].
+fn bracketed_account(intl: &Intl, account: &str) -> (Vec<Span>, Span) {
+    let name = Span {
+        color: Some(color::TEXT_MUTED),
+        ..Span::plain(account)
+    };
+    let spans = format_message!(
+        intl.prose(),
+        default_message: "({account})",
+        description: "Braiins Pool widget, the bound pool account's name beside the widget's title, in parentheses; account is that name, cut short with an ellipsis where the header runs out of room",
+        values: { account: &name },
+    );
+    (spans, name)
+}
+
+/// The text of `spans` either side of `name`, found by the span itself
+/// rather than its text, which the words around it may also hold.
+/// Spans without it are the bare English pattern the SDK falls back to,
+/// and take plain brackets.
+fn around(spans: &[Span], name: &Span) -> (String, String) {
+    let Some(at) = spans.iter().position(|span| span == name) else {
+        return ("(".to_owned(), ")".to_owned());
+    };
+    let joined = |part: &[Span]| {
+        part.iter()
+            .map(|span| span.text().unwrap_or_default())
+            .collect()
+    };
+    let (before, rest) = spans.split_at(at);
+    (joined(before), joined(rest.get(1..).unwrap_or_default()))
 }
 
 /// BMM101's header box: Figma's line box for its title.
@@ -153,13 +190,13 @@ pub const BMM101_HEADER_H: f32 = 18.0;
 /// BMM101's frame: the header, then `body` in what is left,
 /// every gap the padding's width.
 #[must_use]
-pub fn bmm101_frame(account: Option<&str>, body: Node) -> Node {
+pub fn bmm101_frame(intl: &Intl, account: Option<&str>, body: Node) -> Node {
     col(
         props!(padding: space::PADDING, gap: space::PADDING, background: color::BMM101_BG, flex: 1.0),
         [
             row(
                 props!(height: BMM101_HEADER_H, cross_align: CrossAlign::Center),
-                [header_left(account, TitleSize::BMM101)],
+                [header_left(intl, account, TitleSize::BMM101)],
             ),
             body,
         ],
@@ -175,7 +212,7 @@ pub fn bmm101_frame(account: Option<&str>, body: Node) -> Node {
 pub fn label(content: &str, size: u32) -> Node {
     text(
         content,
-        style!(size: size, color: color::TEXT_MUTED, line_height: 1.0),
+        style!(size: size, color: color::TEXT_MUTED, line_height: 1.0, text_overflow: TextOverflow::Ellipsis),
     )
 }
 
@@ -186,18 +223,39 @@ pub fn label(content: &str, size: u32) -> Node {
 pub fn absent(callout: &str, size: u32) -> Node {
     text(
         callout,
-        style!(size: size, color: color::TEXT_ABSENT, line_height: 1.0),
+        style!(size: size, color: color::TEXT_ABSENT, line_height: 1.0, text_overflow: TextOverflow::Ellipsis),
     )
 }
 
 /// What a slot says for a source that failed. A slot under a title of its
 /// own takes the bare word; an unlabelled one names what it stands for.
 pub mod callout {
-    pub const UNAVAILABLE: &str = "Unavailable";
-    pub const HASHRATE: &str = "Hashrate unavailable";
-    pub const HISTORY: &str = "History unavailable";
-    pub const LAST_PAYOUT: &str = "Last payout unavailable";
-    pub const WORKERS: &str = "Workers unavailable";
+    use bmc_wasm_sdk::{Message, message_descriptor};
+
+    pub const UNAVAILABLE: Message = message_descriptor!(
+        default_message: "Unavailable",
+        description: "Braiins Pool widget, in place of a value under its own title, such as a hashrate, when the pool could not provide it; at most 128 px at 24 px type",
+    );
+
+    pub const HASHRATE: Message = message_descriptor!(
+        default_message: "Hashrate unavailable",
+        description: "Braiins Pool widget, in place of the hashrate when the pool could not provide it; at most 225 px at 20 px type",
+    );
+
+    pub const HISTORY: Message = message_descriptor!(
+        default_message: "History unavailable",
+        description: "Braiins Pool widget, in place of the hashrate chart when the pool could not provide its history; at most 300 px at 24 px type",
+    );
+
+    pub const LAST_PAYOUT: Message = message_descriptor!(
+        default_message: "Last payout unavailable",
+        description: "Braiins Pool widget, in place of the last payout's amount when the pool could not provide it; at most 390 px at 24 px type",
+    );
+
+    pub const WORKERS: Message = message_descriptor!(
+        default_message: "Workers unavailable",
+        description: "Braiins Pool widget, in place of the count of active mining workers when the pool could not provide it; at most 215 px at 20 px type",
+    );
 }
 
 /// The placeholder for a slot whose source produced no value: `loading`
@@ -274,29 +332,38 @@ pub fn hashrate_figure(hashrate: &Availability<Hashrate>) -> Option<Affixed> {
 
 /// A count in full, grouped as the device language groups it: "2 395".
 #[must_use]
-pub fn count(count: usize) -> String {
+pub fn count(intl: &Intl, count: usize) -> String {
     #[expect(
         clippy::cast_precision_loss,
         reason = "a count past 2^53 has no digit left to group"
     )]
     let count = count as f64;
-    bare(count, 0)
+    bare(intl, count, 0)
 }
 
 /// `value` with no unit, its digits as the device language writes them: "2 495", "0,32".
 #[must_use]
-pub fn bare(value: f64, decimals: usize) -> String {
+pub fn bare(intl: &Intl, value: f64, decimals: usize) -> String {
     Figure::number(value, Digits::Decimals(decimals))
         .format_text()
-        .unwrap_or_else(|| callout::UNAVAILABLE.to_owned())
+        .unwrap_or_else(|| unwritable(intl))
 }
 
 /// [`bare`] to `digits` significant digits: "390", "1,02".
 #[must_use]
-pub fn bare_significant(value: f64, digits: NonZeroUsize) -> String {
+pub fn bare_significant(intl: &Intl, value: f64, digits: NonZeroUsize) -> String {
     Figure::number(value, Digits::Significant(digits))
         .format_text()
-        .unwrap_or_else(|| callout::UNAVAILABLE.to_owned())
+        .unwrap_or_else(|| unwritable(intl))
+}
+
+/// What stands in for a number the device language cannot write.
+fn unwritable(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "Unavailable",
+        description: "Braiins Pool widget, in place of a number the device's language cannot write, such as one that is not a number; it stands where the number would, in a count or a chart's axis label, so the shorter the better",
+    )
 }
 
 // Loading placeholders come from the SDK's Carbon skeleton builders; the
@@ -419,25 +486,6 @@ fn quantity_line(value: Shown<'_>, size: u32, label_size: u32, weight: FontWeigh
     )
 }
 
-/// A hero stat: grey label run into a Bold value in the series' colour.
-/// The label carries its own trailing separator ("Active Workers: ").
-#[must_use]
-pub fn stat_pair(pair_label: &str, value: &str, value_color: Color, size: u32) -> Node {
-    text_run(
-        vec![span(pair_label, ()), value_span(value, value_color)],
-        size,
-    )
-}
-
-/// [`stat_pair`] for a figure, its number Bold in the series' colour
-/// and its unit in the label's voice: "5m HR: 500,0 PH/s".
-#[must_use]
-pub fn stat_figure(pair_label: &str, written: &Affixed, value_color: Color, size: u32) -> Node {
-    let mut spans = vec![span(pair_label, ())];
-    spans.extend(figure_value_spans(written, value_color));
-    text_run(spans, size)
-}
-
 /// A figure's spans in the hero-stat voice: a Bold number in `value_color`,
 /// its unit in the run's own.
 #[must_use]
@@ -555,6 +603,7 @@ pub const STAT_ROOMY: StatGaps = StatGaps {
 /// `value_chars` sizes the loading bar to the string it stands in for.
 #[must_use]
 pub fn stat_block(
+    intl: &Intl,
     dot: Option<Color>,
     block_label: &str,
     value: Slot<'_>,
@@ -578,7 +627,11 @@ pub fn stat_block(
     let value_line: Node = match value {
         Slot::Value(value) => quantity_line(value, font::VALUE, font::BODY, FontWeight::SEMIBOLD),
         Slot::Loading => skeleton_value(value_chars, font::VALUE),
-        Slot::Unavailable => absent_value(callout::UNAVAILABLE, font::VALUE, font::BODY),
+        Slot::Unavailable => absent_value(
+            &format_lazy(intl, &callout::UNAVAILABLE),
+            font::VALUE,
+            font::BODY,
+        ),
     };
     // A sub qualifies a value ("5m Average", "≈ USD 10.04"), so it goes with
     // one: the slot keeps its height, with nothing left to say or wait for.
@@ -695,11 +748,11 @@ pub const WORKERS_ROOMY: WorkersSpec = WorkersSpec {
 /// the one form the design's chart ticks and the workers panel share;
 /// they differ only in where they switch.
 #[must_use]
-pub fn condensed_count(value: f64, plain_below: f64) -> String {
+pub fn condensed_count(intl: &Intl, value: f64, plain_below: f64) -> String {
     if value >= plain_below {
-        fmt!("{}k", bare(value / 1_000.0, 1).as_str())
+        fmt!("{}k", bare(intl, value / 1_000.0, 1).as_str())
     } else {
-        bare(value, 0)
+        bare(intl, value, 0)
     }
 }
 
@@ -709,23 +762,27 @@ const COUNT_PLAIN_BELOW: f64 = 10_000.0;
 
 /// A worker count for the panel's column.
 #[must_use]
-pub fn worker_count(count: usize) -> String {
+pub fn worker_count(intl: &Intl, count: usize) -> String {
     #[expect(
         clippy::cast_precision_loss,
         reason = "a count past 2^53 has no digit left that condensing would keep"
     )]
     let value = count as f64;
-    condensed_count(value, COUNT_PLAIN_BELOW)
+    condensed_count(intl, value, COUNT_PLAIN_BELOW)
 }
 
 /// Workers-by-state panel: a "Workers" title over one icon + count line
 /// per state.
 #[must_use]
-pub fn workers_panel(workers: &Availability<WorkerCounts>, spec: &WorkersSpec) -> Node {
+pub fn workers_panel(
+    intl: &Intl,
+    workers: &Availability<WorkerCounts>,
+    spec: &WorkersSpec,
+) -> Node {
     let line = |state: WorkerState, count: Option<usize>| {
         let count_line = match count {
             Some(count) => text(
-                worker_count(count),
+                worker_count(intl, count),
                 style!(size: font::VALUE, weight: FontWeight::SEMIBOLD, color: color::TEXT, family: FontFamily::DeckSans, line_height: spec.count_line_height),
             ),
             // The bar squares off against the icon beside it,
@@ -759,11 +816,16 @@ pub fn workers_panel(workers: &Availability<WorkerCounts>, spec: &WorkersSpec) -
     // One callout for the panel, not the same word down every state's row.
     let body = placeholder(
         workers,
-        absent(callout::UNAVAILABLE, font::BODY),
+        absent(&format_lazy(intl, &callout::UNAVAILABLE), font::BODY),
         rows(workers.as_option()),
     );
+    let title = format_message!(
+        intl,
+        default_message: "Workers",
+        description: "Braiins Pool widget, the title over the counts of mining workers by state: all, active, low hashrate and offline; at most 128 px at 24 px type",
+    );
 
-    col(props!(gap: 10.0), vec![label("Workers", font::BODY), body])
+    col(props!(gap: 10.0), vec![label(&title, font::BODY), body])
 }
 
 /// Where the unbound state points the operator: the Deck web app
@@ -826,10 +888,32 @@ fn body_size(bucket: SizeBucket) -> u32 {
     }
 }
 
+/// Where to bind an account: `short` for a frame the full sentence would crowd.
+fn bind_instruction(intl: &Intl, short: bool) -> String {
+    if short {
+        // A narrow column, such as BMM101's sized to seat the widest URL,
+        // takes "the" onto the first line; the no-break space keeps it with "Deck".
+        // An argument, since formatjs collapses a message's whitespace,
+        // a no-break space included.
+        format_message!(
+            intl,
+            default_message: "Bind an account in the{nbsp}Deck web app",
+            description: "Braiins Pool widget, on a small or narrow frame with no pool account bound: where to bind one; the Deck web app is the device's own settings site; {nbsp} is a space the line never breaks at, placed between two words to keep together in a narrow column; at most two lines of 220 px at 20 px type",
+            values: { nbsp: NBSP },
+        )
+    } else {
+        format_message!(
+            intl,
+            default_message: "Bind a Braiins Pool account in the Deck web app to see your stats.",
+            description: "Braiins Pool widget, with no pool account bound: where to bind one; the Deck web app is the device's own settings site; at most two lines of 390 px at 24 px type",
+        )
+    }
+}
+
 /// Unbound-state body: centered bind instructions, led
 /// by a QR code to the Deck web app where the frame fits one.
 #[must_use]
-pub fn unbound_body(bucket: SizeBucket, frame_width: f32, hint: &BindHint) -> Node {
+pub fn unbound_body(intl: &Intl, bucket: SizeBucket, frame_width: f32, hint: &BindHint) -> Node {
     let body = body_size(bucket);
     // The wide frames run the QR beside the text; the narrow ones stack it.
     let beside = matches!(
@@ -862,15 +946,7 @@ pub fn unbound_body(bucket: SizeBucket, frame_width: f32, hint: &BindHint) -> No
     // the wrapped full sentence plus a network line runs past its 220px.
     // A narrow frame keeps the network line but takes the short sentence.
     let compact = bucket == SizeBucket::Small;
-    let instruction = if bucket == SizeBucket::Bmm101 {
-        // A column that seats the widest URL takes "the" onto the first line;
-        // the glue keeps it with "Deck" instead.
-        fmt!("Bind an account in the{NBSP}Deck web app")
-    } else if compact || narrow {
-        "Bind an account in the Deck web app".to_owned()
-    } else {
-        "Bind a Braiins Pool account in the Deck web app to see your stats.".to_owned()
-    };
+    let instruction = bind_instruction(intl, compact || narrow);
     // Rendered lines, not paragraphs: the QR squares off against what
     // the prose actually occupies, and a narrow column wraps the network line.
     let mut rendered = BIND_INSTRUCTION_LINES;
@@ -880,8 +956,14 @@ pub fn unbound_body(bucket: SizeBucket, frame_width: f32, hint: &BindHint) -> No
     )];
     if !compact && !hint.ssid.is_empty() {
         rendered += if narrow { BIND_NETWORK_LINES } else { 1.0 };
+        let network = format_message!(
+            intl,
+            default_message: "On the network “{ssid}”",
+            description: "Braiins Pool widget, under the bind instruction: the Wi-Fi network to open the Deck web app from; ssid is that network's name; at most 390 px at 24 px type with a short name",
+            values: { ssid: hint.ssid.as_str() },
+        );
         lines.push(text(
-            fmt!("On the network {LDQUO}{}{RDQUO}", hint.ssid),
+            network,
             style!(size: body, color: color::TEXT_MUTED, align: text_align, line_height: BIND_LINE_HEIGHT),
         ));
     }
@@ -949,25 +1031,21 @@ pub fn unbound_body(bucket: SizeBucket, frame_width: f32, hint: &BindHint) -> No
 /// (HTTP 401/403), so waiting will not help — the key must be reissued
 /// with monitoring access.
 #[must_use]
-pub fn denied_body(bucket: SizeBucket) -> Node {
-    // One text node per line: free wrapping breaks wherever
-    // the width runs out; these breaks keep the lines balanced.
-    //
+pub fn denied_body(intl: &Intl, bucket: SizeBucket, frame_width: f32) -> Node {
     // The short frames fit a nudge toward the key's settings
-    // and nothing more — 140 px of body against 190 for the full stack
-    // — and Medium runs that nudge on one line, being the wide one of the two.
-    let detail: &[&str] = match bucket {
-        SizeBucket::Small => &["Check the API key's", "permissions"],
-        SizeBucket::Medium | SizeBucket::Bmm101 => &["Check the API key's permissions"],
-        SizeBucket::Large => &[
-            "The account's API key cannot read pool stats.",
-            "Reissue it in the pool's settings",
-            "with monitoring access.",
-        ],
-        SizeBucket::Full => &[
-            "The account's API key cannot read pool stats.",
-            "Reissue it in the pool's settings with monitoring access.",
-        ],
+    // and nothing more — 140 px of body against 190 for the full stack.
+    let detail = match bucket {
+        SizeBucket::Small | SizeBucket::Medium | SizeBucket::Bmm101 => format_message!(
+            intl,
+            default_message: "Check the API key's permissions",
+            description: "Braiins Pool widget, under the Access denied heading on a small frame: the pool refuses the bound account's API key, so its access needs changing in the pool's settings; at most two lines of 285 px at 24 px type",
+        ),
+        SizeBucket::Large | SizeBucket::Full => format_message!(
+            intl,
+            default_message: "The account's API key cannot read pool stats.{br}Reissue it in the pool's settings with monitoring access.",
+            description: "Braiins Pool widget, under the Access denied heading: the pool refuses the bound account's API key; {br} is the line break between its two sentences, each at most 600 px at 24 px type",
+            values: { br: "\n" },
+        ),
     };
     let (icon, gap) = if bucket == SizeBucket::Small {
         (32.0, space::GAP)
@@ -975,19 +1053,16 @@ pub fn denied_body(bucket: SizeBucket) -> Node {
         (48.0, 12.0)
     };
     let body = body_size(bucket);
-    let lines: Vec<Node> = detail
-        .iter()
-        .map(|line| {
-            text(
-                *line,
-                style!(size: body, color: color::TEXT_MUTED, line_height: BIND_LINE_HEIGHT),
-            )
-        })
-        .collect();
+    let heading = format_message!(
+        intl,
+        default_message: "Access denied",
+        description: "Braiins Pool widget, the heading when the pool refuses the bound account's API key; at most 285 px at 24 px type",
+    );
     center(
         props!(flex: 1.0),
         [col(
-            props!(gap: gap, cross_align: CrossAlign::Center),
+            // Capped so the detail wraps inside the frame rather than overflowing it.
+            props!(gap: gap, cross_align: CrossAlign::Center, max_width: frame_width - 2.0 * space::PADDING),
             [
                 canvas(
                     props!(width: icon, height: icon),
@@ -1002,10 +1077,13 @@ pub fn denied_body(bucket: SizeBucket) -> Node {
                 ),
                 // The heading keeps to body size, on every frame.
                 text(
-                    "Access denied",
+                    heading,
                     style!(size: body, weight: FontWeight::SEMIBOLD, color: color::TEXT, line_height: 1.0),
                 ),
-                col(props!(cross_align: CrossAlign::Center), lines),
+                text(
+                    detail,
+                    style!(size: body, color: color::TEXT_MUTED, align: TextAlign::Center, line_height: BIND_LINE_HEIGHT),
+                ),
             ],
         )],
     )
@@ -1020,16 +1098,52 @@ mod tests {
 
     #[wasm_test]
     fn a_number_the_language_cannot_write_is_unavailable() {
+        let intl = crate::intl();
         let three = NonZeroUsize::new(3).expect("BUG: three is not zero");
-        assert_eq!(bare(f64::NAN, 0), callout::UNAVAILABLE);
-        assert_eq!(bare_significant(f64::NAN, three), callout::UNAVAILABLE);
+        assert_eq!(bare(&intl, f64::NAN, 0), "Unavailable");
+        assert_eq!(bare_significant(&intl, f64::NAN, three), "Unavailable");
+    }
+
+    fn name(text: &str) -> Span {
+        Span {
+            color: Some(color::TEXT_MUTED),
+            ..Span::plain(text)
+        }
+    }
+
+    #[wasm_test]
+    fn the_name_splits_where_it_was_placed_not_where_its_text_recurs() {
+        let spans = [Span::plain("（a account "), name("a"), Span::plain("）")];
+        assert_eq!(
+            around(&spans, &name("a")),
+            ("（a account ".to_owned(), "）".to_owned())
+        );
+    }
+
+    #[wasm_test]
+    fn the_bracket_message_hands_back_the_account_span_it_was_given() {
+        let (spans, name) = bracketed_account(&crate::intl(), "an-account");
+        assert!(spans.contains(&name), "{name:?} in {spans:?}");
+    }
+
+    #[wasm_test]
+    fn an_account_named_like_a_bracket_still_sits_between_them() {
+        let (spans, name) = bracketed_account(&crate::intl(), "(");
+        assert_eq!(around(&spans, &name), ("(".to_owned(), ")".to_owned()));
+    }
+
+    #[wasm_test]
+    fn spans_holding_no_name_take_plain_brackets() {
+        let spans = [Span::plain("({account})")];
+        assert_eq!(around(&spans, &name("a")), ("(".to_owned(), ")".to_owned()));
     }
 
     #[wasm_test]
     fn a_count_the_column_seats_keeps_every_digit() {
-        assert_eq!(worker_count(0), "0");
-        assert_eq!(worker_count(1_628), format!("1{NBSP}628"));
-        assert_eq!(worker_count(9_999), format!("9{NBSP}999"));
+        let intl = crate::intl();
+        assert_eq!(worker_count(&intl, 0), "0");
+        assert_eq!(worker_count(&intl, 1_628), format!("1{NBSP}628"));
+        assert_eq!(worker_count(&intl, 9_999), format!("9{NBSP}999"));
     }
 
     /// Past the column's widest whole number the count takes `k` form,
@@ -1037,16 +1151,29 @@ mod tests {
     /// the design's Medium column is sized for.
     #[wasm_test]
     fn a_count_past_the_column_condenses() {
-        assert_eq!(worker_count(10_000), "10,0k");
-        assert_eq!(worker_count(10_345), "10,3k");
-        assert_eq!(worker_count(99_949), "99,9k");
+        let intl = crate::intl();
+        assert_eq!(worker_count(&intl, 10_000), "10,0k");
+        assert_eq!(worker_count(&intl, 10_345), "10,3k");
+        assert_eq!(worker_count(&intl, 99_949), "99,9k");
+    }
+
+    /// A second line would push the rest of its column off the grid.
+    #[wasm_test]
+    fn labels_and_callouts_end_in_an_ellipsis_rather_than_wrap() {
+        for node in [label("Label", font::BODY), absent("Callout", font::BODY)] {
+            let Node::Paragraph { base_style, .. } = node else {
+                panic!("BUG: a line of text is a paragraph");
+            };
+            assert_eq!(base_style.text_overflow, TextOverflow::Ellipsis);
+        }
     }
 
     #[wasm_test]
     fn a_bound_account_gives_way_inside_its_parentheses() {
         const ACCOUNT: &str = "an-account-name-no-header-seats-whole";
 
-        let Node::Row(_, children) = header_left(Some(ACCOUNT), TitleSize::DECK) else {
+        let intl = crate::intl();
+        let Node::Row(_, children) = header_left(&intl, Some(ACCOUNT), TitleSize::DECK) else {
             panic!("BUG: the header-left run is a row");
         };
         let Some(Node::Row(props, run)) = children.get(2) else {
@@ -1080,7 +1207,7 @@ mod tests {
             ]
         );
         assert!(
-            matches!(header_left(None, TitleSize::DECK), Node::Row(_, children) if children.len() == 2),
+            matches!(header_left(&intl, None, TitleSize::DECK), Node::Row(_, children) if children.len() == 2),
             "an unbound header carries no account run"
         );
     }
@@ -1093,8 +1220,9 @@ mod tests {
             offline: 102,
             disabled: 7,
         });
-        let _ = workers_panel(&counts, &WORKERS_COMPACT);
-        let _ = workers_panel(&counts, &WORKERS_ROOMY);
-        let _ = workers_panel(&Availability::default(), &WORKERS_ROOMY);
+        let intl = crate::intl();
+        let _ = workers_panel(&intl, &counts, &WORKERS_COMPACT);
+        let _ = workers_panel(&intl, &counts, &WORKERS_ROOMY);
+        let _ = workers_panel(&intl, &Availability::default(), &WORKERS_ROOMY);
     }
 }
