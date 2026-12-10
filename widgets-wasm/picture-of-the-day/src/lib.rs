@@ -84,6 +84,8 @@ mod wasm_glue {
     /// and reclaimed with it when the instance goes away.
     const CAPTION_TAG: &str = "caption";
 
+    bmc_wasm_sdk::intl_handle!();
+
     thread_local! {
         static VIEW: RefCell<View> = const { RefCell::new(View::Loading { decode: None }) };
         /// What the feed last said. Drives what to fetch, never what to draw.
@@ -506,7 +508,13 @@ mod wasm_glue {
     // ── Render ───────────────────────────────────────────────────────
 
     /// The picture with its caption, wearing whatever badge the view carries.
-    fn picture_face(bitmap: BitmapId, aspect: f32, badge: Badge, size: WidgetSize) -> Node {
+    fn picture_face(
+        intl: &Intl,
+        bitmap: BitmapId,
+        aspect: f32,
+        badge: Badge,
+        size: WidgetSize,
+    ) -> Node {
         let show_title = manifest_params::Params::current().show_title;
         let view = SHOWN.with(|s| {
             let shown = s.borrow();
@@ -520,7 +528,7 @@ mod wasm_glue {
         });
         let shape = widget_viewport().shape;
         match badge {
-            Badge::Updating => with_overlay(view, render::updating_pill(), shape),
+            Badge::Updating => with_overlay(view, render::updating_pill(intl), shape),
             // The badge already means the last picture fetch failed,
             // so only the grace window is left to check.
             Badge::Stale => match PICTURE_POLL.with_borrow(|p| {
@@ -536,7 +544,9 @@ mod wasm_glue {
                 None => view,
             },
             // A broken payload states its specific reason at once.
-            Badge::Error(kind) => with_error_overlay(view, render::error_message(kind), shape),
+            Badge::Error(kind) => {
+                with_error_overlay(view, &render::error_message(intl, kind), shape)
+            }
             Badge::Fresh => view,
         }
     }
@@ -554,6 +564,7 @@ mod wasm_glue {
             MENU_MS.with(|m| m.set(remaining));
         }
 
+        let intl = &intl();
         let size = widget_size();
         let base = VIEW.with(|v| match &*v.borrow() {
             View::Shown {
@@ -561,16 +572,16 @@ mod wasm_glue {
                 aspect,
                 badge,
                 ..
-            } => picture_face(*bitmap, *aspect, *badge, size),
-            View::Loading { .. } => render::message_view(render::LOADING, size),
-            View::Failed(kind) => render::message_view(render::error_message(*kind), size),
+            } => picture_face(intl, *bitmap, *aspect, *badge, size),
+            View::Loading { .. } => render::loading_view(intl, size),
+            View::Failed(kind) => render::message_view(render::error_message(intl, *kind), size),
         });
 
         let open = menu_open();
         let result = render_ui(
             size.width,
             size.height,
-            render::with_interaction(base, open),
+            render::with_interaction(intl, base, open),
         );
 
         // Route taps: a button when the menu is open, otherwise open/dismiss it.

@@ -1,8 +1,23 @@
 {
+  "/IA1jyL+0Z": {
+    "source": "Close",
+    "translation": "[Ƈŀǿǿşḗḗ]",
+    "description": "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: closes that menu; at most 150 px"
+  },
   "1YkliINQaI": {
     "source": "Picture of the Day",
     "translation": "[Ƥīƈŧŭŭřḗḗ ǿǿƒ ŧħḗḗ Ḓȧȧẏ]",
     "description": "Picture of the Day widget, its name in the web app, kept as written where it is a product's"
+  },
+  "5f3HU8nhXv": {
+    "source": "Unsupported image",
+    "translation": "[Ŭƞşŭŭƥƥǿǿřŧḗḗḓ īḿȧȧɠḗḗ]",
+    "description": "Widgets that show a picture off the web, when the device cannot read it as a picture; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
+  },
+  "5kLtGKMiDf": {
+    "source": "Image too large",
+    "translation": "[Īḿȧȧɠḗḗ ŧǿǿǿǿ ŀȧȧřɠḗḗ]",
+    "description": "Widgets that show a picture off the web, when it is too big for the device; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
   },
   "FDQi1xpqi2": {
     "source": "Source",
@@ -14,10 +29,30 @@
     "translation": "[Ƒḗḗḗḗḓ ŧǿǿ ƥŭŭŀŀ ŧħḗḗ ḓȧȧīŀẏ ƥīƈŧŭŭřḗḗ ƒřǿǿḿ]",
     "description": "Picture of the Day widget, the help for the setting “Source” in the web app; a setting or account it names goes by its own entry's translation"
   },
+  "J10Up+mB+A": {
+    "source": "Failed to load image",
+    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ īḿȧȧɠḗḗ]",
+    "description": "Widgets that show a picture off the web, when it could not be downloaded; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
+  },
   "WFyWgJp+rh": {
     "source": "NASA Astronomy Picture of the Day",
     "translation": "[ȠȦŞȦ Ȧşŧřǿǿƞǿǿḿẏ Ƥīƈŧŭŭřḗḗ ǿǿƒ ŧħḗḗ Ḓȧȧẏ]",
     "description": "Picture of the Day widget, an option of the setting “Source”, in the web app's settings and wherever the widget draws it"
+  },
+  "fguFDUrM3h": {
+    "source": "Updating",
+    "translation": "[Ŭƥḓȧȧŧīƞɠ]",
+    "description": "Widgets that show a picture off the web, a small pill over the picture while a newer one downloads"
+  },
+  "nDWeJhf67V": {
+    "source": "Reload",
+    "translation": "[Řḗḗŀǿǿȧȧḓ]",
+    "description": "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: downloads the picture again; at most 120 px"
+  },
+  "oN0L40boEn": {
+    "source": "Loading image",
+    "translation": "[Ŀǿǿȧȧḓīƞɠ īḿȧȧɠḗḗ]",
+    "description": "Widgets that show a picture off the web, alone in the middle of the widget while the first picture downloads; at most 300 px at 24 px type"
   },
   "tA0XBrVBm8": {
     "source": "Show the picture''s title in the top-left corner",

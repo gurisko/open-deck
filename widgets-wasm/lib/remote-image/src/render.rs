@@ -27,11 +27,6 @@ use crate::machine::ErrorKind;
 
 const ICON_RENEW: Svg = include_svg!("assets/renew.svg");
 
-pub const LOADING: &str = "Loading image";
-pub const LOAD_FAILED: &str = "Failed to load image";
-pub const TOO_LARGE: &str = "Image too large";
-pub const BAD_IMAGE: &str = "Unsupported image";
-
 /// How the picture fills the viewport.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Fit {
@@ -52,18 +47,39 @@ impl Fit {
     }
 }
 
+pub const LOADING: Message = message_descriptor!(
+    default_message: "Loading image",
+    description: "Widgets that show a picture off the web, alone in the middle of the widget while the first picture downloads; at most 300 px at 24 px type",
+);
+pub const LOAD_FAILED: Message = message_descriptor!(
+    default_message: "Failed to load image",
+    description: "Widgets that show a picture off the web, when it could not be downloaded; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type",
+);
+pub const TOO_LARGE: Message = message_descriptor!(
+    default_message: "Image too large",
+    description: "Widgets that show a picture off the web, when it is too big for the device; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type",
+);
+pub const BAD_IMAGE: Message = message_descriptor!(
+    default_message: "Unsupported image",
+    description: "Widgets that show a picture off the web, when the device cannot read it as a picture; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type",
+);
+const UPDATING_TEXT: Message = message_descriptor!(
+    default_message: "Updating",
+    description: "Widgets that show a picture off the web, a small pill over the picture while a newer one downloads",
+);
+
 /// Text for a load error — centered when no picture is up, else in the overlay.
 #[must_use]
-pub fn error_message(kind: ErrorKind) -> &'static str {
-    match kind {
-        ErrorKind::LoadFailed => LOAD_FAILED,
-        ErrorKind::TooLarge => TOO_LARGE,
-        ErrorKind::BadImage => BAD_IMAGE,
-    }
+pub fn error_message(intl: &Intl, kind: ErrorKind) -> String {
+    let message = match kind {
+        ErrorKind::LoadFailed => &LOAD_FAILED,
+        ErrorKind::TooLarge => &TOO_LARGE,
+        ErrorKind::BadImage => &BAD_IMAGE,
+    };
+    format_lazy(intl, message)
 }
 
 const MESSAGE_TEXT_SIZE: u32 = 24;
-const UPDATING_TEXT: &str = "Updating";
 const UPDATING_TEXT_SIZE: u32 = 14;
 
 /// Aspect ratio (`w / h`) of a picture, defaulting to square on a zero height.
@@ -109,15 +125,21 @@ pub fn image_view(bitmap: BitmapId, aspect: f32, size: WidgetSize, fit: Fit) -> 
     )
 }
 
+/// The status line while the first picture is on its way.
+#[must_use]
+pub fn loading_view(intl: &Intl, size: WidgetSize) -> Node {
+    message_view(format_lazy(intl, &LOADING), size)
+}
+
 /// A centered status line (not configured / loading / error).
 #[must_use]
-pub fn message_view(message: &str, _size: WidgetSize) -> Node {
+pub fn message_view(message: String, _size: WidgetSize) -> Node {
     col(
         props!(background: BLACK),
         [center(
             props!(flex: 1.0),
             [text(
-                message.to_string(),
+                message,
                 style!(
                     size: MESSAGE_TEXT_SIZE,
                     weight: FontWeight::REGULAR,
@@ -131,7 +153,8 @@ pub fn message_view(message: &str, _size: WidgetSize) -> Node {
 
 /// The "updating" pill for a background refresh; the SDK `with_overlay` places it.
 #[must_use]
-pub fn updating_pill() -> Node {
+pub fn updating_pill(intl: &Intl) -> Node {
+    let updating = format_lazy(intl, &UPDATING_TEXT);
     row(
         props!(
             background: GRAY_100,
@@ -139,7 +162,7 @@ pub fn updating_pill() -> Node {
             cross_align: CrossAlign::Center
         ),
         [text(
-            UPDATING_TEXT.to_string(),
+            updating,
             style!(
                 size: UPDATING_TEXT_SIZE,
                 weight: FontWeight::REGULAR,
@@ -171,7 +194,17 @@ fn tap_catcher() -> Node {
 }
 
 /// The reveal menu — two stacked buttons, absolutely positioned over the picture.
-fn menu_panel() -> Node {
+fn menu_panel(intl: &Intl) -> Node {
+    let reload = format_message!(
+        intl,
+        default_message: "Reload",
+        description: "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: downloads the picture again; at most 120 px",
+    );
+    let close = format_message!(
+        intl,
+        default_message: "Close",
+        description: "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: closes that menu; at most 150 px",
+    );
     center(
         props!(inset_top: 0.0, inset_right: 0.0, inset_bottom: 0.0, inset_left: 0.0),
         [col(
@@ -182,9 +215,9 @@ fn menu_panel() -> Node {
                 background: GRAY_100
             ),
             [
-                button!(KEY_RELOAD, "Reload", style: Primary, icon: ensure_registered(&ICON_RENEW))
+                button!(KEY_RELOAD, reload, style: Primary, icon: ensure_registered(&ICON_RENEW))
                     .stretch(),
-                button!(KEY_CLOSE, "Close", style: Secondary).stretch(),
+                button!(KEY_CLOSE, close, style: Secondary).stretch(),
             ],
         )],
     )
@@ -195,11 +228,11 @@ fn menu_panel() -> Node {
 /// Callers that also decorate the picture — a caption, say — must compose that first,
 /// so a tap still lands on the catcher rather than on the decoration.
 #[must_use]
-pub fn with_interaction(mut root: Node, menu_open: bool) -> Node {
+pub fn with_interaction(intl: &Intl, mut root: Node, menu_open: bool) -> Node {
     if let Node::Column(_, children) | Node::Row(_, children) = &mut root {
         children.push(tap_catcher());
         if menu_open {
-            children.push(menu_panel());
+            children.push(menu_panel(intl));
         }
     }
     root

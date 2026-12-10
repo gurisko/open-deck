@@ -24,10 +24,10 @@ version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
-# The manifest icon ships from the crate tree; the nix source filter keeps
-# only rust/toml/lock unless opted in here.
+# The manifest icon, the translator files and the manifest ship from the crate tree;
+# the nix source filter keeps only rust/toml/lock unless opted in here.
 [package.metadata.nix]
-include = ["assets/**"]
+include = ["assets/**", "lang/*.json", "manifest.json"]
 
 [lib]
 name = "picture_of_the_day"

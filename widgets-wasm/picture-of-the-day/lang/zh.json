@@ -1,0 +1,72 @@
+{
+  "/IA1jyL+0Z": {
+    "source": "Close",
+    "translation": "关闭",
+    "description": "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: closes that menu; at most 150 px"
+  },
+  "1YkliINQaI": {
+    "source": "Picture of the Day",
+    "translation": "每日一图",
+    "description": "Picture of the Day widget, its name in the web app, kept as written where it is a product's"
+  },
+  "5f3HU8nhXv": {
+    "source": "Unsupported image",
+    "translation": "不支持的图片",
+    "description": "Widgets that show a picture off the web, when the device cannot read it as a picture; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
+  },
+  "5kLtGKMiDf": {
+    "source": "Image too large",
+    "translation": "图片过大",
+    "description": "Widgets that show a picture off the web, when it is too big for the device; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
+  },
+  "FDQi1xpqi2": {
+    "source": "Source",
+    "translation": "来源",
+    "description": "Picture of the Day widget, the name of a setting in the web app"
+  },
+  "Iv92N9nDqW": {
+    "source": "Feed to pull the daily picture from",
+    "translation": "每日图片的来源",
+    "description": "Picture of the Day widget, the help for the setting “Source” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "J10Up+mB+A": {
+    "source": "Failed to load image",
+    "translation": "无法加载图片",
+    "description": "Widgets that show a picture off the web, when it could not be downloaded; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
+  },
+  "WFyWgJp+rh": {
+    "source": "NASA Astronomy Picture of the Day",
+    "translation": "NASA 每日天文一图",
+    "description": "Picture of the Day widget, an option of the setting “Source”, in the web app's settings and wherever the widget draws it"
+  },
+  "fguFDUrM3h": {
+    "source": "Updating",
+    "translation": "正在更新",
+    "description": "Widgets that show a picture off the web, a small pill over the picture while a newer one downloads"
+  },
+  "nDWeJhf67V": {
+    "source": "Reload",
+    "translation": "重新加载",
+    "description": "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: downloads the picture again; at most 120 px"
+  },
+  "oN0L40boEn": {
+    "source": "Loading image",
+    "translation": "正在加载图片",
+    "description": "Widgets that show a picture off the web, alone in the middle of the widget while the first picture downloads; at most 300 px at 24 px type"
+  },
+  "tA0XBrVBm8": {
+    "source": "Show the picture''s title in the top-left corner",
+    "translation": "在左上角显示图片的标题",
+    "description": "Picture of the Day widget, the help for the setting “Show title” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "tFumn/QhZ9": {
+    "source": "Show title",
+    "translation": "显示标题",
+    "description": "Picture of the Day widget, the name of a setting in the web app"
+  },
+  "ufI7StaWKT": {
+    "source": "Show today''s picture from a selected source, with its title and credit",
+    "translation": "显示所选来源当天的图片及其标题和版权信息",
+    "description": "Picture of the Day widget, the one-line description of it in the web app"
+  }
+}

@@ -1,8 +1,28 @@
 {
+  "/IA1jyL+0Z": {
+    "source": "Close",
+    "translation": "[Ƈŀǿǿşḗḗ]",
+    "description": "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: closes that menu; at most 150 px"
+  },
+  "5f3HU8nhXv": {
+    "source": "Unsupported image",
+    "translation": "[Ŭƞşŭŭƥƥǿǿřŧḗḗḓ īḿȧȧɠḗḗ]",
+    "description": "Widgets that show a picture off the web, when the device cannot read it as a picture; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
+  },
+  "5kLtGKMiDf": {
+    "source": "Image too large",
+    "translation": "[Īḿȧȧɠḗḗ ŧǿǿǿǿ ŀȧȧřɠḗḗ]",
+    "description": "Widgets that show a picture off the web, when it is too big for the device; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
+  },
   "IkPSTgdUi0": {
     "source": "How often to re-fetch the image",
     "translation": "[Ħǿǿẇ ǿǿƒŧḗḗƞ ŧǿǿ řḗḗ-ƒḗḗŧƈħ ŧħḗḗ īḿȧȧɠḗḗ]",
     "description": "Online Image widget, the help for the setting “Refresh interval (seconds)” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "J10Up+mB+A": {
+    "source": "Failed to load image",
+    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ īḿȧȧɠḗḗ]",
+    "description": "Widgets that show a picture off the web, when it could not be downloaded; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
   },
   "MgDnxptiQD": {
     "source": "Refresh interval (seconds)",
@@ -24,6 +44,11 @@
     "translation": "[Ƒīŀŀ — ƈřǿǿƥ ŧǿǿ ḗḗḓɠḗḗş]",
     "description": "Online Image widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
   },
+  "aKTlCUDPni": {
+    "source": "Set an image link",
+    "translation": "[Şḗḗŧ ȧȧƞ īḿȧȧɠḗḗ ŀīƞķ]",
+    "description": "Online Image widget, alone in the middle of the widget until its settings name the address of a picture; at most 300 px at 24 px type"
+  },
   "bmqxtMcOww": {
     "source": "Shows an image fitted to the widget.\n\n**Formats:** PNG, JPEG, WebP, GIF, BMP, TIFF, QOI, PNM, HDR and farbfeld, detected from the file contents rather than the link. Animated sources such as GIF and WebP show their first frame.\n\n**Server-side sizing:** put `'{{'width'}}'` and `'{{'height'}}'` in the link and they''re replaced with the widget''s pixel size before fetching — e.g. `?w='{{'width'}}'&h='{{'height'}}'`. Cooperative servers return a right-sized image; otherwise the device downscales it.",
     "translation": "[Şħǿǿẇş ȧȧƞ īḿȧȧɠḗḗ ƒīŧŧḗḗḓ ŧǿǿ ŧħḗḗ ẇīḓɠḗḗŧ.\n\n**Ƒǿǿřḿȧȧŧş:** ƤȠƓ, ĴƤḖƓ, ẆḗḗƀƤ, ƓĪƑ, ƁḾƤ, ŦĪƑƑ, ɊǾĪ, ƤȠḾ, ĦḒŘ ȧȧƞḓ ƒȧȧřƀƒḗḗŀḓ, ḓḗḗŧḗḗƈŧḗḗḓ ƒřǿǿḿ ŧħḗḗ ƒīŀḗḗ ƈǿǿƞŧḗḗƞŧş řȧȧŧħḗḗř ŧħȧȧƞ ŧħḗḗ ŀīƞķ. Ȧƞīḿȧȧŧḗḗḓ şǿǿŭŭřƈḗḗş şŭŭƈħ ȧȧş ƓĪƑ ȧȧƞḓ ẆḗḗƀƤ şħǿǿẇ ŧħḗḗīř ƒīřşŧ ƒřȧȧḿḗḗ.\n\n**Şḗḗřṽḗḗř-şīḓḗḗ şīẑīƞɠ:** ƥŭŭŧ `'{{'ẇīḓŧħ'}}'` ȧȧƞḓ `'{{'ħḗḗīɠħŧ'}}'` īƞ ŧħḗḗ ŀīƞķ ȧȧƞḓ ŧħḗḗẏ''řḗḗ řḗḗƥŀȧȧƈḗḗḓ ẇīŧħ ŧħḗḗ ẇīḓɠḗḗŧ''ş ƥīẋḗḗŀ şīẑḗḗ ƀḗḗƒǿǿřḗḗ ƒḗḗŧƈħīƞɠ — ḗḗ.ɠ. `?ẇ='{{'ẇīḓŧħ'}}'&ħ='{{'ħḗḗīɠħŧ'}}'`. Ƈǿǿǿǿƥḗḗřȧȧŧīṽḗḗ şḗḗřṽḗḗřş řḗḗŧŭŭřƞ ȧȧ řīɠħŧ-şīẑḗḗḓ īḿȧȧɠḗḗ; ǿǿŧħḗḗřẇīşḗḗ ŧħḗḗ ḓḗḗṽīƈḗḗ ḓǿǿẇƞşƈȧȧŀḗḗş īŧ.]",
@@ -34,10 +59,25 @@
     "translation": "[Ŀīƞķ ŧǿǿ ŧħḗḗ īḿȧȧɠḗḗ ŧǿǿ ḓīşƥŀȧȧẏ, ƒǿǿř ḗḗẋȧȧḿƥŀḗḗ ħŧŧƥş://ḗḗẋȧȧḿƥŀḗḗ.ƈǿǿḿ/īḿȧȧɠḗḗ.ĵƥḗḗɠ]",
     "description": "Online Image widget, the help for the setting “Image link” in the web app; a setting or account it names goes by its own entry's translation"
   },
+  "fguFDUrM3h": {
+    "source": "Updating",
+    "translation": "[Ŭƥḓȧȧŧīƞɠ]",
+    "description": "Widgets that show a picture off the web, a small pill over the picture while a newer one downloads"
+  },
   "lKR/Z4g4Rh": {
     "source": "Fit — whole image",
     "translation": "[Ƒīŧ — ẇħǿǿŀḗḗ īḿȧȧɠḗḗ]",
     "description": "Online Image widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
+  },
+  "nDWeJhf67V": {
+    "source": "Reload",
+    "translation": "[Řḗḗŀǿǿȧȧḓ]",
+    "description": "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: downloads the picture again; at most 120 px"
+  },
+  "oN0L40boEn": {
+    "source": "Loading image",
+    "translation": "[Ŀǿǿȧȧḓīƞɠ īḿȧȧɠḗḗ]",
+    "description": "Widgets that show a picture off the web, alone in the middle of the widget while the first picture downloads; at most 300 px at 24 px type"
   },
   "y8DpBGXzIj": {
     "source": "Sizing",

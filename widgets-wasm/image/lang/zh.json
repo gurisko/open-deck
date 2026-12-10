@@ -1,0 +1,97 @@
+{
+  "/IA1jyL+0Z": {
+    "source": "Close",
+    "translation": "关闭",
+    "description": "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: closes that menu; at most 150 px"
+  },
+  "5f3HU8nhXv": {
+    "source": "Unsupported image",
+    "translation": "不支持的图片",
+    "description": "Widgets that show a picture off the web, when the device cannot read it as a picture; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
+  },
+  "5kLtGKMiDf": {
+    "source": "Image too large",
+    "translation": "图片过大",
+    "description": "Widgets that show a picture off the web, when it is too big for the device; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
+  },
+  "IkPSTgdUi0": {
+    "source": "How often to re-fetch the image",
+    "translation": "重新获取图片的频率",
+    "description": "Online Image widget, the help for the setting “Refresh interval (seconds)” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "J10Up+mB+A": {
+    "source": "Failed to load image",
+    "translation": "无法加载图片",
+    "description": "Widgets that show a picture off the web, when it could not be downloaded; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
+  },
+  "MgDnxptiQD": {
+    "source": "Refresh interval (seconds)",
+    "translation": "刷新间隔（秒）",
+    "description": "Online Image widget, the name of a setting in the web app"
+  },
+  "SuQfnz/gOM": {
+    "source": "Online Image",
+    "translation": "在线图片",
+    "description": "Online Image widget, its name in the web app, kept as written where it is a product's"
+  },
+  "TtpM6lZMGs": {
+    "source": "Image link",
+    "translation": "图片链接",
+    "description": "Online Image widget, the name of a setting in the web app"
+  },
+  "ZEsyfvZVyg": {
+    "source": "Fill — crop to edges",
+    "translation": "填充：裁切边缘",
+    "description": "Online Image widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
+  },
+  "aKTlCUDPni": {
+    "source": "Set an image link",
+    "translation": "请设置图片链接",
+    "description": "Online Image widget, alone in the middle of the widget until its settings name the address of a picture; at most 300 px at 24 px type"
+  },
+  "bmqxtMcOww": {
+    "source": "Shows an image fitted to the widget.\n\n**Formats:** PNG, JPEG, WebP, GIF, BMP, TIFF, QOI, PNM, HDR and farbfeld, detected from the file contents rather than the link. Animated sources such as GIF and WebP show their first frame.\n\n**Server-side sizing:** put `'{{'width'}}'` and `'{{'height'}}'` in the link and they''re replaced with the widget''s pixel size before fetching — e.g. `?w='{{'width'}}'&h='{{'height'}}'`. Cooperative servers return a right-sized image; otherwise the device downscales it.",
+    "translation": "显示一张适应小组件大小的图片。\n\n**格式**：PNG、JPEG、WebP、GIF、BMP、TIFF、QOI、PNM、HDR 和 farbfeld，根据文件内容而非链接识别。GIF、WebP 等动态图片只显示第一帧。\n\n**由服务器调整大小**：在链接中加入 `'{{'width'}}'` 和 `'{{'height'}}'`，获取图片前会将其替换为小组件的像素尺寸，例如 `?w='{{'width'}}'&h='{{'height'}}'`。支持此功能的服务器会返回大小合适的图片，否则由设备缩小图片。",
+    "description": "Online Image widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "exQtQJ3wfM": {
+    "source": "Link to the image to display, for example https://example.com/image.jpeg",
+    "translation": "要显示的图片的链接，例如 https://example.com/image.jpeg",
+    "description": "Online Image widget, the help for the setting “Image link” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "fguFDUrM3h": {
+    "source": "Updating",
+    "translation": "正在更新",
+    "description": "Widgets that show a picture off the web, a small pill over the picture while a newer one downloads"
+  },
+  "lKR/Z4g4Rh": {
+    "source": "Fit — whole image",
+    "translation": "适应：显示整张图片",
+    "description": "Online Image widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
+  },
+  "nDWeJhf67V": {
+    "source": "Reload",
+    "translation": "重新加载",
+    "description": "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: downloads the picture again; at most 120 px"
+  },
+  "oN0L40boEn": {
+    "source": "Loading image",
+    "translation": "正在加载图片",
+    "description": "Widgets that show a picture off the web, alone in the middle of the widget while the first picture downloads; at most 300 px at 24 px type"
+  },
+  "y8DpBGXzIj": {
+    "source": "Sizing",
+    "translation": "缩放方式",
+    "description": "Online Image widget, the name of a setting in the web app"
+  },
+  "yD8E4zN/i6": {
+    "source": "Fit the whole image (letterboxed), or fill the widget and crop the overflow",
+    "translation": "显示整张图片（留黑边），或填满小组件并裁切超出的部分",
+    "description": "Online Image widget, the help for the setting “Sizing” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "zclqswfLUf": {
+    "source": "Display an image from a link that will be loaded periodically",
+    "translation": "显示来自链接的图片，并定期重新加载",
+    "description": "Online Image widget, the one-line description of it in the web app"
+  }
+}

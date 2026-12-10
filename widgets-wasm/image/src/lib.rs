@@ -37,7 +37,12 @@ mod wasm_glue {
     /// Menu clears itself this long after opening, untouched.
     const MENU_AUTO_DISMISS_MS: u32 = 10_000;
 
-    const CONFIGURE_URL: &str = "Set an image link";
+    const CONFIGURE_URL: Message = message_descriptor!(
+        default_message: "Set an image link",
+        description: "Online Image widget, alone in the middle of the widget until its settings name the address of a picture; at most 300 px at 24 px type",
+    );
+
+    bmc_wasm_sdk::intl_handle!();
 
     thread_local! {
         static VIEW: RefCell<View> = const { RefCell::new(View::Loading { decode: None }) };
@@ -231,6 +236,7 @@ mod wasm_glue {
             MENU_MS.with(|m| m.set(remaining));
         }
 
+        let intl = &intl();
         let size = widget_size();
         let params = manifest_params::Params::current();
         let base = if params
@@ -238,7 +244,7 @@ mod wasm_glue {
             .as_deref()
             .is_none_or(|url| url.trim().is_empty())
         {
-            render::message_view(CONFIGURE_URL, size)
+            render::message_view(format_lazy(intl, &CONFIGURE_URL), size)
         } else {
             VIEW.with(|v| match &*v.borrow() {
                 View::Shown {
@@ -250,7 +256,7 @@ mod wasm_glue {
                     let view = render::image_view(*bitmap, *aspect, size, fit());
                     match badge {
                         Badge::Updating => {
-                            with_overlay(view, render::updating_pill(), widget_viewport().shape)
+                            with_overlay(view, render::updating_pill(intl), widget_viewport().shape)
                         }
                         // is_stale adds the grace window, so the 10s retry heals a blip first.
                         Badge::Stale => match POLL.with_borrow(|p| {
@@ -266,14 +272,16 @@ mod wasm_glue {
                         // A broken payload states its specific reason at once.
                         Badge::Error(kind) => with_error_overlay(
                             view,
-                            render::error_message(*kind),
+                            &render::error_message(intl, *kind),
                             widget_viewport().shape,
                         ),
                         Badge::Fresh => view,
                     }
                 }
-                View::Loading { .. } => render::message_view(render::LOADING, size),
-                View::Failed(kind) => render::message_view(render::error_message(*kind), size),
+                View::Loading { .. } => render::loading_view(intl, size),
+                View::Failed(kind) => {
+                    render::message_view(render::error_message(intl, *kind), size)
+                }
             })
         };
 
@@ -281,7 +289,7 @@ mod wasm_glue {
         let result = render_ui(
             size.width,
             size.height,
-            render::with_interaction(base, open),
+            render::with_interaction(intl, base, open),
         );
 
         // Route taps: a button when the menu is open, otherwise open/dismiss it.
