@@ -49,9 +49,13 @@ const CHART_FILL_BOTTOM_ALPHA: f32 = 0.02;
 const ERROR_ROW_ALPHA: f32 = 0.6;
 /// The SDK stale pill's space between its icon and label.
 const STALE_ICON_GAP: f32 = 8.0;
-const NO_SYMBOLS: &str = "No symbols provided";
 /// The thickness of a rule between rows and of Full's divider between halves.
 const HAIRLINE: f32 = 1.0;
+
+const NO_SYMBOLS: Message = message_descriptor!(
+    default_message: "No symbols provided",
+    description: "Ticker List widget, across the empty widget when its settings name no stock, currency or other symbol to show; about 290 pixels wide before it wraps, at 24 pixels high; on a BMM101, 448 pixels wide at 20 pixels",
+);
 
 fn fixed_width(width: f32) -> Node {
     col(props!(width: width), Vec::<Node>::new())
@@ -94,13 +98,33 @@ enum Pending {
 }
 
 impl Pending {
-    fn label(self) -> &'static str {
+    fn label(self, intl: &Intl) -> String {
         match self {
-            Pending::Loading => "Loading\u{2026}",
-            Pending::Failed => "Unavailable",
-            Pending::NoData => "No data",
-            Pending::Closed => "Closed",
-            Pending::NotFound => "Not found",
+            Pending::Loading => format_message!(
+                intl,
+                default_message: "Loading…",
+                description: "Ticker List widget, under a symbol such as AAPL while its price loads; about 150 pixels wide at most, at 16 pixels high, cut short with an ellipsis beyond",
+            ),
+            Pending::Failed => format_message!(
+                intl,
+                default_message: "Unavailable",
+                description: "Ticker List widget, under a symbol such as AAPL whose price cannot be fetched; about 150 pixels wide at most, at 16 pixels high, cut short with an ellipsis beyond",
+            ),
+            Pending::NoData => format_message!(
+                intl,
+                default_message: "No data",
+                description: "Ticker List widget, under a symbol such as AAPL that has no prices in the chosen time period; about 150 pixels wide at most, at 16 pixels high, cut short with an ellipsis beyond",
+            ),
+            Pending::Closed => format_message!(
+                intl,
+                default_message: "Closed",
+                description: "Ticker List widget, under a symbol such as AAPL that has no prices because its market is closed; about 150 pixels wide at most, at 16 pixels high, cut short with an ellipsis beyond",
+            ),
+            Pending::NotFound => format_message!(
+                intl,
+                default_message: "Not found",
+                description: "Ticker List widget, under a symbol the operator typed that names no known stock, currency or other instrument; about 150 pixels wide at most, at 16 pixels high, cut short with an ellipsis beyond",
+            ),
         }
     }
 }
@@ -149,8 +173,9 @@ fn slot<'a>(
     }
 }
 
-fn price_text(row_data: &TickerRow) -> String {
+fn price_text(intl: &Intl, row_data: &TickerRow) -> String {
     prices::format::price_text(
+        intl,
         row_data.price,
         price_precision(&row_data.symbol, row_data.price),
     )
@@ -360,13 +385,14 @@ fn empty_cells(row_style: &impl RowStyle) -> Cells {
 }
 
 fn resolved_cells(
+    intl: &Intl,
     row_style: &impl RowStyle,
     data: &TickerRow,
     name: Option<&str>,
     stale: Option<SystemTime>,
 ) -> Cells {
     let Some(change) = change(data.change_pct) else {
-        return placeholder_cells(row_style, &data.symbol, Pending::Failed);
+        return placeholder_cells(intl, row_style, &data.symbol, Pending::Failed);
     };
     let rising = matches!(change.trend, Trend::Rises | Trend::Flat);
     let closed = data.is_closed_marked();
@@ -398,7 +424,7 @@ fn resolved_cells(
         price: col(
             props!(cross_align: CrossAlign::End, gap: row_style.line_gap()),
             [
-                row_style.price(price_text(data), row_style.primary()),
+                row_style.price(price_text(intl, data), row_style.primary()),
                 row_style.change(change_text(&change), rising),
             ],
         ),
@@ -406,7 +432,12 @@ fn resolved_cells(
 }
 
 /// A row without a price: its symbol, why the price is missing and `N/A`, all dimmed.
-fn placeholder_cells(row_style: &impl RowStyle, symbol: &str, reason: Pending) -> Cells {
+fn placeholder_cells(
+    intl: &Intl,
+    row_style: &impl RowStyle,
+    symbol: &str,
+    reason: Pending,
+) -> Cells {
     let muted = row_style.secondary().with_alpha(ERROR_ROW_ALPHA);
     let symbol_color = row_style
         .placeholder_color(reason)
@@ -416,19 +447,19 @@ fn placeholder_cells(row_style: &impl RowStyle, symbol: &str, reason: Pending) -
             props!(flex: 1.0, gap: row_style.line_gap()),
             [
                 symbol_line(row_style, row_style.symbol(symbol, symbol_color), false),
-                row_style.sub_line(text(reason.label(), row_style.sub_style(muted))),
+                row_style.sub_line(text(reason.label(intl), row_style.sub_style(muted))),
             ],
         ),
         chart: fixed_width(row_style.chart_size().0),
-        price: row_style.price(String::from(NOT_AVAILABLE), muted),
+        price: row_style.price(format_lazy(intl, &NOT_AVAILABLE), muted),
     }
 }
 
-fn row_cells(row_style: &impl RowStyle, slot: Slot) -> Cells {
+fn row_cells(intl: &Intl, row_style: &impl RowStyle, slot: Slot) -> Cells {
     match slot {
         Slot::Empty => empty_cells(row_style),
-        Slot::Resolved { data, name, stale } => resolved_cells(row_style, data, name, stale),
-        Slot::Placeholder { symbol, reason } => placeholder_cells(row_style, symbol, reason),
+        Slot::Resolved { data, name, stale } => resolved_cells(intl, row_style, data, name, stale),
+        Slot::Placeholder { symbol, reason } => placeholder_cells(intl, row_style, symbol, reason),
     }
 }
 
@@ -554,6 +585,7 @@ fn row_list(rows: Vec<Cells>, grid: &Grid) -> Node {
 /// The list for the current size: BMM101's own frame, or the Deck's grid.
 #[must_use]
 pub fn view(
+    intl: &Intl,
     symbols: &[String],
     states: &[RowState],
     names: &[Option<String>],
@@ -561,14 +593,15 @@ pub fn view(
     ws: WidgetSize,
 ) -> Node {
     match size_bucket(ws.width, ws.height) {
-        SizeBucket::Bmm101 => bmm101::view(symbols, states, names, stale, ws),
+        SizeBucket::Bmm101 => bmm101::view(intl, symbols, states, names, stale, ws),
         SizeBucket::Full | SizeBucket::Large | SizeBucket::Medium | SizeBucket::Small => {
-            deck_view(symbols, states, names, stale, ws)
+            deck_view(intl, symbols, states, names, stale, ws)
         }
     }
 }
 
 fn deck_view(
+    intl: &Intl,
     symbols: &[String],
     states: &[RowState],
     names: &[Option<String>],
@@ -578,7 +611,7 @@ fn deck_view(
     // Only an empty list collapses to a message. Rows that all failed keep
     // their placeholders: each names its symbol and why it is missing.
     if symbols.is_empty() {
-        return message_view(NO_SYMBOLS, ws);
+        return message_view(&format_lazy(intl, &NO_SYMBOLS), ws);
     }
     let band = band_for(ws.variant).scaled(ws.fit());
     let grid = Grid::deck(&band);
@@ -590,7 +623,7 @@ fn deck_view(
 
     let row_style = Deck(band);
     let rows: Vec<Cells> = (0..band.rows)
-        .map(|index| row_cells(&row_style, slot(index, symbols, states, names, stale)))
+        .map(|index| row_cells(intl, &row_style, slot(index, symbols, states, names, stale)))
         .collect();
     let body = if band.columns == 2 {
         // Filled left to right, so the first two symbols share the top row.
@@ -675,7 +708,14 @@ mod tests {
     }
 
     fn view_of(list: &fixtures::List, size: WidgetSize) -> Node {
-        view(&list.symbols, &list.states, &list.names, &list.stale, size)
+        view(
+            &crate::intl(),
+            &list.symbols,
+            &list.states,
+            &list.names,
+            &list.stale,
+            size,
+        )
     }
 
     /// The style of the paragraph drawing `wanted`, anywhere in the tree.
@@ -721,7 +761,10 @@ mod tests {
             "the header, then each row's symbol over its name or status: {texts:?}"
         );
         assert_eq!(
-            texts.iter().filter(|text| *text == NOT_AVAILABLE).count(),
+            texts
+                .iter()
+                .filter(|text| *text == NOT_AVAILABLE.default_message)
+                .count(),
             2,
             "the shut market and the unknown symbol carry no price: {texts:?}"
         );
@@ -777,7 +820,7 @@ mod tests {
         let size = WidgetSize::from_dimensions(638, 480);
         assert_eq!(
             texts(&view_of(&fixtures::no_symbols(), size)),
-            ["No symbols provided"]
+            [NO_SYMBOLS.default_message]
         );
     }
 
@@ -916,6 +959,7 @@ mod tests {
         let row_data = TickerRow::from_candles("BTC", &candles).expect("BUG: candles build a row");
 
         let cells = resolved_cells(
+            &crate::intl(),
             &Deck(band_for(SizeVariant::Small)),
             &row_data,
             Some(NAME),

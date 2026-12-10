@@ -27,6 +27,7 @@ use bmc_wasm_sdk::format::Change;
 use bmc_wasm_sdk::prelude::*;
 use bmc_wasm_sdk::system::Snapshot;
 use bmc_wasm_sdk::types::Ratio;
+use bmc_wasm_sdk::{Intl, Message, format_lazy, message_descriptor};
 
 /// How [`price_text`] writes a price: to a fixed number
 /// of fraction digits, or as `<0.000001` below [`MIN_PRICE`].
@@ -174,25 +175,28 @@ pub fn figures_changed(previous: &Snapshot, current: &Snapshot) -> bool {
 /// A price to `precision`, its digits as the device's
 /// number setting writes them, or `<0.000001` below [`MIN_PRICE`].
 #[must_use]
-pub fn price_text(value: f64, precision: PricePrecision) -> String {
+pub fn price_text(intl: &Intl, value: f64, precision: PricePrecision) -> String {
     match precision {
-        PricePrecision::Fraction(digits) => digits_text(value, digits),
+        PricePrecision::Fraction(digits) => digits_text(intl, value, digits),
         PricePrecision::BelowMin => {
             let mut out = String::from("<");
-            out.push_str(&digits_text(MIN_PRICE, MIN_PRICE_DECIMALS));
+            out.push_str(&digits_text(intl, MIN_PRICE, MIN_PRICE_DECIMALS));
             out
         }
     }
 }
 
-fn digits_text(value: f64, decimals: usize) -> String {
+fn digits_text(intl: &Intl, value: f64, decimals: usize) -> String {
     Figure::number(value, Digits::Decimals(decimals))
         .format_text()
-        .unwrap_or_else(|| NOT_AVAILABLE.to_owned())
+        .unwrap_or_else(|| format_lazy(intl, &NOT_AVAILABLE))
 }
 
 /// What a price or change the language cannot write reads as.
-pub const NOT_AVAILABLE: &str = "N/A";
+pub const NOT_AVAILABLE: Message = message_descriptor!(
+    default_message: "N/A",
+    description: "Ticker widgets, in place of a price or a price change that is not known. Short: it takes the place of a number such as 291.74",
+);
 
 /// Append `n` in base 10 without `std::format!` (the no-fmt-in-wasm gate).
 pub fn push_uint(out: &mut String, mut n: u64) {
@@ -220,6 +224,11 @@ mod tests {
     use super::*;
 
     use PricePrecision::{BelowMin, Fraction};
+
+    /// Words every message in English, having no files.
+    fn english() -> Intl {
+        Intl::__with_files(&[], None)
+    }
 
     #[wasm_test]
     fn the_language_and_the_number_settings_each_rewrite_the_figures() {
@@ -369,7 +378,10 @@ mod tests {
     #[wasm_test]
     fn a_figure_the_language_cannot_write_is_not_available() {
         assert_eq!(change(f64::NAN), None);
-        assert_eq!(price_text(f64::NAN, Fraction(2)), NOT_AVAILABLE);
+        assert_eq!(
+            price_text(&english(), f64::NAN, Fraction(2)),
+            NOT_AVAILABLE.default_message
+        );
     }
 
     #[wasm_test]
@@ -380,7 +392,7 @@ mod tests {
     #[wasm_test]
     fn a_price_keeps_the_fraction_digits_it_is_given() {
         let digits = |precision| -> String {
-            price_text(1.5, precision)
+            price_text(&english(), 1.5, precision)
                 .chars()
                 .filter(char::is_ascii_digit)
                 .collect()
@@ -393,7 +405,7 @@ mod tests {
 
     #[wasm_test]
     fn a_dust_price_reads_below_the_smallest_shown() {
-        let text = price_text(0.000_000_49, BelowMin);
+        let text = price_text(&english(), 0.000_000_49, BelowMin);
         assert!(text.starts_with('<'), "{text}");
         assert_eq!(
             text.chars()

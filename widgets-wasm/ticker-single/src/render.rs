@@ -108,7 +108,6 @@ fn header_row(
     band: &SizeBand,
     change: &Change,
     closed: bool,
-    header_h: f32,
 ) -> Node {
     let mut header_children = vec![fixed_width(band.edge_padding)];
     if let Some(icon) = icon_for(symbol) {
@@ -143,7 +142,7 @@ fn header_row(
     header_children.push(badge_node(change_text(change), trend(change), band));
     header_children.push(fixed_width(band.edge_padding));
     row(
-        props!(height: header_h, cross_align: CrossAlign::Center),
+        props!(height: header_height(band), cross_align: CrossAlign::Center),
         header_children,
     )
 }
@@ -163,8 +162,8 @@ pub fn period_text(period: Period) -> String {
 }
 
 /// The price per [`display_precision`].
-fn price_text(symbol: &str, value: f64, decimals: Option<usize>) -> String {
-    prices::format::price_text(value, display_precision(symbol, value, decimals))
+fn price_text(intl: &Intl, symbol: &str, value: f64, decimals: Option<usize>) -> String {
+    prices::format::price_text(intl, value, display_precision(symbol, value, decimals))
 }
 
 fn trend(change: &Change) -> Color {
@@ -176,8 +175,14 @@ fn trend(change: &Change) -> Color {
 
 /// What a symbol shows when its data cannot be drawn.
 #[must_use]
-pub fn unavailable_view(symbol: &str, ws: WidgetSize) -> Node {
-    message_view(&fmt!("{symbol} unavailable"), ws)
+pub fn unavailable_view(intl: &Intl, symbol: &str, ws: WidgetSize) -> Node {
+    let message = format_message!(
+        intl,
+        default_message: "{symbol} unavailable",
+        description: "Ticker Single widget, across the empty widget when the prices cannot be fetched; symbol is the stock, currency or other instrument, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high",
+        values: { symbol: symbol },
+    );
+    message_view(&message, ws)
 }
 
 #[must_use]

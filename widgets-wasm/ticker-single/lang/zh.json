@@ -1,0 +1,122 @@
+{
+  "4FsBnI53Kw": {
+    "source": "Time period for the chart and the price change",
+    "translation": "图表和价格涨跌所涵盖的时间范围",
+    "description": "Ticker - Single widget, the help for the setting “Time Period” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "4cvJlGNr/W": {
+    "source": "Loading…",
+    "translation": "正在加载…",
+    "description": "Ticker Single widget, across the empty widget while the prices load"
+  },
+  "4ewws+xI7b": {
+    "source": "Time Period",
+    "translation": "时间范围",
+    "description": "Ticker - Single widget, the name of a setting in the web app"
+  },
+  "57PAA5UR06": {
+    "source": "Precision",
+    "translation": "精度",
+    "description": "Ticker - Single widget, the name of a setting in the web app"
+  },
+  "6du2GV9sZP": {
+    "source": "{symbol} unavailable",
+    "translation": "{symbol} 不可用",
+    "description": "Ticker Single widget, across the empty widget when the prices cannot be fetched; symbol is the stock, currency or other instrument, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high"
+  },
+  "7WCG6dmsPd": {
+    "source": "Symbol {symbol} not found",
+    "translation": "未找到代码 {symbol}",
+    "description": "Ticker Single widget, across the empty widget when the symbol in its settings names no known stock, currency or other instrument; symbol is what the operator typed, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high"
+  },
+  "ABdcP6dWPp": {
+    "source": "Financial symbol, index, currency pair, or cryptocurrency pair",
+    "translation": "金融代码、指数、货币对或加密货币对",
+    "description": "Ticker - Single widget, the help for the setting “Symbol” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "AEMf4agpDs": {
+    "source": "No data for this period",
+    "translation": "该时间范围内暂无数据",
+    "description": "Ticker Single widget, across the empty widget when there are no prices in the time period its settings choose; about 290 pixels wide before it wraps, at 24 pixels high"
+  },
+  "D1TTfo4v6n": {
+    "source": "N/A",
+    "translation": "暂无",
+    "description": "Ticker widgets, in place of a price or a price change that is not known. Short: it takes the place of a number such as 291.74"
+  },
+  "GUN/M5x01e": {
+    "source": "{symbol} — market closed",
+    "translation": "{symbol} 已休市",
+    "description": "Ticker Single widget, across the empty widget when there are no prices because the market is closed; symbol is the stock, currency or other instrument, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high"
+  },
+  "IXljchm3sH": {
+    "source": "7 Days",
+    "translation": "7 天",
+    "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "InQDtnGSPW": {
+    "source": "Chart style for the price series",
+    "translation": "价格图表的样式",
+    "description": "Ticker - Single widget, the help for the setting “View” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "KE136pqZ2G": {
+    "source": "Enter a stock symbol, index, or pair.\n\n**Currency pairs:** write pairs as `BASE-QUOTE`; `-` separates the base and quote currencies.\n\n- `EUR-USD` (Euro to US Dollar)\n- `USD-CZK` (US Dollar to Czech Koruna)\n- `EUR-CZK` (Euro to Czech Koruna)\n- `USD-JPY` (US Dollar to Japanese Yen)\n- `BTC-USD` (Bitcoin to US Dollar)\n\n**Indexes:** prefix index symbols with `^`.\n\n- `^GSPC` (S&P 500)\n- `^DJI` (Dow Jones Industrial Average)\n- `^IXIC` (Nasdaq Composite)\n- `^RUT` (Russell 2000)\n- `^VIX` (CBOE Volatility Index)\n\n**Stocks:** prices use the stock market''s base currency.\n\n- `AAPL` (Apple)\n- `MSFT` (Microsoft)\n- `NVDA` (Nvidia)\n- `TSLA` (Tesla)\n- `AMZN` (Amazon)\n\n**Gold:**\n\n- `XAU-USD` (Gold to US Dollar)\n\nAvailability varies by instrument; other symbol forms may not be supported.",
+    "translation": "输入股票代码、指数或交易对。\n\n**货币对：** 按 `BASE-QUOTE` 的形式填写；`-` 分隔基础货币和计价货币。\n\n- `EUR-USD`（欧元兑美元）\n- `USD-CZK`（美元兑捷克克朗）\n- `EUR-CZK`（欧元兑捷克克朗）\n- `USD-JPY`（美元兑日元）\n- `BTC-USD`（比特币兑美元）\n\n**指数：** 在指数代码前加上 `^`。\n\n- `^GSPC`（标普 500 指数）\n- `^DJI`（道琼斯工业平均指数）\n- `^IXIC`（纳斯达克综合指数）\n- `^RUT`（罗素 2000 指数）\n- `^VIX`（CBOE 波动率指数）\n\n**股票：** 价格以所在股票市场的基础货币计价。\n\n- `AAPL`（苹果）\n- `MSFT`（微软）\n- `NVDA`（英伟达）\n- `TSLA`（特斯拉）\n- `AMZN`（亚马逊）\n\n**黄金：**\n\n- `XAU-USD`（黄金兑美元）\n\n可用性因品种而异；其他形式的代码可能不受支持。",
+    "description": "Ticker - Single widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "MGkXHwLPi5": {
+    "source": "Visualize stock, asset, and crypto prices on a sparkline or candlestick chart",
+    "translation": "以走势图或 K 线图显示股票、资产和加密货币的价格",
+    "description": "Ticker - Single widget, the one-line description of it in the web app"
+  },
+  "NDYAyl3TXQ": {
+    "source": "1 Month",
+    "translation": "1 个月",
+    "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "QXPU3pg0up": {
+    "source": "Candlestick",
+    "translation": "K 线图",
+    "description": "Ticker - Single widget, an option of the setting “View”, in the web app's settings and wherever the widget draws it"
+  },
+  "hM4VOcLbp9": {
+    "source": "Ticker - Single",
+    "translation": "单个行情",
+    "description": "Ticker - Single widget, its name in the web app, kept as written where it is a product's"
+  },
+  "huea/waBCG": {
+    "source": "1 Day",
+    "translation": "1 天",
+    "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "iuKp8m+zgN": {
+    "source": "View",
+    "translation": "视图",
+    "description": "Ticker - Single widget, the name of a setting in the web app"
+  },
+  "lJ3tlCUyOv": {
+    "source": "1 Hour",
+    "translation": "1 小时",
+    "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "nk3/4PXkp+": {
+    "source": "Enter symbol",
+    "translation": "请输入代码",
+    "description": "Ticker Single widget, across the empty widget when its settings name no stock, currency or other symbol to show; about 290 pixels wide before it wraps, at 24 pixels high"
+  },
+  "pWH4843SJW": {
+    "source": "Decimal places of the price; leave empty to pick them automatically",
+    "translation": "价格的小数位数；留空则自动选择",
+    "description": "Ticker - Single widget, the help for the setting “Precision” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "t0tvbDavsw": {
+    "source": "Symbol",
+    "translation": "代码",
+    "description": "Ticker - Single widget, the name of a setting in the web app"
+  },
+  "uKtld7U3DL": {
+    "source": "Sparkline",
+    "translation": "走势图",
+    "description": "Ticker - Single widget, an option of the setting “View”, in the web app's settings and wherever the widget draws it"
+  }
+}

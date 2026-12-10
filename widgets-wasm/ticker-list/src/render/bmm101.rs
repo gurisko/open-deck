@@ -44,7 +44,10 @@ const fn slot_height(size: u32) -> f32 {
     (size * LINE_HEIGHT).round()
 }
 
-const TITLE: &str = "Financial Ticker List";
+const TITLE: Message = message_descriptor!(
+    default_message: "Financial Ticker List",
+    description: "Ticker List widget, the small title over the list of prices on the BMM 101; one line, about 440 pixels wide at most, at 14 pixels high",
+);
 const TITLE_SIZE: u32 = 14;
 const TITLE_SLOT: f32 = slot_height(TITLE_SIZE);
 /// Between the title and the list.
@@ -199,6 +202,7 @@ impl RowStyle for Bmm101 {
 /// so a price column taller than its row bleeds into the rule gap
 /// instead of stretching the list past the frame.
 pub(super) fn view(
+    intl: &Intl,
     symbols: &[String],
     states: &[RowState],
     names: &[Option<String>],
@@ -214,7 +218,7 @@ pub(super) fn view(
         col(
             props!(flex: 1.0, justify_content: Justify::Center, cross_align: CrossAlign::Center),
             [text(
-                NO_SYMBOLS,
+                format_lazy(intl, &NO_SYMBOLS),
                 style!(size: BODY_SIZE, color: GRAY_40, line_height: LINE_HEIGHT, align: TextAlign::Center),
             )],
         )
@@ -232,17 +236,18 @@ pub(super) fn view(
             price_min_width: Some(PRICE_MIN_WIDTH),
         };
         let rows = (0..BMM101_ROWS)
-            .map(|index| row_cells(&row_style, slot(index, symbols, states, names, stale)))
+            .map(|index| row_cells(intl, &row_style, slot(index, symbols, states, names, stale)))
             .collect();
         list(rows, &grid)
     };
+    let title = format_lazy(intl, &TITLE);
     col(
         props!(background: BLACK, width: w, height: h, padding: EDGE, gap: TITLE_GAP),
         [
             line_box(
                 TITLE_SLOT,
                 text(
-                    TITLE,
+                    title,
                     style!(
                         size: TITLE_SIZE,
                         weight: FontWeight::SEMIBOLD,

@@ -36,6 +36,8 @@ use prices::reference::ReferenceOutcome;
 #[cfg(any(target_arch = "wasm32", test))]
 use prices::transition::{Transition, placeholder};
 
+bmc_wasm_sdk::intl_handle!();
+
 /// Whether a system-snapshot change affects the current view's output.
 /// The number settings and the language write the price, the change and the period in both views.
 /// The language, timezone, time format and date settings also write the candlestick's x-axis labels.
@@ -397,7 +399,6 @@ mod wasm_glue {
     };
     use std::cell::{Cell, RefCell};
 
-    use bmc_wasm_sdk::typography::EMDASH;
     use bmc_wasm_sdk::*;
     use prices::candle;
     use prices::fetch::{self, FetchClass};
@@ -619,13 +620,20 @@ mod wasm_glue {
         let ws = widget_size();
         let params = manifest_params::Params::current();
         let symbol = effective_pair(&params);
+        let intl = crate::intl();
         let node = if symbol.is_empty() {
-            render::message_view("Enter symbol", ws)
+            let message = format_message!(
+                intl,
+                default_message: "Enter symbol",
+                description: "Ticker Single widget, across the empty widget when its settings name no stock, currency or other symbol to show; about 290 pixels wide before it wraps, at 24 pixels high",
+            );
+            render::message_view(&message, ws)
         } else {
             STATE.with(|s| match &*s.borrow() {
                 State::Loaded { series } => {
                     let view = match params.view {
                         manifest_params::View::Sparkline => render::sparkline::series_view(
+                            &intl,
                             series,
                             symbol,
                             &render::period_text(period_of(&params)),
@@ -633,6 +641,7 @@ mod wasm_glue {
                             ws,
                         ),
                         manifest_params::View::Candlestick => render::candlestick::series_view(
+                            &intl,
                             series,
                             symbol,
                             period_of(&params),
@@ -646,19 +655,41 @@ mod wasm_glue {
                         None => view,
                     }
                 }
-                State::Loading => render::message_view("Loading\u{2026}", ws),
+                State::Loading => {
+                    let message = format_message!(
+                        intl,
+                        default_message: "Loading…",
+                        description: "Ticker Single widget, across the empty widget while the prices load",
+                    );
+                    render::message_view(&message, ws)
+                }
                 State::InputError { .. } => {
-                    render::message_view(&fmt!("Symbol {symbol} not found"), ws)
+                    let message = format_message!(
+                        intl,
+                        default_message: "Symbol {symbol} not found",
+                        description: "Ticker Single widget, across the empty widget when the symbol in its settings names no known stock, currency or other instrument; symbol is what the operator typed, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high",
+                        values: { symbol: symbol },
+                    );
+                    render::message_view(&message, ws)
                 }
                 State::NoData => {
                     let message = if MARKET_OPEN.with(Cell::get) == Some(false) {
-                        fmt!("{symbol} {EMDASH} market closed")
+                        format_message!(
+                            intl,
+                            default_message: "{symbol} — market closed",
+                            description: "Ticker Single widget, across the empty widget when there are no prices because the market is closed; symbol is the stock, currency or other instrument, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high",
+                            values: { symbol: symbol },
+                        )
                     } else {
-                        fmt!("No data for this period")
+                        format_message!(
+                            intl,
+                            default_message: "No data for this period",
+                            description: "Ticker Single widget, across the empty widget when there are no prices in the time period its settings choose; about 290 pixels wide before it wraps, at 24 pixels high",
+                        )
                     };
                     render::message_view(&message, ws)
                 }
-                State::Error => render::unavailable_view(symbol, ws),
+                State::Error => render::unavailable_view(&intl, symbol, ws),
             })
         };
         let _ = render_ui(ws.width, ws.height, node);

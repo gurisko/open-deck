@@ -57,7 +57,14 @@ fn list_stages(ctx: &mut SceneCtx, ui: &mut Ui, list: impl Fn() -> List + Copy +
                 let size = WidgetSize::from_dimensions(width, height);
                 titled(viewport.label, viewport.size, move || {
                     let list = list();
-                    render::view(&list.symbols, &list.states, &list.names, &list.stale, size)
+                    render::view(
+                        &ticker_list::intl(),
+                        &list.symbols,
+                        &list.states,
+                        &list.names,
+                        &list.stale,
+                        size,
+                    )
                 })
             }),
     );

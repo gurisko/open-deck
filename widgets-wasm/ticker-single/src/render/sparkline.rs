@@ -34,6 +34,7 @@ const CHART_HEIGHT_FRACTION: f32 = 0.6;
 /// `decimals` fixes the price's fraction digits; `None` keeps the shared rule.
 #[must_use]
 pub fn series_view(
+    intl: &Intl,
     series: &Series,
     symbol: &str,
     period_label: &str,
@@ -47,7 +48,7 @@ pub fn series_view(
     )]
     let (w, h) = (ws.width as f32, ws.height as f32);
     let Some(change) = prices::format::change(series.change_pct) else {
-        return unavailable_view(symbol, ws);
+        return unavailable_view(intl, symbol, ws);
     };
     let trend = trend(&change);
     let closed = series.is_closed_marked(symbol);
@@ -55,15 +56,7 @@ pub fn series_view(
 
     let header_h = header_height(&band);
     let canvas_h = (h - header_h).max(0.0);
-    let header = super::header_row(
-        series,
-        symbol,
-        period_label,
-        &band,
-        &change,
-        closed,
-        header_h,
-    );
+    let header = super::header_row(series, symbol, period_label, &band, &change, closed);
 
     // ── chart + price canvas ────────────────────────────────────────────
     let mut draws = Vec::new();
@@ -97,7 +90,7 @@ pub fn series_view(
         price_center_y - price_box_h / 2.0,
         (w - band.edge_padding * 2.0).max(1.0),
         price_box_h,
-        super::price_text(symbol, series.current, decimals),
+        super::price_text(intl, symbol, series.current, decimals),
         style!(
             size: band.price_font,
             weight: FontWeight::BOLD,
@@ -242,14 +235,18 @@ mod tests {
         let mut closed = series();
         closed.market_open = false;
 
+        let intl = crate::intl();
         let open_icon = shapes(&icon_draws(series_view(
+            &intl,
             &series(),
             "BTC-USD",
             "1D",
             None,
             ws,
         )));
-        let closed_icon = shapes(&icon_draws(series_view(&closed, "BTC-USD", "1D", None, ws)));
+        let closed_icon = shapes(&icon_draws(series_view(
+            &intl, &closed, "BTC-USD", "1D", None, ws,
+        )));
 
         assert_eq!(
             closed_icon[..open_icon.len()],
@@ -270,9 +267,13 @@ mod tests {
         let ws = WidgetSize::from_dimensions(1_280, 480);
         let mut broken = series();
         broken.change_pct = f64::NAN;
+        let intl = crate::intl();
         assert_eq!(
-            format!("{:?}", series_view(&broken, "BTC-USD", "1D", None, ws)),
-            format!("{:?}", unavailable_view("BTC-USD", ws))
+            format!(
+                "{:?}",
+                series_view(&intl, &broken, "BTC-USD", "1D", None, ws)
+            ),
+            format!("{:?}", unavailable_view(&intl, "BTC-USD", ws))
         );
     }
 
@@ -282,7 +283,8 @@ mod tests {
         let stroke = |change_pct| {
             let mut s = series();
             s.change_pct = change_pct;
-            chart_stroke_color(&canvas_draws(series_view(&s, "BTC-USD", "1D", None, ws)))
+            let view = series_view(&crate::intl(), &s, "BTC-USD", "1D", None, ws);
+            chart_stroke_color(&canvas_draws(view))
         };
         assert_eq!(stroke(-0.04), TREND_UP, "rounds to an unsigned zero");
         assert_eq!(stroke(-2.81), TREND_DOWN);
@@ -294,8 +296,9 @@ mod tests {
         let open = series();
         let mut closed = series();
         closed.market_open = false;
-        let open_node = series_view(&open, "BTC-USD", "1D", None, ws);
-        let closed_node = series_view(&closed, "BTC-USD", "1D", None, ws);
+        let intl = crate::intl();
+        let open_node = series_view(&intl, &open, "BTC-USD", "1D", None, ws);
+        let closed_node = series_view(&intl, &closed, "BTC-USD", "1D", None, ws);
 
         assert_eq!(
             chart_stroke_color(&canvas_draws(open_node.clone())),
@@ -319,7 +322,14 @@ mod tests {
     )]
     fn the_price_shrinks_to_the_tile_rather_than_being_sliced() {
         let ws = WidgetSize::from_dimensions(1_280, 480);
-        let draws = canvas_draws(series_view(&series(), "BTC-USD", "1D", None, ws));
+        let draws = canvas_draws(series_view(
+            &crate::intl(),
+            &series(),
+            "BTC-USD",
+            "1D",
+            None,
+            ws,
+        ));
         let band = band_for(ws.variant).scaled(ws.fit());
         let boxes: Vec<_> = draws
             .iter()

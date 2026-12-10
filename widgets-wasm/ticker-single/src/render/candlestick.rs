@@ -79,6 +79,7 @@ fn label_text(kind: LabelKind, at: LocalDateTime) -> String {
     reason = "one linear paint pass: grid, candles, price line, volume, labels"
 )]
 pub fn series_view(
+    intl: &Intl,
     series: &Series,
     symbol: &str,
     period: Period,
@@ -89,7 +90,7 @@ pub fn series_view(
     let band = band_for(ws.variant).scaled(ws.fit());
     let (w, h) = (ws.width as f32, ws.height as f32);
     let Some(change) = prices::format::change(series.change_pct) else {
-        return unavailable_view(symbol, ws);
+        return unavailable_view(intl, symbol, ws);
     };
     let trend = trend(&change);
     let closed = series.is_closed_marked(symbol);
@@ -130,7 +131,7 @@ pub fn series_view(
                 label_y - axis_box_h / 2.0,
                 band.axis_width,
                 axis_box_h,
-                price_text(symbol, tick, tick_digits),
+                price_text(intl, symbol, tick, tick_digits),
                 style!(
                     size: band.axis_font,
                     color: SYMBOL_COLOR.with_alpha(alpha),
@@ -178,7 +179,7 @@ pub fn series_view(
             price_y - axis_box_h / 2.0,
             band.axis_width,
             axis_box_h,
-            price_text(symbol, series.current, decimals),
+            price_text(intl, symbol, series.current, decimals),
             style!(
                 size: band.axis_font,
                 weight: FontWeight::BOLD,
@@ -230,15 +231,7 @@ pub fn series_view(
         }
     }
 
-    let header = super::header_row(
-        series,
-        symbol,
-        period_label,
-        &band,
-        &change,
-        closed,
-        header_h,
-    );
+    let header = super::header_row(series, symbol, period_label, &band, &change, closed);
     col(
         props!(background: BACKGROUND, width: w, height: h),
         [header, canvas(props!(width: w, height: canvas_h), draws)],
@@ -325,15 +318,23 @@ mod tests {
         assert_eq!(
             format!(
                 "{:?}",
-                series_view(&broken, "AAPL", Period::D7, "7d", None, ws)
+                series_view(&crate::intl(), &broken, "AAPL", Period::D7, "7d", None, ws)
             ),
-            format!("{:?}", unavailable_view("AAPL", ws))
+            format!("{:?}", unavailable_view(&crate::intl(), "AAPL", ws))
         );
     }
 
     fn axis_label_casings(period: Period) -> Vec<TextTransform> {
         let ws = WidgetSize::from_dimensions(1_280, 720);
-        let draws = canvas_draws(series_view(&series(), "AAPL", period, "", None, ws));
+        let draws = canvas_draws(series_view(
+            &crate::intl(),
+            &series(),
+            "AAPL",
+            period,
+            "",
+            None,
+            ws,
+        ));
         draws
             .iter()
             .filter_map(|draw| match draw {
@@ -410,6 +411,7 @@ mod tests {
     fn horizontal_lines_are_one_bounded_draw_each() {
         let series = series();
         let narrow = canvas_draws(series_view(
+            &crate::intl(),
             &series,
             "AAPL",
             Period::D7,
@@ -418,6 +420,7 @@ mod tests {
             WidgetSize::from_dimensions(480, 320),
         ));
         let wide = canvas_draws(series_view(
+            &crate::intl(),
             &series,
             "AAPL",
             Period::D7,
@@ -444,7 +447,15 @@ mod tests {
     fn horizontal_paths_preserve_plot_geometry_and_style() {
         let series = series();
         let ws = WidgetSize::from_dimensions(1_280, 720);
-        let draws = canvas_draws(series_view(&series, "AAPL", Period::D7, "7d", None, ws));
+        let draws = canvas_draws(series_view(
+            &crate::intl(),
+            &series,
+            "AAPL",
+            Period::D7,
+            "7d",
+            None,
+            ws,
+        ));
         let paths = dashed_paths(&draws);
         let band = band_for(ws.variant).scaled(ws.fit());
         let width = ws.width as f32;
@@ -490,7 +501,15 @@ mod tests {
     fn axis_price_boxes_are_shorter_than_two_authored_lines() {
         let series = series();
         let ws = WidgetSize::from_dimensions(1_280, 720);
-        let draws = canvas_draws(series_view(&series, "AAPL", Period::D7, "7d", None, ws));
+        let draws = canvas_draws(series_view(
+            &crate::intl(),
+            &series,
+            "AAPL",
+            Period::D7,
+            "7d",
+            None,
+            ws,
+        ));
         let band = band_for(ws.variant).scaled(ws.fit());
         let boxes = autofit_boxes(&draws);
         let (min, max) = price_range(&series.bars, series.current)

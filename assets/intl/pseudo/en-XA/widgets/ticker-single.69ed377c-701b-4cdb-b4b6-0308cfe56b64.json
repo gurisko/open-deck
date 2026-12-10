@@ -4,6 +4,11 @@
     "translation": "[Ŧīḿḗḗ ƥḗḗřīǿǿḓ ƒǿǿř ŧħḗḗ ƈħȧȧřŧ ȧȧƞḓ ŧħḗḗ ƥřīƈḗḗ ƈħȧȧƞɠḗḗ]",
     "description": "Ticker - Single widget, the help for the setting “Time Period” in the web app; a setting or account it names goes by its own entry's translation"
   },
+  "4cvJlGNr/W": {
+    "source": "Loading…",
+    "translation": "[Ŀǿǿȧȧḓīƞɠ…]",
+    "description": "Ticker Single widget, across the empty widget while the prices load"
+  },
   "4ewws+xI7b": {
     "source": "Time Period",
     "translation": "[Ŧīḿḗḗ Ƥḗḗřīǿǿḓ]",
@@ -14,10 +19,35 @@
     "translation": "[Ƥřḗḗƈīşīǿǿƞ]",
     "description": "Ticker - Single widget, the name of a setting in the web app"
   },
+  "6du2GV9sZP": {
+    "source": "{symbol} unavailable",
+    "translation": "[{symbol} ŭŭƞȧȧṽȧȧīŀȧȧƀŀḗḗ]",
+    "description": "Ticker Single widget, across the empty widget when the prices cannot be fetched; symbol is the stock, currency or other instrument, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high"
+  },
+  "7WCG6dmsPd": {
+    "source": "Symbol {symbol} not found",
+    "translation": "[Şẏḿƀǿǿŀ {symbol} ƞǿǿŧ ƒǿǿŭŭƞḓ]",
+    "description": "Ticker Single widget, across the empty widget when the symbol in its settings names no known stock, currency or other instrument; symbol is what the operator typed, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high"
+  },
   "ABdcP6dWPp": {
     "source": "Financial symbol, index, currency pair, or cryptocurrency pair",
     "translation": "[Ƒīƞȧȧƞƈīȧȧŀ şẏḿƀǿǿŀ, īƞḓḗḗẋ, ƈŭŭřřḗḗƞƈẏ ƥȧȧīř, ǿǿř ƈřẏƥŧǿǿƈŭŭřřḗḗƞƈẏ ƥȧȧīř]",
     "description": "Ticker - Single widget, the help for the setting “Symbol” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "AEMf4agpDs": {
+    "source": "No data for this period",
+    "translation": "[Ƞǿǿ ḓȧȧŧȧȧ ƒǿǿř ŧħīş ƥḗḗřīǿǿḓ]",
+    "description": "Ticker Single widget, across the empty widget when there are no prices in the time period its settings choose; about 290 pixels wide before it wraps, at 24 pixels high"
+  },
+  "D1TTfo4v6n": {
+    "source": "N/A",
+    "translation": "[Ƞ/Ȧ]",
+    "description": "Ticker widgets, in place of a price or a price change that is not known. Short: it takes the place of a number such as 291.74"
+  },
+  "GUN/M5x01e": {
+    "source": "{symbol} — market closed",
+    "translation": "[{symbol} — ḿȧȧřķḗḗŧ ƈŀǿǿşḗḗḓ]",
+    "description": "Ticker Single widget, across the empty widget when there are no prices because the market is closed; symbol is the stock, currency or other instrument, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high"
   },
   "IXljchm3sH": {
     "source": "7 Days",
@@ -68,6 +98,11 @@
     "source": "1 Hour",
     "translation": "[1 Ħǿǿŭŭř]",
     "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "nk3/4PXkp+": {
+    "source": "Enter symbol",
+    "translation": "[Ḗƞŧḗḗř şẏḿƀǿǿŀ]",
+    "description": "Ticker Single widget, across the empty widget when its settings name no stock, currency or other symbol to show; about 290 pixels wide before it wraps, at 24 pixels high"
   },
   "pWH4843SJW": {
     "source": "Decimal places of the price; leave empty to pick them automatically",

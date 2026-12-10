@@ -29,6 +29,11 @@
     "translation": "算力",
     "description": "Miner Info widgets, the label of the miner's hashrate; about 130 pixels wide at most"
   },
+  "D1TTfo4v6n": {
+    "source": "N/A",
+    "translation": "暂无",
+    "description": "Ticker widgets, in place of a price or a price change that is not known. Short: it takes the place of a number such as 291.74"
+  },
   "Eix5h78euB": {
     "source": "BTC Price",
     "translation": "BTC 价格",

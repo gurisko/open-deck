@@ -38,6 +38,8 @@ use prices::reference::ReferenceOutcome;
 #[cfg(any(target_arch = "wasm32", test))]
 use prices::transition::{Transition, placeholder};
 
+bmc_wasm_sdk::intl_handle!();
+
 /// Whether this price reply leaves the row needing its reference resource.
 /// A stored row wants the company name it has not got yet; an unexplained 404
 /// wants the instrument looked up, and keeps wanting that until it resolves.
@@ -842,7 +844,16 @@ mod wasm_glue {
         });
         let node = SYMBOLS.with(|sym| {
             STATES.with(|st| {
-                NAMES.with(|nm| render::view(&sym.borrow(), &st.borrow(), &nm.borrow(), &stale, ws))
+                NAMES.with(|nm| {
+                    render::view(
+                        &crate::intl(),
+                        &sym.borrow(),
+                        &st.borrow(),
+                        &nm.borrow(),
+                        &stale,
+                        ws,
+                    )
+                })
             })
         });
         let _ = render_ui(ws.width, ws.height, node);

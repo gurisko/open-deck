@@ -144,6 +144,7 @@ fn ticker_single(ctx: &mut SceneCtx, ui: &mut Ui) {
                 let series = sample_series(market_open, falling, period);
                 if candlestick {
                     candlestick::series_view(
+                        &ticker_single::intl(),
                         &series,
                         "AAPL",
                         period,
@@ -152,7 +153,14 @@ fn ticker_single(ctx: &mut SceneCtx, ui: &mut Ui) {
                         size,
                     )
                 } else {
-                    sparkline::series_view(&series, "AAPL", &period_text(period), None, size)
+                    sparkline::series_view(
+                        &ticker_single::intl(),
+                        &series,
+                        "AAPL",
+                        &period_text(period),
+                        None,
+                        size,
+                    )
                 }
             })
         }),
