@@ -22,7 +22,8 @@
 //!
 //! The widget declares a message with [`format_message!`](crate::format_message)
 //! and the host words it: by the widget's own translator files, a language pack's
-//! file for the widget laid over them, and English under both.
+//! file for the widget laid over them, the device's own messages under both,
+//! and English under those.
 //!
 //! Natively the same `bmc_intl` words it, so a native test reads what the device shows.
 //! It finds the pack's file by the uid of the crate's `manifest.json`, and none without one.
@@ -68,6 +69,12 @@ impl Intl {
     #[must_use]
     pub fn __with_files(files: &'static [Translation], uid: Option<&'static str>) -> Self {
         Self(Wording::with_files(files, uid))
+    }
+
+    /// For the SDK's own copy, which the device translates
+    /// among its own messages and no widget's files do.
+    pub(crate) fn of_the_sdk() -> Self {
+        Self::__with_files(&[], None)
     }
 
     /// A text of the widget's manifest, which needs no extracting here:

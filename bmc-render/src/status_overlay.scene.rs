@@ -74,7 +74,7 @@ fn status_overlay(ctx: &mut SceneCtx, ui: &mut Ui) {
         if error {
             with_error_overlay(tile, reason, shape)
         } else {
-            with_stale_overlay(tile, anchor, shape)
+            with_stale_overlay(tile, [span("Last refresh ", ()), stale_age(anchor)], shape)
         }
     });
 }

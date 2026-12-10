@@ -26,7 +26,9 @@
 //! spelt as a pack's is, a digest of its content and a way to its bytes.
 //!
 //! A language pack's `widgets/<label>.<uid>.json` lies over it
-//! per entry, and a message neither translates reads
+//! per entry, and the device's own messages lie under both,
+//! the SDK's words among them, translated once for every widget.
+//! A message none of them translates reads
 //! in the English the widget hands over.
 //!
 //! The pack is the device's own word on a widget,
@@ -38,7 +40,7 @@
 //!
 //! A widget run outside a package has no translator file
 //! and no uid a pack files it under,
-//! and reads in that English in every language.
+//! so only the device's own messages are translated for it.
 //!
 //! The widget supplies that English as text, so its patterns
 //! are parsed in a cache of the catalog's own, started over
@@ -52,7 +54,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use formatjs_icu_messageformat::Part;
-use formatjs_intl::{MessageCatalog, MessageDescriptorRef};
+use formatjs_intl::{MessageCatalog, MessageDescriptorRef, Messages};
 
 use crate::{
     Intl, Language, LoadReport, MAX_PATTERN_BYTES_SENT, Translations, Values, english_catalog,
@@ -170,12 +172,32 @@ impl fmt::Debug for WidgetCatalog {
 struct Wording {
     intl: Intl,
     catalog: Arc<MessageCatalog>,
-    /// Each message the formatter has been handed,
-    /// by hash: what its cache may hold.
+    /// `None` where no pack words the language.
+    system: Option<System>,
+    /// Each message the formatters have been handed,
+    /// by hash: what the cache they share may hold.
     parsed: HashSet<u64>,
     /// The messages formatjs panicked on, kept from it from then on:
     /// a widget words the same message with every frame.
     panicked: HashSet<u64>,
+}
+
+/// The device's own messages, under the widget's.
+///
+/// A formatter beside the widget's rather than entries in its catalog:
+/// the pack's catalog is shared, and each widget would copy it whole.
+struct System {
+    intl: Intl,
+    messages: Arc<Messages>,
+    /// The widget's own, which win.
+    over: Option<Arc<Messages>>,
+}
+
+impl System {
+    fn words(&self, id: &str) -> bool {
+        let widgets_own = self.over.as_ref().is_some_and(|own| own.contains_key(id));
+        !widgets_own && self.messages.contains_key(id)
+    }
 }
 
 impl WidgetCatalog {
@@ -265,7 +287,8 @@ impl WidgetCatalog {
     }
 
     /// The message `id` in `language`: the pack's translation
-    /// of it for this widget, else the package's, else `default_message`.
+    /// of it for this widget, else the package's, else the device's own,
+    /// else `default_message`.
     ///
     /// The English also stands for a translation that does not format.
     /// Where the English does not format either, as with a value left out,
@@ -299,9 +322,10 @@ impl WidgetCatalog {
     }
 
     /// The translation of the message `id`, which takes no values,
-    /// into `language`: the pack's of it for this widget, else the package's.
+    /// into `language`: the pack's of it for this widget,
+    /// else the package's, else the device's own.
     ///
-    /// `None` where neither translates it.
+    /// `None` where none of them translates it.
     ///
     /// For English that is plain text rather than a pattern,
     /// which its holder keeps.
@@ -457,16 +481,27 @@ impl WidgetCatalog {
 impl Wording {
     fn new(translations: &Translations, language: Language, catalog: Arc<MessageCatalog>) -> Self {
         let (written, formatting) = translations.formatting(language);
-        let intl = formatting.intl(
-            language,
-            written,
-            translations.version(),
-            catalog.clone(),
-            &formatting.quantities.data().context(),
-        );
+        let context = formatting.quantities.data().context();
+        let formatter = |catalog: &Arc<MessageCatalog>| {
+            formatting.intl(
+                language,
+                written,
+                translations.version(),
+                catalog.clone(),
+                &context,
+            )
+        };
+        let system = translations.pack_contents(language).and_then(|(pack, _)| {
+            Some(System {
+                intl: formatter(&formatting.catalog),
+                messages: formatting.catalog.messages(pack.tag())?,
+                over: catalog.messages(pack.tag()),
+            })
+        });
         Self {
-            intl,
+            intl: formatter(&catalog),
             catalog,
+            system,
             parsed: HashSet::new(),
             panicked: HashSet::new(),
         }
@@ -506,10 +541,16 @@ impl Wording {
             return Err(None);
         }
         self.parsed.insert(message);
-        crate::caught(|| format(&self.intl, MessageDescriptorRef::new(id, default_message)))
-            .map_err(|panic| {
+        let intl = self
+            .system
+            .as_ref()
+            .filter(|system| system.words(id))
+            .map_or(&self.intl, |system| &system.intl);
+        crate::caught(|| format(intl, MessageDescriptorRef::new(id, default_message))).map_err(
+            |panic| {
                 self.panicked.insert(message);
                 Some(format!("formatjs panicked on it: {panic}"))
-            })
+            },
+        )
     }
 }

@@ -684,6 +684,11 @@
     "translation": "[{value} īş ƞǿǿŧ ȧȧ ṽȧȧŀīḓ ĪƤṽ4.]",
     "description": "Error under a network address field; value is what was typed"
   },
+  "H5KVU5PcMC": {
+    "source": "Last refresh {ago}",
+    "translation": "[Ŀȧȧşŧ řḗḗƒřḗḗşħ {ago}]",
+    "description": "Small pill over a widget whose data is out of date; ago is a relative time such as 7m ago"
+  },
   "HfwpNDwXu6": {
     "source": "Failed to save the date format!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ḓȧȧŧḗḗ ƒǿǿřḿȧȧŧ!]",
@@ -1638,6 +1643,11 @@
     "source": "Keep editing",
     "translation": "[Ķḗḗḗḗƥ ḗḗḓīŧīƞɠ]",
     "description": "Asked when Save would replace a change made in the web app, the button that goes back to editing without saving"
+  },
+  "fIrOfL8hU7": {
+    "source": "{city} (unknown)",
+    "translation": "[{city} (ŭŭƞķƞǿǿẇƞ)]",
+    "description": "Caption under a clock whose time zone's offset is not known; city is the zone's city, such as Prague. A known offset reads Prague (+2)"
   },
   "fSLXeUo9lJ": {
     "source": "Add alarm",

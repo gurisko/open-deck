@@ -843,7 +843,7 @@ pub fn resolve_tz_for_label(override_tz: Option<&Tz>, now_secs: i64) -> TzLabel 
 }
 
 /// Append a [`TzLabel`]'s caption: `City (±H)` / `City (±H:MM)` when resolved
-/// (see [`push_utc_offset`]), `City (unknown)` otherwise.
+/// (see [`push_utc_offset`]), `City (unknown)` in the device language otherwise.
 pub fn push_tz_caption(s: &mut String, label: &TzLabel) {
     match label {
         TzLabel::Resolved { city, offset_secs } => {
@@ -853,8 +853,12 @@ pub fn push_tz_caption(s: &mut String, label: &TzLabel) {
             s.push(')');
         }
         TzLabel::Unknown { city, .. } => {
-            s.push_str(city);
-            s.push_str(" (unknown)");
+            s.push_str(&crate::format_message!(
+                crate::Intl::of_the_sdk(),
+                default_message: "{city} (unknown)",
+                description: "Caption under a clock whose time zone's offset is not known; city is the zone's city, such as Prague. A known offset reads Prague (+2)",
+                values: { city: city },
+            ));
         }
     }
 }

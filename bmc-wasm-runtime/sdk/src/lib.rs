@@ -499,6 +499,7 @@ pub mod system;
 pub(crate) mod snapshot_cache;
 pub mod socket;
 pub mod ssdp;
+mod status_overlay;
 #[cfg(any(target_arch = "wasm32", test))]
 pub mod timer;
 pub mod tree;
@@ -569,6 +570,9 @@ use bmc_wasm_protocol::message;
 
 // The descriptors as this target registers them, over `bmc_ui`'s source-generic ones.
 pub use assets::{Audio, Bitmap, Mesh, NinePatchAsset, Skin, SkinAsset, Svg, Translation};
+
+// These word the pill, where `bmc_ui`'s take its words.
+pub use status_overlay::{stale_tag, with_stale_overlay};
 
 pub use assets::*;
 pub use switcher::*;

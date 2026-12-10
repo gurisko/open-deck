@@ -422,7 +422,101 @@ fn a_widget_outside_a_package_speaks_its_english_with_the_values_in() {
 }
 
 #[test]
-fn a_widget_outside_a_package_reads_no_translation() {
+fn the_devices_own_messages_lie_under_the_packs_and_the_packages() {
+    let packs = Root::new();
+    packs.write(
+        "zh",
+        "system.json",
+        &translator_file(&[
+            ("of-the-device", "Probe", Some("系统")),
+            ("of-the-package", "Probe", Some("系统")),
+            ("of-the-pack", "Probe", Some("系统")),
+            ("waiting", "Probe", Some("系统")),
+        ]),
+    );
+    packs.write(
+        "zh",
+        &format!("widgets/{UID}.json"),
+        &translator_file(&[("of-the-pack", "Probe", Some("语言包"))]),
+    );
+    let (device, report) = Translations::load(&[profile(), packs.path()]);
+    assert!(report.is_clean(), "{report}");
+    let (_root, lang_dir) = package(&[
+        ("of-the-package", "Probe", Some("小部件")),
+        ("of-the-pack", "Probe", Some("小部件")),
+        ("waiting", "Probe", None),
+    ]);
+    let catalog = catalog_of(&lang_dir, UID);
+    for (id, text) in [
+        ("of-the-device", "系统"),
+        ("of-the-package", "小部件"),
+        ("of-the-pack", "语言包"),
+        ("waiting", "系统"),
+        ("absent", "Probe"),
+    ] {
+        assert_eq!(worded(&catalog, &device, Language::ZH, id), text, "{id}");
+    }
+    assert_eq!(
+        worded(&catalog, &device, Language::EN_GB, "of-the-device"),
+        "Probe",
+        "no pack words a built-in English"
+    );
+    assert_eq!(
+        worded(
+            &WidgetCatalog::of_no_package(),
+            &device,
+            Language::ZH,
+            "of-the-device"
+        ),
+        "系统",
+        "a widget outside a package reads them too"
+    );
+}
+
+#[test]
+fn the_devices_own_messages_word_every_spelling_of_its_language() -> R {
+    let packs = Root::new();
+    packs.write(
+        "zh",
+        "system.json",
+        &translator_file(&[("of-the-device", "Probe", Some("系统"))]),
+    );
+    let (device, _) = Translations::load(&[profile(), packs.path()]);
+    let catalog = WidgetCatalog::of_no_package();
+    for setting in ["zh-Hans", "zh-SG", "zh-CN"] {
+        let language = Language::parse(setting)?;
+        assert_eq!(
+            worded(&catalog, &device, language, "of-the-device"),
+            "系统",
+            "{setting}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn a_message_of_the_devices_own_counts_towards_the_cache_and_outlives_its_restart() {
+    let packs = Root::new();
+    packs.write(
+        "zh",
+        "system.json",
+        &translator_file(&[("of-the-device", "Probe", Some("系统"))]),
+    );
+    let (device, _) = Translations::load(&[profile(), packs.path()]);
+    let catalog = WidgetCatalog::of_no_package();
+    let of_the_device = || worded(&catalog, &device, Language::ZH, "of-the-device");
+    assert_eq!(of_the_device(), "系统");
+    assert_eq!(catalog.parsed(), 1);
+    for sent in 0..MAX_PARSED_PATTERNS {
+        let english = format!("Pattern {sent}");
+        let _ = catalog.format(&device, Language::ZH, &english, &english, &Values::new());
+    }
+    assert_eq!(catalog.parsed(), 1, "the cache started over");
+    assert_eq!(of_the_device(), "系统");
+}
+
+#[test]
+fn a_widget_outside_a_package_reads_no_package_and_no_pack_of_one() {
     let (_root, lang_dir) = package(&[("probe", "Probe", Some("探针"))]);
     let (packaged, _) = catalog_of(&lang_dir, UID).read(&device(), Language::ZH);
     assert!(

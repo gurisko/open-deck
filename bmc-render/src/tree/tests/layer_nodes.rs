@@ -83,7 +83,7 @@ fn over_backdrop(props: PropsData) -> Node {
 fn a_stale_pill_over_a_backdrop_that_widens_is_damaged() {
     let tree = bmc_ui::with_stale_overlay(
         over_backdrop(PropsData::default()),
-        bmc_ui::SystemTime { unix_secs: 0 },
+        [bmc_ui::stale_age(bmc_ui::SystemTime { unix_secs: 0 })],
         bmc_ui::ViewportShape::Rectangular,
     );
     let narrow = layer_nodes_at(&tree, 8);

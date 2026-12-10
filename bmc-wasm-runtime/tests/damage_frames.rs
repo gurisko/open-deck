@@ -1157,7 +1157,10 @@ fn stale_backdrop() -> Vec<u8> {
     );
     encode(&bmc_ui::with_stale_overlay(
         backdrop,
-        bmc_ui::SystemTime { unix_secs: 0 },
+        [
+            bmc_ui::span("Last refresh ", ()),
+            bmc_ui::stale_age(bmc_ui::SystemTime { unix_secs: 0 }),
+        ],
         bmc_ui::ViewportShape::Rectangular,
     ))
 }

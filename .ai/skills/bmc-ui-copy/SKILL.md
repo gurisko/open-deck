@@ -94,6 +94,10 @@ tests comparing against the constant's `default_message`. `[package.metadata.nix
 A widget message's English stays within 2,048 bytes and 64 `{` or `<`. Past either, a device shows the raw pattern,
 braces and all, in every language, and `intl verify` refuses it.
 
+**The SDK's own copy is the device's**: `bmc-wasm-sdk` words it through `Intl::of_the_sdk()`, and `intl extract host`
+files it in `system.json`, translated once for every widget. A device whose BMC application is older than the message
+shows its English.
+
 **The texts of a widget's `manifest.json` are messages too**: its names, descriptions, help, option labels and the rest.
 Write them there as plain English, not ICU. `intl extract widgets` files each in the widget's `lang/<key>.json` with an
 id and a description of its own making, so nothing is declared. The id comes from the English and the text's place in
