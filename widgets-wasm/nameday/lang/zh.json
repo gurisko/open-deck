@@ -1,0 +1,127 @@
+{
+  "+2xojrlFHw": {
+    "source": "Hungary",
+    "translation": "匈牙利",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "+lT/k7hWKb": {
+    "source": "Poland",
+    "translation": "波兰",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "5fPwAuq6Gi": {
+    "source": "Loading...",
+    "translation": "正在加载…",
+    "description": "Nameday widget, large in the middle in place of the names, until today's arrive; shrinks to fit, so short"
+  },
+  "9fLRlY+Xst": {
+    "source": "Austria",
+    "translation": "奥地利",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "9x85Z9pfih": {
+    "source": "Lithuania",
+    "translation": "立陶宛",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "BzNuYxwyYx": {
+    "source": "United States",
+    "translation": "美国",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "ECRPQVspba": {
+    "source": "Display the current date alongside the nameday",
+    "translation": "在命名日旁显示当前日期",
+    "description": "Nameday widget, the help for the setting “Show Date” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "F0P+dcZIaU": {
+    "source": "Denmark",
+    "translation": "丹麦",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "JWVbR1sJqv": {
+    "source": "Slovakia",
+    "translation": "斯洛伐克",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "Pnnvk6nB0h": {
+    "source": "Italy",
+    "translation": "意大利",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "RPWHsssgD4": {
+    "source": "Croatia",
+    "translation": "克罗地亚",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "RRubMQ3guY": {
+    "source": "Czechia",
+    "translation": "捷克",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "RiaIF98whf": {
+    "source": "Display today''s nameday for the selected country.",
+    "translation": "显示所选国家今天的命名日。",
+    "description": "Nameday widget, the one-line description of it in the web app"
+  },
+  "Srrc3AiRQm": {
+    "source": "Estonia",
+    "translation": "爱沙尼亚",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "T2GXWn8Qlg": {
+    "source": "France",
+    "translation": "法国",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "TWFfEU603q": {
+    "source": "Sweden",
+    "translation": "瑞典",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "YINN3XyoVh": {
+    "source": "Show Date",
+    "translation": "显示日期",
+    "description": "Nameday widget, the name of a setting in the web app"
+  },
+  "f550+0q+1X": {
+    "source": "Latvia",
+    "translation": "拉脱维亚",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "hP662QxlvE": {
+    "source": "Finland",
+    "translation": "芬兰",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "i3ISrZvlov": {
+    "source": "Spain",
+    "translation": "西班牙",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "kv7JGtixw9": {
+    "source": "Country whose name day calendar is used to show today''s celebrated names",
+    "translation": "用哪个国家的命名日日历来显示今天的命名日",
+    "description": "Nameday widget, the help for the setting “Country” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "mvIjQNS0Es": {
+    "source": "Germany",
+    "translation": "德国",
+    "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "s5IZZPvZp3": {
+    "source": "N/A",
+    "translation": "暂无",
+    "description": "Nameday widget, large in the middle in place of the names, when the chosen country celebrates none today; shrinks to fit, so short"
+  },
+  "wu2Q1A4oDB": {
+    "source": "Nameday",
+    "translation": "命名日",
+    "description": "Nameday widget, its name in the web app, kept as written where it is a product's"
+  },
+  "y4ezszMqam": {
+    "source": "Country",
+    "translation": "国家",
+    "description": "Nameday widget, the name of a setting in the web app"
+  }
+}

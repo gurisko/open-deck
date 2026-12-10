@@ -29,3 +29,5 @@ mod manifest_params;
 mod render;
 #[cfg(target_arch = "wasm32")]
 mod source;
+
+bmc_wasm_sdk::intl_handle!();

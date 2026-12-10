@@ -9,6 +9,11 @@
     "translation": "[Ƥǿǿŀȧȧƞḓ]",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
+  "5fPwAuq6Gi": {
+    "source": "Loading...",
+    "translation": "[Ŀǿǿȧȧḓīƞɠ...]",
+    "description": "Nameday widget, large in the middle in place of the names, until today's arrive; shrinks to fit, so short"
+  },
   "9fLRlY+Xst": {
     "source": "Austria",
     "translation": "[Ȧŭŭşŧřīȧȧ]",
@@ -103,6 +108,11 @@
     "source": "Germany",
     "translation": "[Ɠḗḗřḿȧȧƞẏ]",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
+  },
+  "s5IZZPvZp3": {
+    "source": "N/A",
+    "translation": "[Ƞ/Ȧ]",
+    "description": "Nameday widget, large in the middle in place of the names, when the chosen country celebrates none today; shrinks to fit, so short"
   },
   "wu2Q1A4oDB": {
     "source": "Nameday",

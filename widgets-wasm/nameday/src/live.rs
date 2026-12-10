@@ -27,8 +27,14 @@ use crate::manifest_params;
 use crate::render::{self, country_draw, date_draw};
 use crate::source::{NamedayData, NamedaySource, Names, is_today};
 
-const LOADING_TEXT: &str = "Loading...";
-const NOT_APPLICABLE_TEXT: &str = "N/A";
+const LOADING_TEXT: Message = message_descriptor!(
+    default_message: "Loading...",
+    description: "Nameday widget, large in the middle in place of the names, until today's arrive; shrinks to fit, so short",
+);
+const NOT_APPLICABLE_TEXT: Message = message_descriptor!(
+    default_message: "N/A",
+    description: "Nameday widget, large in the middle in place of the names, when the chosen country celebrates none today; shrinks to fit, so short",
+);
 const NOT_AVAILABLE_TEXT: &str = "--";
 
 struct Nameday {
@@ -51,11 +57,11 @@ impl Nameday {
     }
 }
 
-#[widget]
+#[widget(intl)]
 impl Widget for Nameday {
     fn init(me: &Building<Self>) -> Self {
         Self {
-            intl: bmc_wasm_sdk::Intl::__with_files(&[], bmc_wasm_sdk::__macros::widget_uid!()),
+            intl: me.intl(),
             source: NamedaySource::new(
                 Notify::new(me, Self::on_names),
                 Notify::new(me, Self::on_day_change),
@@ -75,14 +81,17 @@ impl Widget for Nameday {
             .as_ref()
             .filter(|names| is_today(&names.fetched_at));
 
-        let names_string: &str = match names {
-            Some(names) => names
-                .names_for(params.country)
-                .unwrap_or(NOT_APPLICABLE_TEXT),
-            None => LOADING_TEXT,
+        let names_string = if let Some(names) = names {
+            if let Some(names) = names.names_for(params.country) {
+                names.to_owned()
+            } else {
+                format_lazy(&self.intl, &NOT_APPLICABLE_TEXT)
+            }
+        } else {
+            format_lazy(&self.intl, &LOADING_TEXT)
         };
 
-        root_children.push(render::names_draw(ws, names_string));
+        root_children.push(render::names_draw(ws, &names_string));
 
         if params.show_date {
             match names {
