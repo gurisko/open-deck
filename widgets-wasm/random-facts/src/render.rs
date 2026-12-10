@@ -83,8 +83,13 @@ impl SizeParams {
 /// Static "Random Facts" label, pinned to the top, left-centered.
 /// The `inset_*` props make the node absolutely positioned so it floats above
 /// the centered fact without taking part in its layout.
-pub(super) fn header_draw(ws: WidgetSize) -> Node {
+pub(super) fn header_draw(intl: &Intl, ws: WidgetSize) -> Node {
     let size_params = get_size_params(ws.variant).scaled(ws.fit());
+    let header = format_message!(
+        intl,
+        default_message: "Random Facts",
+        description: "Random Facts widget, the small label at the top left, above the fact; at most 285 px at 24 px type",
+    );
 
     row(
         props!(
@@ -92,7 +97,7 @@ pub(super) fn header_draw(ws: WidgetSize) -> Node {
             inset_left: size_params.header_pad_left,
         ),
         [text(
-            "Random Facts",
+            header,
             style!(
                 size: size_params.header_font_size,
                 weight: FontWeight::BOLD,

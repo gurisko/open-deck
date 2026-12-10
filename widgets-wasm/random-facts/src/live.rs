@@ -25,10 +25,13 @@ use bmc_wasm_sdk::*;
 use crate::render::{fact_draw, header_draw};
 use crate::source::{FactSource, Facts};
 
-/// Shown only until the first fact arrives.
-const LOADING_TEXT: &str = "Loading...";
+const LOADING_TEXT: Message = message_descriptor!(
+    default_message: "Loading...",
+    description: "Random Facts widget, large in the middle in place of the fact, until the first one arrives; shrinks to fit, so short",
+);
 
 struct RandomFacts {
+    intl: Intl,
     _source: Facts,
     /// The last good fact, kept on screen across failed fetches.
     fact: Option<String>,
@@ -41,10 +44,11 @@ impl RandomFacts {
     }
 }
 
-#[widget]
+#[widget(intl)]
 impl Widget for RandomFacts {
     fn init(me: &Building<Self>) -> Self {
         Self {
+            intl: me.intl(),
             _source: FactSource::new(Notify::new(me, Self::on_fact)),
             fact: None,
         }
@@ -53,18 +57,20 @@ impl Widget for RandomFacts {
     fn render(&mut self, _delta_ms: u32) {
         let ws = widget_size();
 
-        let fact = self.fact.as_deref().unwrap_or(LOADING_TEXT);
+        let fact = if let Some(fact) = &self.fact {
+            fact_draw(ws, fact)
+        } else {
+            fact_draw(ws, &format_lazy(&self.intl, &LOADING_TEXT))
+        };
         let root = col(
             props!(background: BLACK),
-            vec![header_draw(ws), fact_draw(ws, fact)],
+            vec![header_draw(&self.intl, ws), fact],
         );
 
         let _ = render_ui(ws.width, ws.height, root);
     }
 
     fn on_system_update(&mut self) {
-        // Only `theme` is relevant; re-render so a theme change is reflected
-        // without a re-spawn.
         request_frame();
     }
 }

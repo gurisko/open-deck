@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
-# The manifest #[widget] reads the uid from at compile time.
+# The translator files, and the manifest intl_handle!() reads the uid from at compile time.
 # The nix source filter keeps only rust/toml/lock unless opted in here.
 [package.metadata.nix]
-include = ["manifest.json"]
+include = ["lang/*.json", "manifest.json"]
 
 [lib]
 crate-type = ["cdylib"]

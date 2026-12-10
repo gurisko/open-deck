@@ -1,0 +1,22 @@
+{
+  "9Te80l/GYK": {
+    "source": "Display a random factoid.",
+    "translation": "随机显示一条趣闻。",
+    "description": "Random Facts widget, the one-line description of it in the web app"
+  },
+  "F1InWdcvN4": {
+    "source": "Random Facts",
+    "translation": "随机趣闻",
+    "description": "Random Facts widget, its name in the web app, kept as written where it is a product's"
+  },
+  "YD0bqVA0MG": {
+    "source": "Random Facts",
+    "translation": "随机趣闻",
+    "description": "Random Facts widget, the small label at the top left, above the fact; at most 285 px at 24 px type"
+  },
+  "oGD6njsysS": {
+    "source": "Loading...",
+    "translation": "加载中…",
+    "description": "Random Facts widget, large in the middle in place of the fact, until the first one arrives; shrinks to fit, so short"
+  }
+}
