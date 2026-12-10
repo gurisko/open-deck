@@ -44,8 +44,12 @@ pub mod color {
 
 pub const GAP: f32 = 8.0;
 pub(super) const LOADING: &str = "--";
-pub(super) const NOT_AVAILABLE: &str = "N/A";
 const BADGE_PADDING: f32 = 4.0;
+
+pub(super) const NOT_AVAILABLE: Message = message_descriptor!(
+    default_message: "N/A",
+    description: "Bitcoin Mining Data widget, in place of a number that is not known. Short: the largest of them is drawn 48 pixels high",
+);
 
 #[must_use]
 pub fn font_height(size: u32) -> f32 {
@@ -131,9 +135,9 @@ pub fn quantity(number: &str, unit: &str, sizes: ValueSizes, value_color: Color)
 }
 
 #[must_use]
-pub fn unavailable(size: u32) -> Node {
+pub fn unavailable(intl: &Intl, size: u32) -> Node {
     text(
-        NOT_AVAILABLE,
+        format_lazy(intl, &NOT_AVAILABLE),
         style!(size: size, color: color::ABSENT, line_height: 1.0),
     )
 }
@@ -224,10 +228,15 @@ pub fn line_color(change: &format::Change) -> Color {
 }
 
 #[must_use]
-pub fn trend(change: Option<&format::Change>, show_24h: bool, font_size: u32) -> Node {
+pub fn trend(intl: &Intl, change: Option<&format::Change>, show_24h: bool, font_size: u32) -> Node {
     let mut children = Vec::new();
     if show_24h {
-        children.push(muted("24h", font_size));
+        let span = format_message!(
+            intl,
+            default_message: "24h",
+            description: "Bitcoin Mining Data widget, beside the percentage by which the price or the hashrate changed over the last 24 hours. Short: about 40 pixels wide at most, at 20 pixels high, or the percentage is cut off",
+        );
+        children.push(muted(&span, font_size));
     }
     children.push(change_badge(change, font_size));
     row(props!(gap: GAP, cross_align: CrossAlign::Center), children)
@@ -275,11 +284,11 @@ pub fn adjustment_row(
 }
 
 #[derive(Clone, Copy, Debug)]
-pub struct ChartBox {
+pub struct ChartBox<'a> {
     pub width: f32,
     pub height: f32,
     pub gridlines: usize,
-    pub corner_label: Option<&'static str>,
+    pub corner_label: Option<&'a str>,
 }
 
 const CORNER_LABEL_SIZE: u32 = 14;
@@ -291,7 +300,7 @@ const CORNER_LABEL_OUTLINE_ALPHA: f32 = 0.75;
 const CORNER_LABEL_OUTLINE_WIDTH: f32 = 2.0;
 
 #[must_use]
-pub fn sparkline(series: &Series, chart: ChartBox, force_color: Option<Color>) -> Node {
+pub fn sparkline(series: &Series, chart: ChartBox<'_>, force_color: Option<Color>) -> Node {
     let ChartBox {
         width,
         height,
@@ -342,11 +351,16 @@ pub fn sparkline(series: &Series, chart: ChartBox, force_color: Option<Color>) -
 }
 
 #[must_use]
-pub fn unavailable_chart(width: f32, height: f32) -> Node {
+pub fn unavailable_chart(intl: &Intl, width: f32, height: f32) -> Node {
+    let reason = format_message!(
+        intl,
+        default_message: "No history",
+        description: "Bitcoin Mining Data widget, in the middle of an empty chart whose data did not load; one line, about 250 pixels wide at most",
+    );
     center(
         props!(width: width, height: height),
         [text(
-            "No history",
+            reason,
             style!(size: 16, color: color::ABSENT, line_height: 1.0),
         )],
     )
@@ -410,29 +424,29 @@ fn scaled(value: f64, decimals: usize, units: &[(f64, &'static str)]) -> Scaled 
 }
 
 /// `value` with no unit, its digits as the device language writes them: `1,234.5`.
-fn bare(value: f64, decimals: usize) -> String {
+fn bare(intl: &Intl, value: f64, decimals: usize) -> String {
     Figure::number(value, Digits::Decimals(decimals))
         .format_text()
-        .unwrap_or_else(|| NOT_AVAILABLE.to_owned())
+        .unwrap_or_else(|| format_lazy(intl, &NOT_AVAILABLE))
 }
 
 #[must_use]
-pub fn count(count: u64) -> String {
+pub fn count(intl: &Intl, count: u64) -> String {
     #[expect(
         clippy::cast_precision_loss,
         reason = "block heights and counts sit far below 2^53, where f64 stops being exact"
     )]
     let count = count as f64;
-    bare(count, 0)
+    bare(intl, count, 0)
 }
 
 /// The difficulty's digits and the suffix
 /// of the band it reads in: `142.3`, `T`.
 #[must_use]
-pub fn difficulty_parts(difficulty: f64) -> (String, &'static str) {
+pub fn difficulty_parts(intl: &Intl, difficulty: f64) -> (String, &'static str) {
     const DECIMALS: usize = 1;
     let Scaled { value, suffix } = scaled(difficulty, DECIMALS, &DIFFICULTY_UNITS);
-    (bare(value, DECIMALS), suffix)
+    (bare(intl, value, DECIMALS), suffix)
 }
 
 /// The day's mining revenue in dollars, shortened: `USD 41.25M`.
@@ -503,6 +517,7 @@ mod tests {
     use bmc_wasm_sdk::wasm_test;
 
     use super::*;
+    use crate::intl;
 
     /// The draw kind and colour of each canvas entry, in paint order.
     fn paint_order(draws: &[Draw]) -> Vec<(&'static str, Color)> {
@@ -627,9 +642,10 @@ mod tests {
 
     #[wasm_test]
     fn difficulty_climbs_through_tera_peta_and_exa() {
-        assert_eq!(difficulty_parts(129.7e12).1, "T");
-        assert_eq!(difficulty_parts(999.96e12).1, "P");
-        assert_eq!(difficulty_parts(2.5e18).1, "E");
+        let suffix = |difficulty| difficulty_parts(&intl(), difficulty).1;
+        assert_eq!(suffix(129.7e12), "T");
+        assert_eq!(suffix(999.96e12), "P");
+        assert_eq!(suffix(2.5e18), "E");
     }
 
     fn suffix(value: f64) -> &'static str {
@@ -674,7 +690,7 @@ mod tests {
 
     #[wasm_test]
     fn a_figure_the_language_cannot_write_is_not_available() {
-        assert_eq!(bare(f64::NAN, 0), NOT_AVAILABLE);
+        assert_eq!(bare(&intl(), f64::NAN, 0), NOT_AVAILABLE.default_message);
     }
 
     #[wasm_test]

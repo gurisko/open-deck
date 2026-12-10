@@ -23,10 +23,12 @@ use core::num::NonZeroUsize;
 use bmc_wasm_sdk::figure::Affixed;
 use bmc_wasm_sdk::prelude::*;
 use bmc_wasm_sdk::types::{Availability, Currency, CurrencyDisplay, Money};
-use bmc_wasm_sdk::typography::unbroken;
 use bmc_wasm_sdk::*;
 
-use crate::model::{BitcoinData, DifficultyStats, Series, SizeBucket, Status, per_petahash};
+use crate::model::{
+    BitcoinData, DifficultyStats, RATE_LIMIT_RETRY_MINUTES, Series, SizeBucket, Status,
+    per_petahash,
+};
 use crate::screens::icons;
 use crate::screens::parts::{self, color};
 
@@ -52,11 +54,11 @@ enum DisplayValue<V = String> {
 }
 
 impl DisplayValue {
-    fn into_text_and_color(self) -> (String, Color) {
+    fn into_text_and_color(self, intl: &Intl) -> (String, Color) {
         match self {
             Self::Value(value) => (value, color::VALUE),
             Self::Loading => (parts::LOADING.to_owned(), color::LABEL),
-            Self::Absent => (parts::NOT_AVAILABLE.to_owned(), color::ABSENT),
+            Self::Absent => (format_lazy(intl, &parts::NOT_AVAILABLE), color::ABSENT),
         }
     }
 }
@@ -84,6 +86,7 @@ enum Quantity {
 }
 
 fn primary_value<T>(
+    intl: &Intl,
     source: &Availability<T>,
     render: impl FnOnce(&T) -> Option<Quantity>,
     sizes: parts::ValueSizes,
@@ -96,10 +99,10 @@ fn primary_value<T>(
             parts::quantity(&number, unit, sizes, color::VALUE)
         }
         DisplayValue::Loading => {
-            let (text, color) = DisplayValue::<String>::Loading.into_text_and_color();
+            let (text, color) = DisplayValue::<String>::Loading.into_text_and_color(intl);
             parts::primary(&text, sizes.number, color)
         }
-        DisplayValue::Absent => parts::unavailable(sizes.number),
+        DisplayValue::Absent => parts::unavailable(intl, sizes.number),
     };
     col(
         props!(height: parts::font_height(sizes.number), justify_content: Justify::Center),
@@ -108,35 +111,44 @@ fn primary_value<T>(
 }
 
 fn stat_row<T>(
+    intl: &Intl,
     label: &str,
     source: &Availability<T>,
     render: impl FnOnce(&T) -> Option<String>,
 ) -> Node {
-    let (value, value_color) = availability_value(source, render).into_text_and_color();
+    let (value, value_color) = availability_value(source, render).into_text_and_color(intl);
     parts::stat_row(label, &value, value_color)
 }
 
 fn chart_or_status<'a, T>(
+    intl: &Intl,
     source: &'a Availability<T>,
     select_series: impl FnOnce(&'a T) -> &'a Series,
-    chart: parts::ChartBox,
+    chart: parts::ChartBox<'_>,
     force_color: Option<Color>,
 ) -> Node {
     match source {
         Availability::Available(value) => {
             parts::sparkline(select_series(value), chart, force_color)
         }
-        Availability::Unavailable => col(
-            props!(width: chart.width, height: chart.height),
-            [parts::muted("Loading history…", 16)],
-        ),
-        Availability::Failed => parts::unavailable_chart(chart.width, chart.height),
+        Availability::Unavailable => {
+            let loading = format_message!(
+                intl,
+                default_message: "Loading history…",
+                description: "Bitcoin Mining Data widget, in place of a chart whose data is loading; one line, about 250 pixels wide at most",
+            );
+            col(
+                props!(width: chart.width, height: chart.height),
+                [parts::muted(&loading, 16)],
+            )
+        }
+        Availability::Failed => parts::unavailable_chart(intl, chart.width, chart.height),
     }
 }
 
 const DECK_GRIDLINES: usize = 4;
 
-const fn deck_chart(width: f32, height: f32) -> parts::ChartBox {
+const fn deck_chart(width: f32, height: f32) -> parts::ChartBox<'static> {
     parts::ChartBox {
         width,
         height,
@@ -182,49 +194,47 @@ const ADJUSTMENT_FORMAT: RelTimeFormat = RelTimeFormat {
     breaks: RelTimeBreaks::Never,
 };
 
-/// When an adjustment falls, the host wording it and keeping it current,
+/// When an adjustment falls, the host keeping the time current inside what `word` says of it,
 /// or what stands in while the stats load or after they fail.
 fn adjustment_time(
+    intl: &Intl,
     view: &ViewData,
     at: impl FnOnce(&DifficultyStats) -> Option<i64>,
     clamp: RelTimeClamp,
-    lead: Option<&str>,
+    word: impl FnOnce(Span) -> Vec<Span>,
     size: u32,
 ) -> Node {
-    let style = || style!(size: size, color: color::VALUE, line_height: 1.0);
     match availability_value(&view.data.difficulty_stats, at) {
         DisplayValue::Value(unix_secs) => {
-            let live = relative_time_live(
-                SystemTime { unix_secs },
-                ADJUSTMENT_FORMAT,
-                clamp,
-                style().into(),
-            );
-            match lead {
-                Some(lead) => row(
-                    props!(cross_align: CrossAlign::Center),
-                    [text(unbroken(lead), style()), live],
-                ),
-                None => live,
-            }
+            let time = relative_time_span(SystemTime { unix_secs }, ADJUSTMENT_FORMAT, clamp);
+            paragraph(
+                style!(size: size, color: color::VALUE, line_height: 1.0),
+                word(time),
+            )
         }
         DisplayValue::Loading => parts::muted(parts::LOADING, size),
-        DisplayValue::Absent => parts::unavailable(size),
+        DisplayValue::Absent => parts::unavailable(intl, size),
     }
 }
 
-fn previous_adjustment_row(view: &ViewData, sizes: AdjustmentSizes) -> Node {
+fn previous_adjustment_row(intl: &Intl, view: &ViewData, sizes: AdjustmentSizes) -> Node {
     let (label_size, time_size, badge_size) = sizes;
     let stats = view.data.difficulty_stats.as_option().copied();
     let when = adjustment_time(
+        intl,
         view,
         |stats| stats.previous_adjustment_at,
         RelTimeClamp::ElapsedOnly,
-        None,
+        |time| vec![time],
         time_size,
     );
+    let label = format_message!(
+        intl,
+        default_message: "Prev Adjust",
+        description: "Bitcoin Mining Data widget, the label of a row on the previous adjustment of Bitcoin's mining difficulty, its time and percentage to the right; about 95 pixels wide at most, cut short with an ellipsis beyond",
+    );
     parts::adjustment_row(
-        "Prev Adjust",
+        &label,
         when,
         stats.and_then(|stats| stats.previous_adjustment_percent),
         label_size,
@@ -232,18 +242,31 @@ fn previous_adjustment_row(view: &ViewData, sizes: AdjustmentSizes) -> Node {
     )
 }
 
-fn next_adjustment_row(view: &ViewData, sizes: AdjustmentSizes) -> Node {
+fn next_adjustment_row(intl: &Intl, view: &ViewData, sizes: AdjustmentSizes) -> Node {
     let (label_size, time_size, badge_size) = sizes;
     let stats = view.data.difficulty_stats.as_option().copied();
     let when = adjustment_time(
+        intl,
         view,
         |stats| stats.estimated_adjustment_at,
         RelTimeClamp::RemainingOnly,
-        Some("~ "),
+        |time| {
+            format_message!(
+                intl.prose(),
+                default_message: "~{nbsp}{time}",
+                description: "Bitcoin Mining Data widget, roughly when Bitcoin's mining difficulty is next adjusted, the ~ standing for about; time is a relative time such as in 9 days, kept current as time passes; nbsp is a no-break space",
+                values: { time: time, nbsp: typography::NBSP },
+            )
+        },
         time_size,
     );
+    let label = format_message!(
+        intl,
+        default_message: "Next Adjust",
+        description: "Bitcoin Mining Data widget, the label of a row on the next adjustment of Bitcoin's mining difficulty, its estimated time and percentage to the right; about 95 pixels wide at most, cut short with an ellipsis beyond",
+    );
     parts::adjustment_row(
-        "Next Adjust",
+        &label,
         when,
         stats.and_then(|stats| stats.estimated_adjustment_percent),
         label_size,
@@ -265,12 +288,13 @@ fn deck_value_sizes(bucket: SizeBucket) -> parts::ValueSizes {
     value_sizes(bucket, number)
 }
 
-fn difficulty_value(view: &ViewData, sizes: parts::ValueSizes) -> Node {
+fn difficulty_value(intl: &Intl, view: &ViewData, sizes: parts::ValueSizes) -> Node {
     primary_value(
+        intl,
         &view.data.difficulty_stats,
         |stats| {
             stats.difficulty.map(|difficulty| {
-                let (number, unit) = parts::difficulty_parts(difficulty);
+                let (number, unit) = parts::difficulty_parts(intl, difficulty);
                 Quantity::Scaled { number, unit }
             })
         },
@@ -278,8 +302,9 @@ fn difficulty_value(view: &ViewData, sizes: parts::ValueSizes) -> Node {
     )
 }
 
-fn hashprice_value(view: &ViewData, sizes: parts::ValueSizes) -> Node {
+fn hashprice_value(intl: &Intl, view: &ViewData, sizes: parts::ValueSizes) -> Node {
     primary_value(
+        intl,
         &view.data.hashrate_stats,
         |stats| {
             stats
@@ -291,27 +316,62 @@ fn hashprice_value(view: &ViewData, sizes: parts::ValueSizes) -> Node {
     )
 }
 
-fn difficulty_panel(view: &ViewData, chart: Option<parts::ChartBox>, show_previous: bool) -> Node {
+fn difficulty_title(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "Bitcoin Difficulty",
+        description: "Bitcoin Mining Data widget, the title over Bitcoin's mining difficulty; one line, about 165 pixels wide at the smallest, at 14 pixels high",
+    )
+}
+
+fn hashprice_title(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "Hash Price",
+        description: "Bitcoin Mining Data widget, the title over what a petahash per second of mining earns in a day, such as 56.20 USD/PH/d",
+    )
+}
+
+fn difficulty_chart_span(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "1 year",
+        description: "Bitcoin Mining Data widget, beside the chart of Bitcoin's mining difficulty: the time it covers",
+    )
+}
+
+fn difficulty_panel(
+    intl: &Intl,
+    view: &ViewData,
+    chart: Option<parts::ChartBox<'_>>,
+    show_previous: bool,
+) -> Node {
     let sizes = adjustment_sizes(view.bucket);
+    let chart_span = if chart.is_some() {
+        difficulty_chart_span(intl)
+    } else {
+        String::new()
+    };
     let mut upper = vec![
         parts::title(
             &icons::PICKAXE,
             WHITE,
-            "Bitcoin Difficulty",
+            &difficulty_title(intl),
             None,
             title_size(view.bucket),
         ),
         row(
             props!(cross_align: CrossAlign::Center),
             [
-                difficulty_value(view, deck_value_sizes(view.bucket)),
+                difficulty_value(intl, view, deck_value_sizes(view.bucket)),
                 spacer(1.0),
-                parts::muted(if chart.is_some() { "1 year" } else { "" }, 24),
+                parts::muted(&chart_span, 24),
             ],
         ),
     ];
     if let Some(chart) = chart {
         upper.push(chart_or_status(
+            intl,
             &view.data.year_history,
             |series| series,
             chart,
@@ -320,16 +380,19 @@ fn difficulty_panel(view: &ViewData, chart: Option<parts::ChartBox>, show_previo
     }
     let mut adjustments = Vec::new();
     if show_previous {
-        adjustments.push(previous_adjustment_row(view, sizes));
+        adjustments.push(previous_adjustment_row(intl, view, sizes));
         adjustments.push(parts::divider());
     }
-    adjustments.push(next_adjustment_row(view, sizes));
+    adjustments.push(next_adjustment_row(intl, view, sizes));
     col(
         props!(
             background: TRANSPARENT,
             padding: 16.0,
             justify_content: Justify::SpaceBetween,
-            flex: 1.0
+            flex: 1.0,
+            // The panel's minimum height counts its text as wrapped at every word,
+            // which is taller than Medium, so uncapped it would grow past the card.
+            max_height: if view.bucket == SizeBucket::Medium { MEDIUM_HEIGHT } else { 0.0 }
         ),
         [
             col(props!(gap: parts::GAP), upper),
@@ -338,7 +401,7 @@ fn difficulty_panel(view: &ViewData, chart: Option<parts::ChartBox>, show_previo
     )
 }
 
-fn hashprice_panel(view: &ViewData) -> Node {
+fn hashprice_panel(intl: &Intl, view: &ViewData) -> Node {
     col(
         props!(
             background: TRANSPARENT,
@@ -350,16 +413,16 @@ fn hashprice_panel(view: &ViewData) -> Node {
             parts::title(
                 &icons::CHART,
                 WHITE,
-                "Hash Price",
+                &hashprice_title(intl),
                 None,
                 title_size(view.bucket),
             ),
-            hashprice_value(view, deck_value_sizes(view.bucket)),
+            hashprice_value(intl, view, deck_value_sizes(view.bucket)),
         ],
     )
 }
 
-fn price_panel(view: &ViewData, chart: Option<parts::ChartBox>) -> Node {
+fn price_panel(intl: &Intl, view: &ViewData, chart: Option<parts::ChartBox<'_>>) -> Node {
     let stats = view.data.price_stats.as_option().copied();
     let change = stats
         .and_then(|stats| stats.change_24h_percent)
@@ -372,6 +435,7 @@ fn price_panel(view: &ViewData, chart: Option<parts::ChartBox>) -> Node {
                 TRANSPARENT,
                 "BTC-USD",
                 Some(parts::trend(
+                    intl,
                     change.as_ref(),
                     true,
                     if view.bucket == SizeBucket::Full {
@@ -383,6 +447,7 @@ fn price_panel(view: &ViewData, chart: Option<parts::ChartBox>) -> Node {
                 title_size(view.bucket),
             ),
             primary_value(
+                intl,
                 &view.data.price_stats,
                 |stats| {
                     stats
@@ -401,6 +466,7 @@ fn price_panel(view: &ViewData, chart: Option<parts::ChartBox>) -> Node {
     let mut children = vec![summary];
     if let Some(chart) = chart {
         children.push(chart_or_status(
+            intl,
             &view.data.day_history,
             |history| &history.price,
             chart,
@@ -418,7 +484,7 @@ fn price_panel(view: &ViewData, chart: Option<parts::ChartBox>) -> Node {
     )
 }
 
-fn hashrate_panel(view: &ViewData) -> Node {
+fn hashrate_panel(intl: &Intl, view: &ViewData) -> Node {
     let change = view
         .data
         .day_history
@@ -426,10 +492,16 @@ fn hashrate_panel(view: &ViewData) -> Node {
         .and_then(|history| parts::series_change_percent(&history.hashrate))
         .and_then(parts::percent_change);
     let chart = chart_or_status(
+        intl,
         &view.data.day_history,
         |history| &history.hashrate,
         deck_chart(FULL_CHART_WIDTH, 98.0),
         change.as_ref().map(parts::line_color),
+    );
+    let title = format_message!(
+        intl,
+        default_message: "Hashrate",
+        description: "Bitcoin Mining Data widget, the title over the hashrate of the whole Bitcoin network; about 150 pixels wide at most",
     );
     let summary = col(
         props!(gap: parts::GAP),
@@ -437,11 +509,12 @@ fn hashrate_panel(view: &ViewData) -> Node {
             parts::title(
                 &icons::METER,
                 WHITE,
-                "Hashrate",
-                Some(parts::trend(change.as_ref(), true, 24)),
+                &title,
+                Some(parts::trend(intl, change.as_ref(), true, 24)),
                 title_size(view.bucket),
             ),
             primary_value(
+                intl,
                 &view.data.hashrate_stats,
                 |stats| {
                     stats
@@ -469,52 +542,102 @@ const BLOCKS_PER_DAY: u64 = 144;
 /// The blocks between two difficulty adjustments.
 const BLOCKS_PER_EPOCH: u64 = 2_016;
 
-fn network_stats(view: &ViewData) -> Node {
+/// `count` of the `total` there is, as `151/144`.
+fn out_of(intl: &Intl, count: u64, total: u64) -> String {
+    fmt!(
+        "{}/{}",
+        parts::count(intl, count),
+        parts::count(intl, total)
+    )
+}
+
+fn network_stats(intl: &Intl, view: &ViewData) -> Node {
+    let BitcoinData {
+        difficulty_stats,
+        hashrate_stats,
+        latest_block,
+        blocks_24h,
+        ..
+    } = &view.data;
+
+    let average_fees = format_message!(
+        intl,
+        default_message: "Avg. Fees per Block",
+        description: "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: the transaction fees a Bitcoin block carries on average, such as ₿0.021; about 280 pixels wide at most",
+    );
+    let fees_share = format_message!(
+        intl,
+        default_message: "Fees % of Block Rew.",
+        description: "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: the share of the block reward that transaction fees make, a percentage; about 280 pixels wide at most",
+    );
+    let revenue = format_message!(
+        intl,
+        default_message: "Total Mining Rev.",
+        description: "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: what all of Bitcoin's miners earn in a day, such as USD 49.35M; about 240 pixels wide at most",
+    );
+    let block_time = format_message!(
+        intl,
+        default_message: "Curr. Epoch Blk. Time",
+        description: "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: how long a block takes on average in the current difficulty epoch, such as 09:19; about 280 pixels wide at most",
+    );
+    let block_height = format_message!(
+        intl,
+        default_message: "Block Height",
+        description: "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: the number of the latest Bitcoin block; about 280 pixels wide at most",
+    );
+    let blocks_in_day = format_message!(
+        intl,
+        default_message: "Blocks in last 24h",
+        description: "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: how many blocks were mined over the last 24 hours, out of how many are expected, such as 151/144; about 280 pixels wide at most",
+    );
+    let blocks_in_epoch = format_message!(
+        intl,
+        default_message: "Blocks this Epoch",
+        description: "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: how many blocks were mined in the current difficulty epoch, out of how many it has, such as 1,293/2,016; about 240 pixels wide at most",
+    );
+
     col(
         props!(justify_content: Justify::SpaceBetween, flex: 1.0),
         [
-            stat_row("Avg. Fees per Block", &view.data.hashrate_stats, |stats| {
+            stat_row(intl, &average_fees, hashrate_stats, |stats| {
                 stats.avg_fees_btc.and_then(parts::bitcoin)
             }),
-            stat_row("Fees % of Block Rew.", &view.data.hashrate_stats, |stats| {
+            stat_row(intl, &fees_share, hashrate_stats, |stats| {
                 stats
                     .fees_percent
                     .and_then(|value| parts::percent(value, 2))
             }),
-            stat_row("Total Mining Rev.", &view.data.hashrate_stats, |stats| {
+            stat_row(intl, &revenue, hashrate_stats, |stats| {
                 stats.revenue.and_then(parts::compact_revenue)
             }),
-            stat_row(
-                "Curr. Epoch Blk. Time",
-                &view.data.difficulty_stats,
-                |stats| stats.epoch_block_time_secs.map(parts::duration_minutes),
-            ),
-            stat_row("Block Height", &view.data.latest_block, |height| {
-                Some(parts::count(*height))
+            stat_row(intl, &block_time, difficulty_stats, |stats| {
+                stats.epoch_block_time_secs.map(parts::duration_minutes)
             }),
-            stat_row("Blocks in last 24h", &view.data.blocks_24h, |count| {
-                Some(fmt!(
-                    "{}/{}",
-                    parts::count(*count),
-                    parts::count(BLOCKS_PER_DAY)
-                ))
+            stat_row(intl, &block_height, latest_block, |height| {
+                Some(parts::count(intl, *height))
             }),
-            stat_row("Blocks this Epoch", &view.data.difficulty_stats, |stats| {
+            stat_row(intl, &blocks_in_day, blocks_24h, |count| {
+                Some(out_of(intl, *count, BLOCKS_PER_DAY))
+            }),
+            stat_row(intl, &blocks_in_epoch, difficulty_stats, |stats| {
                 stats
                     .epoch_block
-                    .map(|block| fmt!("{}/{}", parts::count(block), parts::count(BLOCKS_PER_EPOCH)))
+                    .map(|block| out_of(intl, block, BLOCKS_PER_EPOCH))
             }),
         ],
     )
 }
 
-fn small(view: &ViewData) -> Node {
+fn small(intl: &Intl, view: &ViewData) -> Node {
     col(
         props!(background: color::BACKGROUND, flex: 1.0),
         [
-            col(props!(height: 132.0), [difficulty_panel(view, None, false)]),
+            col(
+                props!(height: 132.0),
+                [difficulty_panel(intl, view, None, false)],
+            ),
             parts::divider(),
-            hashprice_panel(view),
+            hashprice_panel(intl, view),
         ],
     )
 }
@@ -524,22 +647,25 @@ const BMM101_VALUE_SIZE: u32 = 40;
 /// Three gridlines, as the frame draws: a box this short would crowd the Deck's four.
 /// The span label sits in the chart's corner: the value row that holds it on the Deck
 /// is the row the chart itself occupies here.
-const BMM101_CHART: parts::ChartBox = parts::ChartBox {
-    width: 253.0,
-    height: 78.0,
-    gridlines: 3,
-    corner_label: Some("1 year"),
-};
+const fn bmm101_chart(span: &str) -> parts::ChartBox<'_> {
+    parts::ChartBox {
+        width: 253.0,
+        height: 78.0,
+        gridlines: 3,
+        corner_label: Some(span),
+    }
+}
 
 /// The year chart runs beside the difficulty value here, not under it as on the Deck.
-fn bmm101(view: &ViewData) -> Node {
+fn bmm101(intl: &Intl, view: &ViewData) -> Node {
     let title_size = title_size(view.bucket);
     let sizes = adjustment_sizes(view.bucket);
     let value_sizes = value_sizes(view.bucket, BMM101_VALUE_SIZE);
     let chart = chart_or_status(
+        intl,
         &view.data.year_history,
         |series| series,
-        BMM101_CHART,
+        bmm101_chart(&difficulty_chart_span(intl)),
         Some(color::DOWN),
     );
     col(
@@ -559,31 +685,39 @@ fn bmm101(view: &ViewData) -> Node {
                             parts::title(
                                 &icons::PICKAXE,
                                 WHITE,
-                                "Bitcoin Difficulty",
+                                &difficulty_title(intl),
                                 None,
                                 title_size,
                             ),
-                            difficulty_value(view, value_sizes),
+                            difficulty_value(intl, view, value_sizes),
                         ],
                     ),
                     chart,
                 ],
             ),
-            previous_adjustment_row(view, sizes),
-            next_adjustment_row(view, sizes),
+            previous_adjustment_row(intl, view, sizes),
+            next_adjustment_row(intl, view, sizes),
             parts::divider(),
             col(
                 props!(gap: parts::GAP),
                 [
-                    parts::title(&icons::CHART, WHITE, "Hash Price", None, title_size),
-                    hashprice_value(view, value_sizes),
+                    parts::title(
+                        &icons::CHART,
+                        WHITE,
+                        &hashprice_title(intl),
+                        None,
+                        title_size,
+                    ),
+                    hashprice_value(intl, view, value_sizes),
                 ],
             ),
         ],
     )
 }
 
-fn medium(view: &ViewData) -> Node {
+const MEDIUM_HEIGHT: f32 = 238.0;
+
+fn medium(intl: &Intl, view: &ViewData) -> Node {
     row(
         props!(
             background: color::BACKGROUND,
@@ -592,40 +726,50 @@ fn medium(view: &ViewData) -> Node {
         ),
         [
             col(
-                props!(width: 319.0, height: 238.0),
-                [difficulty_panel(view, Some(deck_chart(287.0, 42.0)), true)],
+                props!(width: 319.0, height: MEDIUM_HEIGHT),
+                [difficulty_panel(
+                    intl,
+                    view,
+                    Some(deck_chart(287.0, 42.0)),
+                    true,
+                )],
             ),
             col(
                 props!(width: 1.0, height: 224.0, background: color::BORDER),
                 [],
             ),
             col(
-                props!(height: 238.0, flex: 1.0),
+                props!(height: MEDIUM_HEIGHT, flex: 1.0),
                 [
-                    col(props!(height: 128.0), [hashprice_panel(view)]),
+                    col(props!(height: 128.0), [hashprice_panel(intl, view)]),
                     parts::divider(),
-                    price_panel(view, None),
+                    price_panel(intl, view, None),
                 ],
             ),
         ],
     )
 }
 
-fn large(view: &ViewData) -> Node {
+fn large(intl: &Intl, view: &ViewData) -> Node {
     col(
         props!(background: color::BACKGROUND, flex: 1.0),
         [
             col(
                 props!(height: 326.0),
-                [difficulty_panel(view, Some(deck_chart(606.0, 76.0)), true)],
+                [difficulty_panel(
+                    intl,
+                    view,
+                    Some(deck_chart(606.0, 76.0)),
+                    true,
+                )],
             ),
             parts::divider(),
-            hashprice_panel(view),
+            hashprice_panel(intl, view),
         ],
     )
 }
 
-fn full(view: &ViewData) -> Node {
+fn full(intl: &Intl, view: &ViewData) -> Node {
     row(
         props!(
             background: color::BACKGROUND,
@@ -640,27 +784,32 @@ fn full(view: &ViewData) -> Node {
                     col(
                         props!(height: 312.0),
                         [parts::bordered([difficulty_panel(
+                            intl,
                             view,
                             Some(deck_chart(FULL_CHART_WIDTH, 76.0)),
                             true,
                         )])],
                     ),
-                    parts::bordered([hashprice_panel(view)]),
+                    parts::bordered([hashprice_panel(intl, view)]),
                 ],
             ),
             col(
                 props!(flex: 1.0),
                 [
                     col(props!(height: FULL_STATS_INSET), []),
-                    network_stats(view),
+                    network_stats(intl, view),
                     col(props!(height: FULL_STATS_INSET), []),
                 ],
             ),
             col(
                 props!(width: FULL_COLUMN_WIDTH, gap: parts::GAP),
                 [
-                    parts::bordered([price_panel(view, Some(deck_chart(FULL_CHART_WIDTH, 98.0)))]),
-                    parts::bordered([hashrate_panel(view)]),
+                    parts::bordered([price_panel(
+                        intl,
+                        view,
+                        Some(deck_chart(FULL_CHART_WIDTH, 98.0)),
+                    )]),
+                    parts::bordered([hashrate_panel(intl, view)]),
                 ],
             ),
         ],
@@ -668,13 +817,13 @@ fn full(view: &ViewData) -> Node {
 }
 
 #[must_use]
-pub fn bitcoin_mining_view(view: &ViewData) -> Node {
+pub fn bitcoin_mining_view(intl: &Intl, view: &ViewData) -> Node {
     let root = match view.bucket {
-        SizeBucket::Small => small(view),
-        SizeBucket::Bmm101 => bmm101(view),
-        SizeBucket::Medium => medium(view),
-        SizeBucket::Large => large(view),
-        SizeBucket::Full => full(view),
+        SizeBucket::Small => small(intl, view),
+        SizeBucket::Bmm101 => bmm101(intl, view),
+        SizeBucket::Medium => medium(intl, view),
+        SizeBucket::Large => large(intl, view),
+        SizeBucket::Full => full(intl, view),
     };
     match view.status {
         Status::Ready => root,
@@ -686,20 +835,30 @@ pub fn bitcoin_mining_view(view: &ViewData) -> Node {
             ViewportShape::Rectangular,
         ),
         Status::Failed => {
-            with_error_overlay(root, "Bitcoin data unavailable", ViewportShape::Rectangular)
+            let reason = format_message!(
+                intl,
+                default_message: "Bitcoin data unavailable",
+                description: "Bitcoin Mining Data widget, the small error pill when its figures cannot be fetched",
+            );
+            with_error_overlay(root, &reason, ViewportShape::Rectangular)
         }
-        Status::RateLimited => with_overlay(
-            root,
-            tag(
-                TagKind::Warning,
-                TagIcon::Default,
-                text(
-                    "Rate limited — retrying in 10 min",
-                    style!(size: 12, color: ORANGE_40),
+        Status::RateLimited => {
+            let reason = format_message!(
+                intl,
+                default_message: "Rate limited — retrying in {minutes} min",
+                description: "Bitcoin Mining Data widget, the small warning pill when the server refuses more requests for now; minutes is a whole number, how long until the widget asks again",
+                values: { minutes: RATE_LIMIT_RETRY_MINUTES },
+            );
+            with_overlay(
+                root,
+                tag(
+                    TagKind::Warning,
+                    TagIcon::Default,
+                    text(reason, style!(size: 12, color: ORANGE_40)),
                 ),
-            ),
-            ViewportShape::Rectangular,
-        ),
+                ViewportShape::Rectangular,
+            )
+        }
     }
 }
 
@@ -708,6 +867,7 @@ mod tests {
     use bmc_wasm_sdk::{LiveText, wasm_test};
 
     use super::*;
+    use crate::intl;
     use crate::screens::fixtures;
 
     #[wasm_test]
@@ -719,7 +879,7 @@ mod tests {
             DisplayValue::Loading
         );
         assert_eq!(
-            DisplayValue::Loading.into_text_and_color(),
+            DisplayValue::Loading.into_text_and_color(&intl()),
             (parts::LOADING.to_owned(), color::LABEL)
         );
     }
@@ -729,8 +889,11 @@ mod tests {
         let failed: Availability<()> = Availability::Failed;
 
         assert_eq!(
-            availability_value(&failed, |()| None).into_text_and_color(),
-            (parts::NOT_AVAILABLE.to_owned(), color::ABSENT)
+            availability_value(&failed, |()| None).into_text_and_color(&intl()),
+            (
+                parts::NOT_AVAILABLE.default_message.to_owned(),
+                color::ABSENT
+            )
         );
     }
 
@@ -766,7 +929,7 @@ mod tests {
             values: vec![100.0, 99.996],
         };
         let mut colors = Vec::new();
-        line_colors(&hashrate_panel(&view), &mut colors);
+        line_colors(&hashrate_panel(&intl(), &view), &mut colors);
         assert_eq!(colors, [color::UP], "the badge reads an unsigned `0.0%`");
     }
 
@@ -785,7 +948,7 @@ mod tests {
         stats.change_24h_percent = Some(2.5);
         let mut colors = Vec::new();
         line_colors(
-            &price_panel(&view, Some(deck_chart(FULL_CHART_WIDTH, 120.0))),
+            &price_panel(&intl(), &view, Some(deck_chart(FULL_CHART_WIDTH, 120.0))),
             &mut colors,
         );
         assert_eq!(
@@ -803,6 +966,7 @@ mod tests {
     /// The spans of a present primary value's one paragraph.
     fn primary_spans(quantity: Quantity) -> Vec<Span> {
         let Node::Column(_, content) = primary_value(
+            &intl(),
             &Availability::Available(()),
             |()| Some(quantity),
             VALUE_SIZES,
@@ -875,7 +1039,7 @@ mod tests {
 
     /// The top row of the BMM101 layout: the title-and-value column and the chart beside it.
     fn bmm101_top_row(view: &ViewData) -> (Vec<Node>, Node) {
-        let Node::Column(_, blocks) = bitcoin_mining_view(view) else {
+        let Node::Column(_, blocks) = bitcoin_mining_view(&intl(), view) else {
             panic!("BUG: the BMM101 root must be a column");
         };
         let Some(Node::Row(_, top)) = blocks.first() else {
@@ -917,7 +1081,8 @@ mod tests {
 
     #[wasm_test]
     fn bmm101_stacks_both_adjustments_then_the_hash_price() {
-        let Node::Column(_, blocks) = bitcoin_mining_view(&fixtures::healthy(SizeBucket::Bmm101))
+        let Node::Column(_, blocks) =
+            bitcoin_mining_view(&intl(), &fixtures::healthy(SizeBucket::Bmm101))
         else {
             panic!("BUG: the BMM101 root must be a column");
         };
@@ -969,7 +1134,10 @@ mod tests {
     #[wasm_test]
     fn the_adjustments_are_anchored_when_they_fall() {
         assert_eq!(
-            live_times(&bitcoin_mining_view(&fixtures::healthy(SizeBucket::Bmm101))),
+            live_times(&bitcoin_mining_view(
+                &intl(),
+                &fixtures::healthy(SizeBucket::Bmm101)
+            )),
             [
                 (-722_787, RelTimeClamp::ElapsedOnly),
                 (777_600, RelTimeClamp::RemainingOnly),
@@ -991,7 +1159,8 @@ mod tests {
 
     #[wasm_test]
     fn full_insets_the_stats_column_from_the_cards_edges() {
-        let Node::Row(_, columns) = bitcoin_mining_view(&fixtures::healthy(SizeBucket::Full))
+        let Node::Row(_, columns) =
+            bitcoin_mining_view(&intl(), &fixtures::healthy(SizeBucket::Full))
         else {
             panic!("BUG: the Full root must be a row of columns");
         };

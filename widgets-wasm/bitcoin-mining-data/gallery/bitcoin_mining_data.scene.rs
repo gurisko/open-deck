@@ -18,6 +18,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
+use bitcoin_mining_data::intl;
 use bitcoin_mining_data::model::{SizeBucket, size_bucket};
 use bitcoin_mining_data::screens::{ViewData, bitcoin_mining_view, fixtures};
 use bmc_gallery::prelude::*;
@@ -94,49 +95,49 @@ fn bmm100(ctx: &mut SceneCtx, ui: &mut Ui) {
     let (width, height) = BMM100_VIEWPORT;
     let bucket = size_bucket(width, height);
     ctx.node_stage(ui, BMM100_VIEWPORT, move || {
-        bitcoin_mining_view(&build_state(bucket))
+        bitcoin_mining_view(&intl(), &build_state(bucket))
     });
 }
 
 #[scene(default)]
 fn healthy(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || bitcoin_mining_view(&fixtures::healthy(bucket))
+        move || bitcoin_mining_view(&intl(), &fixtures::healthy(bucket))
     });
 }
 
 #[scene]
 fn loading(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || bitcoin_mining_view(&fixtures::loading(bucket))
+        move || bitcoin_mining_view(&intl(), &fixtures::loading(bucket))
     });
 }
 
 #[scene]
 fn failed(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || bitcoin_mining_view(&fixtures::failed(bucket))
+        move || bitcoin_mining_view(&intl(), &fixtures::failed(bucket))
     });
 }
 
 #[scene]
 fn stale(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || bitcoin_mining_view(&fixtures::stale(bucket))
+        move || bitcoin_mining_view(&intl(), &fixtures::stale(bucket))
     });
 }
 
 #[scene]
 fn rate_limited(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || bitcoin_mining_view(&fixtures::rate_limited(bucket))
+        move || bitcoin_mining_view(&intl(), &fixtures::rate_limited(bucket))
     });
 }
 
 #[scene]
 fn extremes(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || bitcoin_mining_view(&fixtures::extremes(bucket))
+        move || bitcoin_mining_view(&intl(), &fixtures::extremes(bucket))
     });
 }
 
@@ -144,7 +145,7 @@ fn extremes(ctx: &mut SceneCtx, ui: &mut Ui) {
 fn unit_rollover(ctx: &mut SceneCtx, ui: &mut Ui) {
     ui.label("Values just below unit boundaries must promote when rounding would display 1000 of the lower unit.");
     size_stages(ctx, ui, |bucket| {
-        move || bitcoin_mining_view(&fixtures::unit_rollover(bucket))
+        move || bitcoin_mining_view(&intl(), &fixtures::unit_rollover(bucket))
     });
 }
 
@@ -154,7 +155,7 @@ fn near_adjustment(ctx: &mut SceneCtx, ui: &mut Ui) {
         "A time within the hour of an adjustment keeps to one line; the row's label gives way.",
     );
     size_stages(ctx, ui, |bucket| {
-        move || bitcoin_mining_view(&fixtures::near_adjustment(bucket))
+        move || bitcoin_mining_view(&intl(), &fixtures::near_adjustment(bucket))
     });
 }
 
@@ -162,6 +163,6 @@ fn near_adjustment(ctx: &mut SceneCtx, ui: &mut Ui) {
 fn flat_history(ctx: &mut SceneCtx, ui: &mut Ui) {
     ui.label("Multi-sample flat histories must stay vertically centered.");
     size_stages(ctx, ui, |bucket| {
-        move || bitcoin_mining_view(&fixtures::flat_history(bucket))
+        move || bitcoin_mining_view(&intl(), &fixtures::flat_history(bucket))
     });
 }

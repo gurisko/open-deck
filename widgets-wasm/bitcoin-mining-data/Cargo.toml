@@ -5,7 +5,7 @@ edition = "2024"
 license = "GPL-3.0-or-later"
 
 [package.metadata.nix]
-include = ["assets/**"]
+include = ["assets/**", "lang/*.json", "manifest.json"]
 
 [lib]
 crate-type = ["cdylib", "lib"]

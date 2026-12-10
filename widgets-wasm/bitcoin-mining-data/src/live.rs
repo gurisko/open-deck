@@ -25,11 +25,11 @@ use bmc_wasm_sdk::*;
 
 use crate::api;
 use crate::model::{
-    BitcoinData, Freshness, Resource, SizeBucket, Status, resource_needed, size_bucket,
+    BitcoinData, Freshness, RATE_LIMIT_RETRY_MINUTES, RATE_LIMIT_RETRY_MS, Resource, SizeBucket,
+    Status, resource_needed, size_bucket,
 };
 use crate::screens::{ViewData, bitcoin_mining_view};
 
-const RATE_LIMIT_RETRY_MS: u32 = 10 * 60_000;
 const FETCH_TIMEOUT: Duration = Duration::from_secs(10);
 
 thread_local! {
@@ -58,8 +58,8 @@ fn on_reply(handle: &PollHandle, response: &FetchResponse) {
         DATA.with(|data| data.borrow_mut().mark_failed(resource));
         handle.retry_after(RATE_LIMIT_RETRY_MS);
         log_warn!(
-            "bitcoin-mining-data: {} rate limited; retrying in 10 minutes",
-            resource.name()
+            "bitcoin-mining-data: {} rate limited; retrying in {RATE_LIMIT_RETRY_MINUTES} minutes",
+            resource.name(),
         );
         request_frame();
         return;
@@ -207,5 +207,9 @@ pub extern "C" fn render(_delta_ms: u32) {
         status: status(bucket, &data, SystemTime::now().unix_secs),
         data,
     };
-    let _ = render_ui(size.width, size.height, bitcoin_mining_view(&view));
+    let _ = render_ui(
+        size.width,
+        size.height,
+        bitcoin_mining_view(&crate::intl(), &view),
+    );
 }

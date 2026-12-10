@@ -20,6 +20,11 @@
 
 use bmc_wasm_sdk::types::{Availability, Hashrate, SiPrefix};
 
+/// How long a 429 holds the next attempt back.
+pub const RATE_LIMIT_RETRY_MINUTES: u32 = 10;
+/// A retry past what `u32` milliseconds hold fails the build here.
+pub const RATE_LIMIT_RETRY_MS: u32 = RATE_LIMIT_RETRY_MINUTES * 60_000;
+
 const STALE_TTL_MULTIPLIER: u64 = 2;
 
 /// Hashprice is held per terahash and quoted per petahash.
