@@ -1,4 +1,14 @@
 {
+  "1eci5AcZvO": {
+    "source": "The photos cannot be shown",
+    "translation": "[Ŧħḗḗ ƥħǿǿŧǿǿş ƈȧȧƞƞǿǿŧ ƀḗḗ şħǿǿẇƞ]",
+    "description": "Photo Frame widget, alone in the middle of the frame when none of its photos can be read; at most 300 px at 24 px type"
+  },
+  "3dkukh6Ujx": {
+    "source": "Upload your photos in the Deck{nbsp}web{nbsp}app",
+    "translation": "[Ŭƥŀǿǿȧȧḓ ẏǿǿŭŭř ƥħǿǿŧǿǿş īƞ ŧħḗḗ Ḓḗḗƈķ{nbsp}ẇḗḗƀ{nbsp}ȧȧƥƥ]",
+    "description": "Photo Frame widget, the first line when it has no photos, over the network's name and the web app's address; the Deck web app is the device's own settings site; {nbsp} is a space the line never breaks at, placed between two words to keep together; at most two lines of 300 px at 20 px type"
+  },
   "9AkdeLVICE": {
     "source": "How long each photo stays up",
     "translation": "[Ħǿǿẇ ŀǿǿƞɠ ḗḗȧȧƈħ ƥħǿǿŧǿǿ şŧȧȧẏş ŭŭƥ]",
@@ -39,10 +49,25 @@
     "translation": "[Ƒīŀŀ — ƈřǿǿƥ ŧǿǿ ḗḗḓɠḗḗş]",
     "description": "Photo Frame widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
   },
+  "bMTMyELVr6": {
+    "source": "On the network{nbsp}“{ssid}”",
+    "translation": "[Ǿƞ ŧħḗḗ ƞḗḗŧẇǿǿřķ{nbsp}“{ssid}”]",
+    "description": "Photo Frame widget, the line between Upload your photos in the Deck web app and that web app's address: the Wi-Fi network a phone must be on to open it; ssid is the network's name; {nbsp} is a space the line never breaks at, placed between two words to keep together; at most 300 px at 20 px type with a short name"
+  },
   "lKR/Z4g4Rh": {
     "source": "Fit — whole image",
     "translation": "[Ƒīŧ — ẇħǿǿŀḗḗ īḿȧȧɠḗḗ]",
     "description": "Photo Frame widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
+  },
+  "p5zy4eZAs0": {
+    "source": "Add photos in the Deck{nbsp}web{nbsp}app",
+    "translation": "[Ȧḓḓ ƥħǿǿŧǿǿş īƞ ŧħḗḗ Ḓḗḗƈķ{nbsp}ẇḗḗƀ{nbsp}ȧȧƥƥ]",
+    "description": "Photo Frame widget, the first line when it has no photos, on a small frame, over the web app's address; the Deck web app is the device's own settings site; {nbsp} is a space the line never breaks at, placed between two words to keep together; at most two lines of 285 px at 20 px type"
+  },
+  "v5E6FlGP2d": {
+    "source": "Loading the photos",
+    "translation": "[Ŀǿǿȧȧḓīƞɠ ŧħḗḗ ƥħǿǿŧǿǿş]",
+    "description": "Photo Frame widget, alone in the middle of the frame until its first photo is ready; at most 300 px at 24 px type"
   },
   "y8DpBGXzIj": {
     "source": "Sizing",

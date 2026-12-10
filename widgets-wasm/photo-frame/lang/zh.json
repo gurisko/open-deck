@@ -1,0 +1,77 @@
+{
+  "1eci5AcZvO": {
+    "source": "The photos cannot be shown",
+    "translation": "无法显示照片",
+    "description": "Photo Frame widget, alone in the middle of the frame when none of its photos can be read; at most 300 px at 24 px type"
+  },
+  "3dkukh6Ujx": {
+    "source": "Upload your photos in the Deck{nbsp}web{nbsp}app",
+    "translation": "请在 Deck{nbsp}网页应用中上传照片",
+    "description": "Photo Frame widget, the first line when it has no photos, over the network's name and the web app's address; the Deck web app is the device's own settings site; {nbsp} is a space the line never breaks at, placed between two words to keep together; at most two lines of 300 px at 20 px type"
+  },
+  "9AkdeLVICE": {
+    "source": "How long each photo stays up",
+    "translation": "每张照片的显示时长",
+    "description": "Photo Frame widget, the help for the setting “Interval (seconds)” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "9AnwUKUFAq": {
+    "source": "Interval (seconds)",
+    "translation": "切换间隔（秒）",
+    "description": "Photo Frame widget, the name of a setting in the web app"
+  },
+  "AYbsL6F7d6": {
+    "source": "A slideshow of your photos",
+    "translation": "以幻灯片形式播放您的照片",
+    "description": "Photo Frame widget, the one-line description of it in the web app"
+  },
+  "CG0mIyPRuI": {
+    "source": "The photos the frame shows, in order",
+    "translation": "相框依次显示的照片",
+    "description": "Photo Frame widget, the help for the setting “Photos” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "IvIcySHznM": {
+    "source": "Fit each whole photo (letterboxed), or fill the widget and crop the overflow",
+    "translation": "显示整张照片（留黑边），或填满小组件并裁切超出的部分",
+    "description": "Photo Frame widget, the help for the setting “Sizing” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "QhNswZZinU": {
+    "source": "Photos",
+    "translation": "照片",
+    "description": "Photo Frame widget, the name of a setting in the web app"
+  },
+  "Vm1JXjK2/Q": {
+    "source": "Photo Frame",
+    "translation": "相框",
+    "description": "Photo Frame widget, its name in the web app, kept as written where it is a product's"
+  },
+  "ZEsyfvZVyg": {
+    "source": "Fill — crop to edges",
+    "translation": "填充：裁切边缘",
+    "description": "Photo Frame widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
+  },
+  "bMTMyELVr6": {
+    "source": "On the network{nbsp}“{ssid}”",
+    "translation": "请连接 Wi-Fi{nbsp}“{ssid}”",
+    "description": "Photo Frame widget, the line between Upload your photos in the Deck web app and that web app's address: the Wi-Fi network a phone must be on to open it; ssid is the network's name; {nbsp} is a space the line never breaks at, placed between two words to keep together; at most 300 px at 20 px type with a short name"
+  },
+  "lKR/Z4g4Rh": {
+    "source": "Fit — whole image",
+    "translation": "适应：显示整张图片",
+    "description": "Photo Frame widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
+  },
+  "p5zy4eZAs0": {
+    "source": "Add photos in the Deck{nbsp}web{nbsp}app",
+    "translation": "请在 Deck{nbsp}网页应用中添加照片",
+    "description": "Photo Frame widget, the first line when it has no photos, on a small frame, over the web app's address; the Deck web app is the device's own settings site; {nbsp} is a space the line never breaks at, placed between two words to keep together; at most two lines of 285 px at 20 px type"
+  },
+  "v5E6FlGP2d": {
+    "source": "Loading the photos",
+    "translation": "正在加载照片",
+    "description": "Photo Frame widget, alone in the middle of the frame until its first photo is ready; at most 300 px at 24 px type"
+  },
+  "y8DpBGXzIj": {
+    "source": "Sizing",
+    "translation": "缩放方式",
+    "description": "Photo Frame widget, the name of a setting in the web app"
+  }
+}

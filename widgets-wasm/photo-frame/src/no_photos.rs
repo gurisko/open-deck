@@ -22,12 +22,8 @@
 //! where the photos are uploaded.
 
 use bmc_wasm_sdk::network::NetworkInfo;
-use bmc_wasm_sdk::typography::{LDQUO, NBSP, RDQUO};
+use bmc_wasm_sdk::typography::NBSP;
 use bmc_wasm_sdk::*;
-
-/// The non-breaking spaces keep "Deck web app" whole on its line.
-const UPLOAD: &str = "Upload your photos in the Deck\u{a0}web\u{a0}app";
-const UPLOAD_SHORT: &str = "Add photos in the Deck\u{a0}web\u{a0}app";
 
 const PADDING: f32 = 16.0;
 /// A web app URL is about 29 modules across with its quiet zone,
@@ -90,7 +86,7 @@ fn qr(width: f32, height: f32) -> Option<Qr> {
 /// The instruction, the network and the address, led by a QR code
 /// to the address where the frame has room for one. It takes no tap.
 #[must_use]
-pub fn no_photos_view((width, height): (f32, f32), web_app: &WebApp) -> Node {
+pub fn no_photos_view(intl: &Intl, (width, height): (f32, f32), web_app: &WebApp) -> Node {
     let content_width = width - 2.0 * PADDING;
     let qr = qr(width, height).zip(web_app.url.as_deref());
     let (text_width, align, cross_align) = match qr {
@@ -114,13 +110,30 @@ pub fn no_photos_view((width, height): (f32, f32), web_app: &WebApp) -> Node {
     };
 
     let roomy = width >= QR_MIN_WIDTH;
-    let instruction = if roomy { UPLOAD } else { UPLOAD_SHORT };
-    let mut lines = vec![line(instruction.to_owned(), WHITE)];
+    let instruction = if roomy {
+        format_message!(
+            intl,
+            default_message: "Upload your photos in the Deck{nbsp}web{nbsp}app",
+            description: "Photo Frame widget, the first line when it has no photos, over the network's name and the web app's address; the Deck web app is the device's own settings site; {nbsp} is a space the line never breaks at, placed between two words to keep together; at most two lines of 300 px at 20 px type",
+            values: { nbsp: NBSP },
+        )
+    } else {
+        format_message!(
+            intl,
+            default_message: "Add photos in the Deck{nbsp}web{nbsp}app",
+            description: "Photo Frame widget, the first line when it has no photos, on a small frame, over the web app's address; the Deck web app is the device's own settings site; {nbsp} is a space the line never breaks at, placed between two words to keep together; at most two lines of 285 px at 20 px type",
+            values: { nbsp: NBSP },
+        )
+    };
+    let mut lines = vec![line(instruction, WHITE)];
     if let Some(ssid) = web_app.ssid.as_ref().filter(|_| roomy) {
-        lines.push(line(
-            fmt!("On the network{NBSP}{LDQUO}{ssid}{RDQUO}"),
-            GRAY_40,
-        ));
+        let network = format_message!(
+            intl,
+            default_message: "On the network{nbsp}“{ssid}”",
+            description: "Photo Frame widget, the line between Upload your photos in the Deck web app and that web app's address: the Wi-Fi network a phone must be on to open it; ssid is the network's name; {nbsp} is a space the line never breaks at, placed between two words to keep together; at most 300 px at 20 px type with a short name",
+            values: { nbsp: NBSP, ssid: ssid.as_str() },
+        );
+        lines.push(line(network, GRAY_40));
     }
     if let Some(url) = &web_app.url {
         lines.push(line(url.clone(), TEAL_30));
@@ -156,9 +169,10 @@ pub fn no_photos_view((width, height): (f32, f32), web_app: &WebApp) -> Node {
 #[cfg(test)]
 mod tests {
     use bmc_wasm_sdk::network::NetworkInfo;
+    use bmc_wasm_sdk::typography::{LDQUO, NBSP, RDQUO};
     use bmc_wasm_sdk::*;
 
-    use super::{UPLOAD, UPLOAD_SHORT, WebApp, no_photos_view};
+    use super::WebApp;
 
     const FULL: (f32, f32) = (1280.0, 480.0);
     const LARGE: (f32, f32) = (638.0, 480.0);
@@ -173,6 +187,18 @@ mod tests {
             ssid: "Home".to_owned(),
             ip: "192.168.1.42".to_owned(),
         })
+    }
+
+    fn upload() -> String {
+        fmt!("Upload your photos in the Deck{NBSP}web{NBSP}app")
+    }
+
+    fn upload_short() -> String {
+        fmt!("Add photos in the Deck{NBSP}web{NBSP}app")
+    }
+
+    fn no_photos_view(size: (f32, f32), web_app: &WebApp) -> Node {
+        super::no_photos_view(&crate::intl(), size, web_app)
     }
 
     fn walk<'a>(node: &'a Node, nodes: &mut Vec<&'a Node>) {
@@ -263,7 +289,11 @@ mod tests {
     fn the_text_names_the_web_app_its_network_and_address() {
         assert_eq!(
             texts(&no_photos_view(MEDIUM, &on_network())),
-            [UPLOAD, "On the network\u{a0}\u{201c}Home\u{201d}", URL]
+            [
+                upload(),
+                fmt!("On the network{NBSP}{LDQUO}Home{RDQUO}"),
+                URL.to_owned()
+            ]
         );
     }
 
@@ -271,13 +301,13 @@ mod tests {
     fn small_keeps_the_short_instruction_and_the_address() {
         assert_eq!(
             texts(&no_photos_view(SMALL, &on_network())),
-            [UPLOAD_SHORT, URL]
+            [upload_short(), URL.to_owned()]
         );
     }
 
     #[wasm_test]
     fn an_unknown_network_drops_its_lines() {
-        assert_eq!(texts(&no_photos_view(FULL, &WebApp::default())), [UPLOAD]);
+        assert_eq!(texts(&no_photos_view(FULL, &WebApp::default())), [upload()]);
     }
 
     #[wasm_test]

@@ -150,7 +150,11 @@ fn no_photos(ctx: &mut SceneCtx, ui: &mut Ui) {
         SIZES.iter().map(|(label, (width, height))| {
             let web_app = web_app.clone();
             titled(*label, (*width, *height), move || {
-                no_photos_view((*width as f32, *height as f32), &web_app)
+                no_photos_view(
+                    &photo_frame::intl(),
+                    (*width as f32, *height as f32),
+                    &web_app,
+                )
             })
         }),
     );

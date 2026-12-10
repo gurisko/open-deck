@@ -6,7 +6,7 @@ license = "GPL-3.0-or-later"
 
 # The nix source filter keeps only rust/toml/lock unless opted in here.
 [package.metadata.nix]
-include = ["assets/**", "manifest.json", "capture/files/**"]
+include = ["assets/**", "lang/*.json", "manifest.json", "capture/files/**"]
 
 # `lib` (native rlib) beside the wasm `cdylib`, so the gallery can render
 # the view off-device.

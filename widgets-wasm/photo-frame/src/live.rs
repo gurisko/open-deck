@@ -31,8 +31,14 @@ use crate::no_photos::{WebApp, no_photos_view};
 use crate::slideshow::{self, NextFrame, Slideshow};
 use crate::view::{draw_picture, message_view, photo_view, touch_of};
 
-const LOADING: &str = "Loading the photos";
-const ALL_FAILED: &str = "The photos cannot be shown";
+const LOADING: Message = message_descriptor!(
+    default_message: "Loading the photos",
+    description: "Photo Frame widget, alone in the middle of the frame until its first photo is ready; at most 300 px at 24 px type",
+);
+const ALL_FAILED: Message = message_descriptor!(
+    default_message: "The photos cannot be shown",
+    description: "Photo Frame widget, alone in the middle of the frame when none of its photos can be read; at most 300 px at 24 px type",
+);
 
 enum Presence {
     OnScene,
@@ -155,6 +161,7 @@ impl Widget for PhotoFrame {
         reason = "viewport sides are below 2^24 and exact in f32"
     )]
     fn render(&mut self, delta_ms: u32) {
+        let intl = &crate::intl();
         let params = Params::current();
         let usable = self.failed.usable(&params.photos);
         let viewport = widget_viewport();
@@ -162,9 +169,9 @@ impl Widget for PhotoFrame {
         let Some(count) = NonZeroUsize::new(usable.len()) else {
             self.want(None);
             let root = if params.photos.is_empty() {
-                no_photos_view(size, &WebApp::on(network::info()))
+                no_photos_view(intl, size, &WebApp::on(network::info()))
             } else {
-                message_view(ALL_FAILED)
+                message_view(&format_lazy(intl, &ALL_FAILED))
             };
             let _ = render_ui(viewport.width, viewport.height, root);
             return;
@@ -189,7 +196,7 @@ impl Widget for PhotoFrame {
                 },
                 frame.overlay,
             ),
-            None => message_view(LOADING),
+            None => message_view(&format_lazy(intl, &LOADING)),
         };
         let result = render_ui(viewport.width, viewport.height, root);
         match self.slideshow.after(touch_of(&result), interval_ms, count) {
@@ -213,6 +220,10 @@ impl Widget for PhotoFrame {
     fn on_wake(&mut self) {
         self.presence = Presence::OnScene;
         self.slideshow.wake();
+        request_frame();
+    }
+
+    fn on_system_update(&mut self) {
         request_frame();
     }
 

@@ -38,3 +38,5 @@ mod testing;
 pub mod view;
 
 pub use manifest_params::{Params, Sizing};
+
+bmc_wasm_sdk::intl_handle!();
