@@ -30,7 +30,7 @@ use std::time::Duration;
 use bmc_field_schema::{MissingValues, UnreadableValue};
 use bmc_grpc::web;
 use bmc_grpc::web::SceneManagementService as GrpcSceneManagementService;
-use bmc_intl::{Intl, format_message};
+use bmc_intl::{Intl, Language, Translations, format_message};
 use bmc_widget_manifest::{
     ArrayParam, BooleanParam, CredentialKey, DoubleParam, EnumControl, FileFormat, FileParam,
     IntegerParam, ListItems, ObjectParam, ParamDefinition, ParamKind, RowUniqueness, ScalarField,
@@ -1182,11 +1182,25 @@ pub(crate) fn category_to_proto(c: bmc_widget_manifest::WidgetCategory) -> web::
     }
 }
 
+/// Runs `word` on a blocking thread:
+/// wording a manifest reads its package's translations from the disk.
+async fn worded_off_the_runtime<R: Send + 'static>(
+    intl: &Intl,
+    word: impl FnOnce(&Translations, Language) -> R + Send + 'static,
+) -> Result<R, ConnectError> {
+    let language = intl.language();
+    tokio::task::spawn_blocking(move || word(&Translations::shared(), language))
+        .await
+        .map_err(|error| internal_error(intl, &format!("failed to word a manifest: {error}")))
+}
+
 fn widget_info_to_proto(
     info: &crate::widget::WidgetInfo,
+    translations: &Translations,
+    language: Language,
     platform: &PlatformDescriptor,
 ) -> web::WidgetManifest {
-    let manifest = &info.manifest;
+    let manifest = info.manifest_in(translations, language);
     web::WidgetManifest {
         uid: manifest.uid.to_string(),
         name: manifest.name.clone(),
@@ -1590,15 +1604,18 @@ fn parse_scene_cycling_transition(
 impl GrpcSceneManagementService for SceneManagementService {
     async fn get_available_widgets(
         &self,
-        _ctx: RequestContext,
+        ctx: RequestContext,
         _request: ServiceRequest<'_, Empty>,
     ) -> ServiceResult<web::GetAvailableWidgetsResponse> {
         let platform = PlatformDescriptor::from(&self.capabilities);
         let available = self.widget_registry.list();
-        let widgets = available
-            .iter()
-            .map(|info| widget_info_to_proto(info, &platform))
-            .collect();
+        let widgets = worded_off_the_runtime(&intl(&ctx), move |translations, language| {
+            available
+                .iter()
+                .map(|info| widget_info_to_proto(info, translations, language, &platform))
+                .collect()
+        })
+        .await?;
 
         Response::ok(web::GetAvailableWidgetsResponse { widgets })
     }
@@ -1618,7 +1635,11 @@ impl GrpcSceneManagementService for SceneManagementService {
             .ok_or_else(|| widget_not_found(&intl, uid))?;
 
         let platform = PlatformDescriptor::from(&self.capabilities);
-        Response::ok(widget_info_to_proto(&info, &platform))
+        let manifest = worded_off_the_runtime(&intl, move |translations, language| {
+            widget_info_to_proto(&info, translations, language, &platform)
+        })
+        .await?;
+        Response::ok(manifest)
     }
 
     // ── Scene read RPCs (from config) ──────────────────────────────────
@@ -2320,6 +2341,13 @@ mod tests {
 
     fn english() -> Arc<Intl> {
         bmc_intl::shared_formatter(bmc_intl::Language::EN)
+    }
+
+    fn widget_info_to_proto(
+        info: &crate::widget::WidgetInfo,
+        platform: &PlatformDescriptor,
+    ) -> web::WidgetManifest {
+        super::widget_info_to_proto(info, &Translations::shared(), Language::EN, platform)
     }
 
     fn param_value_from_wire(
@@ -5458,6 +5486,61 @@ mod tests {
         };
         let proto = widget_info_to_proto(&without_icon, &bmc100_platform_descriptor());
         assert_eq!(proto.icon_url, None);
+    }
+
+    #[tokio::test]
+    async fn a_panic_while_wording_a_manifest_is_an_internal_error() {
+        let error = worded_off_the_runtime(&english(), |_, _| panic!("this one is meant"))
+            .await
+            .expect_err("the panic must not count as wording");
+        assert_eq!(error.code, ErrorCode::Internal);
+    }
+
+    #[test]
+    fn a_manifest_is_sent_in_the_language_asked_for() {
+        use std::str::FromStr as _;
+
+        let uid = uuid::Uuid::new_v4();
+        let manifest = bmc_widget_manifest::Manifest::from_str(&format!(
+            r#"{{
+                "uid": "{uid}",
+                "version": "1.0.0",
+                "name": "Probe",
+                "description": "Untranslated",
+                "binary": "bin/test",
+                "supported_viewports": [{{"type":"rectangular","min_width":317,"max_width":317,"min_height":238,"max_height":238}}]
+            }}"#
+        ))
+        .expect("BUG: valid manifest");
+        let name = manifest.texts().swap_remove(0).id();
+        let file = format!(r#"{{"{name}": {{"source": "Probe", "translation": "translated"}}}}"#);
+        let package =
+            bmc_intl::TranslatorFile::new("zh", [1; 32], move || Ok(file.clone().into_bytes()));
+        let info = crate::widget::WidgetInfo {
+            catalog: bmc_intl::WidgetCatalog::shared(Some(&uid.to_string()), vec![package]),
+            ..crate::widget::WidgetInfo::for_test(
+                manifest,
+                std::path::PathBuf::from("/w"),
+                std::path::PathBuf::from("/w/bin/test"),
+                None,
+            )
+        };
+        let packs = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../assets/intl/profile-languages");
+        let (translations, _) = Translations::load(&[packs]);
+        let sent = |language| {
+            super::widget_info_to_proto(
+                &info,
+                &translations,
+                language,
+                &bmc100_platform_descriptor(),
+            )
+        };
+
+        let chinese = sent(Language::ZH);
+        assert_eq!(chinese.name, "translated");
+        assert_eq!(chinese.description, "Untranslated");
+        assert_eq!(sent(Language::EN).name, "Probe");
     }
 
     #[test]

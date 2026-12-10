@@ -1,0 +1,57 @@
+{
+  "K3ebSE81b1": {
+    "source": "Host",
+    "translation": "[Ħǿǿşŧ]",
+    "description": "Anim Stress widget, an option of the setting “Frames”, in the web app's settings and wherever the widget draws it"
+  },
+  "NlVFqnInpN": {
+    "source": "Anim Stress",
+    "translation": "[Ȧƞīḿ Şŧřḗḗşş]",
+    "description": "Anim Stress widget, its name in the web app, kept as written where it is a product's"
+  },
+  "Qsy8N+xMW6": {
+    "source": "Repaints the whole surface every frame, or static content over an animation; benchmark for dynamic-heavy render cost and paint-order banding",
+    "translation": "[Řḗḗƥȧȧīƞŧş ŧħḗḗ ẇħǿǿŀḗḗ şŭŭřƒȧȧƈḗḗ ḗḗṽḗḗřẏ ƒřȧȧḿḗḗ, ǿǿř şŧȧȧŧīƈ ƈǿǿƞŧḗḗƞŧ ǿǿṽḗḗř ȧȧƞ ȧȧƞīḿȧȧŧīǿǿƞ; ƀḗḗƞƈħḿȧȧřķ ƒǿǿř ḓẏƞȧȧḿīƈ-ħḗḗȧȧṽẏ řḗḗƞḓḗḗř ƈǿǿşŧ ȧȧƞḓ ƥȧȧīƞŧ-ǿǿřḓḗḗř ƀȧȧƞḓīƞɠ]",
+    "description": "Anim Stress widget, the one-line description of it in the web app"
+  },
+  "VcH9SqSwPE": {
+    "source": "Scene",
+    "translation": "[Şƈḗḗƞḗḗ]",
+    "description": "Anim Stress widget, the name of a setting in the web app"
+  },
+  "YujuQ6eMxQ": {
+    "source": "Who drives the frames: the guest, re-run every frame to rebuild its tree, or the host, replaying the cached tree while its animations run",
+    "translation": "[Ẇħǿǿ ḓřīṽḗḗş ŧħḗḗ ƒřȧȧḿḗḗş: ŧħḗḗ ɠŭŭḗḗşŧ, řḗḗ-řŭŭƞ ḗḗṽḗḗřẏ ƒřȧȧḿḗḗ ŧǿǿ řḗḗƀŭŭīŀḓ īŧş ŧřḗḗḗḗ, ǿǿř ŧħḗḗ ħǿǿşŧ, řḗḗƥŀȧȧẏīƞɠ ŧħḗḗ ƈȧȧƈħḗḗḓ ŧřḗḗḗḗ ẇħīŀḗḗ īŧş ȧȧƞīḿȧȧŧīǿǿƞş řŭŭƞ]",
+    "description": "Anim Stress widget, the help for the setting “Frames” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "b9NowJOoM0": {
+    "source": "Benchmark",
+    "translation": "[Ɓḗḗƞƈħḿȧȧřķ]",
+    "description": "Anim Stress widget, the short label beside its name in the web app"
+  },
+  "c4hVgifS1E": {
+    "source": "Full surface",
+    "translation": "[Ƒŭŭŀŀ şŭŭřƒȧȧƈḗḗ]",
+    "description": "Anim Stress widget, an option of the setting “Scene”, in the web app's settings and wherever the widget draws it"
+  },
+  "g7/b59DCCV": {
+    "source": "Layered",
+    "translation": "[Ŀȧȧẏḗḗřḗḗḓ]",
+    "description": "Anim Stress widget, an option of the setting “Scene”, in the web app's settings and wherever the widget draws it"
+  },
+  "rwKkKgdBxR": {
+    "source": "What the benchmark paints: the whole surface animating, or static content over and beside an animated strip",
+    "translation": "[Ẇħȧȧŧ ŧħḗḗ ƀḗḗƞƈħḿȧȧřķ ƥȧȧīƞŧş: ŧħḗḗ ẇħǿǿŀḗḗ şŭŭřƒȧȧƈḗḗ ȧȧƞīḿȧȧŧīƞɠ, ǿǿř şŧȧȧŧīƈ ƈǿǿƞŧḗḗƞŧ ǿǿṽḗḗř ȧȧƞḓ ƀḗḗşīḓḗḗ ȧȧƞ ȧȧƞīḿȧȧŧḗḗḓ şŧřīƥ]",
+    "description": "Anim Stress widget, the help for the setting “Scene” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "u9iwp1mwOC": {
+    "source": "Frames",
+    "translation": "[Ƒřȧȧḿḗḗş]",
+    "description": "Anim Stress widget, the name of a setting in the web app"
+  },
+  "v2TV3SPy/4": {
+    "source": "Guest",
+    "translation": "[Ɠŭŭḗḗşŧ]",
+    "description": "Anim Stress widget, an option of the setting “Frames”, in the web app's settings and wherever the widget draws it"
+  }
+}

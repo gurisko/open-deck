@@ -1,0 +1,52 @@
+{
+  "2UvebVD41i": {
+    "source": "Local BOS token",
+    "translation": "[Ŀǿǿƈȧȧŀ ƁǾŞ ŧǿǿķḗḗƞ]",
+    "description": "Miner Info widget, the label of an account picker in the web app"
+  },
+  "3cc08h4inN": {
+    "source": "For a miner elsewhere on your network. Bind an account with the miner''s password; the username is always root. Set the Miner URL to its API. Leave Local BOS token unbound.",
+    "translation": "[Ƒǿǿř ȧȧ ḿīƞḗḗř ḗḗŀşḗḗẇħḗḗřḗḗ ǿǿƞ ẏǿǿŭŭř ƞḗḗŧẇǿǿřķ. Ɓīƞḓ ȧȧƞ ȧȧƈƈǿǿŭŭƞŧ ẇīŧħ ŧħḗḗ ḿīƞḗḗř''ş ƥȧȧşşẇǿǿřḓ; ŧħḗḗ ŭŭşḗḗřƞȧȧḿḗḗ īş ȧȧŀẇȧȧẏş řǿǿǿǿŧ. Şḗḗŧ ŧħḗḗ Ḿīƞḗḗř ŬŘĿ ŧǿǿ īŧş ȦƤĪ. Ŀḗḗȧȧṽḗḗ Ŀǿǿƈȧȧŀ ƁǾŞ ŧǿǿķḗḗƞ ŭŭƞƀǿǿŭŭƞḓ.]",
+    "description": "Miner Info widget, the help under the account picker “Remote miner login” in the web app"
+  },
+  "BYIzojDcfh": {
+    "source": "Info Overload",
+    "translation": "[Īƞƒǿǿ Ǿṽḗḗřŀǿǿȧȧḓ]",
+    "description": "Miner Info widget, the short label beside its name in the web app"
+  },
+  "QtbgwsuXJn": {
+    "source": "BOS REST API base URL of a remote miner, e.g. http://10.0.0.5/api/v1. Used only with Remote miner login; keep http://localhost/api/v1 for this display''s miner.",
+    "translation": "[ƁǾŞ ŘḖŞŦ ȦƤĪ ƀȧȧşḗḗ ŬŘĿ ǿǿƒ ȧȧ řḗḗḿǿǿŧḗḗ ḿīƞḗḗř, ḗḗ.ɠ. ħŧŧƥ://10.0.0.5/ȧȧƥī/ṽ1. Ŭşḗḗḓ ǿǿƞŀẏ ẇīŧħ Řḗḗḿǿǿŧḗḗ ḿīƞḗḗř ŀǿǿɠīƞ; ķḗḗḗḗƥ ħŧŧƥ://ŀǿǿƈȧȧŀħǿǿşŧ/ȧȧƥī/ṽ1 ƒǿǿř ŧħīş ḓīşƥŀȧȧẏ''ş ḿīƞḗḗř.]",
+    "description": "Miner Info widget, the help for the setting “Miner URL” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "STN0zj6+lW": {
+    "source": "Miner URL",
+    "translation": "[Ḿīƞḗḗř ŬŘĿ]",
+    "description": "Miner Info widget, the name of a setting in the web app"
+  },
+  "UJ54Lge4+d": {
+    "source": "Remote miner login",
+    "translation": "[Řḗḗḿǿǿŧḗḗ ḿīƞḗḗř ŀǿǿɠīƞ]",
+    "description": "Miner Info widget, the label of an account picker in the web app"
+  },
+  "UzQrkf1nuF": {
+    "source": "For the miner this display belongs to. Bind the Local BOS API account; the Miner URL is then ignored. Leave Remote miner login unbound.",
+    "translation": "[Ƒǿǿř ŧħḗḗ ḿīƞḗḗř ŧħīş ḓīşƥŀȧȧẏ ƀḗḗŀǿǿƞɠş ŧǿǿ. Ɓīƞḓ ŧħḗḗ Ŀǿǿƈȧȧŀ ƁǾŞ ȦƤĪ ȧȧƈƈǿǿŭŭƞŧ; ŧħḗḗ Ḿīƞḗḗř ŬŘĿ īş ŧħḗḗƞ īɠƞǿǿřḗḗḓ. Ŀḗḗȧȧṽḗḗ Řḗḗḿǿǿŧḗḗ ḿīƞḗḗř ŀǿǿɠīƞ ŭŭƞƀǿǿŭŭƞḓ.]",
+    "description": "Miner Info widget, the help under the account picker “Local BOS token” in the web app"
+  },
+  "f5xmVU88lG": {
+    "source": "Miner Info",
+    "translation": "[Ḿīƞḗḗř Īƞƒǿǿ]",
+    "description": "Miner Info widget, its name in the web app, kept as written where it is a product's"
+  },
+  "mNE9Qp5Qnp": {
+    "source": "Reads one miner''s BOS REST API. Only Braiins OS miners serve this API.\n\n**The miner this display belongs to:** bind **Local BOS token** to the *Local BOS API* account and keep the Miner URL at `http://localhost/api/v1`. No password is needed, and the widget keeps working after you change the miner password.\n\n**Another miner on your network:** set the Miner URL to that miner''s API, for example `http://10.0.0.5/api/v1`, and bind **Remote miner login** to an account holding that miner''s password. The username is always `root`. Leave Local BOS token unbound.\n\nBind exactly one of the two accounts. With neither the widget asks you to bind one; with both it asks you to choose.\n\nThe network figures come from Braiins'' public API, so they need internet access. The miner readings do not.\n\nAdd the widget once per miner to watch several at a time.",
+    "translation": "[Řḗḗȧȧḓş ǿǿƞḗḗ ḿīƞḗḗř''ş ƁǾŞ ŘḖŞŦ ȦƤĪ. Ǿƞŀẏ Ɓřȧȧīīƞş ǾŞ ḿīƞḗḗřş şḗḗřṽḗḗ ŧħīş ȦƤĪ.\n\n**Ŧħḗḗ ḿīƞḗḗř ŧħīş ḓīşƥŀȧȧẏ ƀḗḗŀǿǿƞɠş ŧǿǿ:** ƀīƞḓ **Ŀǿǿƈȧȧŀ ƁǾŞ ŧǿǿķḗḗƞ** ŧǿǿ ŧħḗḗ *Ŀǿǿƈȧȧŀ ƁǾŞ ȦƤĪ* ȧȧƈƈǿǿŭŭƞŧ ȧȧƞḓ ķḗḗḗḗƥ ŧħḗḗ Ḿīƞḗḗř ŬŘĿ ȧȧŧ `ħŧŧƥ://ŀǿǿƈȧȧŀħǿǿşŧ/ȧȧƥī/ṽ1`. Ƞǿǿ ƥȧȧşşẇǿǿřḓ īş ƞḗḗḗḗḓḗḗḓ, ȧȧƞḓ ŧħḗḗ ẇīḓɠḗḗŧ ķḗḗḗḗƥş ẇǿǿřķīƞɠ ȧȧƒŧḗḗř ẏǿǿŭŭ ƈħȧȧƞɠḗḗ ŧħḗḗ ḿīƞḗḗř ƥȧȧşşẇǿǿřḓ.\n\n**Ȧƞǿǿŧħḗḗř ḿīƞḗḗř ǿǿƞ ẏǿǿŭŭř ƞḗḗŧẇǿǿřķ:** şḗḗŧ ŧħḗḗ Ḿīƞḗḗř ŬŘĿ ŧǿǿ ŧħȧȧŧ ḿīƞḗḗř''ş ȦƤĪ, ƒǿǿř ḗḗẋȧȧḿƥŀḗḗ `ħŧŧƥ://10.0.0.5/ȧȧƥī/ṽ1`, ȧȧƞḓ ƀīƞḓ **Řḗḗḿǿǿŧḗḗ ḿīƞḗḗř ŀǿǿɠīƞ** ŧǿǿ ȧȧƞ ȧȧƈƈǿǿŭŭƞŧ ħǿǿŀḓīƞɠ ŧħȧȧŧ ḿīƞḗḗř''ş ƥȧȧşşẇǿǿřḓ. Ŧħḗḗ ŭŭşḗḗřƞȧȧḿḗḗ īş ȧȧŀẇȧȧẏş `řǿǿǿǿŧ`. Ŀḗḗȧȧṽḗḗ Ŀǿǿƈȧȧŀ ƁǾŞ ŧǿǿķḗḗƞ ŭŭƞƀǿǿŭŭƞḓ.\n\nƁīƞḓ ḗḗẋȧȧƈŧŀẏ ǿǿƞḗḗ ǿǿƒ ŧħḗḗ ŧẇǿǿ ȧȧƈƈǿǿŭŭƞŧş. Ẇīŧħ ƞḗḗīŧħḗḗř ŧħḗḗ ẇīḓɠḗḗŧ ȧȧşķş ẏǿǿŭŭ ŧǿǿ ƀīƞḓ ǿǿƞḗḗ; ẇīŧħ ƀǿǿŧħ īŧ ȧȧşķş ẏǿǿŭŭ ŧǿǿ ƈħǿǿǿǿşḗḗ.\n\nŦħḗḗ ƞḗḗŧẇǿǿřķ ƒīɠŭŭřḗḗş ƈǿǿḿḗḗ ƒřǿǿḿ Ɓřȧȧīīƞş'' ƥŭŭƀŀīƈ ȦƤĪ, şǿǿ ŧħḗḗẏ ƞḗḗḗḗḓ īƞŧḗḗřƞḗḗŧ ȧȧƈƈḗḗşş. Ŧħḗḗ ḿīƞḗḗř řḗḗȧȧḓīƞɠş ḓǿǿ ƞǿǿŧ.\n\nȦḓḓ ŧħḗḗ ẇīḓɠḗḗŧ ǿǿƞƈḗḗ ƥḗḗř ḿīƞḗḗř ŧǿǿ ẇȧȧŧƈħ şḗḗṽḗḗřȧȧŀ ȧȧŧ ȧȧ ŧīḿḗḗ.]",
+    "description": "Miner Info widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "xIjTjMjAOX": {
+    "source": "One miner''s readings beside Bitcoin network stats and a 1d price chart",
+    "translation": "[Ǿƞḗḗ ḿīƞḗḗř''ş řḗḗȧȧḓīƞɠş ƀḗḗşīḓḗḗ Ɓīŧƈǿǿīƞ ƞḗḗŧẇǿǿřķ şŧȧȧŧş ȧȧƞḓ ȧȧ 1ḓ ƥřīƈḗḗ ƈħȧȧřŧ]",
+    "description": "Miner Info widget, the one-line description of it in the web app"
+  }
+}

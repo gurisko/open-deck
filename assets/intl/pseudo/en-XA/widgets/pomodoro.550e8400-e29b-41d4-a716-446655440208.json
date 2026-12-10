@@ -29,6 +29,11 @@
     "translation": "[Şȧȧṽḗḗ]",
     "description": "Pomodoro widget, settings dialog, button keeping the durations as set"
   },
+  "ageWWXli7S": {
+    "source": "Focus timer",
+    "translation": "[Ƒǿǿƈŭŭş ŧīḿḗḗř]",
+    "description": "Pomodoro widget, the short label beside its name in the web app"
+  },
   "cPSC4pMF0z": {
     "source": "{total, plural, one {{total} pomodoro today} other {{total} pomodoros today}}",
     "translation": "[{total, plural, one {{total} ƥǿǿḿǿǿḓǿǿřǿǿ ŧǿǿḓȧȧẏ} other {{total} ƥǿǿḿǿǿḓǿǿřǿǿş ŧǿǿḓȧȧẏ}}]",
@@ -43,6 +48,16 @@
     "source": "Work",
     "translation": "[Ẇǿǿřķ]",
     "description": "Pomodoro widget, settings dialog, label of how long a work session lasts"
+  },
+  "hlJPgVvzXO": {
+    "source": "Pomodoro",
+    "translation": "[Ƥǿǿḿǿǿḓǿǿřǿǿ]",
+    "description": "Pomodoro widget, its name in the web app, kept as written where it is a product's"
+  },
+  "iQomSLxwPc": {
+    "source": "Pomodoro timer with LED phase feedback and daily session tracking",
+    "translation": "[Ƥǿǿḿǿǿḓǿǿřǿǿ ŧīḿḗḗř ẇīŧħ ĿḖḒ ƥħȧȧşḗḗ ƒḗḗḗḗḓƀȧȧƈķ ȧȧƞḓ ḓȧȧīŀẏ şḗḗşşīǿǿƞ ŧřȧȧƈķīƞɠ]",
+    "description": "Pomodoro widget, the one-line description of it in the web app"
   },
   "rKr7DWxAXE": {
     "source": "Long break",

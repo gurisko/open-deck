@@ -18,13 +18,15 @@
 # under any terms, and such a grant shall be considered distinct from
 # the grant above.
 
-# The catalog of the widgets with nothing compiled, for a bmc-mock that renders none:
-# each widget's manifest and icon, with a stub standing in for each of its programs.
+# The catalog of the widgets with nothing compiled, for a bmc-mock
+# that renders none: each widget's manifest, icon and translations,
+# with a stub standing in for each of its programs.
 { lib
 , runCommand
 , writeShellScript
 , widgets
 , wasmWidgetCatalog
+, wasmAssets
 }:
 let
   inherit (import ./public-asset.nix { inherit lib; }) mkPublicIcon;
@@ -40,6 +42,7 @@ let
     let
       parsed = builtins.fromJSON (builtins.readFile manifest);
       icon = parsed.icon or null;
+      lang = dirOf manifest + "/lang";
       programs = [ parsed.binary ] ++ map (program: program.path) (lib.attrValues (parsed.programs or { }));
     in
     ''
@@ -47,6 +50,10 @@ let
       install -D -m644 ${manifest} "$base/manifest.json"
       ${lib.optionalString (icon != null) ''
         install -D -m644 ${mkPublicIcon manifest icon} "$base/${icon}"
+      ''}
+      ${lib.optionalString (builtins.pathExists lang) ''
+        ${wasmAssets}/bin/bmc-wasm-assets pack-translator-files \
+          --lang-dir ${lang} --asset-root "$base/lib/assets"
       ''}
       ${lib.concatMapStrings (path: ''
         install -D -m755 ${stub} "$base/${path}"

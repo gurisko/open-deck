@@ -63,7 +63,7 @@ pub fn run(surfaces: &[SurfaceName], repo: &Path) -> Result<ExitCode, String> {
 /// The extraction's failure, or a translator
 /// file that cannot be read, written or removed.
 pub fn extract_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Refused>, String> {
-    let extracted = formatjs::extract(surface, id_pattern)?;
+    let extracted = surface.messages(&formatjs::extract(surface, id_pattern)?);
     let Judged { files, refused } = surface.translators.judged()?;
     for translator_file in &files {
         let merged = translator::merge(&extracted, &translator::read_entries(translator_file)?);

@@ -1,0 +1,17 @@
+{
+  "/d0aBb4U1o": {
+    "source": "Metronome",
+    "translation": "[Ḿḗḗŧřǿǿƞǿǿḿḗḗ]",
+    "description": "Metronome widget, its name in the web app, kept as written where it is a product's"
+  },
+  "2p4PF7D51X": {
+    "source": "Tap-to-tempo metronome with audible click track",
+    "translation": "[Ŧȧȧƥ-ŧǿǿ-ŧḗḗḿƥǿǿ ḿḗḗŧřǿǿƞǿǿḿḗḗ ẇīŧħ ȧȧŭŭḓīƀŀḗḗ ƈŀīƈķ ŧřȧȧƈķ]",
+    "description": "Metronome widget, the one-line description of it in the web app"
+  },
+  "R/9GQkjeSB": {
+    "source": "Tempo",
+    "translation": "[Ŧḗḗḿƥǿǿ]",
+    "description": "Metronome widget, the short label beside its name in the web app"
+  }
+}

@@ -24,8 +24,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use bmc_intl::{Digest, TranslatorFile};
-use bmc_intl_pattern::{MAX_PATTERN_BYTES_FILED, MAX_PATTERN_BYTES_SENT};
+use bmc_intl_pattern::{MAX_PATTERN_BYTES_FILED, MAX_PATTERN_BYTES_SENT, literal_pattern};
 use bmc_shared_utils::language::Language;
+use bmc_widget_manifest::Manifest;
 use clap::ValueEnum;
 use icu_locale::LocaleFallbacker;
 use icu_locale::fallback::LocaleFallbackConfig;
@@ -33,7 +34,7 @@ use icu_locale_core::LanguageIdentifier;
 use serde::Deserialize;
 
 use crate::console;
-use crate::translator::{ByLanguage, read_entries};
+use crate::translator::{ByLanguage, Extracted, Extraction, read_entries};
 
 /// The BMC application's own language packs, one `<key>/` directory per language.
 pub const PROFILE_PACKS: &str = "assets/intl/profile-languages";
@@ -213,6 +214,8 @@ pub struct Surface {
     pub name: String,
     /// Globs of the sources, as `formatjs extract` takes them.
     pub sources: Vec<String>,
+    /// The messages of a widget's manifest, beside those of its sources.
+    pub manifest: Extraction,
     pub translators: Translators,
     /// The pseudo-locale's translator file for the surface,
     /// which `intl extract` writes whole.
@@ -221,12 +224,33 @@ pub struct Surface {
     pub ignore: Vec<String>,
     /// What brings the surface's translator files up to date.
     pub fix_command: String,
-    /// The longest English whose translations a device uses.
+    /// The longest English of the sources whose translations a device uses.
     /// A device shows a widget's longer English as written.
     pub max_english_bytes: usize,
 }
 
 impl Surface {
+    /// Every message of the surface, `extracted` being those of its sources.
+    #[must_use]
+    pub fn messages(&self, extracted: &Extraction) -> Extraction {
+        let mut messages = self.manifest.clone();
+        messages.extend(extracted.clone());
+        messages
+    }
+
+    /// [`Self::messages`] split by the longest English each may have.
+    /// A manifest's that no source declares is never sent to the host,
+    /// so only a translator file's limit binds it.
+    #[must_use]
+    pub fn limited(&self, extracted: &Extraction) -> Vec<(Extraction, usize)> {
+        let mut manifest = self.manifest.clone();
+        manifest.retain(|id, _| !extracted.contains_key(id));
+        vec![
+            (extracted.clone(), self.max_english_bytes),
+            (manifest, MAX_PATTERN_BYTES_FILED),
+        ]
+    }
+
     /// The warning for a surface with nothing to translate yet.
     #[must_use]
     pub fn no_messages(&self) -> String {
@@ -453,6 +477,7 @@ fn surfaces_named(name: SurfaceName, repo: &Path) -> Result<Vec<Surface>, String
                     .display()
                     .to_string(),
             ],
+            manifest: Extraction::new(),
             translators: Translators::Packs {
                 root: repo.join(PROFILE_PACKS),
                 file_name: "web.json",
@@ -472,6 +497,7 @@ fn host_surface(repo: &Path, packages: &[Package]) -> Surface {
     Surface {
         name: "host".to_owned(),
         sources: sources_of(&crates),
+        manifest: Extraction::new(),
         translators: Translators::Packs {
             root: repo.join(PROFILE_PACKS),
             file_name: "system.json",
@@ -514,22 +540,28 @@ fn found_in(repo: &Path, members: &[Package]) -> Result<Vec<Found>, String> {
         if !manifest.is_file() {
             continue;
         }
-        let uid = widget_uid(&manifest)?;
+        let manifest = load_manifest(&manifest)?;
+        let uid = widget_uid(&manifest);
         found.push(Found {
             dir: relative(repo, widget.dir()).to_owned(),
-            surface: widget_surface(repo, widget, members, &uid),
+            surface: Surface {
+                manifest: manifest_messages(&manifest),
+                ..widget_surface(repo, widget, members, &uid)
+            },
             uid,
         });
     }
     Ok(found)
 }
 
-/// The surface of `widget`, one of the workspace's `members`, whose manifest names `uid`.
+/// The surface of `widget`, one of the workspace's `members`,
+/// whose manifest names `uid`, less that manifest's messages.
 fn widget_surface(repo: &Path, widget: &Package, members: &[Package], uid: &str) -> Surface {
     let crates = widget_crates(widget, members);
     Surface {
         name: widget.name.clone(),
         sources: sources_of(&crates),
+        manifest: Extraction::new(),
         translators: Translators::Dir(widget.dir().join("lang")),
         pseudo_file: widget_pseudo_dir(repo).join(format!("{}.{uid}.json", widget.name)),
         ignore: test_files_of(&crates),
@@ -595,16 +627,33 @@ fn widget_crates<'a>(widget: &'a Package, members: &'a [Package]) -> Vec<&'a Pac
     reached
 }
 
-/// The uid in canonical form, the only one
-/// a device files a widget's translations under.
-///
 /// # Errors
 /// Why the manifest does not load.
-fn widget_uid(manifest: &Path) -> Result<String, String> {
-    let text = std::fs::read_to_string(manifest).map_err(|error| console::at(manifest, error))?;
-    text.parse::<bmc_widget_manifest::Manifest>()
-        .map(|loaded| loaded.uid.hyphenated().to_string())
-        .map_err(|error| console::at(manifest, error))
+fn load_manifest(path: &Path) -> Result<Manifest, String> {
+    let text = std::fs::read_to_string(path).map_err(|error| console::at(path, error))?;
+    text.parse().map_err(|error| console::at(path, error))
+}
+
+/// The uid in canonical form, the only one
+/// a device files a widget's translations under.
+fn widget_uid(manifest: &Manifest) -> String {
+    manifest.uid.hyphenated().to_string()
+}
+
+/// A manifest's texts as messages, under the ids a device looks them up by.
+fn manifest_messages(manifest: &Manifest) -> Extraction {
+    manifest
+        .texts()
+        .into_iter()
+        .map(|text| {
+            let id = text.id();
+            let extracted = Extracted {
+                message: literal_pattern(&text.english),
+                description: Some(text.description),
+            };
+            (id, extracted)
+        })
+        .collect()
 }
 
 /// Every member of the workspace `manifest` roots,
@@ -671,6 +720,7 @@ pub fn probe_surface(root: &Path, sources: &str) -> Surface {
     Surface {
         name: "probe".to_owned(),
         sources: vec![root.join(sources).display().to_string()],
+        manifest: Extraction::new(),
         translators: Translators::Packs {
             root: root.join("packs"),
             file_name: "system.json",
@@ -692,6 +742,10 @@ pub fn probe_translator_file(root: &Path, language: &str) -> PathBuf {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+
+    use bmc_widget_manifest::ManifestText;
+
     use super::*;
 
     fn package(
@@ -893,13 +947,38 @@ mod tests {
     }
 
     #[test]
+    fn a_widget_found_has_its_manifests_texts_for_messages() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let repo = dir.path();
+        let probe = member(&repo.join("widgets-wasm"), "probe", &[]);
+        write_manifest(probe.dir(), "550e8400-e29b-41d4-a716-446655440000");
+        let found =
+            found_in(repo, std::slice::from_ref(&probe)).expect("BUG: the fixture manifest loads");
+        let filed: BTreeSet<(&str, &str)> = found[0]
+            .surface
+            .manifest
+            .iter()
+            .map(|(id, extracted)| (&**id, &*extracted.message))
+            .collect();
+        let manifest = load_manifest(&probe.dir().join("manifest.json"))
+            .expect("BUG: the fixture manifest loads");
+        let ids: Vec<String> = manifest.texts().iter().map(ManifestText::id).collect();
+        assert_eq!(
+            filed,
+            BTreeSet::from([(&*ids[0], "Probe"), (&*ids[1], "The probe''s fixture")]),
+            "plain text is filed as a pattern that says it"
+        );
+    }
+
+    #[test]
     fn a_widget_uid_is_filed_in_canonical_form() {
         let uid = "550e8400-e29b-41d4-a716-446655440000";
         let dir = tempfile::tempdir().expect("BUG: a temporary directory");
-        let manifest = write_manifest(dir.path(), &uid.to_uppercase());
+        let manifest = load_manifest(&write_manifest(dir.path(), &uid.to_uppercase()))
+            .expect("BUG: the fixture manifest loads");
         assert_eq!(
             widget_uid(&manifest),
-            Ok(uid.to_owned()),
+            uid,
             "a device looks the uid up in lowercase only"
         );
     }
@@ -910,7 +989,7 @@ mod tests {
             "uid": uid,
             "version": "0.1.0",
             "name": "Probe",
-            "description": "Fixture",
+            "description": "The probe's fixture",
             "binary": "bin/probe",
             "supported_viewports": [{
                 "type": "rectangular",

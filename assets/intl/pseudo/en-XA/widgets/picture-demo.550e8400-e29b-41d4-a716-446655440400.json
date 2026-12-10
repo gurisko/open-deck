@@ -1,0 +1,27 @@
+{
+  "+izGyTwz7p": {
+    "source": "Picture",
+    "translation": "[Ƥīƈŧŭŭřḗḗ]",
+    "description": "Picture Demo widget, the name of a setting in the web app"
+  },
+  "MqJD6HpdUs": {
+    "source": "Shows the picture a file param names, filling the widget",
+    "translation": "[Şħǿǿẇş ŧħḗḗ ƥīƈŧŭŭřḗḗ ȧȧ ƒīŀḗḗ ƥȧȧřȧȧḿ ƞȧȧḿḗḗş, ƒīŀŀīƞɠ ŧħḗḗ ẇīḓɠḗḗŧ]",
+    "description": "Picture Demo widget, the one-line description of it in the web app"
+  },
+  "NMp6Hrk6yk": {
+    "source": "The picture the widget shows",
+    "translation": "[Ŧħḗḗ ƥīƈŧŭŭřḗḗ ŧħḗḗ ẇīḓɠḗḗŧ şħǿǿẇş]",
+    "description": "Picture Demo widget, the help for the setting “Picture” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "p3fUCU6Q5j": {
+    "source": "File param showcase",
+    "translation": "[Ƒīŀḗḗ ƥȧȧřȧȧḿ şħǿǿẇƈȧȧşḗḗ]",
+    "description": "Picture Demo widget, the short label beside its name in the web app"
+  },
+  "suyG51QOy8": {
+    "source": "Picture Demo",
+    "translation": "[Ƥīƈŧŭŭřḗḗ Ḓḗḗḿǿǿ]",
+    "description": "Picture Demo widget, its name in the web app, kept as written where it is a product's"
+  }
+}

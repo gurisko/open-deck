@@ -100,16 +100,36 @@ impl PackageAssetStore {
         &self.root
     }
 
+    fn directory(&self, kind: PackageAssetKind) -> PathBuf {
+        self.root.join("v1").join(kind.as_str())
+    }
+
+    /// The assets of `kind` the package holds,
+    /// none where it has no such directory.
+    ///
+    /// # Errors
+    /// The filesystem's, when the directory cannot be listed.
+    pub fn ids(&self, kind: PackageAssetKind) -> std::io::Result<Vec<PackageAssetId>> {
+        let entries = match fs::read_dir(self.directory(kind)) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(error) => return Err(error),
+        };
+        let mut ids = Vec::new();
+        for entry in entries {
+            let name = entry?.file_name();
+            let id = name.to_str().and_then(|name| name.strip_suffix(".asset"));
+            ids.extend(id.and_then(|id| id.parse::<PackageAssetId>().ok()));
+        }
+        Ok(ids)
+    }
+
     pub fn load(
         &self,
         kind: PackageAssetKind,
         id: PackageAssetId,
     ) -> Result<Vec<u8>, PackageAssetError> {
-        let path = self
-            .root
-            .join("v1")
-            .join(kind.as_str())
-            .join(format!("{id}.asset"));
+        let path = self.directory(kind).join(format!("{id}.asset"));
         let metadata =
             fs::symlink_metadata(&path).map_err(|source| PackageAssetError::Inspect {
                 path: path.clone(),
@@ -223,6 +243,20 @@ mod tests {
             store.load(PackageAssetKind::Svg, id),
             Err(PackageAssetError::DigestMismatch { .. })
         ));
+    }
+
+    #[test]
+    fn only_assets_of_the_kind_asked_for_are_listed() {
+        let directory = tempdir().expect("BUG: create package asset test directory");
+        let svg = write_asset(directory.path(), PackageAssetKind::Svg, b"compiled svg");
+        write_asset(directory.path(), PackageAssetKind::Mesh, b"mesh");
+        fs::write(directory.path().join("v1/svg/README.asset"), b"")
+            .expect("BUG: write a file that is no asset");
+        let store = PackageAssetStore::new(directory.path());
+        let listed = |kind| store.ids(kind).expect("a package directory should list");
+
+        assert_eq!(listed(PackageAssetKind::Svg), [svg]);
+        assert_eq!(listed(PackageAssetKind::Audio), []);
     }
 
     #[test]

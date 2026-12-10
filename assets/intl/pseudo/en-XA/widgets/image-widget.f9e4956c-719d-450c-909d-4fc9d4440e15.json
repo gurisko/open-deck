@@ -1,0 +1,57 @@
+{
+  "IkPSTgdUi0": {
+    "source": "How often to re-fetch the image",
+    "translation": "[Ħǿǿẇ ǿǿƒŧḗḗƞ ŧǿǿ řḗḗ-ƒḗḗŧƈħ ŧħḗḗ īḿȧȧɠḗḗ]",
+    "description": "Online Image widget, the help for the setting “Refresh interval (seconds)” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "MgDnxptiQD": {
+    "source": "Refresh interval (seconds)",
+    "translation": "[Řḗḗƒřḗḗşħ īƞŧḗḗřṽȧȧŀ (şḗḗƈǿǿƞḓş)]",
+    "description": "Online Image widget, the name of a setting in the web app"
+  },
+  "SuQfnz/gOM": {
+    "source": "Online Image",
+    "translation": "[Ǿƞŀīƞḗḗ Īḿȧȧɠḗḗ]",
+    "description": "Online Image widget, its name in the web app, kept as written where it is a product's"
+  },
+  "TtpM6lZMGs": {
+    "source": "Image link",
+    "translation": "[Īḿȧȧɠḗḗ ŀīƞķ]",
+    "description": "Online Image widget, the name of a setting in the web app"
+  },
+  "ZEsyfvZVyg": {
+    "source": "Fill — crop to edges",
+    "translation": "[Ƒīŀŀ — ƈřǿǿƥ ŧǿǿ ḗḗḓɠḗḗş]",
+    "description": "Online Image widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
+  },
+  "bmqxtMcOww": {
+    "source": "Shows an image fitted to the widget.\n\n**Formats:** PNG, JPEG, WebP, GIF, BMP, TIFF, QOI, PNM, HDR and farbfeld, detected from the file contents rather than the link. Animated sources such as GIF and WebP show their first frame.\n\n**Server-side sizing:** put `'{{'width'}}'` and `'{{'height'}}'` in the link and they''re replaced with the widget''s pixel size before fetching — e.g. `?w='{{'width'}}'&h='{{'height'}}'`. Cooperative servers return a right-sized image; otherwise the device downscales it.",
+    "translation": "[Şħǿǿẇş ȧȧƞ īḿȧȧɠḗḗ ƒīŧŧḗḗḓ ŧǿǿ ŧħḗḗ ẇīḓɠḗḗŧ.\n\n**Ƒǿǿřḿȧȧŧş:** ƤȠƓ, ĴƤḖƓ, ẆḗḗƀƤ, ƓĪƑ, ƁḾƤ, ŦĪƑƑ, ɊǾĪ, ƤȠḾ, ĦḒŘ ȧȧƞḓ ƒȧȧřƀƒḗḗŀḓ, ḓḗḗŧḗḗƈŧḗḗḓ ƒřǿǿḿ ŧħḗḗ ƒīŀḗḗ ƈǿǿƞŧḗḗƞŧş řȧȧŧħḗḗř ŧħȧȧƞ ŧħḗḗ ŀīƞķ. Ȧƞīḿȧȧŧḗḗḓ şǿǿŭŭřƈḗḗş şŭŭƈħ ȧȧş ƓĪƑ ȧȧƞḓ ẆḗḗƀƤ şħǿǿẇ ŧħḗḗīř ƒīřşŧ ƒřȧȧḿḗḗ.\n\n**Şḗḗřṽḗḗř-şīḓḗḗ şīẑīƞɠ:** ƥŭŭŧ `'{{'ẇīḓŧħ'}}'` ȧȧƞḓ `'{{'ħḗḗīɠħŧ'}}'` īƞ ŧħḗḗ ŀīƞķ ȧȧƞḓ ŧħḗḗẏ''řḗḗ řḗḗƥŀȧȧƈḗḗḓ ẇīŧħ ŧħḗḗ ẇīḓɠḗḗŧ''ş ƥīẋḗḗŀ şīẑḗḗ ƀḗḗƒǿǿřḗḗ ƒḗḗŧƈħīƞɠ — ḗḗ.ɠ. `?ẇ='{{'ẇīḓŧħ'}}'&ħ='{{'ħḗḗīɠħŧ'}}'`. Ƈǿǿǿǿƥḗḗřȧȧŧīṽḗḗ şḗḗřṽḗḗřş řḗḗŧŭŭřƞ ȧȧ řīɠħŧ-şīẑḗḗḓ īḿȧȧɠḗḗ; ǿǿŧħḗḗřẇīşḗḗ ŧħḗḗ ḓḗḗṽīƈḗḗ ḓǿǿẇƞşƈȧȧŀḗḗş īŧ.]",
+    "description": "Online Image widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "exQtQJ3wfM": {
+    "source": "Link to the image to display, for example https://example.com/image.jpeg",
+    "translation": "[Ŀīƞķ ŧǿǿ ŧħḗḗ īḿȧȧɠḗḗ ŧǿǿ ḓīşƥŀȧȧẏ, ƒǿǿř ḗḗẋȧȧḿƥŀḗḗ ħŧŧƥş://ḗḗẋȧȧḿƥŀḗḗ.ƈǿǿḿ/īḿȧȧɠḗḗ.ĵƥḗḗɠ]",
+    "description": "Online Image widget, the help for the setting “Image link” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "lKR/Z4g4Rh": {
+    "source": "Fit — whole image",
+    "translation": "[Ƒīŧ — ẇħǿǿŀḗḗ īḿȧȧɠḗḗ]",
+    "description": "Online Image widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
+  },
+  "y8DpBGXzIj": {
+    "source": "Sizing",
+    "translation": "[Şīẑīƞɠ]",
+    "description": "Online Image widget, the name of a setting in the web app"
+  },
+  "yD8E4zN/i6": {
+    "source": "Fit the whole image (letterboxed), or fill the widget and crop the overflow",
+    "translation": "[Ƒīŧ ŧħḗḗ ẇħǿǿŀḗḗ īḿȧȧɠḗḗ (ŀḗḗŧŧḗḗřƀǿǿẋḗḗḓ), ǿǿř ƒīŀŀ ŧħḗḗ ẇīḓɠḗḗŧ ȧȧƞḓ ƈřǿǿƥ ŧħḗḗ ǿǿṽḗḗřƒŀǿǿẇ]",
+    "description": "Online Image widget, the help for the setting “Sizing” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "zclqswfLUf": {
+    "source": "Display an image from a link that will be loaded periodically",
+    "translation": "[Ḓīşƥŀȧȧẏ ȧȧƞ īḿȧȧɠḗḗ ƒřǿǿḿ ȧȧ ŀīƞķ ŧħȧȧŧ ẇīŀŀ ƀḗḗ ŀǿǿȧȧḓḗḗḓ ƥḗḗřīǿǿḓīƈȧȧŀŀẏ]",
+    "description": "Online Image widget, the one-line description of it in the web app"
+  }
+}

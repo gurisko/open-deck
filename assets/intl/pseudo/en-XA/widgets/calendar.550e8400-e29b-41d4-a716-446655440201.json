@@ -1,0 +1,17 @@
+{
+  "Cfjk+LMOIE": {
+    "source": "Calendar",
+    "translation": "[Ƈȧȧŀḗḗƞḓȧȧř]",
+    "description": "Calendar widget, its name in the web app, kept as written where it is a product's"
+  },
+  "iqRO9vtZSp": {
+    "source": "iCal agenda view of upcoming events",
+    "translation": "[īƇȧȧŀ ȧȧɠḗḗƞḓȧȧ ṽīḗḗẇ ǿǿƒ ŭŭƥƈǿǿḿīƞɠ ḗḗṽḗḗƞŧş]",
+    "description": "Calendar widget, the one-line description of it in the web app"
+  },
+  "putxk6+FGK": {
+    "source": "Agenda",
+    "translation": "[Ȧɠḗḗƞḓȧȧ]",
+    "description": "Calendar widget, the short label beside its name in the web app"
+  }
+}

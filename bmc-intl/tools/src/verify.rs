@@ -152,7 +152,9 @@ pub fn summary(surface: &str, checked: &[Checked]) -> String {
 /// # Errors
 /// The extraction's failure, or a translator file that cannot be read.
 pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked>, String> {
-    let extracted = formatjs::extract(surface, id_pattern)?;
+    let sources = formatjs::extract(surface, id_pattern)?;
+    let extracted = surface.messages(&sources);
+    let limited = surface.limited(&sources);
     let fix = console::command(&surface.fix_command);
     let Translations {
         entries: by_language,
@@ -167,11 +169,7 @@ pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked
         .iter()
         .map(|(language, entries)| {
             let mut problems = translator::stale_entries(&extracted, entries, &fix);
-            problems.extend(check::translations(
-                &extracted,
-                entries,
-                surface.max_english_bytes,
-            ));
+            problems.extend(translation_problems(&limited, entries));
             Checked {
                 file: surface.translators.file(language),
                 language: language.clone(),
@@ -192,8 +190,10 @@ pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked
         }
     }));
     let pseudo = translator::read_entries(&surface.pseudo_file)?;
-    let mut problems = pseudo_problems(&extracted, &pseudo, &fix, surface.max_english_bytes);
-    problems.extend(check::english(&extracted, surface.max_english_bytes));
+    let mut problems = pseudo_problems(&extracted, &limited, &pseudo, &fix);
+    for (messages, max_english_bytes) in &limited {
+        problems.extend(check::english(messages, *max_english_bytes));
+    }
     checked.push(Checked {
         problems,
         file: surface.pseudo_file.clone(),
@@ -209,9 +209,9 @@ pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked
 /// An entry respelled past what a device parses is left to [`check::english`].
 fn pseudo_problems(
     extracted: &translator::Extraction,
+    limited: &[(translator::Extraction, usize)],
     entries: &translator::Entries,
     fix: &str,
-    max_english_bytes: usize,
 ) -> Vec<String> {
     let mut problems = translator::stale_pseudo(extracted, entries, fix);
     let parsed: translator::Entries = entries
@@ -223,8 +223,22 @@ fn pseudo_problems(
         })
         .map(|(id, entry)| (id.clone(), entry.clone()))
         .collect();
-    problems.extend(check::translations(extracted, &parsed, max_english_bytes));
+    problems.extend(translation_problems(limited, &parsed));
     problems
+}
+
+/// What [`check::translations`] finds,
+/// each group of messages under its own limit.
+fn translation_problems(
+    limited: &[(translator::Extraction, usize)],
+    entries: &translator::Entries,
+) -> Vec<String> {
+    limited
+        .iter()
+        .flat_map(|(messages, max_english_bytes)| {
+            check::translations(messages, entries, *max_english_bytes)
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -239,12 +253,8 @@ mod tests {
         if let Some(entry) = entries.get_mut("aaa") {
             entry.translation = Some("[Ħḗḗŀŀǿǿ]".to_owned());
         }
-        let problems = pseudo_problems(
-            &extracted,
-            &entries,
-            "fix",
-            bmc_intl_pattern::MAX_PATTERN_BYTES_FILED,
-        );
+        let limited = [(extracted.clone(), bmc_intl_pattern::MAX_PATTERN_BYTES_FILED)];
+        let problems = pseudo_problems(&extracted, &limited, &entries, "fix");
         assert!(
             problems
                 .iter()
@@ -258,13 +268,9 @@ mod tests {
         let long = "x".repeat(4_096);
         let extracted = Extraction::from([("aaa".to_owned(), Extracted::new(&long))]);
         let entries = pseudo_entries(&extracted);
+        let limited = [(extracted.clone(), bmc_intl_pattern::MAX_PATTERN_BYTES_FILED)];
         assert_eq!(
-            pseudo_problems(
-                &extracted,
-                &entries,
-                "fix",
-                bmc_intl_pattern::MAX_PATTERN_BYTES_FILED
-            ),
+            pseudo_problems(&extracted, &limited, &entries, "fix"),
             Vec::<String>::new()
         );
         assert_eq!(

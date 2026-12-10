@@ -1,0 +1,52 @@
+{
+  "9AkdeLVICE": {
+    "source": "How long each photo stays up",
+    "translation": "[Ħǿǿẇ ŀǿǿƞɠ ḗḗȧȧƈħ ƥħǿǿŧǿǿ şŧȧȧẏş ŭŭƥ]",
+    "description": "Photo Frame widget, the help for the setting “Interval (seconds)” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "9AnwUKUFAq": {
+    "source": "Interval (seconds)",
+    "translation": "[Īƞŧḗḗřṽȧȧŀ (şḗḗƈǿǿƞḓş)]",
+    "description": "Photo Frame widget, the name of a setting in the web app"
+  },
+  "AYbsL6F7d6": {
+    "source": "A slideshow of your photos",
+    "translation": "[Ȧ şŀīḓḗḗşħǿǿẇ ǿǿƒ ẏǿǿŭŭř ƥħǿǿŧǿǿş]",
+    "description": "Photo Frame widget, the one-line description of it in the web app"
+  },
+  "CG0mIyPRuI": {
+    "source": "The photos the frame shows, in order",
+    "translation": "[Ŧħḗḗ ƥħǿǿŧǿǿş ŧħḗḗ ƒřȧȧḿḗḗ şħǿǿẇş, īƞ ǿǿřḓḗḗř]",
+    "description": "Photo Frame widget, the help for the setting “Photos” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "IvIcySHznM": {
+    "source": "Fit each whole photo (letterboxed), or fill the widget and crop the overflow",
+    "translation": "[Ƒīŧ ḗḗȧȧƈħ ẇħǿǿŀḗḗ ƥħǿǿŧǿǿ (ŀḗḗŧŧḗḗřƀǿǿẋḗḗḓ), ǿǿř ƒīŀŀ ŧħḗḗ ẇīḓɠḗḗŧ ȧȧƞḓ ƈřǿǿƥ ŧħḗḗ ǿǿṽḗḗřƒŀǿǿẇ]",
+    "description": "Photo Frame widget, the help for the setting “Sizing” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "QhNswZZinU": {
+    "source": "Photos",
+    "translation": "[Ƥħǿǿŧǿǿş]",
+    "description": "Photo Frame widget, the name of a setting in the web app"
+  },
+  "Vm1JXjK2/Q": {
+    "source": "Photo Frame",
+    "translation": "[Ƥħǿǿŧǿǿ Ƒřȧȧḿḗḗ]",
+    "description": "Photo Frame widget, its name in the web app, kept as written where it is a product's"
+  },
+  "ZEsyfvZVyg": {
+    "source": "Fill — crop to edges",
+    "translation": "[Ƒīŀŀ — ƈřǿǿƥ ŧǿǿ ḗḗḓɠḗḗş]",
+    "description": "Photo Frame widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
+  },
+  "lKR/Z4g4Rh": {
+    "source": "Fit — whole image",
+    "translation": "[Ƒīŧ — ẇħǿǿŀḗḗ īḿȧȧɠḗḗ]",
+    "description": "Photo Frame widget, an option of the setting “Sizing”, in the web app's settings and wherever the widget draws it"
+  },
+  "y8DpBGXzIj": {
+    "source": "Sizing",
+    "translation": "[Şīẑīƞɠ]",
+    "description": "Photo Frame widget, the name of a setting in the web app"
+  }
+}

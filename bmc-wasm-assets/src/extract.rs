@@ -21,7 +21,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
 use bmc_ui::{
@@ -34,7 +34,10 @@ use walkdir::WalkDir;
 use wasmparser::{Parser, Payload};
 
 use crate::record::parse_record;
-use crate::{RecordRef, contains_package_asset_section, rewrite_package_asset_sections};
+use crate::{
+    MAX_PACKAGE_ASSET_PAYLOAD_LEN, RecordRef, contains_package_asset_section, package_asset_id,
+    rewrite_package_asset_sections,
+};
 
 pub fn extract_package_assets(
     input: &Path,
@@ -108,6 +111,64 @@ pub fn extract_package_assets(
         )
     })?;
     Ok(())
+}
+
+/// Writes the translator files in `lang_dir` under `asset_root`
+/// as a widget's build would carry them.
+pub fn pack_translator_files(lang_dir: &Path, asset_root: &Path) -> Result<()> {
+    ensure!(
+        !asset_root.exists(),
+        "asset root already exists: {}",
+        asset_root.display()
+    );
+    let mut records = Vec::new();
+    for file in translator_files(lang_dir)? {
+        let language = file
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .with_context(|| format!("{} names no language", file.display()))?;
+        let json = fs::read(&file).with_context(|| format!("read {}", file.display()))?;
+        let payload = TranslatorAsset {
+            language,
+            file: &json,
+        }
+        .to_bytes()
+        .with_context(|| {
+            format!(
+                "{} is named longer than a translator file's language may be",
+                file.display()
+            )
+        })?;
+        ensure!(
+            payload.len() <= MAX_PACKAGE_ASSET_PAYLOAD_LEN,
+            "{} is larger than a package asset may be",
+            file.display()
+        );
+        records.push(OwnedRecord {
+            kind: PackageAssetKind::TranslatorFile,
+            id: package_asset_id(PackageAssetKind::TranslatorFile, &payload),
+            payload,
+        });
+    }
+    write_assets(asset_root, records.iter())
+}
+
+/// The `*.json` files in `lang_dir`,
+/// as `include_translator_files!` selects them.
+fn translator_files(lang_dir: &Path) -> Result<Vec<PathBuf>> {
+    let unlisted = || format!("list {}", lang_dir.display());
+    let mut files = Vec::new();
+    for entry in fs::read_dir(lang_dir).with_context(unlisted)? {
+        let path = entry.with_context(unlisted)?.path();
+        if path.extension().is_none_or(|extension| extension != "json") {
+            continue;
+        }
+        let found = fs::metadata(&path).with_context(|| format!("examine {}", path.display()))?;
+        ensure!(found.is_file(), "{} is no regular file", path.display());
+        files.push(path);
+    }
+    files.sort();
+    Ok(files)
 }
 
 #[derive(Clone, Debug)]

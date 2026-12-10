@@ -59,8 +59,10 @@ use serde::{Deserialize, Deserializer, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
 
+mod texts;
 mod widget_dirs;
 
+pub use texts::ManifestText;
 pub use widget_dirs::{MAX_WIDGET_DIR_DEPTH, widget_dirs};
 
 pub type CredentialKey = ParamKey;

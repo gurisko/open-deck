@@ -1,0 +1,37 @@
+{
+  "/Q9UHs5SCC": {
+    "source": "Halving Countdown",
+    "translation": "[Ħȧȧŀṽīƞɠ Ƈǿǿŭŭƞŧḓǿǿẇƞ]",
+    "description": "Halving Countdown widget, its name in the web app, kept as written where it is a product's"
+  },
+  "KLCrbJS6j0": {
+    "source": "Bold",
+    "translation": "[Ɓǿǿŀḓ]",
+    "description": "Halving Countdown widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "Klc1QdZEAE": {
+    "source": "Numbers font style",
+    "translation": "[Ƞŭŭḿƀḗḗřş ƒǿǿƞŧ şŧẏŀḗḗ]",
+    "description": "Halving Countdown widget, the name of a setting in the web app"
+  },
+  "ScHFJn/i79": {
+    "source": "Font weight of the countdown numerals",
+    "translation": "[Ƒǿǿƞŧ ẇḗḗīɠħŧ ǿǿƒ ŧħḗḗ ƈǿǿŭŭƞŧḓǿǿẇƞ ƞŭŭḿḗḗřȧȧŀş]",
+    "description": "Halving Countdown widget, the help for the setting “Numbers font style” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "Yr6rIsHYSb": {
+    "source": "Countdown to the next Bitcoin halving, with predicted date and blocks remaining",
+    "translation": "[Ƈǿǿŭŭƞŧḓǿǿẇƞ ŧǿǿ ŧħḗḗ ƞḗḗẋŧ Ɓīŧƈǿǿīƞ ħȧȧŀṽīƞɠ, ẇīŧħ ƥřḗḗḓīƈŧḗḗḓ ḓȧȧŧḗḗ ȧȧƞḓ ƀŀǿǿƈķş řḗḗḿȧȧīƞīƞɠ]",
+    "description": "Halving Countdown widget, the one-line description of it in the web app"
+  },
+  "htFEBarc3Z": {
+    "source": "Semi-bold",
+    "translation": "[Şḗḗḿī-ƀǿǿŀḓ]",
+    "description": "Halving Countdown widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "q68cA3I/6s": {
+    "source": "Regular",
+    "translation": "[Řḗḗɠŭŭŀȧȧř]",
+    "description": "Halving Countdown widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  }
+}

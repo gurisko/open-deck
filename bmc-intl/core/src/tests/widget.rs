@@ -100,6 +100,21 @@ fn worded(catalog: &WidgetCatalog, device: &Translations, language: Language, id
 }
 
 #[test]
+fn a_translation_is_given_only_for_a_message_that_has_one() {
+    let (_root, lang_dir) = package(&[
+        ("probe", "The probe''s", Some("探针 ''A''")),
+        ("waiting", "Waiting", None),
+    ]);
+    let catalog = catalog_of(&lang_dir, UID);
+    let device = device();
+    let in_chinese = |id| catalog.translation(&device, Language::ZH, id);
+    assert_eq!(in_chinese("probe").as_deref(), Some("探针 'A'"));
+    assert_eq!(in_chinese("waiting"), None, "filed but not translated");
+    assert_eq!(in_chinese("absent"), None);
+    assert_eq!(catalog.translation(&device, Language::EN, "probe"), None);
+}
+
+#[test]
 fn a_package_words_its_widget_in_every_spelling_of_the_device_language() -> R {
     let (_root, lang_dir) = package(&[("probe", "Probe", Some("探针"))]);
     let catalog = catalog_of(&lang_dir, UID);

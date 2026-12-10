@@ -728,8 +728,10 @@ dependencies = [
  "bmc-scheduler",
  "bmc-shared-time",
  "bmc-shared-utils",
+ "bmc-ui",
  "bmc-upgrade",
  "bmc-upgrade-types",
+ "bmc-wasm-assets",
  "bmc-widget",
  "bmc-widget-manifest",
  "bmc-widget-protocol",
@@ -1989,6 +1991,7 @@ dependencies = [
 name = "bmc-widget-manifest"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "bmc-field-schema",
  "indexmap",
  "jsonschema",
@@ -1996,6 +1999,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "tempfile",
  "thiserror 1.0.69",
  "uuid",

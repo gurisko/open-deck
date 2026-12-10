@@ -1,0 +1,87 @@
+{
+  "4FsBnI53Kw": {
+    "source": "Time period for the chart and the price change",
+    "translation": "[Ŧīḿḗḗ ƥḗḗřīǿǿḓ ƒǿǿř ŧħḗḗ ƈħȧȧřŧ ȧȧƞḓ ŧħḗḗ ƥřīƈḗḗ ƈħȧȧƞɠḗḗ]",
+    "description": "Ticker - Single widget, the help for the setting “Time Period” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "4ewws+xI7b": {
+    "source": "Time Period",
+    "translation": "[Ŧīḿḗḗ Ƥḗḗřīǿǿḓ]",
+    "description": "Ticker - Single widget, the name of a setting in the web app"
+  },
+  "57PAA5UR06": {
+    "source": "Precision",
+    "translation": "[Ƥřḗḗƈīşīǿǿƞ]",
+    "description": "Ticker - Single widget, the name of a setting in the web app"
+  },
+  "ABdcP6dWPp": {
+    "source": "Financial symbol, index, currency pair, or cryptocurrency pair",
+    "translation": "[Ƒīƞȧȧƞƈīȧȧŀ şẏḿƀǿǿŀ, īƞḓḗḗẋ, ƈŭŭřřḗḗƞƈẏ ƥȧȧīř, ǿǿř ƈřẏƥŧǿǿƈŭŭřřḗḗƞƈẏ ƥȧȧīř]",
+    "description": "Ticker - Single widget, the help for the setting “Symbol” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "IXljchm3sH": {
+    "source": "7 Days",
+    "translation": "[7 Ḓȧȧẏş]",
+    "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "InQDtnGSPW": {
+    "source": "Chart style for the price series",
+    "translation": "[Ƈħȧȧřŧ şŧẏŀḗḗ ƒǿǿř ŧħḗḗ ƥřīƈḗḗ şḗḗřīḗḗş]",
+    "description": "Ticker - Single widget, the help for the setting “View” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "KE136pqZ2G": {
+    "source": "Enter a stock symbol, index, or pair.\n\n**Currency pairs:** write pairs as `BASE-QUOTE`; `-` separates the base and quote currencies.\n\n- `EUR-USD` (Euro to US Dollar)\n- `USD-CZK` (US Dollar to Czech Koruna)\n- `EUR-CZK` (Euro to Czech Koruna)\n- `USD-JPY` (US Dollar to Japanese Yen)\n- `BTC-USD` (Bitcoin to US Dollar)\n\n**Indexes:** prefix index symbols with `^`.\n\n- `^GSPC` (S&P 500)\n- `^DJI` (Dow Jones Industrial Average)\n- `^IXIC` (Nasdaq Composite)\n- `^RUT` (Russell 2000)\n- `^VIX` (CBOE Volatility Index)\n\n**Stocks:** prices use the stock market''s base currency.\n\n- `AAPL` (Apple)\n- `MSFT` (Microsoft)\n- `NVDA` (Nvidia)\n- `TSLA` (Tesla)\n- `AMZN` (Amazon)\n\n**Gold:**\n\n- `XAU-USD` (Gold to US Dollar)\n\nAvailability varies by instrument; other symbol forms may not be supported.",
+    "translation": "[Ḗƞŧḗḗř ȧȧ şŧǿǿƈķ şẏḿƀǿǿŀ, īƞḓḗḗẋ, ǿǿř ƥȧȧīř.\n\n**Ƈŭŭřřḗḗƞƈẏ ƥȧȧīřş:** ẇřīŧḗḗ ƥȧȧīřş ȧȧş `ƁȦŞḖ-ɊŬǾŦḖ`; `-` şḗḗƥȧȧřȧȧŧḗḗş ŧħḗḗ ƀȧȧşḗḗ ȧȧƞḓ ɋŭŭǿǿŧḗḗ ƈŭŭřřḗḗƞƈīḗḗş.\n\n- `ḖŬŘ-ŬŞḒ` (Ḗŭŭřǿǿ ŧǿǿ ŬŞ Ḓǿǿŀŀȧȧř)\n- `ŬŞḒ-ƇẐĶ` (ŬŞ Ḓǿǿŀŀȧȧř ŧǿǿ Ƈẑḗḗƈħ Ķǿǿřŭŭƞȧȧ)\n- `ḖŬŘ-ƇẐĶ` (Ḗŭŭřǿǿ ŧǿǿ Ƈẑḗḗƈħ Ķǿǿřŭŭƞȧȧ)\n- `ŬŞḒ-ĴƤẎ` (ŬŞ Ḓǿǿŀŀȧȧř ŧǿǿ Ĵȧȧƥȧȧƞḗḗşḗḗ Ẏḗḗƞ)\n- `ƁŦƇ-ŬŞḒ` (Ɓīŧƈǿǿīƞ ŧǿǿ ŬŞ Ḓǿǿŀŀȧȧř)\n\n**Īƞḓḗḗẋḗḗş:** ƥřḗḗƒīẋ īƞḓḗḗẋ şẏḿƀǿǿŀş ẇīŧħ `^`.\n\n- `^ƓŞƤƇ` (Ş&Ƥ 500)\n- `^ḒĴĪ` (Ḓǿǿẇ Ĵǿǿƞḗḗş Īƞḓŭŭşŧřīȧȧŀ Ȧṽḗḗřȧȧɠḗḗ)\n- `^ĪẊĪƇ` (Ƞȧȧşḓȧȧɋ Ƈǿǿḿƥǿǿşīŧḗḗ)\n- `^ŘŬŦ` (Řŭŭşşḗḗŀŀ 2000)\n- `^ṼĪẊ` (ƇƁǾḖ Ṽǿǿŀȧȧŧīŀīŧẏ Īƞḓḗḗẋ)\n\n**Şŧǿǿƈķş:** ƥřīƈḗḗş ŭŭşḗḗ ŧħḗḗ şŧǿǿƈķ ḿȧȧřķḗḗŧ''ş ƀȧȧşḗḗ ƈŭŭřřḗḗƞƈẏ.\n\n- `ȦȦƤĿ` (Ȧƥƥŀḗḗ)\n- `ḾŞƑŦ` (Ḿīƈřǿǿşǿǿƒŧ)\n- `ȠṼḒȦ` (Ƞṽīḓīȧȧ)\n- `ŦŞĿȦ` (Ŧḗḗşŀȧȧ)\n- `ȦḾẐȠ` (Ȧḿȧȧẑǿǿƞ)\n\n**Ɠǿǿŀḓ:**\n\n- `ẊȦŬ-ŬŞḒ` (Ɠǿǿŀḓ ŧǿǿ ŬŞ Ḓǿǿŀŀȧȧř)\n\nȦṽȧȧīŀȧȧƀīŀīŧẏ ṽȧȧřīḗḗş ƀẏ īƞşŧřŭŭḿḗḗƞŧ; ǿǿŧħḗḗř şẏḿƀǿǿŀ ƒǿǿřḿş ḿȧȧẏ ƞǿǿŧ ƀḗḗ şŭŭƥƥǿǿřŧḗḗḓ.]",
+    "description": "Ticker - Single widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "MGkXHwLPi5": {
+    "source": "Visualize stock, asset, and crypto prices on a sparkline or candlestick chart",
+    "translation": "[Ṽīşŭŭȧȧŀīẑḗḗ şŧǿǿƈķ, ȧȧşşḗḗŧ, ȧȧƞḓ ƈřẏƥŧǿǿ ƥřīƈḗḗş ǿǿƞ ȧȧ şƥȧȧřķŀīƞḗḗ ǿǿř ƈȧȧƞḓŀḗḗşŧīƈķ ƈħȧȧřŧ]",
+    "description": "Ticker - Single widget, the one-line description of it in the web app"
+  },
+  "NDYAyl3TXQ": {
+    "source": "1 Month",
+    "translation": "[1 Ḿǿǿƞŧħ]",
+    "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "QXPU3pg0up": {
+    "source": "Candlestick",
+    "translation": "[Ƈȧȧƞḓŀḗḗşŧīƈķ]",
+    "description": "Ticker - Single widget, an option of the setting “View”, in the web app's settings and wherever the widget draws it"
+  },
+  "hM4VOcLbp9": {
+    "source": "Ticker - Single",
+    "translation": "[Ŧīƈķḗḗř - Şīƞɠŀḗḗ]",
+    "description": "Ticker - Single widget, its name in the web app, kept as written where it is a product's"
+  },
+  "huea/waBCG": {
+    "source": "1 Day",
+    "translation": "[1 Ḓȧȧẏ]",
+    "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "iuKp8m+zgN": {
+    "source": "View",
+    "translation": "[Ṽīḗḗẇ]",
+    "description": "Ticker - Single widget, the name of a setting in the web app"
+  },
+  "lJ3tlCUyOv": {
+    "source": "1 Hour",
+    "translation": "[1 Ħǿǿŭŭř]",
+    "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "pWH4843SJW": {
+    "source": "Decimal places of the price; leave empty to pick them automatically",
+    "translation": "[Ḓḗḗƈīḿȧȧŀ ƥŀȧȧƈḗḗş ǿǿƒ ŧħḗḗ ƥřīƈḗḗ; ŀḗḗȧȧṽḗḗ ḗḗḿƥŧẏ ŧǿǿ ƥīƈķ ŧħḗḗḿ ȧȧŭŭŧǿǿḿȧȧŧīƈȧȧŀŀẏ]",
+    "description": "Ticker - Single widget, the help for the setting “Precision” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "t0tvbDavsw": {
+    "source": "Symbol",
+    "translation": "[Şẏḿƀǿǿŀ]",
+    "description": "Ticker - Single widget, the name of a setting in the web app"
+  },
+  "uKtld7U3DL": {
+    "source": "Sparkline",
+    "translation": "[Şƥȧȧřķŀīƞḗḗ]",
+    "description": "Ticker - Single widget, an option of the setting “View”, in the web app's settings and wherever the widget draws it"
+  }
+}

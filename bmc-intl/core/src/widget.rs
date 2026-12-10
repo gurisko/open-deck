@@ -166,8 +166,7 @@ impl fmt::Debug for WidgetCatalog {
 /// over one load of the translations.
 ///
 /// It keeps that load's CLDR data alive
-/// until the widget's next message,
-/// which a widget on screen sends with its next render.
+/// until the next message asked of its catalog.
 struct Wording {
     intl: Intl,
     catalog: Arc<MessageCatalog>,
@@ -187,9 +186,7 @@ impl WidgetCatalog {
     /// so one upgraded in place gets a catalog of its own.
     ///
     /// It is freed with its last holder,
-    /// so a package no widget shows holds no translations.
-    /// The next widget to start reads the package again,
-    /// a small cost beside starting it.
+    /// and the next to ask for it reads the package again.
     ///
     /// `uid` is the widget's, which a language pack
     /// files its translations of it under.
@@ -299,6 +296,28 @@ impl WidgetCatalog {
             str::to_owned,
             |intl, descriptor| intl.format_message_to_string_or_default_ref(descriptor, values),
         )
+    }
+
+    /// The translation of the message `id`, which takes no values,
+    /// into `language`: the pack's of it for this widget, else the package's.
+    ///
+    /// `None` where neither translates it.
+    ///
+    /// For English that is plain text rather than a pattern,
+    /// which its holder keeps.
+    ///
+    /// `id` and `translations` are as in [`Self::format`].
+    #[must_use]
+    pub fn translation(
+        &self,
+        translations: &Translations,
+        language: Language,
+        id: &str,
+    ) -> Option<String> {
+        // In place of its English, so that a message
+        // without a translation reads as its id.
+        let text = self.format(translations, language, id, id, &Values::new());
+        (text != id).then_some(text)
     }
 
     /// [`Self::format`] in parts, its values' objects among them,

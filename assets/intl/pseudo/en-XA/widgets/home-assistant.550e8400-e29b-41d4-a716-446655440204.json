@@ -1,0 +1,17 @@
+{
+  "MENNfrj/8e": {
+    "source": "Smart home",
+    "translation": "[Şḿȧȧřŧ ħǿǿḿḗḗ]",
+    "description": "Home Assistant widget, the short label beside its name in the web app"
+  },
+  "vSMv4OyLob": {
+    "source": "Live Home Assistant entity state via WebSocket",
+    "translation": "[Ŀīṽḗḗ Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ ḗḗƞŧīŧẏ şŧȧȧŧḗḗ ṽīȧȧ ẆḗḗƀŞǿǿƈķḗḗŧ]",
+    "description": "Home Assistant widget, the one-line description of it in the web app"
+  },
+  "xCMrbRPkET": {
+    "source": "Home Assistant",
+    "translation": "[Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ]",
+    "description": "Home Assistant widget, its name in the web app, kept as written where it is a product's"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "3L/CCLSLSL": {
+    "source": "Latest Bitcoin block height with optional timestamp",
+    "translation": "[Ŀȧȧŧḗḗşŧ Ɓīŧƈǿǿīƞ ƀŀǿǿƈķ ħḗḗīɠħŧ ẇīŧħ ǿǿƥŧīǿǿƞȧȧŀ ŧīḿḗḗşŧȧȧḿƥ]",
+    "description": "Block Height widget, the one-line description of it in the web app"
+  },
+  "KLCrbJS6j0": {
+    "source": "Bold",
+    "translation": "[Ɓǿǿŀḓ]",
+    "description": "Block Height widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "Klc1QdZEAE": {
+    "source": "Numbers font style",
+    "translation": "[Ƞŭŭḿƀḗḗřş ƒǿǿƞŧ şŧẏŀḗḗ]",
+    "description": "Block Height widget, the name of a setting in the web app"
+  },
+  "Ppnd7Y9op6": {
+    "source": "Display the block time and date under the height",
+    "translation": "[Ḓīşƥŀȧȧẏ ŧħḗḗ ƀŀǿǿƈķ ŧīḿḗḗ ȧȧƞḓ ḓȧȧŧḗḗ ŭŭƞḓḗḗř ŧħḗḗ ħḗḗīɠħŧ]",
+    "description": "Block Height widget, the help for the setting “Show time and date” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "XZO1uNGZJ0": {
+    "source": "Block Height",
+    "translation": "[Ɓŀǿǿƈķ Ħḗḗīɠħŧ]",
+    "description": "Block Height widget, its name in the web app, kept as written where it is a product's"
+  },
+  "htFEBarc3Z": {
+    "source": "Semi-bold",
+    "translation": "[Şḗḗḿī-ƀǿǿŀḓ]",
+    "description": "Block Height widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "jyMsfC2jaO": {
+    "source": "Show time and date",
+    "translation": "[Şħǿǿẇ ŧīḿḗḗ ȧȧƞḓ ḓȧȧŧḗḗ]",
+    "description": "Block Height widget, the name of a setting in the web app"
+  },
+  "q68cA3I/6s": {
+    "source": "Regular",
+    "translation": "[Řḗḗɠŭŭŀȧȧř]",
+    "description": "Block Height widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "rK3L5Ua2Wt": {
+    "source": "Font weight of the block height numeral",
+    "translation": "[Ƒǿǿƞŧ ẇḗḗīɠħŧ ǿǿƒ ŧħḗḗ ƀŀǿǿƈķ ħḗḗīɠħŧ ƞŭŭḿḗḗřȧȧŀ]",
+    "description": "Block Height widget, the help for the setting “Numbers font style” in the web app; a setting or account it names goes by its own entry's translation"
+  }
+}

@@ -18,13 +18,15 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
+use std::collections::BTreeMap;
 use std::fs;
+use std::path::Path;
 
 use assert_matches::assert_matches;
 use bmc_ui::{PackageAssetKind, PackageAssetRef, TranslatorAsset};
 use bmc_wasm_assets::{
     MAX_PACKAGE_ASSET_PAYLOAD_LEN, RecordError, Records, contains_package_asset_section,
-    encode_record, extract_package_assets, rewrite_package_asset_sections,
+    encode_record, extract_package_assets, pack_translator_files, rewrite_package_asset_sections,
 };
 use bmc_wasm_protocol::PACKAGE_ASSET_SECTION_NAME;
 use tempfile::tempdir;
@@ -278,9 +280,59 @@ fn extractor_rejects_a_package_payload_duplicated_into_linear_memory() {
 
 #[test]
 fn extractor_rejects_a_package_with_two_translator_files_for_one_language() {
+    let temporary = tempdir().expect("create fixture directory");
+    let input = temporary.path().join("compiler.wasm");
+    let files = [("zh", "{}"), ("zh", r#"{ "probe": {} }"#), ("cs", "{}")];
+    fs::write(&input, compiled_with_translator_files(&files)).expect("write compiler fixture");
+
+    let error = extract_package_assets(
+        &input,
+        None,
+        &temporary.path().join("packaged.wasm"),
+        &temporary.path().join("assets"),
+    )
+    .expect_err("two files for one language must fail packaging");
+    assert!(
+        error
+            .to_string()
+            .contains("more than one translator file for zh:"),
+        "unexpected extraction error: {error:#}"
+    );
+}
+
+#[test]
+fn packed_translator_files_are_the_assets_a_build_extracts() {
+    let files = [("cs", r#"{ "probe": {} }"#), ("zh", "{}")];
+    let temporary = tempdir().expect("create fixture directory");
+    let lang = temporary.path().join("lang");
+    fs::create_dir(&lang).expect("create lang directory");
+    for (language, file) in files {
+        fs::write(lang.join(format!("{language}.json")), file).expect("write translator file");
+    }
+    fs::write(lang.join("README.md"), "not a translator file").expect("write a stray file");
+    let input = temporary.path().join("compiler.wasm");
+    fs::write(&input, compiled_with_translator_files(&files)).expect("write compiler fixture");
+    let extracted = temporary.path().join("extracted");
+    extract_package_assets(
+        &input,
+        None,
+        &temporary.path().join("packaged.wasm"),
+        &extracted,
+    )
+    .expect("extract the build's assets");
+
+    let packed = temporary.path().join("packed");
+    pack_translator_files(&lang, &packed).expect("pack the lang directory");
+
+    assert_eq!(asset_tree(&packed), asset_tree(&extracted));
+}
+
+/// A module referencing a translator asset for each `(language, file)`,
+/// as `include_translator_files!` leaves it.
+fn compiled_with_translator_files(files: &[(&str, &str)]) -> Vec<u8> {
     let mut records = Vec::new();
     let mut module = module_with_custom_sections(&[]);
-    for (language, file) in [("zh", "{}"), ("zh", r#"{ "probe": {} }"#), ("cs", "{}")] {
+    for &(language, file) in files {
         let payload = TranslatorAsset {
             language,
             file: file.as_bytes(),
@@ -304,23 +356,26 @@ fn extractor_rejects_a_package_with_two_translator_files_for_one_language() {
         name: PACKAGE_ASSET_SECTION_NAME.into(),
         data: records.as_slice().into(),
     });
-    let temporary = tempdir().expect("create fixture directory");
-    let input = temporary.path().join("compiler.wasm");
-    fs::write(&input, module.finish()).expect("write compiler fixture");
+    module.finish()
+}
 
-    let error = extract_package_assets(
-        &input,
-        None,
-        &temporary.path().join("packaged.wasm"),
-        &temporary.path().join("assets"),
+/// Each translator asset under `root`, by file name.
+fn asset_tree(root: &Path) -> BTreeMap<String, Vec<u8>> {
+    fs::read_dir(
+        root.join("v1")
+            .join(PackageAssetKind::TranslatorFile.as_str()),
     )
-    .expect_err("two files for one language must fail packaging");
-    assert!(
-        error
-            .to_string()
-            .contains("more than one translator file for zh:"),
-        "unexpected extraction error: {error:#}"
-    );
+    .expect("list translator assets")
+    .map(|entry| {
+        let path = entry.expect("read asset entry").path();
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .expect("BUG: an asset is named by its hex digest")
+            .to_owned();
+        (name, fs::read(&path).expect("read asset"))
+    })
+    .collect()
 }
 
 fn module_with_custom_sections(sections: &[(&str, &[u8])]) -> Module {

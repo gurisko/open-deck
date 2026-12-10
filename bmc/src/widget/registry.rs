@@ -21,8 +21,9 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::RwLock;
+use std::sync::{Arc, RwLock};
 
+use bmc_intl::{Language, Translations, WidgetCatalog};
 use bmc_widget_manifest::{Manifest, ManifestError, ViewportShape, WidgetViewportConstraint};
 use semver::Version;
 use tracing::warn;
@@ -74,10 +75,21 @@ pub struct WidgetInfo {
     /// The manifest's params migrator, resolved at discovery;
     /// `None` when the manifest declares none.
     pub params_migrator: Option<ParamsMigrator>,
+    /// The widget's translations,
+    /// its package's and the language packs'.
+    pub catalog: Arc<WidgetCatalog>,
     pub identity: WidgetIdentity,
 }
 
 impl WidgetInfo {
+    /// The manifest with the texts a person reads in `language`.
+    /// One that nothing translates stays English.
+    #[must_use]
+    pub fn manifest_in(&self, translations: &Translations, language: Language) -> Manifest {
+        self.manifest
+            .translated(|text| self.catalog.translation(translations, language, &text.id()))
+    }
+
     #[must_use]
     pub fn supports_viewport(&self, descriptor: &ViewportDescriptor) -> bool {
         self.manifest
@@ -114,6 +126,7 @@ impl WidgetInfo {
             binary_path,
             icon_path,
             params_migrator,
+            catalog: Arc::new(WidgetCatalog::of_no_package()),
             identity,
         }
     }

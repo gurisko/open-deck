@@ -4,6 +4,21 @@
     "translation": "[Ƥřīḿȧȧřẏ {count}]",
     "description": "Example widget, label of the primary-style button; count is how often it was tapped, e.g. 3"
   },
+  "CO9kl9r+Oo": {
+    "source": "Minimal WASM widget",
+    "translation": "[Ḿīƞīḿȧȧŀ ẆȦŞḾ ẇīḓɠḗḗŧ]",
+    "description": "Hello widget, the one-line description of it in the web app"
+  },
+  "EgWvt/3NO/": {
+    "source": "Starter",
+    "translation": "[Şŧȧȧřŧḗḗř]",
+    "description": "Hello widget, the short label beside its name in the web app"
+  },
+  "FVKVc6tCUe": {
+    "source": "Hello",
+    "translation": "[Ħḗḗŀŀǿǿ]",
+    "description": "Hello widget, its name in the web app, kept as written where it is a product's"
+  },
   "noSksg8h4f": {
     "source": "Buttons",
     "translation": "[Ɓŭŭŧŧǿǿƞş]",

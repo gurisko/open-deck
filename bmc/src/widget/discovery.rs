@@ -22,6 +22,9 @@
 use std::future::Future;
 use std::path::{Path, PathBuf};
 
+use bmc_intl::{TranslatorFile, WidgetCatalog};
+use bmc_ui::PackageAssetKind;
+use bmc_wasm_assets::PackageAssetStore;
 use bmc_widget_manifest::Manifest;
 use tokio::{fs, task};
 use tracing::warn;
@@ -37,6 +40,40 @@ fn is_image_path(path: &Path) -> bool {
     mime_guess::from_path(path)
         .first()
         .is_some_and(|mime| mime.type_() == mime_guess::mime::IMAGE)
+}
+
+/// The translator files a package's `assets` hold.
+/// One that cannot be read is left out: its widget shows in English.
+fn translator_files(assets: &PackageAssetStore) -> Vec<TranslatorFile> {
+    const KIND: PackageAssetKind = PackageAssetKind::TranslatorFile;
+    let ids = assets.ids(KIND).unwrap_or_else(|error| {
+        warn!(
+            "failed to list the translations in '{}': {error}",
+            assets.root().display()
+        );
+        Vec::new()
+    });
+    let mut files = Vec::new();
+    for id in ids {
+        let language = match assets.load_translator(id) {
+            Ok(asset) => asset.language,
+            Err(error) => {
+                warn!(
+                    "widget translation in '{}' left out: {error}",
+                    assets.root().display()
+                );
+                continue;
+            }
+        };
+        let store = assets.clone();
+        files.push(TranslatorFile::new(language, *id.as_bytes(), move || {
+            store
+                .load_translator(id)
+                .map(|asset| asset.file)
+                .map_err(|error| error.to_string())
+        }));
+    }
+    files
 }
 
 /// Trait for platform-specific widget discovery.
@@ -180,11 +217,21 @@ impl PathDiscovery {
             }
         });
 
+        let assets = PackageAssetStore::new(canonical_dir.join("lib/assets"));
+        let files = task::spawn_blocking(move || translator_files(&assets))
+            .await
+            .map_err(|source| RegistryError::DiscoveryTask {
+                path: widget_dir.to_path_buf(),
+                source,
+            })?;
+        let uid = manifest.uid.hyphenated().to_string();
+
         Ok(WidgetInfo {
             identity: super::WidgetIdentity {
                 canonical_dir,
                 version: manifest.version.clone(),
             },
+            catalog: WidgetCatalog::shared(Some(&uid), files),
             manifest,
             widget_dir: widget_dir.to_path_buf(),
             binary_path,
@@ -606,6 +653,79 @@ mod tests {
         let widgets = discovery.discover().await;
 
         assert_eq!(widgets.len(), 2);
+    }
+
+    #[tokio::test]
+    async fn a_manifest_is_worded_by_its_packages_translations() {
+        let temp_dir = TempDir::new().expect("BUG: failed to create temp dir");
+        let uid = uuid::Uuid::new_v4().to_string();
+        let widget_dir = create_valid_widget(temp_dir.path(), "probe", &uid);
+        write_translator_asset(&widget_dir, &probe_name_translated(&uid));
+
+        let widgets = PathDiscovery::new(vec![temp_dir.path().to_path_buf()])
+            .discover()
+            .await;
+
+        let translations = translations();
+        let named_in = |language| widgets[0].manifest_in(&translations, language).name;
+        assert_eq!(named_in(bmc_intl::Language::ZH), "translated");
+        assert_eq!(named_in(bmc_intl::Language::EN), "probe");
+    }
+
+    #[tokio::test]
+    async fn a_broken_translation_asset_is_left_out_and_its_widget_still_found() {
+        let temp_dir = TempDir::new().expect("BUG: failed to create temp dir");
+        let uid = uuid::Uuid::new_v4().to_string();
+        let widget_dir = create_valid_widget(temp_dir.path(), "probe", &uid);
+        write_translator_asset(&widget_dir, &probe_name_translated(&uid));
+        write_translator_asset(&widget_dir, b"");
+        let digest_of_other_bytes = write_translator_asset(&widget_dir, b"other");
+        std_fs::write(digest_of_other_bytes, b"tampered").expect("BUG: failed to tamper asset");
+
+        let widgets = PathDiscovery::new(vec![temp_dir.path().to_path_buf()])
+            .discover()
+            .await;
+
+        assert_eq!(widgets.len(), 1, "the widget is still found");
+        let zh = widgets[0].manifest_in(&translations(), bmc_intl::Language::ZH);
+        assert_eq!(zh.name, "translated");
+    }
+
+    /// The asset of a `zh` file translating the name of the probe widget `uid`.
+    fn probe_name_translated(uid: &str) -> Vec<u8> {
+        let manifest = named_manifest("probe", uid);
+        let name = manifest
+            .texts()
+            .into_iter()
+            .find(|text| text.english == "probe")
+            .expect("BUG: the name is a text");
+        let mut file = serde_json::Map::new();
+        file.insert(
+            name.id(),
+            serde_json::json!({ "source": "probe", "translation": "translated" }),
+        );
+        bmc_ui::TranslatorAsset {
+            language: "zh",
+            file: serde_json::Value::Object(file).to_string().as_bytes(),
+        }
+        .to_bytes()
+        .expect("BUG: a language short enough to carry")
+    }
+
+    /// Files `bytes` as a translator asset of the widget in `widget_dir`, returning its path.
+    fn write_translator_asset(widget_dir: &Path, bytes: &[u8]) -> PathBuf {
+        let id = bmc_wasm_assets::package_asset_id(PackageAssetKind::TranslatorFile, bytes);
+        let assets = widget_dir.join("lib/assets/v1/lang");
+        std_fs::create_dir_all(&assets).expect("BUG: failed to create asset dir");
+        let path = assets.join(format!("{id}.asset"));
+        std_fs::write(&path, bytes).expect("BUG: failed to write asset");
+        path
+    }
+
+    fn translations() -> bmc_intl::Translations {
+        let packs =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../assets/intl/profile-languages");
+        bmc_intl::Translations::load(&[packs]).0
     }
 
     #[tokio::test]

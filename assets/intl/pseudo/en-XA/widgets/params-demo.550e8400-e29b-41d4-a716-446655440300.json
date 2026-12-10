@@ -1,0 +1,382 @@
+{
+  "+HWsegH+Bd": {
+    "source": "Optional integer",
+    "translation": "[Ǿƥŧīǿǿƞȧȧŀ īƞŧḗḗɠḗḗř]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "//mEunENBi": {
+    "source": "Boolean",
+    "translation": "[Ɓǿǿǿǿŀḗḗȧȧƞ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "/JL/2+6muw": {
+    "source": "Optional with no default — exercises null-on-wire for the Boolean variant",
+    "translation": "[Ǿƥŧīǿǿƞȧȧŀ ẇīŧħ ƞǿǿ ḓḗḗƒȧȧŭŭŀŧ — ḗḗẋḗḗřƈīşḗḗş ƞŭŭŀŀ-ǿǿƞ-ẇīřḗḗ ƒǿǿř ŧħḗḗ Ɓǿǿǿǿŀḗḗȧȧƞ ṽȧȧřīȧȧƞŧ]",
+    "description": "Params Demo widget, the help for the setting “Optional boolean” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "/qdPEya+mq": {
+    "source": "Timezone list",
+    "translation": "[Ŧīḿḗḗẑǿǿƞḗḗ ŀīşŧ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "0M72LGJogJ": {
+    "source": "Green",
+    "translation": "[Ɠřḗḗḗḗƞ]",
+    "description": "Params Demo widget, an option of an item of the list “Enum list”, in the web app's settings and wherever the widget draws it"
+  },
+  "12Wl/QvCBQ": {
+    "source": "Double list",
+    "translation": "[Ḓǿǿŭŭƀŀḗḗ ŀīşŧ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "1Ahnjvajxw": {
+    "source": "Info",
+    "translation": "[Īƞƒǿǿ]",
+    "description": "Params Demo widget, an option of the field “Tone” in each row of the list “Links”, in the web app's settings and wherever the widget draws it"
+  },
+  "4vcnr29h0X": {
+    "source": "Weather service",
+    "translation": "[Ẇḗḗȧȧŧħḗḗř şḗḗřṽīƈḗḗ]",
+    "description": "Params Demo widget, the label of an account picker in the web app, also placed inside the sentence “Bind a … for this widget to work.”"
+  },
+  "4zznsIV31g": {
+    "source": "e.g. BTC or AAPL",
+    "translation": "[ḗḗ.ɠ. ƁŦƇ ǿǿř ȦȦƤĿ]",
+    "description": "Params Demo widget, the placeholder of an item of the list “String list” while it is empty, in the web app"
+  },
+  "6Fek12Gz4H": {
+    "source": "Optional with no default — exercises null-on-wire for the Integer variant",
+    "translation": "[Ǿƥŧīǿǿƞȧȧŀ ẇīŧħ ƞǿǿ ḓḗḗƒȧȧŭŭŀŧ — ḗḗẋḗḗřƈīşḗḗş ƞŭŭŀŀ-ǿǿƞ-ẇīřḗḗ ƒǿǿř ŧħḗḗ Īƞŧḗḗɠḗḗř ṽȧȧřīȧȧƞŧ]",
+    "description": "Params Demo widget, the help for the setting “Optional integer” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "6u2UiwL7YV": {
+    "source": "Warning",
+    "translation": "[Ẇȧȧřƞīƞɠ]",
+    "description": "Params Demo widget, an option of the field “Tone” in each row of the list “Links”, in the web app's settings and wherever the widget draws it"
+  },
+  "7VOv3MG5Cq": {
+    "source": "String with format: \"uri\" structural hint",
+    "translation": "[Şŧřīƞɠ ẇīŧħ ƒǿǿřḿȧȧŧ: \"ŭŭřī\" şŧřŭŭƈŧŭŭřȧȧŀ ħīƞŧ]",
+    "description": "Params Demo widget, the help for the setting “URI string” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "8kXhqEOFQg": {
+    "source": "String with a closed enum_values set, offered as a radio group",
+    "translation": "[Şŧřīƞɠ ẇīŧħ ȧȧ ƈŀǿǿşḗḗḓ ḗḗƞŭŭḿ_ṽȧȧŀŭŭḗḗş şḗḗŧ, ǿǿƒƒḗḗřḗḗḓ ȧȧş ȧȧ řȧȧḓīǿǿ ɠřǿǿŭŭƥ]",
+    "description": "Params Demo widget, the help for the setting “String enum” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "8naeqi64jY": {
+    "source": "Optional boolean",
+    "translation": "[Ǿƥŧīǿǿƞȧȧŀ ƀǿǿǿǿŀḗḗȧȧƞ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "Bxrmqim2dZ": {
+    "source": "One",
+    "translation": "[Ǿƞḗḗ]",
+    "description": "Params Demo widget, an option of the setting “Integer enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "D2OAxZGMZ6": {
+    "source": "Egress-pinned type — its secret may only be sent to api.braiins.com",
+    "translation": "[Ḗɠřḗḗşş-ƥīƞƞḗḗḓ ŧẏƥḗḗ — īŧş şḗḗƈřḗḗŧ ḿȧȧẏ ǿǿƞŀẏ ƀḗḗ şḗḗƞŧ ŧǿǿ ȧȧƥī.ƀřȧȧīīƞş.ƈǿǿḿ]",
+    "description": "Params Demo widget, the help under the account picker “Pool account” in the web app"
+  },
+  "DoHp1EJlyT": {
+    "source": "%",
+    "translation": "[%]",
+    "description": "Params Demo widget, the unit of the setting “Integer with bounds”, in brackets after a name in the web app; a symbol stays as it is"
+  },
+  "EaxuwvJyir": {
+    "source": "Read-back exemplar for every ParamKind variant + the structural-flag matrix",
+    "translation": "[Řḗḗȧȧḓ-ƀȧȧƈķ ḗḗẋḗḗḿƥŀȧȧř ƒǿǿř ḗḗṽḗḗřẏ ƤȧȧřȧȧḿĶīƞḓ ṽȧȧřīȧȧƞŧ + ŧħḗḗ şŧřŭŭƈŧŭŭřȧȧŀ-ƒŀȧȧɠ ḿȧȧŧřīẋ]",
+    "description": "Params Demo widget, the one-line description of it in the web app"
+  },
+  "EfERqCgAui": {
+    "source": "List of doubles; min_items keeps at least one",
+    "translation": "[Ŀīşŧ ǿǿƒ ḓǿǿŭŭƀŀḗḗş; ḿīƞ_īŧḗḗḿş ķḗḗḗḗƥş ȧȧŧ ŀḗḗȧȧşŧ ǿǿƞḗḗ]",
+    "description": "Params Demo widget, the help for the setting “Double list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "Fl49NlmgZ3": {
+    "source": "Single-token type, no egress pin",
+    "translation": "[Şīƞɠŀḗḗ-ŧǿǿķḗḗƞ ŧẏƥḗḗ, ƞǿǿ ḗḗɠřḗḗşş ƥīƞ]",
+    "description": "Params Demo widget, the help under the account picker “Weather service” in the web app"
+  },
+  "FvRy9Juw3X": {
+    "source": "List of integers, each bounded by the item''s min / max",
+    "translation": "[Ŀīşŧ ǿǿƒ īƞŧḗḗɠḗḗřş, ḗḗȧȧƈħ ƀǿǿŭŭƞḓḗḗḓ ƀẏ ŧħḗḗ īŧḗḗḿ''ş ḿīƞ / ḿȧȧẋ]",
+    "description": "Params Demo widget, the help for the setting “Integer list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "GO/IWMnsIF": {
+    "source": "Integer with bounds",
+    "translation": "[Īƞŧḗḗɠḗḗř ẇīŧħ ƀǿǿŭŭƞḓş]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "GsFubE1MU7": {
+    "source": "Free-form string",
+    "translation": "[Ƒřḗḗḗḗ-ƒǿǿřḿ şŧřīƞɠ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "HaH4Aoz7Y7": {
+    "source": "Integer list",
+    "translation": "[Īƞŧḗḗɠḗḗř ŀīşŧ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "IRs4W+DmwA": {
+    "source": "String with no enum or format constraint",
+    "translation": "[Şŧřīƞɠ ẇīŧħ ƞǿǿ ḗḗƞŭŭḿ ǿǿř ƒǿǿřḿȧȧŧ ƈǿǿƞşŧřȧȧīƞŧ]",
+    "description": "Params Demo widget, the help for the setting “Free-form string” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "Is6xixrFh6": {
+    "source": "Optional string",
+    "translation": "[Ǿƥŧīǿǿƞȧȧŀ şŧřīƞɠ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "JoRQuMBJ/o": {
+    "source": "Optional with no default and a unit — exercises null-on-wire for the Double variant",
+    "translation": "[Ǿƥŧīǿǿƞȧȧŀ ẇīŧħ ƞǿǿ ḓḗḗƒȧȧŭŭŀŧ ȧȧƞḓ ȧȧ ŭŭƞīŧ — ḗḗẋḗḗřƈīşḗḗş ƞŭŭŀŀ-ǿǿƞ-ẇīřḗḗ ƒǿǿř ŧħḗḗ Ḓǿǿŭŭƀŀḗḗ ṽȧȧřīȧȧƞŧ]",
+    "description": "Params Demo widget, the help for the setting “Optional double” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "LH/+0U8xUE": {
+    "source": "Violet",
+    "translation": "[Ṽīǿǿŀḗḗŧ]",
+    "description": "Params Demo widget, an option of an item of the list “Enum list”, in the web app's settings and wherever the widget draws it"
+  },
+  "MH1m0cfM0t": {
+    "source": "String with format: \"date\" structural hint",
+    "translation": "[Şŧřīƞɠ ẇīŧħ ƒǿǿřḿȧȧŧ: \"ḓȧȧŧḗḗ\" şŧřŭŭƈŧŭŭřȧȧŀ ħīƞŧ]",
+    "description": "Params Demo widget, the help for the setting “Date string” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "MrBG8K86is": {
+    "source": "List of free-form strings of 1 to 10 characters, none repeated",
+    "translation": "[Ŀīşŧ ǿǿƒ ƒřḗḗḗḗ-ƒǿǿřḿ şŧřīƞɠş ǿǿƒ 1 ŧǿǿ 10 ƈħȧȧřȧȧƈŧḗḗřş, ƞǿǿƞḗḗ řḗḗƥḗḗȧȧŧḗḗḓ]",
+    "description": "Params Demo widget, the help for the setting “String list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "OpEDuZPXes": {
+    "source": "URI string",
+    "translation": "[ŬŘĪ şŧřīƞɠ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "S+JRCZ6Rv5": {
+    "source": "A second slot of one type — a widget may hold more than one account of it",
+    "translation": "[Ȧ şḗḗƈǿǿƞḓ şŀǿǿŧ ǿǿƒ ǿǿƞḗḗ ŧẏƥḗḗ — ȧȧ ẇīḓɠḗḗŧ ḿȧȧẏ ħǿǿŀḓ ḿǿǿřḗḗ ŧħȧȧƞ ǿǿƞḗḗ ȧȧƈƈǿǿŭŭƞŧ ǿǿƒ īŧ]",
+    "description": "Params Demo widget, the help under the account picker “Backup pool account” in the web app"
+  },
+  "S6p1vYrqPH": {
+    "source": "Backup pool account",
+    "translation": "[Ɓȧȧƈķŭŭƥ ƥǿǿǿǿŀ ȧȧƈƈǿǿŭŭƞŧ]",
+    "description": "Params Demo widget, the label of an account picker in the web app, also placed inside the sentence “Bind a … for this widget to work.”"
+  },
+  "TdUyOBOqsI": {
+    "source": "Pool account",
+    "translation": "[Ƥǿǿǿǿŀ ȧȧƈƈǿǿŭŭƞŧ]",
+    "description": "Params Demo widget, the label of an account picker in the web app, also placed inside the sentence “Bind a … for this widget to work.”"
+  },
+  "Tya8BG8ZgK": {
+    "source": "Timezone",
+    "translation": "[Ŧīḿḗḗẑǿǿƞḗḗ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "UIpZexFkdQ": {
+    "source": "Plain on/off toggle",
+    "translation": "[Ƥŀȧȧīƞ ǿǿƞ/ǿǿƒƒ ŧǿǿɠɠŀḗḗ]",
+    "description": "Params Demo widget, the help for the setting “Boolean” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "UaNXq9cjvV": {
+    "source": "Label",
+    "translation": "[Ŀȧȧƀḗḗŀ]",
+    "description": "Params Demo widget, the name of a field in each row of the list “Links” in the web app"
+  },
+  "VrOVXcjxfJ": {
+    "source": "URL",
+    "translation": "[ŬŘĿ]",
+    "description": "Params Demo widget, the name of a field in each row of the list “Links” in the web app"
+  },
+  "WW6mP3En9C": {
+    "source": "List of object rows, unique by label: a label, an optional URL and an enum tone offered as a radio group",
+    "translation": "[Ŀīşŧ ǿǿƒ ǿǿƀĵḗḗƈŧ řǿǿẇş, ŭŭƞīɋŭŭḗḗ ƀẏ ŀȧȧƀḗḗŀ: ȧȧ ŀȧȧƀḗḗŀ, ȧȧƞ ǿǿƥŧīǿǿƞȧȧŀ ŬŘĿ ȧȧƞḓ ȧȧƞ ḗḗƞŭŭḿ ŧǿǿƞḗḗ ǿǿƒƒḗḗřḗḗḓ ȧȧş ȧȧ řȧȧḓīǿǿ ɠřǿǿŭŭƥ]",
+    "description": "Params Demo widget, the help for the setting “Links” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "XNyaJeeyRb": {
+    "source": "Integer enum",
+    "translation": "[Īƞŧḗḗɠḗḗř ḗḗƞŭŭḿ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "Xhh2P5F3RR": {
+    "source": "Amber",
+    "translation": "[Ȧḿƀḗḗř]",
+    "description": "Params Demo widget, an option of an item of the list “Enum list”, in the web app's settings and wherever the widget draws it"
+  },
+  "YkRJRhLr7F": {
+    "source": "Enum list",
+    "translation": "[Ḗƞŭŭḿ ŀīşŧ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "ZNyEZ4IB0B": {
+    "source": "Integer with a closed enum_values set, offered as a radio group",
+    "translation": "[Īƞŧḗḗɠḗḗř ẇīŧħ ȧȧ ƈŀǿǿşḗḗḓ ḗḗƞŭŭḿ_ṽȧȧŀŭŭḗḗş şḗḗŧ, ǿǿƒƒḗḗřḗḗḓ ȧȧş ȧȧ řȧȧḓīǿǿ ɠřǿǿŭŭƥ]",
+    "description": "Params Demo widget, the help for the setting “Integer enum” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "a09NfPakl1": {
+    "source": "Integer with min / max / step constraints and a unit",
+    "translation": "[Īƞŧḗḗɠḗḗř ẇīŧħ ḿīƞ / ḿȧȧẋ / şŧḗḗƥ ƈǿǿƞşŧřȧȧīƞŧş ȧȧƞḓ ȧȧ ŭŭƞīŧ]",
+    "description": "Params Demo widget, the help for the setting “Integer with bounds” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "aqA8X9kN2L": {
+    "source": "Params Demo",
+    "translation": "[Ƥȧȧřȧȧḿş Ḓḗḗḿǿǿ]",
+    "description": "Params Demo widget, its name in the web app, kept as written where it is a product's"
+  },
+  "bSCfd0DUrp": {
+    "source": "Linear",
+    "translation": "[Ŀīƞḗḗȧȧř]",
+    "description": "Params Demo widget, an option of the setting “Double enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "dULpEmHMkY": {
+    "source": "sRGB",
+    "translation": "[şŘƓƁ]",
+    "description": "Params Demo widget, an option of the setting “Double enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "fhF/sRKkVK": {
+    "source": "String list",
+    "translation": "[Şŧřīƞɠ ŀīşŧ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "fpmgzD72Vt": {
+    "source": "Leave empty to show the label as plain text",
+    "translation": "[Ŀḗḗȧȧṽḗḗ ḗḗḿƥŧẏ ŧǿǿ şħǿǿẇ ŧħḗḗ ŀȧȧƀḗḗŀ ȧȧş ƥŀȧȧīƞ ŧḗḗẋŧ]",
+    "description": "Params Demo widget, the help for the field “URL” in each row of the list “Links” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "ijvZiIap13": {
+    "source": "Green",
+    "translation": "[Ɠřḗḗḗḗƞ]",
+    "description": "Params Demo widget, an option of the setting “String enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "j2euiUNufI": {
+    "source": "List whose items come from a closed enum_values set",
+    "translation": "[Ŀīşŧ ẇħǿǿşḗḗ īŧḗḗḿş ƈǿǿḿḗḗ ƒřǿǿḿ ȧȧ ƈŀǿǿşḗḗḓ ḗḗƞŭŭḿ_ṽȧȧŀŭŭḗḗş şḗḗŧ]",
+    "description": "Params Demo widget, the help for the setting “Enum list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "jWWTJ5n5Yz": {
+    "source": "Violet",
+    "translation": "[Ṽīǿǿŀḗḗŧ]",
+    "description": "Params Demo widget, an option of the setting “String enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "k8IwkCf+L6": {
+    "source": "Optional double",
+    "translation": "[Ǿƥŧīǿǿƞȧȧŀ ḓǿǿŭŭƀŀḗḗ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "kkM+ZWP9N9": {
+    "source": "Tone",
+    "translation": "[Ŧǿǿƞḗḗ]",
+    "description": "Params Demo widget, the name of a field in each row of the list “Links” in the web app"
+  },
+  "lhe+mr4guG": {
+    "source": "Mac",
+    "translation": "[Ḿȧȧƈ]",
+    "description": "Params Demo widget, an option of the setting “Double enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "mhy4jlf4dN": {
+    "source": "Double with bounds",
+    "translation": "[Ḓǿǿŭŭƀŀḗḗ ẇīŧħ ƀǿǿŭŭƞḓş]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "mip4IQlqjK": {
+    "source": "List of on/off toggles",
+    "translation": "[Ŀīşŧ ǿǿƒ ǿǿƞ/ǿǿƒƒ ŧǿǿɠɠŀḗḗş]",
+    "description": "Params Demo widget, the help for the setting “Boolean list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "mnkMS5hoAN": {
+    "source": "Double with min / max / step constraints",
+    "translation": "[Ḓǿǿŭŭƀŀḗḗ ẇīŧħ ḿīƞ / ḿȧȧẋ / şŧḗḗƥ ƈǿǿƞşŧřȧȧīƞŧş]",
+    "description": "Params Demo widget, the help for the setting “Double with bounds” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "n2hXH2o8rF": {
+    "source": "Three",
+    "translation": "[Ŧħřḗḗḗḗ]",
+    "description": "Params Demo widget, an option of the setting “Integer enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "nKt4sPmL94": {
+    "source": "Double with a closed enum_values set",
+    "translation": "[Ḓǿǿŭŭƀŀḗḗ ẇīŧħ ȧȧ ƈŀǿǿşḗḗḓ ḗḗƞŭŭḿ_ṽȧȧŀŭŭḗḗş şḗḗŧ]",
+    "description": "Params Demo widget, the help for the setting “Double enum” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "nS0RzDTSih": {
+    "source": "Text shown for the link",
+    "translation": "[Ŧḗḗẋŧ şħǿǿẇƞ ƒǿǿř ŧħḗḗ ŀīƞķ]",
+    "description": "Params Demo widget, the help for the field “Label” in each row of the list “Links” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "oyxofLwsxA": {
+    "source": "Double enum",
+    "translation": "[Ḓǿǿŭŭƀŀḗḗ ḗḗƞŭŭḿ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "qdezff9ec6": {
+    "source": "Links",
+    "translation": "[Ŀīƞķş]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "rij9IDrUXK": {
+    "source": "s",
+    "translation": "[ş]",
+    "description": "Params Demo widget, the unit of the setting “Optional double”, in brackets after a name in the web app; a symbol stays as it is"
+  },
+  "rkPGhqKALj": {
+    "source": "Optional with no default — exercises null-on-wire for the String variant",
+    "translation": "[Ǿƥŧīǿǿƞȧȧŀ ẇīŧħ ƞǿǿ ḓḗḗƒȧȧŭŭŀŧ — ḗḗẋḗḗřƈīşḗḗş ƞŭŭŀŀ-ǿǿƞ-ẇīřḗḗ ƒǿǿř ŧħḗḗ Şŧřīƞɠ ṽȧȧřīȧȧƞŧ]",
+    "description": "Params Demo widget, the help for the setting “Optional string” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "sIQ/Izt3NW": {
+    "source": "Amber",
+    "translation": "[Ȧḿƀḗḗř]",
+    "description": "Params Demo widget, an option of the setting “String enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "sSjTX99D0B": {
+    "source": "List of IANA timezone identifiers",
+    "translation": "[Ŀīşŧ ǿǿƒ ĪȦȠȦ ŧīḿḗḗẑǿǿƞḗḗ īḓḗḗƞŧīƒīḗḗřş]",
+    "description": "Params Demo widget, the help for the setting “Timezone list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "ufvRhkPZWo": {
+    "source": "Media server",
+    "translation": "[Ḿḗḗḓīȧȧ şḗḗřṽḗḗř]",
+    "description": "Params Demo widget, the label of an account picker in the web app, also placed inside the sentence “Bind a … for this widget to work.”"
+  },
+  "uzjl43z1VK": {
+    "source": "Four",
+    "translation": "[Ƒǿǿŭŭř]",
+    "description": "Params Demo widget, an option of the setting “Integer enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "wr/gsA+L8w": {
+    "source": "Date string",
+    "translation": "[Ḓȧȧŧḗḗ şŧřīƞɠ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "x5llAagDpd": {
+    "source": "Two-field type — exercises more than one placeholder per slot",
+    "translation": "[Ŧẇǿǿ-ƒīḗḗŀḓ ŧẏƥḗḗ — ḗḗẋḗḗřƈīşḗḗş ḿǿǿřḗḗ ŧħȧȧƞ ǿǿƞḗḗ ƥŀȧȧƈḗḗħǿǿŀḓḗḗř ƥḗḗř şŀǿǿŧ]",
+    "description": "Params Demo widget, the help under the account picker “Media server” in the web app"
+  },
+  "xSSWr0Hn3u": {
+    "source": "Boolean list",
+    "translation": "[Ɓǿǿǿǿŀḗḗȧȧƞ ŀīşŧ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "y1A8d7ZoNU": {
+    "source": "Two",
+    "translation": "[Ŧẇǿǿ]",
+    "description": "Params Demo widget, an option of the setting “Integer enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "yOK/cQGRNb": {
+    "source": "IANA timezone identifier",
+    "translation": "[ĪȦȠȦ ŧīḿḗḗẑǿǿƞḗḗ īḓḗḗƞŧīƒīḗḗř]",
+    "description": "Params Demo widget, the help for the setting “Timezone” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "zW9Xilchb+": {
+    "source": "Param showcase",
+    "translation": "[Ƥȧȧřȧȧḿ şħǿǿẇƈȧȧşḗḗ]",
+    "description": "Params Demo widget, the short label beside its name in the web app"
+  },
+  "zmB6vWyERz": {
+    "source": "String enum",
+    "translation": "[Şŧřīƞɠ ḗḗƞŭŭḿ]",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  }
+}

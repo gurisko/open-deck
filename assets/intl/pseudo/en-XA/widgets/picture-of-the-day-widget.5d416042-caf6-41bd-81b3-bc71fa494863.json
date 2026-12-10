@@ -1,0 +1,37 @@
+{
+  "1YkliINQaI": {
+    "source": "Picture of the Day",
+    "translation": "[Ƥīƈŧŭŭřḗḗ ǿǿƒ ŧħḗḗ Ḓȧȧẏ]",
+    "description": "Picture of the Day widget, its name in the web app, kept as written where it is a product's"
+  },
+  "FDQi1xpqi2": {
+    "source": "Source",
+    "translation": "[Şǿǿŭŭřƈḗḗ]",
+    "description": "Picture of the Day widget, the name of a setting in the web app"
+  },
+  "Iv92N9nDqW": {
+    "source": "Feed to pull the daily picture from",
+    "translation": "[Ƒḗḗḗḗḓ ŧǿǿ ƥŭŭŀŀ ŧħḗḗ ḓȧȧīŀẏ ƥīƈŧŭŭřḗḗ ƒřǿǿḿ]",
+    "description": "Picture of the Day widget, the help for the setting “Source” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "WFyWgJp+rh": {
+    "source": "NASA Astronomy Picture of the Day",
+    "translation": "[ȠȦŞȦ Ȧşŧřǿǿƞǿǿḿẏ Ƥīƈŧŭŭřḗḗ ǿǿƒ ŧħḗḗ Ḓȧȧẏ]",
+    "description": "Picture of the Day widget, an option of the setting “Source”, in the web app's settings and wherever the widget draws it"
+  },
+  "tA0XBrVBm8": {
+    "source": "Show the picture''s title in the top-left corner",
+    "translation": "[Şħǿǿẇ ŧħḗḗ ƥīƈŧŭŭřḗḗ''ş ŧīŧŀḗḗ īƞ ŧħḗḗ ŧǿǿƥ-ŀḗḗƒŧ ƈǿǿřƞḗḗř]",
+    "description": "Picture of the Day widget, the help for the setting “Show title” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "tFumn/QhZ9": {
+    "source": "Show title",
+    "translation": "[Şħǿǿẇ ŧīŧŀḗḗ]",
+    "description": "Picture of the Day widget, the name of a setting in the web app"
+  },
+  "ufI7StaWKT": {
+    "source": "Show today''s picture from a selected source, with its title and credit",
+    "translation": "[Şħǿǿẇ ŧǿǿḓȧȧẏ''ş ƥīƈŧŭŭřḗḗ ƒřǿǿḿ ȧȧ şḗḗŀḗḗƈŧḗḗḓ şǿǿŭŭřƈḗḗ, ẇīŧħ īŧş ŧīŧŀḗḗ ȧȧƞḓ ƈřḗḗḓīŧ]",
+    "description": "Picture of the Day widget, the one-line description of it in the web app"
+  }
+}

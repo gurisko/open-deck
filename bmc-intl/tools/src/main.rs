@@ -42,8 +42,8 @@
 //! The device reads the packs at run time,
 //! so the translator file is the only artifact.
 //!
-//! Each widget is a surface of its own, its files
-//! in its crate's `lang/<key>.json`, which its build embeds.
+//! Each widget is a surface of its own, its manifest's texts included,
+//! its files in its crate's `lang/<key>.json`, which its build embeds.
 //!
 //! `formatjs` is the CLI `nix/intl/formatjs-cli.nix` builds,
 //! on PATH in the dev shell.
@@ -485,6 +485,38 @@ mod tests {
                 .iter()
                 .any(|problem| problem.contains("no longer in the source")),
             "no message and no translator file, yet the pseudo file still ships"
+        );
+    }
+
+    #[test]
+    fn a_manifests_message_is_filed_beside_the_sources_free_of_their_limit() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let help = "x".repeat(bmc_intl_pattern::MAX_PATTERN_BYTES_SENT + 1);
+        let surface = Surface {
+            manifest: translator::Extraction::from([(
+                "help".to_owned(),
+                translator::Extracted::new(&help),
+            )]),
+            max_english_bytes: bmc_intl_pattern::MAX_PATTERN_BYTES_SENT,
+            ..rust_surface(root, "Hello {name}")
+        };
+        let translator_file = empty_translator_file(root);
+        let pattern = id_pattern();
+        extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+
+        let mut entries = read_entries(&translator_file).expect("BUG: just written");
+        let mut sources: Vec<&str> = entries.values().map(|entry| &*entry.source).collect();
+        sources.sort_unstable();
+        assert_eq!(sources, ["Hello {name}", &help]);
+        assert_eq!(findings(&surface, &pattern), Vec::<String>::new());
+
+        entries.get_mut("help").expect("BUG: present").translation = Some("{width}".to_owned());
+        write_json(&translator_file, &entries).expect("BUG: writable");
+        let problems = findings(&surface, &pattern);
+        assert!(
+            matches!(&problems[..], [one] if one.contains("adds {width}")),
+            "a translation that forgets to escape a brace: {problems:?}"
         );
     }
 

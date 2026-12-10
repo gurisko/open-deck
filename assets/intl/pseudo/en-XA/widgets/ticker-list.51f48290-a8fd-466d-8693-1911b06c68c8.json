@@ -1,0 +1,77 @@
+{
+  "4FsBnI53Kw": {
+    "source": "Time period for the chart and the price change",
+    "translation": "[Ŧīḿḗḗ ƥḗḗřīǿǿḓ ƒǿǿř ŧħḗḗ ƈħȧȧřŧ ȧȧƞḓ ŧħḗḗ ƥřīƈḗḗ ƈħȧȧƞɠḗḗ]",
+    "description": "Financial Ticker List widget, the help for the setting “Time Period” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "4ewws+xI7b": {
+    "source": "Time Period",
+    "translation": "[Ŧīḿḗḗ Ƥḗḗřīǿǿḓ]",
+    "description": "Financial Ticker List widget, the name of a setting in the web app"
+  },
+  "9c6UO7Sf6c": {
+    "source": "Stock, index or pair base, such as AAPL, ^GSPC or EUR",
+    "translation": "[Şŧǿǿƈķ, īƞḓḗḗẋ ǿǿř ƥȧȧīř ƀȧȧşḗḗ, şŭŭƈħ ȧȧş ȦȦƤĿ, ^ƓŞƤƇ ǿǿř ḖŬŘ]",
+    "description": "Financial Ticker List widget, the help for the field “Symbol” in each row of the list “Symbols” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "BUoRBYab8p": {
+    "source": "Quote currency",
+    "translation": "[Ɋŭŭǿǿŧḗḗ ƈŭŭřřḗḗƞƈẏ]",
+    "description": "Financial Ticker List widget, the name of a field in each row of the list “Symbols” in the web app"
+  },
+  "DL+as3E9j6": {
+    "source": "Only for pairs: USD in EUR-USD",
+    "translation": "[Ǿƞŀẏ ƒǿǿř ƥȧȧīřş: ŬŞḒ īƞ ḖŬŘ-ŬŞḒ]",
+    "description": "Financial Ticker List widget, the help for the field “Quote currency” in each row of the list “Symbols” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "IXljchm3sH": {
+    "source": "7 Days",
+    "translation": "[7 Ḓȧȧẏş]",
+    "description": "Financial Ticker List widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "NDYAyl3TXQ": {
+    "source": "1 Month",
+    "translation": "[1 Ḿǿǿƞŧħ]",
+    "description": "Financial Ticker List widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "OW3DttpnvW": {
+    "source": "Symbols",
+    "translation": "[Şẏḿƀǿǿŀş]",
+    "description": "Financial Ticker List widget, the name of a setting in the web app"
+  },
+  "RoJtU6C63c": {
+    "source": "Rows in display order: a stock, index or pair base, and a quote currency for pairs",
+    "translation": "[Řǿǿẇş īƞ ḓīşƥŀȧȧẏ ǿǿřḓḗḗř: ȧȧ şŧǿǿƈķ, īƞḓḗḗẋ ǿǿř ƥȧȧīř ƀȧȧşḗḗ, ȧȧƞḓ ȧȧ ɋŭŭǿǿŧḗḗ ƈŭŭřřḗḗƞƈẏ ƒǿǿř ƥȧȧīřş]",
+    "description": "Financial Ticker List widget, the help for the setting “Symbols” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "awet369Ju8": {
+    "source": "Symbol",
+    "translation": "[Şẏḿƀǿǿŀ]",
+    "description": "Financial Ticker List widget, the name of a field in each row of the list “Symbols” in the web app"
+  },
+  "huea/waBCG": {
+    "source": "1 Day",
+    "translation": "[1 Ḓȧȧẏ]",
+    "description": "Financial Ticker List widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "iXi/SwqEkT": {
+    "source": "Display multiple financial symbols with prices, changes, and sparkline charts",
+    "translation": "[Ḓīşƥŀȧȧẏ ḿŭŭŀŧīƥŀḗḗ ƒīƞȧȧƞƈīȧȧŀ şẏḿƀǿǿŀş ẇīŧħ ƥřīƈḗḗş, ƈħȧȧƞɠḗḗş, ȧȧƞḓ şƥȧȧřķŀīƞḗḗ ƈħȧȧřŧş]",
+    "description": "Financial Ticker List widget, the one-line description of it in the web app"
+  },
+  "lJ3tlCUyOv": {
+    "source": "1 Hour",
+    "translation": "[1 Ħǿǿŭŭř]",
+    "description": "Financial Ticker List widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
+  },
+  "lVBPILMwob": {
+    "source": "Financial Ticker List",
+    "translation": "[Ƒīƞȧȧƞƈīȧȧŀ Ŧīƈķḗḗř Ŀīşŧ]",
+    "description": "Financial Ticker List widget, its name in the web app, kept as written where it is a product's"
+  },
+  "mOqmm8mmz8": {
+    "source": "Add a row per instrument. For a pair put the base in *Symbol* and the quote in *Quote currency*.\n\n**Currency pairs:** the base and the quote currency go in separate fields.\n\n- `EUR` / `USD` (Euro to US Dollar)\n- `USD` / `CZK` (US Dollar to Czech Koruna)\n- `EUR` / `CZK` (Euro to Czech Koruna)\n- `USD` / `JPY` (US Dollar to Japanese Yen)\n- `BTC` / `USD` (Bitcoin to US Dollar)\n\n**Indexes:** prefix index symbols with `^`.\n\n- `^GSPC` (S&P 500)\n- `^DJI` (Dow Jones Industrial Average)\n- `^IXIC` (Nasdaq Composite)\n- `^RUT` (Russell 2000)\n- `^VIX` (CBOE Volatility Index)\n\n**Stocks:** prices use the stock market''s base currency.\n\n- `AAPL` (Apple)\n- `MSFT` (Microsoft)\n- `NVDA` (Nvidia)\n- `TSLA` (Tesla)\n- `AMZN` (Amazon)\n\n**Gold:**\n\n- `XAU` / `USD` (Gold to US Dollar)\n\nAvailability varies by instrument; other symbol forms may not be supported.",
+    "translation": "[Ȧḓḓ ȧȧ řǿǿẇ ƥḗḗř īƞşŧřŭŭḿḗḗƞŧ. Ƒǿǿř ȧȧ ƥȧȧīř ƥŭŭŧ ŧħḗḗ ƀȧȧşḗḗ īƞ *Şẏḿƀǿǿŀ* ȧȧƞḓ ŧħḗḗ ɋŭŭǿǿŧḗḗ īƞ *Ɋŭŭǿǿŧḗḗ ƈŭŭřřḗḗƞƈẏ*.\n\n**Ƈŭŭřřḗḗƞƈẏ ƥȧȧīřş:** ŧħḗḗ ƀȧȧşḗḗ ȧȧƞḓ ŧħḗḗ ɋŭŭǿǿŧḗḗ ƈŭŭřřḗḗƞƈẏ ɠǿǿ īƞ şḗḗƥȧȧřȧȧŧḗḗ ƒīḗḗŀḓş.\n\n- `ḖŬŘ` / `ŬŞḒ` (Ḗŭŭřǿǿ ŧǿǿ ŬŞ Ḓǿǿŀŀȧȧř)\n- `ŬŞḒ` / `ƇẐĶ` (ŬŞ Ḓǿǿŀŀȧȧř ŧǿǿ Ƈẑḗḗƈħ Ķǿǿřŭŭƞȧȧ)\n- `ḖŬŘ` / `ƇẐĶ` (Ḗŭŭřǿǿ ŧǿǿ Ƈẑḗḗƈħ Ķǿǿřŭŭƞȧȧ)\n- `ŬŞḒ` / `ĴƤẎ` (ŬŞ Ḓǿǿŀŀȧȧř ŧǿǿ Ĵȧȧƥȧȧƞḗḗşḗḗ Ẏḗḗƞ)\n- `ƁŦƇ` / `ŬŞḒ` (Ɓīŧƈǿǿīƞ ŧǿǿ ŬŞ Ḓǿǿŀŀȧȧř)\n\n**Īƞḓḗḗẋḗḗş:** ƥřḗḗƒīẋ īƞḓḗḗẋ şẏḿƀǿǿŀş ẇīŧħ `^`.\n\n- `^ƓŞƤƇ` (Ş&Ƥ 500)\n- `^ḒĴĪ` (Ḓǿǿẇ Ĵǿǿƞḗḗş Īƞḓŭŭşŧřīȧȧŀ Ȧṽḗḗřȧȧɠḗḗ)\n- `^ĪẊĪƇ` (Ƞȧȧşḓȧȧɋ Ƈǿǿḿƥǿǿşīŧḗḗ)\n- `^ŘŬŦ` (Řŭŭşşḗḗŀŀ 2000)\n- `^ṼĪẊ` (ƇƁǾḖ Ṽǿǿŀȧȧŧīŀīŧẏ Īƞḓḗḗẋ)\n\n**Şŧǿǿƈķş:** ƥřīƈḗḗş ŭŭşḗḗ ŧħḗḗ şŧǿǿƈķ ḿȧȧřķḗḗŧ''ş ƀȧȧşḗḗ ƈŭŭřřḗḗƞƈẏ.\n\n- `ȦȦƤĿ` (Ȧƥƥŀḗḗ)\n- `ḾŞƑŦ` (Ḿīƈřǿǿşǿǿƒŧ)\n- `ȠṼḒȦ` (Ƞṽīḓīȧȧ)\n- `ŦŞĿȦ` (Ŧḗḗşŀȧȧ)\n- `ȦḾẐȠ` (Ȧḿȧȧẑǿǿƞ)\n\n**Ɠǿǿŀḓ:**\n\n- `ẊȦŬ` / `ŬŞḒ` (Ɠǿǿŀḓ ŧǿǿ ŬŞ Ḓǿǿŀŀȧȧř)\n\nȦṽȧȧīŀȧȧƀīŀīŧẏ ṽȧȧřīḗḗş ƀẏ īƞşŧřŭŭḿḗḗƞŧ; ǿǿŧħḗḗř şẏḿƀǿǿŀ ƒǿǿřḿş ḿȧȧẏ ƞǿǿŧ ƀḗḗ şŭŭƥƥǿǿřŧḗḗḓ.]",
+    "description": "Financial Ticker List widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  }
+}

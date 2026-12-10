@@ -94,6 +94,13 @@ tests comparing against the constant's `default_message`. `[package.metadata.nix
 A widget message's English stays within 2,048 bytes and 64 `{` or `<`. Past either, a device shows the raw pattern,
 braces and all, in every language, and `intl verify` refuses it.
 
+**The texts of a widget's `manifest.json` are messages too**: its names, descriptions, help, option labels and the rest.
+Write them there as plain English, not ICU. `intl extract widgets` files each in the widget's `lang/<key>.json` with an
+id and a description of its own making, so nothing is declared. The id comes from the English and the text's place in
+the manifest, so renaming a param's key or an option's value changes the ids under it. These stay within 8,192 bytes
+once respelled for en-XA, which stands in for a wordier language and grows typical English about 2.4 times: some 3,300
+bytes of it.
+
 ## The description
 
 It is for the translator, who sees the English and nothing else. Say where the text appears, what it is (a title, a

@@ -22,7 +22,9 @@ use std::fs;
 use std::path::PathBuf;
 
 use anyhow::{Result, ensure};
-use bmc_wasm_assets::{contains_package_asset_section, extract_package_assets};
+use bmc_wasm_assets::{
+    contains_package_asset_section, extract_package_assets, pack_translator_files,
+};
 use clap::{Parser, Subcommand};
 
 #[derive(Debug, Parser)]
@@ -47,6 +49,12 @@ enum Command {
         #[arg(long)]
         input: PathBuf,
     },
+    PackTranslatorFiles {
+        #[arg(long)]
+        lang_dir: PathBuf,
+        #[arg(long)]
+        asset_root: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -66,5 +74,9 @@ fn main() -> Result<()> {
             );
             Ok(())
         }
+        Command::PackTranslatorFiles {
+            lang_dir,
+            asset_root,
+        } => pack_translator_files(&lang_dir, &asset_root),
     }
 }

@@ -19,7 +19,8 @@
 // the grant above.
 
 //! What the runtime takes as a message pattern: the limits it refuses one past,
-//! the parse it guards against formatjs panicking, and a translation's checks.
+//! the parse it guards against formatjs panicking, a translation's checks,
+//! and the pattern of plain text.
 //!
 //! The runtime and the tools that verify translator files share these,
 //! so nothing passes a check that a device leaves out.
@@ -241,9 +242,41 @@ pub fn check_translation(source: Option<&str>, translation: &str) -> Result<(), 
     source.map_or(Ok(()), |source| same_arguments(source, &parsed))
 }
 
+/// `text` as a pattern that says it back,
+/// with no arguments and no tags.
+#[must_use]
+pub fn literal_pattern(text: &str) -> String {
+    let mut pattern = String::with_capacity(text.len());
+    let mut quoted = false;
+    for character in text.chars() {
+        match character {
+            // A doubled apostrophe is one, inside a quote or out.
+            '\'' => pattern.push_str("''"),
+            special @ ('{' | '}' | '<' | '>') => {
+                if !quoted {
+                    pattern.push('\'');
+                    quoted = true;
+                }
+                pattern.push(special);
+            }
+            plain => {
+                if quoted {
+                    pattern.push('\'');
+                    quoted = false;
+                }
+                pattern.push(plain);
+            }
+        }
+    }
+    if quoted {
+        pattern.push('\'');
+    }
+    pattern
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{check_translation, parse_pattern};
+    use super::{MessageFormatElement, check_translation, literal_pattern, parse_pattern};
 
     #[test]
     fn a_translation_using_an_argument_in_another_role_is_refused() {
@@ -313,5 +346,35 @@ mod tests {
             parse_pattern("{count, plural, one {{count} probe}}").is_err(),
             "the runtime requires an `other` branch"
         );
+    }
+
+    #[test]
+    fn a_literal_pattern_says_its_text_back() {
+        for text in [
+            "Units",
+            "the account's key",
+            "{}",
+            "{'}",
+            "'{",
+            "}'",
+            "''",
+            "<b>bold</b> > plain",
+            "# heading\n\n- an item\n- 50 % of {max}\n",
+            "探探探探探探探{n, 'x'}",
+        ] {
+            let pattern = literal_pattern(text);
+            let parsed = parse_pattern(&pattern)
+                .unwrap_or_else(|why| panic!("{pattern:?} does not parse: {why}"));
+            let said: String = parsed
+                .iter()
+                .map(|element| {
+                    let MessageFormatElement::Literal(literal) = element else {
+                        panic!("{pattern:?} holds more than text: {element:?}");
+                    };
+                    literal.value.as_str()
+                })
+                .collect();
+            assert_eq!(said, text, "from {pattern:?}");
+        }
     }
 }

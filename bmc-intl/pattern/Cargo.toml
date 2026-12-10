@@ -3,7 +3,7 @@ name = "bmc-intl-pattern"
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
-description = "What the runtime takes as a message pattern: its limits, its guarded parse and a translation's checks"
+description = "What the runtime takes as a message pattern: its limits, its guarded parse, a translation's checks, and the pattern of plain text"
 
 [dependencies]
 formatjs_icu_messageformat.workspace = true

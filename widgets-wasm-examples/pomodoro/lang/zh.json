@@ -29,6 +29,11 @@
     "translation": "保存",
     "description": "Pomodoro widget, settings dialog, button keeping the durations as set"
   },
+  "ageWWXli7S": {
+    "source": "Focus timer",
+    "translation": "专注计时器",
+    "description": "Pomodoro widget, the short label beside its name in the web app"
+  },
   "cPSC4pMF0z": {
     "source": "{total, plural, one {{total} pomodoro today} other {{total} pomodoros today}}",
     "translation": "{total, plural, other {今天完成 {total} 个番茄钟}}",
@@ -43,6 +48,16 @@
     "source": "Work",
     "translation": "工作时长",
     "description": "Pomodoro widget, settings dialog, label of how long a work session lasts"
+  },
+  "hlJPgVvzXO": {
+    "source": "Pomodoro",
+    "translation": "番茄钟",
+    "description": "Pomodoro widget, its name in the web app, kept as written where it is a product's"
+  },
+  "iQomSLxwPc": {
+    "source": "Pomodoro timer with LED phase feedback and daily session tracking",
+    "translation": "番茄钟计时器，以 LED 灯提示当前阶段，并记录每日完成次数",
+    "description": "Pomodoro widget, the one-line description of it in the web app"
   },
   "rKr7DWxAXE": {
     "source": "Long break",

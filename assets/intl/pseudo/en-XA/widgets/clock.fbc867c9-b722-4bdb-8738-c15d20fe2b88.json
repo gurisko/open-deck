@@ -1,0 +1,102 @@
+{
+  "/F1iewT5FL": {
+    "source": "Timezone to display the clock in. Defaults to the system timezone.",
+    "translation": "[Ŧīḿḗḗẑǿǿƞḗḗ ŧǿǿ ḓīşƥŀȧȧẏ ŧħḗḗ ƈŀǿǿƈķ īƞ. Ḓḗḗƒȧȧŭŭŀŧş ŧǿǿ ŧħḗḗ şẏşŧḗḗḿ ŧīḿḗḗẑǿǿƞḗḗ.]",
+    "description": "Clock widget, the help for the setting “Timezone” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "7h5TDPP0kO": {
+    "source": "Clock style",
+    "translation": "[Ƈŀǿǿƈķ şŧẏŀḗḗ]",
+    "description": "Clock widget, the name of a setting in the web app"
+  },
+  "EMUzYisAHK": {
+    "source": "Analog (round)",
+    "translation": "[Ȧƞȧȧŀǿǿɠ (řǿǿŭŭƞḓ)]",
+    "description": "Clock widget, an option of the setting “Clock style”, in the web app's settings and wherever the widget draws it"
+  },
+  "JV94fcbgL/": {
+    "source": "Font weight of numerals and digital readout",
+    "translation": "[Ƒǿǿƞŧ ẇḗḗīɠħŧ ǿǿƒ ƞŭŭḿḗḗřȧȧŀş ȧȧƞḓ ḓīɠīŧȧȧŀ řḗḗȧȧḓǿǿŭŭŧ]",
+    "description": "Clock widget, the help for the setting “Numbers font style” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "KLCrbJS6j0": {
+    "source": "Bold",
+    "translation": "[Ɓǿǿŀḓ]",
+    "description": "Clock widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "Klc1QdZEAE": {
+    "source": "Numbers font style",
+    "translation": "[Ƞŭŭḿƀḗḗřş ƒǿǿƞŧ şŧẏŀḗḗ]",
+    "description": "Clock widget, the name of a setting in the web app"
+  },
+  "Q8M2g+HukD": {
+    "source": "Analog and digital clock with multiple sizes and styles",
+    "translation": "[Ȧƞȧȧŀǿǿɠ ȧȧƞḓ ḓīɠīŧȧȧŀ ƈŀǿǿƈķ ẇīŧħ ḿŭŭŀŧīƥŀḗḗ şīẑḗḗş ȧȧƞḓ şŧẏŀḗḗş]",
+    "description": "Clock widget, the one-line description of it in the web app"
+  },
+  "W6qJNv4b+v": {
+    "source": "Analog (rectangular)",
+    "translation": "[Ȧƞȧȧŀǿǿɠ (řḗḗƈŧȧȧƞɠŭŭŀȧȧř)]",
+    "description": "Clock widget, an option of the setting “Clock style”, in the web app's settings and wherever the widget draws it"
+  },
+  "WNSD8w5y7F": {
+    "source": "Display the date alongside the time",
+    "translation": "[Ḓīşƥŀȧȧẏ ŧħḗḗ ḓȧȧŧḗḗ ȧȧŀǿǿƞɠşīḓḗḗ ŧħḗḗ ŧīḿḗḗ]",
+    "description": "Clock widget, the help for the setting “Show date” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "ZWoQKjho2t": {
+    "source": "Visual style of the clock face",
+    "translation": "[Ṽīşŭŭȧȧŀ şŧẏŀḗḗ ǿǿƒ ŧħḗḗ ƈŀǿǿƈķ ƒȧȧƈḗḗ]",
+    "description": "Clock widget, the help for the setting “Clock style” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "aoUQLqcWGA": {
+    "source": "Display the timezone label",
+    "translation": "[Ḓīşƥŀȧȧẏ ŧħḗḗ ŧīḿḗḗẑǿǿƞḗḗ ŀȧȧƀḗḗŀ]",
+    "description": "Clock widget, the help for the setting “Show timezone” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "dftQYOwcqA": {
+    "source": "Display seconds and the second hand",
+    "translation": "[Ḓīşƥŀȧȧẏ şḗḗƈǿǿƞḓş ȧȧƞḓ ŧħḗḗ şḗḗƈǿǿƞḓ ħȧȧƞḓ]",
+    "description": "Clock widget, the help for the setting “Show seconds” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "htFEBarc3Z": {
+    "source": "Semi-bold",
+    "translation": "[Şḗḗḿī-ƀǿǿŀḓ]",
+    "description": "Clock widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "jbbWGiVpWf": {
+    "source": "Show date",
+    "translation": "[Şħǿǿẇ ḓȧȧŧḗḗ]",
+    "description": "Clock widget, the name of a setting in the web app"
+  },
+  "krTaSXJmQl": {
+    "source": "Show seconds",
+    "translation": "[Şħǿǿẇ şḗḗƈǿǿƞḓş]",
+    "description": "Clock widget, the name of a setting in the web app"
+  },
+  "q1qCavAGOR": {
+    "source": "Digital",
+    "translation": "[Ḓīɠīŧȧȧŀ]",
+    "description": "Clock widget, an option of the setting “Clock style”, in the web app's settings and wherever the widget draws it"
+  },
+  "q68cA3I/6s": {
+    "source": "Regular",
+    "translation": "[Řḗḗɠŭŭŀȧȧř]",
+    "description": "Clock widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "ryL8ZJVgip": {
+    "source": "Timezone",
+    "translation": "[Ŧīḿḗḗẑǿǿƞḗḗ]",
+    "description": "Clock widget, the name of a setting in the web app"
+  },
+  "sZ6aX2xPI2": {
+    "source": "Show timezone",
+    "translation": "[Şħǿǿẇ ŧīḿḗḗẑǿǿƞḗḗ]",
+    "description": "Clock widget, the name of a setting in the web app"
+  },
+  "xeI+VuXB/i": {
+    "source": "Clock",
+    "translation": "[Ƈŀǿǿƈķ]",
+    "description": "Clock widget, its name in the web app, kept as written where it is a product's"
+  }
+}

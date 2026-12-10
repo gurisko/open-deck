@@ -1,0 +1,17 @@
+{
+  "+V1Zg9GImR": {
+    "source": "Remote",
+    "translation": "[Řḗḗḿǿǿŧḗḗ]",
+    "description": "Media Control widget, the short label beside its name in the web app"
+  },
+  "RyZoUtJT/5": {
+    "source": "Media Control",
+    "translation": "[Ḿḗḗḓīȧȧ Ƈǿǿƞŧřǿǿŀ]",
+    "description": "Media Control widget, its name in the web app, kept as written where it is a product's"
+  },
+  "gzmuFggGpo": {
+    "source": "UPnP/DLNA/Cast/Kodi media playback remote",
+    "translation": "[ŬƤƞƤ/ḒĿȠȦ/Ƈȧȧşŧ/Ķǿǿḓī ḿḗḗḓīȧȧ ƥŀȧȧẏƀȧȧƈķ řḗḗḿǿǿŧḗḗ]",
+    "description": "Media Control widget, the one-line description of it in the web app"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "tu299WsIAE": {
+    "source": "3D",
+    "translation": "[3Ḓ]",
+    "description": "Mesh Demo widget, the short label beside its name in the web app"
+  },
+  "tvudvReXj4": {
+    "source": "3D mesh rendering demo with Suzanne and dice tray",
+    "translation": "[3Ḓ ḿḗḗşħ řḗḗƞḓḗḗřīƞɠ ḓḗḗḿǿǿ ẇīŧħ Şŭŭẑȧȧƞƞḗḗ ȧȧƞḓ ḓīƈḗḗ ŧřȧȧẏ]",
+    "description": "Mesh Demo widget, the one-line description of it in the web app"
+  },
+  "vH6t9d25Cf": {
+    "source": "Mesh Demo",
+    "translation": "[Ḿḗḗşħ Ḓḗḗḿǿǿ]",
+    "description": "Mesh Demo widget, its name in the web app, kept as written where it is a product's"
+  }
+}

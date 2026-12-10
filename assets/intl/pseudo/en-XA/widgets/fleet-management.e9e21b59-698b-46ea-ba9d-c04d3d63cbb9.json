@@ -1,0 +1,82 @@
+{
+  "/kSQuUe+gP": {
+    "source": "Time range covered by the hashrate charts. A fixed number of points spans the range, so a longer range samples less often.",
+    "translation": "[Ŧīḿḗḗ řȧȧƞɠḗḗ ƈǿǿṽḗḗřḗḗḓ ƀẏ ŧħḗḗ ħȧȧşħřȧȧŧḗḗ ƈħȧȧřŧş. Ȧ ƒīẋḗḗḓ ƞŭŭḿƀḗḗř ǿǿƒ ƥǿǿīƞŧş şƥȧȧƞş ŧħḗḗ řȧȧƞɠḗḗ, şǿǿ ȧȧ ŀǿǿƞɠḗḗř řȧȧƞɠḗḗ şȧȧḿƥŀḗḗş ŀḗḗşş ǿǿƒŧḗḗƞ.]",
+    "description": "Fleet Management widget, the help for the setting “Chart time range” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "4DbUOmvpP9": {
+    "source": "1 hour",
+    "translation": "[1 ħǿǿŭŭř]",
+    "description": "Fleet Management widget, an option of the setting “Chart time range”, in the web app's settings and wherever the widget draws it"
+  },
+  "4XRBrhcjW4": {
+    "source": "BOS miners",
+    "translation": "[ƁǾŞ ḿīƞḗḗřş]",
+    "description": "Fleet Management widget, the label of an account picker in the web app"
+  },
+  "AnOHTUiWRS": {
+    "source": "Chart time range",
+    "translation": "[Ƈħȧȧřŧ ŧīḿḗḗ řȧȧƞɠḗḗ]",
+    "description": "Fleet Management widget, the name of a setting in the web app"
+  },
+  "DFaQXIl2Hz": {
+    "source": "Show AxeOS miners",
+    "translation": "[Şħǿǿẇ ȦẋḗḗǾŞ ḿīƞḗḗřş]",
+    "description": "Fleet Management widget, the name of a setting in the web app"
+  },
+  "IYt2U1c1Sc": {
+    "source": "Forge Firmware miners",
+    "translation": "[Ƒǿǿřɠḗḗ Ƒīřḿẇȧȧřḗḗ ḿīƞḗḗřş]",
+    "description": "Fleet Management widget, the label of an account picker in the web app"
+  },
+  "LuCB2pcgUS": {
+    "source": "24 hours",
+    "translation": "[24 ħǿǿŭŭřş]",
+    "description": "Fleet Management widget, an option of the setting “Chart time range”, in the web app's settings and wherever the widget draws it"
+  },
+  "NYnoSaGuiP": {
+    "source": "At-a-glance view of Bitcoin miners on the local network",
+    "translation": "[Ȧŧ-ȧȧ-ɠŀȧȧƞƈḗḗ ṽīḗḗẇ ǿǿƒ Ɓīŧƈǿǿīƞ ḿīƞḗḗřş ǿǿƞ ŧħḗḗ ŀǿǿƈȧȧŀ ƞḗḗŧẇǿǿřķ]",
+    "description": "Fleet Management widget, the one-line description of it in the web app"
+  },
+  "Yv5KoPnY6M": {
+    "source": "Fleet Management",
+    "translation": "[Ƒŀḗḗḗḗŧ Ḿȧȧƞȧȧɠḗḗḿḗḗƞŧ]",
+    "description": "Fleet Management widget, its name in the web app, kept as written where it is a product's"
+  },
+  "bfcpD5gt8p": {
+    "source": "The HTTP Basic login of every Forge Firmware miner on the network.",
+    "translation": "[Ŧħḗḗ ĦŦŦƤ Ɓȧȧşīƈ ŀǿǿɠīƞ ǿǿƒ ḗḗṽḗḗřẏ Ƒǿǿřɠḗḗ Ƒīřḿẇȧȧřḗḗ ḿīƞḗḗř ǿǿƞ ŧħḗḗ ƞḗḗŧẇǿǿřķ.]",
+    "description": "Fleet Management widget, the help under the account picker “Forge Firmware miners” in the web app"
+  },
+  "bhZYcOi/3S": {
+    "source": "6 hours",
+    "translation": "[6 ħǿǿŭŭřş]",
+    "description": "Fleet Management widget, an option of the setting “Chart time range”, in the web app's settings and wherever the widget draws it"
+  },
+  "gT2sbk6bc/": {
+    "source": "Include AxeOS miners in the fleet view and keep polling them. Requires AxeOS v2.15.0 or newer.",
+    "translation": "[Īƞƈŀŭŭḓḗḗ ȦẋḗḗǾŞ ḿīƞḗḗřş īƞ ŧħḗḗ ƒŀḗḗḗḗŧ ṽīḗḗẇ ȧȧƞḓ ķḗḗḗḗƥ ƥǿǿŀŀīƞɠ ŧħḗḗḿ. Řḗḗɋŭŭīřḗḗş ȦẋḗḗǾŞ ṽ2.15.0 ǿǿř ƞḗḗẇḗḗř.]",
+    "description": "Fleet Management widget, the help for the setting “Show AxeOS miners” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "kzqwm88ay3": {
+    "source": "Heading shown above the fleet overview.",
+    "translation": "[Ħḗḗȧȧḓīƞɠ şħǿǿẇƞ ȧȧƀǿǿṽḗḗ ŧħḗḗ ƒŀḗḗḗḗŧ ǿǿṽḗḗřṽīḗḗẇ.]",
+    "description": "Fleet Management widget, the help for the setting “Fleet name” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "lz127UNW1P": {
+    "source": "**Requires BOS 26.09 or newer on BOS miners and AxeOS v2.15.0 or newer on AxeOS miners.**\n\nBOS turns on *Advertise over mDNS* by default only on Braiins Mini Miners. On other BOS miners, turn it on in the advanced settings, or the widget will not find them.\n\nBind one *Username & password* account to each miner family you run. The widget logs into every miner of a family with that one account, so they must all share the same username and password. A family left unbound is listed but not read. AxeOS miners need no account.\n\nThe miner APIs are plain HTTP, so the password crosses your local network unencrypted. To keep the account from being sent anywhere else, list your network''s range, for example `192.168.1.0/24`, under the account''s allowed destinations.\n\nA BOS password containing `\"` or `\\` cannot be used.",
+    "translation": "[**Řḗḗɋŭŭīřḗḗş ƁǾŞ 26.09 ǿǿř ƞḗḗẇḗḗř ǿǿƞ ƁǾŞ ḿīƞḗḗřş ȧȧƞḓ ȦẋḗḗǾŞ ṽ2.15.0 ǿǿř ƞḗḗẇḗḗř ǿǿƞ ȦẋḗḗǾŞ ḿīƞḗḗřş.**\n\nƁǾŞ ŧŭŭřƞş ǿǿƞ *Ȧḓṽḗḗřŧīşḗḗ ǿǿṽḗḗř ḿḒȠŞ* ƀẏ ḓḗḗƒȧȧŭŭŀŧ ǿǿƞŀẏ ǿǿƞ Ɓřȧȧīīƞş Ḿīƞī Ḿīƞḗḗřş. Ǿƞ ǿǿŧħḗḗř ƁǾŞ ḿīƞḗḗřş, ŧŭŭřƞ īŧ ǿǿƞ īƞ ŧħḗḗ ȧȧḓṽȧȧƞƈḗḗḓ şḗḗŧŧīƞɠş, ǿǿř ŧħḗḗ ẇīḓɠḗḗŧ ẇīŀŀ ƞǿǿŧ ƒīƞḓ ŧħḗḗḿ.\n\nƁīƞḓ ǿǿƞḗḗ *Ŭşḗḗřƞȧȧḿḗḗ & ƥȧȧşşẇǿǿřḓ* ȧȧƈƈǿǿŭŭƞŧ ŧǿǿ ḗḗȧȧƈħ ḿīƞḗḗř ƒȧȧḿīŀẏ ẏǿǿŭŭ řŭŭƞ. Ŧħḗḗ ẇīḓɠḗḗŧ ŀǿǿɠş īƞŧǿǿ ḗḗṽḗḗřẏ ḿīƞḗḗř ǿǿƒ ȧȧ ƒȧȧḿīŀẏ ẇīŧħ ŧħȧȧŧ ǿǿƞḗḗ ȧȧƈƈǿǿŭŭƞŧ, şǿǿ ŧħḗḗẏ ḿŭŭşŧ ȧȧŀŀ şħȧȧřḗḗ ŧħḗḗ şȧȧḿḗḗ ŭŭşḗḗřƞȧȧḿḗḗ ȧȧƞḓ ƥȧȧşşẇǿǿřḓ. Ȧ ƒȧȧḿīŀẏ ŀḗḗƒŧ ŭŭƞƀǿǿŭŭƞḓ īş ŀīşŧḗḗḓ ƀŭŭŧ ƞǿǿŧ řḗḗȧȧḓ. ȦẋḗḗǾŞ ḿīƞḗḗřş ƞḗḗḗḗḓ ƞǿǿ ȧȧƈƈǿǿŭŭƞŧ.\n\nŦħḗḗ ḿīƞḗḗř ȦƤĪş ȧȧřḗḗ ƥŀȧȧīƞ ĦŦŦƤ, şǿǿ ŧħḗḗ ƥȧȧşşẇǿǿřḓ ƈřǿǿşşḗḗş ẏǿǿŭŭř ŀǿǿƈȧȧŀ ƞḗḗŧẇǿǿřķ ŭŭƞḗḗƞƈřẏƥŧḗḗḓ. Ŧǿǿ ķḗḗḗḗƥ ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧ ƒřǿǿḿ ƀḗḗīƞɠ şḗḗƞŧ ȧȧƞẏẇħḗḗřḗḗ ḗḗŀşḗḗ, ŀīşŧ ẏǿǿŭŭř ƞḗḗŧẇǿǿřķ''ş řȧȧƞɠḗḗ, ƒǿǿř ḗḗẋȧȧḿƥŀḗḗ `192.168.1.0/24`, ŭŭƞḓḗḗř ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧ''ş ȧȧŀŀǿǿẇḗḗḓ ḓḗḗşŧīƞȧȧŧīǿǿƞş.\n\nȦ ƁǾŞ ƥȧȧşşẇǿǿřḓ ƈǿǿƞŧȧȧīƞīƞɠ `\"` ǿǿř `\\` ƈȧȧƞƞǿǿŧ ƀḗḗ ŭŭşḗḗḓ.]",
+    "description": "Fleet Management widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "p/UWS9MnTI": {
+    "source": "Fleet name",
+    "translation": "[Ƒŀḗḗḗḗŧ ƞȧȧḿḗḗ]",
+    "description": "Fleet Management widget, the name of a setting in the web app"
+  },
+  "vzmD9LlaI8": {
+    "source": "The login of every BOS miner on the network. The username is root. Requires BOS 26.09 or newer.",
+    "translation": "[Ŧħḗḗ ŀǿǿɠīƞ ǿǿƒ ḗḗṽḗḗřẏ ƁǾŞ ḿīƞḗḗř ǿǿƞ ŧħḗḗ ƞḗḗŧẇǿǿřķ. Ŧħḗḗ ŭŭşḗḗřƞȧȧḿḗḗ īş řǿǿǿǿŧ. Řḗḗɋŭŭīřḗḗş ƁǾŞ 26.09 ǿǿř ƞḗḗẇḗḗř.]",
+    "description": "Fleet Management widget, the help under the account picker “BOS miners” in the web app"
+  }
+}

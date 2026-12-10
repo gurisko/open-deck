@@ -1,0 +1,12 @@
+{
+  "/0G1fjxcnE": {
+    "source": "Bitcoin network difficulty, hashrate, fees, revenue, and market data",
+    "translation": "[Ɓīŧƈǿǿīƞ ƞḗḗŧẇǿǿřķ ḓīƒƒīƈŭŭŀŧẏ, ħȧȧşħřȧȧŧḗḗ, ƒḗḗḗḗş, řḗḗṽḗḗƞŭŭḗḗ, ȧȧƞḓ ḿȧȧřķḗḗŧ ḓȧȧŧȧȧ]",
+    "description": "Bitcoin Mining Data widget, the one-line description of it in the web app"
+  },
+  "JETtHQUF9G": {
+    "source": "Bitcoin Mining Data",
+    "translation": "[Ɓīŧƈǿǿīƞ Ḿīƞīƞɠ Ḓȧȧŧȧȧ]",
+    "description": "Bitcoin Mining Data widget, its name in the web app, kept as written where it is a product's"
+  }
+}
