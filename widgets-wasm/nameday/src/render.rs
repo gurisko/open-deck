@@ -157,7 +157,7 @@ pub(super) fn names_draw(ws: WidgetSize, names: &str) -> Node {
     )
 }
 
-pub(super) fn country_draw(ws: WidgetSize, country: Country) -> Node {
+pub(super) fn country_draw(intl: &Intl, ws: WidgetSize, country: Country) -> Node {
     let size_params = get_size_params(ws.variant).scaled(ws.fit());
 
     row(
@@ -170,7 +170,7 @@ pub(super) fn country_draw(ws: WidgetSize, country: Country) -> Node {
         [
             country_icon(country, COUNTRY_ICON_SIZE),
             text(
-                country.as_manifest_label(),
+                country.manifest_label(intl),
                 style!(
                     size: COUNTRY_FONT_SIZE,
                     weight: FontWeight::BOLD,

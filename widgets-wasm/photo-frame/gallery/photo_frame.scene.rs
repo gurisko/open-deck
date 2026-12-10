@@ -85,11 +85,11 @@ fn slideshow(ctx: &mut SceneCtx, ui: &mut Ui) {
     let size_labels = with_all(SIZES.iter().map(|(label, _)| *label));
     let only_size = ctx.select("Size", &size_labels, 0).get().checked_sub(1);
 
-    let sizing_labels: Vec<&str> = Sizing::ALL
+    let sizing_values: Vec<&str> = Sizing::ALL
         .iter()
-        .map(|sizing| sizing.as_manifest_label())
+        .map(|sizing| sizing.as_manifest_value())
         .collect();
-    let sizing = Sizing::ALL[ctx.select("Sizing", &sizing_labels, 0).get()];
+    let sizing = Sizing::ALL[ctx.select("Sizing", &sizing_values, 0).get()];
 
     let photo = &PHOTOS[index % PHOTOS.len()];
     let position = Position { index, count };

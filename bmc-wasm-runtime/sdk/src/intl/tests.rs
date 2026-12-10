@@ -115,6 +115,12 @@ fn the_host_words_a_lazy_message_by_its_id() {
 }
 
 #[wasm_test]
+fn a_manifest_text_no_file_translates_shows_its_english() {
+    let worded = no_files().manifest_text("sdk.probe.label", "It''s '{left}'");
+    assert_eq!(worded, "It's {left}");
+}
+
+#[wasm_test]
 fn a_request_whose_parts_fit_but_whole_does_not_shows_its_english_pattern() {
     let half = "x".repeat(40_000);
     let worded = format_message!(no_files(), default_message: "Probe {a} {b}",

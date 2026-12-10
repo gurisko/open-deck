@@ -27,14 +27,15 @@ impl DoubleEnum {
             Self::SRgb => 2.2,
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Linear => "Linear",
-            Self::Mac => "Mac",
-            Self::SRgb => "sRGB",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Linear => ("bSCfd0DUrp", "Linear"),
+            Self::Mac => ("lhe+mr4guG", "Mac"),
+            Self::SRgb => ("dULpEmHMkY", "sRGB"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(v: f64) -> Option<Self> {
@@ -70,14 +71,15 @@ impl EnumListItem {
             Self::Amber => "amber",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Violet => "Violet",
-            Self::Green => "Green",
-            Self::Amber => "Amber",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Violet => ("LH/+0U8xUE", "Violet"),
+            Self::Green => ("0M72LGJogJ", "Green"),
+            Self::Amber => ("Xhh2P5F3RR", "Amber"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {
@@ -111,15 +113,16 @@ impl IntegerEnum {
             Self::Four => 4,
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::One => "One",
-            Self::Two => "Two",
-            Self::Three => "Three",
-            Self::Four => "Four",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::One => ("Bxrmqim2dZ", "One"),
+            Self::Two => ("y1A8d7ZoNU", "Two"),
+            Self::Three => ("n2hXH2o8rF", "Three"),
+            Self::Four => ("uzjl43z1VK", "Four"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(v: i32) -> Option<Self> {
@@ -150,13 +153,14 @@ impl LinksItemTone {
             Self::Warning => "warning",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Info => "Info",
-            Self::Warning => "Warning",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Info => ("1Ahnjvajxw", "Info"),
+            Self::Warning => ("6u2UiwL7YV", "Warning"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {
@@ -205,14 +209,15 @@ impl StringEnum {
             Self::Amber => "amber",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Violet => "Violet",
-            Self::Green => "Green",
-            Self::Amber => "Amber",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Violet => ("jWWTJ5n5Yz", "Violet"),
+            Self::Green => ("ijvZiIap13", "Green"),
+            Self::Amber => ("sIQ/Izt3NW", "Amber"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {

@@ -21,7 +21,7 @@
 use std::collections::BTreeSet;
 use std::str::FromStr as _;
 
-use crate::{Manifest, ManifestText};
+use crate::{Manifest, ManifestText, SettingAt};
 
 /// Every kind of text a manifest can hold, each saying what it is.
 const MANIFEST: &str = r#"{
@@ -249,4 +249,24 @@ fn texts_of_the_same_english_in_different_settings_are_told_apart() {
         .map(ManifestText::id)
         .collect();
     assert_eq!(ids.len(), manifest.params.len());
+}
+
+#[test]
+fn an_option_label_is_found_for_a_param_its_items_and_a_row_field() {
+    let manifest = manifest();
+    let label = |of, value: &str| manifest.option_label(of, value).map(|text| text.english);
+    assert_eq!(
+        label(SettingAt::Param("mode"), "b").as_deref(),
+        Some("Mode B")
+    );
+    assert_eq!(
+        label(SettingAt::Items("tags"), "y").as_deref(),
+        Some("Tag Y")
+    );
+    let side = SettingAt::Field {
+        list: "rows",
+        field: "side",
+    };
+    assert_eq!(label(side, "r").as_deref(), Some("Side right"));
+    assert_eq!(label(SettingAt::Param("mode"), "z"), None);
 }

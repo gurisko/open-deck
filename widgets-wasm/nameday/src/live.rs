@@ -32,6 +32,7 @@ const NOT_APPLICABLE_TEXT: &str = "N/A";
 const NOT_AVAILABLE_TEXT: &str = "--";
 
 struct Nameday {
+    intl: Intl,
     source: Names,
     /// The last accepted day's names, shown only on that day.
     names: Option<NamedayData>,
@@ -54,6 +55,7 @@ impl Nameday {
 impl Widget for Nameday {
     fn init(me: &Building<Self>) -> Self {
         Self {
+            intl: bmc_wasm_sdk::Intl::__with_files(&[], bmc_wasm_sdk::__macros::widget_uid!()),
             source: NamedaySource::new(
                 Notify::new(me, Self::on_names),
                 Notify::new(me, Self::on_day_change),
@@ -65,7 +67,7 @@ impl Widget for Nameday {
     fn render(&mut self, _delta_ms: u32) {
         let ws = widget_size();
         let params = manifest_params::Params::current();
-        let mut root_children: Vec<Node> = vec![country_draw(ws, params.country)];
+        let mut root_children: Vec<Node> = vec![country_draw(&self.intl, ws, params.country)];
         // A past day's names are wrong, not stale. Checked per frame,
         // so a frame drawn before the day check fires hides them too.
         let names = self

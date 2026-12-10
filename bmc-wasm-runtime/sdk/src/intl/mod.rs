@@ -70,6 +70,16 @@ impl Intl {
         Self(Wording::with_files(files, uid))
     }
 
+    /// A text of the widget's manifest, which needs no extracting here:
+    /// `intl extract` takes it from the manifest, under the same `id`.
+    ///
+    /// `english` is an ICU pattern without arguments.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn manifest_text(&self, id: &str, english: &str) -> String {
+        self.__format(id, english, &[])
+    }
+
     /// This handle, wording each message as the spans of one paragraph.
     ///
     /// ```ignore

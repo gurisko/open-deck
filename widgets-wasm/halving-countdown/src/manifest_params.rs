@@ -27,14 +27,15 @@ impl NumbersFontStyle {
             Self::Bold => "bold",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Regular => "Regular",
-            Self::SemiBold => "Semi-bold",
-            Self::Bold => "Bold",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Regular => ("q68cA3I/6s", "Regular"),
+            Self::SemiBold => ("htFEBarc3Z", "Semi-bold"),
+            Self::Bold => ("KLCrbJS6j0", "Bold"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {

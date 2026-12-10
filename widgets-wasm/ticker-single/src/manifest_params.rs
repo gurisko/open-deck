@@ -29,15 +29,16 @@ impl Period {
             Self::_1mo => "1mo",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::_1h => "1 Hour",
-            Self::_1d => "1 Day",
-            Self::_7d => "7 Days",
-            Self::_1mo => "1 Month",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::_1h => ("lJ3tlCUyOv", "1 Hour"),
+            Self::_1d => ("huea/waBCG", "1 Day"),
+            Self::_7d => ("IXljchm3sH", "7 Days"),
+            Self::_1mo => ("NDYAyl3TXQ", "1 Month"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {
@@ -68,13 +69,14 @@ impl View {
             Self::Candlestick => "candlestick",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Sparkline => "Sparkline",
-            Self::Candlestick => "Candlestick",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Sparkline => ("uKtld7U3DL", "Sparkline"),
+            Self::Candlestick => ("QXPU3pg0up", "Candlestick"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {

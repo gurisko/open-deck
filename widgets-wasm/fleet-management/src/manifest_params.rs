@@ -27,14 +27,15 @@ impl ChartSpanMinutes {
             Self::_24Hours => 1440,
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::_1Hour => "1 hour",
-            Self::_6Hours => "6 hours",
-            Self::_24Hours => "24 hours",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::_1Hour => ("4DbUOmvpP9", "1 hour"),
+            Self::_6Hours => ("bhZYcOi/3S", "6 hours"),
+            Self::_24Hours => ("LuCB2pcgUS", "24 hours"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(v: i32) -> Option<Self> {

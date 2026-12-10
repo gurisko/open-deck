@@ -29,15 +29,16 @@ impl ChartFrame {
             Self::Days7 => "days_7",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Hours4 => "4 hours",
-            Self::Hours12 => "12 hours",
-            Self::Hours24 => "24 hours",
-            Self::Days7 => "7 days",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Hours4 => ("W50InihC0i", "4 hours"),
+            Self::Hours12 => ("/fiB/7AEUT", "12 hours"),
+            Self::Hours24 => ("grVOm5j/0D", "24 hours"),
+            Self::Days7 => ("Mq/CXocG24", "7 days"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {
@@ -68,13 +69,14 @@ impl Style {
             Self::BigChart => "big_chart",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Overview => "Overview",
-            Self::BigChart => "Big Chart",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Overview => ("wpztU3XNm8", "Overview"),
+            Self::BigChart => ("ClbqwE9lQS", "Big Chart"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {

@@ -31,16 +31,17 @@ impl HoldSeconds {
             Self::_5S => 5,
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Off => "Off",
-            Self::_1S => "1 s",
-            Self::_2S => "2 s",
-            Self::_3S => "3 s",
-            Self::_5S => "5 s",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Off => ("dewC23yxKi", "Off"),
+            Self::_1S => ("R8btAUUIv8", "1 s"),
+            Self::_2S => ("hWWGnwTdCH", "2 s"),
+            Self::_3S => ("53Yix6JgaV", "3 s"),
+            Self::_5S => ("5gIsQ+ch+x", "5 s"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(v: i32) -> Option<Self> {
@@ -72,13 +73,14 @@ impl TapAction {
             Self::None => "none",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Toggle => "Toggle",
-            Self::None => "Nothing",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Toggle => ("63UflBHV6Z", "Toggle"),
+            Self::None => ("l1RBzP+6R4", "Nothing"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {

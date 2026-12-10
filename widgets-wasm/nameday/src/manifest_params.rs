@@ -73,28 +73,29 @@ impl Country {
             Self::Us => "us",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::At => "Austria",
-            Self::Cz => "Czechia",
-            Self::De => "Germany",
-            Self::Dk => "Denmark",
-            Self::Ee => "Estonia",
-            Self::Es => "Spain",
-            Self::Fi => "Finland",
-            Self::Fr => "France",
-            Self::Hr => "Croatia",
-            Self::Hu => "Hungary",
-            Self::It => "Italy",
-            Self::Lt => "Lithuania",
-            Self::Lv => "Latvia",
-            Self::Pl => "Poland",
-            Self::Se => "Sweden",
-            Self::Sk => "Slovakia",
-            Self::Us => "United States",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::At => ("9fLRlY+Xst", "Austria"),
+            Self::Cz => ("RRubMQ3guY", "Czechia"),
+            Self::De => ("mvIjQNS0Es", "Germany"),
+            Self::Dk => ("F0P+dcZIaU", "Denmark"),
+            Self::Ee => ("Srrc3AiRQm", "Estonia"),
+            Self::Es => ("i3ISrZvlov", "Spain"),
+            Self::Fi => ("hP662QxlvE", "Finland"),
+            Self::Fr => ("T2GXWn8Qlg", "France"),
+            Self::Hr => ("RPWHsssgD4", "Croatia"),
+            Self::Hu => ("+2xojrlFHw", "Hungary"),
+            Self::It => ("Pnnvk6nB0h", "Italy"),
+            Self::Lt => ("9x85Z9pfih", "Lithuania"),
+            Self::Lv => ("f550+0q+1X", "Latvia"),
+            Self::Pl => ("+lT/k7hWKb", "Poland"),
+            Self::Se => ("TWFfEU603q", "Sweden"),
+            Self::Sk => ("JWVbR1sJqv", "Slovakia"),
+            Self::Us => ("BzNuYxwyYx", "United States"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {

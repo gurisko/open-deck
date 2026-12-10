@@ -1,0 +1,382 @@
+{
+  "+HWsegH+Bd": {
+    "source": "Optional integer",
+    "translation": "可选整数",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "//mEunENBi": {
+    "source": "Boolean",
+    "translation": "布尔值",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "/JL/2+6muw": {
+    "source": "Optional with no default — exercises null-on-wire for the Boolean variant",
+    "translation": "可选，无默认值 — 用于测试布尔类型以 null 传输的情况",
+    "description": "Params Demo widget, the help for the setting “Optional boolean” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "/qdPEya+mq": {
+    "source": "Timezone list",
+    "translation": "时区列表",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "0M72LGJogJ": {
+    "source": "Green",
+    "translation": "绿色",
+    "description": "Params Demo widget, an option of an item of the list “Enum list”, in the web app's settings and wherever the widget draws it"
+  },
+  "12Wl/QvCBQ": {
+    "source": "Double list",
+    "translation": "浮点数列表",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "1Ahnjvajxw": {
+    "source": "Info",
+    "translation": "信息",
+    "description": "Params Demo widget, an option of the field “Tone” in each row of the list “Links”, in the web app's settings and wherever the widget draws it"
+  },
+  "4vcnr29h0X": {
+    "source": "Weather service",
+    "translation": "天气服务",
+    "description": "Params Demo widget, the label of an account picker in the web app, also placed inside the sentence “Bind a … for this widget to work.”"
+  },
+  "4zznsIV31g": {
+    "source": "e.g. BTC or AAPL",
+    "translation": "例如 BTC 或 AAPL",
+    "description": "Params Demo widget, the placeholder of an item of the list “String list” while it is empty, in the web app"
+  },
+  "6Fek12Gz4H": {
+    "source": "Optional with no default — exercises null-on-wire for the Integer variant",
+    "translation": "可选，无默认值 — 用于测试整数类型以 null 传输的情况",
+    "description": "Params Demo widget, the help for the setting “Optional integer” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "6u2UiwL7YV": {
+    "source": "Warning",
+    "translation": "警告",
+    "description": "Params Demo widget, an option of the field “Tone” in each row of the list “Links”, in the web app's settings and wherever the widget draws it"
+  },
+  "7VOv3MG5Cq": {
+    "source": "String with format: \"uri\" structural hint",
+    "translation": "带有 format: \"uri\" 结构提示的字符串",
+    "description": "Params Demo widget, the help for the setting “URI string” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "8kXhqEOFQg": {
+    "source": "String with a closed enum_values set, offered as a radio group",
+    "translation": "取值限于 enum_values 的字符串，以单选按钮组显示",
+    "description": "Params Demo widget, the help for the setting “String enum” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "8naeqi64jY": {
+    "source": "Optional boolean",
+    "translation": "可选布尔值",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "Bxrmqim2dZ": {
+    "source": "One",
+    "translation": "一",
+    "description": "Params Demo widget, an option of the setting “Integer enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "D2OAxZGMZ6": {
+    "source": "Egress-pinned type — its secret may only be sent to api.braiins.com",
+    "translation": "限定目标地址的类型 — 其密钥只能发送到 api.braiins.com",
+    "description": "Params Demo widget, the help under the account picker “Pool account” in the web app"
+  },
+  "DoHp1EJlyT": {
+    "source": "%",
+    "translation": "%",
+    "description": "Params Demo widget, the unit of the setting “Integer with bounds”, in brackets after a name in the web app; a symbol stays as it is"
+  },
+  "EaxuwvJyir": {
+    "source": "Read-back exemplar for every ParamKind variant + the structural-flag matrix",
+    "translation": "读取并显示每种 ParamKind 类型及各种结构标志组合的示例",
+    "description": "Params Demo widget, the one-line description of it in the web app"
+  },
+  "EfERqCgAui": {
+    "source": "List of doubles; min_items keeps at least one",
+    "translation": "浮点数列表；min_items 确保至少保留一项",
+    "description": "Params Demo widget, the help for the setting “Double list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "Fl49NlmgZ3": {
+    "source": "Single-token type, no egress pin",
+    "translation": "单令牌类型，不限定目标地址",
+    "description": "Params Demo widget, the help under the account picker “Weather service” in the web app"
+  },
+  "FvRy9Juw3X": {
+    "source": "List of integers, each bounded by the item''s min / max",
+    "translation": "整数列表，每一项都受该项的 min / max 限制",
+    "description": "Params Demo widget, the help for the setting “Integer list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "GO/IWMnsIF": {
+    "source": "Integer with bounds",
+    "translation": "限定范围的整数",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "GsFubE1MU7": {
+    "source": "Free-form string",
+    "translation": "任意字符串",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "HaH4Aoz7Y7": {
+    "source": "Integer list",
+    "translation": "整数列表",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "IRs4W+DmwA": {
+    "source": "String with no enum or format constraint",
+    "translation": "没有枚举或格式限制的字符串",
+    "description": "Params Demo widget, the help for the setting “Free-form string” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "Is6xixrFh6": {
+    "source": "Optional string",
+    "translation": "可选字符串",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "JoRQuMBJ/o": {
+    "source": "Optional with no default and a unit — exercises null-on-wire for the Double variant",
+    "translation": "可选，无默认值，带单位 — 用于测试浮点数类型以 null 传输的情况",
+    "description": "Params Demo widget, the help for the setting “Optional double” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "LH/+0U8xUE": {
+    "source": "Violet",
+    "translation": "紫色",
+    "description": "Params Demo widget, an option of an item of the list “Enum list”, in the web app's settings and wherever the widget draws it"
+  },
+  "MH1m0cfM0t": {
+    "source": "String with format: \"date\" structural hint",
+    "translation": "带有 format: \"date\" 结构提示的字符串",
+    "description": "Params Demo widget, the help for the setting “Date string” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "MrBG8K86is": {
+    "source": "List of free-form strings of 1 to 10 characters, none repeated",
+    "translation": "任意字符串列表，每项 1 到 10 个字符，不可重复",
+    "description": "Params Demo widget, the help for the setting “String list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "OpEDuZPXes": {
+    "source": "URI string",
+    "translation": "URI 字符串",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "S+JRCZ6Rv5": {
+    "source": "A second slot of one type — a widget may hold more than one account of it",
+    "translation": "同一类型的第二个账户槽位 — 一个小组件可以绑定多个同类型账户",
+    "description": "Params Demo widget, the help under the account picker “Backup pool account” in the web app"
+  },
+  "S6p1vYrqPH": {
+    "source": "Backup pool account",
+    "translation": "备用矿池账户",
+    "description": "Params Demo widget, the label of an account picker in the web app, also placed inside the sentence “Bind a … for this widget to work.”"
+  },
+  "TdUyOBOqsI": {
+    "source": "Pool account",
+    "translation": "矿池账户",
+    "description": "Params Demo widget, the label of an account picker in the web app, also placed inside the sentence “Bind a … for this widget to work.”"
+  },
+  "Tya8BG8ZgK": {
+    "source": "Timezone",
+    "translation": "时区",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "UIpZexFkdQ": {
+    "source": "Plain on/off toggle",
+    "translation": "普通的开关",
+    "description": "Params Demo widget, the help for the setting “Boolean” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "UaNXq9cjvV": {
+    "source": "Label",
+    "translation": "标签",
+    "description": "Params Demo widget, the name of a field in each row of the list “Links” in the web app"
+  },
+  "VrOVXcjxfJ": {
+    "source": "URL",
+    "translation": "URL",
+    "description": "Params Demo widget, the name of a field in each row of the list “Links” in the web app"
+  },
+  "WW6mP3En9C": {
+    "source": "List of object rows, unique by label: a label, an optional URL and an enum tone offered as a radio group",
+    "translation": "由对象行组成的列表，每行包含标签、可选的 URL，以及以单选按钮组显示的色调枚举；标签不可重复",
+    "description": "Params Demo widget, the help for the setting “Links” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "XNyaJeeyRb": {
+    "source": "Integer enum",
+    "translation": "整数枚举",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "Xhh2P5F3RR": {
+    "source": "Amber",
+    "translation": "琥珀色",
+    "description": "Params Demo widget, an option of an item of the list “Enum list”, in the web app's settings and wherever the widget draws it"
+  },
+  "YkRJRhLr7F": {
+    "source": "Enum list",
+    "translation": "枚举列表",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "ZNyEZ4IB0B": {
+    "source": "Integer with a closed enum_values set, offered as a radio group",
+    "translation": "取值限于 enum_values 的整数，以单选按钮组显示",
+    "description": "Params Demo widget, the help for the setting “Integer enum” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "a09NfPakl1": {
+    "source": "Integer with min / max / step constraints and a unit",
+    "translation": "受 min / max / step 限制并带单位的整数",
+    "description": "Params Demo widget, the help for the setting “Integer with bounds” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "aqA8X9kN2L": {
+    "source": "Params Demo",
+    "translation": "参数演示",
+    "description": "Params Demo widget, its name in the web app, kept as written where it is a product's"
+  },
+  "bSCfd0DUrp": {
+    "source": "Linear",
+    "translation": "线性",
+    "description": "Params Demo widget, an option of the setting “Double enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "dULpEmHMkY": {
+    "source": "sRGB",
+    "translation": "sRGB",
+    "description": "Params Demo widget, an option of the setting “Double enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "fhF/sRKkVK": {
+    "source": "String list",
+    "translation": "字符串列表",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "fpmgzD72Vt": {
+    "source": "Leave empty to show the label as plain text",
+    "translation": "留空则将标签显示为纯文本",
+    "description": "Params Demo widget, the help for the field “URL” in each row of the list “Links” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "ijvZiIap13": {
+    "source": "Green",
+    "translation": "绿色",
+    "description": "Params Demo widget, an option of the setting “String enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "j2euiUNufI": {
+    "source": "List whose items come from a closed enum_values set",
+    "translation": "各项取值限于 enum_values 的列表",
+    "description": "Params Demo widget, the help for the setting “Enum list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "jWWTJ5n5Yz": {
+    "source": "Violet",
+    "translation": "紫色",
+    "description": "Params Demo widget, an option of the setting “String enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "k8IwkCf+L6": {
+    "source": "Optional double",
+    "translation": "可选浮点数",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "kkM+ZWP9N9": {
+    "source": "Tone",
+    "translation": "色调",
+    "description": "Params Demo widget, the name of a field in each row of the list “Links” in the web app"
+  },
+  "lhe+mr4guG": {
+    "source": "Mac",
+    "translation": "Mac",
+    "description": "Params Demo widget, an option of the setting “Double enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "mhy4jlf4dN": {
+    "source": "Double with bounds",
+    "translation": "限定范围的浮点数",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "mip4IQlqjK": {
+    "source": "List of on/off toggles",
+    "translation": "开关列表",
+    "description": "Params Demo widget, the help for the setting “Boolean list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "mnkMS5hoAN": {
+    "source": "Double with min / max / step constraints",
+    "translation": "受 min / max / step 限制的浮点数",
+    "description": "Params Demo widget, the help for the setting “Double with bounds” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "n2hXH2o8rF": {
+    "source": "Three",
+    "translation": "三",
+    "description": "Params Demo widget, an option of the setting “Integer enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "nKt4sPmL94": {
+    "source": "Double with a closed enum_values set",
+    "translation": "取值限于 enum_values 的浮点数",
+    "description": "Params Demo widget, the help for the setting “Double enum” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "nS0RzDTSih": {
+    "source": "Text shown for the link",
+    "translation": "链接显示的文本",
+    "description": "Params Demo widget, the help for the field “Label” in each row of the list “Links” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "oyxofLwsxA": {
+    "source": "Double enum",
+    "translation": "浮点数枚举",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "qdezff9ec6": {
+    "source": "Links",
+    "translation": "链接",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "rij9IDrUXK": {
+    "source": "s",
+    "translation": "s",
+    "description": "Params Demo widget, the unit of the setting “Optional double”, in brackets after a name in the web app; a symbol stays as it is"
+  },
+  "rkPGhqKALj": {
+    "source": "Optional with no default — exercises null-on-wire for the String variant",
+    "translation": "可选，无默认值 — 用于测试字符串类型以 null 传输的情况",
+    "description": "Params Demo widget, the help for the setting “Optional string” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "sIQ/Izt3NW": {
+    "source": "Amber",
+    "translation": "琥珀色",
+    "description": "Params Demo widget, an option of the setting “String enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "sSjTX99D0B": {
+    "source": "List of IANA timezone identifiers",
+    "translation": "IANA 时区标识符列表",
+    "description": "Params Demo widget, the help for the setting “Timezone list” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "ufvRhkPZWo": {
+    "source": "Media server",
+    "translation": "媒体服务器",
+    "description": "Params Demo widget, the label of an account picker in the web app, also placed inside the sentence “Bind a … for this widget to work.”"
+  },
+  "uzjl43z1VK": {
+    "source": "Four",
+    "translation": "四",
+    "description": "Params Demo widget, an option of the setting “Integer enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "wr/gsA+L8w": {
+    "source": "Date string",
+    "translation": "日期字符串",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "x5llAagDpd": {
+    "source": "Two-field type — exercises more than one placeholder per slot",
+    "translation": "双字段类型 — 用于测试每个账户槽位有多个占位符的情况",
+    "description": "Params Demo widget, the help under the account picker “Media server” in the web app"
+  },
+  "xSSWr0Hn3u": {
+    "source": "Boolean list",
+    "translation": "布尔值列表",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  },
+  "y1A8d7ZoNU": {
+    "source": "Two",
+    "translation": "二",
+    "description": "Params Demo widget, an option of the setting “Integer enum”, in the web app's settings and wherever the widget draws it"
+  },
+  "yOK/cQGRNb": {
+    "source": "IANA timezone identifier",
+    "translation": "IANA 时区标识符",
+    "description": "Params Demo widget, the help for the setting “Timezone” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "zW9Xilchb+": {
+    "source": "Param showcase",
+    "translation": "参数展示",
+    "description": "Params Demo widget, the short label beside its name in the web app"
+  },
+  "zmB6vWyERz": {
+    "source": "String enum",
+    "translation": "字符串枚举",
+    "description": "Params Demo widget, the name of a setting in the web app"
+  }
+}

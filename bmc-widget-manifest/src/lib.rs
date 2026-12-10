@@ -62,7 +62,7 @@ use uuid::Uuid;
 mod texts;
 mod widget_dirs;
 
-pub use texts::ManifestText;
+pub use texts::{ManifestText, SettingAt};
 pub use widget_dirs::{MAX_WIDGET_DIR_DEPTH, widget_dirs};
 
 pub type CredentialKey = ParamKey;

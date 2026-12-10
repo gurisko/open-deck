@@ -99,7 +99,7 @@ Write them there as plain English, not ICU. `intl extract widgets` files each in
 id and a description of its own making, so nothing is declared. The id comes from the English and the text's place in
 the manifest, so renaming a param's key or an option's value changes the ids under it. These stay within 8,192 bytes
 once respelled for en-XA, which stands in for a wordier language and grows typical English about 2.4 times: some 3,300
-bytes of it.
+bytes of it. An option's label, which the widget may draw, stays within a widget message's limits.
 
 ## The description
 

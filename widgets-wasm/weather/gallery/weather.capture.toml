@@ -84,7 +84,7 @@ frames = 24
 
 [shot.knobs]
 Size = "Large"
-"Time zone" = "System"
+"Time zone" = "system"
 Timezone = "Kolkata"
 
 [[shot]]

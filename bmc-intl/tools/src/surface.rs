@@ -239,8 +239,8 @@ impl Surface {
     }
 
     /// [`Self::messages`] split by the longest English each may have.
-    /// A manifest's that no source declares is never sent to the host,
-    /// so only a translator file's limit binds it.
+    /// Only a translator file's limit binds a manifest's that no source declares:
+    /// codegen holds the labels a widget sends the host to the shorter one.
     #[must_use]
     pub fn limited(&self, extracted: &Extraction) -> Vec<(Extraction, usize)> {
         let mut manifest = self.manifest.clone();

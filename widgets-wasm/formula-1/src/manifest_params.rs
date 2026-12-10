@@ -88,33 +88,34 @@ impl Driver {
             Self::Sainz => "sainz",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Gasly => "ALP — Pierre Gasly",
-            Self::Colapinto => "ALP — Franco Colapinto",
-            Self::Alonso => "AST — Fernando Alonso",
-            Self::Stroll => "AST — Lance Stroll",
-            Self::Hulkenberg => "AUD — Nico Hulkenberg",
-            Self::Bortoleto => "AUD — Gabriel Bortoleto",
-            Self::Bottas => "CAD — Valtteri Bottas",
-            Self::Perez => "CAD — Sergio Perez",
-            Self::Leclerc => "FER — Charles Leclerc",
-            Self::Hamilton => "FER — Lewis Hamilton",
-            Self::Ocon => "HAA — Esteban Ocon",
-            Self::Bearman => "HAA — Oliver Bearman",
-            Self::Norris => "MCL — Lando Norris",
-            Self::Piastri => "MCL — Oscar Piastri",
-            Self::Russell => "MER — George Russell",
-            Self::Antonelli => "MER — Kimi Antonelli",
-            Self::MaxVerstappen => "RBR — Max Verstappen",
-            Self::Hadjar => "RBR — Isack Hadjar",
-            Self::Lawson => "RCB — Liam Lawson",
-            Self::ArvidLindblad => "RCB — Arvid Lindblad",
-            Self::Albon => "WIL — Alexander Albon",
-            Self::Sainz => "WIL — Carlos Sainz",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Gasly => ("XNG4+ojXH7", "ALP — Pierre Gasly"),
+            Self::Colapinto => ("+be8s/ItDJ", "ALP — Franco Colapinto"),
+            Self::Alonso => ("SeyWcUvEFU", "AST — Fernando Alonso"),
+            Self::Stroll => ("tvAhr/Nfuh", "AST — Lance Stroll"),
+            Self::Hulkenberg => ("OQFul1H39b", "AUD — Nico Hulkenberg"),
+            Self::Bortoleto => ("8s4O0wuVUd", "AUD — Gabriel Bortoleto"),
+            Self::Bottas => ("l6eAF58DnZ", "CAD — Valtteri Bottas"),
+            Self::Perez => ("lgb93lpw9l", "CAD — Sergio Perez"),
+            Self::Leclerc => ("m0NKT84zyh", "FER — Charles Leclerc"),
+            Self::Hamilton => ("onlApk3IMu", "FER — Lewis Hamilton"),
+            Self::Ocon => ("iclZcyRwcK", "HAA — Esteban Ocon"),
+            Self::Bearman => ("HBcP5LQ7Pg", "HAA — Oliver Bearman"),
+            Self::Norris => ("PjTmaDeLL+", "MCL — Lando Norris"),
+            Self::Piastri => ("Dp6y2iKUWr", "MCL — Oscar Piastri"),
+            Self::Russell => ("yR/Sm8Ij7u", "MER — George Russell"),
+            Self::Antonelli => ("qMcOLsvWsV", "MER — Kimi Antonelli"),
+            Self::MaxVerstappen => ("Ps0XwxI0rd", "RBR — Max Verstappen"),
+            Self::Hadjar => ("vUiuZLtptV", "RBR — Isack Hadjar"),
+            Self::Lawson => ("R7jEmx5mi2", "RCB — Liam Lawson"),
+            Self::ArvidLindblad => ("iwMxYY0TDt", "RCB — Arvid Lindblad"),
+            Self::Albon => ("1wUwh3XmbQ", "WIL — Alexander Albon"),
+            Self::Sainz => ("9CoiZf4B03", "WIL — Carlos Sainz"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {
@@ -167,15 +168,19 @@ impl View {
             Self::Driver => "driver",
         }
     }
-    /// Human-readable label declared in the manifest's `enum_values`.
+    /// The label the manifest's `enum_values` gives it, in the device language.
     #[must_use]
-    pub fn as_manifest_label(self) -> &'static str {
-        match self {
-            Self::Auto => "Automatic (live session, next race, or standings)",
-            Self::NextRace => "Next Race",
-            Self::Standings => "Driver Standings",
-            Self::Driver => "Driver Statistics",
-        }
+    pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+        let (id, english) = match self {
+            Self::Auto => (
+                "Auf/Raz9An",
+                "Automatic (live session, next race, or standings)",
+            ),
+            Self::NextRace => ("/gbK4t/lTe", "Next Race"),
+            Self::Standings => ("Ax4SEhpkwW", "Driver Standings"),
+            Self::Driver => ("PKo4e+nMEB", "Driver Statistics"),
+        };
+        intl.manifest_text(id, english)
     }
     #[must_use]
     pub fn from_manifest_value(s: &str) -> Option<Self> {

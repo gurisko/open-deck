@@ -4,6 +4,13 @@ version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
+# Translator files and the manifest's uid,
+# embedded at compile time by the SDK's macros.
+#
+# The nix source filter keeps only rust/toml/lock unless opted in here.
+[package.metadata.nix]
+include = ["lang/*.json", "manifest.json"]
+
 [lib]
 crate-type = ["cdylib"]
 

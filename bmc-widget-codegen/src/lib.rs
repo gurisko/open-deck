@@ -52,7 +52,8 @@
 //! - `Double` → `f64` / `Option<f64>`
 //! - `Boolean` → `bool` / `Option<bool>`
 //! - `enum_values` of any of the above → a generated `enum <FieldPascalCase>`
-//!   with `ALL`, `as_manifest_value`, `from_manifest_value`
+//!   with `ALL`, `as_manifest_value`, `from_manifest_value`, and `manifest_label`,
+//!   a message under the id the web app has for the label
 //! - `Array` → `Vec<T>` of its item type, where an `enum_values` item
 //!   generates `enum <FieldPascalCase>Item`, and an object item
 //!   a `struct <FieldPascalCase>Item` with a field per object field
@@ -87,9 +88,11 @@
 //! or a `links_item` enum next to the `LinksItem` row of `links`.
 
 use anyhow::{Context as _, Result, anyhow, bail};
+use bmc_intl_pattern::{MAX_PATTERN_BYTES_SENT, literal_pattern, pattern_refusal};
 use bmc_widget_manifest::{
     ArrayParam, CredentialKey, CredentialSlot, DoubleParam, IntegerParam, ItemShape, Manifest,
-    ObjectParam, ParamDefinition, ParamKey, Scalar, Shape, StringParam, credential,
+    ManifestText, ObjectParam, ParamDefinition, ParamKey, Scalar, SettingAt, Shape, StringParam,
+    credential,
 };
 use heck::{AsShoutySnakeCase, AsSnakeCase, AsUpperCamelCase};
 use indoc::formatdoc;
@@ -121,7 +124,7 @@ pub fn generate(manifest: &Manifest, manifest_relpath: &str) -> Result<String> {
     let params_block = if params.is_empty() {
         TokenStream::new()
     } else {
-        emit_params_block(&params, &mut symbols)?
+        emit_params_block(&params, &Texts(manifest), &mut symbols)?
     };
     let credentials_block = emit_credentials_block(manifest, &mut symbols)?;
     symbols.check()?;
@@ -153,6 +156,7 @@ pub fn generate(manifest: &Manifest, manifest_relpath: &str) -> Result<String> {
 
 fn emit_params_block(
     params: &[(&ParamKey, &ParamDefinition)],
+    texts: &Texts<'_>,
     symbols: &mut Symbols,
 ) -> Result<TokenStream> {
     for scaffolding in ["Params", "ParamRead", "snapshot"] {
@@ -170,7 +174,7 @@ fn emit_params_block(
     // declaration, the helper-enum declarations, and the `from_snapshot` body.
     let resolved: Vec<Resolved> = params
         .iter()
-        .map(|(k, d)| Resolved::new(k.as_str(), d, symbols))
+        .map(|(k, d)| Resolved::new(k.as_str(), d, texts, symbols))
         .collect::<Result<Vec<_>>>()?;
 
     let helpers = resolved.iter().flat_map(|r| &r.helpers);
@@ -515,32 +519,63 @@ enum EnumDecl {
 struct Variant<V> {
     ident: Ident,
     value: V,
-    label: String,
+    label: ManifestText,
+}
+
+/// The manifest whose option labels a widget draws.
+struct Texts<'m>(&'m Manifest);
+
+impl Texts<'_> {
+    fn option_label(
+        &self,
+        setting: SettingAt<&str>,
+        value: impl std::fmt::Display,
+    ) -> Result<ManifestText> {
+        let label = self.0.option_label(setting, &value).with_context(|| {
+            format!("BUG: the manifest lists no label for option {value} of {setting}")
+        })?;
+        let sent = literal_pattern(&label.english);
+        if let Some(why) = pattern_refusal(&sent, MAX_PATTERN_BYTES_SENT) {
+            bail!("{} {why} for the widget to draw it", label.place);
+        }
+        Ok(label)
+    }
 }
 
 impl Resolved {
-    fn new(key: &str, def: &ParamDefinition, symbols: &mut Symbols) -> Result<Self> {
+    fn new(
+        key: &str,
+        def: &ParamDefinition,
+        texts: &Texts<'_>,
+        symbols: &mut Symbols,
+    ) -> Result<Self> {
         let field_ident = field_ident(key)?;
-        symbols.declare("struct Params", &field_ident, format!("param {key:?}"));
+        symbols.declare(
+            "struct Params",
+            &field_ident,
+            SettingAt::Param(key).to_string(),
+        );
         let mut helpers = Vec::new();
         let field_ty = match def.kind.shape() {
             Shape::Scalar(scalar) => scalar_ty(
-                &format!("param {key:?}"),
+                SettingAt::Param(key),
                 enum_name(key),
                 scalar,
+                texts,
                 &mut helpers,
                 symbols,
             )?,
             Shape::Array(ArrayParam { items, .. }) => {
                 let item_ty = match items.shape() {
                     ItemShape::Scalar(scalar) => scalar_ty(
-                        &format!("items of param {key:?}"),
+                        SettingAt::Items(key),
                         item_type_name(key),
                         scalar,
+                        texts,
                         &mut helpers,
                         symbols,
                     )?,
-                    ItemShape::Object(object) => row_ty(key, object, &mut helpers, symbols)?,
+                    ItemShape::Object(object) => row_ty(key, object, texts, &mut helpers, symbols)?,
                 };
                 quote! { Vec<#item_ty> }
             }
@@ -562,11 +597,11 @@ impl Resolved {
     }
 }
 
-/// `origin` names the manifest entry the type comes from, for collision reports.
 fn scalar_ty(
-    origin: &str,
+    setting: SettingAt<&str>,
     enum_ident: Ident,
     scalar: Scalar<'_>,
+    texts: &Texts<'_>,
     helpers: &mut Vec<TokenStream>,
     symbols: &mut Symbols,
 ) -> Result<TokenStream> {
@@ -578,13 +613,13 @@ fn scalar_ty(
                     Ok(Variant {
                         ident: variant_ident(&o.value)?,
                         value: o.value.clone(),
-                        label: o.label.clone(),
+                        label: texts.option_label(setting, &o.value)?,
                     })
                 })
                 .collect::<Result<Vec<_>>>()?;
             declare_enum(
                 symbols,
-                origin,
+                &setting.to_string(),
                 &enum_ident,
                 variants.iter().map(|v| (&v.ident, v.value.as_str())),
             );
@@ -604,15 +639,17 @@ fn scalar_ty(
                     Ok(Variant {
                         ident: variant_ident(&o.label)?,
                         value: o.value,
-                        label: o.label.clone(),
+                        label: texts.option_label(setting, o.value)?,
                     })
                 })
                 .collect::<Result<Vec<_>>>()?;
             declare_enum(
                 symbols,
-                origin,
+                &setting.to_string(),
                 &enum_ident,
-                variants.iter().map(|v| (&v.ident, v.label.as_str())),
+                variants
+                    .iter()
+                    .map(|v| (&v.ident, v.label.english.as_str())),
             );
             let ty = quote! { #enum_ident };
             (
@@ -630,15 +667,17 @@ fn scalar_ty(
                     Ok(Variant {
                         ident: variant_ident(&o.label)?,
                         value: o.value,
-                        label: o.label.clone(),
+                        label: texts.option_label(setting, o.value)?,
                     })
                 })
                 .collect::<Result<Vec<_>>>()?;
             declare_enum(
                 symbols,
-                origin,
+                &setting.to_string(),
                 &enum_ident,
-                variants.iter().map(|v| (&v.ident, v.label.as_str())),
+                variants
+                    .iter()
+                    .map(|v| (&v.ident, v.label.english.as_str())),
             );
             let ty = quote! { #enum_ident };
             (
@@ -662,6 +701,7 @@ fn scalar_ty(
 fn row_ty(
     key: &str,
     object: &ObjectParam,
+    texts: &Texts<'_>,
     helpers: &mut Vec<TokenStream>,
     symbols: &mut Symbols,
 ) -> Result<TokenStream> {
@@ -677,12 +717,15 @@ fn row_ty(
             &ident,
             format!("field {:?}", field_key.as_str()),
         );
-        let origin = format!("field {:?} of param {key:?}", field_key.as_str());
         let enum_ident = format_ident!("{row}{}", enum_name(field_key.as_str()));
         let ty = scalar_ty(
-            &origin,
+            SettingAt::Field {
+                list: key,
+                field: field_key.as_str(),
+            },
             enum_ident,
             field.kind.as_scalar(),
+            texts,
             helpers,
             symbols,
         )?;
@@ -715,6 +758,22 @@ fn row_ty(
     Ok(quote! { #row })
 }
 
+fn label_fn<V>(variants: &[Variant<V>]) -> TokenStream {
+    let arms = variants.iter().map(|Variant { ident, label, .. }| {
+        let id = label.id();
+        let english = literal_pattern(&label.english);
+        quote! { Self::#ident => (#id, #english) }
+    });
+    quote! {
+        /// The label the manifest's `enum_values` gives it, in the device language.
+        #[must_use]
+        pub fn manifest_label(self, intl: &bmc_wasm_sdk::Intl) -> String {
+            let (id, english) = match self { #(#arms,)* };
+            intl.manifest_text(id, english)
+        }
+    }
+}
+
 #[expect(
     clippy::too_many_lines,
     reason = "three near-parallel branches (str/i32/f64); splitting hurts side-by-side review"
@@ -737,11 +796,7 @@ fn emit_enum_decl(decl: &EnumDecl) -> TokenStream {
                 let lit = Literal::string(&v.value);
                 quote! { #lit => Some(Self::#i) }
             });
-            let label_arms = variants.iter().map(|v| {
-                let i = &v.ident;
-                let lit = Literal::string(&v.label);
-                quote! { Self::#i => #lit }
-            });
+            let label_fn = label_fn(variants);
             quote! {
                 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
                 pub enum #name {
@@ -759,11 +814,7 @@ fn emit_enum_decl(decl: &EnumDecl) -> TokenStream {
                         match self { #(#to_arms,)* }
                     }
 
-                    /// Human-readable label declared in the manifest's `enum_values`.
-                    #[must_use]
-                    pub fn as_manifest_label(self) -> &'static str {
-                        match self { #(#label_arms,)* }
-                    }
+                    #label_fn
 
                     #[must_use]
                     pub fn from_manifest_value(s: &str) -> Option<Self> {
@@ -793,11 +844,7 @@ fn emit_enum_decl(decl: &EnumDecl) -> TokenStream {
                 let lit = Literal::i32_unsuffixed(v.value);
                 quote! { #lit => Some(Self::#i) }
             });
-            let label_arms = variants.iter().map(|v| {
-                let i = &v.ident;
-                let lit = Literal::string(&v.label);
-                quote! { Self::#i => #lit }
-            });
+            let label_fn = label_fn(variants);
             quote! {
                 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
                 pub enum #name {
@@ -815,11 +862,7 @@ fn emit_enum_decl(decl: &EnumDecl) -> TokenStream {
                         match self { #(#to_arms,)* }
                     }
 
-                    /// Human-readable label declared in the manifest's `enum_values`.
-                    #[must_use]
-                    pub fn as_manifest_label(self) -> &'static str {
-                        match self { #(#label_arms,)* }
-                    }
+                    #label_fn
 
                     #[must_use]
                     pub fn from_manifest_value(v: i32) -> Option<Self> {
@@ -851,11 +894,7 @@ fn emit_enum_decl(decl: &EnumDecl) -> TokenStream {
                 let lit = f64_literal(v.value);
                 quote! { if (v - #lit).abs() < f64::EPSILON { return Some(Self::#i); } }
             });
-            let label_arms = variants.iter().map(|v| {
-                let i = &v.ident;
-                let lit = Literal::string(&v.label);
-                quote! { Self::#i => #lit }
-            });
+            let label_fn = label_fn(variants);
             quote! {
                 #[derive(Clone, Copy, Debug, PartialEq)]
                 pub enum #name {
@@ -873,11 +912,7 @@ fn emit_enum_decl(decl: &EnumDecl) -> TokenStream {
                         match self { #(#to_arms,)* }
                     }
 
-                    /// Human-readable label declared in the manifest's `enum_values`.
-                    #[must_use]
-                    pub fn as_manifest_label(self) -> &'static str {
-                        match self { #(#label_arms,)* }
-                    }
+                    #label_fn
 
                     #[must_use]
                     pub fn from_manifest_value(v: f64) -> Option<Self> {
@@ -1365,6 +1400,91 @@ mod tests {
             "{src}"
         );
         assert!(src.contains("pub picture: bmc_wasm_sdk::FileRef"), "{src}");
+    }
+
+    #[test]
+    fn a_label_is_the_same_message_as_the_manifests() {
+        let side = serde_json::json!({
+            "name": "Side",
+            "type": "string",
+            "optional": true,
+            "enum_values": [{ "value": "left", "label": "It's {left}" }],
+        });
+        let manifest = manifest_with(
+            serde_json::json!({
+                "side": side,
+                "count": {
+                    "name": "Count",
+                    "type": "integer",
+                    "optional": true,
+                    "enum_values": [{ "value": 1, "label": "One" }],
+                },
+                "gamma": {
+                    "name": "Gamma",
+                    "type": "double",
+                    "optional": true,
+                    "enum_values": [
+                        { "value": 1.0, "label": "Linear" },
+                        { "value": 2.2, "label": "sRGB" },
+                    ],
+                },
+                "sides": {
+                    "name": "Sides",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum_values": [{ "value": "right", "label": "Right" }],
+                    },
+                    "max_items": 1,
+                },
+                "links": {
+                    "name": "Links",
+                    "type": "array",
+                    "items": { "type": "object", "fields": { "side": side } },
+                    "max_items": 1,
+                },
+            }),
+            serde_json::json!({}),
+        );
+        let src = generate(&manifest, "test://").expect("BUG: the manifest declares params");
+        let labels: Vec<ManifestText> = manifest
+            .texts()
+            .into_iter()
+            .filter(|text| text.place.contains(".options."))
+            .collect();
+        assert_eq!(labels.len(), 6, "{labels:?}");
+        for label in labels {
+            let sent = format!(
+                r#"("{}", "{}")"#,
+                label.id(),
+                literal_pattern(&label.english)
+            );
+            assert!(src.contains(&sent), "{} as {sent}: {src}", label.place);
+        }
+    }
+
+    #[test]
+    fn a_label_too_long_for_a_widget_to_send_is_refused() {
+        let manifest = manifest_with(
+            serde_json::json!({
+                "side": {
+                    "name": "Side",
+                    "type": "string",
+                    "optional": true,
+                    "enum_values": [
+                        { "value": "left", "label": "l".repeat(MAX_PATTERN_BYTES_SENT + 1) },
+                    ],
+                },
+            }),
+            serde_json::json!({}),
+        );
+        let refused = generate(&manifest, "test://")
+            .expect_err("BUG: the label is too long")
+            .to_string();
+        assert!(
+            refused.contains("manifest.params.side.options.left.label"),
+            "{refused}"
+        );
     }
 
     fn manifest_with(params: serde_json::Value, credentials: serde_json::Value) -> Manifest {

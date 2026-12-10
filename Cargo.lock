@@ -1952,6 +1952,7 @@ name = "bmc-widget-codegen"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bmc-intl-pattern",
  "bmc-widget-manifest",
  "clap",
  "console",

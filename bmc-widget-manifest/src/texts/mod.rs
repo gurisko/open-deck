@@ -62,27 +62,75 @@ impl ManifestText {
     }
 }
 
-/// What a person fills in, by the English it goes by.
-#[derive(Clone, Copy)]
-enum Setting<'a> {
-    Param(&'a str),
+/// What a person fills in, its parts named by `T`:
+/// the manifest's keys, or keys with the English they go by.
+#[derive(Clone, Copy, Debug)]
+pub enum SettingAt<T> {
+    /// A param.
+    Param(T),
     /// Each item of a list param of scalars.
-    ItemOf(&'a str),
+    Items(T),
     /// A field in each row of a list param.
-    Field {
-        field: &'a str,
-        list: &'a str,
-    },
+    Field { list: T, field: T },
+}
+
+impl SettingAt<&str> {
+    /// Where the manifest has the setting's texts.
+    fn place(self) -> String {
+        match self {
+            Self::Param(param) => format!("manifest.params.{param}"),
+            Self::Items(list) => format!("manifest.params.{list}.items"),
+            Self::Field { list, field } => format!("manifest.params.{list}.items.fields.{field}"),
+        }
+    }
+}
+
+impl std::fmt::Display for SettingAt<&str> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Param(param) => write!(f, "param {param:?}"),
+            Self::Items(list) => write!(f, "items of param {list:?}"),
+            Self::Field { list, field } => write!(f, "field {field:?} of param {list:?}"),
+        }
+    }
+}
+
+fn option_label_place(owner: &str, value: impl std::fmt::Display) -> String {
+    format!("{owner}.options.{value}.label")
+}
+
+/// A manifest key with the English it goes by.
+#[derive(Clone, Copy)]
+struct Named<'a> {
+    key: &'a str,
+    name: &'a str,
+}
+
+type Setting<'a> = SettingAt<Named<'a>>;
+
+impl<'a> Setting<'a> {
+    fn keys(self) -> SettingAt<&'a str> {
+        match self {
+            Self::Param(param) => SettingAt::Param(param.key),
+            Self::Items(list) => SettingAt::Items(list.key),
+            Self::Field { list, field } => SettingAt::Field {
+                list: list.key,
+                field: field.key,
+            },
+        }
+    }
 }
 
 impl std::fmt::Display for Setting<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Param(name) => write!(f, "the setting “{name}”"),
-            Self::ItemOf(list) => write!(f, "an item of the list “{list}”"),
-            Self::Field { field, list } => {
-                write!(f, "the field “{field}” in each row of the list “{list}”")
-            }
+            Self::Param(param) => write!(f, "the setting “{}”", param.name),
+            Self::Items(list) => write!(f, "an item of the list “{}”", list.name),
+            Self::Field { list, field } => write!(
+                f,
+                "the field “{}” in each row of the list “{}”",
+                field.name, list.name
+            ),
         }
     }
 }
@@ -98,6 +146,17 @@ impl Manifest {
             None
         });
         found
+    }
+
+    /// The label of the option `value` of `of`, if the manifest gives one.
+    #[must_use]
+    pub fn option_label(
+        &self,
+        of: SettingAt<&str>,
+        value: impl std::fmt::Display,
+    ) -> Option<ManifestText> {
+        let place = option_label_place(&of.place(), value);
+        self.texts().into_iter().find(|text| text.place == place)
     }
 
     /// The manifest with [its texts](Self::texts)
@@ -191,9 +250,13 @@ impl<F: FnMut(&ManifestText) -> Option<String>> Walk<F> {
     }
 
     fn param(&mut self, key: &ParamKey, param: &mut ParamDefinition) {
-        let place = format!("manifest.params.{}", key.as_str());
         let name = param.name.clone();
-        let setting = Setting::Param(&name);
+        let named = Named {
+            key: key.as_str(),
+            name: &name,
+        };
+        let setting = Setting::Param(named);
+        let place = setting.keys().place();
         self.text(
             &format!("{place}.name"),
             Some(&mut param.name),
@@ -206,25 +269,33 @@ impl<F: FnMut(&ManifestText) -> Option<String>> Walk<F> {
             ParamKind::Integer(p) => self.integer(&place, p, setting),
             ParamKind::Boolean(_) | ParamKind::File(_) => {}
             ParamKind::Timezone(p) => self.timezone(&place, p, setting),
-            ParamKind::Array(array) => self.items(&place, &mut array.items, &name),
+            ParamKind::Array(array) => self.items(named, &mut array.items),
         }
     }
 
-    fn items(&mut self, list_place: &str, items: &mut ListItems, list: &str) {
+    fn items(&mut self, list: Named<'_>, items: &mut ListItems) {
         match items {
             ListItems::Scalar { kind, .. } => {
-                self.scalar(&format!("{list_place}.items"), kind, Setting::ItemOf(list));
+                let setting = Setting::Items(list);
+                self.scalar(&setting.keys().place(), kind, setting);
             }
             ListItems::Object { object, .. } => {
                 for (key, field) in &mut object.fields {
-                    let place = format!("{list_place}.items.fields.{}", key.as_str());
                     let name = field.name.clone();
-                    let setting = Setting::Field { field: &name, list };
+                    let setting = Setting::Field {
+                        list,
+                        field: Named {
+                            key: key.as_str(),
+                            name: &name,
+                        },
+                    };
+                    let place = setting.keys().place();
                     self.text(
                         &format!("{place}.name"),
                         Some(&mut field.name),
                         &format!(
-                            "the name of a field in each row of the list “{list}” in the web app"
+                            "the name of a field in each row of the list “{}” in the web app",
+                            list.name
                         ),
                     );
                     self.help(&place, field.description.as_mut(), setting);
@@ -309,7 +380,7 @@ impl<F: FnMut(&ManifestText) -> Option<String>> Walk<F> {
         setting: Setting<'_>,
     ) {
         self.text(
-            &format!("{place}.options.{value}.label"),
+            &option_label_place(place, value),
             Some(label),
             &format!(
                 "an option of {setting}, in the web app's settings \

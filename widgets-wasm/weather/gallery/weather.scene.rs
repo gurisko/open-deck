@@ -63,11 +63,11 @@ fn only_size(ctx: &mut SceneCtx) -> Option<SizeBucket> {
 /// The widget's own params, as a knob group.
 fn widget_params(ctx: &mut SceneCtx) -> Params {
     ctx.group("Widget settings");
-    let labels: Vec<&str> = TimeZone::ALL
+    let values: Vec<&str> = TimeZone::ALL
         .iter()
-        .map(|zone| zone.as_manifest_label())
+        .map(|zone| zone.as_manifest_value())
         .collect();
-    let zone = ctx.select("Time zone", &labels, 0).get();
+    let zone = ctx.select("Time zone", &values, 0).get();
     Params {
         time_zone: TimeZone::ALL[zone],
         ..fixtures::default_params()
