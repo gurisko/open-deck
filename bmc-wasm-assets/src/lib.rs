@@ -24,6 +24,7 @@ mod extract;
 mod record;
 #[cfg(feature = "extractor")]
 mod rewrite;
+mod store;
 
 pub use digest::package_asset_id;
 #[cfg(feature = "extractor")]
@@ -33,3 +34,4 @@ pub use record::{MAX_PACKAGE_ASSET_PAYLOAD_LEN, RecordError, RecordRef, Records,
 pub use rewrite::{
     RewrittenModule, contains_package_asset_section, rewrite_package_asset_sections,
 };
+pub use store::{PackageAssetError, PackageAssetStore, TranslatorAssetError, TranslatorFileAsset};

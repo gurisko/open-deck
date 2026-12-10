@@ -109,18 +109,16 @@ fn translator_file(
         let store = store
             .as_ref()
             .ok_or("the widget runs with no package asset store")?;
-        let bytes = store
-            .load(bmc_ui::PackageAssetKind::TranslatorFile, asset)
+        let file = store
+            .load_translator(asset)
             .map_err(|error| error.to_string())?;
-        let file =
-            bmc_ui::TranslatorAsset::from_bytes(&bytes).ok_or("its asset carries no language")?;
         if file.language != named {
             return Err(format!(
                 "its asset is the file for `{}`, not `{named}`",
                 file.language
             ));
         }
-        Ok(file.file.to_vec())
+        Ok(file.file)
     })
 }
 

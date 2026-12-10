@@ -95,8 +95,8 @@ impl PreparedWidget {
 
     /// A store on the asset root, holding whatever keeps it on disk.
     #[must_use]
-    pub fn asset_store(&self) -> crate::package_assets::PackageAssetStore {
-        let store = crate::package_assets::PackageAssetStore::new(&self.asset_root);
+    pub fn asset_store(&self) -> crate::PackageAssetStore {
+        let store = crate::PackageAssetStore::new(&self.asset_root);
         match &self.temporary_directory {
             Some(keeper) => store.kept_alive_by(Arc::clone(keeper) as Arc<_>),
             None => store,

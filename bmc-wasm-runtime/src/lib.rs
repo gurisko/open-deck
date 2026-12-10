@@ -126,7 +126,7 @@ mod runtime;
 pub mod system;
 mod widget_translations;
 
-pub use package_assets::{PackageAssetError, PackageAssetStore};
+pub use bmc_wasm_assets::{PackageAssetError, PackageAssetStore};
 
 #[cfg(feature = "fixtures")]
 pub mod capture_config;
