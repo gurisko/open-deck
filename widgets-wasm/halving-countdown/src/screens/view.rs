@@ -114,16 +114,19 @@ impl DisplayData {
         parts::count(self.blocks_remaining)
     }
 
-    fn target_caption(&self) -> String {
-        let mut caption = String::from("Target #");
-        caption.push_str(&self.target_block);
-        caption
+    fn target_caption(&self, intl: &Intl) -> String {
+        format_message!(
+            intl,
+            default_message: "Target #{block}",
+            description: "Halving Countdown widget, the small line under the number of blocks remaining: the Bitcoin block at which the halving happens; block is its number, such as 1,050,000; one line, about 220 pixels wide at most, at 16 pixels high",
+            values: { block: &self.target_block },
+        )
     }
 }
 
-fn display_data(view: &ViewData) -> Option<DisplayData> {
+fn display_data(intl: &Intl, view: &ViewData) -> Option<DisplayData> {
     let prediction = view.prediction.as_option().copied()?;
-    let (predicted_date, predicted_time) = predicted_moment(prediction.predicted_unix);
+    let (predicted_date, predicted_time) = predicted_moment(intl, prediction.predicted_unix);
     Some(DisplayData {
         countdown: prediction.countdown(view.now_secs),
         predicted_date,
@@ -135,7 +138,7 @@ fn display_data(view: &ViewData) -> Option<DisplayData> {
 
 /// The predicted instant in the system timezone: its date, and its time of day
 /// as the language writes it, captioned with its zone, such as "Prague (+2)".
-fn predicted_moment(predicted_unix: i64) -> (String, String) {
+fn predicted_moment(intl: &Intl, predicted_unix: i64) -> (String, String) {
     let at = SystemTime {
         unix_secs: predicted_unix,
     };
@@ -148,7 +151,7 @@ fn predicted_moment(predicted_unix: i64) -> (String, String) {
     let Some(local) = format::local_date_time_or_system(&at, None) else {
         return not_available();
     };
-    let (Some(date), Some(mut time)) = (
+    let (Some(date), Some(time)) = (
         local
             .date()
             .format(DateShape::Numeric, NameWidth::Abbreviated),
@@ -156,42 +159,49 @@ fn predicted_moment(predicted_unix: i64) -> (String, String) {
     ) else {
         return not_available();
     };
-    time.push(' ');
-    format::push_tz_caption(&mut time, &format::resolve_tz_for_label(None, at.unix_secs));
-    (date, time)
+    let mut zone = String::new();
+    format::push_tz_caption(&mut zone, &format::resolve_tz_for_label(None, at.unix_secs));
+    let time_in_zone = format_message!(
+        intl,
+        default_message: "{time} {zone}",
+        description: "Halving Countdown widget, the small line under the predicted date of the Bitcoin halving: time is a time of day such as 3:59 PM, zone the time zone's city and offset such as Prague (+2); one line, about 220 pixels wide at most, at 16 pixels high",
+        values: { time: time, zone: zone },
+    );
+    (date, time_in_zone)
 }
 
 /// The layout `view`'s viewport draws, under the overlay its status asks for.
 #[must_use]
-pub fn halving_view(view: &ViewData) -> Node {
+pub fn halving_view(intl: &Intl, view: &ViewData) -> Node {
     let weight = parts::numeral_weight(view.params.numbers_font_style);
-    let data = display_data(view);
+    let data = display_data(intl, view);
     let root = match view.viewport.shape {
         // The rectangular layouts pin content to the edges, which the circular cutout clips;
         // the round face centers a scaled title · countdown · labels stack instead.
-        ViewportShape::Round => view_round(view.viewport, weight, data.as_ref()),
-        ViewportShape::Rectangular => view_rectangular(view.viewport, weight, data.as_ref()),
+        ViewportShape::Round => view_round(intl, view.viewport, weight, data.as_ref()),
+        ViewportShape::Rectangular => view_rectangular(intl, view.viewport, weight, data.as_ref()),
     };
-    with_status(root, view.status, view.viewport.shape)
+    with_status(intl, root, view.status, view.viewport.shape)
 }
 
 fn view_rectangular(
+    intl: &Intl,
     viewport: WidgetViewport,
     weight: FontWeight,
     data: Option<&DisplayData>,
 ) -> Node {
     let frame = Frame::of(viewport);
     if frame.bucket == SizeBucket::Bmm101 {
-        return bmm101(weight, data);
+        return bmm101(intl, weight, data);
     }
     let size = size_params(frame.size.variant).scaled(frame.size.fit());
     match size.layout {
-        Layout::Compact => view_compact(&size, weight, data),
-        Layout::Tiled(tiles) => view_tiles(&size, tiles, weight, data),
+        Layout::Compact => view_compact(intl, &size, weight, data),
+        Layout::Tiled(tiles) => view_tiles(intl, &size, tiles, weight, data),
     }
 }
 
-fn with_status(root: Node, status: Status, shape: ViewportShape) -> Node {
+fn with_status(intl: &Intl, root: Node, status: Status, shape: ViewportShape) -> Node {
     match status {
         Status::Ready => root,
         Status::Stale(last_success) => with_stale_overlay(
@@ -201,23 +211,48 @@ fn with_status(root: Node, status: Status, shape: ViewportShape) -> Node {
             },
             shape,
         ),
-        Status::Failed => with_error_overlay(root, "Halving prediction unavailable", shape),
-        Status::RateLimited => with_overlay(
-            root,
-            tag(
-                TagKind::Warning,
-                TagIcon::Default,
-                text(
-                    fmt!(
-                        "Rate limited — retrying in {} min",
-                        RATE_LIMIT_RETRY.as_secs() / 60
-                    ),
-                    style!(size: 12, color: ORANGE_40),
+        Status::Failed => {
+            let reason = format_message!(
+                intl,
+                default_message: "Halving prediction unavailable",
+                description: "Halving Countdown widget, the small error pill when the predicted date of the Bitcoin halving cannot be fetched",
+            );
+            with_error_overlay(root, &reason, shape)
+        }
+        Status::RateLimited => {
+            let reason = format_message!(
+                intl,
+                default_message: "Rate limited — retrying in {minutes} min",
+                description: "Halving Countdown widget, the small warning pill when the server refuses more requests for now; minutes is a whole number, how long until the widget asks again",
+                values: { minutes: RATE_LIMIT_RETRY.as_secs() / 60 },
+            );
+            with_overlay(
+                root,
+                tag(
+                    TagKind::Warning,
+                    TagIcon::Default,
+                    text(reason, style!(size: 12, color: ORANGE_40)),
                 ),
-            ),
-            shape,
-        ),
+                shape,
+            )
+        }
     }
+}
+
+fn predicted_date_caption(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "Predicted Date",
+        description: "Halving Countdown widget, the caption of the date on which the next Bitcoin halving is predicted; one line, about 230 pixels wide at most, at 20 pixels high",
+    )
+}
+
+fn blocks_remaining_caption(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "Blocks Remaining",
+        description: "Halving Countdown widget, the caption of the number of Bitcoin blocks left until the next halving; one line, about 230 pixels wide at most, at 20 pixels high",
+    )
 }
 
 fn numerals(data: Option<&DisplayData>) -> Numerals {
@@ -231,12 +266,13 @@ fn narrow_numerals(data: Option<&DisplayData>) -> Numerals {
 /// Tiled layout (Large/Full): title and countdown on top,
 /// the predicted-date and blocks-remaining tiles below.
 fn view_tiles(
+    intl: &Intl,
     size: &SizeParams,
     tiles: TileSizes,
     weight: FontWeight,
     data: Option<&DisplayData>,
 ) -> Node {
-    let countdown = parts::countdown_columns(numerals(data), size, weight, size.gap * 2.0);
+    let countdown = parts::countdown_columns(intl, numerals(data), size, weight, size.gap * 2.0);
 
     let top = col(
         props!(background: parts::TILE_BG, flex: 3.0),
@@ -244,7 +280,7 @@ fn view_tiles(
             props!(flex: 1.0),
             [col(
                 props!(gap: size.gap + 4.0, cross_align: CrossAlign::Center),
-                [parts::title(size), countdown],
+                [parts::title(intl, size), countdown],
             )],
         )],
     );
@@ -253,15 +289,15 @@ fn view_tiles(
         props!(gap: size.gap, flex: 2.0),
         [
             parts::info_tile(
-                "Predicted Date",
+                &predicted_date_caption(intl),
                 data.map(|d| d.predicted_date.clone()),
                 data.map(|d| d.predicted_time.clone()),
                 tiles,
             ),
             parts::info_tile(
-                "Blocks Remaining",
+                &blocks_remaining_caption(intl),
                 data.map(DisplayData::blocks_left),
-                data.map(DisplayData::target_caption),
+                data.map(|d| d.target_caption(intl)),
                 tiles,
             ),
         ],
@@ -275,12 +311,20 @@ fn view_tiles(
 
 /// Compact layout (Small/Medium): one tile, the title on top
 /// and the countdown numerals over their labels centered below.
-fn view_compact(size: &SizeParams, weight: FontWeight, data: Option<&DisplayData>) -> Node {
-    let countdown = parts::countdown_columns(narrow_numerals(data), size, weight, size.gap);
+fn view_compact(
+    intl: &Intl,
+    size: &SizeParams,
+    weight: FontWeight,
+    data: Option<&DisplayData>,
+) -> Node {
+    let countdown = parts::countdown_columns(intl, narrow_numerals(data), size, weight, size.gap);
 
     let tile = col(
         props!(background: parts::TILE_BG, padding: 12.0, flex: 1.0),
-        [parts::title(size), center(props!(flex: 1.0), [countdown])],
+        [
+            parts::title(intl, size),
+            center(props!(flex: 1.0), [countdown]),
+        ],
     );
 
     col(props!(background: BLACK, padding: size.padding), [tile])
@@ -288,7 +332,12 @@ fn view_compact(size: &SizeParams, weight: FontWeight, data: Option<&DisplayData
 
 /// Round layout: a vertically-centered title · countdown · labels stack,
 /// scaled to sit within the circular cutout.
-fn view_round(viewport: WidgetViewport, weight: FontWeight, data: Option<&DisplayData>) -> Node {
+fn view_round(
+    intl: &Intl,
+    viewport: WidgetViewport,
+    weight: FontWeight,
+    data: Option<&DisplayData>,
+) -> Node {
     let scale = WidgetSize::from_dimensions(viewport.width, viewport.height).round_scale();
     let size = SizeParams {
         layout: Layout::Compact,
@@ -298,7 +347,7 @@ fn view_round(viewport: WidgetViewport, weight: FontWeight, data: Option<&Displa
         padding: 0.0,
         gap: ROUND_GAP_PX * scale,
     };
-    let countdown = parts::countdown_columns(narrow_numerals(data), &size, weight, size.gap);
+    let countdown = parts::countdown_columns(intl, narrow_numerals(data), &size, weight, size.gap);
 
     col(
         props!(background: BLACK),
@@ -306,7 +355,7 @@ fn view_round(viewport: WidgetViewport, weight: FontWeight, data: Option<&Displa
             props!(flex: 1.0),
             [col(
                 props!(gap: size.gap, cross_align: CrossAlign::Center),
-                [parts::title(&size), countdown],
+                [parts::title(intl, &size), countdown],
             )],
         )],
     )
@@ -343,7 +392,17 @@ fn bmm101_slot(height: f32, align: CrossAlign, content: Node) -> Node {
 }
 
 /// The numerals over their lowercase units, colons riding the numerals' line.
-fn bmm101_countdown(numerals: Numerals, weight: FontWeight) -> Node {
+fn bmm101_countdown(intl: &Intl, numerals: Numerals, weight: FontWeight) -> Node {
+    let days = format_message!(
+        intl,
+        default_message: "days",
+        description: "Halving Countdown widget on the BMM 101, the unit under the number of days left, whatever the number; one line, about 75 pixels wide at most, at 14 pixels high",
+    );
+    let hours = format_message!(
+        intl,
+        default_message: "hours",
+        description: "Halving Countdown widget on the BMM 101, the unit under the number of hours left, whatever the number; one line, about 75 pixels wide at most, at 14 pixels high",
+    );
     let numeral = |value: String| {
         bmm101_slot(
             BMM101_NUMERAL_SLOT,
@@ -365,13 +424,18 @@ fn bmm101_countdown(numerals: Numerals, weight: FontWeight) -> Node {
         )
     };
     let mut columns = vec![
-        column(numerals.days, "days"),
+        column(numerals.days, &days),
         numeral(":".to_owned()),
-        column(numerals.hours, "hours"),
+        column(numerals.hours, &hours),
     ];
     if let Some(minutes) = numerals.minutes {
+        let unit = format_message!(
+            intl,
+            default_message: "minutes",
+            description: "Halving Countdown widget on the BMM 101, the unit under the number of minutes left, whatever the number; one line, about 75 pixels wide at most, at 14 pixels high",
+        );
         columns.push(numeral(":".to_owned()));
-        columns.push(column(minutes, "minutes"));
+        columns.push(column(minutes, &unit));
     }
     row(
         props!(
@@ -420,7 +484,7 @@ fn bmm101_divider() -> Node {
 
 /// BMM101's 480×320 frame: the title, the countdown,
 /// then the predicted moment and the blocks left as ruled rows.
-fn bmm101(weight: FontWeight, data: Option<&DisplayData>) -> Node {
+fn bmm101(intl: &Intl, weight: FontWeight, data: Option<&DisplayData>) -> Node {
     col(
         props!(background: BLACK, padding: BMM101_EDGE, gap: BMM101_EDGE),
         [
@@ -428,27 +492,27 @@ fn bmm101(weight: FontWeight, data: Option<&DisplayData>) -> Node {
                 BMM101_TITLE_SLOT,
                 CrossAlign::Start,
                 bmm101_text(
-                    "Halving Countdown",
+                    parts::title_label(intl),
                     BMM101_TITLE_SIZE,
                     FontWeight::SEMIBOLD,
                     GRAY_40,
                 ),
             ),
-            bmm101_countdown(numerals(data), weight),
+            bmm101_countdown(intl, numerals(data), weight),
             col(
                 props!(flex: 1.0, justify_content: Justify::SpaceBetween),
                 [
                     bmm101_divider(),
                     bmm101_row(
-                        "Predicted Date",
+                        &predicted_date_caption(intl),
                         data.map(|d| d.predicted_date.clone()),
                         data.map(|d| d.predicted_time.clone()),
                     ),
                     bmm101_divider(),
                     bmm101_row(
-                        "Blocks Remaining",
+                        &blocks_remaining_caption(intl),
                         data.map(DisplayData::blocks_left),
-                        data.map(DisplayData::target_caption),
+                        data.map(|d| d.target_caption(intl)),
                     ),
                 ],
             ),
@@ -503,7 +567,7 @@ mod tests {
 
     fn healthy_at(bucket: SizeBucket) -> Vec<String> {
         let view = fixtures::healthy(fixtures::at_bucket(bucket), fixtures::default_params());
-        texts(&halving_view(&view))
+        texts(&halving_view(&crate::intl(), &view))
     }
 
     #[wasm_test]
@@ -584,7 +648,7 @@ mod tests {
     fn the_round_face_draws_the_countdown_alone() {
         install_prague(TimeFormat::Hour24);
         let view = fixtures::healthy(fixtures::round(480), fixtures::default_params());
-        let texts = texts(&halving_view(&view));
+        let texts = texts(&halving_view(&crate::intl(), &view));
         assert!(texts.contains(&"631".to_owned()), "{texts:?}");
         assert!(!texts.contains(&"Predicted Date".to_owned()));
     }
@@ -593,10 +657,8 @@ mod tests {
     fn only_the_narrow_layouts_drop_the_minutes_from_four_digit_days() {
         install_prague(TimeFormat::Hour24);
         let era_start = |viewport| {
-            texts(&halving_view(&fixtures::era_start(
-                viewport,
-                fixtures::default_params(),
-            )))
+            let view = fixtures::era_start(viewport, fixtures::default_params());
+            texts(&halving_view(&crate::intl(), &view))
         };
         for viewport in [
             fixtures::at_bucket(SizeBucket::Medium),
@@ -650,7 +712,7 @@ mod tests {
         install_prague(TimeFormat::Hour24);
         for bucket in [SizeBucket::Full, SizeBucket::Bmm101] {
             let view = fixtures::loading(fixtures::at_bucket(bucket), fixtures::default_params());
-            let texts = texts(&halving_view(&view));
+            let texts = texts(&halving_view(&crate::intl(), &view));
             let dashes = texts.iter().filter(|text| *text == "-").count();
             assert_eq!(
                 dashes, 5,
@@ -664,7 +726,7 @@ mod tests {
         install_prague(TimeFormat::Hour24);
         let params = fixtures::default_params();
         let tagged = |view: &ViewData| {
-            let Node::Column(_, children) = halving_view(view) else {
+            let Node::Column(_, children) = halving_view(&crate::intl(), view) else {
                 panic!("BUG: every layout is a column");
             };
             children.len()

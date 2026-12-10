@@ -147,7 +147,7 @@ pub extern "C" fn render(_delta_ms: u32) {
     let _ = render_ui(
         view.viewport.width,
         view.viewport.height,
-        halving_view(&view),
+        halving_view(&crate::intl(), &view),
     );
     request_frame_after(TICK_MS);
 }

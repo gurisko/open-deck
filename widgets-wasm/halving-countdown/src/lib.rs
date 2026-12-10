@@ -32,3 +32,5 @@ pub mod model;
 pub mod screens;
 
 pub use manifest_params::{NumbersFontStyle, Params};
+
+bmc_wasm_sdk::intl_handle!();

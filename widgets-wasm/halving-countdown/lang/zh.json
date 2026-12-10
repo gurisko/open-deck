@@ -1,0 +1,117 @@
+{
+  "//8jh9vikj": {
+    "source": "Target #{block}",
+    "translation": "目标区块 #{block}",
+    "description": "Halving Countdown widget, the small line under the number of blocks remaining: the Bitcoin block at which the halving happens; block is its number, such as 1,050,000; one line, about 220 pixels wide at most, at 16 pixels high"
+  },
+  "/Q9UHs5SCC": {
+    "source": "Halving Countdown",
+    "translation": "减半倒计时",
+    "description": "Halving Countdown widget, its name in the web app, kept as written where it is a product's"
+  },
+  "/XJujAJQZm": {
+    "source": "{time} {zone}",
+    "translation": "{time} {zone}",
+    "description": "Halving Countdown widget, the small line under the predicted date of the Bitcoin halving: time is a time of day such as 3:59 PM, zone the time zone's city and offset such as Prague (+2); one line, about 220 pixels wide at most, at 16 pixels high"
+  },
+  "/lFBHeisD4": {
+    "source": "Bind a BOS account",
+    "translation": "请绑定 BOS 账户",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
+  "4VDlK/6qRr": {
+    "source": "Hours",
+    "translation": "小时",
+    "description": "Halving Countdown widget, the unit under the number of hours left, whatever the number; one line, about 55 pixels wide at most, at 18 pixels high"
+  },
+  "87L846SjwT": {
+    "source": "Halving Countdown",
+    "translation": "减半倒计时",
+    "description": "Halving Countdown widget, the title over the time left until the next Bitcoin halving; one line, about 275 pixels wide at most, at 20 pixels high"
+  },
+  "9IBLkjuUnm": {
+    "source": "Blocks Remaining",
+    "translation": "剩余区块数",
+    "description": "Halving Countdown widget, the caption of the number of Bitcoin blocks left until the next halving; one line, about 230 pixels wide at most, at 20 pixels high"
+  },
+  "KLCrbJS6j0": {
+    "source": "Bold",
+    "translation": "粗体",
+    "description": "Halving Countdown widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "Klc1QdZEAE": {
+    "source": "Numbers font style",
+    "translation": "数字字体样式",
+    "description": "Halving Countdown widget, the name of a setting in the web app"
+  },
+  "MUrLwvmHQq": {
+    "source": "Rate limited — retrying in {minutes} min",
+    "translation": "请求过于频繁，{minutes} 分钟后重试",
+    "description": "Halving Countdown widget, the small warning pill when the server refuses more requests for now; minutes is a whole number, how long until the widget asks again"
+  },
+  "ScHFJn/i79": {
+    "source": "Font weight of the countdown numerals",
+    "translation": "倒计时数字的字重",
+    "description": "Halving Countdown widget, the help for the setting “Numbers font style” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "VZ1mYmBQkU": {
+    "source": "minutes",
+    "translation": "分钟",
+    "description": "Halving Countdown widget on the BMM 101, the unit under the number of minutes left, whatever the number; one line, about 75 pixels wide at most, at 14 pixels high"
+  },
+  "VZgWs7nfsy": {
+    "source": "hours",
+    "translation": "小时",
+    "description": "Halving Countdown widget on the BMM 101, the unit under the number of hours left, whatever the number; one line, about 75 pixels wide at most, at 14 pixels high"
+  },
+  "WqZFrFIal1": {
+    "source": "Bind one BOS account, not both",
+    "translation": "只能绑定一个 BOS 账户",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
+  "Wr6T24Tn6u": {
+    "source": "Halving prediction unavailable",
+    "translation": "减半预测不可用",
+    "description": "Halving Countdown widget, the small error pill when the predicted date of the Bitcoin halving cannot be fetched"
+  },
+  "Yr6rIsHYSb": {
+    "source": "Countdown to the next Bitcoin halving, with predicted date and blocks remaining",
+    "translation": "下一次比特币减半的倒计时，并显示预计日期和剩余区块数",
+    "description": "Halving Countdown widget, the one-line description of it in the web app"
+  },
+  "fsCx5St3E4": {
+    "source": "days",
+    "translation": "天",
+    "description": "Halving Countdown widget on the BMM 101, the unit under the number of days left, whatever the number; one line, about 75 pixels wide at most, at 14 pixels high"
+  },
+  "htFEBarc3Z": {
+    "source": "Semi-bold",
+    "translation": "半粗体",
+    "description": "Halving Countdown widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "jc/gJUSsAj": {
+    "source": "Min.",
+    "translation": "分钟",
+    "description": "Halving Countdown widget, the unit under the number of minutes left, whatever the number; one line, about 55 pixels wide at most, at 18 pixels high"
+  },
+  "q3pyhJfgvu": {
+    "source": "Cannot authenticate",
+    "translation": "身份验证失败",
+    "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
+  },
+  "q68cA3I/6s": {
+    "source": "Regular",
+    "translation": "常规",
+    "description": "Halving Countdown widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "t1gpFhQUBL": {
+    "source": "Days",
+    "translation": "天",
+    "description": "Halving Countdown widget, the unit under the number of days left, whatever the number; one line, about 80 pixels wide at most, at 18 pixels high"
+  },
+  "vhxBKNsXKC": {
+    "source": "Predicted Date",
+    "translation": "预计日期",
+    "description": "Halving Countdown widget, the caption of the date on which the next Bitcoin halving is predicted; one line, about 230 pixels wide at most, at 20 pixels high"
+  }
+}

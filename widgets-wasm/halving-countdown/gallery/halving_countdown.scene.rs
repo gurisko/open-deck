@@ -25,7 +25,7 @@ use bmc_gallery::prelude::*;
 use bmc_wasm_sdk::WidgetViewport;
 use halving_countdown::model::SizeBucket;
 use halving_countdown::screens::{ViewData, fixtures, halving_view};
-use halving_countdown::{NumbersFontStyle, Params};
+use halving_countdown::{NumbersFontStyle, Params, intl};
 
 scene_meta! { title: "Widgets / Halving Countdown" }
 
@@ -94,7 +94,9 @@ fn state_stages(ctx: &mut SceneCtx, ui: &mut Ui, state: StateFixture) {
             .filter(|(bucket, _)| only.is_none_or(|wanted| wanted == *bucket))
             .map(|(bucket, label)| {
                 let view = state(fixtures::at_bucket(bucket), params.clone());
-                titled(label, bucket.design_size(), move || halving_view(&view))
+                titled(label, bucket.design_size(), move || {
+                    halving_view(&intl(), &view)
+                })
             }),
     );
 }
@@ -143,7 +145,7 @@ fn bmm100(ctx: &mut SceneCtx, ui: &mut Ui) {
     system_settings(ctx);
     let (width, height) = BMM100_VIEWPORT;
     let view = state(fixtures::rectangular(width, height), params);
-    ctx.node_stage(ui, BMM100_VIEWPORT, move || halving_view(&view));
+    ctx.node_stage(ui, BMM100_VIEWPORT, move || halving_view(&intl(), &view));
 }
 
 /// The round panel, which centres the countdown alone inside its cutout.
@@ -155,5 +157,5 @@ fn bfm100(ctx: &mut SceneCtx, ui: &mut Ui) {
     let view = state(fixtures::round(BFM100_DIAMETER), params);
     let diameter =
         usize::try_from(BFM100_DIAMETER).expect("BUG: a round frame is a few hundred pixels");
-    ctx.node_stage(ui, Round(diameter), move || halving_view(&view));
+    ctx.node_stage(ui, Round(diameter), move || halving_view(&intl(), &view));
 }

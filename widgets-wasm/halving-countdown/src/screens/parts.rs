@@ -156,9 +156,17 @@ fn int_string(n: i64) -> String {
     s
 }
 
-pub(super) fn title(size: &SizeParams) -> Node {
+pub(super) fn title_label(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "Halving Countdown",
+        description: "Halving Countdown widget, the title over the time left until the next Bitcoin halving; one line, about 275 pixels wide at most, at 20 pixels high",
+    )
+}
+
+pub(super) fn title(intl: &Intl, size: &SizeParams) -> Node {
     text(
-        "Halving Countdown",
+        title_label(intl),
         style!(size: size.title, weight: FontWeight::REGULAR, color: TITLE_COLOR),
     )
 }
@@ -199,19 +207,35 @@ fn colon(size: &SizeParams, weight: FontWeight) -> Node {
 /// numeral-over-label columns with colons between, top-aligned
 /// so the colons sit with the numerals and each label stays centered under its own number.
 pub(super) fn countdown_columns(
+    intl: &Intl,
     numerals: Numerals,
     size: &SizeParams,
     weight: FontWeight,
     gap: f32,
 ) -> Node {
+    let days = format_message!(
+        intl,
+        default_message: "Days",
+        description: "Halving Countdown widget, the unit under the number of days left, whatever the number; one line, about 80 pixels wide at most, at 18 pixels high",
+    );
+    let hours = format_message!(
+        intl,
+        default_message: "Hours",
+        description: "Halving Countdown widget, the unit under the number of hours left, whatever the number; one line, about 55 pixels wide at most, at 18 pixels high",
+    );
     let mut columns = vec![
-        column(numerals.days, "Days", size, weight),
+        column(numerals.days, &days, size, weight),
         colon(size, weight),
-        column(numerals.hours, "Hours", size, weight),
+        column(numerals.hours, &hours, size, weight),
     ];
     if let Some(minutes) = numerals.minutes {
+        let unit = format_message!(
+            intl,
+            default_message: "Min.",
+            description: "Halving Countdown widget, the unit under the number of minutes left, whatever the number; one line, about 55 pixels wide at most, at 18 pixels high",
+        );
         columns.push(colon(size, weight));
-        columns.push(column(minutes, "Min.", size, weight));
+        columns.push(column(minutes, &unit, size, weight));
     }
     row(props!(gap: gap, cross_align: CrossAlign::Start), columns)
 }
