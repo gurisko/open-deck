@@ -107,7 +107,6 @@ mod wasm_glue {
     const HEADER_COLOR: Color = GRAY_60;
     const HEIGHT_COLOR: Color = WHITE;
     const TIMESTAMP_COLOR: Color = GRAY_60;
-    const FOUND_AT_CAPTION: &str = "Found at";
     const CAPTION_GAP_PX: f32 = 4.0;
 
     // Round sizes stay conservative so a grouped 7-digit height
@@ -117,12 +116,26 @@ mod wasm_glue {
     const ROUND_CAPTION_PX: u32 = 18;
     const ROUND_STACK_GAP_PX: f32 = 16.0;
 
-    fn timestamp_block(caption_size: u32, timestamp_size: u32, gap: f32) -> Node {
+    fn header_label(intl: &Intl) -> String {
+        format_message!(
+            intl,
+            default_message: "Block Height",
+            description: "Block Height widget, the title over the number of the latest Bitcoin block; one line, about 250 pixels wide at most, at 24 pixels high",
+        )
+    }
+
+    const FOUND_AT_CAPTION: Message = message_descriptor!(
+        default_message: "Found at",
+        description: "Block Height widget, the caption over the date and time the latest Bitcoin block was mined; one line, about 280 pixels wide at most, at 18 pixels high",
+    );
+
+    fn timestamp_block(intl: &Intl, caption_size: u32, timestamp_size: u32, gap: f32) -> Node {
+        let caption = format_lazy(intl, &FOUND_AT_CAPTION);
         col(
             props!(gap: gap, cross_align: CrossAlign::Center),
             [
                 text(
-                    FOUND_AT_CAPTION,
+                    caption,
                     style!(
                         size: caption_size,
                         weight: FontWeight::REGULAR,
@@ -163,6 +176,8 @@ mod wasm_glue {
         Loaded(BlockData),
         Error,
     }
+
+    bmc_wasm_sdk::intl_handle!();
 
     thread_local! {
         static STATE: RefCell<State> = const { RefCell::new(State::Loading) };
@@ -248,17 +263,18 @@ mod wasm_glue {
     pub extern "C" fn render(_delta_ms: u32) {
         let ws = widget_size();
         let params = manifest_params::Params::current();
+        let intl = intl();
         let root = if matches!(widget_viewport().shape, ViewportShape::Round) {
-            view_round(ws, &params)
+            view_round(&intl, ws, &params)
         } else {
-            view_rect(size_params(ws.variant), &params)
+            view_rect(&intl, size_params(ws.variant), &params)
         };
         let _ = render_ui(ws.width, ws.height, root);
     }
 
     /// Rectangular layout: header pinned top-left, the height numeral centered
     /// on the face, and the "Found at" timestamp pinned near the bottom edge.
-    fn view_rect(size: &SizeParams, params: &manifest_params::Params) -> Node {
+    fn view_rect(intl: &Intl, size: &SizeParams, params: &manifest_params::Params) -> Node {
         let header_overlay = row(
             props!(
                 inset_top: size.padding_top,
@@ -279,7 +295,7 @@ mod wasm_glue {
                     )],
                 ),
                 text(
-                    "Block Height",
+                    header_label(intl),
                     style!(size: HEADER_FONT_PX, weight: HEADER_WEIGHT, color: HEADER_COLOR),
                 ),
             ],
@@ -310,6 +326,7 @@ mod wasm_glue {
                     inset_right: 0.0,
                 ),
                 [timestamp_block(
+                    intl,
                     size.caption_font_size,
                     size.timestamp_font_size,
                     CAPTION_GAP_PX,
@@ -323,7 +340,7 @@ mod wasm_glue {
     /// Round layout: a vertically-centered header · height · timestamp stack.
     /// The rectangular layout's edge-pinned rows would spill past the circular
     /// cutout, so the round face centers everything and scales it to fit.
-    fn view_round(ws: WidgetSize, params: &manifest_params::Params) -> Node {
+    fn view_round(intl: &Intl, ws: WidgetSize, params: &manifest_params::Params) -> Node {
         let scale = ws.round_scale();
         let icon_px = CUBE_PX * scale;
 
@@ -342,7 +359,7 @@ mod wasm_glue {
                     )],
                 ),
                 text(
-                    "Block Height",
+                    header_label(intl),
                     style!(
                         size: scale_font(HEADER_FONT_PX, scale),
                         weight: HEADER_WEIGHT,
@@ -365,6 +382,7 @@ mod wasm_glue {
         let mut stack: Vec<Node> = vec![header, height_node];
         if params.show_timestamp {
             stack.push(timestamp_block(
+                intl,
                 scale_font(ROUND_CAPTION_PX, scale),
                 scale_font(ROUND_TIMESTAMP_PX, scale),
                 CAPTION_GAP_PX * scale,

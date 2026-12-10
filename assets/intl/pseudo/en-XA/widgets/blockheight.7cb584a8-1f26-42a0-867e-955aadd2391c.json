@@ -24,6 +24,16 @@
     "translation": "[Ɓŀǿǿƈķ Ħḗḗīɠħŧ]",
     "description": "Block Height widget, its name in the web app, kept as written where it is a product's"
   },
+  "YVoeVTnZtU": {
+    "source": "Block Height",
+    "translation": "[Ɓŀǿǿƈķ Ħḗḗīɠħŧ]",
+    "description": "Block Height widget, the title over the number of the latest Bitcoin block; one line, about 250 pixels wide at most, at 24 pixels high"
+  },
+  "hWSAYKK5qy": {
+    "source": "Found at",
+    "translation": "[Ƒǿǿŭŭƞḓ ȧȧŧ]",
+    "description": "Block Height widget, the caption over the date and time the latest Bitcoin block was mined; one line, about 280 pixels wide at most, at 18 pixels high"
+  },
   "htFEBarc3Z": {
     "source": "Semi-bold",
     "translation": "[Şḗḗḿī-ƀǿǿŀḓ]",
