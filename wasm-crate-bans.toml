@@ -1,0 +1,134 @@
+# Crates no widget may link into its wasm, read by `scripts/check_wasm_crates.py`.
+# A name may hold shell wildcards (`icu_*`).
+#
+# Bans are deliberately leaf-and-trunk: trunk bans (tokio, serde, tracing)
+# catch transitive pulls across whole ecosystems; explicit leaf names
+# (reqwest, hyper, tracing-subscriber) stay listed for documentation
+# — CI failure messages name the specific crate, which is easier
+# to grep than tracing a chain back to its trunk.
+
+banned = [
+    # ── Text formatting ────────────────────────────────────────────────
+    # The host words and formats every text for the widget.
+    "bmc-intl",
+    "fixed_decimal",
+    "formatjs_*",
+    "icu",
+    "icu_*",
+
+    # ── Async runtimes ─────────────────────────────────────────────────
+    # Widgets do async via host imports (`fetch`, `request_frame_after`).
+    # Banning the trunks catches reqwest, hyper, tonic, axum, etc. transitively.
+    "tokio",
+    "tokio-util",
+    "tokio-stream",
+    "tokio-rustls",
+    "mio",
+    "async-std",
+    "smol",
+    "async-channel",
+    "futures",
+    "futures-util",
+
+    # ── HTTP ───────────────────────────────────────────────────────────
+    # Widgets use the `fetch` host import. Trunk bans on `tokio` already
+    # catch most of these; explicit names make failures self-documenting.
+    "reqwest",
+    "hyper",
+    "hyper-rustls",
+    "hyper-tls",
+    "h2",
+    "http",
+    "http-body",
+    "ureq",
+    "attohttpc",
+    "url",
+
+    # ── Serde and friends ──────────────────────────────────────────────
+    # The wasmi-wire byte protocol is the widget data shape; serde derives
+    # pull `format!` machinery and bloat compile times. `bmc-wasm-protocol`
+    # gates serde behind an opt-in feature for host callers only
+    # — this ban asserts the gate holds on wasm builds.
+    "serde",
+    "serde_derive",
+    "serde_json",
+    "serde_yaml",
+    "serde_urlencoded",
+    "schemars",
+
+    # ── Logging ────────────────────────────────────────────────────────
+    # Widgets emit logs via the `log()` host import.
+    "log",
+    "env_logger",
+    "tracing",
+    "tracing-core",
+    "tracing-subscriber",
+    "slog",
+
+    # ── Time ───────────────────────────────────────────────────────────
+    # Widgets get formatted time via the `format_date` host import.
+    "chrono",
+    "time",
+
+    # ── Error helpers that pull `format!` ──────────────────────────────
+    # `anyhow` uses `format!` for context strings; widgets do errors
+    # via `ufmt` patterns. `thiserror` is intentionally allowed — it's
+    # a build-time derive that doesn't pull `format!` into the binary.
+    "anyhow",
+
+    # ── CLI parsing ────────────────────────────────────────────────────
+    # Widgets aren't CLIs.
+    "clap",
+    "structopt",
+    "argh",
+    "pico-args",
+    "lexopt",
+
+    # ── Config parsing ─────────────────────────────────────────────────
+    # Widgets get config via the params channel.
+    "toml",
+
+    # ── Regex ──────────────────────────────────────────────────────────
+    # Heavy state machines; widgets do simpler matching.
+    "regex",
+    "regex-automata",
+    "regex-syntax",
+
+    # ── Concurrency primitives ─────────────────────────────────────────
+    # Widgets are single-threaded.
+    "parking_lot",
+    "crossbeam-channel",
+    "crossbeam-utils",
+    "crossbeam-epoch",
+    "dashmap",
+    "flume",
+    "rayon",
+
+    # ── Database ───────────────────────────────────────────────────────
+    # Host-only; widgets get scoped KV via host imports.
+    "diesel",
+    "sqlx",
+    "rusqlite",
+
+    # ── gRPC / protobuf ────────────────────────────────────────────────
+    # Host-only.
+    "connectrpc",
+    "buffa",
+    "buffa-types",
+    "tonic",
+    "prost",
+    "prost-types",
+
+    # ── Superseded by std ──────────────────────────────────────────────
+    # `std::sync::OnceLock` and `std::sync::LazyLock` cover these
+    # in the stable toolchain we target.
+    "lazy_static",
+    "once_cell",
+]
+
+# The banned crates a package may link all the same.
+[exceptions]
+# `sgp4` depends on chrono for its epochs, with no feature to leave it out.
+iss-position = ["chrono"]
+# The example decodes a protobuf API.
+media-control = ["prost"]

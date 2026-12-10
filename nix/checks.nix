@@ -54,6 +54,18 @@ let
           (lib.splitString "\n" (builtins.readFile config)));
     in
     if sizes == [ ] then null else lib.toInt (lib.head (lib.head sizes));
+
+  # A phase of its own, as `mkCargoDeny` judges the empty root package alone.
+  mkCargoDenyWasm = profile: (profile.mkCargoDeny { }).overrideAttrs (old: {
+    nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.python3 ];
+    buildPhase = ''
+      runHook preBuild
+      cargo --offline deny --workspace --config ${../deny-wasm.toml} check sources
+      # A build log is no terminal; Nix strips the color where its own output is none.
+      FORCE_COLOR=1 python3 ${../scripts/check_wasm_crates.py} ${../wasm-crate-bans.toml} Cargo.toml
+      runHook postBuild
+    '';
+  });
   publicAsset = import ./public-asset.nix { inherit lib; };
   publicAssetManifest = ./test-data/public-assets/manifest.json;
   publicJpg = publicAsset.mkPublicIcon publicAssetManifest "icon.jpg";
@@ -286,15 +298,9 @@ in
 
   intl-cldr-data = pkgs.callPackage ./intl/cldr-data.nix { inherit intl-cldr-blob intl-tools cldr-json; };
 
-  cargo-deny-wasm = profiles.wasm-widgets-debug.mkCargoDeny {
-    config = ../deny-wasm.toml;
-    checks = [ "bans" "sources" ];
-  };
+  cargo-deny-wasm = mkCargoDenyWasm profiles.wasm-widgets-debug;
 
-  cargo-deny-wasm-examples = profiles.wasm-examples-debug.mkCargoDeny {
-    config = ../deny-wasm.toml;
-    checks = [ "bans" "sources" ];
-  };
+  cargo-deny-wasm-examples = mkCargoDenyWasm profiles.wasm-examples-debug;
 
   gallery-lints = pkgs.runCommand "gallery-lints"
     {
