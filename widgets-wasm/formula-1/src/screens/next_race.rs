@@ -160,51 +160,98 @@ fn distance(value: Option<Length>, decimals: usize) -> Option<String> {
     value.and_then(|value| value.figure(decimals).format_text())
 }
 
-fn info_row(label: &str, value: Option<&str>, layout: Layout) -> Node {
-    parts::stat_row(label, value, layout.info_font, layout.labels, Yields::Value)
+/// A figure, a date or a time, which its label gives way to.
+fn info_row(intl: &Intl, label: &str, value: Option<&str>, layout: Layout) -> Node {
+    parts::stat_row(
+        intl,
+        label,
+        value,
+        layout.info_font,
+        layout.labels,
+        Yields::Label,
+    )
 }
 
-fn circuit_rows(race: &NextRace, layout: Layout) -> Vec<Node> {
+fn circuit_rows(intl: &Intl, race: &NextRace, layout: Layout) -> Vec<Node> {
+    let laps = format_message!(
+        intl,
+        default_message: "Number of Laps",
+        description: "Formula 1 widget, the next race, the label of the row counting the laps of the race; at most 200 px at 24 px type",
+    );
+    let length = format_message!(
+        intl,
+        default_message: "Circuit Length",
+        description: "Formula 1 widget, the next race, the label of the row showing how long one lap of the circuit is; at most 200 px at 24 px type",
+    );
+    let race_distance = format_message!(
+        intl,
+        default_message: "Race Distance",
+        description: "Formula 1 widget, the next race, the label of the row showing how far the whole race runs; at most 200 px at 24 px type",
+    );
+    let drs_zones = format_message!(
+        intl,
+        default_message: "DRS Zones",
+        description: "Formula 1 widget, the next race, the label of the row counting the stretches of the circuit where drivers may open the rear wing; DRS is the drag reduction system; at most 200 px at 24 px type",
+    );
+    let tires = format_message!(
+        intl,
+        default_message: "S / M / H Tires",
+        description: "Formula 1 widget, the next race, the label of the row naming the race's soft, medium and hard tire compounds, such as C1, C2, C3; S, M and H stand for soft, medium and hard; the compounds give way to the label; at most 170 px at 24 px type",
+    );
     vec![
-        info_row("Number of Laps", count(race.total_laps).as_deref(), layout),
+        info_row(intl, &laps, count(race.total_laps).as_deref(), layout),
         info_row(
-            "Circuit Length",
+            intl,
+            &length,
             distance(race.track_length, 3).as_deref(),
             layout,
         ),
         info_row(
-            "Race Distance",
+            intl,
+            &race_distance,
             distance(race.race_distance, 1).as_deref(),
             layout,
         ),
         info_row(
-            "DRS Zones",
+            intl,
+            &drs_zones,
             count(race.drs_zones.map(u16::from)).as_deref(),
             layout,
         ),
-        // Printed as it arrives. The order is the upstream's own;
+        // The server's own text, which can be any length, in the upstream's order;
         // softest-first belongs to the design rather than to the data.
-        info_row("S / M / H Tires", race.tire_compounds.as_deref(), layout),
+        parts::stat_row(
+            intl,
+            &tires,
+            race.tire_compounds.as_deref(),
+            layout.info_font,
+            layout.labels,
+            Yields::Value,
+        ),
     ]
 }
 
-fn schedule_rows(race: &NextRace, layout: Layout) -> Vec<Node> {
+fn schedule_rows(intl: &Intl, race: &NextRace, layout: Layout) -> Vec<Node> {
     let mut rows = Vec::new();
     if let (Schedule::DatedSessions, Some(start)) = (layout.schedule, race.date_start) {
+        let date = format_message!(
+            intl,
+            default_message: "Date",
+            description: "Formula 1 widget, the next race, the label of the row showing the days of the race weekend, such as 21 – 23 Aug; at most 110 px at 20 px type",
+        );
         rows.push(info_row(
-            "Date",
+            intl,
+            &date,
             parts::date_range(start, race.date_end).as_deref(),
             layout,
         ));
     }
-    // The time is the fixed half, so a long session name gives way to it.
     for session in &race.sessions {
-        rows.push(parts::stat_row(
+        rows.push(info_row(
+            intl,
             &session.name,
             session.starts_at.and_then(parts::session_when).as_deref(),
-            layout.info_font,
-            layout.labels,
-            Yields::Label,
+            layout,
         ));
     }
     rows
@@ -271,17 +318,26 @@ fn track_map(race: &NextRace, bucket: SizeBucket) -> Node {
     )
 }
 
-fn header(race: &NextRace, bucket: SizeBucket, layout: Layout) -> Node {
+fn title(intl: &Intl, bucket: SizeBucket) -> Node {
+    let label = format_message!(
+        intl,
+        default_message: "Next Race",
+        description: "Formula 1 widget, the title of the next race's details, after the F1 mark and often before the dates, on one line; at most 160 px at 24 px type",
+    );
+    parts::title(&label, bucket)
+}
+
+fn header(intl: &Intl, race: &NextRace, bucket: SizeBucket, layout: Layout) -> Node {
     let dates = race
         .date_start
         .and_then(|start| parts::date_range(start, race.date_end));
     let content = match bucket {
         SizeBucket::Full | SizeBucket::Large | SizeBucket::Bmm101 => vec![
-            parts::title("Next Race", bucket),
+            title(intl, bucket),
             parts::subtitle(&dates.unwrap_or_default(), bucket),
         ],
         SizeBucket::Medium => vec![
-            parts::title("Next Race", bucket),
+            title(intl, bucket),
             parts::subtitle(&race.gp_name, bucket),
             parts::flag(16.8, &race.country_flag_url),
         ],
@@ -303,33 +359,34 @@ fn header(race: &NextRace, bucket: SizeBucket, layout: Layout) -> Node {
 }
 
 /// The columns of stats, and the schedule where the frame keeps one.
-fn columns(race: &NextRace, layout: Layout) -> Node {
-    let circuit = parts::stat_col(circuit_rows(race, layout));
+fn columns(intl: &Intl, race: &NextRace, layout: Layout) -> Node {
+    let circuit = parts::stat_col(circuit_rows(intl, race, layout));
     if layout.schedule == Schedule::Absent {
         return circuit;
     }
     row(
         props!(flex: 1.0, gap: layout.column_gap),
-        [circuit, parts::stat_col(schedule_rows(race, layout))],
+        [circuit, parts::stat_col(schedule_rows(intl, race, layout))],
     )
 }
 
 /// The next race, or the empty state while nothing has arrived.
 #[must_use]
-pub fn next_race_view(view: &NextRaceViewData) -> Node {
+pub fn next_race_view(intl: &Intl, view: &NextRaceViewData) -> Node {
     let layout = layout(view.bucket);
     let Some(race) = view.race.as_ref() else {
+        let unavailable = format_message!(
+            intl,
+            default_message: "Next race unavailable",
+            description: "Formula 1 widget, in place of the next race's details when they could not be loaded",
+        );
         return parts::frame(
             vec![
-                parts::header(
-                    vec![parts::title("Next Race", view.bucket)],
-                    layout.stripe,
-                    view.bucket,
-                ),
+                parts::header(vec![title(intl, view.bucket)], layout.stripe, view.bucket),
                 center(
                     props!(flex: 1.0),
                     [text(
-                        "Next race unavailable",
+                        unavailable,
                         style!(size: font::notice(view.bucket), color: color::TEXT_MUTED),
                     )],
                 ),
@@ -345,10 +402,10 @@ pub fn next_race_view(view: &NextRaceViewData) -> Node {
                 col(props!(height: block.lead), []),
                 gp_block(race, block),
                 col(props!(height: block.gap), []),
-                columns(race, layout),
+                columns(intl, race, layout),
             ],
         ),
-        None => columns(race, layout),
+        None => columns(intl, race, layout),
     };
     if layout.track_map {
         body = row(
@@ -356,15 +413,53 @@ pub fn next_race_view(view: &NextRaceViewData) -> Node {
             [body, track_map(race, view.bucket)],
         );
     }
-    parts::frame(vec![header(race, view.bucket, layout), body], view.bucket)
+    parts::frame(
+        vec![header(intl, race, view.bucket, layout), body],
+        view.bucket,
+    )
 }
 
 #[cfg(test)]
 mod tests {
     use bmc_wasm_sdk::wasm_test;
+    use bmc_wasm_sdk::{Node, TextOverflow};
 
-    use super::{Schedule, layout};
+    use super::{Schedule, circuit_rows, layout, schedule_rows};
     use crate::model::SizeBucket;
+    use crate::screens::fixtures;
+
+    /// A figure or a date cut short says a wrong one.
+    /// The compounds are the server's own text, which would push the columns off the frame.
+    #[wasm_test]
+    fn only_the_compounds_give_way_to_their_label() {
+        let race = fixtures::next_race_weekend();
+        let (intl, layout) = (crate::intl(), layout(SizeBucket::Large));
+        let mut rows = circuit_rows(&intl, &race, layout);
+        rows.extend(schedule_rows(&intl, &race, layout));
+        let cut: Vec<String> = rows
+            .into_iter()
+            .filter_map(|row| {
+                let Node::Row(_, halves) = row else {
+                    panic!("BUG: a stat row is a row");
+                };
+                let [
+                    Node::Paragraph { .. },
+                    Node::Paragraph {
+                        base_style, spans, ..
+                    },
+                ] = halves.as_slice()
+                else {
+                    panic!("BUG: a stat row is a label and a value");
+                };
+                (base_style.text_overflow == TextOverflow::Ellipsis)
+                    .then(|| spans[0].text().unwrap_or_default().to_owned())
+            })
+            .collect();
+        let compounds = race
+            .tire_compounds
+            .expect("BUG: the fixture names the compounds");
+        assert_eq!(cut, [compounds]);
+    }
 
     /// The per-frame rules the port keeps.
     #[wasm_test]

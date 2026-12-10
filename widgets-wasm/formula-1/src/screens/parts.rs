@@ -49,7 +49,10 @@ pub mod color {
 /// Never written at a call site: absence travels as `None`,
 /// and [`stat_value`] alone draws this — so a blank cannot be
 /// painted as though it held something.
-const UNKNOWN: &str = "N/A";
+const UNKNOWN: Message = message_descriptor!(
+    default_message: "N/A",
+    description: "Formula 1 widget, in place of the value of a labelled row, such as Circuit Length or Race Engineer, when it is not known; English abbreviates “not available”; at most 60 px at 20 px type",
+);
 
 /// What a table cell reads as where the payload left its number out.
 /// The position column is sized for the two digits a place takes,
@@ -249,8 +252,8 @@ pub enum LabelWeight {
     Strong,
 }
 
-/// Which half of a [`stat_row`] gives way when the row runs out:
-/// the server's string, while the other half holds its whole width.
+/// Which half of a [`stat_row`] gives way when the row runs out,
+/// while the other half holds its whole width.
 #[derive(Clone, Copy, Debug)]
 pub enum Yields {
     Label,
@@ -273,16 +276,20 @@ fn stat_half(content: &str, half: Half) -> (String, TextOverflow) {
     }
 }
 
-/// A stat's value, or [`UNKNOWN`] dimmed where the payload
+/// A stat's value, or [`unknown`] dimmed where the payload
 /// named none or the language cannot write it.
 /// The one place either is drawn, so absence always reads as absence.
-fn stat_value(value: Option<&str>, size: u32, half: Half) -> Node {
+fn stat_value(intl: &Intl, value: Option<&str>, size: u32, half: Half) -> Node {
     let (content, overflow, tone) = match value {
         Some(value) => {
             let (content, overflow) = stat_half(value, half);
             (content, overflow, color::TEXT)
         }
-        None => (UNKNOWN.to_owned(), TextOverflow::Wrap, color::TEXT_MUTED),
+        None => (
+            format_lazy(intl, &UNKNOWN),
+            TextOverflow::Wrap,
+            color::TEXT_MUTED,
+        ),
     };
     text(
         content,
@@ -293,6 +300,7 @@ fn stat_value(value: Option<&str>, size: u32, half: Half) -> Node {
 /// A label and its value, pushed to opposite edges of one line.
 #[must_use]
 pub fn stat_row(
+    intl: &Intl,
     label: &str,
     value: Option<&str>,
     size: u32,
@@ -321,7 +329,7 @@ pub fn stat_row(
             cross_align: CrossAlign::Center,
             justify_content: Justify::SpaceBetween
         ),
-        [label, stat_value(value, size, value_half)],
+        [label, stat_value(intl, value, size, value_half)],
     )
 }
 
@@ -716,6 +724,7 @@ mod tests {
                 .build(),
         );
         let session = stat_row(
+            &crate::intl(),
             "Race",
             session_when(weekend_time(23, 13, 0)).as_deref(),
             font::ROW,
@@ -775,6 +784,7 @@ mod tests {
         };
         let row = |label, value, yields| {
             halves(stat_row(
+                &crate::intl(),
                 label,
                 Some(value),
                 font::ROW,

@@ -47,20 +47,44 @@ pub enum Board {
 }
 
 impl Board {
-    fn title(self) -> &'static str {
+    fn title(self, intl: &Intl) -> String {
         match self {
-            Self::Race => "Race Live",
-            Self::Quali => "Qualifying Live",
-            Self::Practice => "Practice Live",
+            Self::Race => format_message!(
+                intl,
+                default_message: "Race Live",
+                description: "Formula 1 widget, the title of the live timing of a running race, after the F1 mark, on one line; a Grand Prix name follows; at most 180 px at 24 px type",
+            ),
+            Self::Quali => format_message!(
+                intl,
+                default_message: "Qualifying Live",
+                description: "Formula 1 widget, the title of the live timing of running qualifying, the session that sets the starting order, after the F1 mark, on one line; a Grand Prix name follows; at most 180 px at 24 px type",
+            ),
+            Self::Practice => format_message!(
+                intl,
+                default_message: "Practice Live",
+                description: "Formula 1 widget, the title of the live timing of a running practice session, after the F1 mark, on one line; a Grand Prix name follows; at most 180 px at 24 px type",
+            ),
         }
     }
 
     /// What the board says when no session is running.
-    fn idle(self) -> &'static str {
+    fn idle(self, intl: &Intl) -> String {
         match self {
-            Self::Race => "No race running",
-            Self::Quali => "No qualifying running",
-            Self::Practice => "No practice running",
+            Self::Race => format_message!(
+                intl,
+                default_message: "No race running",
+                description: "Formula 1 widget, in place of the live timing while no race is running",
+            ),
+            Self::Quali => format_message!(
+                intl,
+                default_message: "No qualifying running",
+                description: "Formula 1 widget, in place of the live timing while no qualifying is running",
+            ),
+            Self::Practice => format_message!(
+                intl,
+                default_message: "No practice running",
+                description: "Formula 1 widget, in place of the live timing while no practice session is running",
+            ),
         }
     }
 }
@@ -471,7 +495,7 @@ fn timing(text_value: &crate::model::TimingText, size: u32, tone: Color) -> Node
     value(text_value.as_str(), size, tone)
 }
 
-fn cell(which: Cell, row_data: &TimingRow, bucket: SizeBucket) -> Node {
+fn cell(intl: &Intl, which: Cell, row_data: &TimingRow, bucket: SizeBucket) -> Node {
     let size = row_font(bucket);
     // A fastest lap colours the driver's own identity, nothing else.
     let identity = if row_data.fastest_lap {
@@ -505,7 +529,12 @@ fn cell(which: Cell, row_data: &TimingRow, bucket: SizeBucket) -> Node {
         Cell::Change => change_cell(row_data.position_change, size),
         Cell::Gap => {
             if row_data.in_pit {
-                value("PIT", size, live_color::LOST)
+                let pit = format_message!(
+                    intl,
+                    default_message: "PIT",
+                    description: "Formula 1 widget, live timing, in a table cell in place of a driver's gap to the leader while the car is in the pits; in capitals where the language has them; at most 70 px at 24 px type",
+                );
+                value(pit, size, live_color::LOST)
             } else {
                 timing(&row_data.gap_to_leader, size, color::TEXT)
             }
@@ -518,7 +547,12 @@ fn cell(which: Cell, row_data: &TimingRow, bucket: SizeBucket) -> Node {
         Cell::Compound => compound_badge(row_data.tire_compound),
         Cell::PracticeGap => {
             if row_data.position == Some(1) {
-                value("LEADER", size, color::TEXT)
+                let leader = format_message!(
+                    intl,
+                    default_message: "LEADER",
+                    description: "Formula 1 widget, live timing of practice, in a table cell in place of the gap to the leader, on the leader's own row; in capitals where the language has them; at most 90 px at 24 px type",
+                );
+                value(leader, size, color::TEXT)
             } else {
                 timing(&row_data.gap_to_leader, size, color::TEXT)
             }
@@ -527,14 +561,24 @@ fn cell(which: Cell, row_data: &TimingRow, bucket: SizeBucket) -> Node {
             if row_data.is_out_lap {
                 // One word: this cell exists on the frames that fold the lap
                 // into the gap, whose slot is sized for `+0.161`, not `OUT LAP`.
-                value("OUT", size, color::TEXT_MUTED)
+                let out = format_message!(
+                    intl,
+                    default_message: "OUT",
+                    description: "Formula 1 widget, live timing of practice, in a narrow table cell in place of a driver's gap to the leader while the car is on its out lap, the lap out of the pits; in capitals where the language has them; at most 60 px at 20 px type",
+                );
+                value(out, size, color::TEXT_MUTED)
             } else {
-                cell(Cell::PracticeGap, row_data, bucket)
+                cell(intl, Cell::PracticeGap, row_data, bucket)
             }
         }
         Cell::PracticeLap => {
             if row_data.is_out_lap {
-                value("OUT LAP", size, color::TEXT_MUTED)
+                let out_lap = format_message!(
+                    intl,
+                    default_message: "OUT LAP",
+                    description: "Formula 1 widget, live timing of practice, in a table cell in place of a driver's last lap time while the car is on its out lap, the lap out of the pits; in capitals where the language has them; at most 100 px at 24 px type",
+                );
+                value(out_lap, size, color::TEXT_MUTED)
             } else {
                 timing(&row_data.last_lap_time, size, color::TEXT)
             }
@@ -577,10 +621,10 @@ fn column_rule() -> Node {
 
 /// One timing row: the identity cells pack left, the values take the
 /// slack so their columns line up on the right.
-fn timing_row(row_data: &TimingRow, cols: &Columns, bucket: SizeBucket) -> Node {
+fn timing_row(intl: &Intl, row_data: &TimingRow, cols: &Columns, bucket: SizeBucket) -> Node {
     let mut cells = Vec::new();
     for which in &cols.cells {
-        let node = cell(*which, row_data, bucket);
+        let node = cell(intl, *which, row_data, bucket);
         match which {
             // Who the row is: packed left, each holding its column's
             // width so the identity block lines up down the table.
@@ -631,15 +675,16 @@ fn timing_row(row_data: &TimingRow, cols: &Columns, bucket: SizeBucket) -> Node 
 }
 
 /// The rows a frame seats, sharing its height between them.
-fn table(rows: &[TimingRow], cols: &Columns, bucket: SizeBucket) -> Node {
+fn table(intl: &Intl, rows: &[TimingRow], cols: &Columns, bucket: SizeBucket) -> Node {
     let mut children = Vec::new();
     for row_data in rows {
-        children.push(timing_row(row_data, cols, bucket));
+        children.push(timing_row(intl, row_data, cols, bucket));
     }
     col(props!(flex: 1.0, gap: ROW_GAP), children)
 }
 
 fn header(
+    intl: &Intl,
     board: Board,
     data: &crate::model::TimingBoard,
     cols: &Columns,
@@ -651,7 +696,12 @@ fn header(
             data.current_lap.and_then(parts::count),
             data.total_laps.and_then(parts::count),
         ) {
-            (Some(lap), Some(total)) => fmt!("LAP {lap}/{total}"),
+            (Some(lap), Some(total)) => format_message!(
+                intl,
+                default_message: "LAP {lap}/{total}",
+                description: "Formula 1 widget, at the right of the title of a running race's live timing: the lap being run of how many, such as LAP 12/52; in capitals where the language has them; at most 130 px at 24 px type",
+                values: { lap: lap, total: total },
+            ),
             _ => String::new(),
         },
         Board::Quali | Board::Practice => data.session_label.clone(),
@@ -662,7 +712,7 @@ fn header(
     );
     let mut content = Vec::new();
     if cols.titled {
-        content.push(parts::title(board.title(), bucket));
+        content.push(parts::title(&board.title(intl), bucket));
         content.push(parts::yielding(vec![
             parts::subtitle(&data.gp_name, bucket),
             flag,
@@ -676,20 +726,20 @@ fn header(
 }
 
 /// A board of the running session, or what it says while none runs.
-fn board_view(board: Board, view: &LiveViewData) -> Node {
+fn board_view(intl: &Intl, board: Board, view: &LiveViewData) -> Node {
     let cols = columns(board, view.bucket);
     let Some(data) = view.board.board() else {
         return parts::frame(
             vec![
                 parts::header(
-                    vec![parts::title(board.title(), view.bucket)],
+                    vec![parts::title(&board.title(intl), view.bucket)],
                     false,
                     view.bucket,
                 ),
                 center(
                     props!(flex: 1.0),
                     [text(
-                        board.idle(),
+                        board.idle(intl),
                         style!(size: font::notice(view.bucket), color: color::TEXT_MUTED),
                     )],
                 ),
@@ -706,36 +756,36 @@ fn board_view(board: Board, view: &LiveViewData) -> Node {
             row(
                 props!(flex: 1.0, gap: space::GAP * 2.0),
                 [
-                    table(left, &cols, view.bucket),
+                    table(intl, left, &cols, view.bucket),
                     col(props!(width: 2.0, background: color::TEXT_MUTED), []),
-                    table(right, &cols, view.bucket),
+                    table(intl, right, &cols, view.bucket),
                 ],
             )
         }
         Seats::Top(count) => {
             let seated = data.rows.len().min(count);
-            table(&data.rows[..seated], &cols, view.bucket)
+            table(intl, &data.rows[..seated], &cols, view.bucket)
         }
     };
     parts::frame(
-        vec![header(board, data, &cols, view.bucket), body],
+        vec![header(intl, board, data, &cols, view.bucket), body],
         view.bucket,
     )
 }
 
 #[must_use]
-pub fn race_view(view: &LiveViewData) -> Node {
-    board_view(Board::Race, view)
+pub fn race_view(intl: &Intl, view: &LiveViewData) -> Node {
+    board_view(intl, Board::Race, view)
 }
 
 #[must_use]
-pub fn quali_view(view: &LiveViewData) -> Node {
-    board_view(Board::Quali, view)
+pub fn quali_view(intl: &Intl, view: &LiveViewData) -> Node {
+    board_view(intl, Board::Quali, view)
 }
 
 #[must_use]
-pub fn practice_view(view: &LiveViewData) -> Node {
-    board_view(Board::Practice, view)
+pub fn practice_view(intl: &Intl, view: &LiveViewData) -> Node {
+    board_view(intl, Board::Practice, view)
 }
 
 #[cfg(test)]

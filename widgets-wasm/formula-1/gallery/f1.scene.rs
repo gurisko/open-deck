@@ -159,7 +159,7 @@ fn size_stages<Build: FnOnce() -> Node>(
 #[scene(default)]
 fn standings(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || standings::standings_view(&fixtures::standings(bucket))
+        move || standings::standings_view(&formula_1::intl(), &fixtures::standings(bucket))
     });
 }
 
@@ -167,7 +167,7 @@ fn standings(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn driver_unranked(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || driver::driver_view(&fixtures::driver_unranked(bucket))
+        move || driver::driver_view(&formula_1::intl(), &fixtures::driver_unranked(bucket))
     });
 }
 
@@ -175,7 +175,7 @@ fn driver_unranked(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn live_lapped(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || live::race_view(&fixtures::live_lapped(bucket))
+        move || live::race_view(&formula_1::intl(), &fixtures::live_lapped(bucket))
     });
 }
 
@@ -183,7 +183,7 @@ fn live_lapped(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn live_unranked(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || live::race_view(&fixtures::live_unranked(bucket))
+        move || live::race_view(&formula_1::intl(), &fixtures::live_unranked(bucket))
     });
 }
 
@@ -191,7 +191,7 @@ fn live_unranked(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn standings_unranked(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || standings::standings_view(&fixtures::standings_unranked(bucket))
+        move || standings::standings_view(&formula_1::intl(), &fixtures::standings_unranked(bucket))
     });
 }
 
@@ -199,7 +199,7 @@ fn standings_unranked(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn standings_empty(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || standings::standings_view(&fixtures::standings_empty(bucket))
+        move || standings::standings_view(&formula_1::intl(), &fixtures::standings_empty(bucket))
     });
 }
 
@@ -207,7 +207,12 @@ fn standings_empty(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn standings_season_start(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || standings::standings_view(&fixtures::standings_season_start(bucket))
+        move || {
+            standings::standings_view(
+                &formula_1::intl(),
+                &fixtures::standings_season_start(bucket),
+            )
+        }
     });
 }
 
@@ -215,14 +220,14 @@ fn standings_season_start(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn standings_widest(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || standings::standings_view(&fixtures::standings_widest(bucket))
+        move || standings::standings_view(&formula_1::intl(), &fixtures::standings_widest(bucket))
     });
 }
 
 #[scene]
 fn next_race(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || next_race::next_race_view(&fixtures::next_race(bucket))
+        move || next_race::next_race_view(&formula_1::intl(), &fixtures::next_race(bucket))
     });
 }
 
@@ -230,7 +235,9 @@ fn next_race(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn next_race_unavailable(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || next_race::next_race_view(&fixtures::next_race_unavailable(bucket))
+        move || {
+            next_race::next_race_view(&formula_1::intl(), &fixtures::next_race_unavailable(bucket))
+        }
     });
 }
 
@@ -238,7 +245,7 @@ fn next_race_unavailable(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn next_race_sparse(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || next_race::next_race_view(&fixtures::next_race_sparse(bucket))
+        move || next_race::next_race_view(&formula_1::intl(), &fixtures::next_race_sparse(bucket))
     });
 }
 
@@ -246,7 +253,7 @@ fn next_race_sparse(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn next_race_widest(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || next_race::next_race_view(&fixtures::next_race_widest(bucket))
+        move || next_race::next_race_view(&formula_1::intl(), &fixtures::next_race_widest(bucket))
     });
 }
 
@@ -255,7 +262,7 @@ fn next_race_widest(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn live_race(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || live::race_view(&fixtures::live(bucket, "Race"))
+        move || live::race_view(&formula_1::intl(), &fixtures::live(bucket, "Race"))
     });
 }
 
@@ -263,7 +270,7 @@ fn live_race(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn live_quali(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || live::quali_view(&fixtures::live(bucket, "Q3"))
+        move || live::quali_view(&formula_1::intl(), &fixtures::live(bucket, "Q3"))
     });
 }
 
@@ -271,7 +278,7 @@ fn live_quali(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn live_practice(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || live::practice_view(&fixtures::live(bucket, "Practice 2"))
+        move || live::practice_view(&formula_1::intl(), &fixtures::live(bucket, "Practice 2"))
     });
 }
 
@@ -293,7 +300,7 @@ fn live_idle(ctx: &mut SceneCtx, ui: &mut Ui) {
             ui.label("race, quali, practice");
             for view in [live::race_view, live::quali_view, live::practice_view] {
                 ctx.node_stage(ui, viewport.size, move || {
-                    view(&fixtures::live_idle(bucket))
+                    view(&formula_1::intl(), &fixtures::live_idle(bucket))
                 });
             }
         },
@@ -303,7 +310,7 @@ fn live_idle(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn driver(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || driver::driver_view(&fixtures::driver(bucket))
+        move || driver::driver_view(&formula_1::intl(), &fixtures::driver(bucket))
     });
 }
 
@@ -311,7 +318,7 @@ fn driver(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn driver_sparse(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || driver::driver_view(&fixtures::driver_sparse(bucket))
+        move || driver::driver_view(&formula_1::intl(), &fixtures::driver_sparse(bucket))
     });
 }
 
@@ -334,7 +341,10 @@ fn driver_placeholders(ctx: &mut SceneCtx, ui: &mut Ui) {
             stats.height = None;
             stats.race_engineer = None;
             stats.debut_year = None;
-            driver::driver_view(&fixtures::driver_card(bucket, DriverCard::Ready(stats)))
+            driver::driver_view(
+                &formula_1::intl(),
+                &fixtures::driver_card(bucket, DriverCard::Ready(stats)),
+            )
         }
     });
 }
@@ -343,7 +353,7 @@ fn driver_placeholders(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn driver_overlong(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || driver::driver_view(&fixtures::driver_overlong(bucket))
+        move || driver::driver_view(&formula_1::intl(), &fixtures::driver_overlong(bucket))
     });
 }
 
@@ -351,7 +361,7 @@ fn driver_overlong(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn standings_overlong(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || standings::standings_view(&fixtures::standings_overlong(bucket))
+        move || standings::standings_view(&formula_1::intl(), &fixtures::standings_overlong(bucket))
     });
 }
 
@@ -359,7 +369,7 @@ fn standings_overlong(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn next_race_overlong(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || next_race::next_race_view(&fixtures::next_race_overlong(bucket))
+        move || next_race::next_race_view(&formula_1::intl(), &fixtures::next_race_overlong(bucket))
     });
 }
 
@@ -367,7 +377,7 @@ fn next_race_overlong(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn driver_loading(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || driver::driver_view(&fixtures::driver_loading(bucket))
+        move || driver::driver_view(&formula_1::intl(), &fixtures::driver_loading(bucket))
     });
 }
 
@@ -375,7 +385,7 @@ fn driver_loading(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene]
 fn driver_unavailable(ctx: &mut SceneCtx, ui: &mut Ui) {
     size_stages(ctx, ui, |bucket| {
-        move || driver::driver_view(&fixtures::driver_unavailable(bucket))
+        move || driver::driver_view(&formula_1::intl(), &fixtures::driver_unavailable(bucket))
     });
 }
 
@@ -391,7 +401,7 @@ fn driver_grid(ctx: &mut SceneCtx, ui: &mut Ui) {
         ui.heading(&name);
         ui.label(&team);
         ctx.node_stage(ui, SizeBucket::Full.design_size(), move || {
-            driver::driver_view(&view)
+            driver::driver_view(&formula_1::intl(), &view)
         });
     }
 }

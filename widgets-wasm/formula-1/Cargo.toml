@@ -4,11 +4,11 @@ version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
-# Files embedded at compile time.
+# Files embedded at compile time, translator files and the manifest among them.
 # The nix source filter keeps only rust/toml/lock unless opted in here,
 # and a missing one fails the gallery build rather than this crate's.
 [package.metadata.nix]
-include = ["assets/**", "gallery/artwork/**"]
+include = ["assets/**", "gallery/artwork/**", "lang/*.json", "manifest.json"]
 
 [lib]
 # `lib` (native rlib) in addition to the wasm `cdylib` so the gallery can

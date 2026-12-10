@@ -39,6 +39,8 @@ mod live;
 #[cfg(target_arch = "wasm32")]
 mod parse;
 
+bmc_wasm_sdk::intl_handle!();
+
 #[cfg(target_arch = "wasm32")]
 mod wasm_glue {
     use bmc_wasm_sdk::*;
@@ -61,44 +63,57 @@ mod wasm_glue {
         let ws = widget_size();
         let bucket = crate::model::size_bucket(ws.width, ws.height);
         let view = Params::current().view;
+        let intl = &crate::intl();
         let root = live::with_data(|data| match crate::api::select_screen(view, data) {
-            crate::api::Screen::LiveRace => crate::screens::live::race_view(&LiveViewData {
-                bucket,
-                board: data.live_race.clone(),
-            }),
-            crate::api::Screen::LiveQuali => crate::screens::live::quali_view(&LiveViewData {
-                bucket,
-                board: data.live_quali.clone(),
-            }),
-            crate::api::Screen::LivePractice => {
-                crate::screens::live::practice_view(&LiveViewData {
+            crate::api::Screen::LiveRace => crate::screens::live::race_view(
+                intl,
+                &LiveViewData {
+                    bucket,
+                    board: data.live_race.clone(),
+                },
+            ),
+            crate::api::Screen::LiveQuali => crate::screens::live::quali_view(
+                intl,
+                &LiveViewData {
+                    bucket,
+                    board: data.live_quali.clone(),
+                },
+            ),
+            crate::api::Screen::LivePractice => crate::screens::live::practice_view(
+                intl,
+                &LiveViewData {
                     bucket,
                     board: data.live_practice.clone(),
-                })
-            }
-            crate::api::Screen::NextRace => {
-                crate::screens::next_race::next_race_view(&NextRaceViewData {
+                },
+            ),
+            crate::api::Screen::NextRace => crate::screens::next_race::next_race_view(
+                intl,
+                &NextRaceViewData {
                     bucket,
                     race: data.next_race.clone(),
-                })
-            }
-            crate::api::Screen::Standings => {
-                crate::screens::standings::standings_view(&StandingsViewData {
+                },
+            ),
+            crate::api::Screen::Standings => crate::screens::standings::standings_view(
+                intl,
+                &StandingsViewData {
                     bucket,
                     rows: data.standings.clone(),
-                })
-            }
+                },
+            ),
             crate::api::Screen::Driver => {
                 let driver = data.selected_driver_card();
                 let team_logo_url = driver
                     .ready()
                     .map(|it| data.team_logo(&it.jolpica_id))
                     .unwrap_or_default();
-                crate::screens::driver::driver_view(&DriverViewData {
-                    bucket,
-                    driver,
-                    team_logo_url,
-                })
+                crate::screens::driver::driver_view(
+                    intl,
+                    &DriverViewData {
+                        bucket,
+                        driver,
+                        team_logo_url,
+                    },
+                )
             }
         });
         let _ = render_ui(ws.width, ws.height, root);

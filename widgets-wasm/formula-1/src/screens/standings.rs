@@ -163,16 +163,28 @@ fn cell(width: f32, child: Node) -> Node {
     col(props!(width: width), [child])
 }
 
-fn standings_row(entry: &StandingsRow, cols: Columns) -> Node {
+fn position(intl: &Intl, place: Option<u8>, size: u32) -> Node {
+    let Some(place) = place.and_then(parts::count) else {
+        return muted(parts::NO_TABLE_VALUE, size);
+    };
+    let place = format_message!(
+        intl,
+        default_message: "{place}.",
+        description: "Formula 1 widget, the drivers' championship table, the first cell of a row: the driver's place; place is a whole number such as 3, and the full stop is how English marks a place in a list, to be dropped or replaced as the language does, the same way for every number; at most 30 px at 20 px type with a place of two digits",
+        values: { place: place },
+    );
+    // Wrapped, a long place would push the last rows off the frame;
+    // ended in "…", `10º` would read as `1…`.
+    text(
+        place,
+        style!(size: size, color: color::TEXT, line_height: 1.0, text_overflow: TextOverflow::Clip),
+    )
+}
+
+fn standings_row(intl: &Intl, entry: &StandingsRow, cols: Columns) -> Node {
     let size = cols.font;
     let mut cells = vec![
-        cell(
-            cols.position,
-            match entry.position.and_then(parts::count) {
-                Some(place) => plain(fmt!("{place}."), size),
-                None => muted(parts::NO_TABLE_VALUE, size),
-            },
-        ),
+        cell(cols.position, position(intl, entry.position, size)),
         cell(cols.name, name(&entry.driver_name, size)),
     ];
     if let Some(width) = cols.country {
@@ -226,18 +238,28 @@ fn standings_row(entry: &StandingsRow, cols: Columns) -> Node {
 
 /// The standings table, or the empty state while nothing has arrived.
 #[must_use]
-pub fn standings_view(view: &StandingsViewData) -> Node {
+pub fn standings_view(intl: &Intl, view: &StandingsViewData) -> Node {
     let cols = columns(view.bucket);
+    let title = format_message!(
+        intl,
+        default_message: "Drivers Standing",
+        description: "Formula 1 widget, the title of the drivers' championship table, after the F1 mark, on one line; at most 220 px at 24 px type",
+    );
     let mut children = vec![parts::header(
-        vec![parts::title("Drivers Standing", view.bucket)],
+        vec![parts::title(&title, view.bucket)],
         cols.stripe,
         view.bucket,
     )];
     if view.rows.is_empty() {
+        let unavailable = format_message!(
+            intl,
+            default_message: "Standings unavailable",
+            description: "Formula 1 widget, in place of the drivers' championship table, when it could not be loaded",
+        );
         children.push(center(
             props!(flex: 1.0),
             [text(
-                "Standings unavailable",
+                unavailable,
                 style!(size: font::notice(view.bucket), color: color::TEXT_MUTED),
             )],
         ));
@@ -249,7 +271,7 @@ pub fn standings_view(view: &StandingsViewData) -> Node {
         if index > 0 {
             table.push(parts::divider());
         }
-        table.push(standings_row(entry, cols));
+        table.push(standings_row(intl, entry, cols));
     }
     // No gap: the dividers already separate the rows, and a gap
     // between all of them costs more height than the frame has.
@@ -331,7 +353,8 @@ mod tests {
         let mut entry = fixtures::standings(SizeBucket::Small).rows.remove(0);
         entry.points = None;
 
-        let Node::Row(_, cells) = standings_row(&entry, columns(SizeBucket::Small)) else {
+        let Node::Row(_, cells) = standings_row(&crate::intl(), &entry, columns(SizeBucket::Small))
+        else {
             panic!("BUG: a standings row is a row");
         };
         let Some(Node::Column(_, points)) = cells.last() else {
@@ -350,6 +373,24 @@ mod tests {
         );
     }
 
+    #[wasm_test]
+    fn a_place_neither_wraps_nor_ends_in_an_ellipsis() {
+        let entry = fixtures::standings(SizeBucket::Bmm101).rows.remove(0);
+
+        let Node::Row(_, cells) =
+            standings_row(&crate::intl(), &entry, columns(SizeBucket::Bmm101))
+        else {
+            panic!("BUG: a standings row is a row");
+        };
+        let Some(Node::Column(_, place)) = cells.first() else {
+            panic!("BUG: the place opens the row");
+        };
+        let Some(Node::Paragraph { base_style, .. }) = place.first() else {
+            panic!("BUG: the place cell holds its text");
+        };
+        assert_eq!(base_style.text_overflow, TextOverflow::Clip);
+    }
+
     /// The mark's placeholder is an empty box,
     /// so it would be the first to shrink beside a name that runs on.
     #[wasm_test]
@@ -358,7 +399,8 @@ mod tests {
         let mut entry = fixtures::standings(SizeBucket::Large).rows.remove(0);
         entry.team_name = TEAM.to_owned();
 
-        let Node::Row(_, cells) = standings_row(&entry, columns(SizeBucket::Large)) else {
+        let Node::Row(_, cells) = standings_row(&crate::intl(), &entry, columns(SizeBucket::Large))
+        else {
             panic!("BUG: a standings row is a row");
         };
         let Some(Node::Column(_, team_cell)) = cells.get(2) else {
