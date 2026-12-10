@@ -35,6 +35,9 @@ mod orbit_cache;
 #[cfg(target_arch = "wasm32")]
 mod render;
 
+#[cfg(target_arch = "wasm32")]
+bmc_wasm_sdk::intl_handle!();
+
 /// What to do with a poll reply: store the freshly parsed snapshot, keep the
 /// last good one, or fail outright.
 #[cfg(any(target_arch = "wasm32", test))]
@@ -115,7 +118,7 @@ mod wasm_glue {
     use bmc_wasm_sdk::*;
 
     use crate::model::IssData;
-    use crate::render;
+    use crate::render::{self, Failure};
 
     const NEXUS_URL: &str = "https://nexus.braiinsforge.com/api/v1/data/iss/position";
     /// Refresh cadence, matching nexus's 30-min upstream cache; the live
@@ -126,7 +129,7 @@ mod wasm_glue {
     enum State {
         Loading,
         Loaded(IssData),
-        Error(String),
+        Error(Failure),
     }
 
     thread_local! {
@@ -180,12 +183,12 @@ mod wasm_glue {
                 }
             }
             crate::Outcome::Fail => {
-                let msg = if response.status == 0 {
-                    String::from("Network error")
+                let failure = if response.status == 0 {
+                    Failure::Network
                 } else {
-                    fmt!("API request failed ({})", response.status)
+                    Failure::Status(response.status)
                 };
-                STATE.with(|s| *s.borrow_mut() = State::Error(msg));
+                STATE.with(|s| *s.borrow_mut() = State::Error(failure));
             }
         }
         request_frame();
@@ -200,12 +203,17 @@ mod wasm_glue {
             time.set(Some(propagation.unix_secs));
             propagation
         });
+        let intl = &crate::intl();
         let node = STATE.with(|s| match &*s.borrow() {
-            State::Loaded(data) => {
-                render::current_view(data, size, propagation.unix_secs, propagation.transition_ms)
-            }
-            State::Loading => render::loading_view(),
-            State::Error(msg) => render::error_view(msg),
+            State::Loaded(data) => render::current_view(
+                intl,
+                data,
+                size,
+                propagation.unix_secs,
+                propagation.transition_ms,
+            ),
+            State::Loading => render::loading_view(intl),
+            State::Error(failure) => render::error_view(intl, *failure),
         });
         let _ = render_ui(size.width, size.height, node);
 

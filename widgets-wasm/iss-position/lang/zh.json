@@ -1,0 +1,87 @@
+{
+  "/wHrwgC+HA": {
+    "source": "Orbit period",
+    "translation": "轨道周期",
+    "description": "ISS Position widget, the label of the row showing how long the station takes to circle the Earth once; at most 130 px at 16 px type"
+  },
+  "12RE6ibw2Z": {
+    "source": "{latitude}, {longitude}",
+    "translation": "{latitude}，{longitude}",
+    "description": "ISS Position widget, the point on the Earth the station is above; latitude is such as 51.5° N and longitude such as 0.1° W, already in the language; at most 180 px at 16 px type"
+  },
+  "5sRYterU+1": {
+    "source": "Loading…",
+    "translation": "正在加载…",
+    "description": "ISS Position widget, shown alone while the station's position loads; at most 250 px at 24 px type"
+  },
+  "9tVWdH3Yf4": {
+    "source": "Network error",
+    "translation": "网络错误",
+    "description": "ISS Position widget, under Failed to load data: the device could not reach the server"
+  },
+  "EoB/B5vReq": {
+    "source": "Altitude",
+    "translation": "高度",
+    "description": "ISS Position widget, the label of the row showing how high the station flies; at most 130 px at 16 px type"
+  },
+  "Grnfj39qXd": {
+    "source": "Visibility",
+    "translation": "可见性",
+    "description": "ISS Position widget, the label of the row saying whether the station is in sunlight or in the Earth's shadow; at most 130 px at 16 px type"
+  },
+  "MZ+mZ8vRCI": {
+    "source": "Sunlit",
+    "translation": "日照中",
+    "description": "ISS Position widget, the value of the row labelled Visibility when the sun shines on the station; at most 140 px at 16 px type"
+  },
+  "OeL9DvoI8Y": {
+    "source": "Live ISS position on a world map with orbital track",
+    "translation": "在世界地图上实时显示国际空间站的位置和轨道轨迹",
+    "description": "ISS Position widget, the one-line description of it in the web app"
+  },
+  "YwPJwTbz1I": {
+    "source": "Failed to load data",
+    "translation": "无法加载数据",
+    "description": "ISS Position widget, the title of the error in place of the station's position; the cause follows below"
+  },
+  "exwaGL2PDX": {
+    "source": "ISS Position",
+    "translation": "国际空间站位置",
+    "description": "ISS Position widget, the title; ISS is the International Space Station; at most 280 px at 18 px type on the smallest size, with more room where it is drawn larger"
+  },
+  "fvgWNMX3S7": {
+    "source": "{orbital} ({hourly})",
+    "translation": "{orbital} ({hourly})",
+    "description": "ISS Position widget, the value of the row labelled Velocity, the one speed in two units; orbital is per second, such as 7.66 km/s, and hourly per hour, such as 27 571 km/h; at most 400 px at 24 px type"
+  },
+  "iFi1HEmh6+": {
+    "source": "Eclipsed",
+    "translation": "地影中",
+    "description": "ISS Position widget, the value of the row labelled Visibility when the station is in the Earth's shadow; at most 140 px at 16 px type"
+  },
+  "kX6Q1dLq6F": {
+    "source": "N/A",
+    "translation": "暂无",
+    "description": "ISS Position widget, in place of a measured value, such as the station's altitude, when it is not known"
+  },
+  "nmdbYLChSu": {
+    "source": "API request failed ({status})",
+    "translation": "API 请求失败（{status}）",
+    "description": "ISS Position widget, under Failed to load data: the server sent no position; status is an HTTP status code such as 503"
+  },
+  "rN25PtVWCe": {
+    "source": "Velocity",
+    "translation": "速度",
+    "description": "ISS Position widget, the label of the row showing how fast the station flies; at most 130 px at 16 px type"
+  },
+  "rhMCJCG4VU": {
+    "source": "Over",
+    "translation": "飞越位置",
+    "description": "ISS Position widget, the label of the row showing the point on the Earth the station is above, such as 51.5° N, 0.1° W; at most 100 px at 16 px type"
+  },
+  "yrpIGVuJ+5": {
+    "source": "ISS Position",
+    "translation": "国际空间站位置",
+    "description": "ISS Position widget, its name in the web app, kept as written where it is a product's"
+  }
+}

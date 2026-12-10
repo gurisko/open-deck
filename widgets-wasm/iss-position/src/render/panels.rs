@@ -46,15 +46,18 @@ use crate::orbit::ORBIT_PERIOD_MIN;
 /// The globe's terminator shows sunlit-vs-shadow, so the table drops
 /// the Visibility row.
 #[must_use]
-pub fn full(data: &IssData, now_unix_secs: f64, transition_ms: u32) -> Node {
+pub fn full(intl: &Intl, data: &IssData, now_unix_secs: f64, transition_ms: u32) -> Node {
     row(
         props!(background: BLACK),
         [
             col(
                 props!(padding: 32.0, flex: 1.0),
                 [
-                    text(TITLE, style!(size: 24, weight: FontWeight::BOLD)),
-                    data_table(24, data, false, true),
+                    text(
+                        format_lazy(intl, &TITLE),
+                        style!(size: 24, weight: FontWeight::BOLD),
+                    ),
+                    data_table(intl, 24, data, false, true),
                 ],
             ),
             globe::map_panel(data, now_unix_secs, transition_ms),
@@ -64,36 +67,45 @@ pub fn full(data: &IssData, now_unix_secs: f64, transition_ms: u32) -> Node {
 
 /// Large (638×480): header + full table, no globe.
 #[must_use]
-pub fn large(data: &IssData) -> Node {
+pub fn large(intl: &Intl, data: &IssData) -> Node {
     col(
         props!(padding: 24.0, background: BLACK),
         [
-            text(TITLE, style!(size: 22, weight: FontWeight::BOLD)),
-            data_table(18, data, true, true),
+            text(
+                format_lazy(intl, &TITLE),
+                style!(size: 22, weight: FontWeight::BOLD),
+            ),
+            data_table(intl, 18, data, true, true),
         ],
     )
 }
 
 /// Medium (638×238): header + table, velocity in km/s only (width).
 #[must_use]
-pub fn medium(data: &IssData) -> Node {
+pub fn medium(intl: &Intl, data: &IssData) -> Node {
     col(
         props!(padding: 24.0, background: BLACK),
         [
-            text(TITLE, style!(size: 20, weight: FontWeight::BOLD)),
-            data_table(20, data, true, false),
+            text(
+                format_lazy(intl, &TITLE),
+                style!(size: 20, weight: FontWeight::BOLD),
+            ),
+            data_table(intl, 20, data, true, false),
         ],
     )
 }
 
 /// Small (317×238): header + table, velocity in km/s only (width).
 #[must_use]
-pub fn small(data: &IssData) -> Node {
+pub fn small(intl: &Intl, data: &IssData) -> Node {
     col(
         props!(padding: 16.0, background: BLACK),
         [
-            text(TITLE, style!(size: 18, weight: FontWeight::BOLD)),
-            data_table(16, data, true, false),
+            text(
+                format_lazy(intl, &TITLE),
+                style!(size: 18, weight: FontWeight::BOLD),
+            ),
+            data_table(intl, 16, data, true, false),
         ],
     )
 }
@@ -101,33 +113,64 @@ pub fn small(data: &IssData) -> Node {
 /// Data table shared by every size. `show_visibility` adds the Visibility row
 /// (dropped on full, where the globe terminator shows it); `velocity_dual` adds
 /// the km/h parenthetical (dropped on the narrow variants for width).
-fn data_table(font_size: u32, data: &IssData, show_visibility: bool, velocity_dual: bool) -> Node {
+fn data_table(
+    intl: &Intl,
+    font_size: u32,
+    data: &IssData,
+    show_visibility: bool,
+    velocity_dual: bool,
+) -> Node {
     let mut children: Vec<Node> = Vec::new();
     children.extend(table_entry(
-        "Orbit period",
-        &in_cldr_unit(f64::from(ORBIT_PERIOD_MIN), CldrUnit::DurationMinute, 0),
+        &format_message!(
+            intl,
+            default_message: "Orbit period",
+            description: "ISS Position widget, the label of the row showing how long the station takes to circle the Earth once; at most 130 px at 16 px type",
+        ),
+        &in_cldr_unit(
+            intl,
+            f64::from(ORBIT_PERIOD_MIN),
+            CldrUnit::DurationMinute,
+            0,
+        ),
         font_size,
     ));
     children.extend(table_entry(
-        "Altitude",
-        &written(&data.altitude.figure(0)),
+        &format_message!(
+            intl,
+            default_message: "Altitude",
+            description: "ISS Position widget, the label of the row showing how high the station flies; at most 130 px at 16 px type",
+        ),
+        &written(intl, &data.altitude.figure(0)),
         font_size,
     ));
     if show_visibility {
         children.extend(table_entry(
-            "Visibility",
-            format_visibility(data.visibility),
+            &format_message!(
+                intl,
+                default_message: "Visibility",
+                description: "ISS Position widget, the label of the row saying whether the station is in sunlight or in the Earth's shadow; at most 130 px at 16 px type",
+            ),
+            &format_visibility(intl, data.visibility),
             font_size,
         ));
     }
     children.extend(table_entry(
-        "Velocity",
-        &format_velocity(data.velocity, velocity_dual),
+        &format_message!(
+            intl,
+            default_message: "Velocity",
+            description: "ISS Position widget, the label of the row showing how fast the station flies; at most 130 px at 16 px type",
+        ),
+        &format_velocity(intl, data.velocity, velocity_dual),
         font_size,
     ));
     children.extend(table_entry_last(
-        "Over",
-        &format_coords(data.latitude, data.longitude),
+        &format_message!(
+            intl,
+            default_message: "Over",
+            description: "ISS Position widget, the label of the row showing the point on the Earth the station is above, such as 51.5° N, 0.1° W; at most 100 px at 16 px type",
+        ),
+        &format_coords(intl, data.latitude, data.longitude),
         font_size,
     ));
     col(props!(flex: 1.0), children)
@@ -175,26 +218,39 @@ fn table_entry_last(label: &str, value: &str, font_size: u32) -> [Node; 3] {
 /// Velocity as `7.66 km/s` (`dual` off) or `7.66 km/s (27 571 km/h)` (`dual` on).
 /// km/s is the orbital convention whatever the owner's units,
 /// and the parenthetical is in km/h, or mph when imperial.
-fn format_velocity(velocity: Speed, dual: bool) -> String {
-    let orbital = written(&velocity.figure_orbital(2));
+fn format_velocity(intl: &Intl, velocity: Speed, dual: bool) -> String {
+    let orbital = written(intl, &velocity.figure_orbital(2));
     if dual {
-        fmt!("{} ({})", orbital, written(&velocity.figure(0)))
+        format_message!(
+            intl,
+            default_message: "{orbital} ({hourly})",
+            description: "ISS Position widget, the value of the row labelled Velocity, the one speed in two units; orbital is per second, such as 7.66 km/s, and hourly per hour, such as 27 571 km/h; at most 400 px at 24 px type",
+            values: { orbital: orbital, hourly: written(intl, &velocity.figure(0)) },
+        )
     } else {
         orbital
     }
 }
 
 /// Visibility row value: whether the ISS is currently sunlit or in shadow.
-fn format_visibility(vis: Visibility) -> &'static str {
+fn format_visibility(intl: &Intl, vis: Visibility) -> String {
     match vis {
-        Visibility::Daylight => "Sunlit",
-        Visibility::Eclipsed => "Eclipsed",
+        Visibility::Daylight => format_message!(
+            intl,
+            default_message: "Sunlit",
+            description: "ISS Position widget, the value of the row labelled Visibility when the sun shines on the station; at most 140 px at 16 px type",
+        ),
+        Visibility::Eclipsed => format_message!(
+            intl,
+            default_message: "Eclipsed",
+            description: "ISS Position widget, the value of the row labelled Visibility when the station is in the Earth's shadow; at most 140 px at 16 px type",
+        ),
     }
 }
 
 /// Latitude then longitude, `51.5° N, 0.1° W`, each a compass point
-/// as the language writes one (Chinese `北纬51.5°`), joined by our own comma.
-fn format_coords(lat: f64, lon: f64) -> String {
+/// as the language writes one (Chinese `北纬51.5°`).
+fn format_coords(intl: &Intl, lat: f64, lon: f64) -> String {
     let north_or_south = if lat >= 0.0 {
         CldrUnit::CoordinateNorth
     } else {
@@ -205,25 +261,31 @@ fn format_coords(lat: f64, lon: f64) -> String {
     } else {
         CldrUnit::CoordinateWest
     };
-    fmt!(
-        "{}, {}",
-        in_cldr_unit(lat.abs(), north_or_south, 1),
-        in_cldr_unit(lon.abs(), east_or_west, 1)
+    format_message!(
+        intl,
+        default_message: "{latitude}, {longitude}",
+        description: "ISS Position widget, the point on the Earth the station is above; latitude is such as 51.5° N and longitude such as 0.1° W, already in the language; at most 180 px at 16 px type",
+        values: {
+            latitude: in_cldr_unit(intl, lat.abs(), north_or_south, 1),
+            longitude: in_cldr_unit(intl, lon.abs(), east_or_west, 1),
+        },
     )
 }
 
 /// `value` in `unit`: `92 min`.
-fn in_cldr_unit(value: f64, unit: CldrUnit, decimals: usize) -> String {
-    written(&Figure::new(value, Part::cldr(unit), decimals))
+fn in_cldr_unit(intl: &Intl, value: f64, unit: CldrUnit, decimals: usize) -> String {
+    written(intl, &Figure::new(value, Part::cldr(unit), decimals))
 }
 
-/// What a figure the language cannot write reads as.
-const NOT_AVAILABLE: &str = "N/A";
+const NOT_AVAILABLE: Message = message_descriptor!(
+    default_message: "N/A",
+    description: "ISS Position widget, in place of a measured value, such as the station's altitude, when it is not known",
+);
 
-fn written(figure: &Figure) -> String {
+fn written(intl: &Intl, figure: &Figure) -> String {
     figure
         .format_text()
-        .unwrap_or_else(|| NOT_AVAILABLE.to_owned())
+        .unwrap_or_else(|| format_lazy(intl, &NOT_AVAILABLE))
 }
 
 #[cfg(test)]
@@ -231,13 +293,17 @@ mod tests {
     use bmc_wasm_sdk::figure::CldrUnit;
     use bmc_wasm_sdk::wasm_test;
 
-    use super::{NOT_AVAILABLE, format_coords, in_cldr_unit};
+    use super::{NOT_AVAILABLE, in_cldr_unit};
+
+    fn format_coords(lat: f64, lon: f64) -> String {
+        super::format_coords(&crate::intl(), lat, lon)
+    }
 
     #[wasm_test]
     fn a_figure_the_language_cannot_write_is_not_available() {
         assert_eq!(
-            in_cldr_unit(f64::NAN, CldrUnit::LengthKilometer, 0),
-            NOT_AVAILABLE
+            in_cldr_unit(&crate::intl(), f64::NAN, CldrUnit::LengthKilometer, 0),
+            NOT_AVAILABLE.default_message
         );
     }
 
