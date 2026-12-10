@@ -31,38 +31,39 @@ use crate::screens::parts::{
     BORDER, CARD_BG, LABEL, UNAVAILABLE, icon, scaled_area_chart, status_glyph,
 };
 use crate::screens::reading;
+use crate::screens::words;
 use crate::summary::DeviceStatus;
 
 const STATE_ICON: f32 = 22.0;
 
 #[must_use]
-pub fn device_detail_view(m: Bmm101, d: &DeviceDetailData) -> Node {
+pub fn device_detail_view(intl: &Intl, m: Bmm101, d: &DeviceDetailData) -> Node {
     let gap = m.px(TILE_GAP);
     let tile_w = (m.body_width() - gap) / 2.0;
     let tile_h = (m.body_height() - gap) / 2.0;
     frame(
         m,
-        back_header(m, &fmt!("{} - {}", d.model, d.hostname), None),
+        back_header(intl, m, &fmt!("{} - {}", d.model, d.hostname), None),
         col(
             props!(gap: gap),
             [
                 row(
                     props!(gap: gap),
                     [
-                        ip_mac_tile(m, tile_w, tile_h, &d.ip, d.mac.as_deref()),
-                        state_tile(m, tile_w, tile_h, d.state),
+                        ip_mac_tile(intl, m, tile_w, tile_h, &d.ip, d.mac.as_deref()),
+                        state_tile(intl, m, tile_w, tile_h, d.state),
                     ],
                 ),
                 row(
                     props!(gap: gap),
                     [
-                        hashrate_tile(m, tile_w, tile_h, d),
+                        hashrate_tile(intl, m, tile_w, tile_h, d),
                         tile(
                             m,
                             tile_w,
                             tile_h,
                             vec![
-                                tile_label(m, "Efficiency"),
+                                tile_label(m, &words::efficiency(intl)),
                                 value_row(m, &reading::efficiency(d.efficiency, 2)),
                             ],
                         ),
@@ -73,7 +74,7 @@ pub fn device_detail_view(m: Bmm101, d: &DeviceDetailData) -> Node {
     )
 }
 
-fn ip_mac_tile(m: Bmm101, w: f32, h: f32, ip: &str, mac: Option<&str>) -> Node {
+fn ip_mac_tile(intl: &Intl, m: Bmm101, w: f32, h: f32, ip: &str, mac: Option<&str>) -> Node {
     let line = |s: &str| {
         text(
             s,
@@ -85,7 +86,7 @@ fn ip_mac_tile(m: Bmm101, w: f32, h: f32, ip: &str, mac: Option<&str>) -> Node {
         w,
         h,
         vec![
-            tile_label(m, "IP/MAC"),
+            tile_label(m, &words::addresses(intl)),
             col(
                 props!(gap: m.px(4.0), cross_align: CrossAlign::Center),
                 [line(ip), line(mac.unwrap_or(UNAVAILABLE))],
@@ -94,14 +95,14 @@ fn ip_mac_tile(m: Bmm101, w: f32, h: f32, ip: &str, mac: Option<&str>) -> Node {
     )
 }
 
-fn state_tile(m: Bmm101, w: f32, h: f32, state: DeviceStatus) -> Node {
-    let (svg, color, label) = status_glyph(state);
+fn state_tile(intl: &Intl, m: Bmm101, w: f32, h: f32, state: DeviceStatus) -> Node {
+    let (svg, color, label) = status_glyph(intl, state);
     tile(
         m,
         w,
         h,
         vec![
-            tile_label(m, "State"),
+            tile_label(m, &words::miner_state(intl)),
             row(
                 props!(gap: m.px(8.0), cross_align: CrossAlign::Center),
                 [
@@ -117,7 +118,7 @@ fn state_tile(m: Bmm101, w: f32, h: f32, state: DeviceStatus) -> Node {
 }
 
 // The hashrate trend filling its tile, anchored to the nameplate, with the figure over it.
-fn hashrate_tile(m: Bmm101, w: f32, h: f32, d: &DeviceDetailData) -> Node {
+fn hashrate_tile(intl: &Intl, m: Bmm101, w: f32, h: f32, d: &DeviceDetailData) -> Node {
     let (chart_w, chart_h) = (w - 2.0, h - 2.0);
     let mut draws = scaled_area_chart(
         &d.hashrate_series,
@@ -131,7 +132,7 @@ fn hashrate_tile(m: Bmm101, w: f32, h: f32, d: &DeviceDetailData) -> Node {
     draws.push(Draw::text(
         chart_w / 2.0,
         chart_h * 0.38,
-        "Hashrate",
+        words::hashrate(intl),
         style!(size: m.font(LABEL_FONT), color: LABEL, align: TextAlign::Center, valign: VerticalAlign::Center),
     ));
     draws.push(Draw::text(

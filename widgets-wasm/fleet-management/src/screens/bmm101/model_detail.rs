@@ -29,11 +29,12 @@ use crate::screens::bmm101::{
 use crate::screens::model_detail::{DeviceRow, ModelDetailViewData};
 use crate::screens::parts::{Cell, Column, Fit, column_table, icon, pager, status_glyph};
 use crate::screens::reading;
+use crate::screens::words;
 use crate::summary::DeviceStatus;
 use crate::view::PagerScope;
 
 #[must_use]
-pub fn model_detail_view(m: Bmm101, data: &ModelDetailViewData) -> Node {
+pub fn model_detail_view(intl: &Intl, m: Bmm101, data: &ModelDetailViewData) -> Node {
     let host = |r: &DeviceRow| Cell::Node(name_text(m, &r.hostname, FontWeight::SEMIBOLD));
     // A device with no live telemetry shows why where its hashrate would be.
     // The banner widens the column rather than spilling over the ones after it,
@@ -42,21 +43,26 @@ pub fn model_detail_view(m: Bmm101, data: &ModelDetailViewData) -> Node {
         Cell::Node(if r.delivering() {
             value_text(m, &reading::hashrate(r.hashrate))
         } else {
-            status_banner(m, r.status)
+            status_banner(intl, m, r.status)
         })
     };
     let spark = |r: &DeviceRow| r.figures(|| sparkline(m, &r.series, data.window));
     let efficiency =
         |r: &DeviceRow| r.figures(|| value_text(m, &reading::efficiency(r.efficiency, 1)));
+    let efficiency_head = format_message!(
+        intl,
+        default_message: "Eff.",
+        description: "Fleet Management widget, the heading of the narrow table column of each miner's energy spent per hash, in J/TH, short for Efficiency; about 60 pixels wide at most, at 14 pixels high",
+    );
     let columns = vec![
-        Column::single(head(m, "Hostname"), Fit::Grow, &host),
-        Column::single(head(m, "Hashrate"), Fit::End, &hashrate),
+        Column::single(head(m, &words::hostname(intl)), Fit::Grow, &host),
+        Column::single(head(m, &words::hashrate(intl)), Fit::End, &hashrate),
         Column::single(head(m, ""), Fit::Start, &spark),
-        Column::single(head(m, "Eff."), Fit::End, &efficiency),
+        Column::single(head(m, &efficiency_head), Fit::End, &efficiency),
     ];
     frame(
         m,
-        back_header(m, &data.title, Some(data.device_count)),
+        back_header(intl, m, &data.title, Some(data.device_count)),
         paged(
             m,
             column_table(
@@ -76,8 +82,8 @@ pub fn model_detail_view(m: Bmm101, data: &ModelDetailViewData) -> Node {
     )
 }
 
-fn status_banner(m: Bmm101, status: DeviceStatus) -> Node {
-    let (svg, color, label) = status_glyph(status);
+fn status_banner(intl: &Intl, m: Bmm101, status: DeviceStatus) -> Node {
+    let (svg, color, label) = status_glyph(intl, status);
     row(
         props!(gap: m.px(8.0), cross_align: CrossAlign::Center),
         [

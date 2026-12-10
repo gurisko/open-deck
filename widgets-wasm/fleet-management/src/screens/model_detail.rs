@@ -29,6 +29,7 @@ use crate::screens::parts::{
     head_label, icon, pager, status_glyph,
 };
 use crate::screens::reading::{self, Reading};
+use crate::screens::words;
 use crate::summary::DeviceStatus;
 use crate::view::{CrumbTarget, PagerScope, crumb_click_id};
 
@@ -97,7 +98,7 @@ pub struct ModelDetailViewData {
 }
 
 #[must_use]
-pub fn model_detail_view(data: &ModelDetailViewData) -> Node {
+pub fn model_detail_view(intl: &Intl, data: &ModelDetailViewData) -> Node {
     let host = |r: &DeviceRow| {
         Cell::Node(text(
             &r.hostname,
@@ -110,7 +111,7 @@ pub fn model_detail_view(data: &ModelDetailViewData) -> Node {
         if r.delivering() {
             Cell::Node(value_text(&reading::hashrate(r.hashrate)))
         } else {
-            Cell::Overflow(status_banner(r.status))
+            Cell::Overflow(status_banner(intl, r.status))
         }
     };
     let spark = |r: &DeviceRow| {
@@ -127,21 +128,41 @@ pub fn model_detail_view(data: &ModelDetailViewData) -> Node {
     let avg = |r: &DeviceRow| r.figures(|| value_text(&reading::temperature(r.avg_temp)));
     let min = |r: &DeviceRow| r.figures(|| value_text(&reading::temperature(r.min_temp)));
     let max = |r: &DeviceRow| r.figures(|| value_text(&reading::temperature(r.max_temp)));
-    let head = |label| head_label(label, LABEL_FONT);
+    let head = |label: &str| head_label(label, LABEL_FONT);
     let columns = vec![
-        Column::single(head("Hostname"), Fit::Fixed(COL_HOST), &host),
-        Column::single(head("Hashrate"), Fit::Fixed(COL_HASHRATE), &hashrate),
+        Column::single(head(&words::hostname(intl)), Fit::Fixed(COL_HOST), &host),
+        Column::single(
+            head(&words::hashrate(intl)),
+            Fit::Fixed(COL_HASHRATE),
+            &hashrate,
+        ),
         Column::single(head(""), Fit::Fixed(COL_SPARK), &spark),
-        Column::single(head("Power"), Fit::Fixed(COL_POWER), &power),
-        Column::single(head("Efficiency"), Fit::Fixed(COL_EFF), &efficiency),
-        Column::single(temp_head("Avg"), Fit::Fixed(COL_TEMP), &avg),
-        Column::single(temp_head("Min"), Fit::Fixed(COL_TEMP), &min),
-        Column::single(temp_head("Max"), Fit::Fixed(COL_TEMP), &max),
+        Column::single(head(&words::power(intl)), Fit::Fixed(COL_POWER), &power),
+        Column::single(
+            head(&words::efficiency(intl)),
+            Fit::Fixed(COL_EFF),
+            &efficiency,
+        ),
+        Column::single(
+            temp_head(&words::average_temperature(intl)),
+            Fit::Fixed(COL_TEMP),
+            &avg,
+        ),
+        Column::single(
+            temp_head(&words::lowest_temperature(intl)),
+            Fit::Fixed(COL_TEMP),
+            &min,
+        ),
+        Column::single(
+            temp_head(&words::highest_temperature(intl)),
+            Fit::Fixed(COL_TEMP),
+            &max,
+        ),
     ];
     col(
         props!(background: BLACK, width: FRAME_W, height: FRAME_H, padding: PAD, gap: 16.0),
         [
-            detail_header(&data.fleet_name, &data.title, data.device_count),
+            detail_header(intl, &data.fleet_name, &data.title, data.device_count),
             row(
                 props!(gap: GAP, flex: 1.0),
                 [
@@ -164,7 +185,7 @@ pub fn model_detail_view(data: &ModelDetailViewData) -> Node {
     )
 }
 
-fn detail_header(fleet_name: &str, title: &str, count: usize) -> Node {
+fn detail_header(intl: &Intl, fleet_name: &str, title: &str, count: usize) -> Node {
     row(
         props!(height: BACK_CHIP, cross_align: CrossAlign::Center, gap: 16.0),
         [
@@ -180,15 +201,15 @@ fn detail_header(fleet_name: &str, title: &str, count: usize) -> Node {
                 },
             ]),
             text(
-                fmt!("{} Devices", reading::count(count).as_str()),
+                words::device_count(intl, count),
                 style!(size: LABEL_FONT, color: LABEL),
             ),
         ],
     )
 }
 
-fn status_banner(status: DeviceStatus) -> Node {
-    let (svg, color, label) = status_glyph(status);
+fn status_banner(intl: &Intl, status: DeviceStatus) -> Node {
+    let (svg, color, label) = status_glyph(intl, status);
     row(
         props!(gap: 12.0, cross_align: CrossAlign::Center),
         [

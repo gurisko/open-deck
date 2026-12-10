@@ -31,6 +31,7 @@ pub mod model_detail;
 pub mod parts;
 pub mod reading;
 pub mod table;
+pub mod words;
 
 use bmm101::Bmm101;
 use dashboard::DashboardViewData;
@@ -58,55 +59,51 @@ impl Layout {
     }
 
     #[must_use]
-    pub fn dashboard(self, data: &DashboardViewData) -> Node {
+    pub fn dashboard(self, intl: &Intl, data: &DashboardViewData) -> Node {
         match self {
-            Self::Deck => dashboard::dashboard_view(data),
-            Self::Bmm101(m) => bmm101::dashboard::dashboard_view(m, data),
+            Self::Deck => dashboard::dashboard_view(intl, data),
+            Self::Bmm101(m) => bmm101::dashboard::dashboard_view(intl, m, data),
         }
     }
 
     #[must_use]
-    pub fn table(self, data: &TableViewData) -> Node {
+    pub fn table(self, intl: &Intl, data: &TableViewData) -> Node {
         match self {
-            Self::Deck => table::table_view(data),
-            Self::Bmm101(m) => bmm101::table::table_view(m, data),
+            Self::Deck => table::table_view(intl, data),
+            Self::Bmm101(m) => bmm101::table::table_view(intl, m, data),
         }
     }
 
     #[must_use]
-    pub fn model_detail(self, data: &ModelDetailViewData) -> Node {
+    pub fn model_detail(self, intl: &Intl, data: &ModelDetailViewData) -> Node {
         match self {
-            Self::Deck => model_detail::model_detail_view(data),
-            Self::Bmm101(m) => bmm101::model_detail::model_detail_view(m, data),
+            Self::Deck => model_detail::model_detail_view(intl, data),
+            Self::Bmm101(m) => bmm101::model_detail::model_detail_view(intl, m, data),
         }
     }
 
     #[must_use]
-    pub fn device_detail(self, data: &DeviceDetailData) -> Node {
+    pub fn device_detail(self, intl: &Intl, data: &DeviceDetailData) -> Node {
         match self {
-            Self::Deck => device_detail::device_detail_view(data),
-            Self::Bmm101(m) => bmm101::device_detail::device_detail_view(m, data),
+            Self::Deck => device_detail::device_detail_view(intl, data),
+            Self::Bmm101(m) => bmm101::device_detail::device_detail_view(intl, m, data),
         }
     }
 
     #[must_use]
-    pub fn searching(self) -> Node {
+    pub fn searching(self, intl: &Intl) -> Node {
         match self {
-            Self::Deck => searching(),
-            Self::Bmm101(m) => bmm101::searching(m),
+            Self::Deck => searching(intl),
+            Self::Bmm101(m) => bmm101::searching(intl, m),
         }
     }
 }
-
-/// What the empty fleet asks of the user, on every device.
-const SEARCHING_HINT: &str =
-    "Make sure miners are on this network and their accounts are picked in the widget settings";
 
 /// Fleet-empty state: discovery is still running, or every device was filtered
 /// out by the operator's model lists / disabled families. The indeterminate
 /// bar animates host-side, so a stalled discovery still reads as live.
 #[must_use]
-pub fn searching() -> Node {
+pub fn searching(intl: &Intl) -> Node {
     col(
         props!(background: BLACK),
         [center(
@@ -114,11 +111,11 @@ pub fn searching() -> Node {
             [col(
                 props!(gap: 20.0, cross_align: CrossAlign::Center),
                 [
+                    text(words::searching(intl), style!(size: 28, color: WHITE)),
                     text(
-                        "Searching for miners\u{2026}",
-                        style!(size: 28, color: WHITE),
+                        words::searching_hint(intl),
+                        style!(size: 16, color: GRAY_60),
                     ),
-                    text(SEARCHING_HINT, style!(size: 16, color: GRAY_60)),
                     col(
                         props!(width: 260.0),
                         [progress_bar!(

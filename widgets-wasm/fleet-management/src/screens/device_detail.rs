@@ -34,6 +34,7 @@ use crate::screens::parts::{
     status_glyph,
 };
 use crate::screens::reading::{self, Reading, value_row};
+use crate::screens::words;
 use crate::summary::DeviceStatus;
 use crate::telemetry::DeviceTemp;
 use crate::view::{CrumbTarget, crumb_click_id};
@@ -69,7 +70,12 @@ pub struct DeviceDetailData {
 }
 
 #[must_use]
-pub fn device_detail_view(d: &DeviceDetailData) -> Node {
+pub fn device_detail_view(intl: &Intl, d: &DeviceDetailData) -> Node {
+    let uptime = format_message!(
+        intl,
+        default_message: "Uptime",
+        description: "Fleet Management widget, the label of how long one miner has been running, in a tile; about 260 pixels wide at most, at 20 pixels high",
+    );
     col(
         props!(background: BLACK, width: FRAME_W, height: FRAME_H, padding: PAD, gap: 16.0),
         [
@@ -80,10 +86,10 @@ pub fn device_detail_view(d: &DeviceDetailData) -> Node {
                     row(
                         props!(gap: GAP, flex: 1.0),
                         [
-                            ip_mac_tile(&d.ip, d.mac.as_deref()),
-                            state_tile(d.state),
+                            ip_mac_tile(intl, &d.ip, d.mac.as_deref()),
+                            state_tile(intl, d.state),
                             chart_tile(
-                                "Hashrate",
+                                &words::hashrate(intl),
                                 &reading::hashrate(d.hashrate).text(),
                                 scaled_area_chart(
                                     &d.hashrate_series,
@@ -95,20 +101,24 @@ pub fn device_detail_view(d: &DeviceDetailData) -> Node {
                                     false,
                                 ),
                             ),
-                            nominal_tile(d.nominal_hashrate),
+                            nominal_tile(intl, d.nominal_hashrate),
                         ],
                     ),
                     row(
                         props!(gap: GAP, flex: 1.0),
                         [
-                            metric_tile("Power", &icons::STAT_POWER, &reading::power(d.power)),
                             metric_tile(
-                                "Efficiency",
+                                &words::power(intl),
+                                &icons::STAT_POWER,
+                                &reading::power(d.power),
+                            ),
+                            metric_tile(
+                                &words::efficiency(intl),
                                 &icons::STAT_EFFICIENCY,
                                 &reading::efficiency(d.efficiency, 2),
                             ),
-                            metric_tile("Uptime", &icons::STAT_TIME, &reading::uptime(d.uptime)),
-                            temp_tile(d.temperature),
+                            metric_tile(&uptime, &icons::STAT_TIME, &reading::uptime(d.uptime)),
+                            temp_tile(intl, d.temperature),
                         ],
                     ),
                 ],
@@ -170,7 +180,7 @@ fn metric_tile(label: &str, svg: &Svg, value: &Reading) -> Node {
 
 // IP over MAC, both at label size;
 // MAC is an em dash when the API omits it.
-fn ip_mac_tile(ip: &str, mac: Option<&str>) -> Node {
+fn ip_mac_tile(intl: &Intl, ip: &str, mac: Option<&str>) -> Node {
     let line = |s: &str| {
         text(
             s,
@@ -178,7 +188,7 @@ fn ip_mac_tile(ip: &str, mac: Option<&str>) -> Node {
         )
     };
     tile(vec![
-        label_row("IP/MAC", &icons::STAT_NETWORK),
+        label_row(&words::addresses(intl), &icons::STAT_NETWORK),
         col(
             props!(gap: 8.0, cross_align: CrossAlign::Center),
             [line(ip), line(mac.unwrap_or(UNAVAILABLE))],
@@ -186,10 +196,13 @@ fn ip_mac_tile(ip: &str, mac: Option<&str>) -> Node {
     ])
 }
 
-fn state_tile(state: DeviceStatus) -> Node {
-    let (svg, color, label) = status_glyph(state);
+fn state_tile(intl: &Intl, state: DeviceStatus) -> Node {
+    let (svg, color, label) = status_glyph(intl, state);
     tile(vec![
-        text("State", style!(size: LABEL_FONT, color: LABEL)),
+        text(
+            words::miner_state(intl),
+            style!(size: LABEL_FONT, color: LABEL),
+        ),
         row(
             props!(gap: 8.0, cross_align: CrossAlign::Center),
             [
@@ -216,9 +229,14 @@ pub(crate) fn nominal_ths(nominal: Option<Hashrate>) -> Option<f32> {
 // Nominal is a static nameplate, so it shows as a value, not a time chart.
 // Shown even for an unreachable device
 // — it is a spec, not a live reading.
-fn nominal_tile(nominal: Option<Hashrate>) -> Node {
+fn nominal_tile(intl: &Intl, nominal: Option<Hashrate>) -> Node {
+    let label = format_message!(
+        intl,
+        default_message: "Nominal Hashrate",
+        description: "Fleet Management widget, the label of the hashrate one miner is rated for, in a tile; about 260 pixels wide at most, at 20 pixels high",
+    );
     tile(vec![
-        text("Nominal Hashrate", style!(size: LABEL_FONT, color: LABEL)),
+        text(label, style!(size: LABEL_FONT, color: LABEL)),
         value_row(&reading::hashrate(nominal)),
     ])
 }
@@ -247,20 +265,29 @@ fn chart_tile(label: &str, value: &str, mut draws: Vec<Draw>) -> Node {
 }
 
 // Honest temperature: one value for a single sensor, Avg/Min/Max for a spread.
-fn temp_tile(temp: Option<DeviceTemp>) -> Node {
+fn temp_tile(intl: &Intl, temp: Option<DeviceTemp>) -> Node {
+    let single = |t: Option<Temperature>| {
+        let label = format_message!(
+            intl,
+            default_message: "Temp",
+            description: "Fleet Management widget, the label of one miner's temperature, in a tile; about 260 pixels wide at most, at 20 pixels high",
+        );
+        tile(vec![
+            label_row(&label, &icons::STAT_TEMP),
+            value_row(&reading::temperature(t)),
+        ])
+    };
     match temp {
-        None => tile(vec![
-            label_row("Temp", &icons::STAT_TEMP),
-            value_row(&reading::temperature(None)),
-        ]),
-        Some(DeviceTemp::Single(t)) => tile(vec![
-            label_row("Temp", &icons::STAT_TEMP),
-            value_row(&reading::temperature(Some(t))),
-        ]),
+        None => single(None),
+        Some(DeviceTemp::Single(t)) => single(Some(t)),
         Some(DeviceTemp::Spread { min, avg, max }) => tile(vec![
             row(
                 props!(gap: 20.0, cross_align: CrossAlign::Center),
-                [temp_head("Avg"), temp_head("Min"), temp_head("Max")],
+                [
+                    temp_head(&words::average_temperature(intl)),
+                    temp_head(&words::lowest_temperature(intl)),
+                    temp_head(&words::highest_temperature(intl)),
+                ],
             ),
             row(
                 props!(gap: 8.0, cross_align: CrossAlign::Center),

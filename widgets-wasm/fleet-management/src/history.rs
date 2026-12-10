@@ -34,7 +34,7 @@ use std::collections::HashMap;
 use bmc_wasm_sdk::types::Hashrate;
 
 use crate::device::{DeviceFamily, DeviceId};
-use crate::summary::{FleetHashrate, UNKNOWN_GROUP};
+use crate::summary::FleetHashrate;
 
 mod series;
 
@@ -228,20 +228,20 @@ impl HashrateHistory {
     /// A model series is dropped only once its newest sample has left the tier's range,
     /// not when its model drops out of the reading:
     /// after a restart the restored series wait for discovery to find their models again.
-    /// The [`UNKNOWN_GROUP`] series goes as soon as it is absent,
+    /// The family-less catch-all series goes as soon as it is absent,
     /// as it holds whichever devices had no model yet, not one model's history.
     pub(crate) fn record_fleet(&mut self, now: i64, fleet: &FleetHashrate<'_>) {
         self.follow_clock(now);
-        let unknown_present = fleet.groups.iter().any(|g| g.label == UNKNOWN_GROUP);
+        let unknown_present = fleet.groups.iter().any(|g| g.family.is_none());
         let mut pruned = false;
         for tier in &mut self.fleet {
             let range_secs = tier.span.range_secs();
             let before = tier.models.len();
-            tier.models.retain(|(_, label), series| {
+            tier.models.retain(|(family, _), series| {
                 let in_range = series
                     .newest_at()
                     .is_some_and(|at| now.saturating_sub(at) < range_secs);
-                in_range && (unknown_present || label != UNKNOWN_GROUP)
+                in_range && (unknown_present || family.is_some())
             });
             pruned |= tier.models.len() != before;
         }
@@ -582,7 +582,7 @@ mod tests {
 
     use super::*;
     use crate::device::DeviceList;
-    use crate::summary::FleetSummary;
+    use crate::summary::{FleetSummary, UNKNOWN_GROUP};
     use bmc_wasm_sdk::types::{ElectricPower, MiningEfficiency, Temperature};
 
     /// The `value`s of a series, for terse assertions.
@@ -980,6 +980,22 @@ mod tests {
             bmm(&h, ChartSpan::SixHours),
             vec![Some(4.0)],
             "the 6-h range still draws it"
+        );
+    }
+
+    #[wasm_test]
+    fn a_model_named_unknown_keeps_its_series_while_absent() {
+        let mut h = HashrateHistory::default();
+        let named_unknown = FleetSummary {
+            total: group("Total", 3.0),
+            groups: vec![group(UNKNOWN_GROUP, 3.0)],
+        };
+        h.record_fleet(0, &named_unknown.hashrate());
+        h.record_fleet(60, &bfm_alone(7.0).hashrate());
+        assert_eq!(
+            vals(&model(&h, ChartSpan::OneHour, UNKNOWN_GROUP)),
+            vec![Some(3.0)],
+            "a model is kept while in range, whatever its name; only the family-less catch-all goes"
         );
     }
 

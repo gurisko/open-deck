@@ -33,6 +33,7 @@ use crate::screens::parts::{
     status_counts,
 };
 use crate::screens::reading;
+use crate::screens::words;
 
 const TILES_H: f32 = 100.0;
 const STATUS_W: f32 = 262.0;
@@ -42,27 +43,27 @@ const STATUS_ICON: f32 = 22.0;
 const STATUS_STEPPED_FONT: u32 = 16;
 
 #[must_use]
-pub fn dashboard_view(m: Bmm101, data: &DashboardViewData) -> Node {
+pub fn dashboard_view(intl: &Intl, m: Bmm101, data: &DashboardViewData) -> Node {
     // The chart bleeds to the panel's edges, so only the header and tiles sit inside the edge.
     let top = col(
         props!(padding: m.px(EDGE), gap: m.px(HEADER_GAP)),
         [
-            fleet_header(m, &data.title, data.device_count, false),
+            fleet_header(intl, m, &data.title, data.device_count, false),
             row(
                 props!(gap: m.px(TILE_GAP)),
-                [fleet_status(m, data), efficiency(m, data)],
+                [fleet_status(intl, m, data), efficiency(intl, m, data)],
             ),
         ],
     );
     col(
         props!(background: BLACK, width: m.width(), height: m.height()),
-        [top, hashrate(m, data)],
+        [top, hashrate(intl, m, data)],
     )
 }
 
-fn fleet_status(m: Bmm101, data: &DashboardViewData) -> Node {
+fn fleet_status(intl: &Intl, m: Bmm101, data: &DashboardViewData) -> Node {
     let mut children = vec![
-        tile_label(m, "Fleet Status"),
+        tile_label(m, &words::fleet_status(intl)),
         status_counts(
             data.ok,
             data.degraded,
@@ -84,26 +85,26 @@ fn fleet_status(m: Bmm101, data: &DashboardViewData) -> Node {
         ),
     ];
     if data.auth > 0 {
-        children.push(auth_failures(data.auth, m.px(16.0), m.font(14)));
+        children.push(auth_failures(intl, data.auth, m.px(16.0), m.font(14)));
     }
     tile(m, m.px(STATUS_W), m.px(TILES_H), children)
 }
 
-fn efficiency(m: Bmm101, data: &DashboardViewData) -> Node {
+fn efficiency(intl: &Intl, m: Bmm101, data: &DashboardViewData) -> Node {
     let width = m.body_width() - m.px(STATUS_W) - m.px(TILE_GAP);
     tile(
         m,
         width,
         m.px(TILES_H),
         vec![
-            tile_label(m, "Efficiency"),
+            tile_label(m, &words::efficiency(intl)),
             value_row(m, &reading::efficiency(data.efficiency, 2)),
         ],
     )
 }
 
 // The fleet hashrate filling the rest of the panel, its figure drawn over the fill.
-fn hashrate(m: Bmm101, data: &DashboardViewData) -> Node {
+fn hashrate(intl: &Intl, m: Bmm101, data: &DashboardViewData) -> Node {
     let w = m.width();
     let h = m.body_height() - m.px(TILES_H);
     // Little headroom: the line rides high, so both texts sit inside the fill.
@@ -111,7 +112,7 @@ fn hashrate(m: Bmm101, data: &DashboardViewData) -> Node {
     draws.push(Draw::text(
         w / 2.0,
         h * 0.45,
-        "Hashrate",
+        words::hashrate(intl),
         style!(size: m.font(LABEL_FONT), color: LABEL, align: TextAlign::Center, valign: VerticalAlign::Center),
     ));
     draws.push(Draw::text(

@@ -32,6 +32,7 @@ use crate::screens::parts::{
     status_counts,
 };
 use crate::screens::reading::{self, Reading, value_row};
+use crate::screens::words;
 
 const STATUS_ICON: f32 = 32.0;
 /// Four grouped digits in each of the three counts,
@@ -61,28 +62,38 @@ pub struct DashboardViewData {
 }
 
 #[must_use]
-pub fn dashboard_view(data: &DashboardViewData) -> Node {
+pub fn dashboard_view(intl: &Intl, data: &DashboardViewData) -> Node {
     col(
         props!(background: BLACK, width: FRAME_W, height: FRAME_H, padding: PAD, gap: 16.0),
-        [header(&data.title, data.device_count, false), grid(data)],
+        [
+            header(intl, &data.title, data.device_count, false),
+            grid(intl, data),
+        ],
     )
 }
 
-fn grid(data: &DashboardViewData) -> Node {
+fn grid(intl: &Intl, data: &DashboardViewData) -> Node {
     col(
         props!(gap: GAP, flex: 1.0),
         [
-            row(props!(gap: GAP), [fleet_status(data), hashrate(data)]),
+            row(
+                props!(gap: GAP),
+                [fleet_status(intl, data), hashrate(intl, data)],
+            ),
             row(
                 props!(gap: GAP),
                 [
-                    metric_tile("Power", &icons::STAT_POWER, &reading::power(data.power)),
                     metric_tile(
-                        "Efficiency",
+                        &words::power(intl),
+                        &icons::STAT_POWER,
+                        &reading::power(data.power),
+                    ),
+                    metric_tile(
+                        &words::efficiency(intl),
                         &icons::STAT_EFFICIENCY,
                         &reading::efficiency(data.efficiency, 2),
                     ),
-                    temp_tile(data),
+                    temp_tile(intl, data),
                 ],
             ),
         ],
@@ -103,9 +114,12 @@ fn card(width: f32, children: Vec<Node>) -> Node {
     )
 }
 
-fn fleet_status(data: &DashboardViewData) -> Node {
+fn fleet_status(intl: &Intl, data: &DashboardViewData) -> Node {
     let mut children = vec![
-        text("Fleet Status", style!(size: LABEL_FONT, color: LABEL)),
+        text(
+            words::fleet_status(intl),
+            style!(size: LABEL_FONT, color: LABEL),
+        ),
         status_counts(
             data.ok,
             data.degraded,
@@ -127,13 +141,13 @@ fn fleet_status(data: &DashboardViewData) -> Node {
         ),
     ];
     if data.auth > 0 {
-        children.push(auth_failures(data.auth, METRIC_ICON, LABEL_FONT));
+        children.push(auth_failures(intl, data.auth, METRIC_ICON, LABEL_FONT));
     }
     card(STATUS_W, children)
 }
 
 // Hashrate card: the area chart plus the hero value drawn over it on one canvas.
-fn hashrate(data: &DashboardViewData) -> Node {
+fn hashrate(intl: &Intl, data: &DashboardViewData) -> Node {
     let mut draws = scaled_area_chart(
         &data.hashrate_series,
         data.window,
@@ -146,7 +160,7 @@ fn hashrate(data: &DashboardViewData) -> Node {
     draws.push(Draw::text(
         CHART_W / 2.0,
         ROW_H / 2.0 - 24.0,
-        "Hashrate",
+        words::hashrate(intl),
         style!(size: LABEL_FONT, color: LABEL, align: TextAlign::Center, valign: VerticalAlign::Center),
     ));
     draws.push(Draw::text(
@@ -180,13 +194,17 @@ fn metric_tile(label: &str, svg: &Svg, value: &Reading) -> Node {
     )
 }
 
-fn temp_tile(data: &DashboardViewData) -> Node {
+fn temp_tile(intl: &Intl, data: &DashboardViewData) -> Node {
     card(
         TILE_W,
         vec![
             row(
                 props!(gap: 40.0),
-                [temp_head("Avg"), temp_head("Min"), temp_head("Max")],
+                [
+                    temp_head(&words::average_temperature(intl)),
+                    temp_head(&words::lowest_temperature(intl)),
+                    temp_head(&words::highest_temperature(intl)),
+                ],
             ),
             row(
                 props!(gap: 24.0),

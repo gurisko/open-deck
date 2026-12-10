@@ -24,6 +24,7 @@
 
 use bmc_gallery::prelude::*;
 use bmc_wasm_sdk::types;
+use fleet_management::intl;
 use fleet_management::screens::table::TableViewData;
 use fleet_management::screens::{self, Layout, bmm101::Bmm101};
 
@@ -82,7 +83,9 @@ fn fleet_status_cases(ctx: &mut SceneCtx, ui: &mut Ui) {
         for (label, [ok, degraded, off], auth) in FLEET_STATUS_CASES {
             let mut dashboard = screens::fixtures::sample_dashboard(auth);
             (dashboard.ok, dashboard.degraded, dashboard.off) = (ok, degraded, off);
-            stages.push(stage(label, viewport, move |l| l.dashboard(&dashboard)));
+            stages.push(stage(label, viewport, move |l| {
+                l.dashboard(&intl(), &dashboard)
+            }));
         }
     }
     flow(ctx, ui, stages);
@@ -91,7 +94,7 @@ fn fleet_status_cases(ctx: &mut SceneCtx, ui: &mut Ui) {
 #[scene(order = 7)]
 fn status_tags(ctx: &mut SceneCtx, ui: &mut Ui) {
     // Catalog of the inline device-status tags, one per variant.
-    ctx.node_stage(ui, Auto, screens::parts::status_tag_catalog);
+    ctx.node_stage(ui, Auto, || screens::parts::status_tag_catalog(&intl()));
 }
 
 type Stage = (&'static str, (u32, u32), Box<dyn FnOnce() -> Node>);
@@ -118,39 +121,44 @@ fn flow(ctx: &mut SceneCtx, ui: &mut Ui, stages: Vec<Stage>) {
 fn levels(viewport: (u32, u32)) -> Vec<Stage> {
     let mut stages = vec![
         stage("Dashboard", viewport, |l| {
-            l.dashboard(&screens::fixtures::sample_dashboard(0))
+            l.dashboard(&intl(), &screens::fixtures::sample_dashboard(0))
         }),
         stage("Auth failures", viewport, |l| {
-            l.dashboard(&screens::fixtures::sample_dashboard(3))
+            l.dashboard(&intl(), &screens::fixtures::sample_dashboard(3))
         }),
-        stage("Searching", viewport, Layout::searching),
+        stage("Searching", viewport, |l| l.searching(&intl())),
         stage("Models, page 1", viewport, |l| {
-            l.table(&screens::fixtures::sample_table_page(0))
+            l.table(&intl(), &screens::fixtures::sample_table_page(0))
         }),
         stage("Models, page 3", viewport, |l| {
-            l.table(&screens::fixtures::sample_table_page(2))
+            l.table(&intl(), &screens::fixtures::sample_table_page(2))
         }),
         stage("Devices, page 1", viewport, |l| {
-            l.model_detail(&screens::fixtures::sample_model_detail_view(0))
+            l.model_detail(&intl(), &screens::fixtures::sample_model_detail_view(0))
         }),
         stage("Devices, unreachable", viewport, |l| {
-            l.model_detail(&screens::fixtures::sample_model_detail_view(1))
+            l.model_detail(&intl(), &screens::fixtures::sample_model_detail_view(1))
         }),
         stage("Devices, API error", viewport, |l| {
-            l.model_detail(&screens::fixtures::sample_model_detail_view(2))
+            l.model_detail(&intl(), &screens::fixtures::sample_model_detail_view(2))
         }),
         stage("Devices, all errors", viewport, |l| {
-            l.model_detail(&screens::fixtures::sample_model_detail_all_errors())
+            l.model_detail(
+                &intl(),
+                &screens::fixtures::sample_model_detail_all_errors(),
+            )
         }),
         stage("Device", viewport, |l| {
-            l.device_detail(&screens::fixtures::sample_device_detail())
+            l.device_detail(&intl(), &screens::fixtures::sample_device_detail())
         }),
         stage("Device, one sensor", viewport, |l| {
-            l.device_detail(&screens::fixtures::sample_device_detail_single())
+            l.device_detail(&intl(), &screens::fixtures::sample_device_detail_single())
         }),
     ];
     for (label, detail) in screens::fixtures::sample_device_detail_errors() {
-        stages.push(stage(label, viewport, move |l| l.device_detail(&detail)));
+        stages.push(stage(label, viewport, move |l| {
+            l.device_detail(&intl(), &detail)
+        }));
     }
     stages.extend(long_titles(viewport));
     stages
@@ -179,13 +187,13 @@ fn long_titles(viewport: (u32, u32)) -> [Stage; 3] {
     LONG_HOST.clone_into(&mut device.hostname);
     [
         stage("Long fleet, big counts", viewport, move |l| {
-            l.dashboard(&dashboard)
+            l.dashboard(&intl(), &dashboard)
         }),
         stage("Long model and host", viewport, move |l| {
-            l.model_detail(&devices)
+            l.model_detail(&intl(), &devices)
         }),
         stage("Long device title", viewport, move |l| {
-            l.device_detail(&device)
+            l.device_detail(&intl(), &device)
         }),
     ]
 }
@@ -230,7 +238,8 @@ fn extreme_table(rows: usize, digits: u32, names: Names, rate: Rate) -> TableVie
 /// The model table alone, at one size, so the cases line up:
 /// each stretches or squeezes a column.
 fn extremes(viewport: (u32, u32)) -> Vec<Stage> {
-    let table = |label, table: TableViewData| stage(label, viewport, move |l| l.table(&table));
+    let table =
+        |label, table: TableViewData| stage(label, viewport, move |l| l.table(&intl(), &table));
     vec![
         table("Typical", extreme_table(4, 2, Names::Mixed, Rate::Short)),
         table(

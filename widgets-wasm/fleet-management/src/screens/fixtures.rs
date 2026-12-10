@@ -29,11 +29,10 @@ use crate::history::{ChartPoint, ChartWindow};
 use crate::screens::dashboard::DashboardViewData;
 use crate::screens::device_detail::DeviceDetailData;
 use crate::screens::model_detail::{DeviceRow, ModelDetailViewData};
-use crate::screens::parts::status_glyph;
 use crate::screens::table::{ModelRow, TableViewData};
-use crate::summary::DeviceStatus;
+use crate::summary::{DeviceStatus, GroupSummary};
 use crate::telemetry::DeviceTemp;
-use crate::view::device_click_id;
+use crate::view::{device_click_id, model_detail_click_id};
 
 const TABLE_PAGE_SIZE: usize = 4;
 
@@ -81,7 +80,11 @@ fn model(
 ) -> ModelRow {
     ModelRow {
         name: name.to_owned(),
-        family: family_of(name),
+        click_id: model_detail_click_id(&GroupSummary {
+            label: name.to_owned(),
+            family: family_of(name),
+            ..GroupSummary::default()
+        }),
         ok,
         degraded,
         off,
@@ -337,19 +340,14 @@ pub fn sample_device_detail_single() -> DeviceDetailData {
 }
 
 /// A miner not delivering telemetry, once per failure state,
-/// each named by the label its State tile shows.
+/// each named by the English label its State tile shows.
 #[must_use]
 pub fn sample_device_detail_errors() -> [(&'static str, DeviceDetailData); 4] {
     [
-        DeviceStatus::Unreachable,
-        DeviceStatus::ApiError,
-        DeviceStatus::AuthError,
-        DeviceStatus::AccountUnusable,
+        ("Unreachable", DeviceStatus::Unreachable),
+        ("API error", DeviceStatus::ApiError),
+        ("Login rejected", DeviceStatus::AuthError),
+        ("Check account", DeviceStatus::AccountUnusable),
     ]
-    .map(|state| {
-        (
-            status_glyph(state).2,
-            device_detail_fixture(None, None, state),
-        )
-    })
+    .map(|(title, state)| (title, device_detail_fixture(None, None, state)))
 }

@@ -83,6 +83,8 @@ thread_local! {
     static LIFECYCLE: Cell<Lifecycle> = const { Cell::new(Lifecycle::Dormant) };
 }
 
+bmc_wasm_sdk::intl_handle!();
+
 /// Cadence of the fleet fold (summarize + history + snapshot) while awake.
 /// Every poll bumps the devices sequence, so folding per poll
 /// would re-fold the ~90-device fleet N times a round.
@@ -445,6 +447,7 @@ fn rebuild_model_detail_rows(
 pub extern "C" fn render(_delta_ms: u32) {
     let WidgetViewport { width, height, .. } = widget_viewport();
     let layout = screens::Layout::of(width, height);
+    let intl = crate::intl();
     let params_version = bmc_wasm_sdk::params::version();
     DERIVED.with(|cell| {
         let mut cell = cell.borrow_mut();
@@ -513,7 +516,9 @@ pub extern "C" fn render(_delta_ms: u32) {
                                 DEVICES.with(|devs| {
                                     devs.borrow().get(id).map(|dev| {
                                         screens::device_detail::DeviceDetailData::from_device(
+                                            &intl,
                                             &derived.fleet_name,
+                                            sel.family,
                                             &sel.label,
                                             group,
                                             dev,
@@ -524,11 +529,13 @@ pub extern "C" fn render(_delta_ms: u32) {
                             })
                         });
                     if let Some(data) = detail {
-                        (layout.device_detail(&data), 1)
+                        (layout.device_detail(&intl, &data), 1)
                     } else {
                         let data = HISTORY.with(|h| {
                             screens::model_detail::ModelDetailViewData::from_summary(
+                                &intl,
                                 &derived.fleet_name,
+                                sel.family,
                                 &sel.label,
                                 rows,
                                 sel.page,
@@ -536,12 +543,14 @@ pub extern "C" fn render(_delta_ms: u32) {
                             )
                         });
                         let page_count = data.page_count;
-                        (layout.model_detail(&data), page_count)
+                        (layout.model_detail(&intl, &data), page_count)
                     }
                 } else {
                     let data = HISTORY.with(|h| {
                         screens::model_detail::ModelDetailViewData::from_summary(
+                            &intl,
                             &derived.fleet_name,
+                            sel.family,
                             &sel.label,
                             rows,
                             sel.page,
@@ -549,10 +558,10 @@ pub extern "C" fn render(_delta_ms: u32) {
                         )
                     });
                     let page_count = data.page_count;
-                    (layout.model_detail(&data), page_count)
+                    (layout.model_detail(&intl, &data), page_count)
                 }
             } else if derived.summary.groups.is_empty() {
-                (layout.searching(), 1)
+                (layout.searching(&intl), 1)
             } else {
                 match nav.mode {
                     view::ViewMode::Grid => {
@@ -563,11 +572,12 @@ pub extern "C" fn render(_delta_ms: u32) {
                                 &h.borrow().view(chart_span, chart_window),
                             )
                         });
-                        (layout.dashboard(&data), 1)
+                        (layout.dashboard(&intl, &data), 1)
                     }
                     view::ViewMode::List => {
                         let table = HISTORY.with(|h| {
                             TableViewData::from_summary(
+                                &intl,
                                 &derived.summary,
                                 &derived.fleet_name,
                                 nav.fleet_page,
@@ -575,7 +585,7 @@ pub extern "C" fn render(_delta_ms: u32) {
                             )
                         });
                         let page_count = table.page_count;
-                        (layout.table(&table), page_count)
+                        (layout.table(&intl, &table), page_count)
                     }
                 }
             };

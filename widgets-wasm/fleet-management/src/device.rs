@@ -23,7 +23,7 @@ use bmc_wasm_sdk::credentials;
 use crate::model::MinerModel;
 use crate::telemetry::{TelemetryReading, TelemetrySnapshot};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum DeviceFamily {
     Bos,
     Ubos,
@@ -36,8 +36,7 @@ impl DeviceFamily {
     pub const ALL: [DeviceFamily; 3] =
         [DeviceFamily::Bos, DeviceFamily::Ubos, DeviceFamily::Bitaxe];
 
-    /// Position of this family in [`ALL`](Self::ALL), a stable grouping key for
-    /// the summary and history.
+    /// Position of this family in [`ALL`](Self::ALL).
     #[must_use]
     pub fn index(self) -> usize {
         match self {

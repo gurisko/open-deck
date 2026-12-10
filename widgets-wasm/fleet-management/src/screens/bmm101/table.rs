@@ -32,13 +32,14 @@ use crate::screens::parts::{
 };
 use crate::screens::reading;
 use crate::screens::table::{ModelRow, TableViewData};
-use crate::view::{PagerScope, model_detail_click_id};
+use crate::screens::words;
+use crate::view::PagerScope;
 
 const STATUS_ICON: f32 = 14.0;
 const STATUS_SPACING: f32 = 8.0;
 
 #[must_use]
-pub fn table_view(m: Bmm101, data: &TableViewData) -> Node {
+pub fn table_view(intl: &Intl, m: Bmm101, data: &TableViewData) -> Node {
     let count = CountStyle {
         icon: m.px(STATUS_ICON),
         font: m.font(UNIT_FONT),
@@ -54,26 +55,31 @@ pub fn table_view(m: Bmm101, data: &TableViewData) -> Node {
     let hashrate = |r: &ModelRow| Cell::Node(value_text(m, &reading::hashrate(r.hashrate)));
     let spark = |r: &ModelRow| Cell::Node(sparkline(m, &r.series, data.window));
     let states: [&dyn Fn(&ModelRow) -> Cell; 3] = [&ok, &degraded, &off];
+    let counts_head = format_message!(
+        intl,
+        default_message: "State",
+        description: "Fleet Management widget, the heading of the table column that counts a model's miners in each state, as three icons with a number each: running well, running badly and off; about 90 pixels wide at most, at 14 pixels high",
+    );
     let columns = vec![
-        Column::single(head(m, "Model"), Fit::Grow, &name),
+        Column::single(head(m, &words::model(intl)), Fit::Grow, &name),
         // One sub-column per state, so the icons line up down the rows.
         Column::Group {
-            head: head(m, "State"),
+            head: head(m, &counts_head),
             spacing: m.px(STATUS_SPACING),
             cells: &states,
         },
-        Column::single(head(m, "Hashrate"), Fit::End, &hashrate),
+        Column::single(head(m, &words::hashrate(intl)), Fit::End, &hashrate),
         Column::single(head(m, ""), Fit::Start, &spark),
     ];
     frame(
         m,
-        fleet_header(m, &data.title, data.device_count, true),
+        fleet_header(intl, m, &data.title, data.device_count, true),
         paged(
             m,
             column_table(
                 &data.rows,
                 columns,
-                |r| model_detail_click_id(r.family, &r.name),
+                |r| r.click_id.clone(),
                 m.table_width(),
                 m.table(),
             ),

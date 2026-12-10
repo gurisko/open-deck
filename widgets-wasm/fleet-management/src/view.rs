@@ -151,9 +151,12 @@ pub const fn pager_click_id(scope: PagerScope, turn: PageTurn) -> &'static str {
 /// tap and render can reorder the groups, so indexes are not stable.
 /// `x` marks the family-less catch-all. The `open_model_detail:` prefix
 /// stays distinct from the pager's `model_detail:` so neither parses the other.
+/// It takes the group, not a label, so the catch-all's translated name
+/// drawn in its row cannot stand in for the key.
 #[must_use]
-pub fn model_detail_click_id(family: Option<DeviceFamily>, label: &str) -> String {
-    if let Some(f) = family {
+pub fn model_detail_click_id(group: &GroupSummary) -> String {
+    let label = &group.label;
+    if let Some(f) = group.family {
         bmc_wasm_sdk::fmt!("open_model_detail:{}:{label}", f.index())
     } else {
         bmc_wasm_sdk::fmt!("open_model_detail:x:{label}")
@@ -419,7 +422,7 @@ mod tests {
 
     #[wasm_test]
     fn model_detail_click_id_round_trips() {
-        let id = model_detail_click_id(Some(DeviceFamily::Bos), "BMM 101");
+        let id = model_detail_click_id(&group(Some(DeviceFamily::Bos), "BMM 101"));
         assert_eq!(
             parse_click(&id),
             Some(ClickAction::OpenModelDetail {
@@ -431,7 +434,7 @@ mod tests {
 
     #[wasm_test]
     fn model_detail_click_id_round_trips_labels_with_colons_and_no_family() {
-        let id = model_detail_click_id(None, "Odd: Name");
+        let id = model_detail_click_id(&group(None, "Odd: Name"));
         assert_eq!(
             parse_click(&id),
             Some(ClickAction::OpenModelDetail {

@@ -26,7 +26,7 @@ use bmc_wasm_sdk::types::Hashrate;
 use bmc_wasm_sdk::*;
 
 use crate::history::{ChartPoint, ChartWindow};
-use crate::screens::{icons, reading};
+use crate::screens::{icons, reading, words};
 use crate::summary::DeviceStatus;
 use crate::view::{PageTurn, PagerScope, ViewMode, pager_click_id, view_click_id};
 
@@ -152,7 +152,7 @@ fn crumb_segment(crumb: &Crumb<'_>) -> Node {
 }
 
 #[must_use]
-pub fn header(title: &str, count: usize, list_active: bool) -> Node {
+pub fn header(intl: &Intl, title: &str, count: usize, list_active: bool) -> Node {
     row(
         props!(height: 40.0, cross_align: CrossAlign::Center, gap: 16.0),
         [
@@ -161,7 +161,7 @@ pub fn header(title: &str, count: usize, list_active: bool) -> Node {
                 style!(size: TITLE_FONT, weight: FontWeight::BOLD, color: WHITE),
             ),
             text(
-                fmt!("{} Devices", reading::count(count).as_str()),
+                words::device_count(intl, count),
                 style!(size: LABEL_FONT, color: LABEL),
             ),
             col(props!(flex: 1.0), Vec::<Node>::new()),
@@ -192,15 +192,16 @@ pub fn toggle(list_active: bool) -> Node {
 // State tile and the model-detail rows so both read identically.
 // Unreachable and API-error share the broken-link glyph, split by colour and label.
 #[must_use]
-pub fn status_glyph(status: DeviceStatus) -> (&'static Svg, Color, &'static str) {
-    match status {
-        DeviceStatus::Ok => (&icons::PERF_OK, OK, "OK"),
-        DeviceStatus::Degraded => (&icons::PERF_LOW, DEGRADED, "Degraded"),
-        DeviceStatus::Unreachable => (&icons::UNLINK, OFF, "Unreachable"),
-        DeviceStatus::ApiError => (&icons::UNLINK, ERROR, "API error"),
-        DeviceStatus::AuthError => (&icons::UNLINK, ERROR, "Login rejected"),
-        DeviceStatus::AccountUnusable => (&icons::UNLINK, ERROR, "Check account"),
-    }
+pub fn status_glyph(intl: &Intl, status: DeviceStatus) -> (&'static Svg, Color, String) {
+    let (svg, color) = match status {
+        DeviceStatus::Ok => (&icons::PERF_OK, OK),
+        DeviceStatus::Degraded => (&icons::PERF_LOW, DEGRADED),
+        DeviceStatus::Unreachable => (&icons::UNLINK, OFF),
+        DeviceStatus::ApiError | DeviceStatus::AuthError | DeviceStatus::AccountUnusable => {
+            (&icons::UNLINK, ERROR)
+        }
+    };
+    (svg, color, words::status(intl, status))
 }
 
 /// How one status count is drawn: its icon, the count's type,
@@ -255,13 +256,13 @@ pub fn status_counts(
 /// The "N Auth failures" line under the status counts, shown when a miner
 /// rejects its credentials — a distinct prompt, not a fourth count column.
 #[must_use]
-pub fn auth_failures(count: usize, icon_px: f32, font: u32) -> Node {
+pub fn auth_failures(intl: &Intl, count: usize, icon_px: f32, font: u32) -> Node {
     row(
         props!(gap: 6.0, cross_align: CrossAlign::Center),
         [
             icon(&icons::UNLINK, icon_px, ERROR),
             text(
-                fmt!("{} Auth failures", reading::count(count).as_str()),
+                words::auth_failures(intl, count),
                 style!(size: font, color: ERROR),
             ),
         ],
@@ -271,8 +272,8 @@ pub fn auth_failures(count: usize, icon_px: f32, font: u32) -> Node {
 /// A device's status as a labelled, tinted chip — the inline tag on the rows
 /// and device detail, catalogued by variant in the gallery.
 #[must_use]
-pub fn status_tag(status: DeviceStatus) -> Node {
-    let (glyph, color, label) = status_glyph(status);
+pub fn status_tag(intl: &Intl, status: DeviceStatus) -> Node {
+    let (glyph, color, label) = status_glyph(intl, status);
     row(
         props!(gap: 8.0, cross_align: CrossAlign::Center),
         [
@@ -287,16 +288,16 @@ pub fn status_tag(status: DeviceStatus) -> Node {
 
 /// Every status tag stacked for the gallery catalog of inline-status variants.
 #[must_use]
-pub fn status_tag_catalog() -> Node {
+pub fn status_tag_catalog(intl: &Intl) -> Node {
     col(
         props!(gap: 20.0, padding: 32.0),
         [
-            status_tag(DeviceStatus::Ok),
-            status_tag(DeviceStatus::Degraded),
-            status_tag(DeviceStatus::Unreachable),
-            status_tag(DeviceStatus::ApiError),
-            status_tag(DeviceStatus::AuthError),
-            status_tag(DeviceStatus::AccountUnusable),
+            status_tag(intl, DeviceStatus::Ok),
+            status_tag(intl, DeviceStatus::Degraded),
+            status_tag(intl, DeviceStatus::Unreachable),
+            status_tag(intl, DeviceStatus::ApiError),
+            status_tag(intl, DeviceStatus::AuthError),
+            status_tag(intl, DeviceStatus::AccountUnusable),
         ],
     )
 }

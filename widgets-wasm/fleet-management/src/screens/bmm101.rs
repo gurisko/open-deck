@@ -24,11 +24,11 @@
 use bmc_wasm_sdk::*;
 
 use crate::history::{ChartPoint, ChartWindow};
-use crate::screens::SEARCHING_HINT;
 use crate::screens::parts::{
     BORDER, CARD_BG, LABEL, PagerSize, TableMetrics, area_chart, back_button, head_label, toggle,
 };
-use crate::screens::reading::{self, Reading};
+use crate::screens::reading::Reading;
+use crate::screens::words;
 
 pub mod dashboard;
 pub mod device_detail;
@@ -154,12 +154,12 @@ fn frame(m: Bmm101, header: Node, body: Node) -> Node {
     )
 }
 
-fn fleet_header(m: Bmm101, title: &str, count: usize, list_active: bool) -> Node {
+fn fleet_header(intl: &Intl, m: Bmm101, title: &str, count: usize, list_active: bool) -> Node {
     row(
         props!(height: HEADER_H, cross_align: CrossAlign::Center, gap: m.px(8.0)),
         [
             title_text(m, title, 230.0),
-            count_text(m, count),
+            count_text(intl, m, count),
             col(props!(flex: 1.0), Vec::<Node>::new()),
             toggle(list_active),
         ],
@@ -167,9 +167,9 @@ fn fleet_header(m: Bmm101, title: &str, count: usize, list_active: bool) -> Node
 }
 
 // The Deck's breadcrumb doesn't fit here; Back is the way out.
-fn back_header(m: Bmm101, title: &str, count: Option<usize>) -> Node {
+fn back_header(intl: &Intl, m: Bmm101, title: &str, count: Option<usize>) -> Node {
     let mut children = vec![back_button(m.px(CHIP)), title_text(m, title, 330.0)];
-    children.extend(count.map(|c| count_text(m, c)));
+    children.extend(count.map(|c| count_text(intl, m, c)));
     row(
         props!(height: HEADER_H, cross_align: CrossAlign::Center, gap: m.px(8.0)),
         children,
@@ -189,9 +189,9 @@ fn title_text(m: Bmm101, title: &str, max_width: f32) -> Node {
     )
 }
 
-fn count_text(m: Bmm101, count: usize) -> Node {
+fn count_text(intl: &Intl, m: Bmm101, count: usize) -> Node {
     text(
-        typography::unbroken(fmt!("{} Devices", reading::count(count).as_str())),
+        typography::unbroken(words::device_count(intl, count)),
         style!(size: m.font(TITLE_FONT), color: LABEL),
     )
 }
@@ -281,7 +281,7 @@ fn sparkline(m: Bmm101, series: &[Vec<ChartPoint>], window: ChartWindow) -> Node
 /// Fleet-empty state on BMM101: the Deck's, in the smaller type,
 /// with the hint wrapped to the narrower panel.
 #[must_use]
-pub fn searching(m: Bmm101) -> Node {
+pub fn searching(intl: &Intl, m: Bmm101) -> Node {
     col(
         props!(background: BLACK, width: m.width(), height: m.height()),
         [center(
@@ -290,13 +290,13 @@ pub fn searching(m: Bmm101) -> Node {
                 props!(gap: m.px(12.0), cross_align: CrossAlign::Center),
                 [
                     text(
-                        "Searching for miners\u{2026}",
+                        words::searching(intl),
                         style!(size: m.font(20), color: WHITE),
                     ),
                     col(
                         props!(width: m.px(360.0)),
                         [text(
-                            SEARCHING_HINT,
+                            words::searching_hint(intl),
                             style!(size: m.font(14), color: GRAY_60, align: TextAlign::Center),
                         )],
                     ),

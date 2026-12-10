@@ -54,7 +54,7 @@ fn txt_model_hint(json: &dyn JsonLookup) -> Option<MinerModel> {
         ),
         (None, Some(board)) => (
             bmc_wasm_sdk::fmt!("axeos:{board}"),
-            bmc_wasm_sdk::fmt!("Bitaxe board {board}"),
+            bmc_wasm_sdk::fmt!("Bitaxe {board}"),
         ),
         (Some(family), None) => (
             bmc_wasm_sdk::fmt!("axeos:{family}"),
@@ -175,7 +175,7 @@ impl FamilyAdapter for BitaxeAdapter {
             model.name = Some(device_model);
         } else if let Some(board) = non_empty(json, "/boardVersion") {
             model.id = Some(bmc_wasm_sdk::fmt!("axeos-board:{board}"));
-            model.name = Some(bmc_wasm_sdk::fmt!("Bitaxe board {board}"));
+            model.name = Some(bmc_wasm_sdk::fmt!("Bitaxe {board}"));
         }
         if let Some(asic) = non_empty(json, "/ASICModel") {
             model.chip_type = Some(asic);
@@ -387,7 +387,7 @@ mod tests {
             .into_model()
             .expect("BUG: boardVersion must create a complete model");
         assert_eq!(model.id, "axeos-board:602");
-        assert_eq!(model.name, "Bitaxe board 602");
+        assert_eq!(model.name, "Bitaxe 602");
         assert_eq!(model.chip_type.as_deref(), Some("BM1370"));
         assert_eq!(model.chip_count, None);
     }

@@ -24,7 +24,6 @@
 use bmc_wasm_sdk::types::{ElectricPower, Hashrate, MiningEfficiency, Temperature};
 use bmc_wasm_sdk::*;
 
-use crate::device::DeviceFamily;
 use crate::history::{ChartPoint, ChartWindow};
 use crate::screens::icons;
 use crate::screens::parts::{
@@ -33,7 +32,8 @@ use crate::screens::parts::{
     header, pager, status_item,
 };
 use crate::screens::reading::{self, Reading};
-use crate::view::{PagerScope, model_detail_click_id};
+use crate::screens::words;
+use crate::view::PagerScope;
 
 // The figure columns, balanced against the Figma "Braiins DECK" list frame:
 // the sparkline at the design's ~83px, each value column wide enough for its figure
@@ -55,8 +55,8 @@ const STATUS_SPACING: f32 = 16.0;
 #[derive(Debug)]
 pub struct ModelRow {
     pub name: String,
-    /// The model group's family, for the row's drill-in click id.
-    pub family: Option<DeviceFamily>,
+    /// The model drill-in click id.
+    pub click_id: String,
     pub ok: usize,
     pub degraded: usize,
     pub off: usize,
@@ -78,7 +78,7 @@ pub struct TableViewData {
 }
 
 #[must_use]
-pub fn table_view(data: &TableViewData) -> Node {
+pub fn table_view(intl: &Intl, data: &TableViewData) -> Node {
     let model = |r: &ModelRow| {
         Cell::Node(text(
             &r.name,
@@ -107,33 +107,50 @@ pub fn table_view(data: &TableViewData) -> Node {
     let power = |r: &ModelRow| value(&reading::power(r.power));
     let efficiency = |r: &ModelRow| value(&reading::efficiency(r.efficiency, 1));
     let avg = |r: &ModelRow| value(&reading::temperature(r.avg_temp));
-    let head = |label| head_label(label, LABEL_FONT);
+    let head = |label: &str| head_label(label, LABEL_FONT);
+    let counts_head = format_message!(
+        intl,
+        default_message: "Status",
+        description: "Fleet Management widget, the heading over each model's counts of miners running well, running badly and off; about 120 pixels wide at most, at 20 pixels high",
+    );
     let columns = vec![
-        Column::single(head("Model"), Fit::Grow, &model),
+        Column::single(head(&words::model(intl)), Fit::Grow, &model),
         Column::Gap(STATUS_SPACING),
         Column::Group {
-            head: head("Status"),
+            head: head(&counts_head),
             spacing: STATUS_SPACING,
             cells: &states,
         },
         Column::Gap(STATUS_SPACING),
-        Column::single(head("Hashrate"), Fit::Fixed(COL_HASHRATE), &hashrate),
+        Column::single(
+            head(&words::hashrate(intl)),
+            Fit::Fixed(COL_HASHRATE),
+            &hashrate,
+        ),
         Column::single(head(""), Fit::Fixed(COL_SPARK), &spark),
-        Column::single(head("Power"), Fit::Fixed(COL_POWER), &power),
-        Column::single(head("Efficiency"), Fit::Fixed(COL_EFF), &efficiency),
-        Column::single(head("Avg"), Fit::Fixed(COL_AVG), &avg),
+        Column::single(head(&words::power(intl)), Fit::Fixed(COL_POWER), &power),
+        Column::single(
+            head(&words::efficiency(intl)),
+            Fit::Fixed(COL_EFF),
+            &efficiency,
+        ),
+        Column::single(
+            head(&words::average_temperature(intl)),
+            Fit::Fixed(COL_AVG),
+            &avg,
+        ),
     ];
     col(
         props!(background: BLACK, width: FRAME_W, height: FRAME_H, padding: PAD, gap: 16.0),
         [
-            header(&data.title, data.device_count, true),
+            header(intl, &data.title, data.device_count, true),
             row(
                 props!(gap: GAP, flex: 1.0),
                 [
                     column_table(
                         &data.rows,
                         columns,
-                        |r| model_detail_click_id(r.family, &r.name),
+                        |r| r.click_id.clone(),
                         TABLE_MAX_W,
                         DECK_TABLE,
                     ),

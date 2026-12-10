@@ -86,9 +86,11 @@ pub fn device_status(device: &KnownDevice) -> DeviceStatus {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct GroupSummary {
     pub label: String,
+    /// In [`FleetSummary::groups`], `None` only for the catch-all
+    /// of devices whose model is not known yet.
     pub family: Option<DeviceFamily>,
     pub hashrate: Option<Hashrate>,
     pub power: Option<ElectricPower>,
@@ -115,18 +117,12 @@ fn group_hashrate(devices: &[&KnownDevice]) -> Option<Hashrate> {
         .map(Hashrate::from_terahashes_per_second)
 }
 
-/// A model group shares one family; the "Unknown" catch-all may mix families,
-/// so it carries none.
-fn group_family(label: &str, devices: &[&KnownDevice]) -> Option<DeviceFamily> {
-    if label == UNKNOWN_GROUP {
-        None
-    } else {
-        devices.first().map(|d| d.identity.family)
-    }
-}
-
-fn fold_group(label: String, devices: &[&KnownDevice]) -> GroupSummary {
-    let family = group_family(&label, devices);
+/// `family` is `None` for a group that may mix families: the catch-all and the fleet total.
+fn fold_group(
+    label: String,
+    family: Option<DeviceFamily>,
+    devices: &[&KnownDevice],
+) -> GroupSummary {
     let total_count = devices.len();
     let mut ok_count = 0;
     let mut off_count = 0;
@@ -280,20 +276,21 @@ pub struct FleetHashrate<'a> {
 
 #[derive(Debug, PartialEq)]
 pub struct GroupHashrate<'a> {
+    /// `None` only for the catch-all of devices whose model is not known yet.
     pub family: Option<DeviceFamily>,
     pub label: &'a str,
     pub hashrate: Option<Hashrate>,
 }
 
-/// The grouping key `summarize` partitions on: family index plus model name,
+/// The grouping key `summarize` partitions on: family plus model name,
 /// with model-less devices in the family-agnostic catch-all.
-fn partition_key(dev: &KnownDevice) -> (Option<usize>, &str) {
+fn partition_key(dev: &KnownDevice) -> (Option<DeviceFamily>, &str) {
     dev.model.as_ref().map_or((None, UNKNOWN_GROUP), |m| {
-        (Some(dev.identity.family.index()), m.name.as_str())
+        (Some(dev.identity.family), m.name.as_str())
     })
 }
 
-type Partitions<'a> = BTreeMap<(Option<usize>, &'a str), Vec<&'a KnownDevice>>;
+type Partitions<'a> = BTreeMap<(Option<DeviceFamily>, &'a str), Vec<&'a KnownDevice>>;
 
 /// The devices the operator's family filter shows, and the same devices split into model groups.
 fn partition<'a>(
@@ -327,8 +324,8 @@ pub fn fleet_hashrate<'a>(
         total: group_hashrate(&visible),
         groups: partitions
             .into_iter()
-            .map(|((_, label), devs)| GroupHashrate {
-                family: group_family(label, &devs),
+            .map(|((family, label), devs)| GroupHashrate {
+                family,
                 label,
                 hashrate: group_hashrate(&devs),
             })
@@ -343,24 +340,24 @@ pub fn summarize(devices: &DeviceList, filters: &crate::filter::Filters) -> Flee
     // Own the label once per group here, not once per device in `partition_key`.
     let mut groups: Vec<GroupSummary> = partitions
         .into_iter()
-        .map(|((_, label), devs)| fold_group(label.to_owned(), &devs))
+        .map(|((family, label), devs)| fold_group(label.to_owned(), family, &devs))
         .collect();
     // Order by family (uBOS, BOS, Bitaxe), alphabetically by model name within
-    // a family, with the family-less "Unknown" group pinned last.
+    // a family, with the family-less catch-all pinned last.
     groups.sort_by(|a, b| {
         (
-            a.label == UNKNOWN_GROUP,
+            a.family.is_none(),
             a.family.map(family_rank),
             a.label.as_str(),
         )
             .cmp(&(
-                b.label == UNKNOWN_GROUP,
+                b.family.is_none(),
                 b.family.map(family_rank),
                 b.label.as_str(),
             ))
     });
 
-    let total = fold_group(TOTAL_LABEL.to_owned(), &visible);
+    let total = fold_group(TOTAL_LABEL.to_owned(), None, &visible);
     FleetSummary { total, groups }
 }
 
@@ -376,19 +373,15 @@ pub fn model_detail_rows(
     label: &str,
     resolve: impl Fn(&KnownDevice) -> String,
 ) -> Vec<(DeviceId, GroupSummary, DeviceStatus)> {
-    let family_index = family.map(DeviceFamily::index);
     let mut rows: Vec<(DeviceId, GroupSummary, DeviceStatus)> = devices
         .iter()
         .filter(|dev| {
-            let (fam, lab) = partition_key(dev);
-            fam == family_index && lab == label && filters.is_visible(dev.identity.family)
+            partition_key(dev) == (family, label) && filters.is_visible(dev.identity.family)
         })
-        // fold_group's "Unknown"-label family sentinel may misfire on a
-        // device display-named "Unknown"; model-detail rows never read `family`.
         .map(|dev| {
             (
                 dev.identity.id.clone(),
-                fold_group(resolve(dev), &[dev]),
+                fold_group(resolve(dev), Some(dev.identity.family), &[dev]),
                 device_status(dev),
             )
         })
@@ -526,7 +519,7 @@ mod tests {
     fn fold_sums_hashrate_and_power_and_counts() {
         let a = device(Some("M"), Some(full(1.0, 30.0, 60.0)));
         let b = device(Some("M"), Some(full(2.0, 20.0, 50.0)));
-        let group = fold_group("M".to_owned(), &[&a, &b]);
+        let group = fold_group("M".to_owned(), Some(DeviceFamily::Bos), &[&a, &b]);
         assert_eq!(raw(group.hashrate), Some(3.0));
         assert_eq!(raw(group.power), Some(50.0));
         assert_eq!(group.total_count, 2);
@@ -552,7 +545,11 @@ mod tests {
                 ..TelemetryReading::default()
             }),
         );
-        let group = fold_group("M".to_owned(), &[&straggler, &healthy]);
+        let group = fold_group(
+            "M".to_owned(),
+            Some(DeviceFamily::Bos),
+            &[&straggler, &healthy],
+        );
         assert_eq!(group.total_count, 2);
         assert_eq!(group.ok_count, 1, "only the healthy miner is ok");
     }
@@ -573,7 +570,11 @@ mod tests {
             .as_mut()
             .expect("BUG: device built with a model")
             .nominal_hashrate_ths = Some(100.0);
-        let group = fold_group("M".to_owned(), &[&straggler, &healthy]);
+        let group = fold_group(
+            "M".to_owned(),
+            Some(DeviceFamily::Bos),
+            &[&straggler, &healthy],
+        );
         assert_eq!(
             group.ok_count, 1,
             "only the healthy device clears 20% of the catalog nominal"
@@ -587,7 +588,7 @@ mod tests {
         // ratios ((30/1 + 20/2)/2 = 20).
         let a = device(Some("M"), Some(full(1.0, 30.0, 60.0)));
         let b = device(Some("M"), Some(full(2.0, 20.0, 50.0)));
-        let group = fold_group("M".to_owned(), &[&a, &b]);
+        let group = fold_group("M".to_owned(), Some(DeviceFamily::Bos), &[&a, &b]);
         let eff = raw(group.efficiency).expect("BUG: efficiency available");
         assert!((eff - 50.0 / 3.0).abs() < 1e-6, "got {eff}");
     }
@@ -605,7 +606,7 @@ mod tests {
                 ..TelemetryReading::default()
             }),
         );
-        let group = fold_group("M".to_owned(), &[&a, &b]);
+        let group = fold_group("M".to_owned(), Some(DeviceFamily::Bos), &[&a, &b]);
         let eff = raw(group.efficiency).expect("BUG: efficiency available");
         assert!((eff - 30.0).abs() < 1e-6, "got {eff}");
         assert_eq!(raw(group.power), Some(30.0));
@@ -618,7 +619,7 @@ mod tests {
         // the active miner alone) but still shows in the group's total (47 W).
         let a = device(Some("M"), Some(full(1.0, 30.0, 60.0)));
         let b = device(Some("M"), Some(full(0.0, 17.0, 40.0)));
-        let group = fold_group("M".to_owned(), &[&a, &b]);
+        let group = fold_group("M".to_owned(), Some(DeviceFamily::Bos), &[&a, &b]);
         let eff = raw(group.efficiency).expect("BUG: efficiency available");
         assert!((eff - 30.0).abs() < 1e-6, "got {eff}");
         assert_eq!(raw(group.power), Some(47.0));
@@ -631,7 +632,7 @@ mod tests {
         // not the naive total-power / total-hashrate (which would read 40).
         let idle = device(Some("M"), Some(full(0.0, 8.0, 35.0)));
         let active = device(Some("M"), Some(full(1.0, 32.0, 60.0)));
-        let group = fold_group("M".to_owned(), &[&idle, &active]);
+        let group = fold_group("M".to_owned(), Some(DeviceFamily::Bos), &[&idle, &active]);
         let eff = raw(group.efficiency).expect("BUG: efficiency available");
         assert!((eff - 32.0).abs() < 1e-6, "got {eff}");
         assert_eq!(
@@ -646,7 +647,7 @@ mod tests {
         let a = device(Some("M"), Some(full(1.0, 30.0, 40.0)));
         let b = device(Some("M"), Some(full(1.0, 30.0, 50.0)));
         let c = device(Some("M"), Some(full(1.0, 30.0, 60.0)));
-        let group = fold_group("M".to_owned(), &[&a, &b, &c]);
+        let group = fold_group("M".to_owned(), Some(DeviceFamily::Bos), &[&a, &b, &c]);
         assert_eq!(raw(group.min_temperature), Some(40.0));
         assert_eq!(raw(group.avg_temperature), Some(50.0));
         assert_eq!(raw(group.max_temperature), Some(60.0));
@@ -655,7 +656,7 @@ mod tests {
     #[wasm_test]
     fn fold_all_missing_is_unavailable() {
         let a = device(Some("M"), None);
-        let group = fold_group("M".to_owned(), &[&a]);
+        let group = fold_group("M".to_owned(), Some(DeviceFamily::Bos), &[&a]);
         assert_eq!(group.hashrate, None);
         assert_eq!(group.power, None);
         assert_eq!(group.efficiency, None);
@@ -716,6 +717,26 @@ mod tests {
         let labels: Vec<&str> = summary.groups.iter().map(|g| g.label.as_str()).collect();
         assert_eq!(labels, ["BMM 101", "Bitaxe Gamma 601", "Unknown"]);
         assert_eq!(summary.groups[0].total_count, 2);
+    }
+
+    #[wasm_test]
+    fn a_model_named_unknown_is_not_taken_for_the_catch_all() {
+        let l = list(&[
+            ("a", Some("Unknown"), Some(full(1.0, 30.0, 60.0)), true),
+            ("b", Some("Zeta"), Some(full(1.0, 30.0, 60.0)), true),
+            ("c", None, Some(full(0.5, 10.0, 45.0)), true),
+        ]);
+        let summary = summarize(&l, &Filters::default());
+        let groups: Vec<(&str, bool)> = summary
+            .groups
+            .iter()
+            .map(|g| (g.label.as_str(), g.family.is_some()))
+            .collect();
+        assert_eq!(
+            groups,
+            [("Unknown", true), ("Zeta", true), ("Unknown", false)],
+            "the model keeps its family and its sort place; only the catch-all goes last"
+        );
     }
 
     fn discovered(id: &str, family: DeviceFamily, host: &str, port: u16) -> DeviceIdentity {
@@ -867,6 +888,25 @@ mod tests {
             Some(DeviceFamily::Ubos),
             "uBOS ranks before BOS"
         );
+    }
+
+    #[wasm_test]
+    fn the_catch_all_carries_no_family_whatever_its_devices_run() {
+        let mut l = DeviceList::new();
+        l.upsert(DeviceIdentity {
+            id: DeviceId::new("dev-0"),
+            family: DeviceFamily::Bos,
+            name: "a".to_owned(),
+            host: "10.0.0.1".to_owned(),
+            port: 80,
+        });
+        let summary = summarize(&l, &Filters::default());
+        let catch_all = summary
+            .groups
+            .iter()
+            .find(|g| g.label == UNKNOWN_GROUP)
+            .expect("BUG: a device with no model lands in the catch-all");
+        assert_eq!(catch_all.family, None);
     }
 
     #[wasm_test]

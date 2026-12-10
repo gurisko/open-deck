@@ -24,15 +24,16 @@
 use core::time::Duration;
 
 use bmc_wasm_sdk::types::Hashrate;
+use bmc_wasm_sdk::{Intl, format_message};
 
-use crate::device::{DeviceId, KnownDevice};
+use crate::device::{DeviceFamily, DeviceId, KnownDevice};
 use crate::history::HistoryView;
 use crate::screens::dashboard::DashboardViewData;
 use crate::screens::device_detail::DeviceDetailData;
 use crate::screens::model_detail::{DeviceRow, ModelDetailViewData};
 use crate::screens::table::{ModelRow, TableViewData};
 use crate::summary::{DeviceStatus, FleetSummary, GroupSummary, device_status};
-use crate::view::device_click_id;
+use crate::view::{device_click_id, model_detail_click_id};
 
 /// Model groups per page in the list view.
 const TABLE_PAGE_SIZE: usize = 4;
@@ -45,6 +46,20 @@ fn degraded(g: &GroupSummary) -> usize {
         .saturating_sub(g.ok_count)
         .saturating_sub(g.off_count)
         .saturating_sub(g.auth_error_count)
+}
+
+/// The model group as the screens name it;
+/// the family-less catch-all has no model name to show.
+fn group_name(intl: &Intl, family: Option<DeviceFamily>, label: &str) -> String {
+    if family.is_some() {
+        label.to_owned()
+    } else {
+        format_message!(
+            intl,
+            default_message: "Unknown",
+            description: "Fleet Management widget, in place of a miner model's name, the group of the miners whose model is not known; about 150 pixels wide at most, at 22 pixels high",
+        )
+    }
 }
 
 impl DashboardViewData {
@@ -79,6 +94,7 @@ impl TableViewData {
     /// One page of the list view, from the per-model groups and their history.
     #[must_use]
     pub fn from_summary(
+        intl: &Intl,
         summary: &FleetSummary,
         fleet_name: &str,
         page: usize,
@@ -92,8 +108,8 @@ impl TableViewData {
             .skip(page * TABLE_PAGE_SIZE)
             .take(TABLE_PAGE_SIZE)
             .map(|g| ModelRow {
-                name: g.label.clone(),
-                family: g.family,
+                name: group_name(intl, g.family, &g.label),
+                click_id: model_detail_click_id(g),
                 ok: g.ok_count,
                 degraded: degraded(g),
                 // The compact row has no room for a fourth count, so auth failures
@@ -123,8 +139,10 @@ impl ModelDetailViewData {
     /// (id, group) pairs and each device's recorded history.
     #[must_use]
     pub(crate) fn from_summary(
+        intl: &Intl,
         fleet_name: &str,
-        title: &str,
+        group_family: Option<DeviceFamily>,
+        group_label: &str,
         rows: &[(DeviceId, GroupSummary, DeviceStatus)],
         page: usize,
         history: &HistoryView<'_>,
@@ -150,7 +168,7 @@ impl ModelDetailViewData {
             .collect();
         Self {
             fleet_name: fleet_name.to_owned(),
-            title: title.to_owned(),
+            title: group_name(intl, group_family, group_label),
             device_count: rows.len(),
             rows: devices,
             window: history.window(),
@@ -167,8 +185,10 @@ impl DeviceDetailData {
     /// as a live one off an unreachable machine.
     #[must_use]
     pub(crate) fn from_device(
+        intl: &Intl,
         fleet_name: &str,
-        model: &str,
+        group_family: Option<DeviceFamily>,
+        group_label: &str,
         group: &GroupSummary,
         device: &KnownDevice,
         history: &HistoryView<'_>,
@@ -181,7 +201,7 @@ impl DeviceDetailData {
         let delivering = matches!(state, DeviceStatus::Ok | DeviceStatus::Degraded);
         Self {
             fleet_name: fleet_name.to_owned(),
-            model: model.to_owned(),
+            model: group_name(intl, group_family, group_label),
             hostname: group.label.clone(),
             ip: device.identity.host.clone(),
             mac: reading.and_then(|r| r.mac.clone()),
@@ -248,7 +268,7 @@ mod tests {
         };
         let history = HashrateHistory::default();
         let view = history.view(ChartSpan::OneHour, ChartWindow::covering(&[]));
-        let row = &TableViewData::from_summary(&summary, "Rig", 0, &view).rows[0];
+        let row = &TableViewData::from_summary(&crate::intl(), &summary, "Rig", 0, &view).rows[0];
         assert_eq!(row.off, 5, "2 off + 3 auth failures");
         assert_eq!(row.degraded, 0, "auth is not degraded");
         assert_eq!(row.ok + row.degraded + row.off, 10, "counts add up again");
@@ -263,10 +283,11 @@ mod tests {
         };
         let history = HashrateHistory::default();
         let view = history.view(ChartSpan::OneHour, ChartWindow::covering(&[]));
-        let first = TableViewData::from_summary(&summary, "Rig", 0, &view);
+        let intl = crate::intl();
+        let first = TableViewData::from_summary(&intl, &summary, "Rig", 0, &view);
         assert_eq!(first.page_count, 3, "9 groups, 4 per page");
         assert_eq!(first.rows.len(), TABLE_PAGE_SIZE);
-        let last = TableViewData::from_summary(&summary, "Rig", 99, &view);
+        let last = TableViewData::from_summary(&intl, &summary, "Rig", 99, &view);
         assert_eq!(last.page, 2, "an out-of-range page clamps to the last");
         assert_eq!(last.rows.len(), 1);
     }
@@ -285,12 +306,15 @@ mod tests {
             .collect();
         let history = HashrateHistory::default();
         let view = history.view(ChartSpan::OneHour, ChartWindow::covering(&[]));
-        let first = ModelDetailViewData::from_summary("Rig", "BMM 101", &rows, 0, &view);
+        let intl = crate::intl();
+        let bos = Some(DeviceFamily::Bos);
+        let first =
+            ModelDetailViewData::from_summary(&intl, "Rig", bos, "BMM 101", &rows, 0, &view);
         assert_eq!(first.device_count, 6);
         assert_eq!(first.page_count, 2, "6 devices, 4 per page");
         assert_eq!(first.rows.len(), MODEL_DETAIL_PAGE_SIZE);
         assert_eq!(first.rows[0].click_id, "device:dev-0");
-        let last = ModelDetailViewData::from_summary("Rig", "BMM 101", &rows, 9, &view);
+        let last = ModelDetailViewData::from_summary(&intl, "Rig", bos, "BMM 101", &rows, 9, &view);
         assert_eq!(last.page, 1, "an out-of-range page clamps to the last");
         assert_eq!(last.rows.len(), 2);
     }
@@ -332,7 +356,9 @@ mod tests {
             ..TelemetryReading::default()
         };
         let data = DeviceDetailData::from_device(
+            &crate::intl(),
             "Rig",
+            Some(DeviceFamily::Bos),
             "Mini Miner",
             &grp("John's Miner", 1, 1, 0),
             &device(None, Some(reading)),
@@ -374,7 +400,9 @@ mod tests {
         let mut dev = device(Some(model), None);
         dev.reachable = false;
         let data = DeviceDetailData::from_device(
+            &crate::intl(),
             "Rig",
+            Some(DeviceFamily::Bos),
             "Braiins Forge Miner x4",
             &grp("bmm", 1, 0, 1),
             &dev,
