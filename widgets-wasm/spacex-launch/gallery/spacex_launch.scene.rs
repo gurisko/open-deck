@@ -74,7 +74,9 @@ fn state_stages(ctx: &mut SceneCtx, ui: &mut Ui, state: StateFixture) {
             .filter(|(bucket, _)| only.is_none_or(|wanted| wanted == *bucket))
             .map(|(bucket, label)| {
                 let view = state(fixtures::at_bucket(bucket));
-                titled(label, bucket.design_size(), move || launch_view(&view))
+                titled(label, bucket.design_size(), move || {
+                    launch_view(&spacex_launch::intl(), &view)
+                })
             }),
     );
 }
@@ -130,5 +132,7 @@ fn bmm100(ctx: &mut SceneCtx, ui: &mut Ui) {
     system_settings(ctx);
     let (width, height) = BMM100_VIEWPORT;
     let view = state(fixtures::rectangular(width, height));
-    ctx.node_stage(ui, BMM100_VIEWPORT, move || launch_view(&view));
+    ctx.node_stage(ui, BMM100_VIEWPORT, move || {
+        launch_view(&spacex_launch::intl(), &view)
+    });
 }

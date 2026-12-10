@@ -25,6 +25,7 @@ use bmc_wasm_sdk::*;
 
 use crate::model::{LaunchData, SizeBucket};
 use crate::screens::parts::{BRAND, RowStyle, detail_rows, divider, launch_info_rows};
+use crate::screens::words;
 
 pub(super) const EDGE: f32 = 16.0;
 /// Figma's line boxes: 14 in 18, 16 in 21, 20 in 26.
@@ -59,7 +60,7 @@ const ROW: RowStyle = RowStyle {
 };
 
 /// The header and hero at the top, the ruled grid on the bottom edge.
-pub(super) fn launch(data: &LaunchData, countdown: &str, status: &str) -> Node {
+pub(super) fn launch(intl: &Intl, data: &LaunchData, countdown: &str, status: &str) -> Node {
     col(
         props!(
             padding: EDGE,
@@ -67,13 +68,16 @@ pub(super) fn launch(data: &LaunchData, countdown: &str, status: &str) -> Node {
             justify_content: Justify::SpaceBetween,
         ),
         [
-            col(props!(gap: GAP), [header(), hero(&data.mission_name)]),
-            col(props!(gap: GAP), [divider(), grid(data, countdown, status)]),
+            col(props!(gap: GAP), [header(intl), hero(intl, data)]),
+            col(
+                props!(gap: GAP),
+                [divider(), grid(intl, data, countdown, status)],
+            ),
         ],
     )
 }
 
-pub(super) fn header() -> Node {
+pub(super) fn header(intl: &Intl) -> Node {
     row(
         props!(height: HEADER_H, gap: 8.0, cross_align: CrossAlign::Center),
         [
@@ -87,7 +91,7 @@ pub(super) fn header() -> Node {
                 ),
             ),
             text(
-                "Next Launch",
+                words::next_launch(intl),
                 style!(
                     size: HEADER_SIZE,
                     weight: FontWeight::SEMIBOLD,
@@ -100,7 +104,7 @@ pub(super) fn header() -> Node {
 }
 
 /// The renderer measures the name, so none is budgeted by its length.
-fn hero(mission: &str) -> Node {
+fn hero(intl: &Intl, data: &LaunchData) -> Node {
     col(
         props!(gap: CAPTION_GAP),
         [
@@ -111,7 +115,7 @@ fn hero(mission: &str) -> Node {
                     0.0,
                     HERO_W,
                     HERO_H,
-                    mission,
+                    words::mission(intl, data),
                     style!(
                         size: HERO_MAX,
                         weight: FontWeight::BOLD,
@@ -124,19 +128,19 @@ fn hero(mission: &str) -> Node {
                 )],
             ),
             text(
-                "Mission name",
+                words::mission_caption(intl),
                 style!(size: BODY_SIZE, color: GRAY_40, line_height: LINE_HEIGHT),
             ),
         ],
     )
 }
 
-fn grid(data: &LaunchData, countdown: &str, status: &str) -> Node {
+fn grid(intl: &Intl, data: &LaunchData, countdown: &str, status: &str) -> Node {
     row(
         props!(gap: COLUMN_GAP),
         [
-            column(LEFT_W, launch_info_rows(data, countdown, status, ROW)),
-            column(RIGHT_W, detail_rows(data, ROW)),
+            column(LEFT_W, launch_info_rows(intl, data, countdown, status, ROW)),
+            column(RIGHT_W, detail_rows(intl, data, ROW)),
         ],
     )
 }
@@ -162,7 +166,10 @@ mod tests {
     use crate::screens::{fixtures, launch_view};
 
     fn healthy() -> Node {
-        launch_view(&fixtures::healthy(fixtures::at_bucket(SizeBucket::Bmm101)))
+        launch_view(
+            &crate::intl(),
+            &fixtures::healthy(fixtures::at_bucket(SizeBucket::Bmm101)),
+        )
     }
 
     /// Width and height of every column the frame sets a width on.

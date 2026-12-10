@@ -25,7 +25,7 @@ use std::cell::RefCell;
 use bmc_wasm_sdk::*;
 
 use crate::api::{self, Outcome, Reply};
-use crate::model::{LaunchData, State};
+use crate::model::{Failure, LaunchData, State};
 use crate::screens::{ViewData, launch_view};
 
 /// Fixed 5-min refresh; a fixed period keeps Decks from refreshing in lockstep.
@@ -88,15 +88,14 @@ fn on_launch(handle: &PollHandle, response: &FetchResponse) {
             }
         }
         Outcome::Fail => {
-            let msg = if response.status == 0 {
-                String::from("Network error")
+            let failure = if response.status == 0 {
+                Failure::Network
             } else if response.ok() {
-                // Malformed 2xx, not nexus's valid "no upcoming launch".
-                String::from("Could not read launch data")
+                Failure::Unreadable
             } else {
-                fmt!("API request failed ({})", response.status)
+                Failure::Status(response.status)
             };
-            STATE.with(|s| *s.borrow_mut() = State::Error(msg));
+            STATE.with(|s| *s.borrow_mut() = State::Error(failure));
         }
     }
     request_frame();
@@ -112,7 +111,7 @@ pub extern "C" fn render(_delta_ms: u32) {
     let _ = render_ui(
         view.viewport.width,
         view.viewport.height,
-        launch_view(&view),
+        launch_view(&crate::intl(), &view),
     );
     // Tick once a second so the countdown stays current.
     request_frame_after(TICK_MS);

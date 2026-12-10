@@ -20,7 +20,6 @@
 
 //! Which layout a viewport gets, and the launch the layouts draw.
 
-use bmc_wasm_sdk::typography::TIMES;
 use bmc_wasm_sdk::{SizeVariant, WidgetSize, WidgetViewport, fmt, ufmt};
 
 /// The frames a layout is picked for: the four BMC100 slots and BMM101's 480×320.
@@ -92,28 +91,61 @@ pub enum State {
     Loading,
     Loaded(LaunchData),
     NoLaunch,
-    Error(String),
+    Error(Failure),
 }
 
-/// One upcoming-launch snapshot from nexus, flattened to the strings the
-/// panels render.
+/// Why no launch could be loaded.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Failure {
+    Network,
+    /// A 2xx that did not read as a launch, not nexus's valid "no upcoming launch".
+    Unreadable,
+    /// Any other HTTP status.
+    Status(u32),
+}
+
+/// One upcoming-launch snapshot from nexus,
+/// `None` wherever it named no value.
 #[derive(Clone, Debug)]
 pub struct LaunchData {
-    pub mission_name: String,
+    pub mission_name: Option<String>,
     pub launch_unix: i64,
-    pub status: String,
-    pub rocket: String,
-    pub place: String,
-    pub landing: String,
-    pub booster: String,
-    pub payload: String,
-    pub spacecraft: String,
+    pub status: Option<String>,
+    pub rocket: Option<String>,
+    pub place: Option<String>,
+    pub landing: Landing,
+    /// Which of its flights this one is for the booster, the first being 1.
+    pub booster_flight: Option<i64>,
+    pub payload: Option<MissionType>,
+    pub spacecraft: Option<String>,
 }
 
-/// Compact "site pad" label, abbreviating known SpaceX sites and pads.
+/// Where the booster comes down.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Landing {
+    NotConfirmed,
+    NoAttempt,
+    /// Planned, with no word on where.
+    Unknown,
+    /// Launch Library 2's abbreviation, such as `RTLS`.
+    At(String),
+}
+
+/// Compact "site pad" label, or whichever of the two there is.
 #[must_use]
-pub fn abbreviate_place(location: &str, pad: &str) -> String {
-    let loc = if location.contains("Cape Canaveral") {
+pub fn abbreviate_place(location: Option<&str>, pad: Option<&str>) -> Option<String> {
+    let site = location
+        .filter(|name| !name.is_empty())
+        .map(abbreviate_site);
+    let pad = pad.filter(|name| !name.is_empty()).map(abbreviate_pad);
+    match (site, pad) {
+        (Some(site), Some(pad)) => Some(fmt!("{} {}", site, pad)),
+        (site, pad) => site.map(str::to_owned).or(pad),
+    }
+}
+
+fn abbreviate_site(location: &str) -> &str {
+    if location.contains("Cape Canaveral") {
         "CCSFS"
     } else if location.contains("Kennedy") {
         "KSC"
@@ -123,54 +155,59 @@ pub fn abbreviate_place(location: &str, pad: &str) -> String {
         "Starbase"
     } else {
         location
-    };
-    if pad.is_empty() {
-        loc.into()
-    } else {
-        let short_pad = pad
-            .replace("Space Launch Complex ", "SLC-")
-            .replace("Launch Complex ", "LC-")
-            .replace("Orbital Launch Mount ", "OLM-")
-            .replace("Orbital Launch Pad ", "OLP-");
-        fmt!("{} {}", loc, short_pad)
     }
 }
 
-/// "Flight #1" on debut, else a flown count.
-#[must_use]
-pub fn format_booster(flights: i64) -> String {
-    if flights <= 1 {
-        "Flight #1".into()
-    } else {
-        fmt!("{flights}{TIMES} flown")
-    }
+fn abbreviate_pad(pad: &str) -> String {
+    pad.replace("Space Launch Complex ", "SLC-")
+        .replace("Launch Complex ", "LC-")
+        .replace("Orbital Launch Mount ", "OLM-")
+        .replace("Orbital Launch Pad ", "OLP-")
 }
 
-/// Short forms for Launch Library 2's mission types too wide for BMM101's detail column,
-/// each keyed on the word that sets its type apart; the other types fit as they are.
-const SHORT_MISSION_TYPES: [(&str, &str); 10] = [
-    ("secret", "Classified"),
-    ("communications", "Comms"),
-    ("rideshare", "Rideshare"),
-    ("human", "Crewed"),
-    ("robotic", "Robotic"),
-    ("planetary", "Planetary"),
-    ("lunar", "Lunar"),
-    ("materials", "Materials"),
-    ("situational awareness", "SSA"),
-    ("extension", "Extension"),
+/// What a launch is for. Launch Library 2's types too wide for BMM101's detail column
+/// have a variant each, which the widget words in short.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum MissionType {
+    Classified,
+    Communications,
+    Rideshare,
+    Crewed,
+    Robotic,
+    Planetary,
+    Lunar,
+    Materials,
+    SituationalAwareness,
+    Extension,
+    /// Any other type, which fits as Launch Library 2 words it.
+    Other(String),
+}
+
+/// The word that sets each wide type apart.
+const MISSION_TYPE_KEYS: [(&str, MissionType); 10] = [
+    ("secret", MissionType::Classified),
+    ("communications", MissionType::Communications),
+    ("rideshare", MissionType::Rideshare),
+    ("human", MissionType::Crewed),
+    ("robotic", MissionType::Robotic),
+    ("planetary", MissionType::Planetary),
+    ("lunar", MissionType::Lunar),
+    ("materials", MissionType::Materials),
+    ("situational awareness", MissionType::SituationalAwareness),
+    ("extension", MissionType::Extension),
 ];
 
-/// A key matches anywhere in the type, ignoring case,
-/// so a reworded type still finds its short form.
-#[must_use]
-pub fn abbreviate_mission_type(mission_type: &str) -> String {
-    let lower = mission_type.to_lowercase();
-    SHORT_MISSION_TYPES
-        .iter()
-        .find_map(|&(key, short)| lower.contains(key).then_some(short))
-        .unwrap_or(mission_type)
-        .into()
+impl MissionType {
+    /// A key matches anywhere in the type, ignoring case,
+    /// so a reworded type still finds its variant.
+    #[must_use]
+    pub fn from_launch_library(mission_type: &str) -> Self {
+        let lower = mission_type.to_lowercase();
+        MISSION_TYPE_KEYS
+            .into_iter()
+            .find_map(|(key, kind)| lower.contains(key).then_some(kind))
+            .unwrap_or_else(|| Self::Other(mission_type.into()))
+    }
 }
 
 /// A Dragon by what tells it apart: a crew capsule's name, else its serial.
@@ -223,63 +260,48 @@ mod tests {
 
     #[wasm_test]
     fn abbreviates_known_sites_and_pads() {
-        assert_eq!(
-            abbreviate_place("Cape Canaveral SFS, FL, USA", "Space Launch Complex 40"),
-            "CCSFS SLC-40"
-        );
-        assert_eq!(
-            abbreviate_place("Vandenberg SFB, CA, USA", "Space Launch Complex 4E"),
-            "VSFB SLC-4E"
-        );
-        assert_eq!(
-            abbreviate_place("SpaceX Starbase, TX, USA", "Orbital Launch Pad 2"),
-            "Starbase OLP-2"
-        );
-        // An unknown location passes through; an empty pad drops the suffix.
-        assert_eq!(abbreviate_place("Wallops Island", ""), "Wallops Island");
-    }
-
-    /// Every mission type Launch Library 2 lists, and what the widget reads for it.
-    const LL2_MISSION_TYPES: [(&str, &str); 22] = [
-        ("Earth Science", "Earth Science"),
-        ("Planetary Science", "Planetary"),
-        ("Astrophysics", "Astrophysics"),
-        ("Heliophysics", "Heliophysics"),
-        ("Human Exploration", "Crewed"),
-        ("Robotic Exploration", "Robotic"),
-        ("Government/Top Secret", "Classified"),
-        ("Tourism", "Tourism"),
-        ("Unknown", "Unknown"),
-        ("Communications", "Comms"),
-        ("Resupply", "Resupply"),
-        ("Suborbital", "Suborbital"),
-        ("Test Flight", "Test Flight"),
-        ("Dedicated Rideshare", "Rideshare"),
-        ("Navigation", "Navigation"),
-        ("Test Target", "Test Target"),
-        ("Lunar Exploration", "Lunar"),
-        ("Materials Science", "Materials"),
-        ("Biology", "Biology"),
-        ("Space Situational Awareness", "SSA"),
-        ("Technology", "Technology"),
-        ("Mission Extension", "Extension"),
-    ];
-
-    #[wasm_test]
-    fn only_the_ll2_mission_types_too_wide_for_their_column_are_shortened() {
-        for (ll2, reads) in LL2_MISSION_TYPES {
-            assert_eq!(abbreviate_mission_type(ll2), reads, "{ll2}");
+        for (location, pad, place) in [
+            (
+                "Cape Canaveral SFS, FL, USA",
+                "Space Launch Complex 40",
+                "CCSFS SLC-40",
+            ),
+            (
+                "Vandenberg SFB, CA, USA",
+                "Space Launch Complex 4E",
+                "VSFB SLC-4E",
+            ),
+            (
+                "SpaceX Starbase, TX, USA",
+                "Orbital Launch Pad 2",
+                "Starbase OLP-2",
+            ),
+        ] {
+            let abbreviated = abbreviate_place(Some(location), Some(pad));
+            assert_eq!(abbreviated.as_deref(), Some(place));
         }
     }
 
     #[wasm_test]
-    fn a_reworded_mission_type_still_finds_its_short_form() {
-        assert_eq!(
-            abbreviate_mission_type("Government / Top Secret"),
-            "Classified"
-        );
-        assert_eq!(abbreviate_mission_type("dedicated rideshare"), "Rideshare");
-        assert_eq!(abbreviate_mission_type("Human Spaceflight"), "Crewed");
+    fn a_place_reads_as_what_is_known_of_it() {
+        let site = Some("Wallops Island");
+        let pad = Some("Space Launch Complex 40");
+        assert_eq!(abbreviate_place(site, None).as_deref(), site);
+        assert_eq!(abbreviate_place(site, Some("")).as_deref(), site);
+        assert_eq!(abbreviate_place(None, pad).as_deref(), Some("SLC-40"));
+        assert_eq!(abbreviate_place(Some(""), pad).as_deref(), Some("SLC-40"));
+        assert_eq!(abbreviate_place(None, None), None);
+    }
+
+    #[wasm_test]
+    fn a_reworded_mission_type_still_finds_its_variant() {
+        for (reworded, kind) in [
+            ("Government / Top Secret", MissionType::Classified),
+            ("dedicated rideshare", MissionType::Rideshare),
+            ("Human Spaceflight", MissionType::Crewed),
+        ] {
+            assert_eq!(MissionType::from_launch_library(reworded), kind);
+        }
     }
 
     #[wasm_test]
@@ -290,12 +312,5 @@ mod tests {
         for fits in ["Crew Dragon", "Cargo Dragon", "Dragon C113", "Ship 29"] {
             assert_eq!(abbreviate_spacecraft(fits), fits);
         }
-    }
-
-    #[wasm_test]
-    fn booster_reads_first_flight_then_flown_count() {
-        assert_eq!(format_booster(1), "Flight #1");
-        assert_eq!(format_booster(0), "Flight #1");
-        assert_eq!(format_booster(3), format!("3{TIMES} flown"));
     }
 }

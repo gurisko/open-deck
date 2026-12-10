@@ -38,3 +38,5 @@ pub mod api;
 mod live;
 pub mod model;
 pub mod screens;
+
+bmc_wasm_sdk::intl_handle!();

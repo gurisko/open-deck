@@ -24,6 +24,7 @@ mod bmm101;
 pub mod fixtures;
 mod parts;
 mod view;
+mod words;
 
 pub use view::{ViewData, launch_view};
 

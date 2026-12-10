@@ -1,12 +1,197 @@
 {
+  "+d6osReauI": {
+    "source": "Loading…",
+    "translation": "[Ŀǿǿȧȧḓīƞɠ…]",
+    "description": "SpaceX Launch widget, shown alone while the next launch loads; at most 250 px at 24 px type"
+  },
+  "00uKhHlhxG": {
+    "source": "Classified",
+    "translation": "[Ƈŀȧȧşşīƒīḗḗḓ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Payload for a secret government mission; at most 110 px at 16 px type"
+  },
+  "5T/Ixf2tYu": {
+    "source": "Unknown",
+    "translation": "[Ŭƞķƞǿǿẇƞ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Landing when the rocket's booster will try to land but where is not known; at most 110 px at 16 px type"
+  },
+  "AS3pkTgfBL": {
+    "source": "Planetary",
+    "translation": "[Ƥŀȧȧƞḗḗŧȧȧřẏ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Payload for a planetary science mission; at most 110 px at 16 px type"
+  },
+  "AUeH+zBb9Q": {
+    "source": "Next Launch",
+    "translation": "[Ƞḗḗẋŧ Ŀȧȧŭŭƞƈħ]",
+    "description": "SpaceX Launch widget, the title, after the name Space X; at most 400 px at 24 px type"
+  },
+  "AbrG6S18p1": {
+    "source": "Payload",
+    "translation": "[Ƥȧȧẏŀǿǿȧȧḓ]",
+    "description": "SpaceX Launch widget, the label of the row naming the kind of mission, such as Comms or Resupply; at most 70 px at 16 px type"
+  },
+  "AtDC2fVIrw": {
+    "source": "No upcoming launches",
+    "translation": "[Ƞǿǿ ŭŭƥƈǿǿḿīƞɠ ŀȧȧŭŭƞƈħḗḗş]",
+    "description": "SpaceX Launch widget, under the title, when SpaceX has no launch planned; at most 250 px at 24 px type"
+  },
+  "AtLZl+4X6i": {
+    "source": "N/A",
+    "translation": "[Ƞ/Ȧ]",
+    "description": "SpaceX Launch widget, in place of the value of a labelled row, Booster, Payload or Spacecraft, when the launch has none or it is not known; at most 100 px at 16 px type"
+  },
+  "DUnOg7aCgc": {
+    "source": "Unknown",
+    "translation": "[Ŭƞķƞǿǿẇƞ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Place when the launch site is not known; at most 140 px at 16 px type"
+  },
+  "DeyvHSAMuS": {
+    "source": "No attempt",
+    "translation": "[Ƞǿǿ ȧȧŧŧḗḗḿƥŧ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Landing when the rocket's booster will not try to land; at most 110 px at 16 px type"
+  },
+  "FeSkGZnrYE": {
+    "source": "Materials",
+    "translation": "[Ḿȧȧŧḗḗřīȧȧŀş]",
+    "description": "SpaceX Launch widget, the value of the row labelled Payload for a materials science mission; at most 110 px at 16 px type"
+  },
   "Fhz6MKlk3q": {
     "source": "Next SpaceX launch countdown and mission details",
     "translation": "[Ƞḗḗẋŧ ŞƥȧȧƈḗḗẊ ŀȧȧŭŭƞƈħ ƈǿǿŭŭƞŧḓǿǿẇƞ ȧȧƞḓ ḿīşşīǿǿƞ ḓḗḗŧȧȧīŀş]",
     "description": "SpaceX Launch widget, the one-line description of it in the web app"
   },
+  "G7Cv2NU+nB": {
+    "source": "Crewed",
+    "translation": "[Ƈřḗḗẇḗḗḓ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Payload for a mission with people on board; at most 110 px at 16 px type"
+  },
+  "GOnGzMUQs0": {
+    "source": "Network error",
+    "translation": "[Ƞḗḗŧẇǿǿřķ ḗḗřřǿǿř]",
+    "description": "SpaceX Launch widget, under Failed to load launch data: the device could not reach the server"
+  },
+  "GeszVUg7nW": {
+    "source": "{flights}× flown",
+    "translation": "[{flights}× ƒŀǿǿẇƞ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Booster; flights counts the flights of the rocket's first stage with this launch as the last, a whole number from 2; at most 110 px at 16 px type"
+  },
+  "H2Vgr78gVQ": {
+    "source": "Unknown Mission",
+    "translation": "[Ŭƞķƞǿǿẇƞ Ḿīşşīǿǿƞ]",
+    "description": "SpaceX Launch widget, in place of the name of the next launch's mission, when it is not known; at most 260 px at 20 px type"
+  },
+  "Q+Lf7zs6j7": {
+    "source": "Unknown",
+    "translation": "[Ŭƞķƞǿǿẇƞ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Rocket when the rocket is not known; at most 140 px at 16 px type"
+  },
+  "S2FPkVmtPa": {
+    "source": "Lunar",
+    "translation": "[Ŀŭŭƞȧȧř]",
+    "description": "SpaceX Launch widget, the value of the row labelled Payload for a mission exploring the Moon; at most 110 px at 16 px type"
+  },
+  "USf/yTA7Ia": {
+    "source": "SSA",
+    "translation": "[ŞŞȦ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Payload for a mission tracking objects in orbit; English abbreviates Space Situational Awareness; at most 110 px at 16 px type"
+  },
+  "VNWSsZbY0y": {
+    "source": "Not confirmed",
+    "translation": "[Ƞǿǿŧ ƈǿǿƞƒīřḿḗḗḓ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Landing when it is not known yet whether the rocket's booster will land; at most 110 px at 16 px type"
+  },
+  "VypodQjGBL": {
+    "source": "Scheduled",
+    "translation": "[Şƈħḗḗḓŭŭŀḗḗḓ]",
+    "description": "SpaceX Launch widget, the label of the row counting down to the launch, such as T-00:20:28:39; at most 110 px at 20 px type"
+  },
+  "WlH9ehgmqE": {
+    "source": "Rideshare",
+    "translation": "[Řīḓḗḗşħȧȧřḗḗ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Payload for a mission many customers' small satellites share; at most 110 px at 16 px type"
+  },
+  "Wyo6rqaaxZ": {
+    "source": "Comms",
+    "translation": "[Ƈǿǿḿḿş]",
+    "description": "SpaceX Launch widget, the value of the row labelled Payload for a communications mission, such as a batch of Starlink satellites; English shortens communications; at most 110 px at 16 px type"
+  },
+  "X+huOL2zgS": {
+    "source": "API request failed ({status})",
+    "translation": "[ȦƤĪ řḗḗɋŭŭḗḗşŧ ƒȧȧīŀḗḗḓ ({status})]",
+    "description": "SpaceX Launch widget, under Failed to load launch data: the server refused; status is an HTTP status code such as 503"
+  },
+  "Ynxd6KJ9TX": {
+    "source": "Launched",
+    "translation": "[Ŀȧȧŭŭƞƈħḗḗḓ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Status once the launch time has passed; at most 140 px at 16 px type"
+  },
   "ZvkeVKA6zy": {
     "source": "SpaceX Launch",
     "translation": "[ŞƥȧȧƈḗḗẊ Ŀȧȧŭŭƞƈħ]",
     "description": "SpaceX Launch widget, its name in the web app, kept as written where it is a product's"
+  },
+  "aaA8MsWwoQ": {
+    "source": "Mission name",
+    "translation": "[Ḿīşşīǿǿƞ ƞȧȧḿḗḗ]",
+    "description": "SpaceX Launch widget, the caption under the name of the next launch's mission; at most 400 px at 24 px type"
+  },
+  "apUjQA7xll": {
+    "source": "Robotic",
+    "translation": "[Řǿǿƀǿǿŧīƈ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Payload for a mission exploring space by robot; at most 110 px at 16 px type"
+  },
+  "fhN1mRm79n": {
+    "source": "Booster",
+    "translation": "[Ɓǿǿǿǿşŧḗḗř]",
+    "description": "SpaceX Launch widget, the label of the row counting the flights of the rocket's first stage, this launch included; at most 70 px at 16 px type"
+  },
+  "fj50XAWY21": {
+    "source": "Landing",
+    "translation": "[Ŀȧȧƞḓīƞɠ]",
+    "description": "SpaceX Launch widget, the label of the row saying where the rocket's booster comes down, such as RTLS; at most 70 px at 16 px type"
+  },
+  "g7zz6P1f/x": {
+    "source": "Flight #1",
+    "translation": "[Ƒŀīɠħŧ #1]",
+    "description": "SpaceX Launch widget, the value of the row labelled Booster when the rocket's first stage has never flown before; at most 110 px at 16 px type"
+  },
+  "gLbh2N5P6T": {
+    "source": "Place",
+    "translation": "[Ƥŀȧȧƈḗḗ]",
+    "description": "SpaceX Launch widget, the label of the row naming where the rocket launches from, such as VSFB SLC-4E; at most 80 px at 20 px type"
+  },
+  "gY+bq9V0EH": {
+    "source": "Extension",
+    "translation": "[Ḗẋŧḗḗƞşīǿǿƞ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Payload for a mission keeping a spacecraft already in orbit in service for longer; at most 110 px at 16 px type"
+  },
+  "jhrC7KkPzw": {
+    "source": "TBD",
+    "translation": "[ŦƁḒ]",
+    "description": "SpaceX Launch widget, the value of the row labelled Status when the launch's status is not known yet; English abbreviates To Be Determined; at most 140 px at 16 px type"
+  },
+  "milMhnjfMh": {
+    "source": "Rocket",
+    "translation": "[Řǿǿƈķḗḗŧ]",
+    "description": "SpaceX Launch widget, the label of the row naming the rocket, such as Falcon 9 Block 5; at most 80 px at 20 px type"
+  },
+  "qYykPBSBUa": {
+    "source": "Failed to load launch data",
+    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ŀȧȧŭŭƞƈħ ḓȧȧŧȧȧ]",
+    "description": "SpaceX Launch widget, the title of the error in place of the launch; the cause follows below"
+  },
+  "r3r8t4Gw+N": {
+    "source": "Spacecraft",
+    "translation": "[Şƥȧȧƈḗḗƈřȧȧƒŧ]",
+    "description": "SpaceX Launch widget, the label of the row naming the capsule or ship on the rocket, such as Dragon C208; at most 80 px at 16 px type"
+  },
+  "v4xW4Pd1WW": {
+    "source": "Could not read launch data",
+    "translation": "[Ƈǿǿŭŭŀḓ ƞǿǿŧ řḗḗȧȧḓ ŀȧȧŭŭƞƈħ ḓȧȧŧȧȧ]",
+    "description": "SpaceX Launch widget, under Failed to load launch data: the server's answer made no sense"
+  },
+  "xVAdBcnlEZ": {
+    "source": "Status",
+    "translation": "[Şŧȧȧŧŭŭş]",
+    "description": "SpaceX Launch widget, the label of the row saying whether the launch goes ahead, such as Go for Launch; at most 80 px at 20 px type"
   }
 }

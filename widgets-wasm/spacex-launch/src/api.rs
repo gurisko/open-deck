@@ -58,10 +58,7 @@ pub use payload::LaunchParseError;
 mod payload {
     use bmc_wasm_sdk::{JsonDoc, parse_datetime};
 
-    use crate::model::{
-        LaunchData, abbreviate_mission_type, abbreviate_place, abbreviate_spacecraft,
-        format_booster,
-    };
+    use crate::model::{Landing, LaunchData, MissionType, abbreviate_place, abbreviate_spacecraft};
 
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
     pub enum LaunchParseError {
@@ -85,41 +82,36 @@ mod payload {
 
             let mission_name = doc
                 .str("/data/mission/name")
-                .or_else(|| doc.str("/data/name"))
-                .unwrap_or_else(|| "Unknown Mission".into());
+                .or_else(|| doc.str("/data/name"));
 
-            let status = doc.str("/data/status/name").unwrap_or_else(|| "TBD".into());
+            let status = doc.str("/data/status/name");
 
             let rocket = doc
                 .str("/data/rocket/configuration/full_name")
-                .or_else(|| doc.str("/data/rocket/configuration/name"))
-                .unwrap_or_else(|| "Unknown".into());
+                .or_else(|| doc.str("/data/rocket/configuration/name"));
 
-            let location = doc
-                .str("/data/pad/location/name")
-                .unwrap_or_else(|| "Unknown".into());
-            let pad = doc.str("/data/pad/name").unwrap_or_default();
-            let place = abbreviate_place(&location, &pad);
+            let place = abbreviate_place(
+                doc.str("/data/pad/location/name").as_deref(),
+                doc.str("/data/pad/name").as_deref(),
+            );
 
             let landing = match doc.bool("/data/rocket/launcher_stage/0/landing/attempt") {
-                Some(false) => "No attempt".into(),
+                Some(false) => Landing::NoAttempt,
                 Some(true) => doc
                     .str("/data/rocket/launcher_stage/0/landing/type/abbrev")
-                    .unwrap_or_else(|| "Unknown".into()),
-                None => "Not confirmed".into(),
+                    .map_or(Landing::Unknown, Landing::At),
+                None => Landing::NotConfirmed,
             };
 
-            let booster = doc
-                .i64("/data/rocket/launcher_stage/0/launcher_flight_number")
-                .map_or_else(|| "N/A".into(), format_booster);
+            let booster_flight = doc.i64("/data/rocket/launcher_stage/0/launcher_flight_number");
 
             let payload = doc
                 .str("/data/mission/type")
-                .map_or_else(|| "N/A".into(), |kind| abbreviate_mission_type(&kind));
+                .map(|kind| MissionType::from_launch_library(&kind));
 
             let spacecraft = doc
                 .str("/data/rocket/spacecraft_stage/0/spacecraft/name")
-                .map_or_else(|| "N/A".into(), |name| abbreviate_spacecraft(&name));
+                .map(|name| abbreviate_spacecraft(&name));
 
             Ok(Some(Self {
                 mission_name,
@@ -128,7 +120,7 @@ mod payload {
                 rocket,
                 place,
                 landing,
-                booster,
+                booster_flight,
                 payload,
                 spacecraft,
             }))

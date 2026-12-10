@@ -23,8 +23,8 @@
 use bmc_wasm_sdk::{ViewportShape, WidgetViewport};
 
 use crate::model::{
-    LaunchData, SizeBucket, State, abbreviate_mission_type, abbreviate_place,
-    abbreviate_spacecraft, format_booster,
+    Failure, Landing, LaunchData, MissionType, SizeBucket, State, abbreviate_place,
+    abbreviate_spacecraft,
 };
 use crate::screens::ViewData;
 
@@ -49,15 +49,18 @@ pub const LONGEST_MISSION: &str = "Falcon 9 Block 5 | Transporter 17 (Dedicated 
 /// What Nexus served at [`NOW`], as the parser reads it.
 fn recorded() -> LaunchData {
     LaunchData {
-        mission_name: "NROL-179".to_owned(),
+        mission_name: Some("NROL-179".to_owned()),
         launch_unix: RECORDED_NET,
-        status: "Go for Launch".to_owned(),
-        rocket: "Falcon 9 Block 5".to_owned(),
-        place: abbreviate_place("Vandenberg SFB, CA, USA", "Space Launch Complex 4E"),
-        landing: "RTLS".to_owned(),
-        booster: format_booster(3),
-        payload: abbreviate_mission_type("Government/Top Secret"),
-        spacecraft: "N/A".to_owned(),
+        status: Some("Go for Launch".to_owned()),
+        rocket: Some("Falcon 9 Block 5".to_owned()),
+        place: abbreviate_place(
+            Some("Vandenberg SFB, CA, USA"),
+            Some("Space Launch Complex 4E"),
+        ),
+        landing: Landing::At("RTLS".to_owned()),
+        booster_flight: Some(3),
+        payload: Some(MissionType::from_launch_library("Government/Top Secret")),
+        spacecraft: None,
     }
 }
 
@@ -103,10 +106,7 @@ pub fn no_launch(viewport: WidgetViewport) -> ViewData {
 /// Nexus's cold start, before any launch has loaded.
 #[must_use]
 pub fn failed(viewport: WidgetViewport) -> ViewData {
-    view(
-        viewport,
-        State::Error("API request failed (503)".to_owned()),
-    )
+    view(viewport, State::Error(Failure::Status(503)))
 }
 
 /// The recorded launch once its `net` has passed.
@@ -120,7 +120,7 @@ pub fn launched(viewport: WidgetViewport) -> ViewData {
 
 fn named(viewport: WidgetViewport, mission_name: &str) -> ViewData {
     let launch = LaunchData {
-        mission_name: mission_name.to_owned(),
+        mission_name: Some(mission_name.to_owned()),
         ..recorded()
     };
     view(viewport, State::Loaded(launch))
@@ -142,15 +142,18 @@ pub fn longest_mission(viewport: WidgetViewport) -> ViewData {
 #[must_use]
 pub fn widest_values(viewport: WidgetViewport) -> ViewData {
     let launch = LaunchData {
-        mission_name: LONGEST_MISSION.to_owned(),
+        mission_name: Some(LONGEST_MISSION.to_owned()),
         launch_unix: DISTANT_NET,
-        status: "To Be Determined".to_owned(),
-        rocket: "Falcon 9 Block 5".to_owned(),
-        place: abbreviate_place("SpaceX Starbase, TX, USA", "Orbital Launch Pad 2"),
-        landing: "Not confirmed".to_owned(),
-        booster: format_booster(29),
-        payload: abbreviate_mission_type("Earth Science"),
-        spacecraft: abbreviate_spacecraft("Cargo Dragon"),
+        status: Some("To Be Determined".to_owned()),
+        rocket: Some("Falcon 9 Block 5".to_owned()),
+        place: abbreviate_place(
+            Some("SpaceX Starbase, TX, USA"),
+            Some("Orbital Launch Pad 2"),
+        ),
+        landing: Landing::NotConfirmed,
+        booster_flight: Some(29),
+        payload: Some(MissionType::from_launch_library("Earth Science")),
+        spacecraft: Some(abbreviate_spacecraft("Cargo Dragon")),
     };
     view(viewport, State::Loaded(launch))
 }

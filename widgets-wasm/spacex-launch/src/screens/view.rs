@@ -23,9 +23,9 @@
 
 use bmc_wasm_sdk::*;
 
-use crate::model::{Frame, LaunchData, SizeBucket, State};
-use crate::screens::bmm101;
+use crate::model::{Failure, Frame, LaunchData, SizeBucket, State};
 use crate::screens::parts::{self, BRAND, detail_table, launch_info_table, rocket_panel};
+use crate::screens::{bmm101, words};
 
 /// What the widget holds, the viewport it is drawn into,
 /// and the moment the countdown is counted from.
@@ -37,26 +37,31 @@ pub struct ViewData {
 }
 
 #[must_use]
-pub fn launch_view(view: &ViewData) -> Node {
+pub fn launch_view(intl: &Intl, view: &ViewData) -> Node {
     let frame = Frame::of(view.viewport);
     let bucket = frame.bucket;
     match &view.state {
-        State::Loaded(data) => loaded_view(data, frame, view.now_secs),
-        State::Loading => loading_view(state_type(bucket)),
-        State::NoLaunch => empty_view(state_type(bucket), state_header(bucket)),
-        State::Error(detail) => error_view(detail, state_type(bucket), state_header(bucket)),
+        State::Loaded(data) => loaded_view(intl, data, frame, view.now_secs),
+        State::Loading => loading_view(intl, state_type(bucket)),
+        State::NoLaunch => empty_view(intl, state_type(bucket), state_header(intl, bucket)),
+        State::Error(failure) => error_view(
+            intl,
+            *failure,
+            state_type(bucket),
+            state_header(intl, bucket),
+        ),
     }
 }
 
 /// Dispatch the loaded view by size.
-fn loaded_view(data: &LaunchData, frame: Frame, now_secs: i64) -> Node {
-    let (countdown, status) = parts::countdown(data, now_secs);
+fn loaded_view(intl: &Intl, data: &LaunchData, frame: Frame, now_secs: i64) -> Node {
+    let (countdown, status) = parts::countdown(intl, data, now_secs);
     match frame.bucket {
-        SizeBucket::Full => render_full(frame.size.height, data, &countdown, status),
-        SizeBucket::Large => render_large(data, &countdown, status),
-        SizeBucket::Medium => render_medium(data, &countdown, status),
-        SizeBucket::Small => render_small(data, &countdown, status),
-        SizeBucket::Bmm101 => bmm101::launch(data, &countdown, status),
+        SizeBucket::Full => render_full(intl, frame.size.height, data, &countdown, &status),
+        SizeBucket::Large => render_large(intl, data, &countdown, &status),
+        SizeBucket::Medium => render_medium(intl, data, &countdown, &status),
+        SizeBucket::Small => render_small(intl, data, &countdown, &status),
+        SizeBucket::Bmm101 => bmm101::launch(intl, data, &countdown, &status),
     }
 }
 
@@ -83,59 +88,82 @@ fn state_type(bucket: SizeBucket) -> StateType {
     }
 }
 
-fn state_header(bucket: SizeBucket) -> Node {
+fn state_header(intl: &Intl, bucket: SizeBucket) -> Node {
     match bucket {
         SizeBucket::Full | SizeBucket::Large | SizeBucket::Medium | SizeBucket::Small => row(
             props!(gap: 8.0),
             [
                 text(BRAND, style!(size: 24, color: GRAY_30)),
-                text("Next Launch", style!(size: 24, weight: FontWeight::BOLD)),
+                text(
+                    words::next_launch(intl),
+                    style!(size: 24, weight: FontWeight::BOLD),
+                ),
             ],
         ),
-        SizeBucket::Bmm101 => bmm101::header(),
+        SizeBucket::Bmm101 => bmm101::header(intl),
     }
 }
 
-fn loading_view(set: StateType) -> Node {
+fn loading_view(intl: &Intl, set: StateType) -> Node {
+    let loading = format_message!(
+        intl,
+        default_message: "Loading…",
+        description: "SpaceX Launch widget, shown alone while the next launch loads; at most 250 px at 24 px type",
+    );
     col(
         props!(padding: set.padding, background: BLACK),
-        [text(
-            "Loading\u{2026}",
-            style!(size: set.body, color: GRAY_30),
-        )],
+        [text(loading, style!(size: set.body, color: GRAY_30))],
     )
 }
 
 /// A valid reply with nothing upcoming, not an error.
-fn empty_view(set: StateType, header: Node) -> Node {
+fn empty_view(intl: &Intl, set: StateType, header: Node) -> Node {
+    let none_upcoming = format_message!(
+        intl,
+        default_message: "No upcoming launches",
+        description: "SpaceX Launch widget, under the title, when SpaceX has no launch planned; at most 250 px at 24 px type",
+    );
     col(
         props!(padding: set.padding, gap: 16.0, background: BLACK),
         [
             header,
-            text(
-                "No upcoming launches",
-                style!(size: set.body, color: GRAY_30),
-            ),
+            text(none_upcoming, style!(size: set.body, color: GRAY_30)),
         ],
     )
 }
 
-fn error_view(detail: &str, set: StateType, header: Node) -> Node {
+fn error_view(intl: &Intl, failure: Failure, set: StateType, header: Node) -> Node {
+    let title = format_message!(
+        intl,
+        default_message: "Failed to load launch data",
+        description: "SpaceX Launch widget, the title of the error in place of the launch; the cause follows below",
+    );
+    let detail = match failure {
+        Failure::Network => format_message!(
+            intl,
+            default_message: "Network error",
+            description: "SpaceX Launch widget, under Failed to load launch data: the device could not reach the server",
+        ),
+        Failure::Unreadable => format_message!(
+            intl,
+            default_message: "Could not read launch data",
+            description: "SpaceX Launch widget, under Failed to load launch data: the server's answer made no sense",
+        ),
+        Failure::Status(status) => format_message!(
+            intl,
+            default_message: "API request failed ({status})",
+            description: "SpaceX Launch widget, under Failed to load launch data: the server refused; status is an HTTP status code such as 503",
+            values: { status: status },
+        ),
+    };
     col(
         props!(padding: set.padding, gap: 16.0, background: BLACK),
-        [
-            header,
-            notification(
-                NotificationKind::Error,
-                "Failed to load launch data",
-                detail,
-            ),
-        ],
+        [header, notification(NotificationKind::Error, title, detail)],
     )
 }
 
 /// Full (1280×480): header + mission + two tables + rocket panel.
-fn render_full(height: u32, data: &LaunchData, countdown: &str, status: &str) -> Node {
+fn render_full(intl: &Intl, height: u32, data: &LaunchData, countdown: &str, status: &str) -> Node {
     row(
         props!(background: BLACK),
         [
@@ -147,35 +175,41 @@ fn render_full(height: u32, data: &LaunchData, countdown: &str, status: &str) ->
                         props!(gap: 8.0),
                         [
                             text(BRAND, style!(size: 24, color: GRAY_30)),
-                            text("Next Launch", style!(size: 24, weight: FontWeight::BOLD)),
+                            text(
+                                words::next_launch(intl),
+                                style!(size: 24, weight: FontWeight::BOLD),
+                            ),
                         ],
                     ),
                     // Mission title
                     text(
-                        &data.mission_name,
+                        words::mission(intl, data),
                         style!(size: 32, weight: FontWeight::BOLD),
                     ),
-                    text("Mission name", style!(size: 24, color: GRAY_30)),
+                    text(
+                        words::mission_caption(intl),
+                        style!(size: 24, color: GRAY_30),
+                    ),
                     // Distribute space around tables
                     spacer(1.0),
                     // Two data tables side by side
                     row(
                         props!(gap: 40.0),
                         [
-                            launch_info_table(24, 10.0, data, countdown, status),
-                            detail_table(24, 10.0, data),
+                            launch_info_table(intl, 24, 10.0, data, countdown, status),
+                            detail_table(intl, 24, 10.0, data),
                         ],
                     ),
                     spacer(0.3),
                 ],
             ),
-            rocket_panel(&data.rocket, height as f32),
+            rocket_panel(data.rocket.as_deref(), height as f32),
         ],
     )
 }
 
 /// Large (638×480): header + mission + two tables (stacked), no rocket.
-fn render_large(data: &LaunchData, countdown: &str, status: &str) -> Node {
+fn render_large(intl: &Intl, data: &LaunchData, countdown: &str, status: &str) -> Node {
     col(
         props!(padding: 24.0, gap: 8.0, background: BLACK),
         [
@@ -184,7 +218,10 @@ fn render_large(data: &LaunchData, countdown: &str, status: &str) -> Node {
                 props!(gap: 8.0),
                 [
                     text(BRAND, style!(size: 22, color: GRAY_30)),
-                    text("Next Launch", style!(size: 22, weight: FontWeight::BOLD)),
+                    text(
+                        words::next_launch(intl),
+                        style!(size: 22, weight: FontWeight::BOLD),
+                    ),
                 ],
             ),
             // Mission title
@@ -192,18 +229,21 @@ fn render_large(data: &LaunchData, countdown: &str, status: &str) -> Node {
                 props!(gap: 4.0),
                 [
                     text(
-                        &data.mission_name,
+                        words::mission(intl, data),
                         style!(size: 28, weight: FontWeight::BOLD),
                     ),
-                    text("Mission name", style!(size: 22, color: GRAY_30)),
+                    text(
+                        words::mission_caption(intl),
+                        style!(size: 22, color: GRAY_30),
+                    ),
                 ],
             ),
             spacer(1.0),
             col(
                 props!(gap: 32.0),
                 [
-                    launch_info_table(18, 6.0, data, countdown, status),
-                    detail_table(18, 6.0, data),
+                    launch_info_table(intl, 18, 6.0, data, countdown, status),
+                    detail_table(intl, 18, 6.0, data),
                 ],
             ),
         ],
@@ -211,7 +251,7 @@ fn render_large(data: &LaunchData, countdown: &str, status: &str) -> Node {
 }
 
 /// Medium (638×238): mission in header, two tables side by side.
-fn render_medium(data: &LaunchData, countdown: &str, status: &str) -> Node {
+fn render_medium(intl: &Intl, data: &LaunchData, countdown: &str, status: &str) -> Node {
     col(
         props!(padding: 24.0, gap: 8.0, background: BLACK),
         [
@@ -220,7 +260,7 @@ fn render_medium(data: &LaunchData, countdown: &str, status: &str) -> Node {
                 [
                     text(BRAND, style!(size: 20, color: GRAY_30)),
                     text(
-                        &data.mission_name,
+                        words::mission(intl, data),
                         style!(size: 20, weight: FontWeight::BOLD),
                     ),
                 ],
@@ -230,8 +270,8 @@ fn render_medium(data: &LaunchData, countdown: &str, status: &str) -> Node {
             row(
                 props!(gap: 20.0),
                 [
-                    launch_info_table(16, 6.0, data, countdown, status),
-                    detail_table(16, 6.0, data),
+                    launch_info_table(intl, 16, 6.0, data, countdown, status),
+                    detail_table(intl, 16, 6.0, data),
                 ],
             ),
         ],
@@ -239,17 +279,17 @@ fn render_medium(data: &LaunchData, countdown: &str, status: &str) -> Node {
 }
 
 /// Small (317×238): mission as title, single table.
-fn render_small(data: &LaunchData, countdown: &str, status: &str) -> Node {
+fn render_small(intl: &Intl, data: &LaunchData, countdown: &str, status: &str) -> Node {
     col(
         props!(padding: 24.0, gap: 8.0, background: BLACK),
         [
             // One line, or a long name pushes the table off the frame.
             text(
-                &data.mission_name,
+                words::mission(intl, data),
                 style!(size: 20, weight: FontWeight::BOLD, text_overflow: TextOverflow::Ellipsis),
             ),
             spacer(1.0),
-            launch_info_table(20, 8.0, data, countdown, status),
+            launch_info_table(intl, 20, 8.0, data, countdown, status),
         ],
     )
 }
@@ -263,7 +303,10 @@ mod tests {
     use crate::screens::tree::{overflow_of, texts};
 
     fn at(bucket: SizeBucket, state: StateFixture) -> Vec<String> {
-        texts(&launch_view(&state(fixtures::at_bucket(bucket))))
+        texts(&launch_view(
+            &crate::intl(),
+            &state(fixtures::at_bucket(bucket)),
+        ))
     }
 
     /// Each label followed by the value it reads, left column first.
@@ -318,7 +361,10 @@ mod tests {
         ] {
             let view = fixtures::longest_mission(viewport);
             assert_eq!(
-                overflow_of(&launch_view(&view), fixtures::LONGEST_MISSION),
+                overflow_of(
+                    &launch_view(&crate::intl(), &view),
+                    fixtures::LONGEST_MISSION
+                ),
                 Some(TextOverflow::Ellipsis),
                 "{viewport:?}"
             );
