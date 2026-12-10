@@ -4,6 +4,11 @@
     "translation": "[Ŧīḿḗḗẑǿǿƞḗḗ ŧǿǿ ḓīşƥŀȧȧẏ ŧħḗḗ ƈŀǿǿƈķ īƞ. Ḓḗḗƒȧȧŭŭŀŧş ŧǿǿ ŧħḗḗ şẏşŧḗḗḿ ŧīḿḗḗẑǿǿƞḗḗ.]",
     "description": "Clock widget, the help for the setting “Timezone” in the web app; a setting or account it names goes by its own entry's translation"
   },
+  "0vFHWo/3UY": {
+    "source": "unknown",
+    "translation": "[ŭŭƞķƞǿǿẇƞ]",
+    "description": "Clock widget, small red text inside the dial, under the name of a timezone the clock does not know, in place of its UTC offset"
+  },
   "7h5TDPP0kO": {
     "source": "Clock style",
     "translation": "[Ƈŀǿǿƈķ şŧẏŀḗḗ]",

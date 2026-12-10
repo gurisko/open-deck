@@ -49,7 +49,7 @@ impl Widget for Clock {
             params: Params::current(),
             hand_transition: ClockHandTransition::for_render_gap(delta_ms),
         };
-        let root = clock_view(&view, &mut self.angles);
+        let root = clock_view(&crate::intl(), &view, &mut self.angles);
         let _ = render_ui(view.viewport.width, view.viewport.height, root);
         // Re-render once per second so the displayed time advances.
         request_frame_after(1000);

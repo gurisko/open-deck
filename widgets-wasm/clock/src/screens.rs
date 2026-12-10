@@ -30,7 +30,7 @@ mod digital;
 pub mod fixtures;
 mod parts;
 
-use bmc_wasm_sdk::{Node, SystemTime, Tz, WidgetViewport, system};
+use bmc_wasm_sdk::{Intl, Node, SystemTime, Tz, WidgetViewport, system};
 
 use crate::manifest_params::{ClockStyle, Params};
 use crate::model::{ClockHandTransition, Frame, face};
@@ -49,7 +49,7 @@ pub struct ViewData {
 
 /// The face `view`'s viewport draws, at `view`'s moment.
 #[must_use]
-pub fn clock_view(view: &ViewData, angles: &mut HandAngles) -> Node {
+pub fn clock_view(intl: &Intl, view: &ViewData, angles: &mut HandAngles) -> Node {
     let frame = Frame::of(view.viewport);
     let tz = view
         .params
@@ -59,6 +59,7 @@ pub fn clock_view(view: &ViewData, angles: &mut HandAngles) -> Node {
     let palette = parts::clock_palette(system::current().night_mode().unwrap_or(false));
     match face(view.params.clock_style, view.viewport.shape) {
         ClockStyle::AnalogRound => analog::round::render(
+            intl,
             view.now,
             &view.params,
             frame,
@@ -199,7 +200,11 @@ mod tests {
         install_prague(false);
         let view =
             fixtures::at_bucket(SizeBucket::Full, SEPTEMBER_NOON, fixtures::default_params());
-        let texts = texts(&clock_view(&view, &mut HandAngles::default()));
+        let texts = texts(&clock_view(
+            &crate::intl(),
+            &view,
+            &mut HandAngles::default(),
+        ));
         assert!(texts.contains(&"12:30:00".to_owned()), "{texts:?}");
         assert!(texts.contains(&"Mon 14 Sept 2026".to_owned()), "{texts:?}");
         assert!(texts.contains(&"Prague (+2)".to_owned()), "{texts:?}");
@@ -213,7 +218,11 @@ mod tests {
             ..fixtures::default_params()
         };
         let view = fixtures::at_bucket(SizeBucket::Large, SEPTEMBER_NOON, params);
-        let texts = texts(&clock_view(&view, &mut HandAngles::default()));
+        let texts = texts(&clock_view(
+            &crate::intl(),
+            &view,
+            &mut HandAngles::default(),
+        ));
         assert!(texts.contains(&"13:30:00".to_owned()), "{texts:?}");
         assert!(texts.contains(&"Helsinki (+3)".to_owned()), "{texts:?}");
     }
@@ -224,7 +233,12 @@ mod tests {
         let full =
             fixtures::at_bucket(SizeBucket::Full, SEPTEMBER_NOON, fixtures::default_params());
         assert!(
-            texts(&clock_view(&full, &mut HandAngles::default())).contains(&"06:30".to_owned())
+            texts(&clock_view(
+                &crate::intl(),
+                &full,
+                &mut HandAngles::default()
+            ))
+            .contains(&"06:30".to_owned())
         );
         let large = fixtures::at_bucket(
             SizeBucket::Large,
@@ -232,7 +246,12 @@ mod tests {
             fixtures::default_params(),
         );
         assert!(
-            !texts(&clock_view(&large, &mut HandAngles::default())).contains(&"06:30".to_owned())
+            !texts(&clock_view(
+                &crate::intl(),
+                &large,
+                &mut HandAngles::default()
+            ))
+            .contains(&"06:30".to_owned())
         );
     }
 
@@ -252,7 +271,7 @@ mod tests {
             fixtures::DESIGN_MOMENT,
             fixtures::default_params(),
         );
-        let root = clock_view(&view, &mut HandAngles::default());
+        let root = clock_view(&crate::intl(), &view, &mut HandAngles::default());
         let Node::Column(_, slots) = &root else {
             panic!("BUG: the digital face is a column of slots");
         };
@@ -282,7 +301,8 @@ mod tests {
             ..fixtures::default_params()
         };
         let view = fixtures::at_bucket(SizeBucket::Bmm101, fixtures::DESIGN_MOMENT, params);
-        let Node::Column(_, slots) = clock_view(&view, &mut HandAngles::default()) else {
+        let Node::Column(_, slots) = clock_view(&crate::intl(), &view, &mut HandAngles::default())
+        else {
             panic!("BUG: the digital face is a column of slots");
         };
         assert_eq!(texts(&slots[3]), ["12:39", "am"]);
@@ -297,7 +317,7 @@ mod tests {
             ..fixtures::default_params()
         };
         let view = fixtures::at_bucket(SizeBucket::Full, fixtures::DESIGN_MOMENT, params);
-        let face = clock_view(&view, &mut HandAngles::default());
+        let face = clock_view(&crate::intl(), &view, &mut HandAngles::default());
         let texts = texts(&face);
         assert!(texts.contains(&"Tue 23 Dec 2025".to_owned()), "{texts:?}");
         assert_eq!(
@@ -317,7 +337,11 @@ mod tests {
         );
         let view =
             fixtures::at_bucket(SizeBucket::Full, SEPTEMBER_NOON, fixtures::default_params());
-        let english = texts(&clock_view(&view, &mut HandAngles::default()));
+        let english = texts(&clock_view(
+            &crate::intl(),
+            &view,
+            &mut HandAngles::default(),
+        ));
 
         let at = |wanted: &str| {
             english
@@ -340,7 +364,7 @@ mod tests {
         );
         let view =
             fixtures::at_bucket(SizeBucket::Full, SEPTEMBER_NOON, fixtures::default_params());
-        let face = clock_view(&view, &mut HandAngles::default());
+        let face = clock_view(&crate::intl(), &view, &mut HandAngles::default());
 
         assert_eq!(
             style_of(&face, "pm").map(|style| style.text_transform),
@@ -360,7 +384,8 @@ mod tests {
             ..fixtures::default_params()
         };
         let view = fixtures::at_bucket(SizeBucket::Bmm101, fixtures::DESIGN_MOMENT, params);
-        let Node::Column(_, slots) = clock_view(&view, &mut HandAngles::default()) else {
+        let Node::Column(_, slots) = clock_view(&crate::intl(), &view, &mut HandAngles::default())
+        else {
             panic!("BUG: the digital face is a column of slots");
         };
         for slot in [&slots[1], &slots[5]] {
@@ -381,7 +406,9 @@ mod tests {
                 ..fixtures::default_params()
             };
             let view = fixtures::at_bucket(SizeBucket::Bmm101, fixtures::DESIGN_MOMENT, params);
-            let Node::Column(_, slots) = clock_view(&view, &mut HandAngles::default()) else {
+            let Node::Column(_, slots) =
+                clock_view(&crate::intl(), &view, &mut HandAngles::default())
+            else {
                 panic!("BUG: the digital face is a column of slots");
             };
             let Node::Center(_, row) = &slots[3] else {
@@ -403,7 +430,7 @@ mod tests {
             ..fixtures::default_params()
         };
         let view = fixtures::at_bucket(SizeBucket::Full, SEPTEMBER_NOON, params);
-        let face = clock_view(&view, &mut HandAngles::default());
+        let face = clock_view(&crate::intl(), &view, &mut HandAngles::default());
         let texts = texts(&face);
         for numeral in ["12", "3", "6", "9"] {
             assert!(texts.contains(&numeral.to_owned()), "{texts:?}");
@@ -445,7 +472,9 @@ mod tests {
                 ..fixtures::default_params()
             };
             let view = fixtures::at_bucket(SizeBucket::Full, SEPTEMBER_NOON, params);
-            let Node::Center(_, layers) = clock_view(&view, &mut HandAngles::default()) else {
+            let Node::Center(_, layers) =
+                clock_view(&crate::intl(), &view, &mut HandAngles::default())
+            else {
                 panic!("BUG: an analog face is its layers, centred");
             };
             let [
@@ -465,7 +494,7 @@ mod tests {
     fn a_round_viewport_draws_the_round_dial_whatever_the_style() {
         install_prague(false);
         let view = fixtures::round(480, SEPTEMBER_NOON, fixtures::default_params());
-        let root = clock_view(&view, &mut HandAngles::default());
+        let root = clock_view(&crate::intl(), &view, &mut HandAngles::default());
         let Node::Center(_, layers) = &root else {
             panic!("BUG: an analog face is its dial and hands, centred");
         };

@@ -21,9 +21,8 @@
 //! The parts every face shares: palette, tz helpers,
 //! numeric utilities and the typography-knob mapping.
 
-pub(crate) use bmc_wasm_sdk::format::{
-    TzLabel, push_tz_caption, push_utc_offset, resolve_tz_for_label,
-};
+use bmc_wasm_sdk::format::push_tz_caption;
+pub(crate) use bmc_wasm_sdk::format::{TzLabel, push_utc_offset, resolve_tz_for_label};
 use bmc_wasm_sdk::*;
 
 use crate::manifest_params::NumbersFontStyle;
@@ -105,6 +104,18 @@ pub(crate) fn tz_offset(label: &TzLabel) -> i32 {
             system_offset_secs, ..
         } => *system_offset_secs,
     }
+}
+
+/// `City (±H)`, or a red `City (unknown)`
+/// so an operator typo shows at a glance.
+pub(crate) fn timezone_caption(label: &TzLabel, palette: &ClockPalette) -> (String, Color) {
+    let mut line = String::new();
+    push_tz_caption(&mut line, label);
+    let color = match label {
+        TzLabel::Resolved { .. } => palette.text,
+        TzLabel::Unknown { .. } => RED_50,
+    };
+    (line, color)
 }
 
 /// Apply a precomputed UTC offset to `now.unix_secs` and decompose

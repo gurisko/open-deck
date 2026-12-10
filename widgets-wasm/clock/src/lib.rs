@@ -33,3 +33,5 @@ pub mod model;
 pub mod screens;
 
 pub use manifest_params::{ClockStyle, NumbersFontStyle, Params};
+
+bmc_wasm_sdk::intl_handle!();

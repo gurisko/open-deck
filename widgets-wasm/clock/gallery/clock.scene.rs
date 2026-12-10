@@ -106,7 +106,7 @@ fn face_stages(ctx: &mut SceneCtx, ui: &mut Ui, style: ClockStyle) {
             .map(|(bucket, label)| {
                 let view = fixtures::at_bucket(bucket, now, params.clone());
                 titled(label, bucket.design_size(), move || {
-                    clock_view(&view, &mut HandAngles::default())
+                    clock_view(&clock::intl(), &view, &mut HandAngles::default())
                 })
             }),
     );
@@ -143,7 +143,7 @@ fn bmm100(ctx: &mut SceneCtx, ui: &mut Ui) {
     let (width, height) = BMM100_VIEWPORT;
     let view = fixtures::rectangular(width, height, now, params);
     ctx.node_stage(ui, BMM100_VIEWPORT, move || {
-        clock_view(&view, &mut HandAngles::default())
+        clock_view(&clock::intl(), &view, &mut HandAngles::default())
     });
 }
 
@@ -156,6 +156,6 @@ fn bfm100(ctx: &mut SceneCtx, ui: &mut Ui) {
     let diameter =
         usize::try_from(BFM100_DIAMETER).expect("BUG: a round frame is a few hundred pixels");
     ctx.node_stage(ui, Round(diameter), move || {
-        clock_view(&view, &mut HandAngles::default())
+        clock_view(&clock::intl(), &view, &mut HandAngles::default())
     });
 }

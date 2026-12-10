@@ -28,8 +28,7 @@ use clocks::alarm::{AlarmAnchor, alarm_cell, alarm_row};
 use crate::manifest_params::Params;
 use crate::model::{ClockHandTransition, Frame};
 use crate::screens::parts::{
-    ClockPalette, TzLabel, f32_from_u32, font_weight, push_utc_offset, resolve_tz_for_label,
-    tz_offset,
+    ClockPalette, f32_from_u32, font_weight, resolve_tz_for_label, timezone_caption, tz_offset,
 };
 
 use super::{HandAngles, local_clock_components};
@@ -263,26 +262,8 @@ pub(crate) fn render(
         ));
     }
 
-    // Timezone label — single line "City (±HH:MM)".
-    // Unresolvable tz falls back to "(unknown)" and switches
-    // to the night-red colour so an operator typo is visible at a glance.
     if params.show_timezone {
-        let (line, tz_color) = match &label {
-            TzLabel::Resolved { city, offset_secs } => {
-                let mut s = String::with_capacity(city.len() + 10);
-                s.push_str(city);
-                s.push_str(" (");
-                push_utc_offset(&mut s, *offset_secs);
-                s.push(')');
-                (s, palette.text)
-            }
-            TzLabel::Unknown { city, .. } => {
-                let mut s = String::with_capacity(city.len() + 10);
-                s.push_str(city);
-                s.push_str(" (unknown)");
-                (s, RED_50)
-            }
-        };
+        let (line, tz_color) = timezone_caption(&label, palette);
         draws.push(Draw::text(
             centre_x,
             viewport_h * TIMEZONE_Y_FRACTION,

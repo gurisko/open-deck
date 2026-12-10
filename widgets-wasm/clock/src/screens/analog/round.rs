@@ -111,7 +111,12 @@ fn pick_size(variant: SizeVariant) -> &'static AnalogRoundSizeParams {
 
 // ── Render ─────────────────────────────────────────────────────────────
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "a face takes the view it draws piece by piece, as its siblings do"
+)]
 pub(crate) fn render(
+    intl: &Intl,
     now: SystemTime,
     params: &Params,
     frame: Frame,
@@ -159,6 +164,7 @@ pub(crate) fn render(
 
     if params.show_timezone {
         timezone_label(
+            intl,
             centre_x,
             dial_top_y,
             dial,
@@ -242,6 +248,7 @@ pub(crate) fn render(
     reason = "flat geometry helper that forwards explicit dial-space metrics"
 )]
 fn timezone_label(
+    intl: &Intl,
     centre_x: f32,
     dial_top_y: f32,
     dial: f32,
@@ -258,7 +265,14 @@ fn timezone_label(
             push_utc_offset(&mut s, *offset_secs);
             (city.clone(), s, palette.text)
         }
-        TzLabel::Unknown { city, .. } => (city.clone(), "unknown".to_owned(), RED_50),
+        TzLabel::Unknown { city, .. } => {
+            let unknown = format_message!(
+                intl,
+                default_message: "unknown",
+                description: "Clock widget, small red text inside the dial, under the name of a timezone the clock does not know, in place of its UTC offset",
+            );
+            (city.clone(), unknown, RED_50)
+        }
     };
     // Per-variant authored size scaled by `fit`, so the label keeps its
     // legible size at each variant's canonical viewport and only shrinks
