@@ -92,6 +92,18 @@ enum Face {
     InfoOverload,
 }
 
+impl Face {
+    /// The handle of the widget that draws this face,
+    /// so a scene shows the translations that widget ships.
+    fn intl(self) -> bmc_wasm_sdk::Intl {
+        match self {
+            Face::Mining => miner_info_mining::intl(),
+            Face::Geek => miner_info_geek::intl(),
+            Face::InfoOverload => miner_info_overload::intl(),
+        }
+    }
+}
+
 fn face_pick(ctx: &mut SceneCtx) -> Face {
     match ctx
         .select("Face", &["Mining", "Geek", "Info Overload"], 0)
@@ -123,10 +135,11 @@ fn rectangular(ctx: &mut SceneCtx, ui: &mut Ui) {
                 titled(label, (width, height), move || {
                     let data = miner(shown, Some(1.02));
                     let market = public(shown, price);
+                    let intl = &face.intl();
                     match face {
-                        Face::Mining => face::mining(&data),
-                        Face::Geek => face::geek(Panel::Small, &data, &market),
-                        Face::InfoOverload => face::info_overload(&data, &market),
+                        Face::Mining => face::mining(intl, &data),
+                        Face::Geek => face::geek(intl, Panel::Small, &data, &market),
+                        Face::InfoOverload => face::info_overload(intl, &data, &market),
                     }
                 })
             }),
@@ -144,10 +157,11 @@ fn bmm101(ctx: &mut SceneCtx, ui: &mut Ui) {
     ctx.node_stage(ui, BMM101_VIEWPORT, move || {
         let data = miner(shown, Some(1.02));
         let market = public(shown, price);
+        let intl = &face.intl();
         match face {
-            Face::Mining => face::bmm101::mining(&data),
-            Face::Geek => face::geek(Panel::Bmm101, &data, &market),
-            Face::InfoOverload => face::bmm101::info_overload(&data, &market),
+            Face::Mining => face::bmm101::mining(intl, &data),
+            Face::Geek => face::geek(intl, Panel::Bmm101, &data, &market),
+            Face::InfoOverload => face::bmm101::info_overload(intl, &data, &market),
         }
     });
 }
@@ -170,9 +184,9 @@ fn round_gauge(ctx: &mut SceneCtx, ui: &mut Ui) {
                 let market = public(shown, PriceMove::Up);
                 let at = round_size();
                 if geek {
-                    face::round::geek(at, &data, &market, false)
+                    face::round::geek(&Face::Geek.intl(), at, &data, &market, false)
                 } else {
-                    face::round::mining(at, &data, false)
+                    face::round::mining(&Face::Mining.intl(), at, &data, false)
                 }
             })
         }),
@@ -185,6 +199,10 @@ fn round_info_overload(ctx: &mut SceneCtx, ui: &mut Ui) {
     let price = price_move(ctx);
     system_settings(ctx);
     ctx.node_stage(ui, Round(ROUND_DIAMETER), move || {
-        face::round::info_overload(&miner(shown, Some(1.02)), &public(shown, price))
+        face::round::info_overload(
+            &Face::InfoOverload.intl(),
+            &miner(shown, Some(1.02)),
+            &public(shown, price),
+        )
     });
 }

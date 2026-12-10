@@ -889,6 +889,9 @@ dependencies = [
  "home-assistant",
  "home-assistant-tile",
  "miner-info",
+ "miner-info-geek",
+ "miner-info-mining",
+ "miner-info-overload",
  "photo-frame",
  "prices",
  "rodio",
@@ -4866,6 +4869,33 @@ dependencies = [
  "bmc-wasm-sdk",
  "mining",
  "prices",
+]
+
+[[package]]
+name = "miner-info-geek"
+version = "0.1.0"
+dependencies = [
+ "bmc-wasm-sdk",
+ "miner-info",
+ "mining",
+]
+
+[[package]]
+name = "miner-info-mining"
+version = "0.1.0"
+dependencies = [
+ "bmc-wasm-sdk",
+ "miner-info",
+ "mining",
+]
+
+[[package]]
+name = "miner-info-overload"
+version = "0.1.0"
+dependencies = [
+ "bmc-wasm-sdk",
+ "miner-info",
+ "mining",
 ]
 
 [[package]]

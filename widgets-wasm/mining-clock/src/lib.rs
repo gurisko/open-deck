@@ -57,6 +57,9 @@ use mining::bos::{AuthState, Placeholders, ReplyAction};
 use shared::clock_palette;
 
 #[cfg(target_arch = "wasm32")]
+bmc_wasm_sdk::intl_handle!();
+
+#[cfg(target_arch = "wasm32")]
 const STATS_REFRESH_MS: u32 = 5_000;
 
 #[cfg(target_arch = "wasm32")]
@@ -390,6 +393,7 @@ pub extern "C" fn render(delta_ms: u32) {
 
     let first_frame = FIRST_FRAME.replace(false);
     let root = analog::round::render(
+        &intl(),
         now,
         &params,
         variant,

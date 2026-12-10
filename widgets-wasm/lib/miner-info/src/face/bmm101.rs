@@ -42,66 +42,73 @@ const PRICE_SYMBOL_SIZE: u32 = 20;
 
 // The currency symbol rides in the amount's paragraph at its own size,
 // so the two share a baseline.
-fn price(public: &PublicData) -> Node {
+fn price(intl: &Intl, public: &PublicData) -> Node {
     paragraph(
         style!(size: PRICE_SIZE, weight: FontWeight::BOLD, color: WHITE),
-        format::money(public.btc_price).spans((), style!(size: PRICE_SYMBOL_SIZE)),
+        format::money(public.btc_price).spans(intl, (), style!(size: PRICE_SYMBOL_SIZE)),
     )
 }
 
-fn bitcoin_band(public: &PublicData, metrics: layout::BlockLayout) -> Node {
+fn bitcoin_band(intl: &Intl, public: &PublicData, metrics: layout::BlockLayout) -> Node {
     row(
         props!(cross_align: CrossAlign::Center),
         [
-            bitcoin_change(public.btc_change_24h, metrics),
+            bitcoin_change(intl, public.btc_change_24h, metrics),
             spacer(1.0),
             price_chart(&public.btc_price_history, CHART_WIDTH, CHART_HEIGHT),
             spacer(1.0),
-            price(public),
+            price(intl, public),
         ],
     )
 }
 
-fn info_overload_grid(miner: &MinerData, public: &PublicData) -> Node {
+fn info_overload_grid(intl: &Intl, miner: &MinerData, public: &PublicData) -> Node {
     let fields = layout::info_overload_fields(Panel::Bmm101);
     let metrics = layout::info_overload_layout(Panel::Bmm101);
     let rows = vec![
-        info_overload_primary_row(miner, public, fields, metrics),
-        info_overload_difficulty_row(public, metrics),
-        info_overload_bottom_row(miner, public, fields, metrics),
+        info_overload_primary_row(intl, miner, public, fields, metrics),
+        info_overload_difficulty_row(intl, public, metrics),
+        info_overload_bottom_row(intl, miner, public, fields, metrics),
     ];
     space_between_rows(rows, metrics)
 }
 
 #[must_use]
-pub fn info_overload(miner: &MinerData, public: &PublicData) -> Node {
+pub fn info_overload(intl: &Intl, miner: &MinerData, public: &PublicData) -> Node {
     let metrics = layout::info_overload_layout(Panel::Bmm101);
+    let title = format_message!(
+        intl,
+        default_message: "Miner Info - Info Overload",
+        description: "Miner Info widgets, the title over the Info Overload variant's readings: the widget's name and the variant's, as the web app names them",
+    );
     col(
         props!(background: BACKGROUND),
         [
             fixed_height(EDGE),
-            with_horizontal_padding(
-                title_row(&icons::INFO_OVERLOAD, "Miner Info - Info Overload"),
-                EDGE,
-            ),
+            with_horizontal_padding(title_row(&icons::INFO_OVERLOAD, &title), EDGE),
             fixed_height(TITLE_TO_BAND),
-            with_horizontal_padding(bitcoin_band(public, metrics), EDGE),
+            with_horizontal_padding(bitcoin_band(intl, public, metrics), EDGE),
             fixed_height(BAND_TO_RULE),
             with_horizontal_padding(rule(), EDGE),
-            info_overload_grid(miner, public),
+            info_overload_grid(intl, miner, public),
         ],
     )
 }
 
 /// The small panel's six readings in the frame's titled list.
 #[must_use]
-pub fn mining(miner: &MinerData) -> Node {
+pub fn mining(intl: &Intl, miner: &MinerData) -> Node {
     let sizes = layout::list_layout(Panel::Bmm101).text;
+    let title = format_message!(
+        intl,
+        default_message: "Miner Info - Mining",
+        description: "Miner Info widgets, the title over the Mining variant's readings: the widget's name and the variant's, as the web app names them",
+    );
     titled_lines(
         Panel::Bmm101,
         &icons::MINING,
-        "Miner Info - Mining",
-        mining_lines(miner, sizes),
+        &title,
+        mining_lines(intl, miner, sizes),
     )
 }
 
@@ -112,18 +119,22 @@ mod tests {
 
     use super::*;
 
-    use crate::face::test_support::texts;
+    use crate::face::test_support::{english, texts};
     use crate::fixtures::{PriceMove, Reported, miner, public};
 
     #[wasm_test]
     fn an_unknown_price_wears_no_symbol() {
-        let unknown = texts(&price(&public(Reported::Nothing, PriceMove::Up)));
-        assert_eq!(unknown, [format::NOT_AVAILABLE]);
+        let unknown = texts(&price(
+            &english(),
+            &public(Reported::Nothing, PriceMove::Up),
+        ));
+        assert_eq!(unknown, [format::NOT_AVAILABLE.default_message]);
     }
 
     #[wasm_test]
     fn the_price_sign_is_smaller_than_its_amount() {
-        let Node::Paragraph { spans, .. } = price(&public(Reported::All, PriceMove::Up)) else {
+        let known = public(Reported::All, PriceMove::Up);
+        let Node::Paragraph { spans, .. } = price(&english(), &known) else {
             panic!("BUG: the price is one paragraph");
         };
         let sizes: Vec<_> = spans
@@ -144,6 +155,7 @@ mod tests {
     #[wasm_test]
     fn the_grid_spreads_its_three_rows() {
         let Node::Column(props, grid) = info_overload_grid(
+            &english(),
             &miner(Reported::All, Some(1.02)),
             &public(Reported::All, PriceMove::Up),
         ) else {

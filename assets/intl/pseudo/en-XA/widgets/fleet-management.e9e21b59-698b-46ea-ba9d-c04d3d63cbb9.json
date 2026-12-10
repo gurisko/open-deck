@@ -4,6 +4,11 @@
     "translation": "[Ŧīḿḗḗ řȧȧƞɠḗḗ ƈǿǿṽḗḗřḗḗḓ ƀẏ ŧħḗḗ ħȧȧşħřȧȧŧḗḗ ƈħȧȧřŧş. Ȧ ƒīẋḗḗḓ ƞŭŭḿƀḗḗř ǿǿƒ ƥǿǿīƞŧş şƥȧȧƞş ŧħḗḗ řȧȧƞɠḗḗ, şǿǿ ȧȧ ŀǿǿƞɠḗḗř řȧȧƞɠḗḗ şȧȧḿƥŀḗḗş ŀḗḗşş ǿǿƒŧḗḗƞ.]",
     "description": "Fleet Management widget, the help for the setting “Chart time range” in the web app; a setting or account it names goes by its own entry's translation"
   },
+  "/lFBHeisD4": {
+    "source": "Bind a BOS account",
+    "translation": "[Ɓīƞḓ ȧȧ ƁǾŞ ȧȧƈƈǿǿŭŭƞŧ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
   "4DbUOmvpP9": {
     "source": "1 hour",
     "translation": "[1 ħǿǿŭŭř]",
@@ -39,6 +44,11 @@
     "translation": "[Ȧŧ-ȧȧ-ɠŀȧȧƞƈḗḗ ṽīḗḗẇ ǿǿƒ Ɓīŧƈǿǿīƞ ḿīƞḗḗřş ǿǿƞ ŧħḗḗ ŀǿǿƈȧȧŀ ƞḗḗŧẇǿǿřķ]",
     "description": "Fleet Management widget, the one-line description of it in the web app"
   },
+  "WqZFrFIal1": {
+    "source": "Bind one BOS account, not both",
+    "translation": "[Ɓīƞḓ ǿǿƞḗḗ ƁǾŞ ȧȧƈƈǿǿŭŭƞŧ, ƞǿǿŧ ƀǿǿŧħ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
   "Yv5KoPnY6M": {
     "source": "Fleet Management",
     "translation": "[Ƒŀḗḗḗḗŧ Ḿȧȧƞȧȧɠḗḗḿḗḗƞŧ]",
@@ -73,6 +83,11 @@
     "source": "Fleet name",
     "translation": "[Ƒŀḗḗḗḗŧ ƞȧȧḿḗḗ]",
     "description": "Fleet Management widget, the name of a setting in the web app"
+  },
+  "q3pyhJfgvu": {
+    "source": "Cannot authenticate",
+    "translation": "[Ƈȧȧƞƞǿǿŧ ȧȧŭŭŧħḗḗƞŧīƈȧȧŧḗḗ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
   },
   "vzmD9LlaI8": {
     "source": "The login of every BOS miner on the network. The username is root. Requires BOS 26.09 or newer.",

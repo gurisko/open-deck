@@ -24,11 +24,9 @@ use bmc_wasm_sdk::figure::{Affixed, Amount, Figure, Joined, NonEmptyText, SignAt
 use bmc_wasm_sdk::format::Change;
 use bmc_wasm_sdk::prelude::*;
 use bmc_wasm_sdk::types::{CurrencyDisplay, Hashvalue, Money, Ratio};
-use bmc_wasm_sdk::{IntoSpanStyle, Span, span};
+use bmc_wasm_sdk::{Intl, IntoSpanStyle, Message, Span, format_lazy, message_descriptor, span};
 
 use crate::model::{Availability, TemperatureRange};
-
-pub const NOT_AVAILABLE: &str = "N/A";
 
 /// Marks a reading as an estimate, ahead of the whole figure.
 const APPROXIMATE: &str = "~ ";
@@ -44,28 +42,26 @@ pub enum Reading {
     /// Figures the device language joins as one value,
     /// each unit styled apart.
     Joined(Joined),
-    /// Drawn whole, as `N/A` is.
+    /// Drawn whole.
     Text(String),
+    /// Drawn as `N/A`.
+    Missing,
 }
 
 impl Reading {
-    #[must_use]
-    pub fn missing() -> Self {
-        Self::Text(NOT_AVAILABLE.to_owned())
-    }
-
     /// The reading drawn whole, its unit styled as its number.
     #[must_use]
-    pub fn whole(self) -> Self {
-        Self::Text(self.into_text())
+    pub fn whole(self, intl: &Intl) -> Self {
+        Self::Text(self.into_text(intl))
     }
 
     #[must_use]
-    pub fn into_text(self) -> String {
+    pub fn into_text(self, intl: &Intl) -> String {
         match self {
             Self::Figure(written) => written.text(),
             Self::Joined(joined) => joined.text(),
             Self::Text(text) => text,
+            Self::Missing => format_lazy(intl, &NOT_AVAILABLE),
         }
     }
 
@@ -73,19 +69,25 @@ impl Reading {
     #[must_use]
     pub fn spans(
         self,
+        intl: &Intl,
         number: impl IntoSpanStyle + Copy,
         unit: impl IntoSpanStyle + Copy,
     ) -> Vec<Span> {
         match self {
             Self::Figure(written) => written.spans(number, unit),
             Self::Joined(joined) => joined.spans(number, unit),
-            Self::Text(text) => vec![span(text, number)],
+            whole @ (Self::Text(_) | Self::Missing) => vec![span(whole.into_text(intl), number)],
         }
     }
 }
 
+pub(crate) const NOT_AVAILABLE: Message = message_descriptor!(
+    default_message: "N/A",
+    description: "Miner Info widgets, in place of a number that is not known. Short: the largest of them is drawn 64 pixels high in the middle of a round screen, with room for three Latin letters or two Chinese characters",
+);
+
 /// `value` as `figure` asks for it,
-/// or `N/A` where there is none or the language cannot write it.
+/// or missing where there is none or the language cannot write it.
 #[must_use]
 pub(crate) fn reading<Q: Copy>(
     value: Availability<Q>,
@@ -94,14 +96,14 @@ pub(crate) fn reading<Q: Copy>(
     value
         .as_option()
         .and_then(|value| figure(*value).format())
-        .map_or_else(Reading::missing, Reading::Figure)
+        .map_or(Reading::Missing, Reading::Figure)
 }
 
 /// A change, a rise shown with its plus: `+1.82%`.
 #[must_use]
 pub(crate) fn signed_percent(value: Availability<Ratio>, decimals: usize) -> Reading {
     signed_change(value, decimals)
-        .map_or_else(Reading::missing, |change| Reading::Figure(change.written))
+        .map_or(Reading::Missing, |change| Reading::Figure(change.written))
 }
 
 /// [`signed_percent`] with which way it reads,
@@ -118,7 +120,7 @@ pub(crate) fn signed_change(value: Availability<Ratio>, decimals: usize) -> Opti
 pub(crate) fn approximate_percent(value: Availability<Ratio>, decimals: usize) -> Reading {
     match reading(value, |ratio| ratio.figure(decimals)) {
         Reading::Figure(written) => Reading::Figure(approximated(written)),
-        other @ (Reading::Joined(_) | Reading::Text(_)) => other,
+        other @ (Reading::Joined(_) | Reading::Text(_) | Reading::Missing) => other,
     }
 }
 
@@ -195,7 +197,7 @@ pub(crate) fn uptime(value: Availability<Duration>) -> Reading {
     value
         .as_option()
         .and_then(|uptime| uptime.format_joined(Width::Narrow))
-        .map_or_else(Reading::missing, Reading::Joined)
+        .map_or(Reading::Missing, Reading::Joined)
 }
 
 #[cfg(test)]
@@ -205,9 +207,10 @@ mod tests {
     use bmc_wasm_sdk::wasm_test;
 
     use super::*;
+    use crate::face::test_support::english;
 
     fn text(reading: Reading) -> String {
-        reading.into_text()
+        reading.into_text(&english())
     }
 
     #[wasm_test]
@@ -322,7 +325,7 @@ mod tests {
         const UNIT_SIZE: u32 = 12;
         let uptime = uptime(Availability::Available(Duration::from_hours(51)));
         let units: Vec<_> = uptime
-            .spans((), bmc_wasm_sdk::style!(size: UNIT_SIZE))
+            .spans(&english(), (), bmc_wasm_sdk::style!(size: UNIT_SIZE))
             .into_iter()
             .filter(|span| span.size == Some(UNIT_SIZE))
             .map(|span| span.text().unwrap_or_default().to_owned())
@@ -334,9 +337,15 @@ mod tests {
     fn a_missing_reading_is_not_available_alone() {
         assert_eq!(
             reading(Availability::<Ratio>::Unavailable, |ratio| ratio.figure(1)),
-            Reading::missing()
+            Reading::Missing
         );
-        assert_eq!(text(uptime(Availability::Failed)), NOT_AVAILABLE);
-        assert_eq!(text(money(Availability::Unavailable)), NOT_AVAILABLE);
+        assert_eq!(
+            text(uptime(Availability::Failed)),
+            NOT_AVAILABLE.default_message
+        );
+        assert_eq!(
+            text(money(Availability::Unavailable)),
+            NOT_AVAILABLE.default_message
+        );
     }
 }

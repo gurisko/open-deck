@@ -4,6 +4,11 @@
     "translation": "[Ŧīḿḗḗẑǿǿƞḗḗ ŧǿǿ ḓīşƥŀȧȧẏ ŧħḗḗ ƈŀǿǿƈķ īƞ. Ḓḗḗƒȧȧŭŭŀŧş ŧǿǿ ŧħḗḗ şẏşŧḗḗḿ ŧīḿḗḗẑǿǿƞḗḗ.]",
     "description": "Mining Clock widget, the help for the setting “Timezone” in the web app; a setting or account it names goes by its own entry's translation"
   },
+  "/lFBHeisD4": {
+    "source": "Bind a BOS account",
+    "translation": "[Ɓīƞḓ ȧȧ ƁǾŞ ȧȧƈƈǿǿŭŭƞŧ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
   "2UvebVD41i": {
     "source": "Local BOS token",
     "translation": "[Ŀǿǿƈȧȧŀ ƁǾŞ ŧǿǿķḗḗƞ]",
@@ -34,6 +39,11 @@
     "translation": "[Ƞŭŭḿƀḗḗřş ƒǿǿƞŧ şŧẏŀḗḗ]",
     "description": "Mining Clock widget, the name of a setting in the web app"
   },
+  "Kvf571PS/6": {
+    "source": "unknown",
+    "translation": "[ŭŭƞķƞǿǿẇƞ]",
+    "description": "Mining Clock widget, small red text inside the dial, under the name of a timezone the clock does not know, in place of its UTC offset"
+  },
   "QtbgwsuXJn": {
     "source": "BOS REST API base URL of a remote miner, e.g. http://10.0.0.5/api/v1. Used only with Remote miner login; keep http://localhost/api/v1 for this display''s miner.",
     "translation": "[ƁǾŞ ŘḖŞŦ ȦƤĪ ƀȧȧşḗḗ ŬŘĿ ǿǿƒ ȧȧ řḗḗḿǿǿŧḗḗ ḿīƞḗḗř, ḗḗ.ɠ. ħŧŧƥ://10.0.0.5/ȧȧƥī/ṽ1. Ŭşḗḗḓ ǿǿƞŀẏ ẇīŧħ Řḗḗḿǿǿŧḗḗ ḿīƞḗḗř ŀǿǿɠīƞ; ķḗḗḗḗƥ ħŧŧƥ://ŀǿǿƈȧȧŀħǿǿşŧ/ȧȧƥī/ṽ1 ƒǿǿř ŧħīş ḓīşƥŀȧȧẏ''ş ḿīƞḗḗř.]",
@@ -49,6 +59,11 @@
     "translation": "[Ƒǿǿƞŧ ẇḗḗīɠħŧ ǿǿƒ ƈŀǿǿƈķ ƞŭŭḿḗḗřȧȧŀş]",
     "description": "Mining Clock widget, the help for the setting “Numbers font style” in the web app; a setting or account it names goes by its own entry's translation"
   },
+  "TfxJyR//Mw": {
+    "source": "N/A",
+    "translation": "[Ƞ/Ȧ]",
+    "description": "Mining Clock widget, curved along a ring around the dial, in place of the number in the miner's hashrate or power when it is not known; its unit follows, such as N/A TH/s. Short"
+  },
   "UJ54Lge4+d": {
     "source": "Remote miner login",
     "translation": "[Řḗḗḿǿǿŧḗḗ ḿīƞḗḗř ŀǿǿɠīƞ]",
@@ -58,6 +73,11 @@
     "source": "For the miner this display belongs to. Bind the Local BOS API account; the Miner URL is then ignored. Leave Remote miner login unbound.",
     "translation": "[Ƒǿǿř ŧħḗḗ ḿīƞḗḗř ŧħīş ḓīşƥŀȧȧẏ ƀḗḗŀǿǿƞɠş ŧǿǿ. Ɓīƞḓ ŧħḗḗ Ŀǿǿƈȧȧŀ ƁǾŞ ȦƤĪ ȧȧƈƈǿǿŭŭƞŧ; ŧħḗḗ Ḿīƞḗḗř ŬŘĿ īş ŧħḗḗƞ īɠƞǿǿřḗḗḓ. Ŀḗḗȧȧṽḗḗ Řḗḗḿǿǿŧḗḗ ḿīƞḗḗř ŀǿǿɠīƞ ŭŭƞƀǿǿŭŭƞḓ.]",
     "description": "Mining Clock widget, the help under the account picker “Local BOS token” in the web app"
+  },
+  "WqZFrFIal1": {
+    "source": "Bind one BOS account, not both",
+    "translation": "[Ɓīƞḓ ǿǿƞḗḗ ƁǾŞ ȧȧƈƈǿǿŭŭƞŧ, ƞǿǿŧ ƀǿǿŧħ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
   },
   "aKw+JC+Run": {
     "source": "Display the second hand",
@@ -93,6 +113,11 @@
     "source": "Display the date inside the analog dial",
     "translation": "[Ḓīşƥŀȧȧẏ ŧħḗḗ ḓȧȧŧḗḗ īƞşīḓḗḗ ŧħḗḗ ȧȧƞȧȧŀǿǿɠ ḓīȧȧŀ]",
     "description": "Mining Clock widget, the help for the setting “Show date” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "q3pyhJfgvu": {
+    "source": "Cannot authenticate",
+    "translation": "[Ƈȧȧƞƞǿǿŧ ȧȧŭŭŧħḗḗƞŧīƈȧȧŧḗḗ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
   },
   "q68cA3I/6s": {
     "source": "Regular",

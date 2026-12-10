@@ -133,6 +133,10 @@ halving-countdown = { path = "../widgets-wasm/halving-countdown" }
 home-assistant = { path = "../widgets-wasm/lib/home-assistant", features = ["testing"] }
 home-assistant-tile = { path = "../widgets-wasm/home-assistant-tile" }
 miner-info = { path = "../widgets-wasm/lib/miner-info" }
+# Each words the `miner-info` scenes of its own face, as that widget does on a device.
+miner-info-geek = { path = "../widgets-wasm/miner-info-geek" }
+miner-info-mining = { path = "../widgets-wasm/miner-info-mining" }
+miner-info-overload = { path = "../widgets-wasm/miner-info-overload" }
 photo-frame = { path = "../widgets-wasm/photo-frame", features = ["scene"] }
 prices = { path = "../widgets-wasm/lib/prices" }
 spacex-launch = { path = "../widgets-wasm/spacex-launch" }
@@ -181,6 +185,9 @@ ignored = [
     "home-assistant",
     "home-assistant-tile",
     "miner-info",
+    "miner-info-geek",
+    "miner-info-mining",
+    "miner-info-overload",
     "photo-frame",
     "prices",
     "spacex-launch",

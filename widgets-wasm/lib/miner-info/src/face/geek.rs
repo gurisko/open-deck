@@ -22,27 +22,39 @@
 //! BTC price, in the titled list the BMM101 frame draws; the small panel gets
 //! the same list at its own type size.
 
-use bmc_wasm_sdk::Node;
+use bmc_wasm_sdk::{Intl, Node, format_message};
 
-use super::{hashrate, icons, ip_line, power, text_line, titled_lines};
-use crate::format;
+use super::{hashrate, icons, ip_line, label, power, text_line, titled_lines};
+use crate::format::{self, Reading};
 use crate::layout::{self, Panel};
 use crate::model::{MinerData, PublicData};
 
 #[must_use]
-pub fn geek(panel: Panel, miner: &MinerData, public: &PublicData) -> Node {
+pub fn geek(intl: &Intl, panel: Panel, miner: &MinerData, public: &PublicData) -> Node {
     let sizes = layout::list_layout(panel).text;
+    let line = |name: String, value: Reading| text_line(intl, name, value, sizes);
+    let title = format_message!(
+        intl,
+        default_message: "Miner Info - Geek",
+        description: "Miner Info widgets, the title over the Geek variant's readings: the widget's name and the variant's, as the web app names them",
+    );
     titled_lines(
         panel,
         &icons::GEEK,
-        "Miner Info - Geek",
+        &title,
         vec![
-            text_line("Current Hashrate", hashrate(miner), sizes),
-            text_line("Temperature", format::temperature(miner.temperature), sizes),
-            text_line("Power Consumption", power(miner), sizes),
-            text_line("Miner Uptime", format::uptime(miner.uptime), sizes),
-            ip_line(miner, sizes),
-            text_line("BTC Price", format::money(public.btc_price).whole(), sizes),
+            line(label::current_hashrate(intl), hashrate(miner)),
+            line(
+                label::temperature(intl),
+                format::temperature(miner.temperature),
+            ),
+            line(label::power_consumption(intl), power(miner)),
+            line(label::uptime(intl), format::uptime(miner.uptime)),
+            ip_line(intl, miner, sizes),
+            line(
+                label::btc_price(intl),
+                format::money(public.btc_price).whole(intl),
+            ),
         ],
     )
 }

@@ -30,7 +30,7 @@ use bmc_wasm_sdk::*;
 
 use super::{
     BACKGROUND, RenderSize, VALUE, epoch_progress, fees, fixed_height, fixed_width, hashrate,
-    icons, info_overload_header, power, text_block,
+    icons, info_overload_header, label, power, text_block,
 };
 use crate::format::{self, Reading};
 use crate::layout;
@@ -130,7 +130,7 @@ fn px(v: u32) -> f32 {
 }
 
 struct ClusterSpec {
-    label: &'static str,
+    label: String,
     value: Reading,
 }
 
@@ -283,12 +283,12 @@ struct CenterReading {
 }
 
 /// A missing reading keeps the unit, which says what the gauge measures.
-fn center_reading(hashrate: Availability<Hashrate>) -> CenterReading {
+fn center_reading(intl: &Intl, hashrate: Availability<Hashrate>) -> CenterReading {
     let written = |hashrate: Hashrate| hashrate.figure(2).format();
     let reading = hashrate.as_option().and_then(|hashrate| written(*hashrate));
     let number = reading
         .as_ref()
-        .map_or_else(|| format::NOT_AVAILABLE.to_owned(), signed_digits);
+        .map_or_else(|| format_lazy(intl, &format::NOT_AVAILABLE), signed_digits);
     let unit = reading.or_else(|| written(Hashrate::from_terahashes_per_second(0.0)));
     let (before, after) = unit.map_or((None, None), |unit| (unit.before, unit.after));
     CenterReading {
@@ -315,6 +315,7 @@ fn signed_digits(written: &Affixed) -> String {
 // Vertically the value+label group is centered as a unit,
 // leaving the value a little above dead-center, matching the design.
 fn center_node(
+    intl: &Intl,
     cx: f32,
     cy: f32,
     scale: f32,
@@ -330,7 +331,7 @@ fn center_node(
         number,
         before,
         after,
-    } = center_reading(hashrate);
+    } = center_reading(intl, hashrate);
     let value = text(
         number,
         style!(size: HASHRATE_SIZE, weight: FontWeight::BOLD, color: VALUE, line_height: 1.0),
@@ -370,7 +371,7 @@ fn center_node(
             spacer(1.0),
             value_row,
             text(
-                "Hashrate",
+                label::hashrate(intl),
                 style!(size: STATUS_SIZE, weight: FontWeight::REGULAR, color: style(state).status_color),
             ),
             spacer(1.0),
@@ -387,7 +388,12 @@ fn center_node(
 // the group height below center; the caption sits at that edge, snug under
 // the label (the label and caption line-height padding supply the visible gap),
 // derived from the same constants the group uses so the two stay aligned across scales.
-fn center_caption(cx: f32, cy: f32, scale: f32) -> Node {
+fn center_caption(intl: &Intl, cx: f32, cy: f32, scale: f32) -> Node {
+    let caption = format_message!(
+        intl,
+        default_message: "1 min",
+        description: "Miner Info widgets, small text under the label “Hashrate” on a round screen: the hashrate is the average of the last minute",
+    );
     let cell_w = CENTER_CELL_W * scale;
     let group_half =
         f32::midpoint(px(HASHRATE_SIZE), px(STATUS_SIZE)) + CENTER_LABEL_GAP * scale / 2.0;
@@ -400,7 +406,7 @@ fn center_caption(cx: f32, cy: f32, scale: f32) -> Node {
             cross_align: CrossAlign::Center
         ),
         [text(
-            "1 min",
+            caption,
             style!(size: CAPTION_SIZE, weight: FontWeight::REGULAR, color: LABEL_GRAY),
         )],
     )
@@ -463,7 +469,7 @@ fn chip_header(cx: f32, cy: f32, scale: f32, model: &str, count: usize) -> Node 
 // the quadrant center and the known cell size, so the group lands centered
 // on the point without measuring any text. Overlaid on the gauge canvas
 // as an absolute child of the root.
-fn cluster_node(center_px: (f32, f32), scale: f32, spec: ClusterSpec) -> Node {
+fn cluster_node(intl: &Intl, center_px: (f32, f32), scale: f32, spec: ClusterSpec) -> Node {
     let cell_w = CLUSTER_CELL_W * scale;
     let cell_h = CLUSTER_CELL_H * scale;
     let inset_left = center_px.0 - cell_w / 2.0;
@@ -473,6 +479,7 @@ fn cluster_node(center_px: (f32, f32), scale: f32, spec: ClusterSpec) -> Node {
     let value = paragraph(
         style!(size: CLUSTER_VALUE_SIZE, weight: FontWeight::REGULAR, color: VALUE),
         spec.value.spans(
+            intl,
             style!(weight: FontWeight::SEMIBOLD),
             style!(size: CLUSTER_UNIT_SIZE),
         ),
@@ -507,6 +514,7 @@ fn native_to_px(cx: f32, cy: f32, scale: f32, native: (f32, f32)) -> (f32, f32) 
 }
 
 fn gauge_screen(
+    intl: &Intl,
     size: RenderSize,
     g: &Gauge,
     hashrate: Availability<Hashrate>,
@@ -527,8 +535,8 @@ fn gauge_screen(
 
     let mut children = vec![
         canvas(props!(width: w, height: h), draws),
-        center_node(cx, cy, scale, hashrate, g.state),
-        center_caption(cx, cy, scale),
+        center_node(intl, cx, cy, scale, hashrate, g.state),
+        center_caption(intl, cx, cy, scale),
     ];
     if let Some((model, count)) = chip {
         children.push(chip_header(cx, cy, scale, model, count));
@@ -536,6 +544,7 @@ fn gauge_screen(
     let centers = [TL_CENTER, TR_CENTER, BL_CENTER, BR_CENTER];
     for (center, spec) in centers.into_iter().zip(clusters) {
         children.push(cluster_node(
+            intl,
             native_to_px(cx, cy, scale, center),
             scale,
             spec,
@@ -570,28 +579,29 @@ fn chip_header_data(miner: &MinerData) -> Option<(&str, usize)> {
 }
 
 #[must_use]
-pub fn mining(size: RenderSize, miner: &MinerData, seed_gauge: bool) -> Node {
+pub fn mining(intl: &Intl, size: RenderSize, miner: &MinerData, seed_gauge: bool) -> Node {
     let g = seeded_gauge(miner, seed_gauge);
     gauge_screen(
+        intl,
         size,
         &g,
         miner.hashrate,
         chip_header_data(miner),
         [
             ClusterSpec {
-                label: "Power Cons.",
+                label: label::power_consumption_in_quadrant(intl),
                 value: power(miner),
             },
             ClusterSpec {
-                label: "MCR",
+                label: label::mcr(intl),
                 value: format::reading(miner.mcr, |mcr| mcr.figure(1)),
             },
             ClusterSpec {
-                label: "Temperature",
+                label: label::temperature(intl),
                 value: format::chip_temperature(miner.temperature),
             },
             ClusterSpec {
-                label: "Fan Speed",
+                label: label::fan_speed(intl),
                 value: format::reading(miner.fan_speed, |speed| speed.figure(0)),
             },
         ],
@@ -599,28 +609,40 @@ pub fn mining(size: RenderSize, miner: &MinerData, seed_gauge: bool) -> Node {
 }
 
 #[must_use]
-pub fn geek(size: RenderSize, miner: &MinerData, public: &PublicData, seed_gauge: bool) -> Node {
+pub fn geek(
+    intl: &Intl,
+    size: RenderSize,
+    miner: &MinerData,
+    public: &PublicData,
+    seed_gauge: bool,
+) -> Node {
     let g = seeded_gauge(miner, seed_gauge);
+    let efficiency = format_message!(
+        intl,
+        default_message: "Efficiency",
+        description: "Miner Info widgets, the label under the miner's power efficiency, such as 18.5 J/TH, in a quarter of a round screen",
+    );
     gauge_screen(
+        intl,
         size,
         &g,
         miner.hashrate,
         chip_header_data(miner),
         [
             ClusterSpec {
-                label: "Power Cons.",
+                label: label::power_consumption_in_quadrant(intl),
                 value: power(miner),
             },
             ClusterSpec {
-                label: "Efficiency",
+                label: efficiency,
                 value: format::reading(miner.efficiency, |efficiency| efficiency.figure(1)),
             },
             ClusterSpec {
-                label: "Temperature",
+                label: label::temperature(intl),
                 value: format::chip_temperature(miner.temperature),
             },
             ClusterSpec {
-                label: "BTC Price",
+                label: label::btc_price(intl),
                 value: format::money(public.btc_price),
             },
         ],
@@ -667,46 +689,52 @@ fn left_shifted_block_row(
 }
 
 #[must_use]
-pub fn info_overload(miner: &MinerData, public: &PublicData) -> Node {
+pub fn info_overload(intl: &Intl, miner: &MinerData, public: &PublicData) -> Node {
     let metrics = layout::info_overload_layout(layout::Panel::Round);
+    let block = |name: String, value: Reading| text_block(intl, name, value, metrics);
 
     let top_edge = centered_block_row(
         vec![
-            text_block(
-                "Est. Diff. Adjust.",
+            block(
+                label::estimated_adjustment(intl),
                 format::signed_percent(public.est_diff_adjust, 2),
-                metrics,
             ),
-            text_block(
-                "Prev. Diff. Adjust.",
+            block(
+                label::previous_adjustment(intl),
                 format::signed_percent(public.prev_diff_adjust, 2),
-                metrics,
             ),
         ],
         metrics,
     );
 
     let bottom_edge = centered_block_row(
-        vec![text_block(
-            "Hashvalue",
+        vec![block(
+            label::hashvalue(intl),
             format::hashvalue(public.hashvalue),
-            metrics,
         )],
         metrics,
     );
 
     let upper = left_shifted_block_row(
-        text_block("Hashrate", hashrate(miner), metrics),
-        text_block("Power Consump.", power(miner), metrics),
-        text_block("Block Height", format::count(public.block_height), metrics),
+        block(label::hashrate(intl), hashrate(miner)),
+        block(label::power_consumption_in_block(intl), power(miner)),
+        block(
+            label::block_height(intl),
+            format::count(public.block_height),
+        ),
         metrics,
         INFO_LEFT_SHIFT,
     );
 
+    let epoch = format_message!(
+        intl,
+        default_message: "Epoch Prog.",
+        description: "Miner Info widgets, the label above how much of Bitcoin's difficulty epoch has passed, a percentage; shortened to fit about 90 pixels at the edge of a round screen",
+    );
     let lower = left_shifted_block_row(
-        text_block("Miner Uptime", format::uptime(miner.uptime), metrics),
-        text_block("Fees (144 Blocks)", fees(public), metrics),
-        text_block("Epoch Prog.", epoch_progress(public), metrics),
+        block(label::uptime(intl), format::uptime(miner.uptime)),
+        block(label::fees(intl), fees(public)),
+        block(epoch, epoch_progress(public)),
         metrics,
         INFO_LEFT_SHIFT,
     );
@@ -719,7 +747,7 @@ pub fn info_overload(miner: &MinerData, public: &PublicData) -> Node {
             fixed_height(BAND_GAP),
             upper,
             fixed_height(BAND_GAP),
-            info_overload_header(public, true, metrics),
+            info_overload_header(intl, public, true, metrics),
             fixed_height(BAND_GAP),
             lower,
             fixed_height(BAND_GAP),
@@ -734,12 +762,14 @@ mod tests {
     use bmc_wasm_sdk::wasm_test;
 
     use super::*;
+    use crate::face::test_support::english;
 
     #[wasm_test]
     fn the_center_number_leaves_its_unit_to_a_slot() {
-        let reading = center_reading(Availability::Available(
-            Hashrate::from_terahashes_per_second(-1.2),
-        ));
+        let reading = center_reading(
+            &english(),
+            Availability::Available(Hashrate::from_terahashes_per_second(-1.2)),
+        );
         assert_eq!(
             reading,
             CenterReading {
@@ -753,9 +783,9 @@ mod tests {
     #[wasm_test]
     fn a_missing_center_reading_keeps_its_unit() {
         assert_eq!(
-            center_reading(Availability::Unavailable),
+            center_reading(&english(), Availability::Unavailable),
             CenterReading {
-                number: format::NOT_AVAILABLE.to_owned(),
+                number: format::NOT_AVAILABLE.default_message.to_owned(),
                 before: None,
                 after: Some("TH/s".to_owned()),
             }

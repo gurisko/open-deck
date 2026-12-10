@@ -4,6 +4,11 @@
     "translation": "[Ħȧȧŀṽīƞɠ Ƈǿǿŭŭƞŧḓǿǿẇƞ]",
     "description": "Halving Countdown widget, its name in the web app, kept as written where it is a product's"
   },
+  "/lFBHeisD4": {
+    "source": "Bind a BOS account",
+    "translation": "[Ɓīƞḓ ȧȧ ƁǾŞ ȧȧƈƈǿǿŭŭƞŧ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
   "KLCrbJS6j0": {
     "source": "Bold",
     "translation": "[Ɓǿǿŀḓ]",
@@ -19,6 +24,11 @@
     "translation": "[Ƒǿǿƞŧ ẇḗḗīɠħŧ ǿǿƒ ŧħḗḗ ƈǿǿŭŭƞŧḓǿǿẇƞ ƞŭŭḿḗḗřȧȧŀş]",
     "description": "Halving Countdown widget, the help for the setting “Numbers font style” in the web app; a setting or account it names goes by its own entry's translation"
   },
+  "WqZFrFIal1": {
+    "source": "Bind one BOS account, not both",
+    "translation": "[Ɓīƞḓ ǿǿƞḗḗ ƁǾŞ ȧȧƈƈǿǿŭŭƞŧ, ƞǿǿŧ ƀǿǿŧħ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
   "Yr6rIsHYSb": {
     "source": "Countdown to the next Bitcoin halving, with predicted date and blocks remaining",
     "translation": "[Ƈǿǿŭŭƞŧḓǿǿẇƞ ŧǿǿ ŧħḗḗ ƞḗḗẋŧ Ɓīŧƈǿǿīƞ ħȧȧŀṽīƞɠ, ẇīŧħ ƥřḗḗḓīƈŧḗḗḓ ḓȧȧŧḗḗ ȧȧƞḓ ƀŀǿǿƈķş řḗḗḿȧȧīƞīƞɠ]",
@@ -28,6 +38,11 @@
     "source": "Semi-bold",
     "translation": "[Şḗḗḿī-ƀǿǿŀḓ]",
     "description": "Halving Countdown widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "q3pyhJfgvu": {
+    "source": "Cannot authenticate",
+    "translation": "[Ƈȧȧƞƞǿǿŧ ȧȧŭŭŧħḗḗƞŧīƈȧȧŧḗḗ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
   },
   "q68cA3I/6s": {
     "source": "Regular",

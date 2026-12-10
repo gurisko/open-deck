@@ -37,6 +37,8 @@ use miner_info::layout::{self, Panel};
 #[cfg(target_arch = "wasm32")]
 use mining::bos::{AuthMode, Placeholders};
 
+bmc_wasm_sdk::intl_handle!();
+
 #[cfg(target_arch = "wasm32")]
 fn auth_mode() -> AuthMode {
     let bound = credentials::current();
@@ -109,12 +111,13 @@ pub extern "C" fn render(_delta_ms: u32) {
     let viewport = widget_viewport();
     let (miner, public, auth) = engine::frame();
     let panel = layout::classify(viewport);
+    let intl = &intl();
     let root = match panel {
-        Panel::Round => face::round::info_overload(&miner, &public),
-        Panel::Bmm101 => face::bmm101::info_overload(&miner, &public),
-        Panel::Small => face::info_overload(&miner, &public),
+        Panel::Round => face::round::info_overload(intl, &miner, &public),
+        Panel::Bmm101 => face::bmm101::info_overload(intl, &miner, &public),
+        Panel::Small => face::info_overload(intl, &miner, &public),
     };
-    let overlay = engine::overlay(engine::View::InfoOverload, panel, &auth);
-    let root = mining::overlay::apply_overlay(root, overlay, viewport.shape);
+    let overlay = engine::overlay(intl, engine::View::InfoOverload, panel, &auth);
+    let root = mining::overlay::apply_overlay(intl, root, overlay, viewport.shape);
     let _ = render_ui(viewport.width, viewport.height, root);
 }

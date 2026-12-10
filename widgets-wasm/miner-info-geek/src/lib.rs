@@ -38,6 +38,8 @@ use miner_info::layout::{self, Panel};
 #[cfg(target_arch = "wasm32")]
 use mining::bos::{AuthMode, Placeholders};
 
+bmc_wasm_sdk::intl_handle!();
+
 #[cfg(target_arch = "wasm32")]
 fn auth_mode() -> AuthMode {
     let bound = credentials::current();
@@ -117,12 +119,13 @@ pub extern "C" fn render(_delta_ms: u32) {
     // A gauge seeds from a single lit tick
     // so the host animates the real fill in from an empty-ish baseline.
     let seed_gauge = engine::View::Geek.draws_gauge(panel) && engine::take_first_frame();
+    let intl = &intl();
     let root = match panel {
-        Panel::Round => face::round::geek(size, &miner, &public, seed_gauge),
-        Panel::Small | Panel::Bmm101 => face::geek(panel, &miner, &public),
+        Panel::Round => face::round::geek(intl, size, &miner, &public, seed_gauge),
+        Panel::Small | Panel::Bmm101 => face::geek(intl, panel, &miner, &public),
     };
-    let overlay = engine::overlay(engine::View::Geek, panel, &auth);
-    let root = mining::overlay::apply_overlay(root, overlay, viewport.shape);
+    let overlay = engine::overlay(intl, engine::View::Geek, panel, &auth);
+    let root = mining::overlay::apply_overlay(intl, root, overlay, viewport.shape);
     let _ = render_ui(viewport.width, viewport.height, root);
     // The seeded frame is not the reading, so ask for the one that is.
     if seed_gauge {

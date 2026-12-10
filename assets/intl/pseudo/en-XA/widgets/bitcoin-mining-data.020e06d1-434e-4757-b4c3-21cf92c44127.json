@@ -4,9 +4,24 @@
     "translation": "[Ɓīŧƈǿǿīƞ ƞḗḗŧẇǿǿřķ ḓīƒƒīƈŭŭŀŧẏ, ħȧȧşħřȧȧŧḗḗ, ƒḗḗḗḗş, řḗḗṽḗḗƞŭŭḗḗ, ȧȧƞḓ ḿȧȧřķḗḗŧ ḓȧȧŧȧȧ]",
     "description": "Bitcoin Mining Data widget, the one-line description of it in the web app"
   },
+  "/lFBHeisD4": {
+    "source": "Bind a BOS account",
+    "translation": "[Ɓīƞḓ ȧȧ ƁǾŞ ȧȧƈƈǿǿŭŭƞŧ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
   "JETtHQUF9G": {
     "source": "Bitcoin Mining Data",
     "translation": "[Ɓīŧƈǿǿīƞ Ḿīƞīƞɠ Ḓȧȧŧȧȧ]",
     "description": "Bitcoin Mining Data widget, its name in the web app, kept as written where it is a product's"
+  },
+  "WqZFrFIal1": {
+    "source": "Bind one BOS account, not both",
+    "translation": "[Ɓīƞḓ ǿǿƞḗḗ ƁǾŞ ȧȧƈƈǿǿŭŭƞŧ, ƞǿǿŧ ƀǿǿŧħ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
+  "q3pyhJfgvu": {
+    "source": "Cannot authenticate",
+    "translation": "[Ƈȧȧƞƞǿǿŧ ȧȧŭŭŧħḗḗƞŧīƈȧȧŧḗḗ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
   }
 }

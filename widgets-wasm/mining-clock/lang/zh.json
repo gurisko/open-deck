@@ -1,0 +1,137 @@
+{
+  "/F1iewT5FL": {
+    "source": "Timezone to display the clock in. Defaults to the system timezone.",
+    "translation": "时钟显示的时区，默认为系统时区。",
+    "description": "Mining Clock widget, the help for the setting “Timezone” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "/lFBHeisD4": {
+    "source": "Bind a BOS account",
+    "translation": "请绑定 BOS 账户",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
+  "2UvebVD41i": {
+    "source": "Local BOS token",
+    "translation": "本地 BOS 令牌",
+    "description": "Mining Clock widget, the label of an account picker in the web app"
+  },
+  "3cc08h4inN": {
+    "source": "For a miner elsewhere on your network. Bind an account with the miner''s password; the username is always root. Set the Miner URL to its API. Leave Local BOS token unbound.",
+    "translation": "用于网络中的其他矿机。请绑定保存该矿机密码的账户，用户名始终为 root，并将“矿机 URL”设为该矿机的 API 地址。“本地 BOS 令牌”请保持未绑定。",
+    "description": "Mining Clock widget, the help under the account picker “Remote miner login” in the web app"
+  },
+  "91vsxS1Zy0": {
+    "source": "Analog clock with live miner hashrate and power rings for BFM100",
+    "translation": "适用于 BFM100 的指针式时钟，以圆环实时显示矿机的算力和功耗",
+    "description": "Mining Clock widget, the one-line description of it in the web app"
+  },
+  "9J7QnTmbK6": {
+    "source": "Mining Clock",
+    "translation": "挖矿时钟",
+    "description": "Mining Clock widget, its name in the web app, kept as written where it is a product's"
+  },
+  "KLCrbJS6j0": {
+    "source": "Bold",
+    "translation": "粗体",
+    "description": "Mining Clock widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "Klc1QdZEAE": {
+    "source": "Numbers font style",
+    "translation": "数字字体样式",
+    "description": "Mining Clock widget, the name of a setting in the web app"
+  },
+  "Kvf571PS/6": {
+    "source": "unknown",
+    "translation": "未知",
+    "description": "Mining Clock widget, small red text inside the dial, under the name of a timezone the clock does not know, in place of its UTC offset"
+  },
+  "QtbgwsuXJn": {
+    "source": "BOS REST API base URL of a remote miner, e.g. http://10.0.0.5/api/v1. Used only with Remote miner login; keep http://localhost/api/v1 for this display''s miner.",
+    "translation": "远程矿机的 BOS REST API 基础 URL，例如 http://10.0.0.5/api/v1 。仅与“远程矿机登录”搭配使用；如为本显示屏所属的矿机，请保留 http://localhost/api/v1 。",
+    "description": "Mining Clock widget, the help for the setting “Miner URL” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "STN0zj6+lW": {
+    "source": "Miner URL",
+    "translation": "矿机 URL",
+    "description": "Mining Clock widget, the name of a setting in the web app"
+  },
+  "TflxqJVYex": {
+    "source": "Font weight of clock numerals",
+    "translation": "时钟数字的字体粗细",
+    "description": "Mining Clock widget, the help for the setting “Numbers font style” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "TfxJyR//Mw": {
+    "source": "N/A",
+    "translation": "暂无",
+    "description": "Mining Clock widget, curved along a ring around the dial, in place of the number in the miner's hashrate or power when it is not known; its unit follows, such as N/A TH/s. Short"
+  },
+  "UJ54Lge4+d": {
+    "source": "Remote miner login",
+    "translation": "远程矿机登录",
+    "description": "Mining Clock widget, the label of an account picker in the web app"
+  },
+  "UzQrkf1nuF": {
+    "source": "For the miner this display belongs to. Bind the Local BOS API account; the Miner URL is then ignored. Leave Remote miner login unbound.",
+    "translation": "用于本显示屏所属的矿机。请绑定 Local BOS API 账户，此时“矿机 URL”将被忽略。“远程矿机登录”请保持未绑定。",
+    "description": "Mining Clock widget, the help under the account picker “Local BOS token” in the web app"
+  },
+  "WqZFrFIal1": {
+    "source": "Bind one BOS account, not both",
+    "translation": "只能绑定一个 BOS 账户",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
+  "aKw+JC+Run": {
+    "source": "Display the second hand",
+    "translation": "显示秒针",
+    "description": "Mining Clock widget, the help for the setting “Show seconds” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "aoUQLqcWGA": {
+    "source": "Display the timezone label",
+    "translation": "显示时区标签",
+    "description": "Mining Clock widget, the help for the setting “Show timezone” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "htFEBarc3Z": {
+    "source": "Semi-bold",
+    "translation": "半粗体",
+    "description": "Mining Clock widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "il2/R1cc4H": {
+    "source": "Reads one miner''s BOS REST API. Only Braiins OS miners serve this API.\n\n**The miner this display belongs to:** bind **Local BOS token** to the *Local BOS API* account and keep the Miner URL at `http://localhost/api/v1`. No password is needed, and the widget keeps working after you change the miner password.\n\n**Another miner on your network:** set the Miner URL to that miner''s API, for example `http://10.0.0.5/api/v1`, and bind **Remote miner login** to an account holding that miner''s password. The username is always `root`. Leave Local BOS token unbound.\n\nBind exactly one of the two accounts. With neither the widget asks you to bind one; with both it asks you to choose.",
+    "translation": "读取一台矿机的 BOS REST API。只有 Braiins OS 矿机提供此 API。\n\n**本显示屏所属的矿机**：将**本地 BOS 令牌**绑定到 *Local BOS API* 账户，并将“矿机 URL”保持为 `http://localhost/api/v1`。无需密码，更改矿机密码后小组件仍可正常使用。\n\n**网络中的其他矿机**：将“矿机 URL”设为该矿机的 API 地址，例如 `http://10.0.0.5/api/v1`，并将**远程矿机登录**绑定到保存该矿机密码的账户。用户名始终为 `root`。“本地 BOS 令牌”请保持未绑定。\n\n两个账户只能绑定其中一个。如果都未绑定，小组件会提示您绑定；如果都已绑定，则会提示您选择其一。",
+    "description": "Mining Clock widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "jbbWGiVpWf": {
+    "source": "Show date",
+    "translation": "显示日期",
+    "description": "Mining Clock widget, the name of a setting in the web app"
+  },
+  "krTaSXJmQl": {
+    "source": "Show seconds",
+    "translation": "显示秒数",
+    "description": "Mining Clock widget, the name of a setting in the web app"
+  },
+  "mIG4xIruhk": {
+    "source": "Display the date inside the analog dial",
+    "translation": "在表盘内显示日期",
+    "description": "Mining Clock widget, the help for the setting “Show date” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "q3pyhJfgvu": {
+    "source": "Cannot authenticate",
+    "translation": "身份验证失败",
+    "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
+  },
+  "q68cA3I/6s": {
+    "source": "Regular",
+    "translation": "常规",
+    "description": "Mining Clock widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
+  },
+  "ryL8ZJVgip": {
+    "source": "Timezone",
+    "translation": "时区",
+    "description": "Mining Clock widget, the name of a setting in the web app"
+  },
+  "sZ6aX2xPI2": {
+    "source": "Show timezone",
+    "translation": "显示时区",
+    "description": "Mining Clock widget, the name of a setting in the web app"
+  }
+}

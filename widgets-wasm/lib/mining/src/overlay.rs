@@ -21,22 +21,34 @@
 //! Shared mining overlays: the auth-error banner and the stale-data pill,
 //! floated over a view's root via the SDK status overlay.
 
-use bmc_wasm_sdk::{Node, SystemTime, ViewportShape, with_error_overlay, with_stale_overlay};
+use bmc_wasm_sdk::{
+    Intl, Message, Node, SystemTime, ViewportShape, format_lazy, message_descriptor,
+    with_error_overlay, with_stale_overlay,
+};
 
 use crate::bos::AuthMode;
 
-pub const AUTH_ERROR_TEXT: &str = "Cannot authenticate";
-pub const UNBOUND_TEXT: &str = "Bind a BOS account";
-pub const AMBIGUOUS_TEXT: &str = "Bind one BOS account, not both";
+pub const AUTH_ERROR_TEXT: Message = message_descriptor!(
+    default_message: "Cannot authenticate",
+    description: "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password",
+);
+pub const UNBOUND_TEXT: Message = message_descriptor!(
+    default_message: "Bind a BOS account",
+    description: "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware",
+);
+pub const AMBIGUOUS_TEXT: Message = message_descriptor!(
+    default_message: "Bind one BOS account, not both",
+    description: "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware",
+);
 
 /// Which mining overlay to show: auth-error banner, stale pill,
 /// a "failed to load" banner for a source that never loaded and is now failing,
 /// or a binding prompt when the account slots are not usable.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub enum OverlayKind {
     Auth,
     Stale(SystemTime),
-    Failed(&'static str),
+    Failed(String),
     Unbound,
     Ambiguous,
 }
@@ -53,22 +65,28 @@ pub fn binding_overlay(mode: &AuthMode) -> Option<OverlayKind> {
 
 /// Float the chosen overlay over a view's root, placed per viewport shape.
 #[must_use]
-pub fn apply_overlay(root: Node, kind: Option<OverlayKind>, shape: ViewportShape) -> Node {
-    match kind {
-        Some(OverlayKind::Auth) => with_error_overlay(root, AUTH_ERROR_TEXT, shape),
-        Some(OverlayKind::Stale(anchor)) => with_stale_overlay(root, anchor, shape),
-        Some(OverlayKind::Failed(reason)) => with_error_overlay(root, reason, shape),
-        Some(OverlayKind::Unbound) => with_error_overlay(root, UNBOUND_TEXT, shape),
-        Some(OverlayKind::Ambiguous) => with_error_overlay(root, AMBIGUOUS_TEXT, shape),
-        None => root,
-    }
+pub fn apply_overlay(
+    intl: &Intl,
+    root: Node,
+    kind: Option<OverlayKind>,
+    shape: ViewportShape,
+) -> Node {
+    let reason = match kind {
+        None => return root,
+        Some(OverlayKind::Stale(anchor)) => return with_stale_overlay(root, anchor, shape),
+        Some(OverlayKind::Failed(reason)) => reason,
+        Some(OverlayKind::Auth) => format_lazy(intl, &AUTH_ERROR_TEXT),
+        Some(OverlayKind::Unbound) => format_lazy(intl, &UNBOUND_TEXT),
+        Some(OverlayKind::Ambiguous) => format_lazy(intl, &AMBIGUOUS_TEXT),
+    };
+    with_error_overlay(root, &reason, shape)
 }
 
 #[cfg(test)]
 mod tests {
     use bmc_wasm_sdk::wasm_test;
 
-    use super::{AMBIGUOUS_TEXT, OverlayKind, UNBOUND_TEXT, binding_overlay};
+    use super::{OverlayKind, binding_overlay};
     use crate::bos::{AuthMode, Placeholders};
 
     const PLACEHOLDERS: Placeholders = Placeholders {
@@ -91,6 +109,5 @@ mod tests {
         ));
         assert!(binding_overlay(&derive(true, false)).is_none());
         assert!(binding_overlay(&derive(false, true)).is_none());
-        assert_ne!(UNBOUND_TEXT, AMBIGUOUS_TEXT);
     }
 }

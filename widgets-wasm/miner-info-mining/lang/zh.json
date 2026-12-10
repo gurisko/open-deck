@@ -1,0 +1,207 @@
+{
+  "/lFBHeisD4": {
+    "source": "Bind a BOS account",
+    "translation": "请绑定 BOS 账户",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
+  "2UvebVD41i": {
+    "source": "Local BOS token",
+    "translation": "本地 BOS 令牌",
+    "description": "Miner Info widget, the label of an account picker in the web app"
+  },
+  "3cc08h4inN": {
+    "source": "For a miner elsewhere on your network. Bind an account with the miner''s password; the username is always root. Set the Miner URL to its API. Leave Local BOS token unbound.",
+    "translation": "用于网络中的其他矿机。请绑定保存该矿机密码的账户，用户名始终为 root，并将“矿机 URL”设为该矿机的 API 地址。“本地 BOS 令牌”请保持未绑定。",
+    "description": "Miner Info widget, the help under the account picker “Remote miner login” in the web app"
+  },
+  "Aw3iIh6wEW": {
+    "source": "Failed to load: Miner, Network",
+    "translation": "加载失败：矿机、网络",
+    "description": "Miner Info widgets, the small error pill when neither the miner nor the source of the Bitcoin network's figures answers"
+  },
+  "BzKgp4j3u2": {
+    "source": "Hashrate",
+    "translation": "算力",
+    "description": "Miner Info widgets, the label of the miner's hashrate; about 130 pixels wide at most"
+  },
+  "Eix5h78euB": {
+    "source": "BTC Price",
+    "translation": "BTC 价格",
+    "description": "Miner Info widgets, the label of the price of one bitcoin; about 130 pixels wide at most"
+  },
+  "FpWp6u7dCG": {
+    "source": "Miner Uptime",
+    "translation": "矿机运行时间",
+    "description": "Miner Info widgets, the label of how long the miner has been running; about 130 pixels wide at most"
+  },
+  "KHYEUU2liA": {
+    "source": "Fan Speed",
+    "translation": "风扇转速",
+    "description": "Miner Info widgets, the label of the speed of the miner's fan; about 130 pixels wide at most"
+  },
+  "KLOOCgYyJD": {
+    "source": "MCR",
+    "translation": "MCR",
+    "description": "Miner Info widgets, the label of a percentage: the miner's real hashrate as a share of the nominal one. An abbreviation people in Bitcoin mining use, usually kept as it is"
+  },
+  "MGnlhqwsTW": {
+    "source": "Est. Diff. Adjust.",
+    "translation": "预计难度调整",
+    "description": "Miner Info widgets, the label above the estimated next adjustment of Bitcoin's mining difficulty, a percentage; shortened to fit about 130 pixels"
+  },
+  "NOqQOKVv5a": {
+    "source": "Reads one miner''s BOS REST API. Only Braiins OS miners serve this API.\n\n**The miner this display belongs to:** bind **Local BOS token** to the *Local BOS API* account and keep the Miner URL at `http://localhost/api/v1`. No password is needed, and the widget keeps working after you change the miner password.\n\n**Another miner on your network:** set the Miner URL to that miner''s API, for example `http://10.0.0.5/api/v1`, and bind **Remote miner login** to an account holding that miner''s password. The username is always `root`. Leave Local BOS token unbound.\n\nBind exactly one of the two accounts. With neither the widget asks you to bind one; with both it asks you to choose.\n\nAdd the widget once per miner to watch several at a time.",
+    "translation": "读取一台矿机的 BOS REST API。只有 Braiins OS 矿机提供此 API。\n\n**本显示屏所属的矿机**：将**本地 BOS 令牌**绑定到 *Local BOS API* 账户，并将“矿机 URL”保持为 `http://localhost/api/v1`。无需密码，更改矿机密码后小组件仍可正常使用。\n\n**网络中的其他矿机**：将“矿机 URL”设为该矿机的 API 地址，例如 `http://10.0.0.5/api/v1`，并将**远程矿机登录**绑定到保存该矿机密码的账户。用户名始终为 `root`。“本地 BOS 令牌”请保持未绑定。\n\n两个账户只能绑定其中一个。如果都未绑定，小组件会提示您绑定；如果都已绑定，则会提示您选择其一。\n\n如需同时查看多台矿机，请为每台矿机各添加一个小组件。",
+    "description": "Miner Info widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "OT62er5ORb": {
+    "source": "Miner Info - Geek",
+    "translation": "矿机信息 - 极客",
+    "description": "Miner Info widgets, the title over the Geek variant's readings: the widget's name and the variant's, as the web app names them"
+  },
+  "P1E9ipNC28": {
+    "source": "Power Cons.",
+    "translation": "功耗",
+    "description": "Miner Info widgets, the label under the power the miner draws, shortened to fit a quarter of a round screen"
+  },
+  "P4UO9NhRgE": {
+    "source": "Prev. Diff. Adjust.",
+    "translation": "上次难度调整",
+    "description": "Miner Info widgets, the label above the previous adjustment of Bitcoin's mining difficulty, a percentage; shortened to fit about 130 pixels"
+  },
+  "P6Ec6UOn7U": {
+    "source": "Miner Info - Info Overload",
+    "translation": "矿机信息 - 信息满载",
+    "description": "Miner Info widgets, the title over the Info Overload variant's readings: the widget's name and the variant's, as the web app names them"
+  },
+  "QtbgwsuXJn": {
+    "source": "BOS REST API base URL of a remote miner, e.g. http://10.0.0.5/api/v1. Used only with Remote miner login; keep http://localhost/api/v1 for this display''s miner.",
+    "translation": "远程矿机的 BOS REST API 基础 URL，例如 http://10.0.0.5/api/v1 。仅与“远程矿机登录”搭配使用；如为本显示屏所属的矿机，请保留 http://localhost/api/v1 。",
+    "description": "Miner Info widget, the help for the setting “Miner URL” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "STN0zj6+lW": {
+    "source": "Miner URL",
+    "translation": "矿机 URL",
+    "description": "Miner Info widget, the name of a setting in the web app"
+  },
+  "UJ54Lge4+d": {
+    "source": "Remote miner login",
+    "translation": "远程矿机登录",
+    "description": "Miner Info widget, the label of an account picker in the web app"
+  },
+  "UzQrkf1nuF": {
+    "source": "For the miner this display belongs to. Bind the Local BOS API account; the Miner URL is then ignored. Leave Remote miner login unbound.",
+    "translation": "用于本显示屏所属的矿机。请绑定 Local BOS API 账户，此时“矿机 URL”将被忽略。“远程矿机登录”请保持未绑定。",
+    "description": "Miner Info widget, the help under the account picker “Local BOS token” in the web app"
+  },
+  "WQIRPJAFWN": {
+    "source": "Failed to load: Miner",
+    "translation": "加载失败：矿机",
+    "description": "Miner Info widgets, the small error pill when the miner does not answer"
+  },
+  "WqZFrFIal1": {
+    "source": "Bind one BOS account, not both",
+    "translation": "只能绑定一个 BOS 账户",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
+  "WulUFwGm5z": {
+    "source": "N/A",
+    "translation": "暂无",
+    "description": "Miner Info widgets, in place of a number that is not known. Short: the largest of them is drawn 64 pixels high in the middle of a round screen, with room for three Latin letters or two Chinese characters"
+  },
+  "YzYi1cImYf": {
+    "source": "Epoch Progress",
+    "translation": "难度周期进度",
+    "description": "Miner Info widgets, the label above how much of Bitcoin's difficulty epoch has passed, a percentage; about 130 pixels wide at most"
+  },
+  "Z6oQ4fCj3Z": {
+    "source": "Hashvalue",
+    "translation": "算力价值",
+    "description": "Miner Info widgets, the label above what a terahash per second earns in a day, such as 70 sat/TH/d; about 130 pixels wide at most"
+  },
+  "asqnL0pqpD": {
+    "source": "Hashrate, temperature, power and fan readings from one Bitcoin miner",
+    "translation": "显示一台比特币矿机的算力、温度、功耗和风扇读数",
+    "description": "Miner Info widget, the one-line description of it in the web app"
+  },
+  "cezVFsD7Mu": {
+    "source": "Power Consump.",
+    "translation": "功耗",
+    "description": "Miner Info widgets, the label above the power the miner draws, shortened to fit about 130 pixels"
+  },
+  "e/eD7CTtEu": {
+    "source": "Failed to load: Network",
+    "translation": "加载失败：网络",
+    "description": "Miner Info widgets, the small error pill when the source of the Bitcoin network's figures does not answer"
+  },
+  "f5xmVU88lG": {
+    "source": "Miner Info",
+    "translation": "矿机信息",
+    "description": "Miner Info widget, its name in the web app, kept as written where it is a product's"
+  },
+  "gP1+EQyfjR": {
+    "source": "Temperature",
+    "translation": "温度",
+    "description": "Miner Info widgets, the label of the miner's temperature; about 130 pixels wide at most"
+  },
+  "hXvrYFOneI": {
+    "source": "Bitcoin (24h)",
+    "translation": "比特币（24h）",
+    "description": "Miner Info widgets, the label above how much the price of bitcoin changed over the last 24 hours, a percentage; about 130 pixels wide at most"
+  },
+  "iHYX+YjchE": {
+    "source": "1 min",
+    "translation": "1 分钟",
+    "description": "Miner Info widgets, small text under the label “Hashrate” on a round screen: the hashrate is the average of the last minute"
+  },
+  "iKsaeXf2RO": {
+    "source": "Fees (144 Blocks)",
+    "translation": "手续费（144 块）",
+    "description": "Miner Info widgets, the label above the share of the block reward that transaction fees made over the last 144 blocks, a day's worth; about 130 pixels wide at most"
+  },
+  "irkS4wSwTn": {
+    "source": "Current Hashrate",
+    "translation": "当前算力",
+    "description": "Miner Info widgets, a line in the list of readings, its value to the right: the hashrate the miner runs at now"
+  },
+  "kTEDwNWNbS": {
+    "source": "Miner Info - Mining",
+    "translation": "矿机信息 - 挖矿",
+    "description": "Miner Info widgets, the title over the Mining variant's readings: the widget's name and the variant's, as the web app names them"
+  },
+  "mg9uTNcPSw": {
+    "source": "Efficiency",
+    "translation": "能效",
+    "description": "Miner Info widgets, the label under the miner's power efficiency, such as 18.5 J/TH, in a quarter of a round screen"
+  },
+  "p6LKuxMi41": {
+    "source": "Block Height",
+    "translation": "区块高度",
+    "description": "Miner Info widgets, the label above the number of the latest Bitcoin block; about 130 pixels wide at most"
+  },
+  "pud+K9OIwi": {
+    "source": "Mining",
+    "translation": "挖矿",
+    "description": "Miner Info widget, the short label beside its name in the web app"
+  },
+  "q3pyhJfgvu": {
+    "source": "Cannot authenticate",
+    "translation": "身份验证失败",
+    "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
+  },
+  "q7LbNJCJ5y": {
+    "source": "Power Consumption",
+    "translation": "功耗",
+    "description": "Miner Info widgets, a line in the list of readings, its value to the right: the power the miner draws"
+  },
+  "vY6uM+YZI6": {
+    "source": "Epoch Prog.",
+    "translation": "周期进度",
+    "description": "Miner Info widgets, the label above how much of Bitcoin's difficulty epoch has passed, a percentage; shortened to fit about 90 pixels at the edge of a round screen"
+  },
+  "xEUVgMS/SE": {
+    "source": "IP Address",
+    "translation": "IP 地址",
+    "description": "Miner Info widgets, a line in the list of readings, its value to the right: the miner's address on the local network"
+  }
+}

@@ -64,7 +64,8 @@ const DIAL_FRACTION: f32 = 0.758_333_3;
 const HASHRATE_RADIUS: f32 = 216.0;
 const POWER_RADIUS: f32 = 196.0;
 const RING_WIDTH: f32 = 8.0;
-const HASHRATE_SWEEP_END: f32 = 330.0_f32.to_radians();
+const HASHRATE_LABEL_SIZE: u32 = 18;
+const POWER_LABEL_SIZE: u32 = 16;
 // Smallest visible outer-ring arc, so a zero or near-zero hashrate still shows a
 // stub rather than nothing at all.
 const OUTER_MIN_SWEEP: f32 = 4.0_f32.to_radians();
@@ -77,7 +78,6 @@ const POWER_LABEL_OFFSET: f32 = 1.0_f32.to_radians();
 // end angle toward its target whenever the lit fraction changes.
 const GAUGE_TRANSITION_MS: u32 = 500;
 const LABEL_GRAY: Color = Color::from_rgb(0xA7, 0xA7, 0xA7);
-const NOT_AVAILABLE: &str = "N/A";
 
 // ── Per-size template parameters ───────────────────────────────────────
 
@@ -139,6 +139,7 @@ fn pick_size(variant: SizeVariant) -> &'static AnalogRoundSizeParams {
     reason = "render entry threads the clock context, miner snapshot, and overlay in one pass"
 )]
 pub(crate) fn render(
+    intl: &Intl,
     now: SystemTime,
     params: &Params,
     variant: SizeVariant,
@@ -176,7 +177,7 @@ pub(crate) fn render(
     let (hour12, minute, second) = local_clock_components(&now, offset_secs);
 
     let mut draws: Vec<Draw> = Vec::with_capacity(20);
-    push_gauges_and_labels(&mut draws, centre_x, centre_y, miner, seed_gauges);
+    push_gauges_and_labels(intl, &mut draws, centre_x, centre_y, miner, seed_gauges);
 
     // Dial — single 390-native SVG, rendered at the viewport-derived `dial`
     // side and centred. Per-path `.fill()` overrides recolour the named paths
@@ -202,7 +203,14 @@ pub(crate) fn render(
                 push_utc_offset(&mut s, *offset_secs);
                 (city.clone(), s, palette.text)
             }
-            TzLabel::Unknown { city, .. } => (city.clone(), "unknown".to_owned(), RED_50),
+            TzLabel::Unknown { city, .. } => {
+                let unknown = format_message!(
+                    intl,
+                    default_message: "unknown",
+                    description: "Mining Clock widget, small red text inside the dial, under the name of a timezone the clock does not know, in place of its UTC offset",
+                );
+                (city.clone(), unknown, RED_50)
+            }
         };
         let city_size = size.timezone_font_size;
         let offset_size = city_size.saturating_mul(85) / 100;
@@ -300,12 +308,13 @@ pub(crate) fn render(
         Some(alarm) => col(props!(width: viewport_w, height: viewport_h), [dial, alarm]),
         None => dial,
     };
-    apply_overlay(face, viewport_w, viewport_h, overlay)
+    apply_overlay(intl, face, viewport_w, viewport_h, overlay)
 }
 
 // The overlay banner needs a Column root to attach to,
 // so wrap the face only when a banner is shown. The clock is always round.
 fn apply_overlay(
+    intl: &Intl,
     face: Node,
     viewport_w: f32,
     viewport_h: f32,
@@ -313,6 +322,7 @@ fn apply_overlay(
 ) -> Node {
     match overlay {
         Some(kind) => mining::overlay::apply_overlay(
+            intl,
             col(props!(width: viewport_w, height: viewport_h), [face]),
             Some(kind),
             ViewportShape::Round,
@@ -322,6 +332,7 @@ fn apply_overlay(
 }
 
 fn push_gauges_and_labels(
+    intl: &Intl,
     draws: &mut Vec<Draw>,
     centre_x: f32,
     centre_y: f32,
@@ -347,21 +358,32 @@ fn push_gauges_and_labels(
         Some(fill) => (fill, hashrate_fraction, true),
         None => (ArcFill::Solid(INACTIVE_TICK), 1.0, false),
     };
-    let outer_fraction = outer_fraction.max(OUTER_MIN_SWEEP / HASHRATE_SWEEP_END);
+    let hashrate_text = hashrate_label(intl, miner.hashrate_ths);
+    let outer = place_label(
+        (std::f32::consts::TAU * outer_fraction).max(OUTER_MIN_SWEEP),
+        estimated_advance(&hashrate_text, HASHRATE_LABEL_SIZE) / HASHRATE_RADIUS,
+        HASHRATE_LABEL_OFFSET,
+    );
     let inner_fraction = miner
         .power_w
         .zip(miner.constraints.power)
         .map_or(0.0, |(power, range)| gauge::target_fraction(power, &range));
     let inner_end = std::f32::consts::TAU * inner_fraction;
+    let power_text = show_power_label.then(|| power_label(intl, miner.power_w));
+    let inner = power_text.as_deref().map(|text| {
+        place_label(
+            inner_end,
+            estimated_advance(text, POWER_LABEL_SIZE) / POWER_RADIUS,
+            POWER_LABEL_OFFSET,
+        )
+    });
 
-    let hashrate_label_angle = live_end_angle(HASHRATE_SWEEP_END, outer_fraction);
     push_gauge_arc(
         draws,
         centre_x,
         centre_y,
         HASHRATE_RADIUS,
-        HASHRATE_SWEEP_END,
-        seeded_fraction(outer_fraction, seed_gauges),
+        seeded_end(outer.arc_end, seed_gauges),
         fill,
         &ArcSegments::Continuous,
         ArcCap::Round,
@@ -369,14 +391,15 @@ fn push_gauges_and_labels(
     );
 
     let inner_segments = ArcSegments::Explicit(gauge::TICK_SPANS.to_vec());
-    let power_label_angle = (inner_end + POWER_LABEL_OFFSET).rem_euclid(std::f32::consts::TAU);
     push_gauge_arc(
         draws,
         centre_x,
         centre_y,
         POWER_RADIUS,
-        inner_end,
-        seeded_fraction(1.0, seed_gauges),
+        seeded_end(
+            inner.as_ref().map_or(inner_end, |ring| ring.arc_end),
+            seed_gauges,
+        ),
         fill,
         &inner_segments,
         ArcCap::Butt,
@@ -387,36 +410,75 @@ fn push_gauges_and_labels(
         centre_x,
         centre_y,
         HASHRATE_RADIUS,
-        hashrate_label_angle,
-        text_anchor_for_angle(hashrate_label_angle),
-        text_facing_for_angle(hashrate_label_angle),
-        hashrate_label(miner.hashrate_ths),
-        style!(size: 18, weight: FontWeight::REGULAR, color: LABEL_GRAY),
+        outer.label_angle,
+        outer.label_anchor,
+        text_facing_for_angle(outer.label_angle),
+        hashrate_text,
+        style!(size: HASHRATE_LABEL_SIZE, weight: FontWeight::REGULAR, color: LABEL_GRAY),
     ));
-    if show_power_label {
+    if let Some((ring, text)) = inner.zip(power_text) {
         draws.push(Draw::curved_text(
             centre_x,
             centre_y,
             POWER_RADIUS,
-            power_label_angle,
-            text_anchor_for_angle(power_label_angle),
-            text_facing_for_angle(power_label_angle),
-            power_label(miner.power_w),
-            style!(size: 16, weight: FontWeight::REGULAR, color: LABEL_GRAY),
+            ring.label_angle,
+            ring.label_anchor,
+            text_facing_for_angle(ring.label_angle),
+            text,
+            style!(size: POWER_LABEL_SIZE, weight: FontWeight::REGULAR, color: LABEL_GRAY),
         ));
     }
 }
 
-fn live_end_angle(sweep_end: f32, fraction: f32) -> f32 {
-    (sweep_end * fraction.clamp(0.0, 1.0) + HASHRATE_LABEL_OFFSET).rem_euclid(std::f32::consts::TAU)
+/// Where a ring's arc ends, and where its label goes.
+struct LabeledRing {
+    arc_end: f32,
+    label_angle: f32,
+    label_anchor: ArcAnchor,
+}
+
+/// The label rides the end of the arc.
+/// An arc that would run into it stops short, and the label is centered in the cutout.
+fn place_label(arc_end: f32, label_sweep: f32, gap: f32) -> LabeledRing {
+    let cutout = label_sweep + 2.0 * gap;
+    let arc_limit = std::f32::consts::TAU - cutout;
+    if arc_end >= arc_limit {
+        return LabeledRing {
+            arc_end: arc_limit,
+            label_angle: arc_limit + cutout / 2.0,
+            label_anchor: ArcAnchor::Center,
+        };
+    }
+    let label_angle = arc_end + gap;
+    LabeledRing {
+        arc_end,
+        label_angle,
+        label_anchor: text_anchor_for_angle(label_angle),
+    }
+}
+
+/// Only the host can measure text, so this sums rounded-up advances
+/// of Braiins Deck Sans, in ems.
+fn estimated_advance(text: &str, size: u32) -> f32 {
+    let advance = |c: char| match c {
+        '.' | ',' => 0.28,
+        '/' | '-' => 0.4,
+        'M' | 'W' => 0.9,
+        'A'..='Z' => 0.71,
+        // CJK, whose fallback glyphs are full-width.
+        '\u{2E80}'.. => 1.0,
+        _ if c.is_whitespace() => 0.26,
+        _ => 0.6,
+    };
+    text.chars().map(advance).sum::<f32>() * f32_from_u32(size)
 }
 
 // On the seed frame the ring draws empty so the host's end-angle transition has a
 // zero baseline to animate the real fill in from, even when miner data is already
 // present on the first frame. Labels and gradients keep their real values so only
 // the sweep grows into place.
-fn seeded_fraction(fraction: f32, seed: bool) -> f32 {
-    if seed { 0.0 } else { fraction }
+fn seeded_end(arc_end: f32, seed: bool) -> f32 {
+    if seed { 0.0 } else { arc_end }
 }
 
 fn text_anchor_for_angle(angle: f32) -> ArcAnchor {
@@ -436,29 +498,37 @@ fn text_facing_for_angle(angle: f32) -> ArcTextFacing {
     }
 }
 
-fn hashrate_label(value: Option<f64>) -> String {
-    ring_label(value, |ths| {
+fn hashrate_label(intl: &Intl, value: Option<f64>) -> String {
+    ring_label(intl, value, |ths| {
         Hashrate::from_terahashes_per_second(ths).figure(2)
     })
 }
 
-fn power_label(value: Option<f64>) -> String {
-    ring_label(value, |watts| ElectricPower::from_watts(watts).figure(0))
+fn power_label(intl: &Intl, value: Option<f64>) -> String {
+    ring_label(intl, value, |watts| {
+        ElectricPower::from_watts(watts).figure(0)
+    })
 }
 
 /// A missing reading keeps its unit, which tells the two rings apart.
-fn ring_label(value: Option<f64>, figure: impl Fn(f64) -> Figure) -> String {
+fn ring_label(intl: &Intl, value: Option<f64>, figure: impl Fn(f64) -> Figure) -> String {
     let reading = value.and_then(|value| figure(value).format());
     let missing = || {
         Some(Affixed {
-            digits: NOT_AVAILABLE.to_owned(),
+            digits: format_lazy(intl, &NOT_AVAILABLE),
             ..figure(0.0).format()?
         })
     };
-    reading
-        .or_else(missing)
-        .map_or_else(|| NOT_AVAILABLE.to_owned(), |written| written.text())
+    reading.or_else(missing).map_or_else(
+        || format_lazy(intl, &NOT_AVAILABLE),
+        |written| written.text(),
+    )
 }
+
+const NOT_AVAILABLE: Message = message_descriptor!(
+    default_message: "N/A",
+    description: "Mining Clock widget, curved along a ring around the dial, in place of the number in the miner's hashrate or power when it is not known; its unit follows, such as N/A TH/s. Short",
+);
 
 // The ring is always emitted, even at a zero sweep, so the host keeps a stable
 // transition slot for it across data loads and animates the end angle in place.
@@ -473,21 +543,19 @@ fn push_gauge_arc(
     centre_x: f32,
     centre_y: f32,
     radius: f32,
-    sweep_end: f32,
-    fraction: f32,
+    arc_end: f32,
     fill: ArcFill,
     segments: &ArcSegments,
     cap: ArcCap,
     transition_id: &str,
 ) {
-    let live_end = sweep_end * fraction.clamp(0.0, 1.0);
     draws.push(
         Draw::arc(
             centre_x,
             centre_y,
             radius,
             0.0,
-            live_end,
+            arc_end,
             RING_WIDTH,
             fill,
             segments.clone(),
@@ -598,22 +666,54 @@ mod tests {
 
     use super::*;
 
+    /// Words every message in English, having no files.
+    fn english() -> Intl {
+        Intl::__with_files(&[], None)
+    }
+
+    fn power(value: Option<f64>) -> String {
+        power_label(&english(), value)
+    }
+
+    #[wasm_test]
+    fn a_ring_with_room_for_its_label_keeps_its_arc() {
+        let ring = place_label(5.0, 0.5, 0.1);
+        assert!((ring.arc_end - 5.0).abs() < 1e-4);
+        assert!((ring.label_angle - 5.1).abs() < 1e-4);
+        assert_eq!(ring.label_anchor, ArcAnchor::Start);
+    }
+
+    #[wasm_test]
+    fn a_full_ring_is_cut_out_around_its_label() {
+        let tau = std::f32::consts::TAU;
+        for (label_sweep, gap) in [(0.5, 0.1), (0.25, 0.02)] {
+            let ring = place_label(tau, label_sweep, gap);
+            let label_start = ring.label_angle - label_sweep / 2.0;
+            let label_end = ring.label_angle + label_sweep / 2.0;
+            assert_eq!(ring.label_anchor, ArcAnchor::Center);
+            assert!((label_start - ring.arc_end - gap).abs() < 1e-4);
+            assert!((tau - label_end - gap).abs() < 1e-4);
+        }
+    }
+
     #[wasm_test]
     fn a_reading_is_labelled_with_its_unit() {
-        assert_eq!(hashrate_label(Some(122.48)), format!("122,48{NBSP}TH/s"));
-        assert_eq!(power_label(Some(41.2)), format!("41{NBSP}W"));
-        assert_eq!(power_label(Some(3_600.0)), format!("3{NBSP}600{NBSP}W"));
-        assert_eq!(power_label(Some(-5.0)), format!("-5{NBSP}W"));
+        let hashrate = hashrate_label(&english(), Some(122.48));
+        assert_eq!(hashrate, format!("122,48{NBSP}TH/s"));
+        assert_eq!(power(Some(41.2)), format!("41{NBSP}W"));
+        assert_eq!(power(Some(3_600.0)), format!("3{NBSP}600{NBSP}W"));
+        assert_eq!(power(Some(-5.0)), format!("-5{NBSP}W"));
     }
 
     #[wasm_test]
     fn a_missing_reading_keeps_its_unit() {
-        assert_eq!(hashrate_label(None), format!("N/A{NBSP}TH/s"));
-        assert_eq!(power_label(None), format!("N/A{NBSP}W"));
+        let hashrate = hashrate_label(&english(), None);
+        assert_eq!(hashrate, format!("N/A{NBSP}TH/s"));
+        assert_eq!(power(None), format!("N/A{NBSP}W"));
     }
 
     #[wasm_test]
     fn a_reading_that_is_no_number_is_labelled_as_missing() {
-        assert_eq!(power_label(Some(f64::NAN)), power_label(None));
+        assert_eq!(power(Some(f64::NAN)), power(None));
     }
 }

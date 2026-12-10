@@ -1,4 +1,9 @@
 {
+  "/lFBHeisD4": {
+    "source": "Bind a BOS account",
+    "translation": "[Ɓīƞḓ ȧȧ ƁǾŞ ȧȧƈƈǿǿŭŭƞŧ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
   "2UvebVD41i": {
     "source": "Local BOS token",
     "translation": "[Ŀǿǿƈȧȧŀ ƁǾŞ ŧǿǿķḗḗƞ]",
@@ -9,10 +14,65 @@
     "translation": "[Ƒǿǿř ȧȧ ḿīƞḗḗř ḗḗŀşḗḗẇħḗḗřḗḗ ǿǿƞ ẏǿǿŭŭř ƞḗḗŧẇǿǿřķ. Ɓīƞḓ ȧȧƞ ȧȧƈƈǿǿŭŭƞŧ ẇīŧħ ŧħḗḗ ḿīƞḗḗř''ş ƥȧȧşşẇǿǿřḓ; ŧħḗḗ ŭŭşḗḗřƞȧȧḿḗḗ īş ȧȧŀẇȧȧẏş řǿǿǿǿŧ. Şḗḗŧ ŧħḗḗ Ḿīƞḗḗř ŬŘĿ ŧǿǿ īŧş ȦƤĪ. Ŀḗḗȧȧṽḗḗ Ŀǿǿƈȧȧŀ ƁǾŞ ŧǿǿķḗḗƞ ŭŭƞƀǿǿŭŭƞḓ.]",
     "description": "Miner Info widget, the help under the account picker “Remote miner login” in the web app"
   },
+  "Aw3iIh6wEW": {
+    "source": "Failed to load: Miner, Network",
+    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ: Ḿīƞḗḗř, Ƞḗḗŧẇǿǿřķ]",
+    "description": "Miner Info widgets, the small error pill when neither the miner nor the source of the Bitcoin network's figures answers"
+  },
   "BYIzojDcfh": {
     "source": "Info Overload",
     "translation": "[Īƞƒǿǿ Ǿṽḗḗřŀǿǿȧȧḓ]",
     "description": "Miner Info widget, the short label beside its name in the web app"
+  },
+  "BzKgp4j3u2": {
+    "source": "Hashrate",
+    "translation": "[Ħȧȧşħřȧȧŧḗḗ]",
+    "description": "Miner Info widgets, the label of the miner's hashrate; about 130 pixels wide at most"
+  },
+  "Eix5h78euB": {
+    "source": "BTC Price",
+    "translation": "[ƁŦƇ Ƥřīƈḗḗ]",
+    "description": "Miner Info widgets, the label of the price of one bitcoin; about 130 pixels wide at most"
+  },
+  "FpWp6u7dCG": {
+    "source": "Miner Uptime",
+    "translation": "[Ḿīƞḗḗř Ŭƥŧīḿḗḗ]",
+    "description": "Miner Info widgets, the label of how long the miner has been running; about 130 pixels wide at most"
+  },
+  "KHYEUU2liA": {
+    "source": "Fan Speed",
+    "translation": "[Ƒȧȧƞ Şƥḗḗḗḗḓ]",
+    "description": "Miner Info widgets, the label of the speed of the miner's fan; about 130 pixels wide at most"
+  },
+  "KLOOCgYyJD": {
+    "source": "MCR",
+    "translation": "[ḾƇŘ]",
+    "description": "Miner Info widgets, the label of a percentage: the miner's real hashrate as a share of the nominal one. An abbreviation people in Bitcoin mining use, usually kept as it is"
+  },
+  "MGnlhqwsTW": {
+    "source": "Est. Diff. Adjust.",
+    "translation": "[Ḗşŧ. Ḓīƒƒ. Ȧḓĵŭŭşŧ.]",
+    "description": "Miner Info widgets, the label above the estimated next adjustment of Bitcoin's mining difficulty, a percentage; shortened to fit about 130 pixels"
+  },
+  "OT62er5ORb": {
+    "source": "Miner Info - Geek",
+    "translation": "[Ḿīƞḗḗř Īƞƒǿǿ - Ɠḗḗḗḗķ]",
+    "description": "Miner Info widgets, the title over the Geek variant's readings: the widget's name and the variant's, as the web app names them"
+  },
+  "P1E9ipNC28": {
+    "source": "Power Cons.",
+    "translation": "[Ƥǿǿẇḗḗř Ƈǿǿƞş.]",
+    "description": "Miner Info widgets, the label under the power the miner draws, shortened to fit a quarter of a round screen"
+  },
+  "P4UO9NhRgE": {
+    "source": "Prev. Diff. Adjust.",
+    "translation": "[Ƥřḗḗṽ. Ḓīƒƒ. Ȧḓĵŭŭşŧ.]",
+    "description": "Miner Info widgets, the label above the previous adjustment of Bitcoin's mining difficulty, a percentage; shortened to fit about 130 pixels"
+  },
+  "P6Ec6UOn7U": {
+    "source": "Miner Info - Info Overload",
+    "translation": "[Ḿīƞḗḗř Īƞƒǿǿ - Īƞƒǿǿ Ǿṽḗḗřŀǿǿȧȧḓ]",
+    "description": "Miner Info widgets, the title over the Info Overload variant's readings: the widget's name and the variant's, as the web app names them"
   },
   "QtbgwsuXJn": {
     "source": "BOS REST API base URL of a remote miner, e.g. http://10.0.0.5/api/v1. Used only with Remote miner login; keep http://localhost/api/v1 for this display''s miner.",
@@ -34,15 +94,110 @@
     "translation": "[Ƒǿǿř ŧħḗḗ ḿīƞḗḗř ŧħīş ḓīşƥŀȧȧẏ ƀḗḗŀǿǿƞɠş ŧǿǿ. Ɓīƞḓ ŧħḗḗ Ŀǿǿƈȧȧŀ ƁǾŞ ȦƤĪ ȧȧƈƈǿǿŭŭƞŧ; ŧħḗḗ Ḿīƞḗḗř ŬŘĿ īş ŧħḗḗƞ īɠƞǿǿřḗḗḓ. Ŀḗḗȧȧṽḗḗ Řḗḗḿǿǿŧḗḗ ḿīƞḗḗř ŀǿǿɠīƞ ŭŭƞƀǿǿŭŭƞḓ.]",
     "description": "Miner Info widget, the help under the account picker “Local BOS token” in the web app"
   },
+  "WQIRPJAFWN": {
+    "source": "Failed to load: Miner",
+    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ: Ḿīƞḗḗř]",
+    "description": "Miner Info widgets, the small error pill when the miner does not answer"
+  },
+  "WqZFrFIal1": {
+    "source": "Bind one BOS account, not both",
+    "translation": "[Ɓīƞḓ ǿǿƞḗḗ ƁǾŞ ȧȧƈƈǿǿŭŭƞŧ, ƞǿǿŧ ƀǿǿŧħ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
+  "WulUFwGm5z": {
+    "source": "N/A",
+    "translation": "[Ƞ/Ȧ]",
+    "description": "Miner Info widgets, in place of a number that is not known. Short: the largest of them is drawn 64 pixels high in the middle of a round screen, with room for three Latin letters or two Chinese characters"
+  },
+  "YzYi1cImYf": {
+    "source": "Epoch Progress",
+    "translation": "[Ḗƥǿǿƈħ Ƥřǿǿɠřḗḗşş]",
+    "description": "Miner Info widgets, the label above how much of Bitcoin's difficulty epoch has passed, a percentage; about 130 pixels wide at most"
+  },
+  "Z6oQ4fCj3Z": {
+    "source": "Hashvalue",
+    "translation": "[Ħȧȧşħṽȧȧŀŭŭḗḗ]",
+    "description": "Miner Info widgets, the label above what a terahash per second earns in a day, such as 70 sat/TH/d; about 130 pixels wide at most"
+  },
+  "cezVFsD7Mu": {
+    "source": "Power Consump.",
+    "translation": "[Ƥǿǿẇḗḗř Ƈǿǿƞşŭŭḿƥ.]",
+    "description": "Miner Info widgets, the label above the power the miner draws, shortened to fit about 130 pixels"
+  },
+  "e/eD7CTtEu": {
+    "source": "Failed to load: Network",
+    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ: Ƞḗḗŧẇǿǿřķ]",
+    "description": "Miner Info widgets, the small error pill when the source of the Bitcoin network's figures does not answer"
+  },
   "f5xmVU88lG": {
     "source": "Miner Info",
     "translation": "[Ḿīƞḗḗř Īƞƒǿǿ]",
     "description": "Miner Info widget, its name in the web app, kept as written where it is a product's"
   },
+  "gP1+EQyfjR": {
+    "source": "Temperature",
+    "translation": "[Ŧḗḗḿƥḗḗřȧȧŧŭŭřḗḗ]",
+    "description": "Miner Info widgets, the label of the miner's temperature; about 130 pixels wide at most"
+  },
+  "hXvrYFOneI": {
+    "source": "Bitcoin (24h)",
+    "translation": "[Ɓīŧƈǿǿīƞ (24ħ)]",
+    "description": "Miner Info widgets, the label above how much the price of bitcoin changed over the last 24 hours, a percentage; about 130 pixels wide at most"
+  },
+  "iHYX+YjchE": {
+    "source": "1 min",
+    "translation": "[1 ḿīƞ]",
+    "description": "Miner Info widgets, small text under the label “Hashrate” on a round screen: the hashrate is the average of the last minute"
+  },
+  "iKsaeXf2RO": {
+    "source": "Fees (144 Blocks)",
+    "translation": "[Ƒḗḗḗḗş (144 Ɓŀǿǿƈķş)]",
+    "description": "Miner Info widgets, the label above the share of the block reward that transaction fees made over the last 144 blocks, a day's worth; about 130 pixels wide at most"
+  },
+  "irkS4wSwTn": {
+    "source": "Current Hashrate",
+    "translation": "[Ƈŭŭřřḗḗƞŧ Ħȧȧşħřȧȧŧḗḗ]",
+    "description": "Miner Info widgets, a line in the list of readings, its value to the right: the hashrate the miner runs at now"
+  },
+  "kTEDwNWNbS": {
+    "source": "Miner Info - Mining",
+    "translation": "[Ḿīƞḗḗř Īƞƒǿǿ - Ḿīƞīƞɠ]",
+    "description": "Miner Info widgets, the title over the Mining variant's readings: the widget's name and the variant's, as the web app names them"
+  },
   "mNE9Qp5Qnp": {
     "source": "Reads one miner''s BOS REST API. Only Braiins OS miners serve this API.\n\n**The miner this display belongs to:** bind **Local BOS token** to the *Local BOS API* account and keep the Miner URL at `http://localhost/api/v1`. No password is needed, and the widget keeps working after you change the miner password.\n\n**Another miner on your network:** set the Miner URL to that miner''s API, for example `http://10.0.0.5/api/v1`, and bind **Remote miner login** to an account holding that miner''s password. The username is always `root`. Leave Local BOS token unbound.\n\nBind exactly one of the two accounts. With neither the widget asks you to bind one; with both it asks you to choose.\n\nThe network figures come from Braiins'' public API, so they need internet access. The miner readings do not.\n\nAdd the widget once per miner to watch several at a time.",
     "translation": "[Řḗḗȧȧḓş ǿǿƞḗḗ ḿīƞḗḗř''ş ƁǾŞ ŘḖŞŦ ȦƤĪ. Ǿƞŀẏ Ɓřȧȧīīƞş ǾŞ ḿīƞḗḗřş şḗḗřṽḗḗ ŧħīş ȦƤĪ.\n\n**Ŧħḗḗ ḿīƞḗḗř ŧħīş ḓīşƥŀȧȧẏ ƀḗḗŀǿǿƞɠş ŧǿǿ:** ƀīƞḓ **Ŀǿǿƈȧȧŀ ƁǾŞ ŧǿǿķḗḗƞ** ŧǿǿ ŧħḗḗ *Ŀǿǿƈȧȧŀ ƁǾŞ ȦƤĪ* ȧȧƈƈǿǿŭŭƞŧ ȧȧƞḓ ķḗḗḗḗƥ ŧħḗḗ Ḿīƞḗḗř ŬŘĿ ȧȧŧ `ħŧŧƥ://ŀǿǿƈȧȧŀħǿǿşŧ/ȧȧƥī/ṽ1`. Ƞǿǿ ƥȧȧşşẇǿǿřḓ īş ƞḗḗḗḗḓḗḗḓ, ȧȧƞḓ ŧħḗḗ ẇīḓɠḗḗŧ ķḗḗḗḗƥş ẇǿǿřķīƞɠ ȧȧƒŧḗḗř ẏǿǿŭŭ ƈħȧȧƞɠḗḗ ŧħḗḗ ḿīƞḗḗř ƥȧȧşşẇǿǿřḓ.\n\n**Ȧƞǿǿŧħḗḗř ḿīƞḗḗř ǿǿƞ ẏǿǿŭŭř ƞḗḗŧẇǿǿřķ:** şḗḗŧ ŧħḗḗ Ḿīƞḗḗř ŬŘĿ ŧǿǿ ŧħȧȧŧ ḿīƞḗḗř''ş ȦƤĪ, ƒǿǿř ḗḗẋȧȧḿƥŀḗḗ `ħŧŧƥ://10.0.0.5/ȧȧƥī/ṽ1`, ȧȧƞḓ ƀīƞḓ **Řḗḗḿǿǿŧḗḗ ḿīƞḗḗř ŀǿǿɠīƞ** ŧǿǿ ȧȧƞ ȧȧƈƈǿǿŭŭƞŧ ħǿǿŀḓīƞɠ ŧħȧȧŧ ḿīƞḗḗř''ş ƥȧȧşşẇǿǿřḓ. Ŧħḗḗ ŭŭşḗḗřƞȧȧḿḗḗ īş ȧȧŀẇȧȧẏş `řǿǿǿǿŧ`. Ŀḗḗȧȧṽḗḗ Ŀǿǿƈȧȧŀ ƁǾŞ ŧǿǿķḗḗƞ ŭŭƞƀǿǿŭŭƞḓ.\n\nƁīƞḓ ḗḗẋȧȧƈŧŀẏ ǿǿƞḗḗ ǿǿƒ ŧħḗḗ ŧẇǿǿ ȧȧƈƈǿǿŭŭƞŧş. Ẇīŧħ ƞḗḗīŧħḗḗř ŧħḗḗ ẇīḓɠḗḗŧ ȧȧşķş ẏǿǿŭŭ ŧǿǿ ƀīƞḓ ǿǿƞḗḗ; ẇīŧħ ƀǿǿŧħ īŧ ȧȧşķş ẏǿǿŭŭ ŧǿǿ ƈħǿǿǿǿşḗḗ.\n\nŦħḗḗ ƞḗḗŧẇǿǿřķ ƒīɠŭŭřḗḗş ƈǿǿḿḗḗ ƒřǿǿḿ Ɓřȧȧīīƞş'' ƥŭŭƀŀīƈ ȦƤĪ, şǿǿ ŧħḗḗẏ ƞḗḗḗḗḓ īƞŧḗḗřƞḗḗŧ ȧȧƈƈḗḗşş. Ŧħḗḗ ḿīƞḗḗř řḗḗȧȧḓīƞɠş ḓǿǿ ƞǿǿŧ.\n\nȦḓḓ ŧħḗḗ ẇīḓɠḗḗŧ ǿǿƞƈḗḗ ƥḗḗř ḿīƞḗḗř ŧǿǿ ẇȧȧŧƈħ şḗḗṽḗḗřȧȧŀ ȧȧŧ ȧȧ ŧīḿḗḗ.]",
     "description": "Miner Info widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "mg9uTNcPSw": {
+    "source": "Efficiency",
+    "translation": "[Ḗƒƒīƈīḗḗƞƈẏ]",
+    "description": "Miner Info widgets, the label under the miner's power efficiency, such as 18.5 J/TH, in a quarter of a round screen"
+  },
+  "p6LKuxMi41": {
+    "source": "Block Height",
+    "translation": "[Ɓŀǿǿƈķ Ħḗḗīɠħŧ]",
+    "description": "Miner Info widgets, the label above the number of the latest Bitcoin block; about 130 pixels wide at most"
+  },
+  "q3pyhJfgvu": {
+    "source": "Cannot authenticate",
+    "translation": "[Ƈȧȧƞƞǿǿŧ ȧȧŭŭŧħḗḗƞŧīƈȧȧŧḗḗ]",
+    "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
+  },
+  "q7LbNJCJ5y": {
+    "source": "Power Consumption",
+    "translation": "[Ƥǿǿẇḗḗř Ƈǿǿƞşŭŭḿƥŧīǿǿƞ]",
+    "description": "Miner Info widgets, a line in the list of readings, its value to the right: the power the miner draws"
+  },
+  "vY6uM+YZI6": {
+    "source": "Epoch Prog.",
+    "translation": "[Ḗƥǿǿƈħ Ƥřǿǿɠ.]",
+    "description": "Miner Info widgets, the label above how much of Bitcoin's difficulty epoch has passed, a percentage; shortened to fit about 90 pixels at the edge of a round screen"
+  },
+  "xEUVgMS/SE": {
+    "source": "IP Address",
+    "translation": "[ĪƤ Ȧḓḓřḗḗşş]",
+    "description": "Miner Info widgets, a line in the list of readings, its value to the right: the miner's address on the local network"
   },
   "xIjTjMjAOX": {
     "source": "One miner''s readings beside Bitcoin network stats and a 1d price chart",

@@ -32,6 +32,8 @@ use std::time::Duration;
 
 #[cfg(target_arch = "wasm32")]
 use bmc_wasm_sdk::*;
+#[cfg(any(target_arch = "wasm32", test))]
+use bmc_wasm_sdk::{Intl, format_message};
 
 #[cfg(target_arch = "wasm32")]
 use crate::layout;
@@ -283,11 +285,23 @@ const PUBLIC_ENDPOINTS: [PublicEndpoint; 5] = [
 ];
 
 #[cfg(any(target_arch = "wasm32", test))]
-fn offline_label(miner: bool, public: bool) -> Option<&'static str> {
+fn offline_label(intl: &Intl, miner: bool, public: bool) -> Option<String> {
     match (miner, public) {
-        (true, true) => Some("Failed to load: Miner, Network"),
-        (true, false) => Some("Failed to load: Miner"),
-        (false, true) => Some("Failed to load: Network"),
+        (true, true) => Some(format_message!(
+            intl,
+            default_message: "Failed to load: Miner, Network",
+            description: "Miner Info widgets, the small error pill when neither the miner nor the source of the Bitcoin network's figures answers",
+        )),
+        (true, false) => Some(format_message!(
+            intl,
+            default_message: "Failed to load: Miner",
+            description: "Miner Info widgets, the small error pill when the miner does not answer",
+        )),
+        (false, true) => Some(format_message!(
+            intl,
+            default_message: "Failed to load: Network",
+            description: "Miner Info widgets, the small error pill when the source of the Bitcoin network's figures does not answer",
+        )),
         (false, false) => None,
     }
 }
@@ -800,7 +814,12 @@ fn on_public_reply(handle: &PollHandle, response: &FetchResponse) {
 /// because a disabled endpoint keeps its stale/offline history.
 #[cfg(target_arch = "wasm32")]
 #[must_use]
-pub fn overlay(view: View, panel: Panel, auth: &AuthState) -> Option<mining::overlay::OverlayKind> {
+pub fn overlay(
+    intl: &Intl,
+    view: View,
+    panel: Panel,
+    auth: &AuthState,
+) -> Option<mining::overlay::OverlayKind> {
     let needs_miner = view_needs_miner(view, panel);
     if needs_miner && let Some(binding) = mining::overlay::binding_overlay(&config().auth) {
         Some(binding)
@@ -838,7 +857,8 @@ pub fn overlay(view: View, panel: Panel, auth: &AuthState) -> Option<mining::ove
                 .iter()
                 .filter(|handle| handle.enabled())
                 .any(PollHandle::is_offline);
-            offline_label(miner_offline, public_offline).map(mining::overlay::OverlayKind::Failed)
+            offline_label(intl, miner_offline, public_offline)
+                .map(mining::overlay::OverlayKind::Failed)
         })
     }
 }
@@ -848,14 +868,19 @@ mod tests {
     use bmc_wasm_sdk::wasm_test;
 
     use super::{Panel, Reads, View, login_retry_delay, offline_label, reads};
+    use crate::face::test_support::english;
 
     #[wasm_test]
     fn offline_label_names_only_the_failing_groups() {
-        assert_eq!(offline_label(false, false), None);
-        assert_eq!(offline_label(true, false), Some("Failed to load: Miner"));
-        assert_eq!(offline_label(false, true), Some("Failed to load: Network"));
+        let label = |miner, public| offline_label(&english(), miner, public);
+        assert_eq!(label(false, false), None);
+        assert_eq!(label(true, false).as_deref(), Some("Failed to load: Miner"));
         assert_eq!(
-            offline_label(true, true),
+            label(false, true).as_deref(),
+            Some("Failed to load: Network")
+        );
+        assert_eq!(
+            label(true, true).as_deref(),
             Some("Failed to load: Miner, Network")
         );
     }
