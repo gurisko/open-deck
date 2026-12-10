@@ -1,8 +1,43 @@
 {
+  "0OKOxbrlse": {
+    "source": "Snow",
+    "translation": "[Şƞǿǿẇ]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "9Nh6qwLPTh": {
+    "source": "Rain Showers",
+    "translation": "[Řȧȧīƞ Şħǿǿẇḗḗřş]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "A+0t3e0t+p": {
+    "source": "Freezing Drizzle",
+    "translation": "[Ƒřḗḗḗḗẑīƞɠ Ḓřīẑẑŀḗḗ]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "CcM/bqAKl6": {
+    "source": "Cannot load data",
+    "translation": "[Ƈȧȧƞƞǿǿŧ ŀǿǿȧȧḓ ḓȧȧŧȧȧ]",
+    "description": "Weather widget, across the empty widget when the forecast could not be loaded; at most 300 px at 32 px type, or a few short lines"
+  },
+  "DPxoAtlAEm": {
+    "source": "Mainly Clear",
+    "translation": "[Ḿȧȧīƞŀẏ Ƈŀḗḗȧȧř]",
+    "description": "Weather widget, the weather now, under the temperature: a sky with few clouds, by day or by night; at most 210 px at 24 px type"
+  },
+  "E0AB/daIo1": {
+    "source": "Wind From The {direction, select, north {North} northeast {Northeast} east {East} southeast {Southeast} south {South} southwest {Southwest} west {West} other {Northwest}} {speed}",
+    "translation": "[Ẇīƞḓ Ƒřǿǿḿ Ŧħḗḗ {direction, select, north {Ƞǿǿřŧħ} northeast {Ƞǿǿřŧħḗḗȧȧşŧ} east {Ḗȧȧşŧ} southeast {Şǿǿŭŭŧħḗḗȧȧşŧ} south {Şǿǿŭŭŧħ} southwest {Şǿǿŭŭŧħẇḗḗşŧ} west {Ẇḗḗşŧ} other {Ƞǿǿřŧħẇḗḗşŧ}} {speed}]",
+    "description": "Weather widget, one line under the hourly forecast on the largest layout: the direction the wind blows from, other being northwest, and its speed with the unit, such as 3.5 m/s; about 440 px at 24 px type"
+  },
   "FXp6pseNBS": {
     "source": "Weather",
     "translation": "[Ẇḗḗȧȧŧħḗḗř]",
     "description": "Weather widget, its name in the web app, kept as written where it is a product's"
+  },
+  "Fgx5q5DeS8": {
+    "source": "Sunset",
+    "translation": "[Şŭŭƞşḗḗŧ]",
+    "description": "Weather widget, the caption over the time the sun sets today, after a sun icon; at most 70 px at 20 px type"
   },
   "GB5jddEAeZ": {
     "source": "Current conditions and forecast for a chosen location",
@@ -14,20 +49,110 @@
     "translation": "[Ŧīḿḗḗ ẑǿǿƞḗḗ]",
     "description": "Weather widget, the name of a setting in the web app"
   },
+  "KNkZ1GxBGr": {
+    "source": "Thunderstorm with Hail",
+    "translation": "[Ŧħŭŭƞḓḗḗřşŧǿǿřḿ ẇīŧħ Ħȧȧīŀ]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type, which the English exceeds"
+  },
+  "LHIu1sL/0S": {
+    "source": "Thunderstorm",
+    "translation": "[Ŧħŭŭƞḓḗḗřşŧǿǿřḿ]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "MmHlbbcqSj": {
+    "source": "Freezing Rain",
+    "translation": "[Ƒřḗḗḗḗẑīƞɠ Řȧȧīƞ]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "OWYilYoIjf": {
+    "source": "Overcast",
+    "translation": "[Ǿṽḗḗřƈȧȧşŧ]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "P5iqDp3fGC": {
+    "source": "Clear",
+    "translation": "[Ƈŀḗḗȧȧř]",
+    "description": "Weather widget, the weather now, under the temperature: a clear sky, by day or by night; at most 210 px at 24 px type"
+  },
   "PCeTjZeRjS": {
     "source": "Location",
     "translation": "[Ŀǿǿƈȧȧŧīǿǿƞ]",
     "description": "Weather widget, the name of a setting in the web app"
+  },
+  "PIZ1vNDz46": {
+    "source": "Rain",
+    "translation": "[Řȧȧīƞ]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "PWaKdBXkab": {
+    "source": "Snow Showers",
+    "translation": "[Şƞǿǿẇ Şħǿǿẇḗḗřş]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "R2hI6X79LG": {
+    "source": "Low T.",
+    "translation": "[Ŀǿǿẇ Ŧ.]",
+    "description": "Weather widget, the caption over today's lowest temperature, after a down arrow; English abbreviates Temperature; at most 74 px at 20 px type"
+  },
+  "R8VXWp9BWW": {
+    "source": "Foggy",
+    "translation": "[Ƒǿǿɠɠẏ]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
   },
   "RE6n9DnuGc": {
     "source": "System",
     "translation": "[Şẏşŧḗḗḿ]",
     "description": "Weather widget, an option of the setting “Time zone”, in the web app's settings and wherever the widget draws it"
   },
+  "SHT/P+khSN": {
+    "source": "Drizzle",
+    "translation": "[Ḓřīẑẑŀḗḗ]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "To5X5y4tCf": {
+    "source": "Enter location",
+    "translation": "[Ḗƞŧḗḗř ŀǿǿƈȧȧŧīǿǿƞ]",
+    "description": "Weather widget, across the empty widget when its settings name no location; at most 300 px at 32 px type, or a few short lines"
+  },
+  "VZGMzKLTPk": {
+    "source": "Snow Grains",
+    "translation": "[Şƞǿǿẇ Ɠřȧȧīƞş]",
+    "description": "Weather widget, the weather now, under the temperature: very small grains of ice, the frozen counterpart of drizzle; at most 210 px at 24 px type"
+  },
+  "VayJCzDUh5": {
+    "source": "Unknown",
+    "translation": "[Ŭƞķƞǿǿẇƞ]",
+    "description": "Weather widget, the weather now, under the temperature, when the forecast gives one the widget does not know; at most 210 px at 24 px type"
+  },
+  "ZIjDl/Bc4e": {
+    "source": "High T.",
+    "translation": "[Ħīɠħ Ŧ.]",
+    "description": "Weather widget, the caption over today's highest temperature, after an up arrow; English abbreviates Temperature; at most 74 px at 20 px type"
+  },
+  "acwKMXb2J6": {
+    "source": "Location not found",
+    "translation": "[Ŀǿǿƈȧȧŧīǿǿƞ ƞǿǿŧ ƒǿǿŭŭƞḓ]",
+    "description": "Weather widget, across the empty widget when no forecast is known for the location in its settings; at most 300 px at 32 px type, or a few short lines"
+  },
+  "b5qI/XQ3x4": {
+    "source": "Partly Cloudy",
+    "translation": "[Ƥȧȧřŧŀẏ Ƈŀǿǿŭŭḓẏ]",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "d4LBA8YadN": {
+    "source": "Sunrise",
+    "translation": "[Şŭŭƞřīşḗḗ]",
+    "description": "Weather widget, the caption over the time the sun rises today, after a sun icon; at most 70 px at 20 px type"
+  },
   "fB8JnogYQG": {
     "source": "City name for the weather forecast",
     "translation": "[Ƈīŧẏ ƞȧȧḿḗḗ ƒǿǿř ŧħḗḗ ẇḗḗȧȧŧħḗḗř ƒǿǿřḗḗƈȧȧşŧ]",
     "description": "Weather widget, the help for the setting “Location” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "jmCv1W1SIY": {
+    "source": "Today",
+    "translation": "[Ŧǿǿḓȧȧẏ]",
+    "description": "Weather widget, the first day of the forecast, above the names of the weekdays that follow; at most 120 px at 20 px type"
   },
   "kDGTg4Ebqz": {
     "source": "Location local",

@@ -27,7 +27,7 @@ use bmc_wasm_sdk::*;
 use crate::display;
 use crate::manifest_params::Params;
 use crate::model::{Current, DayForecast, ForecastRange, Weather};
-use crate::screens::{common, icons};
+use crate::screens::{common, icons, words};
 use crate::weather_code;
 
 const EDGE: f32 = 16.0;
@@ -120,13 +120,13 @@ fn current_icon(current: Option<&Current>) -> Node {
     )
 }
 
-fn today(weather: &Weather) -> Node {
+fn today(intl: &Intl, weather: &Weather) -> Node {
     let current = weather.current.as_ref();
     let temperature =
         display::temperature_or_placeholder(current.map(|c| c.temperature), display::temperature);
     let condition = current.map_or_else(
         || display::NOT_AVAILABLE.to_owned(),
-        |c| weather_code::description(c.weather_code).to_owned(),
+        |c| weather_code::description(intl, c.weather_code),
     );
     col(
         props!(width: TODAY_WIDTH, gap: TODAY_GAP),
@@ -182,7 +182,7 @@ fn clock(at: Option<SystemTime>, tz: Option<&Tz>) -> Node {
 }
 
 /// A glyphed caption over its value, both right-aligned.
-fn stat(glyph: Node, caption: &str, reading: Node) -> Node {
+fn stat(glyph: Node, caption: String, reading: Node) -> Node {
     col(
         props!(width: STAT_WIDTH, gap: STAT_CAPTION_GAP, cross_align: CrossAlign::End),
         [
@@ -198,7 +198,7 @@ fn stat(glyph: Node, caption: &str, reading: Node) -> Node {
     )
 }
 
-fn stats(weather: &Weather, tz: Option<&Tz>) -> Node {
+fn stats(intl: &Intl, weather: &Weather, tz: Option<&Tz>) -> Node {
     let daily = weather.daily.as_ref();
     let today = daily.and_then(|d| d.days.get(d.today_index));
     let degrees = |pick: fn(&DayForecast) -> Temperature| {
@@ -210,10 +210,14 @@ fn stats(weather: &Weather, tz: Option<&Tz>) -> Node {
             row(
                 props!(gap: STAT_COLUMN_GAP),
                 [
-                    stat(arrow(&icons::TEMP_LOW), "Low T.", value(degrees(|d| d.min))),
+                    stat(
+                        arrow(&icons::TEMP_LOW),
+                        words::low_temperature(intl),
+                        value(degrees(|d| d.min)),
+                    ),
                     stat(
                         arrow(&icons::TEMP_HIGH),
-                        "High T.",
+                        words::high_temperature(intl),
                         value(degrees(|d| d.max)),
                     ),
                 ],
@@ -223,12 +227,12 @@ fn stats(weather: &Weather, tz: Option<&Tz>) -> Node {
                 [
                     stat(
                         common::glyph(&icons::SUNRISE, SUN_GLYPH, GRAY_40),
-                        "Sunrise",
+                        words::sunrise(intl),
                         clock(daily.and_then(|d| d.today_sunrise), tz),
                     ),
                     stat(
                         common::glyph(&icons::SUNSET, SUN_GLYPH, GRAY_40),
-                        "Sunset",
+                        words::sunset(intl),
                         clock(daily.and_then(|d| d.today_sunset), tz),
                     ),
                 ],
@@ -274,13 +278,14 @@ fn range_bar(range: &ForecastRange, day: &DayForecast, marker: Option<Temperatur
 }
 
 fn day_row(
+    intl: &Intl,
     day: &DayForecast,
     is_today: bool,
     range: &ForecastRange,
     marker: Option<Temperature>,
 ) -> Node {
     let name = if is_today {
-        "Today".to_owned()
+        words::today(intl)
     } else {
         crate::model::weekday_name(&day.time_rfc3339)
             .unwrap_or_else(|| display::NOT_AVAILABLE.to_owned())
@@ -329,7 +334,7 @@ fn day_row(
     )
 }
 
-fn forecast(weather: &Weather) -> Node {
+fn forecast(intl: &Intl, weather: &Weather) -> Node {
     let Some(daily) = &weather.daily else {
         return label(
             display::NOT_AVAILABLE,
@@ -350,14 +355,14 @@ fn forecast(weather: &Weather) -> Node {
                 .as_ref()
                 .filter(|_| is_today)
                 .map(|c| c.temperature);
-            day_row(day, is_today, &range, marker)
+            day_row(intl, day, is_today, &range, marker)
         })
         .collect();
     col(props!(gap: DAY_ROW_GAP), rows)
 }
 
 #[must_use]
-pub fn bmm101(weather: &Weather, params: &Params) -> Node {
+pub fn bmm101(intl: &Intl, weather: &Weather, params: &Params) -> Node {
     let tz = display::select_tz(params.time_zone, &weather.location.timezone);
     col(
         props!(background: BLACK, flex: 1.0, padding: EDGE),
@@ -368,12 +373,12 @@ pub fn bmm101(weather: &Weather, params: &Params) -> Node {
                     cross_align: CrossAlign::End,
                     justify_content: Justify::SpaceBetween
                 ),
-                [today(weather), stats(weather, tz.as_ref())],
+                [today(intl, weather), stats(intl, weather, tz.as_ref())],
             ),
             gap(RULE_ABOVE),
             col(props!(height: 1.0, background: GRAY_90), []),
             gap(RULE_BELOW),
-            forecast(weather),
+            forecast(intl, weather),
         ],
     )
 }

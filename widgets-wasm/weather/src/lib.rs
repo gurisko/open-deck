@@ -38,3 +38,5 @@ pub mod weather_code;
 pub mod wind;
 
 pub use manifest_params::{Params, TimeZone};
+
+bmc_wasm_sdk::intl_handle!();

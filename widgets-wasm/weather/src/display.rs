@@ -26,18 +26,6 @@ use bmc_wasm_sdk::{SystemTime, Tz, format};
 use crate::manifest_params::TimeZone;
 
 pub const NOT_AVAILABLE: &str = "--";
-pub const ENTER_LOCATION: &str = "Enter location";
-pub const CANNOT_LOAD: &str = "Cannot load data";
-
-#[must_use]
-pub fn wind_line(direction: &str, speed: &str) -> String {
-    let mut s = String::with_capacity("Wind From The ".len() + direction.len() + 1 + speed.len());
-    s.push_str("Wind From The ");
-    s.push_str(direction);
-    s.push(' ');
-    s.push_str(speed);
-    s
-}
 
 #[must_use]
 pub fn temperature_or_placeholder(
@@ -220,11 +208,6 @@ mod tests {
                 ClockPiece::DayPeriod("PM".to_owned()),
             ]
         );
-    }
-
-    #[wasm_test]
-    fn wind_line_reads_direction_then_speed() {
-        assert_eq!(wind_line("South", "3 m/s"), "Wind From The South 3 m/s");
     }
 
     #[wasm_test]

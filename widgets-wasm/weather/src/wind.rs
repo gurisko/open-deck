@@ -19,20 +19,21 @@
 // the grant above.
 
 use bmc_wasm_sdk::types::Angle;
+use bmc_wasm_sdk::{Intl, format_message};
 
+/// The eight points as [`line`]'s message selects by them.
 const COMPASS: [&str; 8] = [
-    "North",
-    "Northeast",
-    "East",
-    "Southeast",
-    "South",
-    "Southwest",
-    "West",
-    "Northwest",
+    "north",
+    "northeast",
+    "east",
+    "southeast",
+    "south",
+    "southwest",
+    "west",
+    "northwest",
 ];
 
-#[must_use]
-pub fn cardinal(bearing: Angle) -> &'static str {
+fn cardinal(bearing: Angle) -> &'static str {
     #[expect(
         clippy::cast_possible_truncation,
         reason = "bearing divided by 45 and rounded is always a small integer; truncation is intentional"
@@ -45,6 +46,17 @@ pub fn cardinal(bearing: Angle) -> &'static str {
     COMPASS[index.rem_euclid(8) as usize]
 }
 
+/// Where the wind blows from, and its `speed` as written.
+#[must_use]
+pub fn line(intl: &Intl, bearing: Angle, speed: &str) -> String {
+    format_message!(
+        intl,
+        default_message: "Wind From The {direction, select, north {North} northeast {Northeast} east {East} southeast {Southeast} south {South} southwest {Southwest} west {West} other {Northwest}} {speed}",
+        description: "Weather widget, one line under the hourly forecast on the largest layout: the direction the wind blows from, other being northwest, and its speed with the unit, such as 3.5 m/s; about 440 px at 24 px type",
+        values: { direction: cardinal(bearing), speed: speed },
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use bmc_wasm_sdk::wasm_test;
@@ -54,10 +66,34 @@ mod tests {
     #[wasm_test]
     fn maps_degrees_to_eight_point_compass() {
         let at = |degrees| cardinal(Angle::from_degrees(degrees));
-        assert_eq!(at(0.0), "North");
-        assert_eq!(at(45.0), "Northeast");
-        assert_eq!(at(177.0), "South");
-        assert_eq!(at(315.0), "Northwest");
-        assert_eq!(at(360.0), "North");
+        assert_eq!(at(0.0), "north");
+        assert_eq!(at(45.0), "northeast");
+        assert_eq!(at(177.0), "south");
+        assert_eq!(at(315.0), "northwest");
+        assert_eq!(at(360.0), "north");
+    }
+
+    #[wasm_test]
+    fn the_line_names_every_point_then_the_speed() {
+        let intl = crate::intl();
+        let points = [
+            "North",
+            "Northeast",
+            "East",
+            "Southeast",
+            "South",
+            "Southwest",
+            "West",
+            "Northwest",
+        ];
+        for (point, degrees) in points
+            .into_iter()
+            .zip((0..8).map(|at| f64::from(at) * 45.0))
+        {
+            assert_eq!(
+                line(&intl, Angle::from_degrees(degrees), "3 m/s"),
+                format!("Wind From The {point} 3 m/s")
+            );
+        }
     }
 }

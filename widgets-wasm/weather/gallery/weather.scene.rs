@@ -91,7 +91,9 @@ fn state_stages(ctx: &mut SceneCtx, ui: &mut Ui, state: StateFixture) {
             .filter(|(bucket, _)| only.is_none_or(|wanted| wanted == *bucket))
             .map(|(bucket, label)| {
                 let view = state(fixtures::at_bucket(bucket), params.clone());
-                titled(label, bucket.design_size(), move || weather_view(&view))
+                titled(label, bucket.design_size(), move || {
+                    weather_view(&weather::intl(), &view)
+                })
             }),
     );
 }
@@ -153,5 +155,7 @@ fn bmm100(ctx: &mut SceneCtx, ui: &mut Ui) {
     system_settings(ctx);
     let (width, height) = BMM100_VIEWPORT;
     let view = state(fixtures::rectangular(width, height), params);
-    ctx.node_stage(ui, BMM100_VIEWPORT, move || weather_view(&view));
+    ctx.node_stage(ui, BMM100_VIEWPORT, move || {
+        weather_view(&weather::intl(), &view)
+    });
 }

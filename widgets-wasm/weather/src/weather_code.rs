@@ -18,6 +18,8 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
+use bmc_wasm_sdk::{Intl, format_message};
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum IconId {
     ClearDay,
@@ -57,24 +59,88 @@ pub fn icon_id(code: i64, is_day: bool) -> IconId {
 }
 
 #[must_use]
-pub fn description(code: i64) -> &'static str {
+pub fn description(intl: &Intl, code: i64) -> String {
     match code {
-        0 => "Clear",
-        1 => "Mainly Clear",
-        2 => "Partly Cloudy",
-        3 => "Overcast",
-        45..=48 => "Foggy",
-        51..=55 => "Drizzle",
-        56..=57 => "Freezing Drizzle",
-        61..=65 => "Rain",
-        66..=67 => "Freezing Rain",
-        71..=75 => "Snow",
-        77 => "Snow Grains",
-        80..=82 => "Rain Showers",
-        85..=86 => "Snow Showers",
-        95 => "Thunderstorm",
-        96..=99 => "Thunderstorm with Hail",
-        _ => "Unknown",
+        0 => format_message!(
+            intl,
+            default_message: "Clear",
+            description: "Weather widget, the weather now, under the temperature: a clear sky, by day or by night; at most 210 px at 24 px type",
+        ),
+        1 => format_message!(
+            intl,
+            default_message: "Mainly Clear",
+            description: "Weather widget, the weather now, under the temperature: a sky with few clouds, by day or by night; at most 210 px at 24 px type",
+        ),
+        2 => format_message!(
+            intl,
+            default_message: "Partly Cloudy",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        3 => format_message!(
+            intl,
+            default_message: "Overcast",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        45..=48 => format_message!(
+            intl,
+            default_message: "Foggy",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        51..=55 => format_message!(
+            intl,
+            default_message: "Drizzle",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        56..=57 => format_message!(
+            intl,
+            default_message: "Freezing Drizzle",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        61..=65 => format_message!(
+            intl,
+            default_message: "Rain",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        66..=67 => format_message!(
+            intl,
+            default_message: "Freezing Rain",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        71..=75 => format_message!(
+            intl,
+            default_message: "Snow",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        77 => format_message!(
+            intl,
+            default_message: "Snow Grains",
+            description: "Weather widget, the weather now, under the temperature: very small grains of ice, the frozen counterpart of drizzle; at most 210 px at 24 px type",
+        ),
+        80..=82 => format_message!(
+            intl,
+            default_message: "Rain Showers",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        85..=86 => format_message!(
+            intl,
+            default_message: "Snow Showers",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        95 => format_message!(
+            intl,
+            default_message: "Thunderstorm",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type",
+        ),
+        96..=99 => format_message!(
+            intl,
+            default_message: "Thunderstorm with Hail",
+            description: "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type, which the English exceeds",
+        ),
+        _ => format_message!(
+            intl,
+            default_message: "Unknown",
+            description: "Weather widget, the weather now, under the temperature, when the forecast gives one the widget does not know; at most 210 px at 24 px type",
+        ),
     }
 }
 
@@ -112,11 +178,13 @@ mod tests {
     fn unmatched_codes_are_unknown_not_hail() {
         assert_eq!(icon_id(10, true), IconId::Unknown);
         assert_eq!(icon_id(50, true), IconId::Unknown);
-        assert_eq!(description(10), "Unknown");
+        assert_eq!(description(&crate::intl(), 10), "Unknown");
     }
 
     #[wasm_test]
     fn descriptions_match_deckfeeder() {
+        let intl = crate::intl();
+        let description = |code| description(&intl, code);
         assert_eq!(description(2), "Partly Cloudy");
         assert_eq!(description(3), "Overcast");
         assert_eq!(description(77), "Snow Grains");

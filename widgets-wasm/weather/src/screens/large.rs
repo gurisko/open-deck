@@ -22,7 +22,7 @@ use crate::{
     display,
     screens::{
         common::{self, BORDER, TEXT_PRIMARY, TEXT_SECONDARY},
-        icons,
+        icons, words,
     },
     weather_code,
 };
@@ -41,8 +41,8 @@ struct LargeMetrics {
     today_gap: f32,
     stat_item_gap: f32,
     stat_label_gap: f32,
+    stat_column_gap: f32,
     stat_row_gap: f32,
-    stats_panel_gap: f32,
     stat_glyph_size: f32,
     stat_label_font_size: u32,
     stat_value_font_size: u32,
@@ -71,8 +71,8 @@ impl LargeMetrics {
             today_gap: 24.0 * fit,
             stat_item_gap: 6.0 * fit,
             stat_label_gap: 8.0 * fit,
-            stat_row_gap: 24.0 * fit,
-            stats_panel_gap: 12.0 * fit,
+            stat_column_gap: 24.0 * fit,
+            stat_row_gap: 12.0 * fit,
             stat_glyph_size: 24.0 * fit,
             stat_label_font_size: scale_font(24, fit),
             stat_value_font_size: scale_font(32, fit),
@@ -113,7 +113,7 @@ impl LargeMetrics {
     }
 }
 
-fn stat_item(svg: &'static Svg, label: &str, value: Node, metrics: LargeMetrics) -> Node {
+fn stat_item(svg: &'static Svg, label: String, value: Node, metrics: LargeMetrics) -> Node {
     col(
         props!(cross_align: CrossAlign::Center, gap: metrics.stat_item_gap),
         [
@@ -122,7 +122,7 @@ fn stat_item(svg: &'static Svg, label: &str, value: Node, metrics: LargeMetrics)
                 [
                     common::glyph(svg, metrics.stat_glyph_size, TEXT_SECONDARY),
                     common::txt(
-                        label.to_string(),
+                        label,
                         metrics.stat_label_font_size,
                         FontWeight::REGULAR,
                         TEXT_SECONDARY,
@@ -151,11 +151,15 @@ fn current_temperature(current: Option<&crate::model::Current>, metrics: LargeMe
     )
 }
 
-fn current_condition(current: Option<&crate::model::Current>, metrics: LargeMetrics) -> Node {
+fn current_condition(
+    intl: &Intl,
+    current: Option<&crate::model::Current>,
+    metrics: LargeMetrics,
+) -> Node {
     common::txt(
         current.map_or_else(
             || display::NOT_AVAILABLE.to_string(),
-            |c| weather_code::description(c.weather_code).to_string(),
+            |c| weather_code::description(intl, c.weather_code),
         ),
         metrics.condition_font_size,
         FontWeight::REGULAR,
@@ -163,7 +167,7 @@ fn current_condition(current: Option<&crate::model::Current>, metrics: LargeMetr
     )
 }
 
-fn current_left(weather: &crate::model::Weather, metrics: LargeMetrics) -> Node {
+fn current_left(intl: &Intl, weather: &crate::model::Weather, metrics: LargeMetrics) -> Node {
     let current = weather.current.as_ref();
     let mut stack: Vec<Node> = Vec::new();
     if let Some(c) = current {
@@ -173,14 +177,19 @@ fn current_left(weather: &crate::model::Weather, metrics: LargeMetrics) -> Node 
         ));
     }
     stack.push(current_temperature(current, metrics));
-    stack.push(current_condition(current, metrics));
+    stack.push(current_condition(intl, current, metrics));
     col(
         props!(cross_align: CrossAlign::Start, gap: metrics.current_gap),
         stack,
     )
 }
 
-fn stats_panel(weather: &crate::model::Weather, tz: Option<&Tz>, metrics: LargeMetrics) -> Node {
+fn stats_panel(
+    intl: &Intl,
+    weather: &crate::model::Weather,
+    tz: Option<&Tz>,
+    metrics: LargeMetrics,
+) -> Node {
     let daily = weather.daily.as_ref();
     let today = daily.and_then(|d| d.days.get(d.today_index));
     let low = today.map_or_else(
@@ -191,71 +200,69 @@ fn stats_panel(weather: &crate::model::Weather, tz: Option<&Tz>, metrics: LargeM
         || display::NOT_AVAILABLE.to_string(),
         |d| display::temperature(d.max),
     );
-    col(
-        props!(gap: metrics.stats_panel_gap),
+    let temperature = |value| {
+        common::txt(
+            value,
+            metrics.stat_value_font_size,
+            FontWeight::SEMIBOLD,
+            TEXT_PRIMARY,
+        )
+    };
+    let time = |at| {
+        common::clock_reading(
+            at,
+            tz,
+            metrics.stat_value_font_size,
+            metrics.stat_day_period_font_size,
+            FontWeight::SEMIBOLD,
+        )
+    };
+    // Stacked as two columns: two rows would each
+    // size to their own words and not line up.
+    let column = |stats: [Node; 2]| {
+        col(
+            props!(cross_align: CrossAlign::Center, gap: metrics.stat_row_gap),
+            stats,
+        )
+    };
+    row(
+        props!(gap: metrics.stat_column_gap),
         [
-            row(
-                props!(gap: metrics.stat_row_gap),
-                [
-                    stat_item(
-                        &icons::TEMP_LOW,
-                        "Low T.",
-                        common::txt(
-                            low,
-                            metrics.stat_value_font_size,
-                            FontWeight::SEMIBOLD,
-                            TEXT_PRIMARY,
-                        ),
-                        metrics,
-                    ),
-                    stat_item(
-                        &icons::TEMP_HIGH,
-                        "High T.",
-                        common::txt(
-                            high,
-                            metrics.stat_value_font_size,
-                            FontWeight::SEMIBOLD,
-                            TEXT_PRIMARY,
-                        ),
-                        metrics,
-                    ),
-                ],
-            ),
-            row(
-                props!(gap: metrics.stat_row_gap),
-                [
-                    stat_item(
-                        &icons::SUNRISE,
-                        "Sunrise",
-                        common::clock_reading(
-                            daily.and_then(|d| d.today_sunrise),
-                            tz,
-                            metrics.stat_value_font_size,
-                            metrics.stat_day_period_font_size,
-                            FontWeight::SEMIBOLD,
-                        ),
-                        metrics,
-                    ),
-                    stat_item(
-                        &icons::SUNSET,
-                        "Sunset",
-                        common::clock_reading(
-                            daily.and_then(|d| d.today_sunset),
-                            tz,
-                            metrics.stat_value_font_size,
-                            metrics.stat_day_period_font_size,
-                            FontWeight::SEMIBOLD,
-                        ),
-                        metrics,
-                    ),
-                ],
-            ),
+            column([
+                stat_item(
+                    &icons::TEMP_LOW,
+                    words::low_temperature(intl),
+                    temperature(low),
+                    metrics,
+                ),
+                stat_item(
+                    &icons::SUNRISE,
+                    words::sunrise(intl),
+                    time(daily.and_then(|d| d.today_sunrise)),
+                    metrics,
+                ),
+            ]),
+            column([
+                stat_item(
+                    &icons::TEMP_HIGH,
+                    words::high_temperature(intl),
+                    temperature(high),
+                    metrics,
+                ),
+                stat_item(
+                    &icons::SUNSET,
+                    words::sunset(intl),
+                    time(daily.and_then(|d| d.today_sunset)),
+                    metrics,
+                ),
+            ]),
         ],
     )
 }
 
 #[must_use]
 pub fn large(
+    intl: &Intl,
     weather: &crate::model::Weather,
     params: &crate::manifest_params::Params,
     size: WidgetSize,
@@ -268,11 +275,14 @@ pub fn large(
     let today = row(
         props!(cross_align: CrossAlign::Stretch, gap: metrics.today_gap),
         [
-            current_left(weather, metrics),
+            current_left(intl, weather, metrics),
             spacer(1.0),
             col(
                 props!(),
-                [spacer(1.0), stats_panel(weather, tz.as_ref(), metrics)],
+                [
+                    spacer(1.0),
+                    stats_panel(intl, weather, tz.as_ref(), metrics),
+                ],
             ),
         ],
     );
@@ -290,7 +300,14 @@ pub fn large(
                 } else {
                     None
                 };
-                common::forecast_row(day, is_today, &range, marker, metrics.forecast_row_style())
+                common::forecast_row(
+                    intl,
+                    day,
+                    is_today,
+                    &range,
+                    marker,
+                    metrics.forecast_row_style(),
+                )
             })
             .collect();
         col(props!(gap: metrics.forecast_gap), rows)
@@ -383,7 +400,7 @@ mod tests {
             location: "Prague".to_string(),
             time_zone: TimeZone::System,
         };
-        let node = large(&weather(), &params, size);
+        let node = large(&crate::intl(), &weather(), &params, size);
 
         let Node::Column(_, root_children) = node else {
             panic!("BUG: Large weather root must be a column");
@@ -409,7 +426,7 @@ mod tests {
             location: "Prague".to_string(),
             time_zone: TimeZone::System,
         };
-        let node = large(&weather(), &params, size);
+        let node = large(&crate::intl(), &weather(), &params, size);
 
         let Node::Column(_, children) = node else {
             panic!("BUG: Large weather root must be a column");

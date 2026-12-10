@@ -42,23 +42,36 @@ pub struct ViewData {
     pub stale_since: Option<SystemTime>,
 }
 
+const ENTER_LOCATION: Message = message_descriptor!(
+    default_message: "Enter location",
+    description: "Weather widget, across the empty widget when its settings name no location; at most 300 px at 32 px type, or a few short lines",
+);
+const CANNOT_LOAD: Message = message_descriptor!(
+    default_message: "Cannot load data",
+    description: "Weather widget, across the empty widget when the forecast could not be loaded; at most 300 px at 32 px type, or a few short lines",
+);
+
 #[must_use]
-pub fn weather_view(view: &ViewData) -> Node {
+pub fn weather_view(intl: &Intl, view: &ViewData) -> Node {
     if view.params.location.trim().is_empty() {
-        return message_view(display::ENTER_LOCATION);
+        return message_view(format_lazy(intl, &ENTER_LOCATION));
     }
     let frame = Frame::of(view.viewport);
     match &view.state {
         State::Loaded(weather) => {
-            let root = layout(weather, &view.params, frame);
+            let root = layout(intl, weather, &view.params, frame);
             match view.stale_since {
                 Some(anchor) => with_stale_overlay(root, anchor, view.viewport.shape),
                 None => root,
             }
         }
-        State::Loading => layout(&not_loaded(), &view.params, frame),
-        State::BadLocation => message_view("Location not found"),
-        State::Error => message_view(display::CANNOT_LOAD),
+        State::Loading => layout(intl, &not_loaded(), &view.params, frame),
+        State::BadLocation => message_view(format_message!(
+            intl,
+            default_message: "Location not found",
+            description: "Weather widget, across the empty widget when no forecast is known for the location in its settings; at most 300 px at 32 px type, or a few short lines",
+        )),
+        State::Error => message_view(format_lazy(intl, &CANNOT_LOAD)),
     }
 }
 
@@ -75,30 +88,25 @@ fn not_loaded() -> Weather {
     }
 }
 
-fn layout(weather: &Weather, params: &Params, frame: Frame) -> Node {
+fn layout(intl: &Intl, weather: &Weather, params: &Params, frame: Frame) -> Node {
     if frame.bucket == SizeBucket::Bmm101 {
-        return bmm101::bmm101(weather, params);
+        return bmm101::bmm101(intl, weather, params);
     }
     let size = frame.size;
     match size.variant {
-        SizeVariant::Full => full::full(weather, params, size),
-        SizeVariant::Large => large::large(weather, params, size),
-        SizeVariant::Medium => medium::medium(weather, params, size),
-        SizeVariant::Small => small::small(weather, params, size),
+        SizeVariant::Full => full::full(intl, weather, params, size),
+        SizeVariant::Large => large::large(intl, weather, params, size),
+        SizeVariant::Medium => medium::medium(intl, weather, params, size),
+        SizeVariant::Small => small::small(intl, weather, params, size),
     }
 }
 
-fn message_view(message: &str) -> Node {
+fn message_view(message: String) -> Node {
     col(
         props!(background: BLACK),
         [center(
             props!(flex: 1.0),
-            [common::txt(
-                message.to_string(),
-                32,
-                FontWeight::REGULAR,
-                GRAY_30,
-            )],
+            [common::txt(message, 32, FontWeight::REGULAR, GRAY_30)],
         )],
     )
 }
@@ -168,7 +176,8 @@ mod tests {
     }
 
     fn at(bucket: SizeBucket, state: fixtures::StateFixture, params: Params) -> Vec<String> {
-        texts(&weather_view(&state(fixtures::at_bucket(bucket), params)))
+        let view = state(fixtures::at_bucket(bucket), params);
+        texts(&weather_view(&crate::intl(), &view))
     }
 
     #[wasm_test]
@@ -298,7 +307,10 @@ mod tests {
             let view =
                 fixtures::long_location(fixtures::at_bucket(bucket), fixtures::default_params());
             assert_eq!(
-                overflow_of(&weather_view(&view), fixtures::LONG_LOCATION),
+                overflow_of(
+                    &weather_view(&crate::intl(), &view),
+                    fixtures::LONG_LOCATION
+                ),
                 Some(TextOverflow::Ellipsis),
                 "{bucket:?}"
             );
@@ -314,7 +326,7 @@ mod tests {
                 fixtures::no_location,
                 fixtures::default_params()
             ),
-            [display::ENTER_LOCATION]
+            [ENTER_LOCATION.default_message]
         );
     }
 
@@ -339,7 +351,7 @@ mod tests {
                 fixtures::at_bucket(SizeBucket::Large),
                 fixtures::default_params(),
             );
-            let Node::Column(_, children) = weather_view(&view) else {
+            let Node::Column(_, children) = weather_view(&crate::intl(), &view) else {
                 panic!("BUG: every layout is a column");
             };
             children.len()

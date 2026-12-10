@@ -28,5 +28,6 @@ mod large;
 mod medium;
 mod small;
 mod view;
+mod words;
 
 pub use view::{ViewData, weather_view};

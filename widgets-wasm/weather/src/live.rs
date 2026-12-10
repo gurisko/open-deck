@@ -134,6 +134,6 @@ pub extern "C" fn render(_delta_ms: u32) {
     let _ = render_ui(
         view.viewport.width,
         view.viewport.height,
-        weather_view(&view),
+        weather_view(&crate::intl(), &view),
     );
 }

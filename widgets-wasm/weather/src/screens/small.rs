@@ -32,6 +32,7 @@ const LOCATION_INSET: u32 = 16;
 
 #[must_use]
 pub fn small(
+    intl: &Intl,
     weather: &crate::model::Weather,
     _params: &crate::manifest_params::Params,
     size: WidgetSize,
@@ -54,7 +55,7 @@ pub fn small(
     stack.push(common::txt(
         current.map_or_else(
             || display::NOT_AVAILABLE.to_string(),
-            |c| weather_code::description(c.weather_code).to_string(),
+            |c| weather_code::description(intl, c.weather_code),
         ),
         20,
         FontWeight::REGULAR,
