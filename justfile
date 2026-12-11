@@ -72,6 +72,9 @@ validate: format clippy python
         -p bmc-wasm-thin \
         -p bmc-wasm-thin-protocol
 
+    # The run above leaves out the capture tool, which its feature gates.
+    just nextest -p bmc-wasm-runtime --features capture --bin capture
+
     # The SDK's `#[wasm_test]`s again, on wasm32 under the wasm test runner.
     just test-wasm-sdk
 
@@ -88,6 +91,7 @@ format:
     # rejects, so without it a clean `just validate` says nothing about the fmt job.
     nix fmt -- --no-cache
     nix run .#fmt-svg
+    nix run .#fmt-capture-report
     # The members with a ruff config of their own; `scripts/` is treefmt's,
     # and handing it to both leaves them fighting for style.
     {{ NIX_DEV }} ruff format bmc-tui bmc-virt/harness web-probe bmc-intl/sweep

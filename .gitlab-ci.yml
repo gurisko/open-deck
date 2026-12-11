@@ -175,6 +175,12 @@ frontend-lint:
   script:
     - nix build .#checks.x86_64-linux.lint
 
+capture-report-lint:
+  stage: lint
+  needs: []
+  script:
+    - nix build -L .#checks.x86_64-linux.capture-report-lint
+
 python-lint:
   stage: lint
   needs: []

@@ -27,7 +27,9 @@
 
 mod diff;
 mod media;
+mod outcome;
 mod preview;
+mod report;
 mod run;
 mod run_all;
 mod set_baseline;
@@ -342,7 +344,7 @@ fn dispatch() -> Result<()> {
             max_diff_pixels,
         } => {
             let (report, _baseline_tmp, elapsed) = diff::execute(&diff::DiffArgs {
-                workspace: String::new(),
+                workspace: None,
                 capture_dir,
                 output,
                 threshold,

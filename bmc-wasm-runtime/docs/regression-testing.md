@@ -119,4 +119,4 @@ One archive per widget; frames inside are keyed `<platform>/<viewport>/<dataset>
 matches it and passes. Count the archive's frames against the captured frames yourself.
 
 Round captures stay unmasked, so the corner pixels outside the display remain regression surface. Masking is
-presentation; do it in `diff.rs` at report time if prettier round reports are ever wanted.
+presentation; do it in the report if prettier round frames are ever wanted.

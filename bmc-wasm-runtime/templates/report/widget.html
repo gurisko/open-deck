@@ -1,0 +1,15 @@
+<details class="widget panel {{ widget.tallies.classes() }}" id="{{ widget.id }}"{% if widget.tallies.any_failed() %} open{% endif %}>
+    <summary class="row">
+        <span class="mark" aria-hidden="true"></span>
+        <h2>{{ widget.name }}</h2>
+        {% if let Some(workspace) = widget.workspace %}<span class="aside">{{ workspace }}</span>{% endif %}
+        {% let tallies = &widget.tallies %}
+        {% include "report/tallies.html" %}
+    </summary>
+    {% if widget.no_baseline %}
+    <p class="hint">It has no baseline. <code>just wasm::update-baselines {{ widget.name }}</code> records one.</p>
+    {% endif %}
+    {% for scenario in &widget.scenarios %}
+    {% include "report/scenario.html" %}
+    {% endfor %}
+</details>

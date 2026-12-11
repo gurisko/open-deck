@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
-# The capture report askama template, the WAT guest fixtures the test suites
+# The capture report's templates, the WAT guest fixtures the test suites
 # embed, and the toolbar icons the testbed `include_bytes!`s; the nix source
 # filter keeps only rust/toml/lock otherwise.
 [package.metadata.nix]

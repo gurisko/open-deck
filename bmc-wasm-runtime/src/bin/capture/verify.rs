@@ -107,7 +107,7 @@ pub fn execute(args: &VerifyArgs) -> Result<()> {
             let widget_output = args.output_dir.join(&entry.name);
 
             super::diff::execute(&super::diff::DiffArgs {
-                workspace: super::run_all::workspace_label(&entry.workspace).to_owned(),
+                workspace: Some(super::run_all::workspace_label(&entry.workspace).to_owned()),
                 capture_dir: cap_dir,
                 output: widget_output,
                 threshold: args.threshold,
@@ -143,6 +143,8 @@ pub fn execute(args: &VerifyArgs) -> Result<()> {
                 "warning:".yellow().bold()
             ),
         }
+        // Before the report, which may fail.
+        super::diff::print_failure_details(&reports);
     }
 
     // Generate HTML report
@@ -150,13 +152,12 @@ pub fn execute(args: &VerifyArgs) -> Result<()> {
         .html
         .clone()
         .unwrap_or_else(|| args.output_dir.join("report.html"));
-    super::diff::generate_html_report(&reports, &rendered, &html_path)?;
+    super::report::generate_html_report(&reports, &rendered, &html_path)?;
 
     // Drop baseline temp dirs now that comparisons and report are done
     drop(baseline_dirs);
 
     if has_failures {
-        super::diff::print_failure_details(&reports);
         bail!("visual regression failures detected");
     }
 

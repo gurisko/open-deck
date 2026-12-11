@@ -251,6 +251,16 @@
           '';
         };
 
+        # Format the capture report's CSS and scripts.
+        fmt-capture-report = pkgs.writeShellApplication {
+          name = "fmt-capture-report";
+          runtimeInputs = [ pkgs.nodejsFrontend ];
+          text = ''
+            cd bmc-wasm-runtime/templates/report
+            ${workspace.packages.frontendNodeModules}/node_modules/.bin/biome format --write .
+          '';
+        };
+
         # Generic image compression under the given paths (default: cwd). Uses
         # oxipng for PNGs, jpegoptim for JPGs. fd honors .gitignore.
         fmt-images = pkgs.writeShellApplication {
@@ -377,6 +387,7 @@
             "cargo-deny-wasm-examples"
             "public-widget-assets"
             "docs-wasm"
+            "capture-report-lint"
           ]);
           deck-runtime-closure = checks.deck-runtime-closure;
           wasm-capture = capture.package;
@@ -408,6 +419,11 @@
         apps.fmt-svg = {
           type = "app";
           program = pkgs.lib.getExe fmt-svg;
+        };
+
+        apps.fmt-capture-report = {
+          type = "app";
+          program = pkgs.lib.getExe fmt-capture-report;
         };
 
         apps.fmt-images = {

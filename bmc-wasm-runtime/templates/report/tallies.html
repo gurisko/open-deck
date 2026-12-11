@@ -1,0 +1,5 @@
+<span class="tallies row small digits push">
+    {%- for tally in tallies.iter() -%}
+    <span class="{{ tally.tag.class() }}">{{ tally }}</span>
+    {%- endfor -%}
+</span>

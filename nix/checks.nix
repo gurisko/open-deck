@@ -441,6 +441,19 @@ in
     touch $out
   '';
 
+  # The capture report's CSS and scripts, by the Biome and TypeScript the frontend pins.
+  capture-report-lint = pkgs.runCommand "capture-report-lint"
+    {
+      # The `node_modules/.bin` shims call `node` from PATH.
+      nativeBuildInputs = [ pkgs.nodejsFrontend ];
+    } ''
+    cp -r --no-preserve=mode ${../bmc-wasm-runtime/templates/report} report
+    cd report
+    ${frontendNodeModules}/node_modules/.bin/biome ci --error-on-warnings .
+    ${frontendNodeModules}/node_modules/.bin/tsc --project .
+    touch $out
+  '';
+
   python-lint = pkgs.runCommand "python-lint"
     {
       nativeBuildInputs = [ pkgs.ruff pkgs.basedpyright pkgs.python3 ];
