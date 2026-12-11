@@ -142,9 +142,9 @@ changing the Wi-Fi network from the web UI, and the confirmation shown after a f
 
 ### [Device Language](device-language.md)
 
-The language the device speaks on its own screens and in its web UI, chosen in the web UI's settings, on its setup
-pages, or on its own screen during the first setup. Dates, times and figures can follow it too. Behind a marker file
-until the designs are approved.
+The language the device speaks on its own screens, in its widgets and in its web UI, chosen in the web UI's settings, on
+its setup pages, or on its own screen during the first setup. Dates, times and figures can follow it too. Behind a
+marker file until the designs are approved.
 
 ### [Physical Buttons](physical-buttons.md)
 

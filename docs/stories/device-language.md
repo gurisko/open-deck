@@ -23,6 +23,25 @@ The language the device speaks, for its display and its web UI.
 - Chinese ships with the BMC application stack, and its characters draw on every screen.
 - A screen that is showing when the language changes redraws in the new one.
 
+### Read the widgets in it
+
+> As a device owner, I want my widgets in the device language, so that the whole display reads in one language.
+
+- A language change rewords every running widget at once, without restarting it.
+- The web UI shows an installed widget's name, description, settings, choices and credential labels in the device
+  language too.
+- A text the widget has no translation for shows in English.
+- What a widget takes from elsewhere, such as a fact, a picture's title or a race session's name, shows as it arrives.
+
+### Translate a widget
+
+> As a widget author, I want to translate my widget with a file beside its source, so that it follows the device
+> language.
+
+- A widget package brings its own translations, one file per language.
+- A translation file that cannot be read leaves the widget in English, and the device's log says which file and why.
+- A widget built before widgets could be translated works as before, in English.
+
 ### Switch it during the first setup
 
 > As a new owner, I want to switch the language on the device's screen, so that the rest of the setup is in it.
@@ -115,13 +134,16 @@ The language sets the rest:
   settings. Both write a 12-hour time as *9:41 PM*. No picker offers *Follow the language* then, and a device set to it
   writes *24.12.2026* and *1 234 567,89*.
 - The web UI follows the marker at once, the device's screens after the device's application restarts.
-- A widget's own text stays as the widget writes it.
+- The message after a widget package is uploaded names the widget in English.
+- A widget not installed yet is named and described in English.
 - Dates, times and figures the device writes for a widget follow the language as far as they do on the device's own
   screens: wholly under *Follow the language*, in part under a fixed format. Relative times always follow it.
 - A widget built for a protocol older than 0.13 gets the fixed formats nearest the language under *Follow the language*.
   Its weekday and month names, AM/PM and units stay in English under any format.
 - The web UI's alarm pages write a time as *9:41 PM* or *09:41* in every language, the shapes people type a time in.
 - Other errors the device reports stay in English.
+- The Home Assistant tile shows Home Assistant's own words for a state, a mode or an action, such as *Open* or *Heat*,
+  in English.
 - Chinese is drawn at the sizes Latin text uses.
 - The Chinese typeface covers GB2312, the Simplified Chinese set: a Wi-Fi name in Korean, or with Traditional characters
   or Japanese kanji outside that set, shows those as missing-glyph boxes.

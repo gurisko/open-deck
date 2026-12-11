@@ -432,4 +432,4 @@ In the Deck web app, save two Home Assistant accounts: one with that token and o
 - Each entity is drawn with the icon Home Assistant gives its type, device class and state, not one set on the entity.
 - An entity Home Assistant reports as unavailable keeps its type's icon under the orange _!_, the same for every type,
   though Home Assistant gives an unavailable automation an icon of its own.
-- The tile's words are English.
+- What Home Assistant sends, such as an entity's name, is shown as it arrives, whatever the device language.
