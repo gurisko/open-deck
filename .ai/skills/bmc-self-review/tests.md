@@ -30,6 +30,6 @@ A test earns its place by failing when the behaviour it is named after breaks.
 - **Where the tests go.** Tests go in the commit that adds the code, or in their own commits directly after it when that
   makes the change easier to review. Each commit still builds and passes on its own.
 - **Rendering changes** in `bmc-render`, a widget or an overlay are checked in the gallery (`just gallery::capture` for
-  a headless shot). A wasm widget is checked against its baselines with `just wasm::verify <widget>`, and an intended
-  change re-captures them with `just wasm::update-baselines <widget>`. A rebase onto a master that moved the renderer
-  needs a fresh re-capture too.
+  a headless shot). A wasm widget is checked against its baselines with `just wasm::verify <widget>`. Baselines that no
+  longer match, whether from an intended change or a rebase onto a master that moved the renderer, are reported and left
+  alone: only the developer decides to re-capture them.

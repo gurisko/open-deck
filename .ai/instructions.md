@@ -415,6 +415,9 @@ When multiple valid approaches exist, choose based on:
 - **NEVER** Make assumptions - verify with existing code
 - **NEVER** introduce new tools without strong justification
 - **NEVER** settle a standardised-format parser on your own — surface the choice and let the developer decide
+- **NEVER** update capture baselines (`just wasm::update-baselines`, or any other way of rewriting a `baselines.7z`)
+  unless the developer explicitly and clearly tells you to. Approval of the change that alters the render is not that:
+  report that the baselines no longer match and stop
 
 **ALWAYS**:
 
