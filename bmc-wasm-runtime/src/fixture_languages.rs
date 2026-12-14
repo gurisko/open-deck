@@ -47,16 +47,17 @@ pub static FIXTURE_LANGUAGES: LazyLock<FixtureLanguages> = LazyLock::new(|| {
     FixtureLanguages { offered, report }
 });
 
-/// Refuse a fixture that asks for a language not offered, and any fixture
-/// while a pack is damaged: what the packs lack would come out in
-/// a fallback's words, a frame no device should draw.
-pub fn validate_languages(fixture: &UnifiedFixture, languages: &FixtureLanguages) -> Result<()> {
-    let FixtureLanguages { offered, report } = languages;
-    if !report.is_clean() {
-        bail!("the language packs did not load cleanly\n{report}");
-    }
-
-    let check = |place: &str, language: Language| {
+impl FixtureLanguages {
+    /// Refuse a language not offered, and any language while a pack is damaged:
+    /// what the packs lack would come out in a fallback's words,
+    /// a frame no device should draw.
+    ///
+    /// `place` names where the language was asked for.
+    pub fn ensure_offered(&self, place: &str, language: Language) -> Result<()> {
+        let Self { offered, report } = self;
+        if !report.is_clean() {
+            bail!("the language packs did not load cleanly\n{report}");
+        }
         if !offered.contains(&language) {
             let offered: Vec<_> = offered.iter().map(|language| language.tag()).collect();
             bail!(
@@ -65,15 +66,19 @@ pub fn validate_languages(fixture: &UnifiedFixture, languages: &FixtureLanguages
             );
         }
         Ok(())
-    };
+    }
+}
 
-    check(
+/// Refuse a fixture that asks for a language
+/// [`FixtureLanguages::ensure_offered`] refuses.
+pub fn validate_languages(fixture: &UnifiedFixture, languages: &FixtureLanguages) -> Result<()> {
+    languages.ensure_offered(
         "header.initial_system",
         fixture.header.initial_system.settings.language,
     )?;
     for (i, event) in fixture.events.iter().enumerate() {
         if let UnifiedEvent::SystemDelivery { system } = &event.event {
-            check(&format!("events[{i}]"), system.settings.language)?;
+            languages.ensure_offered(&format!("events[{i}]"), system.settings.language)?;
         }
     }
     Ok(())

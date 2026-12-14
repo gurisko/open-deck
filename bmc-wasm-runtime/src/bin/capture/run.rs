@@ -144,6 +144,9 @@ pub struct RunArgs {
     /// Render every configured (dataset, target) pair the manifest supports,
     /// or with `--online`, every target the catalog offers. Ignores `--target`.
     pub all_targets: bool,
+    /// The language to hold the replay in,
+    /// over the fixture's own.
+    pub language: Option<bmc_intl::Language>,
     pub stack_profiling: StackProfiling,
     pub layout_cache_profiling: LayoutCacheProfiling,
 }
@@ -163,6 +166,7 @@ struct CaptureCtx {
     output_dir: PathBuf,
     fixture: Option<PathBuf>,
     online: bool,
+    language: Option<bmc_intl::Language>,
     stack_profiling: StackProfiling,
     layout_cache_profiling: LayoutCacheProfiling,
 }
@@ -180,6 +184,7 @@ impl CaptureCtx {
         output_dir: PathBuf,
         fixture: Option<PathBuf>,
         online: bool,
+        language: Option<bmc_intl::Language>,
         stack_profiling: StackProfiling,
         layout_cache_profiling: LayoutCacheProfiling,
     ) -> Self {
@@ -194,8 +199,17 @@ impl CaptureCtx {
             output_dir,
             fixture,
             online,
+            language,
             stack_profiling,
             layout_cache_profiling,
+        }
+    }
+
+    /// `fixture` as this capture replays it.
+    fn worded(&self, fixture: UnifiedFixture) -> UnifiedFixture {
+        match self.language {
+            Some(language) => fixture.held_in(language),
+            None => fixture,
         }
     }
 }
@@ -234,6 +248,7 @@ pub fn execute(args: RunArgs) -> Result<()> {
         output_dir,
         args.fixture,
         args.online,
+        args.language,
         args.stack_profiling,
         args.layout_cache_profiling,
     );
@@ -297,7 +312,7 @@ fn run_capture(
             ctx,
             config,
             manifest,
-            &synth_online_fixture(),
+            &ctx.worded(synth_online_fixture()),
             "online (live data)",
         );
     }
@@ -318,7 +333,7 @@ fn run_capture(
         ctx,
         config,
         manifest,
-        &fixture,
+        &ctx.worded(fixture),
         &fixture_path.display().to_string(),
     )
     .with_context(|| {
@@ -425,6 +440,7 @@ fn run_all_supported_targets(
                 CaptureConfig::frame_dir(&output_base, dataset, target),
                 args.fixture.clone(),
                 args.online,
+                args.language,
                 args.stack_profiling,
                 args.layout_cache_profiling,
             ),

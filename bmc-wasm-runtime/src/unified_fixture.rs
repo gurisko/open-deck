@@ -367,6 +367,21 @@ pub struct UnifiedFixture {
     pub events: Vec<TimelineEvent>,
 }
 
+impl UnifiedFixture {
+    /// The same session in `language` throughout,
+    /// whatever it was recorded in.
+    #[must_use]
+    pub fn held_in(mut self, language: bmc_intl::Language) -> Self {
+        self.header.initial_system.settings.language = language;
+        for event in &mut self.events {
+            if let UnifiedEvent::SystemDelivery { system } = &mut event.event {
+                system.settings.language = language;
+            }
+        }
+        self
+    }
+}
+
 // ── Validation ──────────────────────────────────────────────────────
 
 /// Validate a unified fixture for structural correctness.
@@ -575,6 +590,43 @@ mod tests {
         assert_eq!(
             header.initial_system.settings.language,
             bmc_intl::Language::default()
+        );
+    }
+
+    #[test]
+    fn a_session_held_in_a_language_never_leaves_it() {
+        let mut fixture = minimal_fixture();
+        let mut delivered = SystemSnapshot::default();
+        delivered.settings.language = bmc_intl::Language::EN_US;
+        delivered.settings.timezone = "Europe/Prague".to_owned();
+        fixture.events.push(TimelineEvent {
+            at_ms: 10,
+            event: UnifiedEvent::SystemDelivery { system: delivered },
+        });
+
+        let held = fixture.held_in(bmc_intl::Language::ZH);
+
+        assert_eq!(
+            held.header.initial_system.settings.language,
+            bmc_intl::Language::ZH
+        );
+        let [
+            TimelineEvent {
+                event: UnifiedEvent::Capture { .. },
+                ..
+            },
+            TimelineEvent {
+                event: UnifiedEvent::SystemDelivery { system },
+                ..
+            },
+        ] = held.events.as_slice()
+        else {
+            panic!("every event is kept: {:?}", held.events);
+        };
+        assert_eq!(system.settings.language, bmc_intl::Language::ZH);
+        assert_eq!(
+            system.settings.timezone, "Europe/Prague",
+            "only the language is held"
         );
     }
 

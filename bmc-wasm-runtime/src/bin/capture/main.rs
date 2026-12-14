@@ -41,10 +41,12 @@ use std::io::Write;
 use std::path::PathBuf;
 
 use anyhow::Result;
+use bmc_intl::Language;
 use clap::{Args, Parser, Subcommand};
 use owo_colors::OwoColorize;
 
 use bmc_wasm_runtime::capture_config;
+use bmc_wasm_runtime::fixture_languages::FIXTURE_LANGUAGES;
 
 // ── CLI ─────────────────────────────────────────────────────────────
 
@@ -102,6 +104,10 @@ enum Command {
         /// each pair lands in `<output>/<platform>/<viewport>/<dataset>/`.
         #[arg(long)]
         all_targets: bool,
+        /// Hold the whole replay in this language (e.g. `zh`),
+        /// whatever the fixture recorded.
+        #[arg(long, value_parser = Language::parse)]
+        language: Option<Language>,
         /// Instrument the linked module and print its shadow-stack high-water use.
         #[arg(long, value_name = "RESERVED_BYTES")]
         stack_profile: Option<i32>,
@@ -122,6 +128,10 @@ enum Command {
         /// Capture widgets in parallel. Optionally specify thread count (default: nproc/2).
         #[arg(long, num_args = 0..=1, default_missing_value = "0")]
         parallel: Option<usize>,
+        /// Hold every replay in this language (e.g. `zh`),
+        /// whatever its fixture recorded.
+        #[arg(long, value_parser = Language::parse)]
+        language: Option<Language>,
         /// Instrument every module and print a stack-use table after capture.
         #[arg(long, value_name = "RESERVED_BYTES")]
         stack_profile: Option<i32>,
@@ -288,6 +298,14 @@ fn init_replay_tracing() {
         .init();
 }
 
+/// Refuse a `--language` no replay could be held in,
+/// before any widget is started.
+fn ensure_offered(language: Option<Language>) -> Result<()> {
+    language.map_or(Ok(()), |language| {
+        FIXTURE_LANGUAGES.ensure_offered("--language", language)
+    })
+}
+
 #[expect(clippy::too_many_lines, reason = "single exhaustive CLI dispatch")]
 fn dispatch() -> Result<()> {
     let cli = Cli::parse();
@@ -303,10 +321,12 @@ fn dispatch() -> Result<()> {
             capture_dir,
             online,
             all_targets,
+            language,
             stack_profile,
             layout_cache_profile,
         } => {
             init_replay_tracing();
+            ensure_offered(language)?;
             run::execute(run::RunArgs {
                 wasm_path: wasm,
                 asset_root,
@@ -317,6 +337,7 @@ fn dispatch() -> Result<()> {
                 capture_dir,
                 online,
                 all_targets,
+                language,
                 stack_profiling: stack_profile.into(),
                 layout_cache_profiling: layout_cache_profile.into(),
             })
@@ -326,17 +347,22 @@ fn dispatch() -> Result<()> {
             ws,
             output_dir,
             parallel,
+            language,
             stack_profile,
             layout_cache_profile,
-        } => run_all::execute(&run_all::RunAllArgs {
-            widget,
-            workspaces: ws.workspace,
-            wasm_dirs: ws.wasm_dir,
-            output_dir,
-            parallel,
-            stack_profiling: stack_profile.into(),
-            layout_cache_profile,
-        }),
+        } => {
+            ensure_offered(language)?;
+            run_all::execute(&run_all::RunAllArgs {
+                widget,
+                workspaces: ws.workspace,
+                wasm_dirs: ws.wasm_dir,
+                output_dir,
+                parallel,
+                language,
+                stack_profiling: stack_profile.into(),
+                layout_cache_profile,
+            })
+        }
         Command::Diff {
             capture_dir,
             output,

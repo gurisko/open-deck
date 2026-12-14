@@ -72,6 +72,7 @@ pub fn execute(args: &VerifyArgs) -> Result<()> {
         wasm_dirs: args.wasm_dirs.clone(),
         output_dir: args.output_dir.clone(),
         parallel: args.parallel,
+        language: None,
         stack_profiling: args.stack_profiling,
         layout_cache_profile: false,
     })?;

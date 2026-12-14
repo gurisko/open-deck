@@ -304,6 +304,17 @@ shared rendering code.
 The per-widget derivations are internal — there is no `.#checks…wasm-regression-<widget>` to build. To narrow the loop
 to one widget, use `just wasm::verify <widget>` above, which also leaves the capture files in place for inspection.
 
+## Capture In Another Language
+
+```bash
+just wasm::capture blockheight "--language=zh"
+```
+
+Replays every recording of the widget in that language, whatever each recorded, to see how a translation fits. It takes
+English, the languages under `assets/intl/profile-languages` and the pseudo-locale `en-XA`, and refuses any other. The
+frames replace the widget's last captures, so regenerate baselines with `just wasm::update-baselines`, which captures
+afresh, and never with a bare `set-baseline`.
+
 ## Updating After An Intentional Visual Change
 
 When the widget's visuals change on purpose:
