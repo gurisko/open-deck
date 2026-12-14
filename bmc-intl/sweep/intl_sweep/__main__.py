@@ -30,6 +30,7 @@ import time
 from collections.abc import Callable, Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from bmc_tui import console
@@ -66,6 +67,10 @@ SWEEP = SCRATCH / "intl-sweep"
 LOGS = SWEEP / "logs"
 GALLERY = SWEEP / "gallery"
 WIDGETS = SWEEP / "widgets"
+RECORDINGS = SWEEP / "recordings"
+CAPTURE_TOOL = SWEEP / "build/wasm-capture"
+WASM_WIDGETS = SWEEP / "build/wasm-widgets"
+UNTRACKED = "The replay builds only what git tracks: `git add` a new widget before sweeping"
 NO_MARKER = "the device lacks its i18n marker (/etc/bmc/i18n)"
 NO_PACK = (
     "the device lacks its pack. Install it with"
@@ -77,7 +82,7 @@ NO_PACK = (
 
 @dataclass(frozen=True)
 class Sweep:
-    """Render the overlays, every widget recipe and, given its URL, the web UI in `en-XA`."""
+    """Render the overlays, every widget and, given its URL, the web UI in `en-XA`."""
 
     # Where the device's web UI answers, such as `http://localhost:6070`.
     # Left out, the web is skipped. Nothing is started there, the server is the caller's to run.
@@ -131,6 +136,48 @@ def capture(recipe: str, out: Path, log: Path, phase: str) -> None:
     run_logged(argv, log, phase, env)
 
 
+def widgets_without_a_recipe(root: Path) -> list[Path]:
+    """Every widget of the workspace `root` with no gallery recipe in its own crate."""
+    return sorted(
+        manifest.parent
+        for manifest in root.glob("*/manifest.json")
+        if not any(manifest.parent.glob("gallery/*.capture.toml"))
+    )
+
+
+def build_replay() -> None:
+    """Build the capture tool and the widgets it replays."""
+    builds = (("wasm-capture", CAPTURE_TOOL, None), ("wasm-widgets", WASM_WIDGETS, UNTRACKED))
+    for package, link, hint in builds:
+        log = LOGS / f"build-{package}.log"
+        argv = ["nix", "build", f".#{package}", "--out-link", str(link)]
+        try:
+            with a_step("building", package):
+                run_logged(argv, log, f"building {package}")
+        except Abort as failure:
+            if hint is None:
+                raise
+            raise Abort(f"{failure.hint}. {hint}") from failure
+
+
+def replay(widget: Path, out: Path, log: Path, phase: str) -> None:
+    """Replay every recording `widget` has."""
+    if not (widget / "capture/config.toml").is_file():
+        raise Abort(f"{console.lit(widget)} has neither a gallery recipe nor a recording")
+    argv = [
+        str(CAPTURE_TOOL / "bin/wasm-capture"),
+        "run-all",
+        *("--workspace", str(widget.parent)),
+        *("--wasm-dir", str(WASM_WIDGETS)),
+        *("--widget", widget.name),
+        *("--language", LANGUAGE),
+        *("--output-dir", str(out)),
+    ]
+    run_logged(argv, log, phase)
+    if not any((out / widget.name / "current").rglob("*.png")):
+        raise Abort(f"{console.lit(widget)} replayed without a shot, see {console.lit(log)}")
+
+
 @stage("the overlays")
 def overlays() -> str:
     with a_step("capturing the overlays' recipe"):
@@ -140,24 +187,55 @@ def overlays() -> str:
 
 @stage("the widgets")
 def widgets() -> str:
-    recipes = widget_recipes(Path("widgets-wasm"))
+    root = Path("widgets-wasm")
+    recipes = widget_recipes(root)
     if not recipes:
         raise Abort("no `gallery/*.capture.toml` under widgets-wasm/")
+    captures = [
+        (name, WIDGETS / name, LOGS / f"widget-{name}.log", partial(capture, str(recipe)))
+        for name, recipe in recipes
+    ]
+    # A replay keeps its own folder and log, as a widget may be named like another's recipe.
+    replays = [
+        (
+            f"{widget.name} (recording)",
+            RECORDINGS,
+            LOGS / f"recording-{widget.name}.log",
+            partial(replay, widget),
+        )
+        for widget in widgets_without_a_recipe(root)
+    ]
 
-    # One broken recipe must not cost the shots of the rest.
+    # One that fails must not cost the shots of the rest.
     failed: list[str] = []
-    for index, (name, recipe) in enumerate(recipes, start=1):
-        phase = f"{name} ({index} of {len(recipes)})"
+    if replays:
+        try:
+            build_replay()
+        except Abort as failure:
+            console.error(failure.hint)
+            failed += [name for name, _out, _log, _shoot in replays]
+        else:
+            captures += replays
+
+    for index, (name, out, log, shoot) in enumerate(captures, start=1):
+        phase = f"{name} ({index} of {len(captures)})"
         try:
             with a_step("capturing", name):
-                capture(str(recipe), WIDGETS / name, LOGS / f"widget-{name}.log", phase)
+                shoot(out, log, phase)
         except Abort as failure:
             console.error(failure.hint)
             failed.append(name)
 
+    total = len(recipes) + len(replays)
     if failed:
-        raise Abort(f"{len(failed)} of {len(recipes)} recipes failed: {', '.join(failed)}")
-    return f"{console.lit(len(recipes))} recipes, shots under {console.lit(WIDGETS)}"
+        raise Abort(f"{len(failed)} of {total} captures failed: {', '.join(failed)}")
+    told = f"{console.lit(len(recipes))} recipes, shots under {console.lit(WIDGETS)}"
+    if replays:
+        told += (
+            f", and the recordings of {console.lit(len(replays))} widgets without one,"
+            f" under {console.lit(RECORDINGS)}"
+        )
+    return told
 
 
 @stage("the web")

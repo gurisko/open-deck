@@ -18,7 +18,8 @@
 # under any terms, and such a grant shall be considered distinct from
 # the grant above.
 
-"""Unit tests for finding the widget recipes, running a logged step and telling a stage's steps."""
+"""Unit tests for finding the widget recipes and recordings, building and running the replays,
+running a logged step and telling a stage's steps."""
 
 import re
 import sys
@@ -35,12 +36,16 @@ from web_probe.device import Interrupted, SceneLeft, SetupLanguageMissing, Setup
 
 from intl_sweep.__main__ import (
     EXIT_INTERRUPTED,
+    WASM_WIDGETS,
     _walk_web,
+    build_replay,
+    replay,
     run_logged,
     steps_of,
     web,
     widget_recipes,
     widgets,
+    widgets_without_a_recipe,
 )
 
 
@@ -103,29 +108,175 @@ def test_an_interrupted_step_is_not_told_as_ended(monkeypatch: pytest.MonkeyPatc
     assert [line.split(" (")[0] for line in said.failed] == ["walking"]
 
 
-def test_each_widget_recipe_is_told_and_a_failed_one_costs_only_itself(
+class WidgetsStage:
+    """The widgets stage with its recipes, replays and build stood in, noting what it ran."""
+
+    def __init__(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        recipes: tuple[str, ...],
+        replayed: tuple[str, ...],
+        *,
+        failing: str | None = None,
+        build_fails: bool = False,
+    ) -> None:
+        self.ran: list[tuple[str, str]] = []
+        self.written: list[tuple[Path, Path]] = []
+        self._recipes: tuple[str, ...] = recipes
+        self._replayed: tuple[str, ...] = replayed
+        self._failing: str | None = failing
+        self._build_fails: bool = build_fails
+        for name, stand_in in (
+            ("widget_recipes", self.listed),
+            ("widgets_without_a_recipe", self.unlisted),
+            ("build_replay", self.built),
+            ("capture", self.captured),
+            ("replay", self.replays),
+        ):
+            monkeypatch.setattr(f"intl_sweep.__main__.{name}", stand_in)
+
+    def listed(self, _root: Path) -> list[tuple[str, Path]]:
+        return [(name, Path(f"{name}.capture.toml")) for name in self._recipes]
+
+    def unlisted(self, _root: Path) -> list[Path]:
+        return [Path(name) for name in self._replayed]
+
+    def built(self) -> None:
+        self.ran.append(("built", ""))
+        if self._build_fails:
+            raise Abort("building wasm-widgets failed")
+
+    def captured(self, source: str, out: Path, log: Path, _phase: str) -> None:
+        self.ran.append(("recipe", source))
+        self.written.append((out, log))
+        if source == f"{self._failing}.capture.toml":
+            raise Abort(f"{self._failing} failed")
+
+    def replays(self, widget: Path, out: Path, log: Path, _phase: str) -> None:
+        self.ran.append(("replay", str(widget)))
+        self.written.append((out, log))
+
+
+def test_each_widget_is_told_and_a_failed_one_costs_only_itself(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     said = Said(monkeypatch)
-    recipes = [(name, Path(f"{name}.capture.toml")) for name in ("clock", "weather", "ticker")]
+    stage = WidgetsStage(monkeypatch, ("clock", "weather"), ("nameday",), failing="weather")
 
-    def listed(_root: Path) -> list[tuple[str, Path]]:
-        return recipes
-
-    def captured(_recipe: str, _out: Path, _log: Path, phase: str) -> None:
-        if phase.startswith("weather"):
-            raise Abort("weather failed")
-
-    monkeypatch.setattr("intl_sweep.__main__.widget_recipes", listed)
-    monkeypatch.setattr("intl_sweep.__main__.capture", captured)
-
-    with pytest.raises(Abort, match="1 of 3 recipes failed: weather"):
+    with pytest.raises(Abort, match="1 of 3 captures failed: weather"):
         _ = widgets()
 
+    assert stage.ran == [
+        ("built", ""),
+        ("recipe", "clock.capture.toml"),
+        ("recipe", "weather.capture.toml"),
+        ("replay", "nameday"),
+    ]
     told = [Text.from_markup(line).plain.split(" (")[0] for line in said.ended]
-    assert told == ["capturing clock", "capturing ticker"]
+    assert told == ["capturing clock", "capturing nameday"]
     assert Text.from_markup(said.failed[0]).plain.startswith("capturing weather (")
     assert "weather failed" in said.failed
+
+
+def test_nothing_is_built_when_every_widget_has_a_recipe(monkeypatch: pytest.MonkeyPatch) -> None:
+    said = Said(monkeypatch)
+    stage = WidgetsStage(monkeypatch, ("clock",), ())
+
+    widgets()
+
+    assert ("built", "") not in stage.ran
+    assert "recordings" not in Text.from_markup(said.ended[-1]).plain
+
+
+def test_a_replay_that_fails_to_build_costs_no_recipe_its_shots(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    said = Said(monkeypatch)
+    stage = WidgetsStage(monkeypatch, ("clock",), ("nameday",), build_fails=True)
+
+    with pytest.raises(Abort, match=re.escape("1 of 2 captures failed: nameday (recording)")):
+        _ = widgets()
+
+    assert stage.ran == [("built", ""), ("recipe", "clock.capture.toml")]
+    assert "building wasm-widgets failed" in said.failed
+
+
+@pytest.mark.parametrize(("failing", "hinted"), [("wasm-capture", False), ("wasm-widgets", True)])
+def test_only_a_failed_widget_build_is_told_to_git_add(
+    monkeypatch: pytest.MonkeyPatch, failing: str, hinted: bool
+) -> None:
+    _ = Said(monkeypatch)
+
+    def logged(argv: list[str], _log: Path, phase: str) -> None:
+        if f".#{failing}" in argv:
+            raise Abort(f"{phase} failed")
+
+    monkeypatch.setattr("intl_sweep.__main__.run_logged", logged)
+
+    with pytest.raises(Abort) as failure:
+        build_replay()
+
+    assert ("git add" in failure.value.hint) == hinted, failure.value.hint
+
+
+def replayed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, shot: bool
+) -> tuple[Path, list[list[str]]]:
+    """A widget with a recording, whose replay leaves a shot if `shot` is set."""
+    widget = tmp_path / "widgets" / "nameday"
+    _ = recipe(widget, "capture/config.toml")
+    ran: list[list[str]] = []
+
+    def logged(argv: list[str], _log: Path, _phase: str) -> None:
+        ran.append(argv)
+        if shot:
+            _ = recipe(tmp_path, "out/nameday/current/bmc100-full/0001.png")
+
+    monkeypatch.setattr("intl_sweep.__main__.run_logged", logged)
+    return widget, ran
+
+
+def test_a_replay_runs_the_widget_held_in_the_pseudo_locale(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    widget, ran = replayed(monkeypatch, tmp_path, shot=True)
+
+    replay(widget, tmp_path / "out", tmp_path / "nameday.log", "nameday")
+
+    [argv] = ran
+    flags = ("--workspace", "--wasm-dir", "--widget", "--language", "--output-dir")
+    given = {flag: argv[argv.index(flag) + 1] for flag in flags}
+    assert given == {
+        "--workspace": str(tmp_path / "widgets"),
+        "--wasm-dir": str(WASM_WIDGETS),
+        "--widget": "nameday",
+        "--language": "en-XA",
+        "--output-dir": str(tmp_path / "out"),
+    }
+
+
+def test_a_replay_that_leaves_no_shot_fails_by_name(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    widget, _ = replayed(monkeypatch, tmp_path, shot=False)
+
+    with pytest.raises(Abort, match=r"nameday.* replayed without a shot"):
+        replay(widget, tmp_path / "out", tmp_path / "nameday.log", "nameday")
+
+
+def test_a_replay_named_like_a_recipe_keeps_its_own_shots_and_log(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _ = Said(monkeypatch)
+    stage = WidgetsStage(monkeypatch, ("pool-stats",), ("pool-stats",))
+
+    _ = widgets()
+
+    (recipe_out, recipe_log), (replay_out, replay_log) = stage.written
+    assert recipe_log != replay_log
+    assert not replay_out.joinpath("pool-stats").is_relative_to(recipe_out), (
+        "run-all writes under <out>/<widget>, which must not land in the recipe's folder"
+    )
 
 
 def walking_raises(monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:
@@ -324,6 +475,25 @@ def test_a_recipe_inside_a_build_tree_is_left_out(tmp_path: Path) -> None:
     _ = recipe(tmp_path, "clock/target/gallery/stale.capture.toml")
 
     assert widget_recipes(tmp_path) == []
+
+
+def test_only_a_widget_without_a_recipe_of_its_own_is_replayed(tmp_path: Path) -> None:
+    for widget in ("clock", "nameday", "miner-info-geek"):
+        _ = recipe(tmp_path, f"{widget}/manifest.json")
+    _ = recipe(tmp_path, "clock/gallery/clock.capture.toml")
+    _ = recipe(tmp_path, "lib/miner-info/gallery/miner-info.capture.toml")
+
+    assert widgets_without_a_recipe(tmp_path) == [
+        tmp_path / "miner-info-geek",
+        tmp_path / "nameday",
+    ]
+
+
+def test_a_widget_with_neither_recipe_nor_recording_fails_by_name(tmp_path: Path) -> None:
+    widget = tmp_path / "nameday"
+
+    with pytest.raises(Abort, match=r"nameday.* has neither a gallery recipe nor a recording"):
+        replay(widget, tmp_path / "out", tmp_path / "nameday.log", "nameday")
 
 
 def test_a_step_keeps_its_whole_output_and_a_failure_points_at_it(tmp_path: Path) -> None:

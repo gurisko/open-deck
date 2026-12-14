@@ -176,13 +176,15 @@ device writes it, which the branch shows: `{count, plural, one {{shown} day} oth
 4. `just intl::verify` — every surface must pass. It runs in `just validate` and CI.
 5. Never write a test that asserts one of your own translations; assert the English default only. Language coverage is
    the tooling's job.
-6. Before review, `just intl::sweep [--url URL]` renders the overlays, every widget recipe and the web UI at `URL` in
-   the `en-XA` pseudo-locale, whose pack the gallery and `just fe::serve` load and a device gets from
-   `deck deploy --packages language-en-xa`, under `.tmp/intl-sweep/`. `just intl::extract` respells its catalogs from
-   the extraction. A message that went through the pipeline reads bracketed and accented there. Plain English is copy
-   that did not, except for two things en-XA leaves as they are: data such as a network name, and what CLDR formats,
-   such as a number, a unit or a relative time (`5 hours ago`). It starts no server: give it the URL of one already
-   running.
+6. Before review, `just intl::sweep [--url URL]` renders the overlays, every widget and the web UI at `URL` in the
+   `en-XA` pseudo-locale, under `.tmp/intl-sweep/`. `just intl::extract` respells the `en-XA` catalogs from the
+   extraction. The gallery and `just fe::serve` load the `en-XA` pack, and a device gets it from
+   `deck deploy --packages language-en-xa`. A widget with no gallery recipe in its own crate has its capture recordings
+   replayed instead, so only the states they hold are seen. The replay builds only what git tracks: a new widget not yet
+   `git add`-ed fails to build, and a freshly extracted `en-XA` file not yet added leaves that widget's shots English. A
+   message that went through the pipeline reads bracketed and accented there. Plain English is copy that did not, except
+   for two things en-XA leaves as they are: data such as a network name, and what CLDR formats, such as a number, a unit
+   or a relative time (`5 hours ago`). It starts no server: give it the URL of one already running.
 
 ## What a review looks for
 
