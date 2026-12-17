@@ -510,7 +510,7 @@ pub fn widget_file_findings(file: &TranslatorFile) -> Vec<String> {
 ///
 /// # Errors
 /// Why a device leaves the file unread.
-fn widget_file_language(name: &str) -> Result<Language, String> {
+pub fn widget_file_language(name: &str) -> Result<Language, String> {
     let refusal = |key: Language| {
         if key == Language::EN_XA {
             Some(

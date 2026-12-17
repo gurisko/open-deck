@@ -145,25 +145,33 @@ pub fn summary(surface: &str, checked: &[Checked]) -> String {
 }
 
 /// Each of the surface's translator files, the pseudo-locale's last, checked against its extraction.
+///
 /// A file a device does not read whole fails for what it reports of it alone.
 /// The pseudo-locale's also carries the English a device will not translate.
+///
+/// A file missing beside [`Surface::ships_beside`] counts as one of nulls, and is no problem.
 /// None for a surface with no messages, no entry in a translator file and no pseudo-locale file.
 ///
 /// # Errors
-/// The extraction's failure, or a translator file that cannot be read.
+/// The extraction's failure, a translator file that cannot be read,
+/// or the directory of packs, when it cannot be listed.
 pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked>, String> {
     let sources = formatjs::extract(surface, id_pattern)?;
     let extracted = surface.messages(&sources);
     let limited = surface.limited(&sources);
     let fix = console::command(&surface.fix_command);
     let Translations {
-        entries: by_language,
+        entries: mut by_language,
         refused,
     } = surface.translations()?;
     let nothing_filed =
         by_language.values().all(translator::Entries::is_empty) && refused.is_empty();
     if extracted.is_empty() && nothing_filed && !surface.pseudo_file.exists() {
         return Ok(Vec::new());
+    }
+    for language in surface.languages_without_a_file()? {
+        let untranslated = translator::merge(&extracted, &translator::Entries::new());
+        by_language.insert(language, untranslated);
     }
     let mut checked: Vec<Checked> = by_language
         .iter()

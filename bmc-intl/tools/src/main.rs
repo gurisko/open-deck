@@ -120,6 +120,8 @@ enum Command {
     /// List the messages still waiting for a translation, per surface and language.
     ///
     /// An untranslated message shows in English and fails nothing.
+    /// A `widgets-wasm` widget with no file for a shipped pack's language
+    /// counts as having translated nothing there.
     /// With `--since`, only those newly waiting since that commit
     /// are listed, and any of them is exit 1: the merge request's warning.
     Untranslated {
@@ -695,6 +697,34 @@ mod tests {
             [("zh".to_owned(), 0), ("zh-SG".to_owned(), 0)],
             "`zh-SG` shows `zh`'s word"
         );
+    }
+
+    #[test]
+    fn verify_counts_every_message_where_a_shipped_widget_has_no_file_and_passes() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        rust_surface(root, "Hello {name}");
+        let widget = Surface {
+            manifest: translator::Extraction::from([(
+                "name".to_owned(),
+                translator::Extracted::new("Probe"),
+            )]),
+            ..surface::probe_widget(root, &["cs", "zh"])
+        };
+        write_json(&widget.translators.file("zh"), &translator::Entries::new())
+            .expect("BUG: a writable temporary directory");
+        let pattern = id_pattern();
+        extract::extract_surface(&widget, &pattern).expect("BUG: an extraction");
+        assert!(
+            !widget.translators.file("cs").exists(),
+            "extract starts no language"
+        );
+        let checked = verify::verify_surface(&widget, &pattern).expect("BUG: readable");
+        assert_eq!(
+            ::console::strip_ansi_codes(&verify::summary("probe", &checked)),
+            "probe: translator files current; untranslated: 2 in cs, 2 in zh"
+        );
+        assert_eq!(findings(&widget, &pattern), Vec::<String>::new());
     }
 
     #[test]

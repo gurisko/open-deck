@@ -168,7 +168,8 @@ device writes it, which the branch shows: `{count, plural, one {{shown} day} oth
    alone. A language is added by creating `lang/<key>.json` holding `{}`, the key spelt as a pack's directory is (`zh`).
    A file a device does not read whole is passed over with a warning, and `intl verify` fails it with the device's
    report. A device reads a widget's file only once it has that language's pack, so a file may wait for a pack a later
-   release brings.
+   release brings. The other way round, a widget of `widgets-wasm` with no file for a shipped pack is counted as if it
+   had one, every entry `null`.
 3. Fill the `null`s. Reuse the terms the files already use; leave product names as they are; match the register of
    neighbouring entries. One you cannot fill stays `null`, never `""`, which `intl verify` refuses. A `null` fails
    nothing: it shows the parent pack's text, if any, else the English. `just intl::untranslated` lists every one that

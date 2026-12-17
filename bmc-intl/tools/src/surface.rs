@@ -68,9 +68,12 @@ pub fn rust_test_files(dir: &Path) -> impl Iterator<Item = String> {
         .into_iter()
 }
 
+/// The cargo workspace of the widgets that ship.
+const SHIPPED_WIDGETS: &str = "widgets-wasm";
+
 /// The cargo workspaces whose members with a `manifest.json`
 /// beside their `Cargo.toml` are widgets.
-const WIDGET_WORKSPACES: [&str; 2] = ["widgets-wasm", "widgets-wasm-examples"];
+const WIDGET_WORKSPACES: [&str; 2] = [SHIPPED_WIDGETS, "widgets-wasm-examples"];
 
 /// A surface as the command line names it, so a name
 /// that is not one is refused before any work.
@@ -217,6 +220,13 @@ pub struct Surface {
     /// The messages of a widget's manifest, beside those of its sources.
     pub manifest: Extraction,
     pub translators: Translators,
+    /// The directory of the packs a shipped widget goes out with.
+    /// A translator file it lacks for one of their languages
+    /// counts as one holding a null for every message.
+    ///
+    /// `None` for an example widget, and for a surface
+    /// the packs themselves translate.
+    pub ships_beside: Option<PathBuf>,
     /// The pseudo-locale's translator file for the surface,
     /// which `intl extract` writes whole.
     pub pseudo_file: PathBuf,
@@ -284,6 +294,27 @@ impl Surface {
             .map(|file| Ok((self.translators.language_of(file), read_entries(file)?)))
             .collect::<Result<_, String>>()?;
         Ok(Translations { entries, refused })
+    }
+
+    /// The languages with a pack in [`Self::ships_beside`]
+    /// and no translator file here, sorted.
+    ///
+    /// # Errors
+    /// The directory of packs, when it cannot be listed.
+    pub fn languages_without_a_file(&self) -> Result<Vec<String>, String> {
+        let Some(packs) = &self.ships_beside else {
+            return Ok(Vec::new());
+        };
+        let mut languages = Vec::new();
+        for entry in std::fs::read_dir(packs).map_err(|error| console::at(packs, error))? {
+            let pack = entry.map_err(|error| console::at(packs, error))?;
+            let language = pack.file_name().to_string_lossy().into_owned();
+            if pack.path().is_dir() && !self.translators.file(&language).exists() {
+                languages.push(language);
+            }
+        }
+        languages.sort();
+        Ok(languages)
     }
 }
 
@@ -482,6 +513,7 @@ fn surfaces_named(name: SurfaceName, repo: &Path) -> Result<Vec<Surface>, String
                 root: repo.join(PROFILE_PACKS),
                 file_name: "web.json",
             },
+            ships_beside: None,
             pseudo_file: pseudo_pack(repo).join("web.json"),
             // A spec's messages are fixtures, not copy.
             ignore: vec!["**/*.d.ts".to_owned(), "**/*.spec.{ts,tsx}".to_owned()],
@@ -502,6 +534,7 @@ fn host_surface(repo: &Path, packages: &[Package]) -> Surface {
             root: repo.join(PROFILE_PACKS),
             file_name: "system.json",
         },
+        ships_beside: None,
         pseudo_file: pseudo_pack(repo).join("system.json"),
         ignore: test_files_of(&crates),
         fix_command: SurfaceName::Host.fix_command(),
@@ -563,6 +596,10 @@ fn widget_surface(repo: &Path, widget: &Package, members: &[Package], uid: &str)
         sources: sources_of(&crates),
         manifest: Extraction::new(),
         translators: Translators::Dir(widget.dir().join("lang")),
+        ships_beside: widget
+            .dir()
+            .starts_with(repo.join(SHIPPED_WIDGETS))
+            .then(|| repo.join(PROFILE_PACKS)),
         pseudo_file: widget_pseudo_dir(repo).join(format!("{}.{uid}.json", widget.name)),
         ignore: test_files_of(&crates),
         fix_command: SurfaceName::Widgets.fix_command(),
@@ -725,10 +762,27 @@ pub fn probe_surface(root: &Path, sources: &str) -> Surface {
             root: root.join("packs"),
             file_name: "system.json",
         },
+        ships_beside: None,
         pseudo_file: root.join("pseudo/system.json"),
         ignore: Vec::new(),
         fix_command: "just intl::extract probe".to_owned(),
         max_english_bytes: MAX_PATTERN_BYTES_FILED,
+    }
+}
+
+/// The probe surface as a widget that ships beside `root/packs`, where a pack
+/// for each of `languages` is made, with its translator files in `root/widget/lang`.
+#[cfg(test)]
+pub fn probe_widget(root: &Path, languages: &[&str]) -> Surface {
+    let packs = root.join("packs");
+    for language in languages {
+        crate::translator::write_json(&packs.join(language).join("pack.json"), &())
+            .expect("BUG: a writable temporary directory");
+    }
+    Surface {
+        translators: Translators::Dir(root.join("widget/lang")),
+        ships_beside: Some(packs),
+        ..probe_surface(root, "src/**/*.rs")
     }
 }
 
@@ -857,6 +911,17 @@ mod tests {
             "the directory `intl_handle!()` embeds"
         );
         assert_eq!(surface.max_english_bytes, MAX_PATTERN_BYTES_SENT);
+    }
+
+    #[test]
+    fn a_pack_calls_for_a_shipped_widgets_file_and_not_for_an_examples() {
+        let repo = Path::new("/repo");
+        let ships_beside = |workspace: &str| {
+            let probe = member(&repo.join(workspace), "probe", &[]);
+            widget_surface(repo, &probe, std::slice::from_ref(&probe), "uid-a").ships_beside
+        };
+        assert_eq!(ships_beside("widgets-wasm"), Some(repo.join(PROFILE_PACKS)));
+        assert_eq!(ships_beside("widgets-wasm-examples"), None);
     }
 
     #[test]
