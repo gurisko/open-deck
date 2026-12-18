@@ -205,6 +205,9 @@
             uv
           ]);
         }).overrideAttrs (prev: {
+          # uv takes only a Python on PATH, the shell's python3 that CI and the uv2nix venvs use;
+          # a uv-managed 3.15, for which uv.lock has no pillow or grpcio wheels, broke `uv sync`.
+          UV_PYTHON_PREFERENCE = "only-system";
           # Reserved for artifacts we do not build ourselves: numpy/matplotlib,
           # pulled in by the harness Python tests via uv, dlopen libstdc++
           # and libz at import time — `just python` needs them on the loader path.
