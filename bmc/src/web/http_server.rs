@@ -1230,7 +1230,7 @@ mod tests {
 
     #[test]
     fn a_language_no_longer_offered_boots_the_web_in_english() {
-        let gone = Language::parse("cs").expect("BUG: `cs` is a tag");
+        let gone = Language::parse("kw").expect("BUG: `kw` is a tag");
         assert!(boot_language(&profile_translations(), gone).is_none());
     }
 

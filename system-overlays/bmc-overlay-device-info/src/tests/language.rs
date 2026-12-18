@@ -22,19 +22,19 @@
 
 use super::*;
 
-/// Czech, whose pack in [`install_languages`] brings a name and no flag.
-fn czech() -> Language {
-    Language::parse("cs").expect("BUG: `cs` is a tag")
+/// Cornish, whose pack in [`install_languages`] brings a name and no flag.
+fn cornish() -> Language {
+    Language::parse("kw").expect("BUG: `kw` is a tag")
 }
 
-/// Put the profile's packs and a flagless Czech pack in effect,
+/// Put the profile's packs and a flagless Cornish pack in effect,
 /// whatever packs the host has, so the switch shows flags and a name chip.
 fn install_languages() {
     let flagless = tempfile::tempdir().expect("BUG: a temporary directory");
-    std::fs::create_dir(flagless.path().join("cs")).expect("BUG: a writable temporary directory");
+    std::fs::create_dir(flagless.path().join("kw")).expect("BUG: a writable temporary directory");
     std::fs::write(
-        flagless.path().join("cs/info.json"),
-        r#"{ "name": "Čeština" }"#,
+        flagless.path().join("kw/info.json"),
+        r#"{ "name": "Kernewek" }"#,
     )
     .expect("BUG: a writable temporary directory");
     let profile = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -43,7 +43,7 @@ fn install_languages() {
     for file in ["cldr.postcard", "cldr.markers"] {
         std::fs::copy(
             profile.join("zh").join(file),
-            flagless.path().join("cs").join(file),
+            flagless.path().join("kw").join(file),
         )
         .expect("BUG: the profile's zh pack carries its CLDR blob and marker list");
     }
@@ -256,7 +256,7 @@ fn every_offered_language_has_a_chip_on_the_deck_panel() {
 
     let offered = bmc_intl::Translations::shared().languages();
     assert!(
-        offered.contains(&Language::ZH) && offered.contains(&czech()),
+        offered.contains(&Language::ZH) && offered.contains(&cornish()),
         "the fixture's packs are in effect: {offered:?}"
     );
     #[expect(
@@ -356,22 +356,22 @@ fn a_press_on_a_switch_that_goes_away_is_released_by_its_lift() {
 fn the_switch_shows_what_the_device_offers_not_every_pack_it_reads() {
     let mut overlay = setup_start_in_british();
     assert!(
-        chips_laid_out(&mut overlay).contains(&czech()),
+        chips_laid_out(&mut overlay).contains(&cornish()),
         "offered with every pack this process reads"
     );
 
-    let french = Language::parse("fr").expect("BUG: `fr` is a tag");
-    let offered = [Language::ZH, Language::EN_GB, french];
+    let manx = Language::parse("gv").expect("BUG: `gv` is a tag");
+    let offered = [Language::ZH, Language::EN_GB, manx];
 
     overlay.on_languages(&offered);
 
     assert_eq!(
         chips_in_order(
             &mut overlay,
-            &[czech(), Language::EN_GB, Language::ZH, french]
+            &[cornish(), Language::EN_GB, Language::ZH, manx]
         ),
         offered,
-        "bmc's list in bmc's order: no cs, and fr though this process has no pack for it"
+        "bmc's list in bmc's order: no kw, and gv though this process has no pack for it"
     );
 }
 
@@ -379,11 +379,11 @@ fn the_switch_shows_what_the_device_offers_not_every_pack_it_reads() {
 fn a_tap_on_a_language_named_without_a_flag_asks_for_it() {
     let mut overlay = setup_start_in_british();
 
-    let at = chip_center(&mut overlay, czech());
+    let at = chip_center(&mut overlay, cornish());
     let _ = tap(&mut overlay, at);
 
     assert_eq!(
         overlay.drain_localization_requests(),
-        vec![LocalizationRequest::SetLanguage(czech())]
+        vec![LocalizationRequest::SetLanguage(cornish())]
     );
 }

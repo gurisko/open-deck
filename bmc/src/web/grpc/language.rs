@@ -196,8 +196,8 @@ mod tests {
             listed_tag(&translations, Language::ZH).as_deref(),
             Some("zh")
         );
-        let czech = Language::parse("cs").expect("BUG: `cs` is a tag");
-        assert_eq!(listed_tag(&translations, czech), None);
+        let cornish = Language::parse("kw").expect("BUG: `kw` is a tag");
+        assert_eq!(listed_tag(&translations, cornish), None);
     }
 
     #[test]

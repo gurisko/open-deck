@@ -176,14 +176,14 @@ fn a_language_the_device_has_no_pack_for_reads_no_package_file() -> R {
     let root = Root::new();
     root.write(
         "lang",
-        "cs.json",
-        &translator_file(&[("probe", "Probe", Some("Sonda"))]),
+        "kw.json",
+        &translator_file(&[("probe", "Probe", Some("Probe in Cornish"))]),
     );
     let catalog = catalog_of(&root.path().join("lang"), UID);
     assert_eq!(
-        worded(&catalog, &device(), Language::parse("cs")?, "probe"),
+        worded(&catalog, &device(), Language::parse("kw")?, "probe"),
         "Probe",
-        "Czech plurals and dates are a Czech pack's to bring"
+        "Cornish plurals and dates are a Cornish pack's to bring"
     );
     Ok(())
 }
@@ -303,7 +303,7 @@ fn of_several_files_for_one_language_none_is_read_and_it_is_named_once() {
 #[test]
 fn a_country_code_for_a_file_name_is_reported_and_a_language_without_a_pack_is_not() {
     let root = Root::new();
-    for name in ["cn.json", "jp.json", "cs.json", "ja.json"] {
+    for name in ["cn.json", "jp.json", "kw.json", "ja.json"] {
         root.write("lang", name, &translator_file(&[]));
     }
     let catalog = catalog_of(&root.path().join("lang"), UID);
@@ -315,7 +315,7 @@ fn a_country_code_for_a_file_name_is_reported_and_a_language_without_a_pack_is_n
             "{country}: {report}"
         );
     }
-    for language in ["cs.json", "ja.json"] {
+    for language in ["kw.json", "ja.json"] {
         assert!(
             !skipped.contains(language),
             "{language} waits for its pack: {report}"

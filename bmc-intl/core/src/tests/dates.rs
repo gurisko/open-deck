@@ -165,13 +165,13 @@ fn the_two_englishes_keep_their_own_order_though_they_share_englishs_formatting(
 #[test]
 fn a_language_without_a_pack_writes_its_dates_as_its_english_copy_does() -> super::R {
     assert_eq!(
-        formatter(Language::parse("cs")?).date(
+        formatter(Language::parse("kw")?).date(
             day(2025, 12, 24),
             DateShape::WeekdayDayMonth,
             NameWidth::Full
         ),
         Some("Wednesday, December 24".to_owned()),
-        "English, not Czech's `středa 24. prosince`"
+        "English, not CLDR root's, for a language no pack brings"
     );
     Ok(())
 }
