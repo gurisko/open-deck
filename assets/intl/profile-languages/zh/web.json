@@ -61,7 +61,7 @@
   },
   "/BsylLdsrR": {
     "source": "{count, plural, one {+{count} Older Update} other {+{count} Older Updates}}",
-    "translation": "{count, plural, one {+{count} 个更早的更新} other {+{count} 个更早的更新}}"
+    "translation": "{count, plural, other {+{count} 个更早的更新}}"
   },
   "/FpZ534I3+": {
     "source": "Invalid",
@@ -328,11 +328,6 @@
   "4VPIXtykhw": {
     "source": "Alarms",
     "translation": "闹钟"
-  },
-  "4WJYOi4l+7": {
-    "source": "{total, plural, =1 {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}",
-    "translation": "{total, plural, =1 {正在上传图片…} other {正在上传图片：已完成 {done} 张，共 {total} 张}}",
-    "description": "Status under the drop zone of a widget picture list while its pictures upload, as the rows uploading may be out of view; done is how many the device has stored, total how many are uploading or stored"
   },
   "4fa8lmNc5i": {
     "source": "Scene has no widget configured.",
@@ -662,6 +657,11 @@
     "source": "Download system diagnostics and logs for troubleshooting.",
     "translation": "下载系统诊断信息和日志以排查问题。"
   },
+  "Ceis5mxFon": {
+    "source": "Every selectable item on this page is selected. <a>Select all {available, plural, one {{available} item} other {{available} items}}</a>",
+    "translation": "已选择本页所有可选项目。<a>选择全部 {available, plural, other {{available} 个}}项目</a>",
+    "description": "Status in the action bar above a table once every selectable row on the page is selected, but not every available entry; available is how many entries there are; <a> is a link that selects them all"
+  },
   "CjIxKgl2tD": {
     "source": "Widget updated!",
     "translation": "小组件已更新！"
@@ -686,6 +686,11 @@
     "source": "Settings",
     "translation": "设置"
   },
+  "DFuNvzOsUr": {
+    "source": "{total, plural, one {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}",
+    "translation": "{total, plural, =1 {正在上传图片…} other {正在上传图片：已完成 {done} 张，共 {total} 张}}",
+    "description": "Status under the drop zone of a widget picture list while its pictures upload, as the rows uploading may be out of view; done is how many the device has stored, total how many are uploading or stored"
+  },
   "DGrsrUn+wh": {
     "source": "Let’s get your device up and running. You’ll walk through a few quick setup steps to configure network and access settings.",
     "translation": "让我们开始设置您的设备。只需几个简单步骤，即可完成网络和访问设置。",
@@ -707,7 +712,7 @@
   },
   "DuOxNPp/me": {
     "source": "{count, plural, one {{count} package update available} other {{count} package updates available}}",
-    "translation": "{count, plural, one {有 {count} 个软件包更新可用} other {有 {count} 个软件包更新可用}}"
+    "translation": "{count, plural, other {有 {count} 个软件包更新可用}}"
   },
   "E3X5QnrwOh": {
     "source": "On",
@@ -751,10 +756,6 @@
   "FDWa/3tu5m": {
     "source": "Failed to delete scene with an unknown error!",
     "translation": "删除场景失败，原因未知！"
-  },
-  "FFZ6+pC8NU": {
-    "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} on this page are selected. <a>Select all {available, plural, =1 {{available} item} other {{available} items}}</a>",
-    "translation": "已选择本页全部 {selected, plural, =1 {{selected} 个} other {{selected} 个}}项目。<a>选择全部 {available, plural, =1 {{available} 个} other {{available} 个}}项目</a>"
   },
   "FIBQBOJH84": {
     "source": "Stop the sound",
@@ -925,10 +926,6 @@
     "source": "One per line: host / \"*.example.com\" wildcard / CIDR range.{br}Leave empty to allow any destination.",
     "translation": "每行一项：主机 / “*.example.com” 通配符 / CIDR 网段。{br}留空则允许任何目标地址。"
   },
-  "JM1RKrlz+4": {
-    "source": "{selected, plural, =1 {{selected} item} other {{selected} items}} selected",
-    "translation": "已选择 {selected, plural, =1 {{selected} 项} other {{selected} 项}}"
-  },
   "JXdbo8Vnlw": {
     "source": "Done",
     "translation": "完成"
@@ -990,6 +987,11 @@
     "source": "Your session ended. Sign in and add the picture again.",
     "translation": "您的会话已结束。请登录后重新添加图片。",
     "description": "Error under a widget picture whose upload was refused for an expired login"
+  },
+  "L31td+sOB4": {
+    "source": "{selected, plural, one {The only available item is selected} other {All {selected} available items are selected}}",
+    "translation": "{selected, plural, =1 {已选择唯一的可用项目} other {已选择全部 {selected} 个可用项目}}",
+    "description": "Selection count in the action bar above a table once every available entry is selected; selected is how many"
   },
   "LMNOdP7nhY": {
     "source": "Time, Date and Regional Settings",
@@ -1285,6 +1287,11 @@
   "TFnbe20MHH": {
     "source": "{name} ({unit})",
     "translation": "{name}（{unit}）"
+  },
+  "TQUiBbd25G": {
+    "source": "{selected, plural, one {{selected} item} other {{selected} items}} selected",
+    "translation": "已选择 {selected, plural, other {{selected} 项}}",
+    "description": "Selection count in the action bar above a table while rows are selected; selected is how many"
   },
   "Te+AgCSR0y": {
     "source": "Picture",
@@ -2160,10 +2167,6 @@
     "translation": "图片像素过多。",
     "description": "Error under a widget picture over the pixel limit the display can decode"
   },
-  "qTmm9R1dAe": {
-    "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} available items are selected",
-    "translation": "已选择全部 {selected, plural, =1 {{selected} 个} other {{selected} 个}}可用项目"
-  },
   "qlTe+eC7Ec": {
     "source": "new",
     "translation": "新增"
@@ -2323,7 +2326,7 @@
   },
   "u2EPPJoCNT": {
     "source": "Deleting {name} will unbind it from <b>{count, plural, one {{count} widget} other {{count} widgets}}</b>, which will stop using it.",
-    "translation": "删除 {name} 会将其与 <b>{count, plural, one {{count} 个小组件} other {{count} 个小组件}}</b>解除绑定，这些小组件将不再使用它。"
+    "translation": "删除 {name} 会将其与 <b>{count, plural, other {{count} 个小组件}}</b>解除绑定，这些小组件将不再使用它。"
   },
   "uJV0wUU6rg": {
     "source": "IP Address",

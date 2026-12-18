@@ -414,6 +414,13 @@ impl WidgetCatalog {
                          its file named as in the widget's source: {finding}"
                     );
                 }
+                for finding in &report.incomplete {
+                    tracing::warn!(
+                        widget = %self.widget(),
+                        "widget translation kept, its missing plural forms reading as `other`, \
+                         its file named as in the widget's source: {finding}"
+                    );
+                }
                 Wording::new(translations, language, catalog)
             }
         };
@@ -447,7 +454,9 @@ impl WidgetCatalog {
         let Some(package) = &self.package else {
             return (Arc::new(catalog), report);
         };
-        let pack = translations.pack_contents(language).map(|(pack, _)| pack);
+        let pack_contents = translations.pack_contents(language);
+        let pack = pack_contents.map(|(pack, _)| pack);
+        let plurals = pack_contents.and_then(|(_, contents)| contents.plurals.as_ref());
         // From the pack the device words this language with:
         // a nearer file would speak a language the rest of the screen does not.
         // Without a pack no file is read, and each file's language is still checked.
@@ -458,7 +467,7 @@ impl WidgetCatalog {
                 .collect()
         });
         let files = Arc::clone(&package.files.lock().unwrap_or_else(PoisonError::into_inner));
-        let mut messages = crate::packs::read_widget_package(&files, &chain, &mut report);
+        let mut messages = crate::packs::read_widget_package(&files, &chain, plurals, &mut report);
         if let Some(pack) = pack {
             let filed_by_the_pack = package
                 .uid

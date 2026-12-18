@@ -237,6 +237,9 @@ pub struct Surface {
     /// The longest English of the sources whose translations a device uses.
     /// A device shows a widget's longer English as written.
     pub max_english_bytes: usize,
+    /// The packs whose CLDR data holds a translator file's plurals, one `<key>/` each.
+    /// A widget's files too: a device words them by its pack's plural rules.
+    pub cldr_packs: PathBuf,
 }
 
 impl Surface {
@@ -519,6 +522,7 @@ fn surfaces_named(name: SurfaceName, repo: &Path) -> Result<Vec<Surface>, String
             ignore: vec!["**/*.d.ts".to_owned(), "**/*.spec.{ts,tsx}".to_owned()],
             fix_command: name.fix_command(),
             max_english_bytes: MAX_PATTERN_BYTES_FILED,
+            cldr_packs: repo.join(PROFILE_PACKS),
         },
     }])
 }
@@ -539,6 +543,7 @@ fn host_surface(repo: &Path, packages: &[Package]) -> Surface {
         ignore: test_files_of(&crates),
         fix_command: SurfaceName::Host.fix_command(),
         max_english_bytes: MAX_PATTERN_BYTES_FILED,
+        cldr_packs: repo.join(PROFILE_PACKS),
     }
 }
 
@@ -604,6 +609,7 @@ fn widget_surface(repo: &Path, widget: &Package, members: &[Package], uid: &str)
         ignore: test_files_of(&crates),
         fix_command: SurfaceName::Widgets.fix_command(),
         max_english_bytes: MAX_PATTERN_BYTES_SENT,
+        cldr_packs: repo.join(PROFILE_PACKS),
     }
 }
 
@@ -767,6 +773,7 @@ pub fn probe_surface(root: &Path, sources: &str) -> Surface {
         ignore: Vec::new(),
         fix_command: "just intl::extract probe".to_owned(),
         max_english_bytes: MAX_PATTERN_BYTES_FILED,
+        cldr_packs: root.join("packs"),
     }
 }
 

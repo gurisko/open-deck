@@ -329,11 +329,6 @@
     "source": "Alarms",
     "translation": "[Ȧŀȧȧřḿş]"
   },
-  "4WJYOi4l+7": {
-    "source": "{total, plural, =1 {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}",
-    "translation": "[{total, plural, =1 {Ŭƥŀǿǿȧȧḓīƞɠ ŧħḗḗ ƥīƈŧŭŭřḗḗ…} other {Ŭƥŀǿǿȧȧḓīƞɠ ƥīƈŧŭŭřḗḗş: {done} ǿǿƒ {total} ḓǿǿƞḗḗ}}]",
-    "description": "Status under the drop zone of a widget picture list while its pictures upload, as the rows uploading may be out of view; done is how many the device has stored, total how many are uploading or stored"
-  },
   "4fa8lmNc5i": {
     "source": "Scene has no widget configured.",
     "translation": "[Şƈḗḗƞḗḗ ħȧȧş ƞǿǿ ẇīḓɠḗḗŧ ƈǿǿƞƒīɠŭŭřḗḗḓ.]"
@@ -662,6 +657,11 @@
     "source": "Download system diagnostics and logs for troubleshooting.",
     "translation": "[Ḓǿǿẇƞŀǿǿȧȧḓ şẏşŧḗḗḿ ḓīȧȧɠƞǿǿşŧīƈş ȧȧƞḓ ŀǿǿɠş ƒǿǿř ŧřǿǿŭŭƀŀḗḗşħǿǿǿǿŧīƞɠ.]"
   },
+  "Ceis5mxFon": {
+    "source": "Every selectable item on this page is selected. <a>Select all {available, plural, one {{available} item} other {{available} items}}</a>",
+    "translation": "[Ḗṽḗḗřẏ şḗḗŀḗḗƈŧȧȧƀŀḗḗ īŧḗḗḿ ǿǿƞ ŧħīş ƥȧȧɠḗḗ īş şḗḗŀḗḗƈŧḗḗḓ. <a>Şḗḗŀḗḗƈŧ ȧȧŀŀ {available, plural, one {{available} īŧḗḗḿ} other {{available} īŧḗḗḿş}}</a>]",
+    "description": "Status in the action bar above a table once every selectable row on the page is selected, but not every available entry; available is how many entries there are; <a> is a link that selects them all"
+  },
   "CjIxKgl2tD": {
     "source": "Widget updated!",
     "translation": "[Ẇīḓɠḗḗŧ ŭŭƥḓȧȧŧḗḗḓ!]"
@@ -685,6 +685,11 @@
   "D3idYvSLF9": {
     "source": "Settings",
     "translation": "[Şḗḗŧŧīƞɠş]"
+  },
+  "DFuNvzOsUr": {
+    "source": "{total, plural, one {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}",
+    "translation": "[{total, plural, one {Ŭƥŀǿǿȧȧḓīƞɠ ŧħḗḗ ƥīƈŧŭŭřḗḗ…} other {Ŭƥŀǿǿȧȧḓīƞɠ ƥīƈŧŭŭřḗḗş: {done} ǿǿƒ {total} ḓǿǿƞḗḗ}}]",
+    "description": "Status under the drop zone of a widget picture list while its pictures upload, as the rows uploading may be out of view; done is how many the device has stored, total how many are uploading or stored"
   },
   "DGrsrUn+wh": {
     "source": "Let’s get your device up and running. You’ll walk through a few quick setup steps to configure network and access settings.",
@@ -751,10 +756,6 @@
   "FDWa/3tu5m": {
     "source": "Failed to delete scene with an unknown error!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ḓḗḗŀḗḗŧḗḗ şƈḗḗƞḗḗ ẇīŧħ ȧȧƞ ŭŭƞķƞǿǿẇƞ ḗḗřřǿǿř!]"
-  },
-  "FFZ6+pC8NU": {
-    "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} on this page are selected. <a>Select all {available, plural, =1 {{available} item} other {{available} items}}</a>",
-    "translation": "[Ȧŀŀ {selected, plural, =1 {{selected} īŧḗḗḿ} other {{selected} īŧḗḗḿş}} ǿǿƞ ŧħīş ƥȧȧɠḗḗ ȧȧřḗḗ şḗḗŀḗḗƈŧḗḗḓ. <a>Şḗḗŀḗḗƈŧ ȧȧŀŀ {available, plural, =1 {{available} īŧḗḗḿ} other {{available} īŧḗḗḿş}}</a>]"
   },
   "FIBQBOJH84": {
     "source": "Stop the sound",
@@ -925,10 +926,6 @@
     "source": "One per line: host / \"*.example.com\" wildcard / CIDR range.{br}Leave empty to allow any destination.",
     "translation": "[Ǿƞḗḗ ƥḗḗř ŀīƞḗḗ: ħǿǿşŧ / \"*.ḗḗẋȧȧḿƥŀḗḗ.ƈǿǿḿ\" ẇīŀḓƈȧȧřḓ / ƇĪḒŘ řȧȧƞɠḗḗ.{br}Ŀḗḗȧȧṽḗḗ ḗḗḿƥŧẏ ŧǿǿ ȧȧŀŀǿǿẇ ȧȧƞẏ ḓḗḗşŧīƞȧȧŧīǿǿƞ.]"
   },
-  "JM1RKrlz+4": {
-    "source": "{selected, plural, =1 {{selected} item} other {{selected} items}} selected",
-    "translation": "[{selected, plural, =1 {{selected} īŧḗḗḿ} other {{selected} īŧḗḗḿş}} şḗḗŀḗḗƈŧḗḗḓ]"
-  },
   "JXdbo8Vnlw": {
     "source": "Done",
     "translation": "[Ḓǿǿƞḗḗ]"
@@ -990,6 +987,11 @@
     "source": "Your session ended. Sign in and add the picture again.",
     "translation": "[Ẏǿǿŭŭř şḗḗşşīǿǿƞ ḗḗƞḓḗḗḓ. Şīɠƞ īƞ ȧȧƞḓ ȧȧḓḓ ŧħḗḗ ƥīƈŧŭŭřḗḗ ȧȧɠȧȧīƞ.]",
     "description": "Error under a widget picture whose upload was refused for an expired login"
+  },
+  "L31td+sOB4": {
+    "source": "{selected, plural, one {The only available item is selected} other {All {selected} available items are selected}}",
+    "translation": "[{selected, plural, one {Ŧħḗḗ ǿǿƞŀẏ ȧȧṽȧȧīŀȧȧƀŀḗḗ īŧḗḗḿ īş şḗḗŀḗḗƈŧḗḗḓ} other {Ȧŀŀ {selected} ȧȧṽȧȧīŀȧȧƀŀḗḗ īŧḗḗḿş ȧȧřḗḗ şḗḗŀḗḗƈŧḗḗḓ}}]",
+    "description": "Selection count in the action bar above a table once every available entry is selected; selected is how many"
   },
   "LMNOdP7nhY": {
     "source": "Time, Date and Regional Settings",
@@ -1285,6 +1287,11 @@
   "TFnbe20MHH": {
     "source": "{name} ({unit})",
     "translation": "[{name} ({unit})]"
+  },
+  "TQUiBbd25G": {
+    "source": "{selected, plural, one {{selected} item} other {{selected} items}} selected",
+    "translation": "[{selected, plural, one {{selected} īŧḗḗḿ} other {{selected} īŧḗḗḿş}} şḗḗŀḗḗƈŧḗḗḓ]",
+    "description": "Selection count in the action bar above a table while rows are selected; selected is how many"
   },
   "Te+AgCSR0y": {
     "source": "Picture",
@@ -2159,10 +2166,6 @@
     "source": "The picture has too many pixels.",
     "translation": "[Ŧħḗḗ ƥīƈŧŭŭřḗḗ ħȧȧş ŧǿǿǿǿ ḿȧȧƞẏ ƥīẋḗḗŀş.]",
     "description": "Error under a widget picture over the pixel limit the display can decode"
-  },
-  "qTmm9R1dAe": {
-    "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} available items are selected",
-    "translation": "[Ȧŀŀ {selected, plural, =1 {{selected} īŧḗḗḿ} other {{selected} īŧḗḗḿş}} ȧȧṽȧȧīŀȧȧƀŀḗḗ īŧḗḗḿş ȧȧřḗḗ şḗḗŀḗḗƈŧḗḗḓ]"
   },
   "qlTe+eC7Ec": {
     "source": "new",

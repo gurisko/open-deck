@@ -32,7 +32,7 @@ use icu_experimental::relativetime::{RelativeTimeFormatter, RelativeTimeFormatte
 use icu_list::ListFormatter;
 use icu_list::options::{ListFormatterOptions, ListLength};
 use icu_locale_core::LanguageIdentifier;
-use icu_plurals::{PluralCategory, PluralOperands, PluralRules};
+use icu_plurals::{PluralCategory, PluralOperands, PluralRuleType, PluralRules};
 use icu_provider::DataError;
 
 use crate::Language;
@@ -255,10 +255,9 @@ impl QuantityFormats {
     /// its own `other` pattern still reads better than English.
     pub(crate) fn plural(&self, number: impl Into<PluralOperands>) -> Plural {
         let rules = self.plurals.get_or_init(|| {
-            let built = PluralRules::try_new_cardinal_with_buffer_provider(
-                &self.data.fallback_provider(),
-                (&LanguageIdentifier::from(self.language)).into(),
-            );
+            let built = self
+                .data
+                .plural_rules(self.language, PluralRuleType::Cardinal);
             self.or_warn("plural", None, built)
         });
         let Some(rules) = rules else {

@@ -136,6 +136,13 @@ device writes it, which the branch shows: `{count, plural, one {{shown} day} oth
 
 - `#` in a plural or selectordinal branch is the count through the locale's number formatter, grouped ("1,234"). Write
   `{count}`. `no-hash-in-plural` (Rust and web) and `intl verify` over translations.
+- A plural gives a branch for every category of its language's CLDR rules: English's `one` and `other`, Czech's `one`,
+  `few`, `many` and `other`. A selectordinal does the same for the ordinal rules. An exact value such as `=1` stands in
+  for none, and a device falls back to `other` where a branch is missing. `intl verify`, over the English and every
+  translation whose language has a pack; a device keeps such a translation and reports it, and
+  `just intl::check-packs <roots>` fails on it.
+- A plural gives no branch for a category its language lacks, which nothing ever picks: an English `zero`, a Chinese
+  `one`. Write `=0` for an exact zero. `intl verify`, over the English and every translation whose language has a pack.
 - `{n, number}`, `{d, date}` and `{t, time}` ignore the device's preferences. Format the value first and pass it as
   `{n}`. `no-styled-argument` (Rust and web) and `intl verify` over translations, inside plurals and selects too.
 - An ASCII apostrophe before `{` quotes the argument out of the message: `'{state}'` renders the braces. Reword or use a

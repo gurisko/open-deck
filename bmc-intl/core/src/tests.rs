@@ -29,6 +29,7 @@ mod currency_patterns;
 mod dates;
 mod figures;
 mod markers;
+mod plurals;
 mod prose;
 mod pseudo;
 mod text_case;
@@ -679,6 +680,80 @@ fn a_broken_entry_is_left_out_and_named_and_the_rest_loads() {
         waiting, "Loading",
         "an untranslated entry speaks its English"
     );
+}
+
+#[test]
+fn an_entry_short_of_a_plural_branch_is_kept_and_named_as_incomplete() -> R {
+    let czech = Language::parse("cs")?;
+    let days = "{n, plural, one {{n} day} other {{n} days}}";
+    let root = Root::new();
+    root.cldr("cs", &fixture_blob("cs")).write(
+        "cs",
+        "system.json",
+        &translator_file(&[
+            (
+                "short",
+                days,
+                Some("{n, plural, one {{n} den} other {{n} dní}}"),
+            ),
+            (
+                "whole",
+                days,
+                Some("{n, plural, one {{n} den} few {{n} dny} many {{n} dne} other {{n} dní}}"),
+            ),
+        ]),
+    );
+    let (translations, report) = Translations::load(&[root.path()]);
+    assert!(report.invalid.is_empty(), "{report}");
+    let [finding] = &report.incomplete[..] else {
+        panic!("one entry short of a branch, one finding: {report}");
+    };
+    assert!(
+        finding.ends_with(
+            "system.json: `short`: the plural on {n} lacks the `few` and `many` branches cs needs"
+        ),
+        "the file, the entry and what it lacks: {finding}"
+    );
+    let intl = translations.formatter(czech);
+    let short = format_message!(intl, id: "short", default_message: "{n, plural, one {{n} day} other {{n} days}}", values: { n: 3_u64 });
+    assert_eq!(short, "3 dní", "kept, its `few` number in the `other` form");
+    let whole = format_message!(intl, id: "whole", default_message: "{n, plural, one {{n} day} other {{n} days}}", values: { n: 3_u64 });
+    assert_eq!(whole, "3 dny");
+    Ok(())
+}
+
+#[test]
+fn a_parents_entry_short_of_a_plural_branch_is_named_once_with_a_regional_pack_over_it() -> R {
+    let root = Root::new();
+    root.cldr("cs", &fixture_blob("cs"))
+        .write(
+            "cs",
+            "system.json",
+            &translator_file(&[(
+                "short",
+                "{n, plural, one {{n} day} other {{n} days}}",
+                Some("{n, plural, one {{n} den} other {{n} dní}}"),
+            )]),
+        )
+        // A made-up region CLDR has no locale for,
+        // standing in for any pack over `cs`.
+        .cldr("cs-SK", &fixture_blob("cs"))
+        .write("cs-SK", "system.json", &translator_file(&[]));
+    let (translations, report) = Translations::load(&[root.path()]).0.load_all();
+    assert!(
+        translations
+            .languages()
+            .contains(&Language::parse("cs-SK")?),
+        "the regional pack loads over its parent: {report}"
+    );
+    let [finding] = &report.incomplete[..] else {
+        panic!("one entry short of a branch, one finding: {report}");
+    };
+    assert!(
+        finding.contains("cs/system.json: `short`:") && finding.ends_with("cs needs"),
+        "named for the pack that holds it: {finding}"
+    );
+    Ok(())
 }
 
 #[test]

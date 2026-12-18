@@ -26,10 +26,13 @@
 
 use std::sync::{Arc, LazyLock};
 
+use bmc_intl_pattern::PluralCategories;
+use formatjs_icu_messageformat_parser::types::ValidPluralRule;
 use formatjs_intl::IntlContext;
 use icu_locale::{LocaleExpander, LocaleFallbacker};
 use icu_locale_core::LanguageIdentifier;
 use icu_locale_core::subtags::Language as LanguageSubtag;
+use icu_plurals::{PluralCategory, PluralRuleType, PluralRules};
 use icu_provider::buf::{AsDeserializingBufferProvider, BufferProvider};
 use icu_provider::prelude::yoke::Yokeable;
 use icu_provider::{
@@ -135,6 +138,16 @@ impl Data {
         }
     }
 
+    /// Over the base data and `language`'s pack blob,
+    /// as a device composes them.
+    ///
+    /// # Errors
+    /// Why `blob` is not an ICU4X blob.
+    pub fn with_pack_blob(language: Language, blob: Box<[u8]>) -> Result<Self, DataError> {
+        let blob = BlobDataProvider::try_new_from_blob(blob)?;
+        Ok(Self::with_packs(vec![(language, blob)]))
+    }
+
     /// The embedded blob alone, composed once.
     #[must_use]
     pub fn builtin() -> Arc<Self> {
@@ -176,6 +189,36 @@ impl Data {
             .map(|response| response.payload)
     }
 
+    /// `language`'s plural rules of `kind`,
+    /// along CLDR's fallback chain.
+    pub(crate) fn plural_rules(
+        &self,
+        language: Language,
+        kind: PluralRuleType,
+    ) -> Result<PluralRules, DataError> {
+        PluralRules::try_new_with_buffer_provider(
+            &self.fallback_provider(),
+            (&LanguageIdentifier::from(language)).into(),
+            kind.into(),
+        )
+    }
+
+    /// The categories `language`'s plurals
+    /// and selectordinals branch on.
+    ///
+    /// # Errors
+    /// Why its rules do not load.
+    pub fn plural_categories(&self, language: Language) -> Result<PluralCategories, DataError> {
+        let categories = |kind| -> Result<Vec<ValidPluralRule>, DataError> {
+            let rules = self.plural_rules(language, kind)?;
+            Ok(rules.categories().map(branch).collect())
+        };
+        Ok(PluralCategories {
+            cardinal: categories(PluralRuleType::Cardinal)?,
+            ordinal: categories(PluralRuleType::Ordinal)?,
+        })
+    }
+
     pub(crate) fn expander(&self) -> LocaleExpander {
         LocaleExpander::try_new_extended_with_buffer_provider(&*self.blobs)
             .expect("BUG: the base blob carries the likely subtags")
@@ -184,5 +227,17 @@ impl Data {
     pub(crate) fn fallbacker(&self) -> LocaleFallbacker {
         LocaleFallbacker::try_new_with_buffer_provider(&*self.blobs)
             .expect("BUG: the base blob carries the locale-fallback data")
+    }
+}
+
+/// The branch a message gives `category`.
+fn branch(category: PluralCategory) -> ValidPluralRule {
+    match category {
+        PluralCategory::Zero => ValidPluralRule::Zero,
+        PluralCategory::One => ValidPluralRule::One,
+        PluralCategory::Two => ValidPluralRule::Two,
+        PluralCategory::Few => ValidPluralRule::Few,
+        PluralCategory::Many => ValidPluralRule::Many,
+        PluralCategory::Other => ValidPluralRule::Other,
     }
 }

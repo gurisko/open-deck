@@ -310,22 +310,30 @@ export class View<ColumnID extends string> extends Component<Props<ColumnID>, St
 
         // `{n} item[s] selected`
         let selectedMessage: ReactNode = formatMessage(
-            { defaultMessage: '{selected, plural, =1 {{selected} item} other {{selected} items}} selected' },
+            {
+                defaultMessage: '{selected, plural, one {{selected} item} other {{selected} items}} selected',
+                description:
+                    'Selection count in the action bar above a table while rows are selected; selected is how many',
+            },
             { selected },
         );
 
-        // `All {n} available item[s] selected`
+        // `All {n} available items are selected`,
+        // or `The only available item is selected`
         if (selected === available) {
             selectedMessage = formatMessage(
                 {
                     defaultMessage:
-                        'All {selected, plural, =1 {{selected} item} other {{selected} items}} available items are selected',
+                        '{selected, plural, one {The only available item is selected} other {All {selected} available items are selected}}',
+                    description:
+                        'Selection count in the action bar above a table once every available entry is selected; selected is how many',
                 },
                 { selected },
             );
         }
 
-        // `All {m} items on this page are selected. Select all {n} items`
+        // `Every selectable item on this page is selected.
+        // Select all {n} items`
         else if (
             // multi-selection is active
             selection?.mode === 'multi' &&
@@ -343,11 +351,12 @@ export class View<ColumnID extends string> extends Component<Props<ColumnID>, St
             selectedMessage = formatMessage(
                 {
                     defaultMessage:
-                        'All {selected, plural, =1 {{selected} item} other {{selected} items}} on this page are selected. <a>Select all {available, plural, =1 {{available} item} other {{available} items}}</a>',
+                        'Every selectable item on this page is selected. <a>Select all {available, plural, one {{available} item} other {{available} items}}</a>',
+                    description:
+                        'Status in the action bar above a table once every selectable row on the page is selected, but not every available entry; available is how many entries there are; <a> is a link that selects them all',
                 },
                 {
                     a: ch => <a children={ch} {...ARIA.button(selectAll)} className={css.headerSelectAllLink} />,
-                    selected,
                     available,
                 },
             );

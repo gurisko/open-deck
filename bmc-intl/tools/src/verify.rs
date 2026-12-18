@@ -23,6 +23,7 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use bmc_shared_utils::asset::is_lfs_pointer;
 use bmc_shared_utils::language::Language;
 
 use crate::surface::{self, Surface, SurfaceName, Translations};
@@ -154,7 +155,8 @@ pub fn summary(surface: &str, checked: &[Checked]) -> String {
 ///
 /// # Errors
 /// The extraction's failure, a translator file that cannot be read,
-/// or the directory of packs, when it cannot be listed.
+/// the directory of packs, when it cannot be listed, or a pack's CLDR data,
+/// when it cannot be read or its plural rules do not load.
 pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked>, String> {
     let sources = formatjs::extract(surface, id_pattern)?;
     let extracted = surface.messages(&sources);
@@ -173,19 +175,36 @@ pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked
         let untranslated = translator::merge(&extracted, &translator::Entries::new());
         by_language.insert(language, untranslated);
     }
-    let mut checked: Vec<Checked> = by_language
-        .iter()
-        .map(|(language, entries)| {
-            let mut problems = translator::stale_entries(&extracted, entries, &fix);
-            problems.extend(translation_problems(&limited, entries));
-            Checked {
-                file: surface.translators.file(language),
-                language: language.clone(),
-                untranslated: translator::untranslated(language, &by_language).count(),
-                problems,
-            }
-        })
-        .collect();
+    let mut checked = Vec::new();
+    for (language, entries) in &by_language {
+        let file = surface.translators.file(language);
+        let translated = entries.values().any(|entry| entry.translation.is_some());
+        let plurals = if translated {
+            plurals_of(surface, language)?
+        } else {
+            None
+        };
+        if translated && plurals.is_none() {
+            let why = if Language::parse(language).is_ok() {
+                format!(
+                    "no pack in {} brings CLDR data for {language}, \
+                     so its plurals go unchecked until one does",
+                    surface.cldr_packs.display()
+                )
+            } else {
+                format!("`{language}` names no language, so its plurals go unchecked")
+            };
+            console::warn(&format!("{}: {why}", file.display()));
+        }
+        let mut problems = translator::stale_entries(&extracted, entries, &fix);
+        problems.extend(translation_problems(&limited, entries, plurals.as_ref()));
+        checked.push(Checked {
+            file,
+            language: language.clone(),
+            untranslated: translator::untranslated(language, &by_language).count(),
+            problems,
+        });
+    }
     checked.extend(refused.into_iter().map(|(file, findings)| {
         Checked {
             language: surface.translators.language_of(&file),
@@ -214,7 +233,8 @@ pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked
 /// The pseudo-locale's file checked as a pack's is, beside its lag behind the transform:
 /// comparing it with the transform alone would pass a transform that breaks a message.
 ///
-/// An entry respelled past what a device parses is left to [`check::english`].
+/// Its plural branches are the English's, which [`check::english`] holds to English's categories.
+/// An entry respelled past what a device parses is left to `check::english` too.
 fn pseudo_problems(
     extracted: &translator::Extraction,
     limited: &[(translator::Extraction, usize)],
@@ -231,8 +251,38 @@ fn pseudo_problems(
         })
         .map(|(id, entry)| (id.clone(), entry.clone()))
         .collect();
-    problems.extend(translation_problems(limited, &parsed));
+    problems.extend(translation_problems(limited, &parsed, None));
     problems
+}
+
+/// The plural categories of `language`, from its pack in the surface's [`Surface::cldr_packs`],
+/// as a device words its translations; none where there is no such pack.
+///
+/// # Errors
+/// A pack's CLDR data that cannot be read or whose plural rules do not load.
+fn plurals_of(surface: &Surface, language: &str) -> Result<Option<check::Plurals>, String> {
+    let Ok(tag) = Language::parse(language) else {
+        return Ok(None);
+    };
+    let path = surface
+        .cldr_packs
+        .join(language)
+        .join(bmc_intl::packs::CLDR_FILE);
+    let blob = match std::fs::read(&path) {
+        Ok(blob) => blob,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(console::at(&path, error)),
+    };
+    if is_lfs_pointer(&blob) {
+        return Err(console::at(&path, bmc_intl::packs::LFS_POINTER));
+    }
+    let categories = bmc_intl::Data::with_pack_blob(tag, blob.into())
+        .and_then(|data| data.plural_categories(tag))
+        .map_err(|error| console::at(&path, error))?;
+    Ok(Some(check::Plurals {
+        language: language.to_owned(),
+        categories,
+    }))
 }
 
 /// What [`check::translations`] finds,
@@ -240,11 +290,12 @@ fn pseudo_problems(
 fn translation_problems(
     limited: &[(translator::Extraction, usize)],
     entries: &translator::Entries,
+    plurals: Option<&check::Plurals>,
 ) -> Vec<String> {
     limited
         .iter()
         .flat_map(|(messages, max_english_bytes)| {
-            check::translations(messages, entries, *max_english_bytes)
+            check::translations(messages, entries, *max_english_bytes, plurals)
         })
         .collect()
 }
@@ -284,6 +335,28 @@ mod tests {
         assert_eq!(
             check::english(&extracted, bmc_intl_pattern::MAX_PATTERN_BYTES_FILED).len(),
             1,
+            "named as the English"
+        );
+    }
+
+    #[test]
+    fn english_short_of_a_plural_category_is_named_once_not_again_as_its_pseudo_translation() {
+        let extracted = Extraction::from([(
+            "aaa".to_owned(),
+            Extracted::new("{n, plural, =1 {One item} other {{n} items}}"),
+        )]);
+        let entries = pseudo_entries(&extracted);
+        let limited = [(extracted.clone(), bmc_intl_pattern::MAX_PATTERN_BYTES_FILED)];
+        assert_eq!(
+            pseudo_problems(&extracted, &limited, &entries, "fix"),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            check::english(&extracted, bmc_intl_pattern::MAX_PATTERN_BYTES_FILED),
+            [
+                "aaa: in the English, the plural on {n} lacks the `one` branch en needs \
+                 (`=1` matches 1 alone and stands in for no category)"
+            ],
             "named as the English"
         );
     }

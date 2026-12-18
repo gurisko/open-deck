@@ -20,10 +20,14 @@
 
 //! What the runtime takes as a message pattern: the limits it refuses one past,
 //! the parse it guards against formatjs panicking, a translation's checks,
-//! and the pattern of plain text.
+//! its plural branches against its language's categories, and the pattern of plain text.
 //!
 //! The runtime and the tools that verify translator files share these,
 //! so nothing passes a check that a device leaves out.
+
+mod plurals;
+
+pub use plurals::{PluralCategories, dead_plural_branches, missing_plural_branches};
 
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -228,10 +232,15 @@ fn placeholder(name: &str, kind: ArgumentKind) -> String {
 /// when the entry carries one,
 /// and neither of the two past [`MAX_PATTERN_BYTES_FILED`] or [`MAX_PATTERN_OPENERS`].
 ///
+/// Returns the translation as parsed, for any further check.
+///
 /// # Errors
 ///
 /// Why the runtime leaves the translation out.
-pub fn check_translation(source: Option<&str>, translation: &str) -> Result<(), String> {
+pub fn check_translation(
+    source: Option<&str>,
+    translation: &str,
+) -> Result<Vec<MessageFormatElement>, String> {
     if let Some(why) = pattern_refusal(translation, MAX_PATTERN_BYTES_FILED) {
         return Err(format!("it {why}"));
     }
@@ -239,7 +248,10 @@ pub fn check_translation(source: Option<&str>, translation: &str) -> Result<(), 
         return Err(format!("its source {why}"));
     }
     let parsed = parse_pattern(translation)?;
-    source.map_or(Ok(()), |source| same_arguments(source, &parsed))
+    if let Some(source) = source {
+        same_arguments(source, &parsed)?;
+    }
+    Ok(parsed)
 }
 
 /// `text` as a pattern that says it back,
@@ -281,7 +293,7 @@ mod tests {
     #[test]
     fn a_translation_using_an_argument_in_another_role_is_refused() {
         assert_eq!(
-            check_translation(Some("Press <b>here</b> to {act}"), "{act}: press {b}"),
+            check_translation(Some("Press <b>here</b> to {act}"), "{act}: press {b}").map(|_| ()),
             Err(
                 "the source's arguments are [{act}, <b>], the translation's [{act}, {b}]"
                     .to_owned()
@@ -331,7 +343,7 @@ mod tests {
             ),
         ] {
             assert_eq!(
-                check_translation(Some(source), translation),
+                check_translation(Some(source), translation).map(|_| ()),
                 Ok(()),
                 "{translation:?} for {source:?}"
             );

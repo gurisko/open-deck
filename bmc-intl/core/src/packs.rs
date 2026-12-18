@@ -39,8 +39,10 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
+use bmc_intl_pattern::{PluralCategories, missing_plural_branches};
 use bmc_shared_utils::asset::is_lfs_pointer;
 use bmc_ui::svg::{compiled_svg_len, svg_viewbox};
+use formatjs_icu_messageformat_parser::MessageFormatElement;
 use formatjs_intl::Messages;
 use icu_locale::LocaleExpander;
 use icu_locale_core::LanguageIdentifier;
@@ -65,7 +67,7 @@ pub const MAX_FLAG_BYTES: u64 = 65_536;
 pub const MAX_TRANSLATOR_FILE_BYTES: usize = 1_048_576;
 
 /// A pack's ICU4X blob.
-const CLDR_FILE: &str = "cldr.postcard";
+pub const CLDR_FILE: &str = "cldr.postcard";
 
 /// Beside a blob, the names of the ICU4X data markers it holds, one a line.
 const MARKERS_FILE: &str = "cldr.markers";
@@ -93,12 +95,18 @@ pub struct LoadReport {
     pub skipped: Vec<String>,
     /// Translations the runtime would not parse.
     pub invalid: Vec<String>,
+    /// Translations kept, though short of a plural branch their language needs:
+    /// the numbers of a missing category read in the `other` form.
+    pub incomplete: Vec<String>,
 }
 
 impl LoadReport {
     #[must_use]
     pub fn is_clean(&self) -> bool {
-        self.refused.is_empty() && self.skipped.is_empty() && self.invalid.is_empty()
+        self.refused.is_empty()
+            && self.skipped.is_empty()
+            && self.invalid.is_empty()
+            && self.incomplete.is_empty()
     }
 
     fn skip(&mut self, path: &Path, why: impl fmt::Display) {
@@ -118,6 +126,7 @@ impl LoadReport {
         once(&mut self.refused, &other.refused);
         once(&mut self.skipped, &other.skipped);
         once(&mut self.invalid, &other.invalid);
+        once(&mut self.incomplete, &other.incomplete);
     }
 }
 
@@ -138,6 +147,9 @@ impl fmt::Display for LoadReport {
         }
         for line in &self.invalid {
             write!(f, "\ninvalid {line}")?;
+        }
+        for line in &self.incomplete {
+            write!(f, "\nincomplete {line}")?;
         }
         Ok(())
     }
@@ -226,8 +238,54 @@ pub(crate) struct Contents {
     pub(crate) widgets: BTreeMap<String, Messages>,
     /// The `web.json` and `widgets/` files its own directories bring, not its layers.
     pub(crate) own_files: BTreeSet<String>,
+}
+
+/// The CLDR data a pack's own directories bring.
+#[derive(Default)]
+pub(crate) struct Cldr {
     pub(crate) blob: Option<BlobDataProvider>,
     pub(crate) units: Option<units::Loaded>,
+}
+
+/// The plural categories of the language a pack words its copy in,
+/// which every translation it holds is formatted by.
+#[derive(Clone, Debug)]
+pub(crate) struct PluralCheck {
+    language: Language,
+    categories: PluralCategories,
+}
+
+impl PluralCheck {
+    /// `language`'s categories in `data`, which the pack formats by;
+    /// none where its rules do not load, which is reported.
+    pub(crate) fn of(language: Language, data: &Data, report: &mut LoadReport) -> Option<Self> {
+        data.plural_categories(language)
+            .map_err(|error| {
+                report.skipped.push(format!(
+                    "{language}: its plural rules do not load, so its plurals go unchecked: {error}"
+                ));
+            })
+            .ok()
+            .map(|categories| Self {
+                language,
+                categories,
+            })
+    }
+
+    /// For the files of `language`'s pack, named for it,
+    /// so a parent's file layered beneath a regional pack is reported once by both loads:
+    /// CLDR gives a regional variant its parent's plural categories.
+    fn for_pack(&self, language: Language) -> Self {
+        Self {
+            language,
+            categories: self.categories.clone(),
+        }
+    }
+
+    /// Each plural of `parsed` short of a branch the language needs.
+    fn missing(&self, parsed: &[MessageFormatElement]) -> Option<String> {
+        missing_plural_branches(parsed, &self.categories, self.language)
+    }
 }
 
 pub(crate) fn read(roots: &[PathBuf], report: &mut LoadReport) -> Facts {
@@ -377,17 +435,47 @@ fn read_language(dir: &Path, found: &mut Facts, report: &mut LoadReport) {
     }
 }
 
-/// `layers` lie beneath `dirs` for translations only.
-/// The blobs of `stale_blobs`, judged with the facts, are left out.
-pub(crate) fn read_contents(
-    layers: &[PathBuf],
+/// The CLDR data of a pack's `dirs`,
+/// less the blobs the facts judged stale.
+pub(crate) fn read_cldr(
     dirs: &[PathBuf],
     stale_blobs: &BTreeSet<PathBuf>,
     report: &mut LoadReport,
+) -> Cldr {
+    let mut cldr = Cldr::default();
+    for dir in dirs {
+        if !stale_blobs.contains(dir)
+            && let Some(blob) = read_blob(&dir.join(CLDR_FILE), report)
+        {
+            cldr.blob = Some(blob);
+        }
+        if let Some(units) = read_units(&dir.join(units::FILE), report) {
+            cldr.units = Some(units);
+        }
+    }
+    cldr
+}
+
+/// The translations of `language`'s pack in `dirs`,
+/// over those of the packs `layers` names beneath it.
+///
+/// Every translation is held to `plurals`, the pack's own categories,
+/// a parent's layered beneath included, as the pack formats them all.
+pub(crate) fn read_contents(
+    language: Language,
+    layers: &[(Language, PathBuf)],
+    dirs: &[PathBuf],
+    plurals: Option<&PluralCheck>,
+    report: &mut LoadReport,
 ) -> Contents {
     let mut contents = Contents::default();
-    for dir in layers.iter().chain(dirs) {
-        let own = dirs.contains(dir);
+    let beneath = layers.iter().map(|(pack, dir)| (*pack, dir, false));
+    let its_own = dirs.iter().map(|dir| (language, dir, true));
+    for (pack, dir, own) in beneath.chain(its_own) {
+        let plurals = plurals.map(|plurals| plurals.for_pack(pack));
+        let read_translations = |path: &Path, report: &mut LoadReport| {
+            read_translations(path, plurals.as_ref(), report)
+        };
         if let Some(messages) = read_translations(&dir.join("system.json"), report) {
             contents.system.extend(messages);
         }
@@ -406,16 +494,6 @@ pub(crate) fn read_contents(
                 }
                 contents.widgets.entry(uid).or_default().extend(messages);
             }
-        }
-    }
-    for dir in dirs {
-        if !stale_blobs.contains(dir)
-            && let Some(blob) = read_blob(&dir.join(CLDR_FILE), report)
-        {
-            contents.blob = Some(blob);
-        }
-        if let Some(units) = read_units(&dir.join(units::FILE), report) {
-            contents.units = Some(units);
         }
     }
     contents
@@ -497,11 +575,12 @@ fn one_file_each<K: Ord, F>(
 ///
 /// A translation that will not parse is not among them:
 /// the report counts it as invalid, not skipped.
+/// Nor is one short of a plural branch, judged by a pack's categories the file does not bring.
 #[must_use]
 pub fn widget_file_findings(file: &TranslatorFile) -> Vec<String> {
     let chain: Vec<Language> = widget_file_language(&file.language).into_iter().collect();
     let mut report = LoadReport::default();
-    read_widget_package(std::slice::from_ref(file), &chain, &mut report);
+    read_widget_package(std::slice::from_ref(file), &chain, None, &mut report);
     report.skipped
 }
 
@@ -589,12 +668,13 @@ fn pack_language_named(
 /// A file's language is spelt as a pack's directory is,
 /// and a nearer language's entry wins.
 ///
-/// A file whose language is spelt otherwise
-/// is reported whichever chain is asked for.
+/// A file whose language is spelt otherwise is reported whichever chain is asked for.
 /// Every finding names a file as the widget's source does: `lang/<language>.json`.
+/// Every file read is held to `plurals`, those of the pack the device words the widget with.
 pub(crate) fn read_widget_package(
     files: &[TranslatorFile],
     chain: &[Language],
+    plurals: Option<&PluralCheck>,
     report: &mut LoadReport,
 ) -> Messages {
     let mut claims = Vec::new();
@@ -620,7 +700,7 @@ pub(crate) fn read_widget_package(
     let mut messages = Messages::new();
     for (path, file) in chain.iter().rev().filter_map(|step| read.get(step)) {
         let translated = widget_file_text(path, file, report)
-            .and_then(|text| parse_translations(path, &text, report));
+            .and_then(|text| parse_translations(path, &text, plurals, report));
         if let Some(translated) = translated {
             messages.extend(translated);
         }
@@ -716,7 +796,8 @@ fn flag_file(path: PathBuf, report: &mut LoadReport) -> Option<PathBuf> {
     Some(path)
 }
 
-const LFS_POINTER: &str = "a git-lfs pointer, not the file; run `git lfs pull`";
+/// Why a file checked out as its git-lfs pointer is passed over.
+pub const LFS_POINTER: &str = "a git-lfs pointer, not the file; run `git lfs pull`";
 
 /// Whole and with a drawable viewBox; what its paths draw is the renderer's to judge.
 fn is_compiled_flag(path: &Path, report: &mut LoadReport) -> bool {
@@ -765,15 +846,26 @@ fn read_units(path: &Path, report: &mut LoadReport) -> Option<units::Loaded> {
 }
 
 /// `id → translation`; `None` when there is no such file or it is not an object.
-fn read_translations(path: &Path, report: &mut LoadReport) -> Option<Messages> {
+fn read_translations(
+    path: &Path,
+    plurals: Option<&PluralCheck>,
+    report: &mut LoadReport,
+) -> Option<Messages> {
     let text = read_text(path, report)?;
-    parse_translations(path, &text, report)
+    parse_translations(path, &text, plurals, report)
 }
 
 /// `id → translation` of a translator file's `text`,
 /// which the report names by `path`.
 /// `None` when it is not an object.
-fn parse_translations(path: &Path, text: &str, report: &mut LoadReport) -> Option<Messages> {
+///
+/// A translation short of a branch `plurals` needs is kept and reported.
+fn parse_translations(
+    path: &Path,
+    text: &str,
+    plurals: Option<&PluralCheck>,
+    report: &mut LoadReport,
+) -> Option<Messages> {
     let entries: serde_json::Map<String, serde_json::Value> = serde_json::from_str(text)
         .map_err(|error| report.skip(path, format_args!("not a JSON object: {error}")))
         .ok()?;
@@ -792,11 +884,16 @@ fn parse_translations(path: &Path, text: &str, report: &mut LoadReport) -> Optio
                     }
                     Some(Some(serde_json::Value::String(translation))) => {
                         let source = entry.get("source").and_then(serde_json::Value::as_str);
-                        if let Err(error) = crate::check_translation(source, translation) {
-                            report
-                                .invalid
-                                .push(format!("{}: `{id}`: {error}", path.display()));
-                            return None;
+                        let named = |why| format!("{}: `{id}`: {why}", path.display());
+                        let parsed = match crate::check_translation(source, translation) {
+                            Ok(parsed) => parsed,
+                            Err(error) => {
+                                report.invalid.push(named(error));
+                                return None;
+                            }
+                        };
+                        if let Some(why) = plurals.and_then(|plurals| plurals.missing(&parsed)) {
+                            report.incomplete.push(named(why));
                         }
                         Some((id, translation.clone()))
                     }

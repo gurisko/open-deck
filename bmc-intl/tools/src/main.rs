@@ -402,6 +402,85 @@ mod tests {
         );
     }
 
+    const DAYS: &str = "{name, plural, one {{name} day} other {{name} days}}";
+    const SHORT_CZECH: &str = "{name, plural, one {{name} den} other {{name} dní}}";
+
+    /// Every entry of `file`, extracted for `surface`, translated as `translation`.
+    fn translate_all(surface: &Surface, file: &Path, translation: &str) {
+        extract::extract_surface(surface, &id_pattern()).expect("BUG: an extraction");
+        let mut entries = read_entries(file).expect("BUG: extracted");
+        for entry in entries.values_mut() {
+            entry.translation = Some(translation.to_owned());
+        }
+        write_json(file, &entries).expect("BUG: a writable temporary directory");
+    }
+
+    #[test]
+    fn verify_holds_a_translation_to_the_plural_categories_of_its_packs_cldr_data() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let surface = rust_surface(root, DAYS);
+        let file = probe_translator_file(root, "cs");
+        let pack = file.parent().expect("BUG: a pack's file");
+        std::fs::create_dir_all(pack).expect("BUG: a writable temporary directory");
+        std::fs::copy(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../core/fixtures/cs/cldr.postcard"),
+            pack.join(bmc_intl::packs::CLDR_FILE),
+        )
+        .expect("BUG: the checkout's cs fixture");
+        write_json(&file, &translator::Entries::new())
+            .expect("BUG: a writable temporary directory");
+        translate_all(&surface, &file, SHORT_CZECH);
+        let problems = findings(&surface, &id_pattern());
+        assert!(
+            problems
+                .iter()
+                .any(|problem| problem.ends_with("lacks the `few` and `many` branches cs needs")),
+            "{problems:?}"
+        );
+    }
+
+    #[test]
+    fn verify_names_a_packs_cldr_data_left_as_a_git_lfs_pointer() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let surface = rust_surface(root, DAYS);
+        let file = probe_translator_file(root, "cs");
+        let pack = file.parent().expect("BUG: a pack's file");
+        std::fs::create_dir_all(pack).expect("BUG: a writable temporary directory");
+        std::fs::write(
+            pack.join(bmc_intl::packs::CLDR_FILE),
+            "version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 1\n",
+        )
+        .expect("BUG: a writable temporary directory");
+        write_json(&file, &translator::Entries::new())
+            .expect("BUG: a writable temporary directory");
+        translate_all(&surface, &file, SHORT_CZECH);
+        let error = verify::verify_surface(&surface, &id_pattern())
+            .expect_err("a pointer is no CLDR data to hold the plurals to");
+        assert!(error.ends_with(bmc_intl::packs::LFS_POINTER), "{error}");
+    }
+
+    #[test]
+    fn verify_leaves_the_plurals_of_a_widget_file_with_no_pack_unchecked() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let lang = root.join("lang");
+        let surface = Surface {
+            translators: surface::Translators::Dir(lang.clone()),
+            ..rust_surface(root, DAYS)
+        };
+        let file = lang.join("cs.json");
+        write_json(&file, &translator::Entries::new())
+            .expect("BUG: a writable temporary directory");
+        translate_all(&surface, &file, SHORT_CZECH);
+        assert_eq!(
+            findings(&surface, &id_pattern()),
+            Vec::<String>::new(),
+            "a device reads the file only once it has a pack, whose load holds its plurals"
+        );
+    }
+
     #[test]
     fn a_widget_file_a_device_leaves_unread_fails_and_is_left_alone() {
         let dir = tempfile::tempdir().expect("BUG: a temporary directory");

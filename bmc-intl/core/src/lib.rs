@@ -213,15 +213,14 @@ fn fallback_chain(language: Language) -> Vec<Language> {
     chain
 }
 
-/// The directories of the packs `language`'s pack layers over, farthest first.
-fn layers(dirs: &BTreeMap<Language, Vec<PathBuf>>, language: Language) -> Vec<PathBuf> {
+/// The packs `language`'s pack layers over, farthest first, each directory with its pack.
+fn layers(dirs: &BTreeMap<Language, Vec<PathBuf>>, language: Language) -> Vec<(Language, PathBuf)> {
     fallback_chain(language)
-        .iter()
+        .into_iter()
         .skip(1)
         .rev()
-        .filter_map(|step| dirs.get(step))
-        .flatten()
-        .cloned()
+        .filter_map(|step| Some((step, dirs.get(&step)?)))
+        .flat_map(|(step, its_dirs)| its_dirs.iter().map(move |dir| (step, dir.clone())))
         .collect()
 }
 
@@ -266,7 +265,7 @@ impl fmt::Debug for Translations {
 
 struct Pack {
     dirs: Vec<PathBuf>,
-    layers: Vec<PathBuf>,
+    layers: Vec<(Language, PathBuf)>,
     /// Those of `dirs` whose blob is not known to hold
     /// all the data this BMC application reads.
     stale_blobs: BTreeSet<PathBuf>,
@@ -287,6 +286,9 @@ struct PackContents {
     web: Option<Messages>,
     /// By widget uid.
     widgets: BTreeMap<String, Messages>,
+    /// The plural categories a widget's own files are held to,
+    /// as the device words them in this pack's language.
+    plurals: Option<packs::PluralCheck>,
 }
 
 /// What formatters over a catalog share: CLDR data, the parse cache
@@ -351,7 +353,11 @@ impl Formatting {
 }
 
 impl Pack {
-    fn new(dirs: Vec<PathBuf>, layers: Vec<PathBuf>, stale_blobs: BTreeSet<PathBuf>) -> Self {
+    fn new(
+        dirs: Vec<PathBuf>,
+        layers: Vec<(Language, PathBuf)>,
+        stale_blobs: BTreeSet<PathBuf>,
+    ) -> Self {
         Self {
             dirs,
             layers,
@@ -386,21 +392,19 @@ impl Pack {
 /// Refused when its CLDR data lacks its own locale, as it would format with root data.
 fn load_pack(
     language: Language,
-    layers: &[PathBuf],
+    layers: &[(Language, PathBuf)],
     dirs: &[PathBuf],
     stale_blobs: &BTreeSet<PathBuf>,
 ) -> Loaded {
     let mut report = LoadReport::default();
-    let contents = packs::read_contents(layers, dirs, stale_blobs, &mut report);
+    let cldr = packs::read_cldr(dirs, stale_blobs, &mut report);
     // Over the base data and this pack's blob alone:
     // a pack carries its own language's data, as it must on a device that holds no other pack.
     let data = Arc::new(Data::with_packs(
-        contents
-            .blob
-            .into_iter()
-            .map(|blob| (language, blob))
-            .collect(),
+        cldr.blob.into_iter().map(|blob| (language, blob)).collect(),
     ));
+    let plurals = packs::PluralCheck::of(language, &data, &mut report);
+    let contents = packs::read_contents(language, layers, dirs, plurals.as_ref(), &mut report);
     let context = data.context();
 
     let mut catalog = english_catalog();
@@ -427,7 +431,7 @@ fn load_pack(
     if let Some(problem) = currency_problem(&data, language) {
         report.skipped.push(format!("{language}: {problem}"));
     }
-    let quantities = Arc::new(QuantityFormats::new(data, language, contents.units));
+    let quantities = Arc::new(QuantityFormats::new(data, language, cldr.units));
     if let Some(problem) = figures::signed_currency_problem(&quantities) {
         report.skipped.push(format!("{language}: {problem}"));
     }
@@ -437,6 +441,7 @@ fn load_pack(
             formatting: Formatting::new(catalog, context, quantities),
             web: contents.web,
             widgets: contents.widgets,
+            plurals,
         }),
     }
 }

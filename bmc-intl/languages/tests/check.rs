@@ -114,3 +114,36 @@ fn a_pack_with_a_broken_entry_fails_the_check_and_is_named() {
         "{findings}"
     );
 }
+
+#[test]
+fn a_pack_with_an_entry_short_of_a_plural_branch_fails_the_check_and_is_named() {
+    let root = tempfile::tempdir().expect("BUG: a temporary directory");
+    let pack = root.path().join("cs");
+    std::fs::create_dir(&pack).expect("BUG: a writable temporary directory");
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../core/fixtures/cs");
+    for file in ["cldr.postcard", "cldr.markers"] {
+        std::fs::copy(fixture.join(file), pack.join(file)).expect("BUG: the checkout's cs fixture");
+    }
+    std::fs::write(
+        pack.join("system.json"),
+        r#"{ "short": {
+            "source": "{n, plural, one {{n} day} other {{n} days}}",
+            "translation": "{n, plural, one {{n} den} other {{n} dní}}"
+        } }"#,
+    )
+    .expect("BUG: a writable temporary directory");
+
+    let output = check(&[root.path()]);
+
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let findings = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        !findings.contains("left out")
+            && findings.contains("✗ 1 kept short of a plural branch")
+            && findings.contains(" incomplete\n")
+            && findings.contains(
+                "`short`: the plural on {n} lacks the `few` and `many` branches cs needs"
+            ),
+        "kept, so nothing is left out: {findings}"
+    );
+}

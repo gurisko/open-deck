@@ -26,8 +26,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use formatjs_icu_messageformat::{Part, Value, Values};
 
 use super::{
-    R, Root, pack_with_broken_contents, profile, pseudo_root, regional_over_parent, skipped,
-    translator_file,
+    R, Root, fixture_blob, pack_with_broken_contents, profile, pseudo_root, regional_over_parent,
+    skipped, translator_file,
 };
 use crate::packs::MAX_TRANSLATOR_FILE_BYTES;
 use crate::widget::MAX_PARSED_PATTERNS;
@@ -640,6 +640,39 @@ fn a_broken_translation_is_named_and_left_out_alone() {
 }
 
 #[test]
+fn a_widget_translation_short_of_a_plural_branch_is_kept_and_named_as_incomplete() -> R {
+    let czech = Language::parse("cs")?;
+    let packs = Root::new();
+    packs.cldr("cs", &fixture_blob("cs"));
+    let device = Translations::load(&[packs.path()]).0;
+    let days = "{n, plural, one {{n} day} other {{n} days}}";
+    let root = Root::new();
+    root.write(
+        "lang",
+        "cs.json",
+        &translator_file(&[(
+            "short",
+            days,
+            Some("{n, plural, one {{n} den} other {{n} dní}}"),
+        )]),
+    );
+    let catalog = catalog_of(&root.path().join("lang"), UID);
+    let (_, report) = catalog.read(&device, czech);
+    assert_eq!(
+        report.incomplete,
+        ["lang/cs.json: `short`: the plural on {n} lacks the `few` and `many` branches cs needs"],
+        "{report}"
+    );
+    let values = Values::from([("n".to_owned(), Value::Integer(3))]);
+    assert_eq!(
+        catalog.format(&device, czech, "short", days, &values),
+        "3 dní",
+        "kept, its `few` number in the `other` form"
+    );
+    Ok(())
+}
+
+#[test]
 fn english_that_does_not_parse_reads_as_the_widget_handed_it_over() {
     let (_root, lang_dir) = package(&[]);
     let catalog = catalog_of(&lang_dir, UID);
@@ -693,10 +726,8 @@ fn nesting_up_to_the_opener_limit_fits_the_stack_closed_or_not() {
 
     // Closed, a tag parses into a whole tree,
     // which is then dropped level by level.
-    assert_eq!(
-        crate::check_translation(None, &nested_tags(LEVELS_OF_TWO_OPENERS)),
-        Ok(())
-    );
+    let nested = crate::check_translation(None, &nested_tags(LEVELS_OF_TWO_OPENERS));
+    assert!(nested.is_ok(), "{nested:?}");
 
     let (_root, lang_dir) = package(&[]);
     let catalog = catalog_of(&lang_dir, UID);
@@ -730,7 +761,8 @@ fn english_past_the_opener_limit_is_never_parsed_and_reads_as_written() {
 fn a_translator_file_may_hold_text_longer_than_a_widget_may_send() {
     let help_text = "字".repeat(1_000);
     assert!(help_text.len() > MAX_PATTERN_BYTES_SENT);
-    assert_eq!(crate::check_translation(None, &help_text), Ok(()));
+    let checked = crate::check_translation(None, &help_text);
+    assert!(checked.is_ok(), "{checked:?}");
 }
 
 #[test]

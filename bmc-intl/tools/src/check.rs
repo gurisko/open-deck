@@ -21,13 +21,17 @@
 //! What a translation must be beside its English: not blank, a pattern
 //! the runtime parses, within the length and nesting it parses at all,
 //! with the same arguments of the same types, no locale-grouped `#`,
-//! and no argument styled as a number, date or time.
+//! no argument styled as a number, date or time, and a plural branch
+//! for each category its language has and for no other.
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use bmc_intl::Data;
 use bmc_intl_pattern::{
-    MAX_PATTERN_BYTES_FILED, caught, check_translation, parse_pattern, pattern_refusal,
+    MAX_PATTERN_BYTES_FILED, PluralCategories, caught, check_translation, dead_plural_branches,
+    missing_plural_branches, parse_pattern, pattern_refusal,
 };
+use bmc_shared_utils::language::Language;
 use formatjs_icu_messageformat_parser::types::Type;
 use formatjs_icu_messageformat_parser::{
     ArgumentKind, MessageFormatElement, StructuralComparisonError, is_structurally_same,
@@ -36,14 +40,38 @@ use formatjs_icu_messageformat_parser::{
 
 use crate::translator::{Entries, Extraction};
 
+/// The plural categories of a translator file's language, named by its tag.
+#[derive(Debug)]
+pub struct Plurals {
+    pub language: String,
+    pub categories: PluralCategories,
+}
+
+impl Plurals {
+    /// Each plural of `parsed` short of a branch
+    /// the language needs or with one it never picks.
+    fn problems(&self, parsed: &[MessageFormatElement]) -> Option<String> {
+        let clauses: Vec<String> = [
+            missing_plural_branches(parsed, &self.categories, &self.language),
+            dead_plural_branches(parsed, &self.categories, &self.language),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
+        (!clauses.is_empty()).then(|| clauses.join("; "))
+    }
+}
+
 /// The problems of each translated entry of `entries` against the English `extracted` holds,
-/// in id order. An untranslated entry, or one the extraction lacks, is the stale check's.
+/// its plurals held to `plurals`, in id order.
+/// An untranslated entry, or one the extraction lacks, is the stale check's.
 /// One whose English a device would not parse is passed over, as [`english`] reports it.
 #[must_use]
 pub fn translations(
     extracted: &Extraction,
     entries: &Entries,
     max_english_bytes: usize,
+    plurals: Option<&Plurals>,
 ) -> Vec<String> {
     entries
         .iter()
@@ -56,23 +84,37 @@ pub fn translations(
         })
         // A device reads such a message as written and never looks at its translations.
         .filter(|(_, _, english)| english_refusal(english, max_english_bytes).is_none())
-        .filter_map(|(id, translation, english)| translation_problem(id, english, translation))
+        .filter_map(|(id, translation, english)| {
+            translation_problem(id, english, translation, plurals)
+        })
         .collect()
 }
 
 /// The messages of `extracted`, in id order, whose English
 /// is past `max_english_bytes`, nested deeper than a device parses,
-/// or respelled for en-XA past what a device parses.
+/// respelled for en-XA past what a device parses,
+/// or short of a branch for one of English's plural categories or with one it never picks.
 #[must_use]
 pub fn english(extracted: &Extraction, max_english_bytes: usize) -> Vec<String> {
+    let plurals = Plurals {
+        language: Language::EN.tag(),
+        categories: Data::builtin()
+            .plural_categories(Language::EN)
+            .expect("BUG: the base data carries English's plural rules"),
+    };
     extracted
         .iter()
         .filter_map(|(id, message)| {
             if let Some(why) = english_refusal(&message.message, max_english_bytes) {
                 return Some(format!("{id}: the English {why}"));
             }
-            let why = respelling_refusal(&message.message)?;
-            Some(format!("{id}: the English, respelled for en-XA, {why}"))
+            if let Some(why) = respelling_refusal(&message.message) {
+                return Some(format!("{id}: the English, respelled for en-XA, {why}"));
+            }
+            // English that does not parse is named against each translation.
+            let parsed = parse_pattern(&message.message).ok()?;
+            let why = plurals.problems(&parsed)?;
+            Some(format!("{id}: in the English, {why}"))
         })
         .collect()
 }
@@ -92,9 +134,14 @@ pub fn respelling_refusal(english: &str) -> Option<String> {
 }
 
 /// What a translation may not do in the translator's terms,
-/// then the device's own verdict, so nothing passes here
-/// that a device leaves out.
-fn translation_problem(id: &str, english: &str, translation: &str) -> Option<String> {
+/// then the device's own verdict, so nothing passes here that a device leaves out,
+/// and last its plural branches against `plurals`.
+fn translation_problem(
+    id: &str,
+    english: &str,
+    translation: &str,
+    plurals: Option<&Plurals>,
+) -> Option<String> {
     if translation.trim().is_empty() {
         return Some(format!(
             "{id}: the translation is blank; write one, or null to leave it untranslated"
@@ -125,9 +172,11 @@ fn translation_problem(id: &str, english: &str, translation: &str) -> Option<Str
         Err(error) => return Some(format!("{id}: the English does not parse: {error}")),
     };
     match structurally_same(&source, &translated, id) {
-        Ok(()) => check_translation(Some(english), translation)
-            .err()
-            .map(|why| format!("{id}: {why}")),
+        Ok(()) => match check_translation(Some(english), translation) {
+            Ok(_) => plurals.and_then(|plurals| plurals.problems(&translated)),
+            Err(why) => Some(why),
+        }
+        .map(|why| format!("{id}: {why}")),
         Err(Difference::Structure(difference)) => Some(format!(
             "{id}: {}",
             describe(&difference, &source, &translated)
@@ -297,7 +346,7 @@ mod tests {
                 )
             })
             .unzip::<_, _, Extraction, Entries>();
-        translations(&extracted, &entries, max_english_bytes)
+        translations(&extracted, &entries, max_english_bytes, None)
     }
 
     #[test]
@@ -561,8 +610,117 @@ mod tests {
         // formatjs panics on a tag and an argument of one name, in that order.
         let found = problems(&[("mixed", "{x} <x>a</x>", Some("<x>a</x> {x}"))]);
         assert!(
-            matches!(&found[..], [only] if only.contains("conflicting types")),
+            matches!(&found[..], [only] if only.contains("conflicting types") && !only.contains("panicked")),
             "{found:?}"
+        );
+    }
+
+    const DAYS: &str = "{n, plural, one {{n} day} other {{n} days}}";
+
+    /// The problems of `cases` translated into Czech, held to its plural categories.
+    fn in_czech(cases: &[(&str, &str, Option<&str>)]) -> Vec<String> {
+        use formatjs_icu_messageformat_parser::types::ValidPluralRule::{Few, Many, One, Other};
+        let (extracted, entries) = cases
+            .iter()
+            .map(|(id, english, translation)| {
+                (
+                    ((*id).to_owned(), Extracted::new(english)),
+                    ((*id).to_owned(), Entry::new(english, *translation)),
+                )
+            })
+            .unzip::<_, _, Extraction, Entries>();
+        let czech = Plurals {
+            language: "cs".to_owned(),
+            categories: PluralCategories {
+                cardinal: vec![One, Few, Many, Other],
+                ordinal: vec![Other],
+            },
+        };
+        translations(&extracted, &entries, MAX_PATTERN_BYTES_FILED, Some(&czech))
+    }
+
+    #[test]
+    fn a_translation_short_of_a_plural_branch_or_with_one_never_picked_is_named() {
+        let found = in_czech(&[
+            (
+                "short",
+                DAYS,
+                Some("{n, plural, one {{n} den} other {{n} dní}}"),
+            ),
+            (
+                "dead",
+                DAYS,
+                Some(
+                    "{n, plural, zero {žádný} one {{n} den} few {{n} dny} many {{n} dne} other {{n} dní}}",
+                ),
+            ),
+            (
+                "whole",
+                DAYS,
+                Some("{n, plural, one {{n} den} few {{n} dny} many {{n} dne} other {{n} dní}}"),
+            ),
+        ]);
+        assert_eq!(
+            found,
+            [
+                "dead: the plural on {n} has the `zero` branch cs never picks; \
+                 drop it, or write `=0` for that number alone",
+                "short: the plural on {n} lacks the `few` and `many` branches cs needs",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_plural_both_short_and_with_a_dead_branch_has_both_named_in_one_problem() {
+        let found = in_czech(&[(
+            "both",
+            DAYS,
+            Some("{n, plural, zero {žádný} one {{n} den} other {{n} dní}}"),
+        )]);
+        assert_eq!(
+            found,
+            [
+                "both: the plural on {n} lacks the `few` and `many` branches cs needs; \
+              the plural on {n} has the `zero` branch cs never picks; \
+              drop it, or write `=0` for that number alone"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_translation_refused_otherwise_is_not_held_to_its_plurals_too() {
+        let found = in_czech(&[(
+            "renamed",
+            DAYS,
+            Some("{m, plural, one {{m} den} other {{m} dní}}"),
+        )]);
+        assert!(
+            matches!(&found[..], [only] if !only.contains("branch")),
+            "one problem, the arguments': {found:?}"
+        );
+    }
+
+    #[test]
+    fn english_short_of_englishs_plural_categories_or_with_a_dead_branch_is_named_as_the_english() {
+        let extracted = Extraction::from([
+            (
+                "exact".to_owned(),
+                Extracted::new("{n, plural, =1 {One item} other {{n} items}}"),
+            ),
+            (
+                "zero".to_owned(),
+                Extracted::new("{n, plural, zero {No items} one {{n} item} other {{n} items}}"),
+            ),
+            ("whole".to_owned(), Extracted::new(DAYS)),
+        ]);
+        assert_eq!(
+            english(&extracted, MAX_PATTERN_BYTES_FILED),
+            [
+                "exact: in the English, the plural on {n} lacks the `one` branch en needs \
+                 (`=1` matches 1 alone and stands in for no category)",
+                "zero: in the English, the plural on {n} has the `zero` branch en never picks; \
+                 drop it, or write `=0` for that number alone",
+            ]
         );
     }
 }
