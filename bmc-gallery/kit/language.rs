@@ -150,7 +150,7 @@ mod tests {
         let pseudo = offered.iter().position(|it| *it == Language::EN_XA);
         assert!(
             profile.iter().max() < tests.iter().min(),
-            "Chinese first, though Basque's tag sorts ahead of it: {offered:?}"
+            "the profile's packs first, though Basque's tag sorts ahead of Chinese's: {offered:?}"
         );
         assert!(tests.iter().max().copied() < pseudo, "{offered:?}");
     }

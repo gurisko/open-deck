@@ -184,6 +184,7 @@ mod tests {
             [
                 named("en-GB", "English (UK)"),
                 named("en-US", "English (US)"),
+                named("cs", "Čeština"),
                 named("zh", "简体中文"),
             ]
         );
@@ -226,7 +227,7 @@ mod tests {
     #[test]
     fn only_a_listed_tag_spelled_as_listed_sets_the_language() {
         let (translations, _) = Translations::load(&[profile()]);
-        for tag in ["en-GB", "en-US", "zh"] {
+        for tag in ["en-GB", "en-US", "cs", "zh"] {
             let language = offered_language(&english(), &translations, tag)
                 .unwrap_or_else(|error| panic!("BUG: {tag} is listed: {error:?}"));
             assert_eq!(language.tag(), tag);

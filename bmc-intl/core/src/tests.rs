@@ -38,7 +38,7 @@ mod widget;
 
 type R<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
-/// The BMC application's own packs: Chinese, with its CLDR data and no translations yet.
+/// The BMC application's own packs.
 fn profile() -> PathBuf {
     crate::packs::profile_root(&repo())
 }
@@ -57,6 +57,10 @@ fn offered(packs: &[Language]) -> Vec<Language> {
     let mut languages = vec![Language::EN_GB, Language::EN_US];
     languages.extend_from_slice(packs);
     languages
+}
+
+fn czech() -> Language {
+    Language::parse("cs").expect("BUG: `cs` is a tag")
 }
 
 /// The profile's Chinese pack's `file`.
@@ -172,7 +176,7 @@ fn a_message_speaks_english_with_no_pack() {
 fn the_pseudo_locale_is_offered_where_its_pack_is() {
     assert_eq!(
         Translations::load(&[profile()]).0.languages(),
-        offered(&[Language::ZH])
+        offered(&[czech(), Language::ZH])
     );
     let (translations, report) = Translations::load(&[profile(), pseudo_root()]).0.load_all();
     assert!(report.is_clean(), "{report}");
@@ -394,8 +398,8 @@ fn a_later_root_overrides_an_earlier_one_entry_by_entry() {
 fn the_offered_languages_are_both_englishes_then_every_accepted_pack() -> R {
     let (translations, report) = Translations::load(&[profile()]);
     assert!(report.is_clean(), "{report}");
-    assert_eq!(report.languages, [Language::ZH]);
-    assert_eq!(translations.languages(), offered(&[Language::ZH]));
+    assert_eq!(report.languages, [czech(), Language::ZH]);
+    assert_eq!(translations.languages(), offered(&[czech(), Language::ZH]));
     assert_eq!(translations.info(Language::ZH).native_name, "简体中文");
     assert_eq!(
         translations.info(Language::EN_GB).native_name,
@@ -572,7 +576,7 @@ fn a_later_roots_misspelt_direction_is_skipped_and_the_language_stays() {
     );
     assert_eq!(
         translations.languages(),
-        offered(&[Language::ZH]),
+        offered(&[czech(), Language::ZH]),
         "{report}"
     );
 }
@@ -592,9 +596,9 @@ fn a_later_root_turning_a_language_right_to_left_withdraws_it() {
             &translator_file(&[("web", "Settings", Some("设置"))]),
         );
     let (translations, report) = Translations::load(&[profile(), later.path()]);
-    assert_eq!(translations.languages(), offered(&[]), "{report}");
+    assert_eq!(translations.languages(), offered(&[czech()]), "{report}");
     assert_eq!(report.refused.len(), 1, "{report}");
-    assert!(report.languages.is_empty(), "{report}");
+    assert_eq!(report.languages, [czech()], "{report}");
     assert!(translations.web(Language::ZH).is_none(), "{report}");
 }
 
@@ -609,7 +613,7 @@ fn a_later_root_turning_a_language_left_to_right_offers_it_unrefused() {
     let (translations, report) = Translations::load(&[earlier.path(), profile()]);
     assert_eq!(
         translations.languages(),
-        offered(&[Language::ZH]),
+        offered(&[czech(), Language::ZH]),
         "{report}"
     );
     assert!(report.is_clean(), "{report}");
@@ -851,7 +855,7 @@ fn what_a_pack_brings_beside_its_translations_is_skipped_when_it_does_not_parse(
     assert!(skipped.contains("web.json: not a JSON object"), "{report}");
     assert_eq!(
         report.languages,
-        [Language::ZH],
+        [czech(), Language::ZH],
         "a bad file is skipped, the language stays"
     );
     assert_eq!(
@@ -1266,7 +1270,7 @@ fn a_pack_stands_on_its_own_cldr_data() {
         ["zh-SG"],
         "the zh pack's data does not stand in for a regional pack's own: {report}"
     );
-    assert_eq!(translations.languages(), offered(&[Language::ZH]));
+    assert_eq!(translations.languages(), offered(&[czech(), Language::ZH]));
 }
 
 /// A `zh` pack translating `a`, `b` and a `web.json` entry,

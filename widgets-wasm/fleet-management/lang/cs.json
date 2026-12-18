@@ -1,0 +1,237 @@
+{
+  "/kSQuUe+gP": {
+    "source": "Time range covered by the hashrate charts. A fixed number of points spans the range, so a longer range samples less often.",
+    "translation": null,
+    "description": "Fleet Management widget, the help for the setting “Chart time range” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "/lFBHeisD4": {
+    "source": "Bind a BOS account",
+    "translation": null,
+    "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
+  "2nNPXPm+TP": {
+    "source": "{count, plural, one {{shown} Auth failure} other {{shown} Auth failures}}",
+    "translation": null,
+    "description": "Fleet Management widget, in red in the Fleet Status tile, how many miners the widget cannot read for want of a working account, whether they refuse its login or it has none for them; count picks the plural and shown is that count as written, such as 12; about 220 pixels wide at most, at 14 pixels high"
+  },
+  "4DbUOmvpP9": {
+    "source": "1 hour",
+    "translation": null,
+    "description": "Fleet Management widget, an option of the setting “Chart time range”, in the web app's settings and wherever the widget draws it"
+  },
+  "4XRBrhcjW4": {
+    "source": "BOS miners",
+    "translation": null,
+    "description": "Fleet Management widget, the label of an account picker in the web app"
+  },
+  "5IE408/X+K": {
+    "source": "Degraded",
+    "translation": null,
+    "description": "Fleet Management widget, the state of a miner that runs with far less hashrate than it should; about 180 pixels wide at most, at 22 pixels high"
+  },
+  "6VHz5TbUnx": {
+    "source": "Login rejected",
+    "translation": null,
+    "description": "Fleet Management widget, the state of a miner that refuses the login of the account the widget uses; about 180 pixels wide at most, at 22 pixels high"
+  },
+  "9Wh6kozlM7": {
+    "source": "Model",
+    "translation": null,
+    "description": "Fleet Management widget, the heading of the table column that names each miner model; about 100 pixels wide at most, at 14 pixels high"
+  },
+  "AnOHTUiWRS": {
+    "source": "Chart time range",
+    "translation": null,
+    "description": "Fleet Management widget, the name of a setting in the web app"
+  },
+  "B8INJF92LA": {
+    "source": "State",
+    "translation": null,
+    "description": "Fleet Management widget, the heading of the table column that counts a model's miners in each state, as three icons with a number each: running well, running badly and off; about 90 pixels wide at most, at 14 pixels high"
+  },
+  "DFaQXIl2Hz": {
+    "source": "Show AxeOS miners",
+    "translation": null,
+    "description": "Fleet Management widget, the name of a setting in the web app"
+  },
+  "DJnA4wnsr9": {
+    "source": "Hostname",
+    "translation": null,
+    "description": "Fleet Management widget, the heading of the table column that names each miner by its name on the network; about 100 pixels wide at most, at 14 pixels high"
+  },
+  "DNmNGsuVWy": {
+    "source": "Max",
+    "translation": null,
+    "description": "Fleet Management widget, the label of the highest temperature, beside a thermometer icon; about 60 pixels wide at most, at 20 pixels high"
+  },
+  "ExiqReF0cy": {
+    "source": "Avg",
+    "translation": null,
+    "description": "Fleet Management widget, the label of the average temperature, beside a thermometer icon and as a table's column heading; about 60 pixels wide at most, at 20 pixels high"
+  },
+  "IYt2U1c1Sc": {
+    "source": "Forge Firmware miners",
+    "translation": null,
+    "description": "Fleet Management widget, the label of an account picker in the web app"
+  },
+  "IgD33XkWLc": {
+    "source": "Hashrate",
+    "translation": null,
+    "description": "Fleet Management widget, the label of the hashrate of the fleet, a model or one miner, over a chart and as a table's column heading; about 120 pixels wide at most, at 20 pixels high"
+  },
+  "KsWCS1J5MJ": {
+    "source": "{count, plural, one {{shown} Device} other {{shown} Devices}}",
+    "translation": null,
+    "description": "Fleet Management widget, in the header after the name of the fleet or of one miner model, how many miners it has; count picks the plural and shown is that count as written, such as 1 043; one line, about 90 pixels wide at 14 pixels high"
+  },
+  "LuCB2pcgUS": {
+    "source": "24 hours",
+    "translation": null,
+    "description": "Fleet Management widget, an option of the setting “Chart time range”, in the web app's settings and wherever the widget draws it"
+  },
+  "MkZ7XUMq+k": {
+    "source": "Power",
+    "translation": null,
+    "description": "Fleet Management widget, the label of the electric power consumed, in W, in a tile and as a table's column heading; about 100 pixels wide at most, at 20 pixels high"
+  },
+  "NYnoSaGuiP": {
+    "source": "At-a-glance view of Bitcoin miners on the local network",
+    "translation": null,
+    "description": "Fleet Management widget, the one-line description of it in the web app"
+  },
+  "SNUPOfJdOI": {
+    "source": "Efficiency",
+    "translation": null,
+    "description": "Fleet Management widget, the label of the energy spent per hash, in J/TH, in a tile and as a table's column heading; about 120 pixels wide at most, at 20 pixels high"
+  },
+  "T3C6/oEf0C": {
+    "source": "IP/MAC",
+    "translation": null,
+    "description": "Fleet Management widget, the label of the tile with one miner's IP address and its MAC address below; about 200 pixels wide at most, at 16 pixels high"
+  },
+  "TNSx44QzVg": {
+    "source": "Temp",
+    "translation": null,
+    "description": "Fleet Management widget, the label of one miner's temperature, in a tile; about 260 pixels wide at most, at 20 pixels high"
+  },
+  "Tgz4hKIz7c": {
+    "source": "Unreachable",
+    "translation": null,
+    "description": "Fleet Management widget, the state of a miner that does not answer on the network; about 180 pixels wide at most, at 22 pixels high"
+  },
+  "U7cQGmJoN8": {
+    "source": "Check account",
+    "translation": null,
+    "description": "Fleet Management widget, the state of a miner whose account is missing from the widget's settings or cannot be used, so the operator is to check it; about 180 pixels wide at most, at 22 pixels high"
+  },
+  "VKef3eg3N8": {
+    "source": "Eff.",
+    "translation": null,
+    "description": "Fleet Management widget, the heading of the narrow table column of each miner's energy spent per hash, in J/TH, short for Efficiency; about 60 pixels wide at most, at 14 pixels high"
+  },
+  "WqZFrFIal1": {
+    "source": "Bind one BOS account, not both",
+    "translation": null,
+    "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
+  },
+  "YZssoB8xn1": {
+    "source": "Nominal Hashrate",
+    "translation": null,
+    "description": "Fleet Management widget, the label of the hashrate one miner is rated for, in a tile; about 260 pixels wide at most, at 20 pixels high"
+  },
+  "Yv5KoPnY6M": {
+    "source": "Fleet Management",
+    "translation": null,
+    "description": "Fleet Management widget, its name in the web app"
+  },
+  "aJp112rcHa": {
+    "source": "OK",
+    "translation": null,
+    "description": "Fleet Management widget, the state of a miner that runs as it should; about 180 pixels wide at most, at 22 pixels high"
+  },
+  "bSwlXbRQBw": {
+    "source": "Unknown",
+    "translation": null,
+    "description": "Fleet Management widget, in place of a miner model's name, the group of the miners whose model is not known; about 150 pixels wide at most, at 22 pixels high"
+  },
+  "bfcpD5gt8p": {
+    "source": "The HTTP Basic login of every Forge Firmware miner on the network.",
+    "translation": null,
+    "description": "Fleet Management widget, the help under the account picker “Forge Firmware miners” in the web app"
+  },
+  "bhZYcOi/3S": {
+    "source": "6 hours",
+    "translation": null,
+    "description": "Fleet Management widget, an option of the setting “Chart time range”, in the web app's settings and wherever the widget draws it"
+  },
+  "dsMcadLkqK": {
+    "source": "Make sure miners are on this network and their accounts are picked in the widget settings",
+    "translation": null,
+    "description": "Fleet Management widget, under “Searching for miners…” on the empty widget; wraps at about 360 pixels wide on the BMM 101, at 14 pixels high"
+  },
+  "gT2sbk6bc/": {
+    "source": "Include AxeOS miners in the fleet view and keep polling them. Requires AxeOS v2.15.0 or newer.",
+    "translation": null,
+    "description": "Fleet Management widget, the help for the setting “Show AxeOS miners” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "hKiH53Y25i": {
+    "source": "Fleet Status",
+    "translation": null,
+    "description": "Fleet Management widget, the label of the tile that counts the miners running well, running badly and off; about 220 pixels wide at most, at 16 pixels high"
+  },
+  "hRPimPIB6q": {
+    "source": "API error",
+    "translation": null,
+    "description": "Fleet Management widget, the state of a miner that answers with an error in place of its readings; about 180 pixels wide at most, at 22 pixels high"
+  },
+  "iUBxn8761z": {
+    "source": "Uptime",
+    "translation": null,
+    "description": "Fleet Management widget, the label of how long one miner has been running, in a tile; about 260 pixels wide at most, at 20 pixels high"
+  },
+  "jyZQgSjnJO": {
+    "source": "Status",
+    "translation": null,
+    "description": "Fleet Management widget, the heading over each model's counts of miners running well, running badly and off; about 120 pixels wide at most, at 20 pixels high"
+  },
+  "k7HsK99YxZ": {
+    "source": "Min",
+    "translation": null,
+    "description": "Fleet Management widget, the label of the lowest temperature, beside a thermometer icon; about 60 pixels wide at most, at 20 pixels high"
+  },
+  "kzqwm88ay3": {
+    "source": "Heading shown above the fleet overview.",
+    "translation": null,
+    "description": "Fleet Management widget, the help for the setting “Fleet name” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "lz127UNW1P": {
+    "source": "**Requires BOS 26.09 or newer on BOS miners and AxeOS v2.15.0 or newer on AxeOS miners.**\n\nBOS turns on *Advertise over mDNS* by default only on Braiins Mini Miners. On other BOS miners, turn it on in the advanced settings, or the widget will not find them.\n\nBind one *Username & password* account to each miner family you run. The widget logs into every miner of a family with that one account, so they must all share the same username and password. A family left unbound is listed but not read. AxeOS miners need no account.\n\nThe miner APIs are plain HTTP, so the password crosses your local network unencrypted. To keep the account from being sent anywhere else, list your network''s range, for example `192.168.1.0/24`, under the account''s allowed destinations.\n\nA BOS password containing `\"` or `\\` cannot be used.",
+    "translation": null,
+    "description": "Fleet Management widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "oilOOyjp1y": {
+    "source": "State",
+    "translation": null,
+    "description": "Fleet Management widget, the label of the tile that says whether one miner runs well, above a word such as Degraded; about 200 pixels wide at most, at 16 pixels high"
+  },
+  "p/UWS9MnTI": {
+    "source": "Fleet name",
+    "translation": null,
+    "description": "Fleet Management widget, the name of a setting in the web app"
+  },
+  "q3pyhJfgvu": {
+    "source": "Cannot authenticate",
+    "translation": null,
+    "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
+  },
+  "vzmD9LlaI8": {
+    "source": "The login of every BOS miner on the network. The username is root. Requires BOS 26.09 or newer.",
+    "translation": null,
+    "description": "Fleet Management widget, the help under the account picker “BOS miners” in the web app"
+  },
+  "xROaxbwkxQ": {
+    "source": "Searching for miners…",
+    "translation": null,
+    "description": "Fleet Management widget, across the empty widget while it looks for miners on the network; one line, about 440 pixels wide at most, at 20 pixels high"
+  }
+}

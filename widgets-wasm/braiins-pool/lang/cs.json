@@ -1,0 +1,212 @@
+{
+  "+LtjiDnh7H": {
+    "source": "Workers",
+    "translation": null,
+    "description": "Braiins Pool widget, the title over the counts of mining workers by state: all, active, low hashrate and offline; at most 128 px at 24 px type"
+  },
+  "/fiB/7AEUT": {
+    "source": "12 hours",
+    "translation": null,
+    "description": "Braiins Pool widget, an option of the setting “Chart frame”, in the web app's settings and wherever the widget draws it"
+  },
+  "0VwKMc2we0": {
+    "source": "Last payout: {amount}",
+    "translation": null,
+    "description": "Braiins Pool widget, the bitcoin the account's last payout paid; amount is that sum with its sign, such as ₿0.00038000; the whole line at most 390 px at 24 px type"
+  },
+  "0WyeyoptXh": {
+    "source": "Access denied",
+    "translation": null,
+    "description": "Braiins Pool widget, the heading when the pool refuses the bound account's API key; at most 285 px at 24 px type"
+  },
+  "2B39VNX6kH": {
+    "source": "Last payout unavailable",
+    "translation": null,
+    "description": "Braiins Pool widget, in place of the last payout's amount when the pool could not provide it; at most 390 px at 24 px type"
+  },
+  "5hWHm4AnzV": {
+    "source": "No payouts yet",
+    "translation": null,
+    "description": "Braiins Pool widget, in place of the last payout's amount when the account has never been paid; at most 390 px at 24 px type"
+  },
+  "7nL4M4NLCi": {
+    "source": "Bind a Braiins Pool account in the Deck web app to see your stats.",
+    "translation": null,
+    "description": "Braiins Pool widget, with no pool account bound: where to bind one; the Deck web app is the device's own settings site; at most two lines of 390 px at 24 px type"
+  },
+  "8rPLiXPq2+": {
+    "source": "Next Payout",
+    "translation": null,
+    "description": "Braiins Pool widget, the title over the progress toward the account's next payout, when the pool gives no estimate of when it comes; at most 390 px at 24 px type"
+  },
+  "9gsfzUbmir": {
+    "source": "Worker states",
+    "translation": null,
+    "description": "Braiins Pool widget, the name of a setting in the web app"
+  },
+  "C0ERaVuxIR": {
+    "source": "Chart frame",
+    "translation": null,
+    "description": "Braiins Pool widget, the name of a setting in the web app; how much time the hashrate chart spans"
+  },
+  "ClbqwE9lQS": {
+    "source": "Big Chart",
+    "translation": null,
+    "description": "Braiins Pool widget, an option of the setting “Scene style”, in the web app's settings and wherever the widget draws it"
+  },
+  "EQr4gzg4JS": {
+    "source": "No payout scheduled",
+    "translation": null,
+    "description": "Braiins Pool widget, in place of the progress toward the next payout when the pool has none planned; at most 390 px at 24 px type"
+  },
+  "Ft4U/c2LIg": {
+    "source": "Unavailable",
+    "translation": null,
+    "description": "Braiins Pool widget, in place of a value under its own title, such as a hashrate, when the pool could not provide it; at most 128 px at 24 px type"
+  },
+  "HS2BJJ2+qc": {
+    "source": "Workers unavailable",
+    "translation": null,
+    "description": "Braiins Pool widget, in place of the count of active mining workers when the pool could not provide it; at most 215 px at 20 px type"
+  },
+  "Mq/CXocG24": {
+    "source": "7 days",
+    "translation": null,
+    "description": "Braiins Pool widget, an option of the setting “Chart frame”, in the web app's settings and wherever the widget draws it"
+  },
+  "SnGGZZrsge": {
+    "source": "({account})",
+    "translation": null,
+    "description": "Braiins Pool widget, the bound pool account's name beside the widget's title, in parentheses; account is that name, cut short with an ellipsis where the header runs out of room"
+  },
+  "TdUyOBOqsI": {
+    "source": "Pool account",
+    "translation": null,
+    "description": "Braiins Pool widget, the label of an account picker in the web app, also placed inside the sentence “Bind a … for this widget to work.”"
+  },
+  "VlTpzXtnqQ": {
+    "source": "Real-time hashrate, worker, and payout stats for your Braiins Pool account",
+    "translation": null,
+    "description": "Braiins Pool widget, the one-line description of it in the web app"
+  },
+  "W50InihC0i": {
+    "source": "4 hours",
+    "translation": null,
+    "description": "Braiins Pool widget, an option of the setting “Chart frame”, in the web app's settings and wherever the widget draws it"
+  },
+  "YNS80bMgzQ": {
+    "source": "Bind an account in the{nbsp}Deck web app",
+    "translation": null,
+    "description": "Braiins Pool widget, on a small or narrow frame with no pool account bound: where to bind one; the Deck web app is the device's own settings site; {nbsp} is a space the line never breaks at, placed between two words to keep together in a narrow column; at most two lines of 220 px at 20 px type"
+  },
+  "YyDUroGVly": {
+    "source": "Time span of the hashrate chart",
+    "translation": null,
+    "description": "Braiins Pool widget, the help for the setting “Chart frame” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "aBLtW4sirw": {
+    "source": "History unavailable",
+    "translation": null,
+    "description": "Braiins Pool widget, in place of the hashrate chart when the pool could not provide its history; at most 300 px at 24 px type"
+  },
+  "aCimelLfbA": {
+    "source": "Hashrate",
+    "translation": null,
+    "description": "Braiins Pool widget, the title over the account's hashrate; at most 170 px at 24 px type"
+  },
+  "b1i9+d+pg8": {
+    "source": "Today’s Reward",
+    "translation": null,
+    "description": "Braiins Pool widget, the title over the bitcoin the account has earned so far today; at most 220 px at 24 px type"
+  },
+  "bTZDYmB1Ky": {
+    "source": "Braiins Pool",
+    "translation": null,
+    "description": "Braiins Pool widget, its name in the web app; a product name, kept as written"
+  },
+  "bnAgDS5MmN": {
+    "source": "≈ {amount}",
+    "translation": null,
+    "description": "Braiins Pool widget, under today's reward in bitcoin: roughly what it is worth in dollars; amount is the dollar figure with its currency, such as USD 10.04; the whole line at most 220 px at 24 px type"
+  },
+  "cIlyHBnB3d": {
+    "source": "Check the API key's permissions",
+    "translation": null,
+    "description": "Braiins Pool widget, under the Access denied heading on a small frame: the pool refuses the bound account's API key, so its access needs changing in the pool's settings; at most two lines of 285 px at 24 px type"
+  },
+  "fLqU4zonbc": {
+    "source": "Active Workers: {count}",
+    "translation": null,
+    "description": "Braiins Pool widget, how many of the account's mining workers are active; count is that number as written, such as 2 395; the whole text at most 215 px at 20 px type"
+  },
+  "grVOm5j/0D": {
+    "source": "24 hours",
+    "translation": null,
+    "description": "Braiins Pool widget, an option of the setting “Chart frame”, in the web app's settings and wherever the widget draws it"
+  },
+  "iT1WPG2zUq": {
+    "source": "Used to fetch your hashrate, worker, and payout stats from Braiins Pool",
+    "translation": null,
+    "description": "Braiins Pool widget, the help under the account picker “Pool account” in the web app"
+  },
+  "khFtqnIotP": {
+    "source": "Next Payout {time}",
+    "translation": null,
+    "description": "Braiins Pool widget, the title over the progress toward the account's next payout; time is how soon the pool expects it, a relative time such as in 5 hours, kept current as time passes; the whole line at most 390 px at 24 px type"
+  },
+  "khshnRCR5W": {
+    "source": "Hashrate unavailable",
+    "translation": null,
+    "description": "Braiins Pool widget, in place of the hashrate when the pool could not provide it; at most 225 px at 20 px type"
+  },
+  "oNrsriTb6X": {
+    "source": "Show the workers-by-state breakdown",
+    "translation": null,
+    "description": "Braiins Pool widget, the help for the setting “Worker states” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "oRPBiDodsO": {
+    "source": "The account's API key cannot read pool stats.{br}Reissue it in the pool's settings with monitoring access.",
+    "translation": null,
+    "description": "Braiins Pool widget, under the Access denied heading: the pool refuses the bound account's API key; {br} is the line break between its two sentences, each at most 600 px at 24 px type"
+  },
+  "qnDRt5aJ/z": {
+    "source": "{hashrate} <sep>·</sep> {count, plural, one {{shown} Worker} other {{shown} Workers}}",
+    "translation": null,
+    "description": "Braiins Pool widget, one line of the account's hashrate and its active mining workers; hashrate is the figure with its unit, such as PH/s; count picks the plural and shown is that count as written, such as 2 395; <sep> marks the separator, drawn in a lighter colour; the whole line at most 420 px at 24 px type"
+  },
+  "rmD7Ijb/2H": {
+    "source": "On the network “{ssid}”",
+    "translation": null,
+    "description": "Braiins Pool widget, under the bind instruction: the Wi-Fi network to open the Deck web app from; ssid is that network's name; at most 390 px at 24 px type with a short name"
+  },
+  "u/5IgjEUdd": {
+    "source": "Scene style",
+    "translation": null,
+    "description": "Braiins Pool widget, the name of a setting in the web app"
+  },
+  "vnbAJRwVxN": {
+    "source": "5m Average",
+    "translation": null,
+    "description": "Braiins Pool widget, under the hashrate: it is averaged over the last five minutes; at most 170 px at 24 px type"
+  },
+  "wWOX+56U4l": {
+    "source": "Overview shows payout and worker stats; Big Chart fills the widget with the hashrate chart",
+    "translation": null,
+    "description": "Braiins Pool widget, the help for the setting “Scene style” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "wpztU3XNm8": {
+    "source": "Overview",
+    "translation": null,
+    "description": "Braiins Pool widget, an option of the setting “Scene style”, in the web app's settings and wherever the widget draws it"
+  },
+  "xwaXKphKit": {
+    "source": "Unavailable",
+    "translation": null,
+    "description": "Braiins Pool widget, in place of a number the device's language cannot write, such as one that is not a number; it stands where the number would, in a count or a chart's axis label, so the shorter the better"
+  },
+  "xxA+eAmURR": {
+    "source": "5m HR: {hashrate}",
+    "translation": null,
+    "description": "Braiins Pool widget, the account's hashrate averaged over the last five minutes, HR short for hashrate; hashrate is the figure with its unit, such as PH/s; the whole text at most 225 px at 20 px type"
+  }
+}

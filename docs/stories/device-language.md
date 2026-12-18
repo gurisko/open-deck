@@ -20,7 +20,7 @@ The language the device speaks, for its display and its web UI.
 - The first setup, the settings tray, the upgrade progress, the alarm, the offline indicator, a declined restart and the
   banner over a stopped widget are all worded in the device language.
 - Relative times the device keeps up to date, such as "5 minutes ago", follow the language's own grammar.
-- Chinese ships with the BMC application stack, and its characters draw on every screen.
+- Chinese and Czech ship with the BMC application stack, and their characters draw on every screen.
 - A screen that is showing when the language changes redraws in the new one.
 
 ### Read the widgets in it
@@ -142,6 +142,7 @@ The language sets the rest:
   Its weekday and month names, AM/PM and units stay in English under any format.
 - The web UI's alarm pages write a time as *9:41 PM* or *09:41* in every language, the shapes people type a time in.
 - Other errors the device reports stay in English.
+- The account types, such as *Username & password*, their fields and their help show in English.
 - The Home Assistant tile shows Home Assistant's own words for a state, a mode or an action, such as *Open* or *Heat*,
   in English.
 - Chinese is drawn at the sizes Latin text uses.

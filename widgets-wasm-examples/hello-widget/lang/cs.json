@@ -1,0 +1,27 @@
+{
+  "Axsyr+J0rm": {
+    "source": "Primary {count}",
+    "translation": null,
+    "description": "Example widget, label of the primary-style button; count is how often it was tapped, e.g. 3"
+  },
+  "CO9kl9r+Oo": {
+    "source": "Minimal WASM widget",
+    "translation": null,
+    "description": "Hello widget, the one-line description of it in the web app"
+  },
+  "EgWvt/3NO/": {
+    "source": "Starter",
+    "translation": null,
+    "description": "Hello widget, the short label beside its name in the web app"
+  },
+  "FVKVc6tCUe": {
+    "source": "Hello",
+    "translation": null,
+    "description": "Hello widget, its name in the web app"
+  },
+  "noSksg8h4f": {
+    "source": "Buttons",
+    "translation": null,
+    "description": "Example widget, heading of the section showing the button styles"
+  }
+}

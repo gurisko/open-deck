@@ -42,7 +42,7 @@ fn at(hour: u32, minute: u32, second: u32) -> NaiveTime {
 }
 
 /// Over the BMC application's own packs,
-/// so Chinese formats with the blob a device carries.
+/// so each language formats with the blob a device carries.
 fn formatter(language: Language) -> Intl {
     let (translations, report) = Translations::load(&[profile()]);
     assert!(report.is_clean(), "{report}");
@@ -213,6 +213,11 @@ fn a_day_month_range_names_what_its_days_share_once() {
             "12月24日至26日".to_owned(),
             "1月30日至2月2日".to_owned(),
         ),
+        (
+            super::czech(),
+            format!("24.{ENDASH}26. 12."),
+            format!("30. 1.{dash}2. 2."),
+        ),
     ] {
         assert_eq!(
             [
@@ -243,6 +248,11 @@ fn a_day_month_range_across_a_year_writes_both_dates_whole() {
             Language::ZH,
             format!("12月24日 {ENDASH} 1月2日"),
             format!("12月24日 {ENDASH} 12月24日"),
+        ),
+        (
+            super::czech(),
+            format!("24. 12.{dash}2. 1."),
+            format!("24. 12.{dash}24. 12."),
         ),
     ] {
         assert_eq!(
@@ -786,6 +796,7 @@ fn each_shipped_language_has_the_fixed_layout_nearest_its_numeric_date() {
         (Language::EN_GB, DateFormat::DdMmYyyySlash),
         (Language::EN_US, DateFormat::MDYyyySlash),
         (Language::ZH, DateFormat::YyyyMDSlash),
+        (super::czech(), DateFormat::DdMmYyyyDot),
     ] {
         assert_eq!(
             formatter(language).legacy_date_format(),

@@ -21,12 +21,8 @@
 use bmc_intl_pattern::PluralCategories;
 use formatjs_icu_messageformat_parser::types::ValidPluralRule::{Few, Many, One, Other, Two};
 
-use super::fixture_blob;
+use super::{czech, fixture_blob};
 use crate::{Data, Language};
-
-fn czech() -> Language {
-    Language::parse("cs").expect("BUG: `cs` is a tag")
-}
 
 #[test]
 fn a_packs_plural_categories_are_its_own_languages() {

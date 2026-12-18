@@ -1,0 +1,367 @@
+{
+  "+0OyPvpZZM": {
+    "source": "Nationality",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row naming the driver's nationality beside its flag; at most 110 px at 20 px type"
+  },
+  "+0etixiWyX": {
+    "source": "Practice Live",
+    "translation": null,
+    "description": "Formula 1 widget, the title of the live timing of a running practice session, after the F1 mark, on one line; a Grand Prix name follows; at most 180 px at 24 px type"
+  },
+  "+be8s/ItDJ": {
+    "source": "ALP — Franco Colapinto",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "/EOMo7xbcr": {
+    "source": "Drivers Standing",
+    "translation": null,
+    "description": "Formula 1 widget, the title of the drivers' championship table, after the F1 mark, on one line; at most 220 px at 24 px type"
+  },
+  "/gbK4t/lTe": {
+    "source": "Next Race",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Type of widget”, in the web app's settings and wherever the widget draws it"
+  },
+  "1wUwh3XmbQ": {
+    "source": "WIL — Alexander Albon",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "3MEXfPOlGE": {
+    "source": "PIT",
+    "translation": null,
+    "description": "Formula 1 widget, live timing, in a table cell in place of a driver's gap to the leader while the car is in the pits; in capitals where the language has them; at most 70 px at 24 px type"
+  },
+  "3Pgc3EmCX7": {
+    "source": "LEADER",
+    "translation": null,
+    "description": "Formula 1 widget, live timing of practice, in a table cell in place of the gap to the leader, on the leader's own row; in capitals where the language has them; at most 90 px at 24 px type"
+  },
+  "3oSHWRtqxN": {
+    "source": "Team",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row showing the name of the driver's team; the name gives way to the label; at most 80 px at 20 px type"
+  },
+  "5XtGGhcOjH": {
+    "source": "Automatic shows the live session while one is on, otherwise the next race, otherwise the standings",
+    "translation": null,
+    "description": "Formula 1 widget, the help for the setting “Type of widget” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "8s4O0wuVUd": {
+    "source": "AUD — Gabriel Bortoleto",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "9CoiZf4B03": {
+    "source": "WIL — Carlos Sainz",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "9NZger0EME": {
+    "source": "Formula 1 championship standings, driver stats, race info, and live timing",
+    "translation": null,
+    "description": "Formula 1 widget, the one-line description of it in the web app"
+  },
+  "9du4NWmn3I": {
+    "source": "Age",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row showing the driver's age in years; at most 200 px at 20 px type"
+  },
+  "ActjBYkdtk": {
+    "source": "Circuit Length",
+    "translation": null,
+    "description": "Formula 1 widget, the next race, the label of the row showing how long one lap of the circuit is; at most 200 px at 24 px type"
+  },
+  "Auf/Raz9An": {
+    "source": "Automatic (live session, next race, or standings)",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Type of widget”, in the web app's settings and wherever the widget draws it"
+  },
+  "Ax4SEhpkwW": {
+    "source": "Driver Standings",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Type of widget”, in the web app's settings and wherever the widget draws it"
+  },
+  "BeFOT6r+hy": {
+    "source": "Next Race",
+    "translation": null,
+    "description": "Formula 1 widget, the title of the next race's details, after the F1 mark and often before the dates, on one line; at most 160 px at 24 px type"
+  },
+  "BowT9GlTgB": {
+    "source": "Standings unavailable",
+    "translation": null,
+    "description": "Formula 1 widget, in place of the drivers' championship table, when it could not be loaded"
+  },
+  "Dp6y2iKUWr": {
+    "source": "MCL — Oscar Piastri",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "EFvCUziSIu": {
+    "source": "Grand Prix Wins",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row counting the races the driver has won in their career; at most 200 px at 20 px type"
+  },
+  "EQCO1UaCxg": {
+    "source": "S / M / H Tires",
+    "translation": null,
+    "description": "Formula 1 widget, the next race, the label of the row naming the race's soft, medium and hard tire compounds, such as C1, C2, C3; S, M and H stand for soft, medium and hard; the compounds give way to the label; at most 170 px at 24 px type"
+  },
+  "HBcP5LQ7Pg": {
+    "source": "HAA — Oliver Bearman",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "IPY9uFKCog": {
+    "source": "Height",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row showing how tall the driver is; at most 200 px at 20 px type"
+  },
+  "LYVLOPwuib": {
+    "source": "Number",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row showing the number on the driver's car, such as #44; at most 200 px at 20 px type"
+  },
+  "Lnxl+iEsVa": {
+    "source": "LAP {lap}/{total}",
+    "translation": null,
+    "description": "Formula 1 widget, at the right of the title of a running race's live timing: the lap being run of how many, such as LAP 12/52; in capitals where the language has them; at most 130 px at 24 px type"
+  },
+  "MK5td0Bpdv": {
+    "source": "#{place}",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the value of the Ranking row: the driver's place in this season's championship; place is a whole number such as 3, and # is the English sign for a place, to be replaced by however the language writes one, the same way for every number; at most 75 px at 20 px type with a place of two digits"
+  },
+  "OQFul1H39b": {
+    "source": "AUD — Nico Hulkenberg",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "PKo4e+nMEB": {
+    "source": "Driver Statistics",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Type of widget”, in the web app's settings and wherever the widget draws it"
+  },
+  "PjTmaDeLL+": {
+    "source": "MCL — Lando Norris",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "Ps0XwxI0rd": {
+    "source": "RBR — Max Verstappen",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "Q/03bLYY4I": {
+    "source": "Driver stats",
+    "translation": null,
+    "description": "Formula 1 widget, the title of a driver's statistics, after the F1 mark, on one line; at most 260 px at 24 px type"
+  },
+  "QZDOdT8FhH": {
+    "source": "Formula 1",
+    "translation": null,
+    "description": "Formula 1 widget, its name in the web app"
+  },
+  "R7jEmx5mi2": {
+    "source": "RCB — Liam Lawson",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "SAI1SDqmND": {
+    "source": "Number of Laps",
+    "translation": null,
+    "description": "Formula 1 widget, the next race, the label of the row counting the laps of the race; at most 200 px at 24 px type"
+  },
+  "SNUvsn0iRI": {
+    "source": "OUT LAP",
+    "translation": null,
+    "description": "Formula 1 widget, live timing of practice, in a table cell in place of a driver's last lap time while the car is on its out lap, the lap out of the pits; in capitals where the language has them; at most 100 px at 24 px type"
+  },
+  "SeyWcUvEFU": {
+    "source": "AST — Fernando Alonso",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "Sz6X+0XcRg": {
+    "source": "Type of widget",
+    "translation": null,
+    "description": "Formula 1 widget, the name of a setting in the web app"
+  },
+  "TAL747TFUY": {
+    "source": "Race Distance",
+    "translation": null,
+    "description": "Formula 1 widget, the next race, the label of the row showing how far the whole race runs; at most 200 px at 24 px type"
+  },
+  "TZVRZHwAQs": {
+    "source": "Driver",
+    "translation": null,
+    "description": "Formula 1 widget, the name of a setting in the web app"
+  },
+  "UTjROtU0tZ": {
+    "source": "DRS Zones",
+    "translation": null,
+    "description": "Formula 1 widget, the next race, the label of the row counting the stretches of the circuit where drivers may open the rear wing; DRS is the drag reduction system; at most 200 px at 24 px type"
+  },
+  "UWiUVaTQ9M": {
+    "source": "Weight",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row showing the driver's body weight; at most 200 px at 20 px type"
+  },
+  "WoCWNbGaP4": {
+    "source": "Race Engineer",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row naming the engineer who talks to the driver over the radio; the name gives way to the label; at most 140 px at 20 px type"
+  },
+  "XNG4+ojXH7": {
+    "source": "ALP — Pierre Gasly",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "Xnh8UVU3qg": {
+    "source": "OUT",
+    "translation": null,
+    "description": "Formula 1 widget, live timing of practice, in a narrow table cell in place of a driver's gap to the leader while the car is on its out lap, the lap out of the pits; in capitals where the language has them; at most 60 px at 20 px type"
+  },
+  "YVGBoOX+fM": {
+    "source": "Ranking",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row showing the driver's place in this season's championship, such as #3; at most 190 px at 20 px type"
+  },
+  "apClkmN5ZS": {
+    "source": "World Titles",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row counting the world championships the driver has won; at most 200 px at 20 px type"
+  },
+  "bhOL7rexLu": {
+    "source": "Qualifying Live",
+    "translation": null,
+    "description": "Formula 1 widget, the title of the live timing of running qualifying, the session that sets the starting order, after the F1 mark, on one line; a Grand Prix name follows; at most 180 px at 24 px type"
+  },
+  "dBMMkf4EPD": {
+    "source": "Driver unavailable",
+    "translation": null,
+    "description": "Formula 1 widget, in place of a driver's statistics when they could not be loaded"
+  },
+  "ebwR0N5xQL": {
+    "source": "Driver shown in the Driver Statistics view",
+    "translation": null,
+    "description": "Formula 1 widget, the help for the setting “Driver” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "eeVJhaJtr3": {
+    "source": "Use my local time",
+    "translation": null,
+    "description": "Formula 1 widget, the name of a setting in the web app"
+  },
+  "ehYLe30wYn": {
+    "source": "F1 Debut",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row showing the year of the driver's first Formula 1 race; F1 is Formula 1; at most 200 px at 20 px type"
+  },
+  "fHG/fH16yz": {
+    "source": "{place}.",
+    "translation": null,
+    "description": "Formula 1 widget, the drivers' championship table, the first cell of a row: the driver's place; place is a whole number such as 3, and the full stop is how English marks a place in a list, to be dropped or replaced as the language does, the same way for every number; at most 30 px at 20 px type with a place of two digits"
+  },
+  "hB+e8GduXs": {
+    "source": "Race Live",
+    "translation": null,
+    "description": "Formula 1 widget, the title of the live timing of a running race, after the F1 mark, on one line; a Grand Prix name follows; at most 180 px at 24 px type"
+  },
+  "hLO0WhyZOg": {
+    "source": "N/A",
+    "translation": null,
+    "description": "Formula 1 widget, in place of the value of a labelled row, such as Circuit Length or Race Engineer, when it is not known; English abbreviates “not available”; at most 60 px at 20 px type"
+  },
+  "hsuoSDfQm/": {
+    "source": "Next race unavailable",
+    "translation": null,
+    "description": "Formula 1 widget, in place of the next race's details when they could not be loaded"
+  },
+  "iclZcyRwcK": {
+    "source": "HAA — Esteban Ocon",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "iwMxYY0TDt": {
+    "source": "RCB — Arvid Lindblad",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "jbCz9mrBAu": {
+    "source": "Loading driver…",
+    "translation": null,
+    "description": "Formula 1 widget, in place of a driver's statistics while they load"
+  },
+  "jdca4FScU/": {
+    "source": "No qualifying running",
+    "translation": null,
+    "description": "Formula 1 widget, in place of the live timing while no qualifying is running"
+  },
+  "l6eAF58DnZ": {
+    "source": "CAD — Valtteri Bottas",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "lgb93lpw9l": {
+    "source": "CAD — Sergio Perez",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "m0NKT84zyh": {
+    "source": "FER — Charles Leclerc",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "mjiPTWQ0eR": {
+    "source": "Date",
+    "translation": null,
+    "description": "Formula 1 widget, the next race, the label of the row showing the days of the race weekend, such as 21 – 23 Aug; at most 110 px at 20 px type"
+  },
+  "onlApk3IMu": {
+    "source": "FER — Lewis Hamilton",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "qMcOLsvWsV": {
+    "source": "MER — Kimi Antonelli",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "sVpKkN11Wr": {
+    "source": "No race running",
+    "translation": null,
+    "description": "Formula 1 widget, in place of the live timing while no race is running"
+  },
+  "tguov585aK": {
+    "source": "Points",
+    "translation": null,
+    "description": "Formula 1 widget, driver statistics, the label of the row showing the championship points the driver has scored this season; at most 200 px at 20 px type"
+  },
+  "tvAhr/Nfuh": {
+    "source": "AST — Lance Stroll",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "vUiuZLtptV": {
+    "source": "RBR — Isack Hadjar",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  },
+  "xInbwrSeb3": {
+    "source": "Show session times in your timezone instead of the circuit''s",
+    "translation": null,
+    "description": "Formula 1 widget, the help for the setting “Use my local time” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "y99JsdLcBE": {
+    "source": "No practice running",
+    "translation": null,
+    "description": "Formula 1 widget, in place of the live timing while no practice session is running"
+  },
+  "yR/Sm8Ij7u": {
+    "source": "MER — George Russell",
+    "translation": null,
+    "description": "Formula 1 widget, an option of the setting “Driver”, in the web app's settings and wherever the widget draws it"
+  }
+}

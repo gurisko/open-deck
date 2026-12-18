@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 /// The built-in Englishes and the BMC application's own packs.
-const LANGUAGES: &str = "✓ languages: en-GB, en-US, zh";
+const LANGUAGES: &str = "✓ languages: en-GB, en-US, cs, zh";
 
 fn profile() -> PathBuf {
     bmc_intl::packs::profile_root(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
