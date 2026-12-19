@@ -1559,7 +1559,7 @@ fn connecting_tree(intl: &Intl, tier: Tier, icons: &DeviceInfoIcons, link: &Link
 /// or asks for the cable where there is no AP to wait for.
 #[expect(
     clippy::too_many_arguments,
-    reason = "the formatter, the panel, the flow, the artwork, the device, its AP and uplinks, and the switch"
+    reason = "the formatter, the panel, the flow, the artwork, the device's AP and uplinks, and the switch"
 )]
 fn setup_start_tree(
     intl: &Intl,
@@ -1567,7 +1567,6 @@ fn setup_start_tree(
     flow_kind: FlowKind,
     icons: &DeviceInfoIcons,
     device_icon: Icon,
-    device_name: &str,
     ap: Option<&AccessPoint>,
     uplinks: Uplinks,
     switch: Option<Switch<'_>>,
@@ -1591,9 +1590,8 @@ fn setup_start_tree(
         Some(ap) => {
             let join = format_message!(
                 intl,
-                default_message: "Connect to {device_name} Wi-Fi",
-                description: "Device-info setup title asking to join the device's own network; device_name is the product name",
-                values: { device_name: device_name },
+                default_message: "Join this Wi-Fi",
+                description: "Device-info setup title asking to join the device's own network; the network's name is shown below it, under a label",
             );
             let (switch_line, switch_corner) = Switch::placed(switch, tier);
             let mut lines = vec![ssid_line(intl, tier, &ap.ssid)];
@@ -1938,7 +1936,6 @@ pub fn build_device_info_tree(
             flow_kind,
             icons,
             device_icon,
-            device_name,
             ap.as_ref(),
             *uplinks,
             switch,
@@ -2578,7 +2575,7 @@ mod tests {
                     uplinks: Uplinks::WIFI_ONLY,
                 },
                 &[
-                    "Connect to Braiins Deck Wi-Fi",
+                    "Join this Wi-Fi",
                     "Wi-Fi SSID",
                     SETUP_SSID,
                     "Scan the code!",

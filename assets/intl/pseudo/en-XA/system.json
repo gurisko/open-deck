@@ -219,6 +219,11 @@
     "translation": "[ǿǿƞ ȧȧŧ {time}]",
     "description": "Settings tray main page, after Night Mode's Off: when its schedule turns it on; time is such as 22:00"
   },
+  "3XpP/Hl62f": {
+    "source": "Join this Wi-Fi",
+    "translation": "[Ĵǿǿīƞ ŧħīş Ẇī-Ƒī]",
+    "description": "Device-info setup title asking to join the device's own network; the network's name is shown below it, under a label"
+  },
   "3arvN1+0Xn": {
     "source": "Couldn't take the alarm off. Try again.",
     "translation": "[Ƈǿǿŭŭŀḓƞ'ŧ ŧȧȧķḗḗ ŧħḗḗ ȧȧŀȧȧřḿ ǿǿƒƒ. Ŧřẏ ȧȧɠȧȧīƞ.]",
@@ -263,11 +268,6 @@
     "source": "Scan the code!",
     "translation": "[Şƈȧȧƞ ŧħḗḗ ƈǿǿḓḗḗ!]",
     "description": "Device-info setup, second line of the headline above the QR code"
-  },
-  "5MRDD18SBl": {
-    "source": "Connect to {device_name} Wi-Fi",
-    "translation": "[Ƈǿǿƞƞḗḗƈŧ ŧǿǿ {device_name} Ẇī-Ƒī]",
-    "description": "Device-info setup title asking to join the device's own network; device_name is the product name"
   },
   "5RW3NcOhU6": {
     "source": "Not enough space on disk to perform upgrade!",

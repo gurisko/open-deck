@@ -219,6 +219,11 @@
     "translation": "{time} 开启",
     "description": "Settings tray main page, after Night Mode's Off: when its schedule turns it on; time is such as 22:00"
   },
+  "3XpP/Hl62f": {
+    "source": "Join this Wi-Fi",
+    "translation": "加入此 Wi-Fi",
+    "description": "Device-info setup title asking to join the device's own network; the network's name is shown below it, under a label"
+  },
   "3arvN1+0Xn": {
     "source": "Couldn't take the alarm off. Try again.",
     "translation": "无法取消闹钟响铃，请重试。",
@@ -263,11 +268,6 @@
     "source": "Scan the code!",
     "translation": "扫描二维码！",
     "description": "Device-info setup, second line of the headline above the QR code"
-  },
-  "5MRDD18SBl": {
-    "source": "Connect to {device_name} Wi-Fi",
-    "translation": "连接 {device_name} 的 Wi-Fi",
-    "description": "Device-info setup title asking to join the device's own network; device_name is the product name"
   },
   "5RW3NcOhU6": {
     "source": "Not enough space on disk to perform upgrade!",
