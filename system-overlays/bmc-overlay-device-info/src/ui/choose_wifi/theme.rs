@@ -54,7 +54,7 @@ pub(crate) struct Theme {
     pub(crate) rows: NonZeroUsize,
     pub(super) edge: f32,
     /// The height of the top line, a row and a chip.
-    pub(super) control: f32,
+    pub(crate) control: f32,
     pub(super) band_gap: f32,
     pub(super) row_gap: f32,
     pub(super) row_inset: f32,

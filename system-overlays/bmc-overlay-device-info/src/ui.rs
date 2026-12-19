@@ -1004,8 +1004,9 @@ impl Switch<'_> {
         )
     }
 
-    fn line(self) -> Node {
-        self.render(PropsData::default(), 0.0, 1.0)
+    /// Chips `target` tall, each flag at its target's left edge.
+    fn line(self, target: f32) -> Node {
+        self.render(PropsData::default(), 0.0, target / FLAG_TARGET)
     }
 
     fn centred_line(self) -> Node {
@@ -1036,7 +1037,10 @@ impl Switch<'_> {
 
     fn placed(switch: Option<Self>, tier: Tier) -> (Option<Node>, Option<Node>) {
         match (switch, tier.switch) {
-            (Some(switch), SwitchPlacement::Line) => (Some(switch.line()), None),
+            // The Wi-Fi list's chips, so the setup screens share one size.
+            (Some(switch), SwitchPlacement::Line) => {
+                (Some(switch.line(tier.wifi_setup.control)), None)
+            }
             (Some(switch), SwitchPlacement::Corner) => (None, Some(switch.corner())),
             (None, _) => (None, None),
         }
@@ -3267,7 +3271,7 @@ mod tests {
             current: None,
         };
         for (name, line) in [
-            ("line", switch.line()),
+            ("line", switch.line(34.0)),
             ("centred", switch.centred_line()),
             ("compact", switch.line_of(34.0)),
         ] {

@@ -310,6 +310,55 @@ fn every_offered_language_fits_beside_the_network_list() {
     }
 }
 
+/// The setup screen drawn on the small panel,
+/// and where its QR column's headline lands.
+fn small_setup(offered: &[Language]) -> (DeviceInfoOverlay, f32) {
+    install_languages();
+    let mut overlay = overlay_with_ip(None);
+    overlay.on_device_state(DeviceState::FactoryDefault, false);
+    overlay.on_access_point(Some(&setup_ap()));
+    overlay.on_languages(offered);
+    overlay.on_language(Some(Language::EN_GB));
+    let _ = overlay.tick(t0());
+    let mut recorder = recorder_for(BMM101_PANEL);
+    let _ = overlay.render(&mut recorder, BMM101_PANEL, &english(), FrameKind::Fresh);
+    let headline_x = recorder
+        .paragraphs
+        .iter()
+        .find(|paragraph| paragraph.text == "Scan the code!")
+        .expect("BUG: the setup screen heads its QR column")
+        .x;
+    (overlay, headline_x)
+}
+
+/// A setup column too narrow for its switch grows and pushes the QR column off the panel.
+/// Every shipped pack brings a flag; a name chip is wider and stays out of this.
+#[test]
+fn the_shipped_languages_fit_the_small_setup_screen() {
+    install_languages();
+    let shipped: Vec<_> = bmc_intl::Translations::shared()
+        .languages()
+        .into_iter()
+        .filter(|language| *language != cornish())
+        .collect();
+    let (overlay, with_switch) = small_setup(&shipped);
+    for language in &shipped {
+        assert!(
+            overlay
+                .render_state
+                .element_bounds(&ui::language_key(*language))
+                .is_some(),
+            "{language} has no chip on the small setup screen"
+        );
+    }
+    let (_, without_switch) = small_setup(&[]);
+    let moved = with_switch - without_switch;
+    assert!(
+        moved.abs() < 0.5,
+        "the switch pushed the QR column {moved} px aside"
+    );
+}
+
 #[test]
 fn a_press_on_a_switch_that_goes_away_is_released_by_its_lift() {
     let mut overlay = setup_start_in_british();
