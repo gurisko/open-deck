@@ -18,7 +18,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-use bmc_intl::{Intl, Message, format_lazy, format_message, message_descriptor};
+use bmc_intl::{Intl, format_lazy, format_message};
 use bmc_render::ui::{
     AnimProperty, AnimationDef, AutoFit, BLACK, Color, ColorSpace, Draw, Easing, Fill, FontFamily,
     FontWeight, GRAY_50, GRAY_70, LoopMode, Node, PropsData, SvgId, TRANSPARENT, TextAlign,
@@ -29,10 +29,6 @@ use bmc_system_overlay::{DownloadProgress, UpgradeKind, UpgradePhase};
 use crate::icons::UpgradeIcons;
 use crate::{SurfaceTier, UpgradeView};
 
-const SAFETY_TEXT: Message = message_descriptor!(
-    default_message: "Keep the device plugged in and online during the update",
-    description: "Firmware upgrade overlay, below the title: warning not to unplug or disconnect the device",
-);
 const ACTIVE_BAR_TRAVEL_MS: u32 = 800;
 /// Divider along the compact card's top and left edges. Both the card and the
 /// widgets behind it are black, so without it the card has no visible extent.
@@ -289,6 +285,15 @@ fn tier_for(surface: Surface) -> Tier {
     }
 }
 
+fn safety_text(intl: &Intl, line_break: &str) -> String {
+    format_message!(
+        intl,
+        default_message: "Keep the device plugged in{br}and online during the update",
+        description: "Firmware upgrade overlay, below the title: warning not to unplug or disconnect the device; {br} breaks the line where the small screen wraps it in two, and is a space elsewhere; a translation that needs no break may leave it out",
+        values: { br: line_break },
+    )
+}
+
 /// The safety text, on one line or wrapped into a box.
 ///
 /// It is the longest string the overlay draws, and a canvas text draw is always
@@ -305,17 +310,17 @@ fn tier_for(surface: Surface) -> Tier {
     reason = "type sizes are a couple of dozen pixels"
 )]
 fn safety_draw(intl: &Intl, safety: SafetyText, width: f32, center_y: f32, size: u32) -> Draw {
-    let text = format_lazy(intl, &SAFETY_TEXT);
     let SafetyText::Wrapped { lines, inset } = safety else {
         return text_draw(
             width / 2.0,
             center_y,
-            text,
+            safety_text(intl, " "),
             size,
             GRAY_50,
             FontWeight::REGULAR,
         );
     };
+    let text = safety_text(intl, "\n");
 
     let line_height = TextStyle::default().line_height;
     let box_height = size as f32 * line_height * lines as f32;
@@ -608,9 +613,8 @@ mod tests {
         bmc_intl::formatter(bmc_intl::Language::default())
     }
 
-    fn safety_text() -> String {
-        format_lazy(&english(), &SAFETY_TEXT)
-    }
+    const SAFETY_LINE: &str = "Keep the device plugged in and online during the update";
+    const SAFETY_LINES: &str = "Keep the device plugged in\nand online during the update";
 
     fn test_icons() -> UpgradeIcons {
         let id = |raw| SvgId::from_wire(raw).expect("BUG: test SVG id must be non-zero");
@@ -778,7 +782,7 @@ mod tests {
         assert!(matches!(
             &draws[3],
             Draw::Text { text, style, .. }
-                if *text == safety_text()
+                if text == SAFETY_LINE
                     && style.size == 18
                     && style.weight == FontWeight::REGULAR
                     && style.color == GRAY_50
@@ -1153,7 +1157,7 @@ mod tests {
                 text,
                 style,
                 ..
-            } if *text == safety_text()
+            } if text == SAFETY_LINES
                 && style.size == 14
                 && (*box_height - 39.2).abs() < 0.01
         ));
@@ -1174,7 +1178,7 @@ mod tests {
             );
             assert!(matches!(
                 &draws[3],
-                Draw::Text { text, .. } if *text == safety_text()
+                Draw::Text { text, .. } if text == SAFETY_LINE
             ));
         }
     }

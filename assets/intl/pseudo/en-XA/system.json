@@ -174,6 +174,11 @@
     "translation": "[{label} {percent}%...]",
     "description": "Upgrade overlay title during a download; label is the phase title (e.g. Downloading firmware), percent a whole number"
   },
+  "2UCpkgqg32": {
+    "source": "Keep the device plugged in{br}and online during the update",
+    "translation": "[Ķḗḗḗḗƥ ŧħḗḗ ḓḗḗṽīƈḗḗ ƥŀŭŭɠɠḗḗḓ īƞ{br}ȧȧƞḓ ǿǿƞŀīƞḗḗ ḓŭŭřīƞɠ ŧħḗḗ ŭŭƥḓȧȧŧḗḗ]",
+    "description": "Firmware upgrade overlay, below the title: warning not to unplug or disconnect the device; {br} breaks the line where the small screen wraps it in two, and is a space elsewhere; a translation that needs no break may leave it out"
+  },
   "2afFIUI02s": {
     "source": "Snoozed · in {duration}",
     "translation": "[Şƞǿǿǿǿẑḗḗḓ · īƞ {duration}]",
@@ -1398,11 +1403,6 @@
     "source": "Couldn't restart. Try again.",
     "translation": "[Ƈǿǿŭŭŀḓƞ'ŧ řḗḗşŧȧȧřŧ. Ŧřẏ ȧȧɠȧȧīƞ.]",
     "description": "Settings › System, under Restart for a few seconds after the Deck did not restart"
-  },
-  "ZytF+u89Vc": {
-    "source": "Keep the device plugged in and online during the update",
-    "translation": "[Ķḗḗḗḗƥ ŧħḗḗ ḓḗḗṽīƈḗḗ ƥŀŭŭɠɠḗḗḓ īƞ ȧȧƞḓ ǿǿƞŀīƞḗḗ ḓŭŭřīƞɠ ŧħḗḗ ŭŭƥḓȧȧŧḗḗ]",
-    "description": "Firmware upgrade overlay, below the title: warning not to unplug or disconnect the device"
   },
   "a6Q04bMOSz": {
     "source": "Open the web browser at",
