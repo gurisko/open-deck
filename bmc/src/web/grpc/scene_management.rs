@@ -57,7 +57,7 @@ use crate::data::{Account, AccountId, SceneCycling, SceneCyclingTransition};
 use crate::led_coordinator::{Layer, LedCoordinatorHandle};
 use crate::scene;
 use crate::secret_store::SecretStoreHandle;
-use crate::web::grpc::intl::intl;
+use crate::web::grpc::intl::{FormatsSource, Wording, intl, wording};
 use crate::web::grpc::shared::{
     FieldViolations, bad_request, internal_error, missing_value, unchecked_field, violation_message,
 };
@@ -548,6 +548,7 @@ pub(crate) struct SceneManagementService {
     capabilities: HardwareCapabilities,
     led_coordinator: LedCoordinatorHandle,
     upload_store: Arc<crate::uploads::UploadStore>,
+    formats: FormatsSource,
     /// Scene currently held open by a `preview_scene` stream. While set,
     /// that scene overrides normal compositor scene refreshes so edits made
     /// during a preview stay focused on it.
@@ -562,6 +563,7 @@ pub(crate) struct SceneManagementService {
 }
 
 impl SceneManagementService {
+    #[expect(clippy::too_many_arguments)]
     pub(crate) fn new(
         widget_registry: Arc<WidgetRegistry>,
         config_handle: Arc<RwLock<ConfigHandle>>,
@@ -570,6 +572,7 @@ impl SceneManagementService {
         capabilities: HardwareCapabilities,
         led_coordinator: LedCoordinatorHandle,
         upload_store: Arc<crate::uploads::UploadStore>,
+        formats: FormatsSource,
     ) -> Self {
         let preview_scene_id = coordinator.preview_scene_state();
         Self {
@@ -580,6 +583,7 @@ impl SceneManagementService {
             capabilities,
             led_coordinator,
             upload_store,
+            formats,
             preview_scene_id,
             preview_released: Arc::new(Notify::new()),
         }
@@ -693,7 +697,7 @@ impl SceneManagementService {
 
     fn validate_widget_update(
         &self,
-        intl: &Intl,
+        intl: &Wording,
         scene: &scene::Scene,
         widget_id: scene::WidgetId,
         parsed: ParsedUpdateWidgetShape,
@@ -766,7 +770,7 @@ impl SceneManagementService {
 
     async fn update_widget_transaction(
         self,
-        intl: Arc<Intl>,
+        intl: Wording,
         parsed: ParsedUpdateWidgetShape,
     ) -> ServiceResult<Empty> {
         let _edit = self.begin_scene_edit(&intl).await?;
@@ -1330,7 +1334,7 @@ pub(crate) enum ValidateMode {
 /// optional params without a default). On `Update`, missing keys are
 /// reported as violations. Unknown override keys are also reported.
 pub(crate) fn validate_widget_params(
-    intl: &Intl,
+    intl: &Wording,
     manifest: &bmc_widget_manifest::Manifest,
     params: &web::FieldValues,
     mode: ValidateMode,
@@ -1700,7 +1704,7 @@ impl GrpcSceneManagementService for SceneManagementService {
         ctx: RequestContext,
         request: ServiceRequest<'_, web::AddFullscreenSceneRequest>,
     ) -> ServiceResult<StringValue> {
-        let intl = intl(&ctx);
+        let intl = wording(&ctx, &self.formats).await;
         let ParsedAddFullscreenShape { config, widget_uid } =
             parse_add_fullscreen_shape(&intl, request.to_owned_message())?;
 
@@ -2206,7 +2210,7 @@ impl GrpcSceneManagementService for SceneManagementService {
         ctx: RequestContext,
         request: ServiceRequest<'_, web::AddWidgetRequest>,
     ) -> ServiceResult<StringValue> {
-        let intl = intl(&ctx);
+        let intl = wording(&ctx, &self.formats).await;
         let ParsedAddWidgetShape {
             scene_id,
             position,
@@ -2305,14 +2309,13 @@ impl GrpcSceneManagementService for SceneManagementService {
         ctx: RequestContext,
         request: ServiceRequest<'_, web::UpdateWidgetRequest>,
     ) -> ServiceResult<Empty> {
-        let intl = intl(&ctx);
+        let intl = wording(&ctx, &self.formats).await;
         let parsed = parse_update_widget_shape(&intl, request.to_owned_message())?;
-        tokio::spawn(
-            self.clone()
-                .update_widget_transaction(Arc::clone(&intl), parsed),
-        )
-        .await
-        .map_err(|error| internal_error(&intl, &format!("widget update task failed: {error}")))?
+        tokio::spawn(self.clone().update_widget_transaction(intl.clone(), parsed))
+            .await
+            .map_err(|error| {
+                internal_error(&intl, &format!("widget update task failed: {error}"))
+            })?
     }
 }
 
@@ -2321,8 +2324,9 @@ mod tests {
     use super::*;
 
     use crate::compositor::testing::{ASYNC_TEST_TIMEOUT, RecordingCompositor};
+    use crate::web::grpc::intl::default_formats;
     use crate::web::grpc::tests::{
-        assert_worded, no_session, reasons, status_text, the_reason, wire_request,
+        assert_worded, english_wording, no_session, reasons, status_text, the_reason, wire_request,
     };
     use bmc_field_schema::ViolationKind;
     use bmc_grpc::google::rpc::bad_request::FieldViolation;
@@ -2336,7 +2340,7 @@ mod tests {
         BTreeMap<bmc_widget_manifest::ParamKey, bmc_widget_manifest::ParamValue>,
         FieldViolations,
     > {
-        super::validate_widget_params(&english(), manifest, params, mode)
+        super::validate_widget_params(&english_wording(), manifest, params, mode)
     }
 
     fn english() -> Arc<Intl> {
@@ -2354,7 +2358,7 @@ mod tests {
         value: &web::FieldValue,
     ) -> Result<bmc_widget_manifest::ParamValue, String> {
         decode_wire_value(value).map_err(|unreadable| {
-            violation_message(&english(), &ViolationKind::Unreadable(unreadable))
+            violation_message(&english_wording(), &ViolationKind::Unreadable(unreadable))
         })
     }
 
@@ -2983,13 +2987,18 @@ mod tests {
 
     #[test]
     fn validate_widget_params_string_over_the_length_cap_rejects() {
+        assert_eq!(
+            bmc_widget_manifest::MAX_PARAM_STRING_LENGTH,
+            1024,
+            "the expected reason below spells out the cap"
+        );
         let manifest = single_param_manifest("label", ParamKind::String(string_kind()), false);
         let params = fields_one("label", over_cap_string());
         assert_eq!(
             first_violation_desc(&manifest, &params),
             format!(
-                "Must be at most {} bytes",
-                bmc_widget_manifest::MAX_PARAM_STRING_LENGTH
+                "Must be at most 1{nbsp}024{nbsp}B",
+                nbsp = bmc_shared_utils::typography::NBSP
             )
         );
     }
@@ -4624,6 +4633,7 @@ mod tests {
             capabilities,
             led_coordinator,
             empty_upload_store(),
+            default_formats(),
         );
 
         let request = web::SetSceneCyclingRequest {
@@ -4697,6 +4707,7 @@ mod tests {
             capabilities,
             led_coordinator,
             empty_upload_store(),
+            default_formats(),
         );
 
         let below_minimum =
@@ -4763,6 +4774,7 @@ mod tests {
             capabilities,
             led_coordinator,
             empty_upload_store(),
+            default_formats(),
         );
 
         let below_minimum =
@@ -4819,10 +4831,9 @@ mod tests {
         ]));
 
         let tmp = tempfile::tempdir().expect("BUG: tempdir creation must succeed in tests");
-        let config_path = tmp.path().join("bmc-config.json");
         let config_handle = Arc::new(RwLock::new(
             ConfigHandle::init(
-                config_path,
+                tmp.path().join("bmc-config.json"),
                 crate::config::ConfigDefaults::for_tests(bmc_platform::Product::Bmc100),
             )
             .await
@@ -4863,6 +4874,7 @@ mod tests {
             capabilities,
             led_coordinator,
             empty_upload_store(),
+            default_formats(),
         );
 
         service.refresh_compositor_scenes().await;
@@ -5716,6 +5728,7 @@ mod tests {
             capabilities,
             crate::led_coordinator::spawn_led_coordinator(led_tx),
             empty_upload_store(),
+            default_formats(),
         ));
         PreviewLifecycleFixture {
             _temp: temp,

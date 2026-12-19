@@ -544,6 +544,11 @@
     "translation": "访问设备地址：",
     "description": "Device-info connect-info title above the device address after boot"
   },
+  "E87uA6iJuR": {
+    "source": "Must be at most {size}",
+    "translation": "不能超过 {size}",
+    "description": "Error under a widget text setting; size is the largest size allowed, a number with the unit symbol B for bytes, such as 256 B"
+  },
   "EBXH9L6MKo": {
     "source": "Restarting the device…",
     "translation": "正在重启设备…",
@@ -758,6 +763,11 @@
     "source": "{page} / {count}",
     "translation": "{page} / {count}",
     "description": "Device-info Wi-Fi list, between the pager's arrows: the page shown and how many pages there are"
+  },
+  "J5Ug9WFXp9": {
+    "source": "Widget package rejected: \"{path}\" is larger than the {size} limit.",
+    "translation": "小组件软件包被拒绝：“{path}”超过了 {size} 的限制。",
+    "description": "Error when a file in an uploaded widget package is too big; path is its path in the package; size is the largest size allowed, a number with the unit symbol B for bytes, such as 4,096 B"
   },
   "JaclmV/9sO": {
     "source": "Must be an absolute path",
@@ -1169,11 +1179,6 @@
     "translation": "无法执行检查，因此无法验证此令牌。",
     "description": "Error under an account's token field when the device could not start the check"
   },
-  "UfnzFnesQd": {
-    "source": "Must be at most {max} bytes",
-    "translation": "最多 {max} 个字节",
-    "description": "Error under a widget text setting; max is a whole number"
-  },
   "UkW/zUhInw": {
     "source": "SETUP",
     "translation": "设置",
@@ -1519,11 +1524,6 @@
     "translation": "此 Deck 不支持",
     "description": "Settings › System, under Restart on a Deck whose system cannot restart it from here"
   },
-  "cO4YOH0q/x": {
-    "source": "Widget package rejected: \"{path}\" is larger than the {limit}-byte limit.",
-    "translation": "小组件软件包被拒绝：“{path}”超过了 {limit} 字节的限制。",
-    "description": "Error when a file in an uploaded widget package is too big; path is its path in the package; limit is a whole number"
-  },
   "cPNcF89Mog": {
     "source": "No IP address assigned",
     "translation": "未分配 IP 地址",
@@ -1789,6 +1789,11 @@
     "translation": "必须是整数",
     "description": "Error under a whole-number widget setting"
   },
+  "jAYMs7llda": {
+    "source": "The alarm name must be at most {size} long.",
+    "translation": "闹钟名称不能超过 {size}。",
+    "description": "Error under an alarm's name field when it is too long; size is the largest size allowed, a number with the unit symbol B for bytes, such as 256 B"
+  },
   "jFG6CBqTXb": {
     "source": "Couldn't set the alarm to ring",
     "translation": "无法设置闹钟响铃",
@@ -2048,11 +2053,6 @@
     "source": "Invalid widget ID!",
     "translation": "小组件 ID 无效！",
     "description": "Error for a request naming a widget by a malformed ID"
-  },
-  "pQLGOoIQLO": {
-    "source": "The alarm name must be at most {max} bytes long.",
-    "translation": "闹钟名称不能超过 {max} 字节。",
-    "description": "Error under an alarm's name field when it is too long; max is a whole number"
   },
   "pTWfbjgRRY": {
     "source": "{max, plural, one {Use at most {max} character} other {Use at most {max} characters}}",

@@ -45,7 +45,7 @@ use crate::{
 };
 
 use super::{
-    intl::intl,
+    intl::{FormatsSource, Wording, intl, wording},
     shared::{
         FieldViolations, ParseOutput, StatusExt as _, ToStatus, bad_request, missing_value,
         naive_time_to_hhmm, unchecked_field,
@@ -54,11 +54,15 @@ use super::{
 
 pub(crate) struct AlarmService {
     alarm_controller: AlarmController,
+    formats: FormatsSource,
 }
 
 impl AlarmService {
-    pub(crate) fn new(alarm_controller: AlarmController) -> Self {
-        Self { alarm_controller }
+    pub(crate) fn new(alarm_controller: AlarmController, formats: FormatsSource) -> Self {
+        Self {
+            alarm_controller,
+            formats,
+        }
     }
 }
 
@@ -106,7 +110,7 @@ impl GrpcAlarmService for AlarmService {
         ctx: RequestContext,
         request: ServiceRequest<'_, AddAlarmRequest>,
     ) -> ServiceResult<Empty> {
-        let intl = intl(&ctx);
+        let intl = wording(&ctx, &self.formats).await;
         let request = request.to_owned_message();
 
         let repeat = map_weekday_vec(request.repeat);
@@ -155,7 +159,7 @@ impl GrpcAlarmService for AlarmService {
         ctx: RequestContext,
         request: ServiceRequest<'_, SetAlarmRequest>,
     ) -> ServiceResult<Empty> {
-        let intl = intl(&ctx);
+        let intl = wording(&ctx, &self.formats).await;
         let request = request.to_owned_message();
 
         let repeat = map_weekday_vec(request.repeat);
@@ -387,17 +391,17 @@ fn parse_alarm_id(intl: &Intl, field: &str, input: &str) -> ParseOutput<AlarmId>
 /// Validating here as well lets the gRPC layer reject oversize input
 /// at the operator boundary with a clean `InvalidArgument` rather
 /// than silently truncating it downstream.
-const ALARM_NAME_MAX_BYTES: usize = 256;
+pub(super) const ALARM_NAME_MAX_BYTES: usize = 256;
 
-fn validate_alarm_name(intl: &Intl, field: &str, value: &str) -> FieldViolations {
+fn validate_alarm_name(intl: &Wording, field: &str, value: &str) -> FieldViolations {
     let mut field_violations = FieldViolations::new();
     if value.len() > ALARM_NAME_MAX_BYTES {
         tracing::warn!("Alarm name of {} bytes is over the limit", value.len());
         let description = format_message!(
             intl,
-            default_message: "The alarm name must be at most {max} bytes long.",
-            description: "Error under an alarm's name field when it is too long; max is a whole number",
-            values: { max: ALARM_NAME_MAX_BYTES.to_string() },
+            default_message: "The alarm name must be at most {size} long.",
+            description: "Error under an alarm's name field when it is too long; size is the largest size allowed, a number with the unit symbol B for bytes, such as 256 B",
+            values: { size: intl.bytes(ALARM_NAME_MAX_BYTES) },
         );
         field_violations.push(field, description);
     }
@@ -530,7 +534,9 @@ mod tests {
     use super::{
         AlarmError, ParseOutput, SnoozeDuration, SnoozeLimit, SnoozeOptions, ToStatus as _,
     };
-    use crate::web::grpc::tests::{assert_worded, reasons, status_text, the_reason};
+    use crate::web::grpc::tests::{
+        assert_worded, assert_worded_keeping, english_wording, reasons, status_text, the_reason,
+    };
 
     fn violations_vec(violations: super::FieldViolations) -> Vec<FieldViolation> {
         violations.into()
@@ -546,7 +552,8 @@ mod tests {
 
     #[test]
     fn every_refused_alarm_field_is_worded() {
-        assert_worded(|intl| {
+        let size = english_wording().bytes(super::ALARM_NAME_MAX_BYTES);
+        assert_worded_keeping(&[&size], |intl| {
             let nothing_chosen = SnoozeKind::Snooze(bmc_grpc::web::SnoozeOptions::default());
             let too_long = "x".repeat(super::ALARM_NAME_MAX_BYTES + 1);
             let mut refusals = vec![

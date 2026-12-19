@@ -103,7 +103,7 @@ pub enum WidgetPackageError {
         #[source]
         source: std::io::Error,
     },
-    #[error("\"{}\" is larger than the {limit}-byte limit", shown(.path))]
+    #[error("\"{}\" is larger than the {limit}\u{a0}B limit", shown(.path))]
     FileTooLarge { path: String, limit: usize },
     #[error("{}", not_one_widget(.0))]
     NotOneWidget(String),

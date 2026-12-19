@@ -801,6 +801,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "bmc-shared-time",
+ "bmc-shared-utils",
  "indexmap",
  "ipnet",
  "schemars",
@@ -1994,6 +1995,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "bmc-field-schema",
+ "bmc-shared-utils",
  "indexmap",
  "jsonschema",
  "schemars",

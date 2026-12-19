@@ -26,6 +26,7 @@ use base64::engine::general_purpose::STANDARD_NO_PAD;
 use bmc_grpc::google::rpc::BadRequest;
 use bmc_grpc::google::rpc::bad_request::FieldViolation;
 use bmc_intl::{Intl, Language, Translations};
+use bmc_shared_utils::number_format::NumberStyle;
 use buffa::view::HasMessageView;
 use buffa::{Message as _, MessageName as _};
 use bytes::Bytes;
@@ -33,8 +34,10 @@ use connectrpc::client::{ClientConfig, ServiceTransport};
 use connectrpc::{ConnectError, Protocol, RequestContext};
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::sync::Arc;
 
 use super::configuration_service::{first_day_of_week_unchosen, validate_sound_volume};
+use super::intl::Wording;
 use super::language::offered_language;
 use super::managed_by_boser;
 use super::system::{
@@ -159,15 +162,39 @@ where
         .collect()
 }
 
+/// English in the default number format,
+/// as a refusal under test is worded.
+pub(crate) fn english_wording() -> Wording {
+    Wording::new(
+        bmc_intl::shared_formatter(Language::EN),
+        NumberStyle::default(),
+    )
+}
+
 /// Fails unless each refusal reads, in the en-XA pseudo-locale, as its English respelled:
-/// a message the extraction missed stays plain English there, and one glued to a literal
-/// comes out half respelled.
+/// a message the extraction missed stays plain English there,
+/// and one glued to a literal comes out half respelled.
 ///
-/// Values must hold no letters, as data is not respelled.
-/// The refusals must differ in English, so an input landing in the wrong branch fails too.
-pub(crate) fn assert_worded(refusals: impl Fn(&Intl) -> Vec<String>) {
+/// Values must hold no letters, as data is not respelled;
+/// [`assert_worded_keeping`] takes those that do.
+///
+/// The refusals must differ in English,
+/// so an input landing in the wrong branch fails too.
+pub(crate) fn assert_worded(refusals: impl Fn(&Wording) -> Vec<String>) {
+    assert_worded_keeping(&[], refusals);
+}
+
+/// [`assert_worded`] for refusals carrying `kept`:
+/// values with letters that en-XA leaves as written, such as a figure's unit.
+pub(crate) fn assert_worded_keeping(kept: &[&str], refusals: impl Fn(&Wording) -> Vec<String>) {
     let translations = pseudo_pack();
-    let english = refusals(&translations.formatter(Language::EN));
+    let wording = |language| {
+        Wording::new(
+            Arc::new(translations.formatter(language)),
+            NumberStyle::default(),
+        )
+    };
+    let english = refusals(&wording(Language::EN));
     assert!(!english.is_empty(), "BUG: a list with nothing to check");
     let distinct: BTreeSet<&String> = english.iter().collect();
     assert_eq!(
@@ -176,15 +203,39 @@ pub(crate) fn assert_worded(refusals: impl Fn(&Intl) -> Vec<String>) {
         "two inputs reached one refusal: {english:#?}"
     );
 
-    let spoken = refusals(&translations.formatter(Language::EN_XA));
+    let spoken = refusals(&wording(Language::EN_XA));
     assert_eq!(
         spoken.len(),
         english.len(),
         "en-XA and English gave a different number of refusals: {spoken:#?} vs {english:#?}"
     );
     for (message, spoken) in english.iter().zip(&spoken) {
-        assert_eq!(*spoken, bmc_intl_pseudo::respell(message), "{message}");
+        assert_eq!(*spoken, respelled_keeping(message, kept), "{message}");
     }
+}
+
+/// `message` respelled with `kept` left as written:
+/// respelling leaves an argument alone,
+/// so each stands in as one.
+///
+/// A kept value must not occur inside a respelled word, as `B` in `Bytes`,
+/// nor inside the `{keptN}` an earlier one became.
+fn respelled_keeping(message: &str, kept: &[&str]) -> String {
+    assert!(
+        kept.iter().all(|value| !value.is_empty()),
+        "BUG: an empty kept value would stand between every character"
+    );
+    let argument = |index: usize| format!("{{kept{index}}}");
+    let pattern = kept
+        .iter()
+        .enumerate()
+        .fold(message.to_owned(), |pattern, (index, value)| {
+            pattern.replace(value, &argument(index))
+        });
+    kept.iter().enumerate().fold(
+        bmc_intl_pseudo::respell(&pattern),
+        |spoken, (index, value)| spoken.replace(&argument(index), value),
+    )
 }
 
 /// The reasons of exactly `N` violations.

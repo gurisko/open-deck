@@ -173,6 +173,10 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
             session_manager.clone(),
             Arc::new(self.system_upgrade_service.clone()),
             widget_upload::InstallTarget::from(&self.upgrade_route),
+            grpc::intl::FormatsSource::Config {
+                config_handle: self.config_handle.clone(),
+                i18n: I18nMarker::new(self.config.i18n_marker.clone()),
+            },
         );
         let uploads = uploads::router(session_manager.clone(), Arc::clone(&self.upload_collector));
         let (config, grpc_web) = self.into_grpc_web();

@@ -288,6 +288,10 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
     /// The services behind the access gate; the session and cookie layers go on top.
     pub(crate) fn build(self) -> axum::Router {
         let wifi_joins = self.initial_setup.wifi_joins();
+        let formats = intl::FormatsSource::Config {
+            config_handle: self.config_handle.clone(),
+            i18n: self.i18n.clone(),
+        };
         let mut router = Router::new()
             .add_service(Arc::new(authentication::AuthenticationService::new(
                 self.session_manager.clone(),
@@ -329,6 +333,7 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
                 self.hardware_capabilities,
                 self.led_coordinator,
                 self.upload_store,
+                formats.clone(),
             )))
             .add_service(Arc::new(account_management::AccountManagementService::new(
                 self.config_handle,
@@ -337,7 +342,10 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
             .add_service(Arc::new(credential_management::CredentialManagementService))
             .add_service(Arc::new(led_test::LedTestService::new(self.led_controller)));
         if let Some(alarm_controller) = self.alarm_controller {
-            router = router.add_service(Arc::new(alarm::AlarmService::new(alarm_controller)));
+            router = router.add_service(Arc::new(alarm::AlarmService::new(
+                alarm_controller,
+                formats,
+            )));
         }
 
         gated(

@@ -18,16 +18,117 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
+use std::ops::Deref;
 use std::sync::Arc;
 
+use bmc_intl::figure::{CldrUnit, Figure, Part};
 use bmc_intl::{Intl, Language, Translations};
+use bmc_shared_utils::number_format::NumberStyle;
 use connectrpc::RequestContext;
 use http::header::ACCEPT_LANGUAGE;
 use http::{HeaderMap, HeaderValue};
+use tokio::sync::RwLock;
 
-/// The formatter a handler words its errors with, for the language the request asks for.
+use crate::config::ConfigHandle;
+use crate::i18n::I18nMarker;
+
+/// The formatter a handler words its errors with,
+/// for the language the request asks for.
 pub(crate) fn intl(ctx: &RequestContext) -> Arc<Intl> {
     intl_from_headers(ctx.headers())
+}
+
+/// [`intl`] with the device's number format,
+/// for a handler whose errors carry a number.
+///
+/// Where the device follows the language,
+/// that is the request's language.
+///
+/// Reads the device's config,
+/// so only a handler that needs it waits on the lock.
+pub(crate) async fn wording(ctx: &RequestContext, formats: &FormatsSource) -> Wording {
+    Wording::with_device_numbers(intl(ctx), formats).await
+}
+
+/// The request's formatter and the device's number format.
+/// Derefs to the formatter,
+/// so whatever takes an [`Intl`] takes this too.
+#[derive(Clone)]
+pub(crate) struct Wording {
+    intl: Arc<Intl>,
+    numbers: NumberStyle,
+}
+
+impl Wording {
+    pub(crate) fn new(intl: Arc<Intl>, numbers: NumberStyle) -> Self {
+        Self { intl, numbers }
+    }
+
+    /// `intl` with the number format `source` reads from the device's config.
+    pub(crate) async fn with_device_numbers(intl: Arc<Intl>, source: &FormatsSource) -> Self {
+        Self::new(intl, source.numbers().await)
+    }
+
+    /// `count` bytes with the unit's symbol: `256 B`.
+    /// The symbol does not decline,
+    /// so no word around it has to agree with the count.
+    pub(crate) fn bytes(&self, count: usize) -> String {
+        let count = u32::try_from(count).expect("BUG: byte limits are small constants");
+        let figure = Figure::new(f64::from(count), Part::own("B", CldrUnit::DigitalByte), 0);
+        // Following the language fails where its data cannot write the digits;
+        // a fixed format always can.
+        self.intl
+            .figure(&figure, self.numbers)
+            .or_else(|| self.intl.figure(&figure, NumberStyle::default()))
+            .expect("BUG: a whole number of bytes is written in a fixed format")
+            .to_string()
+    }
+}
+
+impl Deref for Wording {
+    type Target = Intl;
+
+    fn deref(&self) -> &Intl {
+        &self.intl
+    }
+}
+
+/// Where [`wording`] reads the device's number format.
+#[derive(Clone)]
+pub(crate) enum FormatsSource {
+    Config {
+        config_handle: Arc<RwLock<ConfigHandle>>,
+        i18n: I18nMarker,
+    },
+    #[cfg(test)]
+    Fixed(NumberStyle),
+}
+
+impl FormatsSource {
+    async fn numbers(&self) -> NumberStyle {
+        match self {
+            Self::Config {
+                config_handle,
+                i18n,
+            } => {
+                let (_, numbers) = config_handle
+                    .read()
+                    .await
+                    .localization_config()
+                    .formats(i18n.languages());
+                numbers
+            }
+            #[cfg(test)]
+            Self::Fixed(numbers) => *numbers,
+        }
+    }
+}
+
+/// The fixed format a device starts with,
+/// for a service or router under test.
+#[cfg(test)]
+pub(crate) fn default_formats() -> FormatsSource {
+    FormatsSource::Fixed(NumberStyle::default())
 }
 
 /// [`intl`], for an edge with no [`RequestContext`].
@@ -126,6 +227,30 @@ mod tests {
         assert_eq!(
             requested_language(&profile_translations(), Some(&value)),
             Language::EN
+        );
+    }
+
+    #[tokio::test]
+    async fn a_size_is_written_in_the_number_format_the_device_is_set_to() {
+        use bmc_shared_utils::number_format::NumberFormat;
+        use bmc_shared_utils::typography::NBSP;
+
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let (mut config, _) = ConfigHandle::init(
+            dir.path().join("bmc-config.json"),
+            crate::config::ConfigDefaults::for_tests(bmc_platform::Product::Bmc100),
+        )
+        .await;
+        config.set_number_format(NumberStyle::Fixed(NumberFormat::DotGroupCommaDecimal));
+        let formats = FormatsSource::Config {
+            config_handle: Arc::new(RwLock::new(config)),
+            i18n: I18nMarker::unset(),
+        };
+        let ctx = RequestContext::new(HeaderMap::new());
+
+        assert_eq!(
+            wording(&ctx, &formats).await.bytes(1024),
+            format!("1.024{NBSP}B")
         );
     }
 }

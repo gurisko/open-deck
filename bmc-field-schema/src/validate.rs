@@ -21,6 +21,7 @@
 use std::collections::BTreeMap;
 
 use bmc_shared_time::time::Timezone;
+use bmc_shared_utils::typography::NBSP;
 use indexmap::IndexMap;
 
 use crate::{
@@ -129,7 +130,7 @@ impl std::fmt::Display for ViolationKind {
             Self::NotListed => f.write_str("Must be one of the listed options"),
             Self::TooFewItems { min } => write!(f, "Must have at least {}", item_count(*min)),
             Self::TooManyItems { max } => write!(f, "Must have at most {}", item_count(*max)),
-            Self::TooManyBytes { max } => write!(f, "Must be at most {max} bytes"),
+            Self::TooManyBytes { max } => write!(f, "Must be at most {max}{NBSP}B"),
             Self::TooFewCharacters { min } => {
                 write!(f, "Must be at least {}", character_count(*min))
             }

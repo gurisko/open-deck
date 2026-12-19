@@ -35,6 +35,7 @@ use crate::scene;
 use crate::test_support::manifest::{
     exact_viewport, param_key, string_param, widget_manifest, write_manifest,
 };
+use crate::web::grpc::intl::default_formats;
 use crate::web::grpc::scene_management::SceneManagementService;
 use crate::widget::Coordinator;
 use bmc_grpc::web;
@@ -130,6 +131,7 @@ pub(super) async fn fixture_with(
         capabilities,
         led_coordinator,
         upload_store,
+        default_formats(),
     );
 
     let scene = scene::Scene::combined();

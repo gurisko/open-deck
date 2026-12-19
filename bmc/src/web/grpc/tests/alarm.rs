@@ -24,19 +24,27 @@ use std::sync::Arc;
 
 use bmc_grpc::web::{AddAlarmRequest, AlarmServiceClient, SetAlarmEnabledRequest, SetAlarmRequest};
 use bmc_platform::{HardwareProfile, Product};
+use bmc_shared_utils::typography::NBSP;
 use buffa_types::google::protobuf::{Empty, StringValue};
 use connectrpc::{ConnectError, ErrorCode, Router};
 
-use super::super::{alarm::AlarmService, gated};
-use super::{grpc, grpc_web, transport};
+use super::super::intl::default_formats;
+use super::super::{
+    alarm::{ALARM_NAME_MAX_BYTES, AlarmService},
+    gated,
+};
+use super::{field_violations, grpc, grpc_web, transport};
 use crate::alarm::{AlarmController, tests::supported_alarm_controller};
 use crate::i18n::I18nMarker;
-use crate::test_support::StubSessionManager;
+use crate::test_support::{StubSession, StubSessionManager};
 
 fn alarm_router(alarm_controller: Option<AlarmController>) -> axum::Router {
     let mut router = Router::new();
     if let Some(alarm_controller) = alarm_controller {
-        router = router.add_service(Arc::new(AlarmService::new(alarm_controller)));
+        router = router.add_service(Arc::new(AlarmService::new(
+            alarm_controller,
+            default_formats(),
+        )));
     }
     gated(
         router,
@@ -93,6 +101,46 @@ async fn unregistered_alarm_service_methods_are_unimplemented() {
         let error = result.expect_err("an unmounted alarm method answers with an error");
         assert_eq!(error.code, ErrorCode::Unimplemented, "{method}");
     }
+}
+
+/// `router` as the session layer leaves it for a logged-in caller,
+/// with the session [`StubSessionManager`] reads rather than `with_session`'s.
+fn logged_in(router: axum::Router) -> axum::Router {
+    router.layer(axum::middleware::map_request(
+        |mut request: axum::extract::Request| async move {
+            request.extensions_mut().insert(StubSession);
+            request
+        },
+    ))
+}
+
+#[tokio::test]
+async fn an_over_long_alarm_name_is_refused_with_the_size_allowed() {
+    assert_eq!(
+        ALARM_NAME_MAX_BYTES, 256,
+        "the expected reason below spells out the limit"
+    );
+    let (_temp, _timezone_sender, alarm_controller) =
+        supported_alarm_controller(Product::Bmc100).await;
+    let router = logged_in(alarm_router(Some(alarm_controller)));
+
+    let error = AlarmServiceClient::new(transport(router), grpc_web())
+        .add_alarm(AddAlarmRequest {
+            name: "x".repeat(ALARM_NAME_MAX_BYTES + 1),
+            time: "07:00".to_owned(),
+            ..AddAlarmRequest::default()
+        })
+        .await
+        .expect_err("an over-long name is refused");
+
+    let name = field_violations(&error)
+        .into_iter()
+        .find(|violation| violation.field == "name")
+        .expect("BUG: the name is among the refused fields");
+    assert_eq!(
+        name.description,
+        format!("The alarm name must be at most 256{NBSP}B long.")
+    );
 }
 
 #[tokio::test]

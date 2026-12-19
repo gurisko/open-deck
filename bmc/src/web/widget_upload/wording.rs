@@ -28,6 +28,8 @@ use bmc_upgrade::widget_package::{
     MAX_WIDGET_NAME_LEN, UPLOAD_DEADLINE_MINS, WidgetPackageError, shown,
 };
 
+use crate::web::grpc::intl::Wording;
+
 fn count(limit: usize) -> u64 {
     u64::try_from(limit).expect("BUG: a package limit fits in u64")
 }
@@ -41,7 +43,7 @@ pub(super) fn wrong_content_type(intl: &Intl, content_type: &str) -> String {
     )
 }
 
-pub(super) fn install_failure(intl: &Intl, error: &WidgetInstallError) -> String {
+pub(super) fn install_failure(intl: &Wording, error: &WidgetInstallError) -> String {
     match error {
         WidgetInstallError::Rejected(rejected) => package_rejected(intl, rejected),
         WidgetInstallError::Downgrade {
@@ -128,7 +130,7 @@ pub(super) fn install_failure(intl: &Intl, error: &WidgetInstallError) -> String
     clippy::too_many_lines,
     reason = "one sentence per way a package can be refused"
 )]
-pub(super) fn package_rejected(intl: &Intl, error: &WidgetPackageError) -> String {
+pub(super) fn package_rejected(intl: &Wording, error: &WidgetPackageError) -> String {
     match error {
         WidgetPackageError::TooLarge => format_message!(
             intl,
@@ -155,9 +157,9 @@ pub(super) fn package_rejected(intl: &Intl, error: &WidgetPackageError) -> Strin
         ),
         WidgetPackageError::FileTooLarge { path, limit } => format_message!(
             intl,
-            default_message: "Widget package rejected: \"{path}\" is larger than the {limit}-byte limit.",
-            description: "Error when a file in an uploaded widget package is too big; path is its path in the package; limit is a whole number",
-            values: { path: shown(path), limit: limit.to_string() },
+            default_message: "Widget package rejected: \"{path}\" is larger than the {size} limit.",
+            description: "Error when a file in an uploaded widget package is too big; path is its path in the package; size is the largest size allowed, a number with the unit symbol B for bytes, such as 4,096 B",
+            values: { path: shown(path), size: intl.bytes(*limit) },
         ),
         WidgetPackageError::NotOneWidget(found) if found.is_empty() => format_message!(
             intl,

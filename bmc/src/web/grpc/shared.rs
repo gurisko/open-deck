@@ -30,6 +30,7 @@ use chrono::NaiveTime;
 use connectrpc::{ConnectError, ErrorDetail};
 use tracing::{error, warn};
 
+use super::intl::Wording;
 use crate::BmcManager;
 use crate::i18n::Languages;
 use crate::manager::BmcState;
@@ -116,7 +117,7 @@ pub(crate) fn missing_value(intl: &Intl) -> String {
     )
 }
 
-fn unreadable_message(intl: &Intl, unreadable: &UnreadableValue) -> String {
+fn unreadable_message(intl: &Wording, unreadable: &UnreadableValue) -> String {
     match unreadable {
         UnreadableValue::KindUnset { at } if at.is_empty() => format_message!(
             intl,
@@ -145,9 +146,10 @@ fn unreadable_message(intl: &Intl, unreadable: &UnreadableValue) -> String {
     }
 }
 
-/// `kind` in the request's language. Its `Display` is the same English.
+/// `kind` in the request's language. Its `Display` is the same English,
+/// except for a size, whose figure follows the device's number format.
 #[expect(clippy::too_many_lines, reason = "one message per violation kind")]
-pub(crate) fn violation_message(intl: &Intl, kind: &ViolationKind) -> String {
+pub(crate) fn violation_message(intl: &Wording, kind: &ViolationKind) -> String {
     fn whole(count: usize) -> u64 {
         u64::try_from(count).expect("BUG: a schema's count fits in u64")
     }
@@ -234,9 +236,9 @@ pub(crate) fn violation_message(intl: &Intl, kind: &ViolationKind) -> String {
         ),
         ViolationKind::TooManyBytes { max } => format_message!(
             intl,
-            default_message: "Must be at most {max} bytes",
-            description: "Error under a widget text setting; max is a whole number",
-            values: { max: whole(*max) },
+            default_message: "Must be at most {size}",
+            description: "Error under a widget text setting; size is the largest size allowed, a number with the unit symbol B for bytes, such as 256 B",
+            values: { size: intl.bytes(*max) },
         ),
         ViolationKind::TooFewCharacters { min } => format_message!(
             intl,
@@ -393,9 +395,12 @@ mod tests {
         UnreadableValueDiscriminants as UnreadableName, ViolationKindDiscriminants as KindName,
     };
     use bmc_intl::Language;
+    use bmc_shared_utils::typography::NBSP;
 
     use super::*;
-    use crate::web::grpc::tests::{assert_worded, sampled, status_text};
+    use crate::web::grpc::tests::{
+        assert_worded, assert_worded_keeping, english_wording, sampled, status_text,
+    };
 
     /// A sample for each way a kind is worded,
     /// such as a count's singular and plural.
@@ -503,15 +508,47 @@ mod tests {
 
     #[test]
     fn every_violation_kind_words_its_display_in_english() {
-        let intl = bmc_intl::shared_formatter(Language::EN);
+        let intl = english_wording();
         for kind in every_kind() {
-            assert_eq!(violation_message(&intl, &kind), kind.to_string());
+            let displayed_kind =
+                if let ViolationKind::Unreadable(UnreadableValue::Conversion(error)) = &kind {
+                    ViolationKind::from(error)
+                } else {
+                    kind.clone()
+                };
+            let expected = if let ViolationKind::TooManyBytes { max } = displayed_kind {
+                kind.to_string()
+                    .replace(&format!("{max}{NBSP}B"), &intl.bytes(max))
+            } else {
+                kind.to_string()
+            };
+            assert_eq!(violation_message(&intl, &kind), expected);
         }
     }
 
     #[test]
+    fn a_byte_limit_is_grouped_by_the_device_number_format() {
+        use bmc_shared_utils::number_format::NumberFormat;
+
+        let kind = ViolationKind::TooManyBytes { max: 1024 };
+        let english = |numbers| {
+            let intl = Wording::new(bmc_intl::shared_formatter(Language::EN), numbers);
+            violation_message(&intl, &kind)
+        };
+        assert_eq!(
+            english(NumberStyle::Fixed(NumberFormat::CommaGroupDotDecimal)),
+            format!("Must be at most 1,024{NBSP}B")
+        );
+        assert_eq!(
+            english(NumberStyle::Fixed(NumberFormat::SpaceGroupCommaDecimal)),
+            format!("Must be at most 1{NBSP}024{NBSP}B")
+        );
+    }
+
+    #[test]
     fn every_violation_kind_is_worded() {
-        assert_worded(|intl| {
+        let size = english_wording().bytes(1024);
+        assert_worded_keeping(&[&size], |intl| {
             every_kind()
                 .iter()
                 // Reads as another kind's sentence, which the list already holds.

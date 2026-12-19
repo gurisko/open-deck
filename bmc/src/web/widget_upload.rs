@@ -38,7 +38,7 @@ use futures::TryStreamExt as _;
 use serde::Serialize;
 use tokio_util::io::StreamReader;
 
-use super::grpc::intl::intl_from_headers;
+use super::grpc::intl::{FormatsSource, Wording, intl_from_headers};
 use super::grpc::managed_by_boser_message;
 use super::no_password::NoPasswordLayer;
 use super::session::{SessionLayer, extract_session};
@@ -90,6 +90,7 @@ impl From<&UpgradeRoute> for InstallTarget {
 struct Uploads<I> {
     installer: Arc<I>,
     target: InstallTarget,
+    formats: FormatsSource,
 }
 
 /// The route behind the same session layers as the gRPC services;
@@ -98,10 +99,15 @@ pub(crate) fn router<S: SessionManager, I: WidgetPackageInstaller>(
     session_manager: Arc<S>,
     installer: Arc<I>,
     target: InstallTarget,
+    formats: FormatsSource,
 ) -> Router {
     Router::new()
         .route(PATH, post(handle::<S, I>))
-        .with_state(Arc::new(Uploads { installer, target }))
+        .with_state(Arc::new(Uploads {
+            installer,
+            target,
+            formats,
+        }))
         .layer(SessionLayer::new(session_manager.clone()))
         .layer(NoPasswordLayer::new(session_manager))
         .layer(tower_cookies::CookieManagerLayer::new())
@@ -193,7 +199,10 @@ async fn handle<S: SessionManager, I: WidgetPackageInstaller>(
     if announced_bytes.is_some_and(|size| size > MAX_ARCHIVE_BYTES) {
         return failure(
             StatusCode::PAYLOAD_TOO_LARGE,
-            wording::package_rejected(&intl, &WidgetPackageError::TooLarge),
+            wording::package_rejected(
+                &Wording::with_device_numbers(intl, &uploads.formats).await,
+                &WidgetPackageError::TooLarge,
+            ),
         );
     }
     let body: ArchiveStream = Box::pin(StreamReader::new(
@@ -209,7 +218,10 @@ async fn handle<S: SessionManager, I: WidgetPackageInstaller>(
     };
     match uploads.installer.install(upload).await {
         Ok(installed) => Json(Installed::from(installed)).into_response(),
-        Err(error) => failure(status_of(&error), wording::install_failure(&intl, &error)),
+        Err(error) => {
+            let intl = Wording::with_device_numbers(intl, &uploads.formats).await;
+            failure(status_of(&error), wording::install_failure(&intl, &error))
+        }
     }
 }
 

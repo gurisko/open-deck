@@ -1807,7 +1807,10 @@ mod tests {
         }));
         assert_eq!(
             reason,
-            format!("default_value: Must be at most {MAX_PARAM_STRING_LENGTH} bytes")
+            format!(
+                "default_value: Must be at most {MAX_PARAM_STRING_LENGTH}{nbsp}B",
+                nbsp = bmc_shared_utils::typography::NBSP
+            )
         );
     }
 
