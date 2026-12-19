@@ -151,7 +151,9 @@ device writes it, which the branch shows: `{count, plural, one {{shown} day} oth
 - An ASCII apostrophe before `{` quotes the argument out of the message: `'{state}'` renders the braces. Reword or use a
   typographic quote. `no-quoted-argument`.
 - A newline, tab or doubled space in a default message is collapsed before hashing. A deliberate line break is an
-  argument the translation places: `{br}` with `"\n"`. `no-whitespace-run-in-message`.
+  argument the translation places: `{br}` with `"\n"`. `no-whitespace-run-in-message`. A translation whose language
+  needs no break there may leave `{br}` out: a plain `{br}` is the one argument `intl verify` and the device let a
+  translation drop.
 - A no-break space is whitespace too, collapsed into a plain one with no gate to say so, so the glue it meant is lost.
   Make it an argument as well: `{nbsp}` with `NBSP`, its description saying a translation places it between two words to
   keep together, since `intl verify` refuses one that drops it.

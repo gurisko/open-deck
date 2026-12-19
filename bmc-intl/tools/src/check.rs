@@ -20,16 +20,16 @@
 
 //! What a translation must be beside its English: not blank, a pattern
 //! the runtime parses, within the length and nesting it parses at all,
-//! with the same arguments of the same types, no locale-grouped `#`,
-//! no argument styled as a number, date or time, and a plural branch
-//! for each category its language has and for no other.
+//! with the same arguments of the same types, bar a line break it may leave out,
+//! no locale-grouped `#`, no argument styled as a number, date or time,
+//! and a plural branch for each category its language has and for no other.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use bmc_intl::Data;
 use bmc_intl_pattern::{
-    MAX_PATTERN_BYTES_FILED, PluralCategories, caught, check_translation, dead_plural_branches,
-    missing_plural_branches, parse_pattern, pattern_refusal,
+    LINE_BREAK_ARGUMENT, MAX_PATTERN_BYTES_FILED, PluralCategories, caught, check_translation,
+    dead_plural_branches, missing_plural_branches, parse_pattern, pattern_refusal,
 };
 use bmc_shared_utils::language::Language;
 use formatjs_icu_messageformat_parser::types::Type;
@@ -167,10 +167,13 @@ fn translation_problem(
              write it as {{{name}}}"
         ));
     }
-    let source = match parse_pattern(english) {
+    let mut source = match parse_pattern(english) {
         Ok(ast) => ast,
         Err(error) => return Some(format!("{id}: the English does not parse: {error}")),
     };
+    if !message_arguments(&translated).contains_key(LINE_BREAK_ARGUMENT) {
+        drop_line_breaks(&mut source);
+    }
     match structurally_same(&source, &translated, id) {
         Ok(()) => match check_translation(Some(english), translation) {
             Ok(_) => plurals.and_then(|plurals| plurals.problems(&translated)),
@@ -247,6 +250,36 @@ fn kind_name(kind: Type) -> &'static str {
         Type::Plural => "a plural",
         Type::Pound => "a `#`",
         Type::Tag => "a tag",
+    }
+}
+
+/// Strips every plain [`LINE_BREAK_ARGUMENT`] from `elements`, in every branch and tag,
+/// so the English compares against a translation that needs no break.
+fn drop_line_breaks(elements: &mut Vec<MessageFormatElement>) {
+    elements.retain(|element| {
+        !matches!(
+            element,
+            MessageFormatElement::Argument(argument) if argument.value == LINE_BREAK_ARGUMENT
+        )
+    });
+    for element in elements {
+        match element {
+            MessageFormatElement::Plural(plural) => plural
+                .options
+                .values_mut()
+                .for_each(|option| drop_line_breaks(&mut option.value)),
+            MessageFormatElement::Select(select) => select
+                .options
+                .values_mut()
+                .for_each(|option| drop_line_breaks(&mut option.value)),
+            MessageFormatElement::Tag(tag) => drop_line_breaks(&mut tag.children),
+            MessageFormatElement::Literal(_)
+            | MessageFormatElement::Argument(_)
+            | MessageFormatElement::Number(_)
+            | MessageFormatElement::Date(_)
+            | MessageFormatElement::Time(_)
+            | MessageFormatElement::Pound(_) => {}
+        }
     }
 }
 
@@ -462,6 +495,60 @@ mod tests {
                 "renamed: the translation has {nom} where the English has {name}",
                 "retyped: {count} is a number in the English but not in the translation",
                 "tag_retyped: <b> is a tag in the English but not in the translation",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_translation_may_leave_out_the_line_break_and_no_other_argument() {
+        let found = problems(&[
+            (
+                "kept",
+                "Hello {name},{br}welcome",
+                Some("你好 {name}，{br}欢迎"),
+            ),
+            (
+                "left_out",
+                "Hello {name},{br}welcome",
+                Some("你好 {name}，欢迎"),
+            ),
+            (
+                "left_out_of_a_branch",
+                "{count, plural, one {{count} probe{br}ready} other {{count} probes{br}ready}}",
+                Some("{count, plural, other {{count} 个探针已就绪}}"),
+            ),
+            (
+                "left_out_of_a_select",
+                "{kind, select, miner {Miner{br}ready} other {Device{br}ready}}",
+                Some("{kind, select, miner {矿机已就绪} other {设备已就绪}}"),
+            ),
+            (
+                "left_out_of_a_tag",
+                "<b>Miner{br}ready</b>",
+                Some("<b>矿机已就绪</b>"),
+            ),
+            (
+                "dropped",
+                "Hello {name},{br}welcome",
+                Some("你好，{br}欢迎"),
+            ),
+            ("added", "Hello {name}", Some("你好{br}{name}")),
+            ("tag", "<br>Miner</br> ready", Some("矿机已就绪")),
+            ("select", "{br, select, a {A} other {B}}", Some("甲")),
+            (
+                "break_and_tag",
+                "Hello {br}<br>{name}</br>",
+                Some("你好{name}"),
+            ),
+        ]);
+        assert_eq!(
+            found,
+            [
+                "added: the translation adds {br}, which the English does not have",
+                "break_and_tag: the translation drops <br>",
+                "dropped: the translation drops {name}",
+                "select: the translation drops {br}",
+                "tag: the translation drops <br>",
             ]
         );
     }

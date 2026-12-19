@@ -169,6 +169,11 @@ pub fn parse_pattern(pattern: &str) -> Result<Vec<MessageFormatElement>, String>
         .map_err(|error| error.to_string())
 }
 
+/// The argument a message places a line break with.
+/// A translation may leave it out: a break
+/// its language does not need carries no value.
+pub const LINE_BREAK_ARGUMENT: &str = "br";
+
 /// Whether `translation` uses exactly the arguments its `source` uses,
 /// across every branch, each only in a role its value fills:
 /// one it adds goes unfilled when the message formats, one it drops loses a value,
@@ -181,12 +186,21 @@ pub fn parse_pattern(pattern: &str) -> Result<Vec<MessageFormatElement>, String>
 /// That leniency is a device's, for third-party packs no `intl verify` checks:
 /// this repo's files are held to the English's shape, each argument's kind kept.
 ///
+/// Leaving out a [`LINE_BREAK_ARGUMENT`] the source only places plain
+/// is allowed everywhere, `intl verify` included.
+///
 /// A source that is not a pattern cannot be compared and passes.
 fn same_arguments(source: &str, translation: &[MessageFormatElement]) -> Result<(), String> {
     let Ok(source) = parse_pattern(source) else {
         return Ok(());
     };
-    let (wanted, given) = (message_arguments(&source), message_arguments(translation));
+    let (mut wanted, given) = (message_arguments(&source), message_arguments(translation));
+    let plain_line_break = wanted
+        .get(LINE_BREAK_ARGUMENT)
+        .is_some_and(|kinds| kinds.iter().all(|kind| *kind == ArgumentKind::Value));
+    if plain_line_break && !given.contains_key(LINE_BREAK_ARGUMENT) {
+        wanted.remove(LINE_BREAK_ARGUMENT);
+    }
     let filled = |name: &String, kind: &ArgumentKind| {
         wanted.get(name).is_some_and(|roles| {
             roles.contains(kind)
@@ -348,6 +362,45 @@ mod tests {
                 "{translation:?} for {source:?}"
             );
         }
+    }
+
+    const WITH_BREAK: &str = "Hello {name},{br}you have {count} probes";
+
+    #[test]
+    fn a_translation_may_keep_the_line_break() {
+        assert!(
+            check_translation(Some(WITH_BREAK), "你好 {name}，{br}你有 {count} 个探针").is_ok()
+        );
+    }
+
+    #[test]
+    fn a_translation_may_leave_out_the_line_break() {
+        assert!(check_translation(Some(WITH_BREAK), "你好 {name}，你有 {count} 个探针").is_ok());
+    }
+
+    #[test]
+    fn a_translation_may_not_leave_out_another_argument_beside_the_break() {
+        assert!(check_translation(Some(WITH_BREAK), "你好，{br}你有 {count} 个探针").is_err());
+    }
+
+    #[test]
+    fn a_translation_may_not_add_a_break_the_english_lacks() {
+        assert!(check_translation(Some("Hello {name}"), "你好{br}{name}").is_err());
+    }
+
+    #[test]
+    fn a_translation_may_not_leave_out_a_tag_named_br() {
+        assert!(check_translation(Some("Hello <br>{name}</br>"), "你好{name}").is_err());
+    }
+
+    #[test]
+    fn a_translation_may_not_leave_out_a_select_named_br() {
+        assert!(check_translation(Some("{br, select, a {A} other {B}}"), "甲").is_err());
+    }
+
+    #[test]
+    fn a_translation_may_not_leave_out_a_br_used_as_a_break_and_a_tag() {
+        assert!(check_translation(Some("Hello {br}<br>{name}</br>"), "你好{name}").is_err());
     }
 
     #[test]
