@@ -59,27 +59,45 @@ impl Kind {
 
     /// How long ago it was last used, as the frontend's tile tells it, such as "5 minutes ago";
     /// "Never pressed" for a button, as a scene or a script is activated rather than pressed.
-    fn line(self, last_used: Option<SystemTime>) -> Line {
+    fn line(self, intl: &Intl, last_used: Option<SystemTime>) -> Line {
         last_used.map_or_else(
             || {
-                Line::State(
-                    match self {
-                        Self::Button | Self::InputButton => "Never pressed",
-                        Self::Scene | Self::Script => "Never activated",
-                    }
-                    .to_owned(),
-                )
+                Line::State(match self {
+                    Self::Button | Self::InputButton => format_message!(
+                        intl,
+                        default_message: "Never pressed",
+                        description: "Home Assistant Tile widget, under the name of a Home Assistant button nobody has pressed yet; otherwise it tells how long ago it was pressed; one line of at most 270 px at 22 px type",
+                    ),
+                    Self::Scene | Self::Script => format_message!(
+                        intl,
+                        default_message: "Never activated",
+                        description: "Home Assistant Tile widget, under the name of a Home Assistant scene or script that has never run; otherwise it tells how long ago it ran; one line of at most 270 px at 22 px type",
+                    ),
+                })
             },
             Line::Since,
         )
     }
 
-    /// While a firing in `state` waits for Home Assistant's answer, before the line can tell what came of it.
-    fn firing_line(self, state: &State) -> &'static str {
+    /// While a firing in `state` waits for Home Assistant's answer,
+    /// before the line can tell what came of it.
+    fn firing_line(self, intl: &Intl, state: &State) -> String {
         match (self, state) {
-            (Self::Script, State::Running) => "Stopping…",
-            (Self::Button | Self::InputButton, _) => "Pressing…",
-            (Self::Scene | Self::Script, _) => "Activating…",
+            (Self::Script, State::Running) => format_message!(
+                intl,
+                default_message: "Stopping…",
+                description: "Home Assistant Tile widget, under the name of a running Home Assistant script the user tapped to stop; one line of at most 270 px at 22 px type",
+            ),
+            (Self::Button | Self::InputButton, _) => format_message!(
+                intl,
+                default_message: "Pressing…",
+                description: "Home Assistant Tile widget, under the name of a Home Assistant button the user tapped, until Home Assistant has pressed it; one line of at most 270 px at 22 px type",
+            ),
+            (Self::Scene | Self::Script, _) => format_message!(
+                intl,
+                default_message: "Activating…",
+                description: "Home Assistant Tile widget, under the name of a Home Assistant scene or script the user tapped, until Home Assistant has run it; one line of at most 270 px at 22 px type",
+            ),
         }
     }
 
@@ -150,16 +168,21 @@ pub struct Tile {
 impl Tile {
     #[must_use]
     pub fn new(kind: Kind, state: &State, context: &Context) -> Self {
+        let intl = &context.intl;
         let mut display = match *state {
             State::Idle { last_used } => StateDisplay {
-                line: Some(kind.line(last_used)),
+                line: Some(kind.line(intl, last_used)),
                 color: kind.color(),
                 icon: kind.icon(),
                 disc: Disc::Tinted,
                 mark: None,
             },
             State::Running => StateDisplay {
-                line: Some(Line::State("Running".to_owned())),
+                line: Some(Line::State(format_message!(
+                    intl,
+                    default_message: "Running",
+                    description: "Home Assistant Tile widget, under the name of a Home Assistant script while it runs; one line of at most 270 px at 22 px type",
+                ))),
                 color: Some(Accent::Amber),
                 icon: Icon(&SCRIPT_TEXT_PLAY),
                 disc: Disc::Tinted,
@@ -168,7 +191,7 @@ impl Tile {
         };
         let firing = context.pending.asked(CARD_ACTION);
         if firing {
-            display.line = Some(Line::State(kind.firing_line(state).to_owned()));
+            display.line = Some(Line::State(kind.firing_line(intl, state)));
         }
         let card_action = card_action(context, !firing, kind.request(state));
         Self {

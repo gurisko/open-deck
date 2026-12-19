@@ -68,16 +68,17 @@ pub const LINES: [(Told, &str); 4] = [
 impl Told {
     /// The notice and reach it tells over `reach`.
     #[must_use]
-    pub fn over(self, reach: Reach) -> (Option<&'static str>, Reach) {
+    pub fn over(self, reach: Reach) -> (Option<String>, Reach) {
+        let intl = crate::intl();
         match self {
             Self::State => (None, reach),
-            Self::Notice => (Some("Released too early"), reach),
+            Self::Notice => (Some(present::released_early_notice(&intl)), reach),
             Self::Refused => {
                 let refused = CallFailure::Rejected(HaError {
                     code: String::new(),
                     message: String::new(),
                 });
-                (Some(present::failure_notice(&refused)), reach)
+                (Some(present::failure_notice(&intl, &refused)), reach)
             }
             Self::Reconnecting => (None, Reach::Reconnecting),
         }
@@ -126,6 +127,7 @@ pub fn context<'a>(
     size: (u32, u32),
 ) -> Context<'a> {
     Context {
+        intl: crate::intl(),
         pending,
         gesture,
         name,

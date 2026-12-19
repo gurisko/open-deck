@@ -44,15 +44,23 @@ use crate::view::card::{self as card_view, Card, Line, Reading, StateDisplay};
 use crate::view::style::{Accent, Icon};
 use crate::view::touches::Touches;
 
-const RECONNECTING: &str = "Reconnecting…";
-/// Told for a while after a touch on a card whose action neither the tap nor the hold setting fires.
-pub const NO_ACTION: &str = "No action set";
 const UNAVAILABLE_LINE: &str = "Unavailable";
 /// The line of an entity Home Assistant knows no state for.
 const UNKNOWN_LINE: &str = "Unknown";
-const LOADING: &str = "Loading…";
 /// The tile's name with neither a name nor an entity ID set.
 pub const UNNAMED: &str = "Home Assistant";
+const RECONNECTING: Message = message_descriptor!(
+    default_message: "Reconnecting…",
+    description: "Home Assistant Tile widget, under the tile's name while the connection to Home Assistant is down and the tile keeps trying; one line of at most 270 px at 22 px type",
+);
+pub const NO_ACTION: Message = message_descriptor!(
+    default_message: "No action set",
+    description: "Home Assistant Tile widget, told under the tile's name for a couple of seconds when the user touches a card that the widget's settings let neither a tap nor a hold fire; one line of at most 270 px at 22 px type",
+);
+const LOADING: Message = message_descriptor!(
+    default_message: "Loading…",
+    description: "Home Assistant Tile widget, under the tile's name until Home Assistant reports the entity; one line of at most 270 px at 22 px type",
+);
 
 const ALERT_CIRCLE_OUTLINE: Svg = include_svg!("assets/mdi/alert-circle-outline.svg");
 
@@ -92,18 +100,58 @@ impl Problem {
 
     /// One line, short enough for a 1x1 tile.
     #[must_use]
-    pub fn text(self) -> &'static str {
+    pub fn text(self, intl: &Intl) -> String {
         match self {
-            Self::NoEntity => "No entity set",
-            Self::InvalidEntityId => "Invalid entity ID",
-            Self::UnsupportedDomain => "Type not supported yet",
-            Self::NoAccount => "No account set",
-            Self::TokenRefused => "Token refused",
-            Self::NeedsHttp => "Use an http:// address",
-            Self::TooOld => "Home Assistant too old",
-            Self::CantConnect => "Can't connect, retrying…",
-            Self::Communication => "Communication error",
-            Self::EntityNotFound => "Entity not found",
+            Self::NoEntity => format_message!(
+                intl,
+                default_message: "No entity set",
+                description: "Home Assistant Tile widget, under the tile's name when its settings name no Home Assistant entity; one line of at most 270 px at 22 px type",
+            ),
+            Self::InvalidEntityId => format_message!(
+                intl,
+                default_message: "Invalid entity ID",
+                description: "Home Assistant Tile widget, under the tile's name when the entity ID in its settings is not one; one line of at most 270 px at 22 px type",
+            ),
+            Self::UnsupportedDomain => format_message!(
+                intl,
+                default_message: "Type not supported yet",
+                description: "Home Assistant Tile widget, under the tile's name when the chosen Home Assistant entity is of a type the tile does not show, such as a fan; one line of at most 270 px at 22 px type",
+            ),
+            Self::NoAccount => format_message!(
+                intl,
+                default_message: "No account set",
+                description: "Home Assistant Tile widget, under the tile's name when its settings name no Home Assistant account; one line of at most 270 px at 22 px type",
+            ),
+            Self::TokenRefused => format_message!(
+                intl,
+                default_message: "Token refused",
+                description: "Home Assistant Tile widget, under the tile's name when Home Assistant does not accept the account's access token; one line of at most 270 px at 22 px type",
+            ),
+            Self::NeedsHttp => format_message!(
+                intl,
+                default_message: "Use an http:// address",
+                description: "Home Assistant Tile widget, under the tile's name when the account's address is not one the tile connects to; one line of at most 270 px at 22 px type",
+            ),
+            Self::TooOld => format_message!(
+                intl,
+                default_message: "Home Assistant too old",
+                description: "Home Assistant Tile widget, under the tile's name when the user's Home Assistant is too old a version; Home Assistant is a product name; one line of at most 270 px at 22 px type",
+            ),
+            Self::CantConnect => format_message!(
+                intl,
+                default_message: "Can't connect, retrying…",
+                description: "Home Assistant Tile widget, under the tile's name while Home Assistant does not answer and the tile keeps trying; one line of at most 270 px at 22 px type",
+            ),
+            Self::Communication => format_message!(
+                intl,
+                default_message: "Communication error",
+                description: "Home Assistant Tile widget, under the tile's name when Home Assistant and the tile could not exchange the entity's state; one line of at most 270 px at 22 px type",
+            ),
+            Self::EntityNotFound => format_message!(
+                intl,
+                default_message: "Entity not found",
+                description: "Home Assistant Tile widget, under the tile's name when Home Assistant has no entity of the ID in the settings; one line of at most 270 px at 22 px type",
+            ),
         }
     }
 
@@ -162,22 +210,44 @@ pub fn showing(status: Option<Status>, following: Following<'_>) -> Showing<'_> 
 }
 
 /// What the line tells of a call that failed, for a few seconds.
-/// Kept short for a 1x1 tile's line; Home Assistant's own message, often a sentence or more, goes to the log.
+/// Kept short for a 1x1 tile's line;
+/// Home Assistant's own message, often a sentence or more, goes to the log.
 #[must_use]
-pub fn failure_notice(failure: &CallFailure) -> &'static str {
+pub fn failure_notice(intl: &Intl, failure: &CallFailure) -> String {
     match failure {
-        CallFailure::Rejected(_) => "Home Assistant refused",
-        CallFailure::TimedOut => "No answer",
-        CallFailure::Disconnected => "Connection lost",
+        CallFailure::Rejected(_) => format_message!(
+            intl,
+            default_message: "Home Assistant refused",
+            description: "Home Assistant Tile widget, told under the tile's name for a few seconds when Home Assistant refused what the user asked for, such as turning a light on; Home Assistant is a product name; one line of at most 270 px at 22 px type",
+        ),
+        CallFailure::TimedOut => format_message!(
+            intl,
+            default_message: "No answer",
+            description: "Home Assistant Tile widget, told under the tile's name for a few seconds when Home Assistant did not answer what the user asked for; one line of at most 270 px at 22 px type",
+        ),
+        CallFailure::Disconnected => format_message!(
+            intl,
+            default_message: "Connection lost",
+            description: "Home Assistant Tile widget, told under the tile's name for a few seconds when the connection dropped before Home Assistant answered; one line of at most 270 px at 22 px type",
+        ),
     }
 }
 
-/// What the line tells of a call the client could not send, for a few seconds.
+/// What the line tells of a call the client
+/// could not send, for a few seconds.
 #[must_use]
-pub fn unsent_notice(error: RequestError) -> &'static str {
+pub fn unsent_notice(intl: &Intl, error: RequestError) -> String {
     match error {
-        RequestError::NotConnected => "Not connected",
-        RequestError::TooManyPendingCalls => "Too many taps",
+        RequestError::NotConnected => format_message!(
+            intl,
+            default_message: "Not connected",
+            description: "Home Assistant Tile widget, told under the tile's name for a few seconds after a tap while the tile has no connection to Home Assistant; one line of at most 270 px at 22 px type",
+        ),
+        RequestError::TooManyPendingCalls => format_message!(
+            intl,
+            default_message: "Too many taps",
+            description: "Home Assistant Tile widget, told under the tile's name for a few seconds when the user taps faster than Home Assistant answers; one line of at most 270 px at 22 px type",
+        ),
         RequestError::TooManySubscriptions
         | RequestError::NoEntities
         | RequestError::TooManyEntities
@@ -187,8 +257,23 @@ pub fn unsent_notice(error: RequestError) -> &'static str {
         | RequestError::InvalidData
         | RequestError::TooManyReplyValues
         | RequestError::InvalidPointer
-        | RequestError::InvalidTime => "Could not send",
+        | RequestError::InvalidTime => format_message!(
+            intl,
+            default_message: "Could not send",
+            description: "Home Assistant Tile widget, told under the tile's name for a few seconds when what the user asked for could not be sent to Home Assistant; one line of at most 270 px at 22 px type",
+        ),
     }
+}
+
+/// What the line tells of a hold let go
+/// before it filled, for a couple of seconds.
+#[must_use]
+pub fn released_early_notice(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "Released too early",
+        description: "Home Assistant Tile widget, told under the tile's name for a couple of seconds when the user lifts the finger before the hold that fires the action is over; one line of at most 270 px at 22 px type",
+    )
 }
 
 /// The group that shows `entity_id`, or why there is none, before Home Assistant is asked.
@@ -202,11 +287,9 @@ pub fn group_of(entity_id: Option<&str>) -> Result<Group, Problem> {
         .ok_or(Problem::UnsupportedDomain)
 }
 
-/// Whether a system update rewrites the tile's
-/// figures: a new language or number style.
-///
-/// Its words are English, and the host
-/// re-words its relative times itself.
+/// Whether a system update rewrites the tile:
+/// a new language or number style.
+/// The host re-words its relative times itself.
 #[must_use]
 pub fn figures_restyled(previous: &system::Snapshot, current: &system::Snapshot) -> bool {
     previous.language() != current.language() || previous.number_style() != current.number_style()
@@ -214,10 +297,10 @@ pub fn figures_restyled(previous: &system::Snapshot, current: &system::Snapshot)
 
 /// The skeleton of the tile `group` draws, while its entity is on its way.
 #[must_use]
-pub fn loading(group: Group, name: &str, room: Room) -> Card {
+pub fn loading(intl: &Intl, group: Group, name: &str, room: Room) -> Card {
     placeholder(
         name,
-        Line::State(LOADING.to_owned()),
+        Line::State(format_lazy(intl, &LOADING)),
         None,
         group.icon(),
         room,
@@ -226,8 +309,8 @@ pub fn loading(group: Group, name: &str, room: Room) -> Card {
 
 /// Why the tile shows no entity, with a warning in place of the entity's icon.
 #[must_use]
-pub fn problem(problem: Problem, name: &str, room: Room) -> Card {
-    let line = Line::Notice(problem.text().to_owned());
+pub fn problem(intl: &Intl, problem: Problem, name: &str, room: Room) -> Card {
+    let line = Line::Notice(problem.text(intl));
     let icon = Icon(&ALERT_CIRCLE_OUTLINE);
     placeholder(name, line, Some(Accent::Warning), icon, room)
 }
@@ -329,8 +412,10 @@ impl Room {
 }
 
 /// What a frame builds a tile from besides the entity.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct Context<'a> {
+    /// What the tile's copy is worded through.
+    pub intl: Intl,
     pub pending: &'a Pending,
     pub gesture: &'a Gesture,
     pub name: &'a str,
@@ -390,9 +475,10 @@ pub fn card_action(context: &Context, ready: bool, request: Request) -> CardActi
 /// It tells why the tile cannot act in place of the state, and drops the state's colour meanwhile.
 #[must_use]
 pub fn card(context: &Context, display: StateDisplay, action: &CardAction) -> Card {
+    let intl = &context.intl;
     let availability = action.availability();
     let line = match (context.reach, context.notice) {
-        (Reach::Reconnecting, _) => Some(Line::State(RECONNECTING.to_owned())),
+        (Reach::Reconnecting, _) => Some(Line::State(format_lazy(intl, &RECONNECTING))),
         (Reach::Ready | Reach::Unavailable, Some(notice)) => Some(Line::Notice(notice.to_owned())),
         (Reach::Unavailable, None) => Some(Line::State(UNAVAILABLE_LINE.to_owned())),
         (Reach::Ready, None) => display.line,
@@ -408,7 +494,14 @@ pub fn card(context: &Context, display: StateDisplay, action: &CardAction) -> Ca
             .gesture
             .hold_only_ms()
             .filter(|_| availability == Some(Availability::Ready))
-            .map(|hold_ms| fmt!("Hold {} s", hold_ms.get() / 1000)),
+            .map(|hold_ms| {
+                format_message!(
+                    intl,
+                    default_message: "Hold {seconds} s",
+                    description: "Home Assistant Tile widget, under the tile's name after the entity's state and a dot, as in On · Hold 2 s: how long to hold a finger on the tile to fire its action; seconds is a whole number from 1 to 5; the whole line fits 270 px at 22 px type",
+                    values: { seconds: hold_ms.get() / 1000 },
+                )
+            }),
         disc: display.disc,
         mark: match context.reach {
             Reach::Unavailable => Some(Mark::Unavailable),
@@ -806,7 +899,7 @@ mod tests {
         let tap = Gesture::new(OnTap::Fires, None);
         assert_eq!(
             line(&tap, Reach::Reconnecting, &CardAction::Blocked),
-            Some(Line::State(RECONNECTING.to_owned()))
+            Some(Line::State(RECONNECTING.default_message.to_owned()))
         );
     }
 
@@ -961,12 +1054,10 @@ mod tests {
 
     #[wasm_test]
     fn a_call_that_could_not_go_tells_why_in_a_few_words() {
-        assert_eq!(
-            unsent_notice(RequestError::TooManyPendingCalls),
-            "Too many taps"
-        );
-        assert_eq!(unsent_notice(RequestError::NotConnected), "Not connected");
-        assert_eq!(unsent_notice(RequestError::InvalidData), "Could not send");
+        let notice = |error| unsent_notice(&crate::intl(), error);
+        assert_eq!(notice(RequestError::TooManyPendingCalls), "Too many taps");
+        assert_eq!(notice(RequestError::NotConnected), "Not connected");
+        assert_eq!(notice(RequestError::InvalidData), "Could not send");
     }
 
     #[wasm_test]
@@ -1083,11 +1174,8 @@ mod tests {
 
     #[wasm_test]
     fn a_problem_replaces_the_entitys_icon_with_a_warning_and_says_what_to_fix() {
-        let card = problem(Problem::TokenRefused, "Gate", room());
-        assert_eq!(
-            card.line,
-            Some(Line::Notice(Problem::TokenRefused.text().to_owned()))
-        );
+        let card = problem(&crate::intl(), Problem::TokenRefused, "Gate", room());
+        assert_eq!(card.line, Some(Line::Notice("Token refused".to_owned())));
         assert_eq!(card.color, Some(Accent::Warning));
         assert_ne!(card.icon, Group::Momentary(momentary::Kind::Button).icon());
         assert_eq!(card.action, None, "a touch on a problem fires nothing");
@@ -1096,9 +1184,12 @@ mod tests {
     #[wasm_test]
     fn loading_draws_the_skeleton_of_the_tile_on_its_way() {
         let group = Group::Momentary(momentary::Kind::Scene);
-        let card = loading(group, "Lounge", room());
+        let card = loading(&crate::intl(), group, "Lounge", room());
         assert_eq!(card.icon, group.icon());
-        assert_eq!(card.line, Some(Line::State(LOADING.to_owned())));
+        assert_eq!(
+            card.line,
+            Some(Line::State(LOADING.default_message.to_owned()))
+        );
         assert_eq!(
             card.color, None,
             "grey: nothing is wrong, nothing is live yet"

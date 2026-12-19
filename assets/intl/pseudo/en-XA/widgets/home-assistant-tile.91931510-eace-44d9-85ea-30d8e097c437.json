@@ -4,15 +4,15 @@
     "translation": "[Ŧīŀḗḗ]",
     "description": "Home Assistant widget, the short label beside its name in the web app"
   },
+  "/E4zXGJ5kM": {
+    "source": "Home Assistant refused",
+    "translation": "[Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ řḗḗƒŭŭşḗḗḓ]",
+    "description": "Home Assistant Tile widget, told under the tile's name for a few seconds when Home Assistant refused what the user asked for, such as turning a light on; Home Assistant is a product name; one line of at most 270 px at 22 px type"
+  },
   "/rq6fjfByP": {
     "source": "Name",
     "translation": "[Ƞȧȧḿḗḗ]",
     "description": "Home Assistant widget, the name of a setting in the web app"
-  },
-  "/ts5+DpgPN": {
-    "source": "Shows one thing from your Home Assistant, such as a button, a switch, a light or a sensor, as a tile on the Deck. A tap or a hold presses a button, switches a switch, or opens, closes or stops a cover or a valve; a larger tile also shows a light''s brightness and colour, or a cover''s or a valve''s open, stop and close buttons and its position, and a sensor shows its value large enough to read across the room. It works like Home Assistant''s [Tile card](https://www.home-assistant.io/dashboards/tile/).\n\n**What it can show:** buttons, scenes, scripts, switches, input booleans (*Toggle* helpers), automations, sirens, remotes, lights, covers (blinds, curtains, garage doors and the like), valves, sensors and binary sensors. Their entity IDs start with `button.`, `input_button.`, `scene.`, `script.`, `switch.`, `input_boolean.`, `automation.`, `siren.`, `remote.`, `light.`, `cover.`, `valve.`, `sensor.` or `binary_sensor.` The tile turns an automation on and off; it does not run it. A sensor''s number has the decimals set for it in Home Assistant, under *Display precision* in its settings. For anything else, the tile says *Type not supported yet*.\n\n**Where to find the entity ID**, which looks like `scene.evening`:\n\n- In Home Assistant, open *Settings → Devices & services → Entities*.\n- Search for the thing by its name and click it.\n- In the window that opens, click the cogwheel (⚙) in the top right corner.\n- Copy the text in the *Entity ID* box and paste it into *Entity ID* in this form below.\n\nClicking the thing on a dashboard opens the same window. If you don''t see *Settings*, ask whoever set up your Home Assistant.",
-    "translation": "[Şħǿǿẇş ǿǿƞḗḗ ŧħīƞɠ ƒřǿǿḿ ẏǿǿŭŭř Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ, şŭŭƈħ ȧȧş ȧȧ ƀŭŭŧŧǿǿƞ, ȧȧ şẇīŧƈħ, ȧȧ ŀīɠħŧ ǿǿř ȧȧ şḗḗƞşǿǿř, ȧȧş ȧȧ ŧīŀḗḗ ǿǿƞ ŧħḗḗ Ḓḗḗƈķ. Ȧ ŧȧȧƥ ǿǿř ȧȧ ħǿǿŀḓ ƥřḗḗşşḗḗş ȧȧ ƀŭŭŧŧǿǿƞ, şẇīŧƈħḗḗş ȧȧ şẇīŧƈħ, ǿǿř ǿǿƥḗḗƞş, ƈŀǿǿşḗḗş ǿǿř şŧǿǿƥş ȧȧ ƈǿǿṽḗḗř ǿǿř ȧȧ ṽȧȧŀṽḗḗ; ȧȧ ŀȧȧřɠḗḗř ŧīŀḗḗ ȧȧŀşǿǿ şħǿǿẇş ȧȧ ŀīɠħŧ''ş ƀřīɠħŧƞḗḗşş ȧȧƞḓ ƈǿǿŀǿǿŭŭř, ǿǿř ȧȧ ƈǿǿṽḗḗř''ş ǿǿř ȧȧ ṽȧȧŀṽḗḗ''ş ǿǿƥḗḗƞ, şŧǿǿƥ ȧȧƞḓ ƈŀǿǿşḗḗ ƀŭŭŧŧǿǿƞş ȧȧƞḓ īŧş ƥǿǿşīŧīǿǿƞ, ȧȧƞḓ ȧȧ şḗḗƞşǿǿř şħǿǿẇş īŧş ṽȧȧŀŭŭḗḗ ŀȧȧřɠḗḗ ḗḗƞǿǿŭŭɠħ ŧǿǿ řḗḗȧȧḓ ȧȧƈřǿǿşş ŧħḗḗ řǿǿǿǿḿ. Īŧ ẇǿǿřķş ŀīķḗḗ Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ''ş [Ŧīŀḗḗ ƈȧȧřḓ](ħŧŧƥş://ẇẇẇ.ħǿǿḿḗḗ-ȧȧşşīşŧȧȧƞŧ.īǿǿ/ḓȧȧşħƀǿǿȧȧřḓş/ŧīŀḗḗ/).\n\n**Ẇħȧȧŧ īŧ ƈȧȧƞ şħǿǿẇ:** ƀŭŭŧŧǿǿƞş, şƈḗḗƞḗḗş, şƈřīƥŧş, şẇīŧƈħḗḗş, īƞƥŭŭŧ ƀǿǿǿǿŀḗḗȧȧƞş (*Ŧǿǿɠɠŀḗḗ* ħḗḗŀƥḗḗřş), ȧȧŭŭŧǿǿḿȧȧŧīǿǿƞş, şīřḗḗƞş, řḗḗḿǿǿŧḗḗş, ŀīɠħŧş, ƈǿǿṽḗḗřş (ƀŀīƞḓş, ƈŭŭřŧȧȧīƞş, ɠȧȧřȧȧɠḗḗ ḓǿǿǿǿřş ȧȧƞḓ ŧħḗḗ ŀīķḗḗ), ṽȧȧŀṽḗḗş, şḗḗƞşǿǿřş ȧȧƞḓ ƀīƞȧȧřẏ şḗḗƞşǿǿřş. Ŧħḗḗīř ḗḗƞŧīŧẏ ĪḒş şŧȧȧřŧ ẇīŧħ `ƀŭŭŧŧǿǿƞ.`, `īƞƥŭŭŧ_ƀŭŭŧŧǿǿƞ.`, `şƈḗḗƞḗḗ.`, `şƈřīƥŧ.`, `şẇīŧƈħ.`, `īƞƥŭŭŧ_ƀǿǿǿǿŀḗḗȧȧƞ.`, `ȧȧŭŭŧǿǿḿȧȧŧīǿǿƞ.`, `şīřḗḗƞ.`, `řḗḗḿǿǿŧḗḗ.`, `ŀīɠħŧ.`, `ƈǿǿṽḗḗř.`, `ṽȧȧŀṽḗḗ.`, `şḗḗƞşǿǿř.` ǿǿř `ƀīƞȧȧřẏ_şḗḗƞşǿǿř.` Ŧħḗḗ ŧīŀḗḗ ŧŭŭřƞş ȧȧƞ ȧȧŭŭŧǿǿḿȧȧŧīǿǿƞ ǿǿƞ ȧȧƞḓ ǿǿƒƒ; īŧ ḓǿǿḗḗş ƞǿǿŧ řŭŭƞ īŧ. Ȧ şḗḗƞşǿǿř''ş ƞŭŭḿƀḗḗř ħȧȧş ŧħḗḗ ḓḗḗƈīḿȧȧŀş şḗḗŧ ƒǿǿř īŧ īƞ Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ, ŭŭƞḓḗḗř *Ḓīşƥŀȧȧẏ ƥřḗḗƈīşīǿǿƞ* īƞ īŧş şḗḗŧŧīƞɠş. Ƒǿǿř ȧȧƞẏŧħīƞɠ ḗḗŀşḗḗ, ŧħḗḗ ŧīŀḗḗ şȧȧẏş *Ŧẏƥḗḗ ƞǿǿŧ şŭŭƥƥǿǿřŧḗḗḓ ẏḗḗŧ*.\n\n**Ẇħḗḗřḗḗ ŧǿǿ ƒīƞḓ ŧħḗḗ ḗḗƞŧīŧẏ ĪḒ**, ẇħīƈħ ŀǿǿǿǿķş ŀīķḗḗ `şƈḗḗƞḗḗ.ḗḗṽḗḗƞīƞɠ`:\n\n- Īƞ Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ, ǿǿƥḗḗƞ *Şḗḗŧŧīƞɠş → Ḓḗḗṽīƈḗḗş & şḗḗřṽīƈḗḗş → Ḗƞŧīŧīḗḗş*.\n- Şḗḗȧȧřƈħ ƒǿǿř ŧħḗḗ ŧħīƞɠ ƀẏ īŧş ƞȧȧḿḗḗ ȧȧƞḓ ƈŀīƈķ īŧ.\n- Īƞ ŧħḗḗ ẇīƞḓǿǿẇ ŧħȧȧŧ ǿǿƥḗḗƞş, ƈŀīƈķ ŧħḗḗ ƈǿǿɠẇħḗḗḗḗŀ (⚙) īƞ ŧħḗḗ ŧǿǿƥ řīɠħŧ ƈǿǿřƞḗḗř.\n- Ƈǿǿƥẏ ŧħḗḗ ŧḗḗẋŧ īƞ ŧħḗḗ *Ḗƞŧīŧẏ ĪḒ* ƀǿǿẋ ȧȧƞḓ ƥȧȧşŧḗḗ īŧ īƞŧǿǿ *Ḗƞŧīŧẏ ĪḒ* īƞ ŧħīş ƒǿǿřḿ ƀḗḗŀǿǿẇ.\n\nƇŀīƈķīƞɠ ŧħḗḗ ŧħīƞɠ ǿǿƞ ȧȧ ḓȧȧşħƀǿǿȧȧřḓ ǿǿƥḗḗƞş ŧħḗḗ şȧȧḿḗḗ ẇīƞḓǿǿẇ. Īƒ ẏǿǿŭŭ ḓǿǿƞ''ŧ şḗḗḗḗ *Şḗḗŧŧīƞɠş*, ȧȧşķ ẇħǿǿḗḗṽḗḗř şḗḗŧ ŭŭƥ ẏǿǿŭŭř Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ.]",
-    "description": "Home Assistant widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
   },
   "53Yix6JgaV": {
     "source": "3 s",
@@ -29,15 +29,75 @@
     "translation": "[Ŧǿǿɠɠŀḗḗ]",
     "description": "Home Assistant widget, an option of the setting “Tap action”, in the web app's settings and wherever the widget draws it"
   },
+  "7haCf2Qs/m": {
+    "source": "Shows one thing from your Home Assistant, such as a button, a switch, a light, a sensor or a thermostat, as a tile on the Deck. A tap or a hold presses a button, switches a switch, or opens, closes or stops a cover or a valve; a larger tile also shows a light''s brightness and colour, a cover''s or a valve''s open, stop and close buttons and its position, or a thermostat''s, water heater''s or humidifier''s target and mode, and a sensor shows its value large enough to read across the room. It works like Home Assistant''s [Tile card](https://www.home-assistant.io/dashboards/tile/).\n\n**What it can show:** buttons, scenes, scripts, switches, input booleans (*Toggle* helpers), automations, sirens, remotes, lights, covers (blinds, curtains, garage doors and the like), valves, sensors, binary sensors, thermostats, water heaters and humidifiers. Their entity IDs start with `button.`, `input_button.`, `scene.`, `script.`, `switch.`, `input_boolean.`, `automation.`, `siren.`, `remote.`, `light.`, `cover.`, `valve.`, `sensor.`, `binary_sensor.`, `climate.`, `water_heater.` or `humidifier.` The tile turns an automation on and off; it does not run it. A sensor''s number has the decimals set for it in Home Assistant, under *Display precision* in its settings. For anything else, the tile says *Type not supported yet*.\n\n**Where to find the entity ID**, which looks like `scene.evening`:\n\n- In Home Assistant, open *Settings → Devices & services → Entities*.\n- Search for the thing by its name and click it.\n- In the window that opens, click the cogwheel (⚙) in the top right corner.\n- Copy the text in the *Entity ID* box and paste it into *Entity ID* in this form below.\n\nClicking the thing on a dashboard opens the same window. If you don''t see *Settings*, ask whoever set up your Home Assistant.",
+    "translation": "[Şħǿǿẇş ǿǿƞḗḗ ŧħīƞɠ ƒřǿǿḿ ẏǿǿŭŭř Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ, şŭŭƈħ ȧȧş ȧȧ ƀŭŭŧŧǿǿƞ, ȧȧ şẇīŧƈħ, ȧȧ ŀīɠħŧ, ȧȧ şḗḗƞşǿǿř ǿǿř ȧȧ ŧħḗḗřḿǿǿşŧȧȧŧ, ȧȧş ȧȧ ŧīŀḗḗ ǿǿƞ ŧħḗḗ Ḓḗḗƈķ. Ȧ ŧȧȧƥ ǿǿř ȧȧ ħǿǿŀḓ ƥřḗḗşşḗḗş ȧȧ ƀŭŭŧŧǿǿƞ, şẇīŧƈħḗḗş ȧȧ şẇīŧƈħ, ǿǿř ǿǿƥḗḗƞş, ƈŀǿǿşḗḗş ǿǿř şŧǿǿƥş ȧȧ ƈǿǿṽḗḗř ǿǿř ȧȧ ṽȧȧŀṽḗḗ; ȧȧ ŀȧȧřɠḗḗř ŧīŀḗḗ ȧȧŀşǿǿ şħǿǿẇş ȧȧ ŀīɠħŧ''ş ƀřīɠħŧƞḗḗşş ȧȧƞḓ ƈǿǿŀǿǿŭŭř, ȧȧ ƈǿǿṽḗḗř''ş ǿǿř ȧȧ ṽȧȧŀṽḗḗ''ş ǿǿƥḗḗƞ, şŧǿǿƥ ȧȧƞḓ ƈŀǿǿşḗḗ ƀŭŭŧŧǿǿƞş ȧȧƞḓ īŧş ƥǿǿşīŧīǿǿƞ, ǿǿř ȧȧ ŧħḗḗřḿǿǿşŧȧȧŧ''ş, ẇȧȧŧḗḗř ħḗḗȧȧŧḗḗř''ş ǿǿř ħŭŭḿīḓīƒīḗḗř''ş ŧȧȧřɠḗḗŧ ȧȧƞḓ ḿǿǿḓḗḗ, ȧȧƞḓ ȧȧ şḗḗƞşǿǿř şħǿǿẇş īŧş ṽȧȧŀŭŭḗḗ ŀȧȧřɠḗḗ ḗḗƞǿǿŭŭɠħ ŧǿǿ řḗḗȧȧḓ ȧȧƈřǿǿşş ŧħḗḗ řǿǿǿǿḿ. Īŧ ẇǿǿřķş ŀīķḗḗ Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ''ş [Ŧīŀḗḗ ƈȧȧřḓ](ħŧŧƥş://ẇẇẇ.ħǿǿḿḗḗ-ȧȧşşīşŧȧȧƞŧ.īǿǿ/ḓȧȧşħƀǿǿȧȧřḓş/ŧīŀḗḗ/).\n\n**Ẇħȧȧŧ īŧ ƈȧȧƞ şħǿǿẇ:** ƀŭŭŧŧǿǿƞş, şƈḗḗƞḗḗş, şƈřīƥŧş, şẇīŧƈħḗḗş, īƞƥŭŭŧ ƀǿǿǿǿŀḗḗȧȧƞş (*Ŧǿǿɠɠŀḗḗ* ħḗḗŀƥḗḗřş), ȧȧŭŭŧǿǿḿȧȧŧīǿǿƞş, şīřḗḗƞş, řḗḗḿǿǿŧḗḗş, ŀīɠħŧş, ƈǿǿṽḗḗřş (ƀŀīƞḓş, ƈŭŭřŧȧȧīƞş, ɠȧȧřȧȧɠḗḗ ḓǿǿǿǿřş ȧȧƞḓ ŧħḗḗ ŀīķḗḗ), ṽȧȧŀṽḗḗş, şḗḗƞşǿǿřş, ƀīƞȧȧřẏ şḗḗƞşǿǿřş, ŧħḗḗřḿǿǿşŧȧȧŧş, ẇȧȧŧḗḗř ħḗḗȧȧŧḗḗřş ȧȧƞḓ ħŭŭḿīḓīƒīḗḗřş. Ŧħḗḗīř ḗḗƞŧīŧẏ ĪḒş şŧȧȧřŧ ẇīŧħ `ƀŭŭŧŧǿǿƞ.`, `īƞƥŭŭŧ_ƀŭŭŧŧǿǿƞ.`, `şƈḗḗƞḗḗ.`, `şƈřīƥŧ.`, `şẇīŧƈħ.`, `īƞƥŭŭŧ_ƀǿǿǿǿŀḗḗȧȧƞ.`, `ȧȧŭŭŧǿǿḿȧȧŧīǿǿƞ.`, `şīřḗḗƞ.`, `řḗḗḿǿǿŧḗḗ.`, `ŀīɠħŧ.`, `ƈǿǿṽḗḗř.`, `ṽȧȧŀṽḗḗ.`, `şḗḗƞşǿǿř.`, `ƀīƞȧȧřẏ_şḗḗƞşǿǿř.`, `ƈŀīḿȧȧŧḗḗ.`, `ẇȧȧŧḗḗř_ħḗḗȧȧŧḗḗř.` ǿǿř `ħŭŭḿīḓīƒīḗḗř.` Ŧħḗḗ ŧīŀḗḗ ŧŭŭřƞş ȧȧƞ ȧȧŭŭŧǿǿḿȧȧŧīǿǿƞ ǿǿƞ ȧȧƞḓ ǿǿƒƒ; īŧ ḓǿǿḗḗş ƞǿǿŧ řŭŭƞ īŧ. Ȧ şḗḗƞşǿǿř''ş ƞŭŭḿƀḗḗř ħȧȧş ŧħḗḗ ḓḗḗƈīḿȧȧŀş şḗḗŧ ƒǿǿř īŧ īƞ Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ, ŭŭƞḓḗḗř *Ḓīşƥŀȧȧẏ ƥřḗḗƈīşīǿǿƞ* īƞ īŧş şḗḗŧŧīƞɠş. Ƒǿǿř ȧȧƞẏŧħīƞɠ ḗḗŀşḗḗ, ŧħḗḗ ŧīŀḗḗ şȧȧẏş *Ŧẏƥḗḗ ƞǿǿŧ şŭŭƥƥǿǿřŧḗḗḓ ẏḗḗŧ*.\n\n**Ẇħḗḗřḗḗ ŧǿǿ ƒīƞḓ ŧħḗḗ ḗḗƞŧīŧẏ ĪḒ**, ẇħīƈħ ŀǿǿǿǿķş ŀīķḗḗ `şƈḗḗƞḗḗ.ḗḗṽḗḗƞīƞɠ`:\n\n- Īƞ Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ, ǿǿƥḗḗƞ *Şḗḗŧŧīƞɠş → Ḓḗḗṽīƈḗḗş & şḗḗřṽīƈḗḗş → Ḗƞŧīŧīḗḗş*.\n- Şḗḗȧȧřƈħ ƒǿǿř ŧħḗḗ ŧħīƞɠ ƀẏ īŧş ƞȧȧḿḗḗ ȧȧƞḓ ƈŀīƈķ īŧ.\n- Īƞ ŧħḗḗ ẇīƞḓǿǿẇ ŧħȧȧŧ ǿǿƥḗḗƞş, ƈŀīƈķ ŧħḗḗ ƈǿǿɠẇħḗḗḗḗŀ (⚙) īƞ ŧħḗḗ ŧǿǿƥ řīɠħŧ ƈǿǿřƞḗḗř.\n- Ƈǿǿƥẏ ŧħḗḗ ŧḗḗẋŧ īƞ ŧħḗḗ *Ḗƞŧīŧẏ ĪḒ* ƀǿǿẋ ȧȧƞḓ ƥȧȧşŧḗḗ īŧ īƞŧǿǿ *Ḗƞŧīŧẏ ĪḒ* īƞ ŧħīş ƒǿǿřḿ ƀḗḗŀǿǿẇ.\n\nƇŀīƈķīƞɠ ŧħḗḗ ŧħīƞɠ ǿǿƞ ȧȧ ḓȧȧşħƀǿǿȧȧřḓ ǿǿƥḗḗƞş ŧħḗḗ şȧȧḿḗḗ ẇīƞḓǿǿẇ. Īƒ ẏǿǿŭŭ ḓǿǿƞ''ŧ şḗḗḗḗ *Şḗḗŧŧīƞɠş*, ȧȧşķ ẇħǿǿḗḗṽḗḗř şḗḗŧ ŭŭƥ ẏǿǿŭŭř Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ.]",
+    "description": "Home Assistant widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
+  },
+  "8QwgbkJAsX": {
+    "source": "Activating…",
+    "translation": "[Ȧƈŧīṽȧȧŧīƞɠ…]",
+    "description": "Home Assistant Tile widget, under the name of a Home Assistant scene or script the user tapped, until Home Assistant has run it; one line of at most 270 px at 22 px type"
+  },
+  "9lWcbipA3u": {
+    "source": "Open",
+    "translation": "[Ǿƥḗḗƞ]",
+    "description": "Home Assistant Tile widget, the button that opens a cover or a valve, such as a blind, a garage door or a water valve; an icon stands in for it on the screen"
+  },
+  "9qOeAxbozQ": {
+    "source": "Could not send",
+    "translation": "[Ƈǿǿŭŭŀḓ ƞǿǿŧ şḗḗƞḓ]",
+    "description": "Home Assistant Tile widget, told under the tile's name for a few seconds when what the user asked for could not be sent to Home Assistant; one line of at most 270 px at 22 px type"
+  },
+  "BSssmF+8Gb": {
+    "source": "No entity set",
+    "translation": "[Ƞǿǿ ḗḗƞŧīŧẏ şḗḗŧ]",
+    "description": "Home Assistant Tile widget, under the tile's name when its settings name no Home Assistant entity; one line of at most 270 px at 22 px type"
+  },
   "E5CThj6btg": {
     "source": "How long the tile must be held to toggle it.",
     "translation": "[Ħǿǿẇ ŀǿǿƞɠ ŧħḗḗ ŧīŀḗḗ ḿŭŭşŧ ƀḗḗ ħḗḗŀḓ ŧǿǿ ŧǿǿɠɠŀḗḗ īŧ.]",
     "description": "Home Assistant widget, the help for the setting “Hold to toggle” in the web app; a setting or account it names goes by its own entry's translation"
   },
+  "FFuKGliQ4O": {
+    "source": "Hold {seconds} s",
+    "translation": "[Ħǿǿŀḓ {seconds} ş]",
+    "description": "Home Assistant Tile widget, under the tile's name after the entity's state and a dot, as in On · Hold 2 s: how long to hold a finger on the tile to fire its action; seconds is a whole number from 1 to 5; the whole line fits 270 px at 22 px type"
+  },
   "Fm1zmmWIlW": {
     "source": "Shown instead of the entity''s name.",
     "translation": "[Şħǿǿẇƞ īƞşŧḗḗȧȧḓ ǿǿƒ ŧħḗḗ ḗḗƞŧīŧẏ''ş ƞȧȧḿḗḗ.]",
     "description": "Home Assistant widget, the help for the setting “Name” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "IQAaZJwaGm": {
+    "source": "Reconnecting…",
+    "translation": "[Řḗḗƈǿǿƞƞḗḗƈŧīƞɠ…]",
+    "description": "Home Assistant Tile widget, under the tile's name while the connection to Home Assistant is down and the tile keeps trying; one line of at most 270 px at 22 px type"
+  },
+  "JBObNclxk5": {
+    "source": "Stop",
+    "translation": "[Şŧǿǿƥ]",
+    "description": "Home Assistant Tile widget, the button that stops a cover or a valve while it moves, such as a blind or a garage door; an icon stands in for it on the screen"
+  },
+  "OIEW+Q35iZ": {
+    "source": "Token refused",
+    "translation": "[Ŧǿǿķḗḗƞ řḗḗƒŭŭşḗḗḓ]",
+    "description": "Home Assistant Tile widget, under the tile's name when Home Assistant does not accept the account's access token; one line of at most 270 px at 22 px type"
+  },
+  "ONrOvEVlaW": {
+    "source": "No account set",
+    "translation": "[Ƞǿǿ ȧȧƈƈǿǿŭŭƞŧ şḗḗŧ]",
+    "description": "Home Assistant Tile widget, under the tile's name when its settings name no Home Assistant account; one line of at most 270 px at 22 px type"
+  },
+  "QIicWiCFad": {
+    "source": "No action set",
+    "translation": "[Ƞǿǿ ȧȧƈŧīǿǿƞ şḗḗŧ]",
+    "description": "Home Assistant Tile widget, told under the tile's name for a couple of seconds when the user touches a card that the widget's settings let neither a tap nor a hold fire; one line of at most 270 px at 22 px type"
+  },
+  "QQpMoHgKrA": {
+    "source": "Released too early",
+    "translation": "[Řḗḗŀḗḗȧȧşḗḗḓ ŧǿǿǿǿ ḗḗȧȧřŀẏ]",
+    "description": "Home Assistant Tile widget, told under the tile's name for a couple of seconds when the user lifts the finger before the hold that fires the action is over; one line of at most 270 px at 22 px type"
   },
   "R8btAUUIv8": {
     "source": "1 s",
@@ -49,15 +109,65 @@
     "translation": "[Ȧḓḓ ẏǿǿŭŭř Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ ŭŭƞḓḗḗř Ƈǿǿƞƞḗḗƈŧḗḗḓ Ȧƈƈǿǿŭŭƞŧş ƒīřşŧ, ŧħḗḗƞ ƥīƈķ īŧ ħḗḗřḗḗ.]",
     "description": "Home Assistant widget, the help under the account picker “Home Assistant” in the web app"
   },
+  "Un6ip9BBS+": {
+    "source": "Entity not found",
+    "translation": "[Ḗƞŧīŧẏ ƞǿǿŧ ƒǿǿŭŭƞḓ]",
+    "description": "Home Assistant Tile widget, under the tile's name when Home Assistant has no entity of the ID in the settings; one line of at most 270 px at 22 px type"
+  },
+  "VCzsTSm/WM": {
+    "source": "Never activated",
+    "translation": "[Ƞḗḗṽḗḗř ȧȧƈŧīṽȧȧŧḗḗḓ]",
+    "description": "Home Assistant Tile widget, under the name of a Home Assistant scene or script that has never run; otherwise it tells how long ago it ran; one line of at most 270 px at 22 px type"
+  },
+  "W0E8ldQ76r": {
+    "source": "Type not supported yet",
+    "translation": "[Ŧẏƥḗḗ ƞǿǿŧ şŭŭƥƥǿǿřŧḗḗḓ ẏḗḗŧ]",
+    "description": "Home Assistant Tile widget, under the tile's name when the chosen Home Assistant entity is of a type the tile does not show, such as a fan; one line of at most 270 px at 22 px type"
+  },
+  "XH70F02v8l": {
+    "source": "Can't connect, retrying…",
+    "translation": "[Ƈȧȧƞ'ŧ ƈǿǿƞƞḗḗƈŧ, řḗḗŧřẏīƞɠ…]",
+    "description": "Home Assistant Tile widget, under the tile's name while Home Assistant does not answer and the tile keeps trying; one line of at most 270 px at 22 px type"
+  },
+  "XwJtCA6Gwb": {
+    "source": "Never pressed",
+    "translation": "[Ƞḗḗṽḗḗř ƥřḗḗşşḗḗḓ]",
+    "description": "Home Assistant Tile widget, under the name of a Home Assistant button nobody has pressed yet; otherwise it tells how long ago it was pressed; one line of at most 270 px at 22 px type"
+  },
+  "Zlp0X/HTBF": {
+    "source": "Loading…",
+    "translation": "[Ŀǿǿȧȧḓīƞɠ…]",
+    "description": "Home Assistant Tile widget, under the tile's name until Home Assistant reports the entity; one line of at most 270 px at 22 px type"
+  },
   "ar/z8OJ13m": {
     "source": "What a tap on the tile does.",
     "translation": "[Ẇħȧȧŧ ȧȧ ŧȧȧƥ ǿǿƞ ŧħḗḗ ŧīŀḗḗ ḓǿǿḗḗş.]",
     "description": "Home Assistant widget, the help for the setting “Tap action” in the web app; a setting or account it names goes by its own entry's translation"
   },
+  "bO0wL50E+c": {
+    "source": "Communication error",
+    "translation": "[Ƈǿǿḿḿŭŭƞīƈȧȧŧīǿǿƞ ḗḗřřǿǿř]",
+    "description": "Home Assistant Tile widget, under the tile's name when Home Assistant and the tile could not exchange the entity's state; one line of at most 270 px at 22 px type"
+  },
+  "bcwDrrbEQ/": {
+    "source": "Close",
+    "translation": "[Ƈŀǿǿşḗḗ]",
+    "description": "Home Assistant Tile widget, the button that closes a cover or a valve, such as a blind, a garage door or a water valve; an icon stands in for it on the screen"
+  },
+  "cR7+DMDPFQ": {
+    "source": "No answer",
+    "translation": "[Ƞǿǿ ȧȧƞşẇḗḗř]",
+    "description": "Home Assistant Tile widget, told under the tile's name for a few seconds when Home Assistant did not answer what the user asked for; one line of at most 270 px at 22 px type"
+  },
   "dewC23yxKi": {
     "source": "Off",
     "translation": "[Ǿƒƒ]",
     "description": "Home Assistant widget, an option of the setting “Hold to toggle”, in the web app's settings and wherever the widget draws it"
+  },
+  "fQWKmuc9ve": {
+    "source": "Not connected",
+    "translation": "[Ƞǿǿŧ ƈǿǿƞƞḗḗƈŧḗḗḓ]",
+    "description": "Home Assistant Tile widget, told under the tile's name for a few seconds after a tap while the tile has no connection to Home Assistant; one line of at most 270 px at 22 px type"
   },
   "hWWGnwTdCH": {
     "source": "2 s",
@@ -84,10 +194,45 @@
     "translation": "[Şħǿǿẇ ȧȧ Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ ḗḗƞŧīŧẏ ȧȧƞḓ ƈǿǿƞŧřǿǿŀ īŧ]",
     "description": "Home Assistant widget, the one-line description of it in the web app"
   },
+  "ncE7+tMoiC": {
+    "source": "Pressing…",
+    "translation": "[Ƥřḗḗşşīƞɠ…]",
+    "description": "Home Assistant Tile widget, under the name of a Home Assistant button the user tapped, until Home Assistant has pressed it; one line of at most 270 px at 22 px type"
+  },
   "o/T+1GoNJY": {
     "source": "Home Assistant",
     "translation": "[Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ]",
     "description": "Home Assistant widget, the label of an account picker in the web app, also placed inside the sentence “Bind a … for this widget to work.”"
+  },
+  "qr++mkmpl+": {
+    "source": "Invalid entity ID",
+    "translation": "[Īƞṽȧȧŀīḓ ḗḗƞŧīŧẏ ĪḒ]",
+    "description": "Home Assistant Tile widget, under the tile's name when the entity ID in its settings is not one; one line of at most 270 px at 22 px type"
+  },
+  "r8/zzwMPOi": {
+    "source": "Connection lost",
+    "translation": "[Ƈǿǿƞƞḗḗƈŧīǿǿƞ ŀǿǿşŧ]",
+    "description": "Home Assistant Tile widget, told under the tile's name for a few seconds when the connection dropped before Home Assistant answered; one line of at most 270 px at 22 px type"
+  },
+  "rduQRxOcl3": {
+    "source": "Stopping…",
+    "translation": "[Şŧǿǿƥƥīƞɠ…]",
+    "description": "Home Assistant Tile widget, under the name of a running Home Assistant script the user tapped to stop; one line of at most 270 px at 22 px type"
+  },
+  "uq1YWX/PIf": {
+    "source": "Use an http:// address",
+    "translation": "[Ŭşḗḗ ȧȧƞ ħŧŧƥ:// ȧȧḓḓřḗḗşş]",
+    "description": "Home Assistant Tile widget, under the tile's name when the account's address is not one the tile connects to; one line of at most 270 px at 22 px type"
+  },
+  "vH6E9gxiJK": {
+    "source": "Home Assistant too old",
+    "translation": "[Ħǿǿḿḗḗ Ȧşşīşŧȧȧƞŧ ŧǿǿǿǿ ǿǿŀḓ]",
+    "description": "Home Assistant Tile widget, under the tile's name when the user's Home Assistant is too old a version; Home Assistant is a product name; one line of at most 270 px at 22 px type"
+  },
+  "vZGDo1WtaG": {
+    "source": "Too many taps",
+    "translation": "[Ŧǿǿǿǿ ḿȧȧƞẏ ŧȧȧƥş]",
+    "description": "Home Assistant Tile widget, told under the tile's name for a few seconds when the user taps faster than Home Assistant answers; one line of at most 270 px at 22 px type"
   },
   "xA0w8iG5KN": {
     "source": "Hold to toggle",
@@ -103,5 +248,10 @@
     "source": "Entity ID",
     "translation": "[Ḗƞŧīŧẏ ĪḒ]",
     "description": "Home Assistant widget, the name of a setting in the web app"
+  },
+  "xuLoFxk6cg": {
+    "source": "Running",
+    "translation": "[Řŭŭƞƞīƞɠ]",
+    "description": "Home Assistant Tile widget, under the name of a Home Assistant script while it runs; one line of at most 270 px at 22 px type"
   }
 }

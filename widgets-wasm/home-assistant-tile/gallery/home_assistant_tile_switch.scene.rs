@@ -76,7 +76,7 @@ fn switch(ctx: &mut SceneCtx, ui: &mut Ui) {
     let held = ctx.toggle("Held", false).get();
     let flipping = ctx.toggle("Flip on its way", false).get();
     let name = select(ctx, "Name", &NAMES);
-    let told = select(ctx, "Line", &fixtures::LINES).over(reach);
+    let (notice, reach) = select(ctx, "Line", &fixtures::LINES).over(reach);
     let card_pressed = ctx.toggle("Card pressed", false).get();
     let size = select_size(ctx);
 
@@ -98,7 +98,7 @@ fn switch(ctx: &mut SceneCtx, ui: &mut Ui) {
             let tile = Tile::new(
                 kind,
                 &state,
-                &fixtures::context(&pending, &gesture, name, told, size),
+                &fixtures::context(&pending, &gesture, name, (notice.as_deref(), reach), size),
             );
             // A hold fills only under a finger, which presses the card.
             let touches = if card_pressed || held {

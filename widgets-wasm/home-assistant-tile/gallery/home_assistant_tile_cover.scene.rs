@@ -101,7 +101,7 @@ fn cover(ctx: &mut SceneCtx, ui: &mut Ui) {
     let reach = select(ctx, "Readiness", &READINESS);
     let (tap, hold_ms) = select(ctx, "Settings", &fixtures::SETTINGS);
     let name = select(ctx, "Name", &NAMES);
-    let told = select(ctx, "Line", &fixtures::LINES).over(reach);
+    let (notice, reach) = select(ctx, "Line", &fixtures::LINES).over(reach);
     let card_pressed = ctx.toggle("Card pressed", false).get();
     let size = select_size(ctx);
 
@@ -132,7 +132,7 @@ fn cover(ctx: &mut SceneCtx, ui: &mut Ui) {
         [titled("Tile", size, move || {
             let tile = Tile::new(
                 &state,
-                &fixtures::context(&pending, &gesture, name, told, size),
+                &fixtures::context(&pending, &gesture, name, (notice.as_deref(), reach), size),
             );
             let touches = if card_pressed {
                 card::hold()

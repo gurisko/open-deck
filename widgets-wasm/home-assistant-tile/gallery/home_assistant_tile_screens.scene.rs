@@ -56,8 +56,9 @@ fn screens(ctx: &mut SceneCtx, ui: &mut Ui) {
         .get()]
     .0;
     let room = fixtures::room(size);
+    let intl = home_assistant_tile::intl();
     let card = match screen.checked_sub(1) {
-        None => present::loading(group, name, room),
+        None => present::loading(&intl, group, name, room),
         Some(index) => {
             let problem = Problem::ALL[index];
             let name = if problem == Problem::NoEntity {
@@ -65,7 +66,7 @@ fn screens(ctx: &mut SceneCtx, ui: &mut Ui) {
             } else {
                 name
             };
-            present::problem(problem, name, room)
+            present::problem(&intl, problem, name, room)
         }
     };
     let loading = screen == 0;

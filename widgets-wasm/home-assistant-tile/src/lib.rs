@@ -27,6 +27,8 @@ mod manifest_params;
 pub mod present;
 pub mod view;
 
+bmc_wasm_sdk::intl_handle!();
+
 #[cfg(target_arch = "wasm32")]
 mod wasm_glue {
     use std::cell::RefCell;
@@ -489,7 +491,7 @@ mod wasm_glue {
                     slot.name(),
                     why.as_str()
                 );
-                show_notice(present::failure_notice(failure).to_owned(), FAILURE_MS);
+                show_notice(present::failure_notice(&crate::intl(), failure), FAILURE_MS);
             }
             Some(Answered::Done) | None => {}
         }
@@ -520,7 +522,7 @@ mod wasm_glue {
             })
         });
         if let Some(&error) = unsent.first() {
-            show_notice(present::unsent_notice(error).to_owned(), FAILURE_MS);
+            show_notice(present::unsent_notice(&crate::intl(), error), FAILURE_MS);
         }
         request_frame();
     }
@@ -546,7 +548,7 @@ mod wasm_glue {
                 STATE.with_borrow_mut(|state| run_for(&mut state.quiet, QUIET_MS, on_quiet));
             }
             Some(Submitted::Unsent(error)) => {
-                show_notice(present::unsent_notice(error).to_owned(), FAILURE_MS);
+                show_notice(present::unsent_notice(&crate::intl(), error), FAILURE_MS);
             }
             Some(Submitted::Sent) | None => {}
         }
@@ -685,7 +687,10 @@ mod wasm_glue {
                 let action = presenter.card_action();
                 // A tile that cannot act already says why on its line.
                 if action == CardAction::Unset && touch.released && reach.can_act() {
-                    show_notice(present::NO_ACTION.to_owned(), NO_ACTION_MS);
+                    show_notice(
+                        format_lazy(&crate::intl(), &present::NO_ACTION),
+                        NO_ACTION_MS,
+                    );
                 }
                 fire_card_action(touch, action, delta_ms);
             }
@@ -716,7 +721,10 @@ mod wasm_glue {
         match (step, request) {
             (Step::Fired, Some(request)) => submit(request),
             (Step::ReleasedEarly, _) => {
-                show_notice("Released too early".to_owned(), RELEASED_EARLY_MS);
+                show_notice(
+                    present::released_early_notice(&crate::intl()),
+                    RELEASED_EARLY_MS,
+                );
             }
             (Step::Fired | Step::Nothing, _) => {}
         }
@@ -727,8 +735,10 @@ mod wasm_glue {
         }
     }
 
-    /// The tile for the followed entity, its skeleton while the entity loads, or why there is none.
+    /// The tile for the followed entity, its skeleton
+    /// while the entity loads, or why there is none.
     fn screen(room: Room) -> Screen {
+        let intl = crate::intl();
         let params = Params::current();
         let configured = params
             .name
@@ -739,7 +749,7 @@ mod wasm_glue {
         let name = configured.or(entity_id).unwrap_or(UNNAMED);
         let group = match present::group_of(entity_id) {
             Ok(group) => group,
-            Err(problem_now) => return problem(problem_now, name, room),
+            Err(problem_now) => return problem(&intl, problem_now, name, room),
         };
         let status = CLIENT.with_borrow(|client| client.as_ref().map(Client::status));
         STATE.with_borrow(|state| {
@@ -754,8 +764,10 @@ mod wasm_glue {
                 None => Following::Refused,
             };
             match present::showing(status, following) {
-                Showing::Problem(problem_now) => problem(problem_now, name, room),
-                Showing::Loading => Screen::Loading(group, present::loading(group, name, room)),
+                Showing::Problem(problem_now) => problem(&intl, problem_now, name, room),
+                Showing::Loading => {
+                    Screen::Loading(group, present::loading(&intl, group, name, room))
+                }
                 Showing::Entity(entity) => {
                     let precision = state
                         .followed
@@ -768,6 +780,7 @@ mod wasm_glue {
                         .and_then(|followed| followed.temperature_unit.as_ref())
                         .and_then(|watch| watch.shown);
                     let context = Context {
+                        intl,
                         pending: &state.pending,
                         gesture: &state.gesture,
                         name: configured
@@ -787,7 +800,7 @@ mod wasm_glue {
         })
     }
 
-    fn problem(problem: Problem, name: &str, room: Room) -> Screen {
-        Screen::Placeholder(present::problem(problem, name, room))
+    fn problem(intl: &Intl, problem: Problem, name: &str, room: Room) -> Screen {
+        Screen::Placeholder(present::problem(intl, problem, name, room))
     }
 }

@@ -39,15 +39,15 @@ A group whose domains differ in what they read and do, as the thermostats do, ke
 a submodule each, such as `present/thermostat/water_heater/`. Its `Kind` picks the submodule in `Kind::tile`, and the
 rows they share sit in the group module.
 
-A `Tile` gets a `Context`: what is pending, the gesture, the name, any notice, the `Reach`, the room and the end of a
-range the user selected. It builds its blocks with `enabled: context.can_act()`, its card action with
-`present::card_action`, which is `CardAction::Unset` with neither a tap nor a hold set, so the glue tells a touch on the
-card "No action set", or `CardAction::None` where it has none, and its card with `present::card`. The card says
-"Reconnecting…" or "Unavailable" in place of the state and drops its colour, so a tile handles neither itself.
-`present::showing` decides whether a frame shows the tile at all: until the entity's first state arrives, the glue draws
-the card `present::loading` makes with `Group::skeleton`, in the layout the group's tile takes, and any problem with
-`present::problem` on the `Card::centred` layout. A time on the line, such as a button's last press, is a `Line::Since`,
-which the host words in the device language and keeps current.
+A `Tile` gets a `Context`: the `Intl` its copy is worded through, what is pending, the gesture, the name, any notice,
+the `Reach`, the room and the end of a range the user selected. It builds its blocks with `enabled: context.can_act()`,
+its card action with `present::card_action`, which is `CardAction::Unset` with neither a tap nor a hold set, so the glue
+tells a touch on the card "No action set", or `CardAction::None` where it has none, and its card with `present::card`.
+The card says "Reconnecting…" or "Unavailable" in place of the state and drops its colour, so a tile handles neither
+itself. `present::showing` decides whether a frame shows the tile at all: until the entity's first state arrives, the
+glue draws the card `present::loading` makes with `Group::skeleton`, in the layout the group's tile takes, and any
+problem with `present::problem` on the `Card::centred` layout. A time on the line, such as a button's last press, is a
+`Line::Since`, which the host words in the device language and keeps current.
 
 A group with blocks lays them out with `Card::with_rows`, or with `Card::reading_over_rows` where a fullscreen card
 shows a reading large over them, as many rows as `Room::fit` finds the card has room for, each one control high: beside

@@ -154,11 +154,23 @@ pub enum Command {
 
 impl Command {
     /// Its chip's label, which the icon stands in for.
-    fn label(self) -> &'static str {
+    fn label(self, intl: &Intl) -> String {
         match self {
-            Self::Open => "Open",
-            Self::Stop => "Stop",
-            Self::Close => "Close",
+            Self::Open => format_message!(
+                intl,
+                default_message: "Open",
+                description: "Home Assistant Tile widget, the button that opens a cover or a valve, such as a blind, a garage door or a water valve; an icon stands in for it on the screen",
+            ),
+            Self::Stop => format_message!(
+                intl,
+                default_message: "Stop",
+                description: "Home Assistant Tile widget, the button that stops a cover or a valve while it moves, such as a blind or a garage door; an icon stands in for it on the screen",
+            ),
+            Self::Close => format_message!(
+                intl,
+                default_message: "Close",
+                description: "Home Assistant Tile widget, the button that closes a cover or a valve, such as a blind, a garage door or a water valve; an icon stands in for it on the screen",
+            ),
         }
     }
 }
@@ -399,10 +411,12 @@ impl State {
     }
 }
 
-/// A supported command, and whether it has something to do now: the frontend's `canOpen`, `canStop` and `canClose`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// A supported command, and whether it has something to do now:
+/// the frontend's `canOpen`, `canStop` and `canClose`.
+#[derive(Debug, Clone, PartialEq, Eq)]
 struct Offer {
     command: Command,
+    label: String,
     can_now: bool,
 }
 
@@ -432,6 +446,7 @@ impl Tile {
     /// `state` with a position the user asked for laid over it.
     #[must_use]
     pub fn new(state: &State, context: &Context) -> Self {
+        let intl = &context.intl;
         let kind = state.class.kind();
         let pending = context.pending;
         let commands: Vec<Offer> = kind
@@ -440,6 +455,7 @@ impl Tile {
             .filter(|command| state.supports(*command))
             .map(|command| Offer {
                 command,
+                label: command.label(intl),
                 can_now: state.can(command),
             })
             .collect();
@@ -504,7 +520,7 @@ impl Tile {
                 .commands
                 .iter()
                 .map(|offer| Chip {
-                    label: offer.command.label().to_owned(),
+                    label: offer.label.clone(),
                     icon: Some(self.class.command_icon(offer.command)),
                     accent: None,
                     enabled: self.can_act && offer.can_now,

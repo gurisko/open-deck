@@ -5,7 +5,7 @@ edition = "2024"
 license = "GPL-3.0-or-later"
 
 [package.metadata.nix]
-include = ["assets/**"]
+include = ["assets/**", "lang/*.json", "manifest.json"]
 
 # `lib` (native rlib) beside the wasm `cdylib`, so the gallery and the tests
 # can render the tile off-device.
