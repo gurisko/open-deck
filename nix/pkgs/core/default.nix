@@ -301,7 +301,15 @@ let
     out = [
       { src = ./scripts; dest = "bin"; }
       # `/run/current-profile/languages`, the first of `bmc_intl::packs::DEFAULT_ROOTS`.
-      { src = ../../../assets/intl/profile-languages; dest = "languages"; }
+      # A pack's Markdown is for its translators, and no device reads it.
+      {
+        src = builtins.path {
+          name = "profile-languages";
+          path = ../../../assets/intl/profile-languages;
+          filter = path: _type: !armv7Pkgs.lib.hasSuffix ".md" path;
+        };
+        dest = "languages";
+      }
     ];
     postBuild = ''
       chmod u+w $out/bin
@@ -382,12 +390,11 @@ let
     for file in cldr.postcard units.postcard info.json flag.svg flag.bin LICENSE LICENSE-unicode cldr.markers web.json; do
       test -f "${package}/languages/zh/$file"
     done
-    for file in cldr.postcard units.postcard flag.bin; do
-      if ${testBusybox}/bin/grep -q 'git-lfs.github.com/spec' "${package}/languages/zh/$file"; then
-        echo "languages/zh/$file is an LFS pointer, not the blob" >&2
-        exit 1
-      fi
-    done
+    # -R: every file here is a store symlink, which GNU grep -r would skip.
+    if ${testBusybox}/bin/grep -Rl '^version https://git-lfs\.github\.com/spec/' ${package}/languages/ >&2; then
+      echo "the files above are LFS pointers, not the blobs" >&2
+      exit 1
+    fi
     # The pack checker runs on the operator's computer; core carries none.
     test ! -e ${package}/bin/bmc-languages
     first="$(${testBusybox}/bin/printf '%s\n' "$signal" "$boundary" | ${testBusybox}/bin/sort | ${testBusybox}/bin/head -n 1)"
