@@ -40,7 +40,7 @@ const ACTION_GAP: f32 = 20.0;
 pub enum Connection<'a> {
     /// A Wi-Fi network, `None` while none is configured.
     Wifi(Option<&'a str>),
-    /// The setup network the Deck runs for a phone to join.
+    /// The setup network the Deck runs for another device to join.
     Setup(&'a str),
     Cable,
 }

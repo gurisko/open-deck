@@ -109,7 +109,7 @@ pub(super) fn header_row(header: &str, size: u32) -> Node {
 }
 
 /// The SETUP badge before a setup AP's SSID: what tells the user this is
-/// a network to join from a phone, not the one the device is on.
+/// a network to join from another device, not the one the device is on.
 pub(super) fn setup_badge(intl: &Intl, size: u32) -> Node {
     text(
         setup_badge_label(intl),

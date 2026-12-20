@@ -70,7 +70,7 @@ On the Deck it also opens Settings, where the alarms are managed.
 > web UI.
 
 - On the BMM101 and the round BFM100, a hold-to-confirm "Reconfigure Wi-Fi" button starts the Wi-Fi setup access point;
-  the tray then shows the setup network to join from a phone.
+  the tray then shows the setup network to join from another device.
 - On the Deck, Reconfigure Wi-Fi lives in Settings › Network, beside the network's details. A tap asks first, saying
   that setup will open on the screen; once setup starts the tray closes onto the setup screen, which offers to set up on
   the Deck or in a web browser. A setup that does not start says so in the question.
