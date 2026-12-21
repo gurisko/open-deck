@@ -195,7 +195,7 @@ impl NetworkPage<'_> {
             ),
             ReconfigureHint::Unavailable => format_message!(
                 intl,
-                default_message: "Not available on this Deck",
+                default_message: "Not available on this device",
                 description: "Settings › Network, under Reconfigure Wi-Fi on a Deck that cannot start Wi-Fi setup from here",
             ),
         };

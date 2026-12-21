@@ -324,6 +324,11 @@
     "translation": "Wi-Fi 设置已在屏幕上打开",
     "description": "Settings tray main page in Wi-Fi setup mode, under the SETUP badge: the setup waits on the device's own screen, behind Settings"
   },
+  "6MAwmqzrHG": {
+    "source": "Restart the device?",
+    "translation": "重启设备？",
+    "description": "Asked before Settings restarts the Deck, the question"
+  },
   "6bnJYkdHsy": {
     "source": "Delete alarm?",
     "translation": "删除闹钟？",
@@ -764,6 +769,11 @@
     "translation": "小组件软件包被拒绝：“{path}”超过了 {size} 的限制。",
     "description": "Error when a file in an uploaded widget package is too big; path is its path in the package; size is the largest size allowed, a number with the unit symbol B for bytes, such as 4,096 B"
   },
+  "JPfVIYKY5p": {
+    "source": "Not available on this device",
+    "translation": "此设备不支持",
+    "description": "Settings › Network, under Reconfigure Wi-Fi on a Deck that cannot start Wi-Fi setup from here"
+  },
   "JaclmV/9sO": {
     "source": "Must be an absolute path",
     "translation": "必须是绝对路径",
@@ -904,6 +914,11 @@
     "translation": "已无法跟踪升级，升级可能仍在进行。",
     "description": "Error when the device stopped seeing the progress of an upgrade it started"
   },
+  "Nr0QwHxni+": {
+    "source": "Not available on this device",
+    "translation": "此设备不支持",
+    "description": "Settings › System, under Restart on a Deck whose system cannot restart it from here"
+  },
   "O/OiMgIk4g": {
     "source": "Cannot check for upgrade: no packages are published for firmware {firmware} yet.",
     "translation": "无法检查升级：固件 {firmware} 的软件包尚未发布。",
@@ -978,6 +993,11 @@
     "source": "Failed to save the data collection setting!",
     "translation": "保存数据收集设置失败！",
     "description": "Error when the device could not store whether it may collect usage data"
+  },
+  "Q7pFERz0UQ": {
+    "source": "The device will shut down and start again.",
+    "translation": "设备将关机并重新启动。",
+    "description": "Asked before Settings restarts the Deck, under the question"
   },
   "Q8SgKnJKOg": {
     "source": "Widget package rejected: widget was built with WASM protocol v{package}, but this device supports only v{device}. Rebuild it with a matching SDK, or update the device if the widget's protocol is newer.",
@@ -1509,11 +1529,6 @@
     "translation": "连接",
     "description": "Device-info Wi-Fi setup, the button that joins the network typed into the form; keep it short"
   },
-  "cO2q6MNGXD": {
-    "source": "Not available on this Deck",
-    "translation": "此 Deck 不支持",
-    "description": "Settings › System, under Restart on a Deck whose system cannot restart it from here"
-  },
   "cPNcF89Mog": {
     "source": "No IP address assigned",
     "translation": "未分配 IP 地址",
@@ -1528,11 +1543,6 @@
     "source": "Widget package rejected: \"{path}\" is a symlink; the package may not contain symlinks.",
     "translation": "小组件软件包被拒绝：“{path}”是符号链接；软件包中不得包含符号链接。",
     "description": "Error on an uploaded widget package with a symbolic link in it; path is its path in the package"
-  },
-  "cZqcZaIhE2": {
-    "source": "Restart the Deck?",
-    "translation": "重启 Deck？",
-    "description": "Asked before Settings restarts the Deck, the question"
   },
   "ccL4Ft7EDs": {
     "source": "Continue setup",
@@ -1569,20 +1579,10 @@
     "translation": "重启",
     "description": "Settings tray, label under the restart button"
   },
-  "ddjBqgy8qw": {
-    "source": "Not available on this Deck",
-    "translation": "此 Deck 不支持",
-    "description": "Settings › Network, under Reconfigure Wi-Fi on a Deck that cannot start Wi-Fi setup from here"
-  },
   "dfahNQHOhF": {
     "source": "Switching to the Ethernet cable...",
     "translation": "正在切换到网线…",
     "description": "Device-info title while a device redoing its Wi-Fi gives up its setup network and continues over its Ethernet cable"
-  },
-  "dh8asj/2l4": {
-    "source": "The Deck will shut down and start again.",
-    "translation": "Deck 将关机并重新启动。",
-    "description": "Asked before Settings restarts the Deck, under the question"
   },
   "dnBRMZe2Go": {
     "source": "hold {seconds, plural, one {{seconds} second} other {{seconds} seconds}}",
