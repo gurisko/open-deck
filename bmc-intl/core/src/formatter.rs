@@ -27,7 +27,7 @@ use std::sync::Arc;
 use bmc_intl_figure::{Affixed, Figure, ListText};
 use bmc_shared_time::time::{DateFormat, DateLayout, TimeSystem};
 use bmc_shared_utils::number_format::{NumberFormat, NumberStyle};
-use bmc_shared_utils::typography::ENDASH;
+use bmc_shared_utils::typography::{ENDASH, NBSP};
 use bmc_ui::TextTransform;
 use chrono::{Datelike as _, NaiveDate, NaiveTime};
 use formatjs_icu_messageformat::{Locale, Part};
@@ -332,12 +332,35 @@ impl Intl {
             .unwrap_or_default()
     }
 
-    /// `count` of `unit` alone, abbreviated: "30s".
+    /// `count` of `unit` alone, abbreviated: "30s", the two kept on one line.
     /// Spelled out, a count can decline with the words around it, so that is left to whole messages.
     #[must_use]
     pub fn time_count(&self, count: u64, unit: TimeUnit) -> String {
         self.by_quantities(|quantities| quantities.count(count, unit))
             .unwrap_or_default()
+    }
+
+    /// The counts of one span, each as [`Self::time_count`] writes it,
+    /// joined as [`Self::unit_list`] joins them: "9h 30m", Chinese "9小时30分钟".
+    #[must_use]
+    pub fn time_span(&self, counts: &[(u64, TimeUnit)]) -> String {
+        let written = counts
+            .iter()
+            .map(|&(count, unit)| self.time_count(count, unit))
+            .collect::<Vec<_>>();
+        let list = self.unit_list(&written);
+        if list.after.len() != written.len() {
+            tracing::warn!(language = %self.language, ?counts, "a span's unit list does not match its counts");
+            return written.join(NBSP);
+        }
+        written
+            .iter()
+            .zip(&list.after)
+            .fold(list.before, |mut span, (count, after)| {
+                span.push_str(count);
+                span.push_str(after);
+                span
+            })
     }
 
     /// `figure` as this language writes it, its digits and signs by `numbers`.

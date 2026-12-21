@@ -833,8 +833,8 @@ impl PartsWrite for Literals {
     }
 }
 
-/// A language's spacing in a figure, each plain space swapped for one no line breaks at.
-fn gap(space: &str) -> String {
+/// A language's spacing, each plain space swapped for one no line breaks at.
+pub(crate) fn gap(space: &str) -> String {
     space.replace(' ', NBSP)
 }
 

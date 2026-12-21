@@ -314,11 +314,6 @@
     "translation": "无网络连接",
     "description": "Device-info title when the boot connect over the Ethernet cable got no address"
   },
-  "62xcXwpGep": {
-    "source": "{primary} {secondary}",
-    "translation": "{primary}{secondary}",
-    "description": "Relative time, the two segments side by side: 7m 30s"
-  },
   "66OsX/Rmz7": {
     "source": "Restarting…",
     "translation": "正在重启…",
@@ -473,11 +468,6 @@
     "source": "Continue with defaults",
     "translation": "使用默认设置继续",
     "description": "Device-info setup, a button on the settings step that finishes the setup on the device itself, keeping the settings it already has, instead of in a web browser; keep it short"
-  },
-  "BD5it9Z4Fq": {
-    "source": "{hours} {minutes}",
-    "translation": "{hours}{minutes}",
-    "description": "A span of hours and minutes, both abbreviated, such as 9h 30m; the order may change"
   },
   "BMkojZoTtL": {
     "source": "Settings",
@@ -1973,11 +1963,6 @@
     "source": "Rebooting",
     "translation": "正在重启",
     "description": "Upgrade overlay title while the device restarts into the upgrade"
-  },
-  "nQBiEek1ql": {
-    "source": "{days} {hours}",
-    "translation": "{days}{hours}",
-    "description": "A span of days and hours, both abbreviated, such as 1d 8h; the order may change"
   },
   "nRSS5SujIl": {
     "source": "Saving…",

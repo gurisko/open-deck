@@ -247,7 +247,7 @@ impl QuantityFormats {
             Some(digits) => digits.format(&Decimal::from(count)).to_string(),
             None => count.to_string(),
         };
-        Some(pattern.replace("{0}", &count))
+        Some(figures::gap(&pattern.replace("{0}", &count)))
     }
 
     /// The plural a number written as `number` takes: `1` one, but `1.0` other in English.

@@ -20,6 +20,7 @@
 
 use std::path::{Path, PathBuf};
 
+use bmc_shared_utils::typography::NBSP;
 use bmc_ui::{FontWeight, Span};
 use formatjs_icu_messageformat::Locale;
 
@@ -1134,6 +1135,18 @@ fn english_writes_units_from_the_base_data() {
 }
 
 #[test]
+fn a_time_span_joins_its_counts_where_no_line_breaks() {
+    let english = Translations::load(&[]).0.formatter(Language::EN_GB);
+    assert_eq!(
+        [
+            english.time_span(&[(9, TimeUnit::Hour), (30, TimeUnit::Minute)]),
+            english.time_span(&[(9, TimeUnit::Hour)]),
+        ],
+        [format!("9h{NBSP}30m"), "9h".to_owned()]
+    );
+}
+
+#[test]
 fn a_language_without_a_pack_words_time_in_english() -> R {
     let czech = Translations::load(&[]).0.formatter(Language::parse("cs")?);
     assert_eq!(
@@ -1469,8 +1482,9 @@ fn a_later_roots_units_stand_over_earlier_ones_and_a_broken_one_stands_over_none
     );
     assert_eq!(
         five_minutes(&translations, Language::ZH),
-        "5 later",
-        "the later root's units stand over the profile's, the broken last root takes nothing"
+        format!("5{NBSP}later"),
+        "the later root's units stand over the profile's, the broken last root takes nothing, \
+         and the count keeps to its unit"
     );
 }
 
