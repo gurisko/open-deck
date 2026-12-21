@@ -1055,7 +1055,7 @@ describe('editing a placed widget', () => {
 });
 
 describe('the add control at capacity', () => {
-    const SLOTS_FULL_TITLE = 'All widget slots are in use';
+    const LIMIT_WARNING_ADVICE = 'Turn off or delete a scene to make room before adding another.';
 
     function addSlotButton(container: HTMLElement): HTMLButtonElement {
         const btn = container.querySelector<HTMLButtonElement>(`[id^="${WIDGET_ID_PREFIX}"][id$="-add"]`);
@@ -1068,7 +1068,7 @@ describe('the add control at capacity', () => {
 
         await screen.findByText('Running widgets: 56 / 56');
 
-        expect(document.body.textContent).toContain(SLOTS_FULL_TITLE);
+        expect(document.body.textContent).toContain(LIMIT_WARNING_ADVICE);
         expect(addSlotButton(container).hasAttribute('disabled')).toBe(true);
     });
 
@@ -1080,7 +1080,7 @@ describe('the add control at capacity', () => {
 
         await screen.findByText('Running widgets: 55 / 56');
 
-        expect(document.body.textContent).not.toContain(SLOTS_FULL_TITLE);
+        expect(document.body.textContent).not.toContain(LIMIT_WARNING_ADVICE);
         expect(addSlotButton(container).hasAttribute('disabled')).toBe(false);
     });
 
@@ -1094,7 +1094,7 @@ describe('the add control at capacity', () => {
 
         await screen.findByText('Edit Combined Scene');
 
-        expect(document.body.textContent).not.toContain(SLOTS_FULL_TITLE);
+        expect(document.body.textContent).not.toContain(LIMIT_WARNING_ADVICE);
         expect(addSlotButton(container).hasAttribute('disabled')).toBe(false);
     });
 });

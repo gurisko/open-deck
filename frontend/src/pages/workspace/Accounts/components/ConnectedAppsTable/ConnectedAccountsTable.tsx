@@ -76,12 +76,19 @@ class View extends Component<Props> {
 
         const $type: DataTableHeader<TableCol> = {
             key: 'type',
-            header: formatMessage({ defaultMessage: 'Type' }),
+            header: formatMessage({
+                defaultMessage: 'Type',
+                description:
+                    'Service an account holds credentials for, as the choice heading in the account dialog and a column of the connected accounts table',
+            }),
             align: 'start',
         };
         const $name: DataTableHeader<TableCol> = {
             key: 'name',
-            header: formatMessage({ defaultMessage: 'Account' }),
+            header: formatMessage({
+                defaultMessage: 'Account',
+                description: "Column of the connected accounts table holding each account's name",
+            }),
             align: 'start',
         };
         const $createdAt: DataTableHeader<TableCol> = {
@@ -91,7 +98,10 @@ class View extends Component<Props> {
         };
         const $actions: DataTableHeader<TableCol> = {
             key: 'actions',
-            header: formatMessage({ defaultMessage: 'Action' }),
+            header: formatMessage({
+                defaultMessage: 'Actions',
+                description: 'Heading over the buttons that act on a list row, such as Edit and Delete',
+            }),
             align: 'end',
         };
 
@@ -104,7 +114,14 @@ class View extends Component<Props> {
         const { accounts, onEdit, onDelete, layout, intl } = this.props;
 
         return accounts.map((x, index) => {
-            const editName: string = intl.formatMessage({ defaultMessage: 'Edit {account}' }, { account: x.name });
+            const editName: string = intl.formatMessage(
+                {
+                    defaultMessage: 'Edit {account}',
+                    description:
+                        "Tooltip and screen-reader name of the edit button in a connected account's row; account is the account's name",
+                },
+                { account: x.name },
+            );
             const editProps = {
                 id: $('edit', index + 1),
                 size: 'sm',
@@ -119,7 +136,10 @@ class View extends Component<Props> {
                     {...editProps}
                     key="edit"
                     aria-label={editName}
-                    children={intl.formatMessage({ defaultMessage: 'Edit' })}
+                    children={intl.formatMessage({
+                        defaultMessage: 'Edit',
+                        description: 'Button in a list row that opens its item for editing',
+                    })}
                 />
             );
 
@@ -143,7 +163,14 @@ class View extends Component<Props> {
                                 kind="secondary"
                                 icon={IconDelete}
                                 hasIconOnly
-                                title={intl.formatMessage({ defaultMessage: 'Delete {account}' }, { account: x.name })}
+                                title={intl.formatMessage(
+                                    {
+                                        defaultMessage: 'Delete {account}',
+                                        description:
+                                            "Tooltip of the delete button in a connected account's row; account is the account's name",
+                                    },
+                                    { account: x.name },
+                                )}
                                 tooltipPosition="left"
                                 onClick={() => onDelete(x)}
                             />

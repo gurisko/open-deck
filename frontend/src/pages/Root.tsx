@@ -140,7 +140,12 @@ class View extends Component<Props, State> {
                 defaultMessage: 'Confirm',
                 description: 'Confirmation dialog button when the dialog names no action of its own',
             });
-        const labelCancel = firstEntry?.cancelLabel ?? formatMessage({ defaultMessage: 'Cancel' });
+        const labelCancel =
+            firstEntry?.cancelLabel ??
+            formatMessage({
+                defaultMessage: 'Cancel',
+                description: "Button that cancels a dialog, an action in progress or a table's row selection",
+            });
 
         const confirm = () => firstEntry?.confirm?.();
         const cancel = () => firstEntry?.cancel();

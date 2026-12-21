@@ -59,8 +59,25 @@ export function PackageChanges({ changes }: PackageChangesProps) {
 
     // Distinguish the two "empty side" operations from each other and from a
     // muted "no data" — a missing `from` is a fresh install, a missing `to` a removal.
-    const newLabel = <span className={css.operation} children={formatMessage({ defaultMessage: 'new' })} />;
-    const removedLabel = <span className={css.operation} children={formatMessage({ defaultMessage: 'removed' })} />;
+    const newLabel = (
+        <span
+            className={css.operation}
+            children={formatMessage({
+                defaultMessage: 'new',
+                description:
+                    "Package change in an upgrade's list, in place of the old version: the package is newly installed",
+            })}
+        />
+    );
+    const removedLabel = (
+        <span
+            className={css.operation}
+            children={formatMessage({
+                defaultMessage: 'removed',
+                description: "Package change in an upgrade's list, in place of the new version: the package is removed",
+            })}
+        />
+    );
 
     return (
         <table className={css.table}>

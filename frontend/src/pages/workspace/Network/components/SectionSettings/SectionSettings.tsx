@@ -169,14 +169,33 @@ class View extends Component<Props, State> {
     get #txt() {
         const { formatMessage } = this.props.intl;
         return {
-            security: formatMessage({ defaultMessage: 'Security' }),
-            network: formatMessage({ defaultMessage: 'Network' }),
+            security: formatMessage({
+                defaultMessage: 'Security',
+                description:
+                    'Wi-Fi encryption type, the field label in the dialog for joining a network that is not listed',
+            }),
+            network: formatMessage({
+                defaultMessage: 'Network',
+                description:
+                    'The Wi-Fi network the device is on, as a setting title on the network page and the name of its network picker',
+            }),
             password: formatMessage({ defaultMessage: 'Password' }),
 
             // Action words
-            refresh: formatMessage({ defaultMessage: 'Refresh' }),
-            cancel: formatMessage({ defaultMessage: 'Cancel' }),
-            join: formatMessage({ defaultMessage: 'Join' }),
+            refresh: formatMessage({
+                defaultMessage: 'Refresh',
+                description:
+                    'Tooltip of the button beside the Wi-Fi network picker on the network page that scans for networks again',
+            }),
+            cancel: formatMessage({
+                defaultMessage: 'Cancel',
+                description: "Button that cancels a dialog, an action in progress or a table's row selection",
+            }),
+            join: formatMessage({
+                defaultMessage: 'Join',
+                description:
+                    'Submit button of the dialog for a Wi-Fi network that is not listed, connecting the device to it',
+            }),
 
             // Validation
             requiredField: formatMessage({
@@ -185,14 +204,27 @@ class View extends Component<Props, State> {
             }),
 
             // Wifi
-            wifi: formatMessage({ defaultMessage: 'Wi-Fi' }),
-            ssid: formatMessage({ defaultMessage: 'SSID' }),
-            other: formatMessage({ defaultMessage: 'Other…' }),
+            ssid: formatMessage({
+                defaultMessage: 'SSID',
+                description:
+                    "Field label for the Wi-Fi network's name in the dialog for joining a network that is not listed",
+            }),
+            other: formatMessage({
+                defaultMessage: 'Other…',
+                description:
+                    'Last item of the Wi-Fi network picker on the network page, opening a dialog to enter a network that is not listed',
+            }),
             selectWifiNetwork: formatMessage({ defaultMessage: 'Select a Wi-Fi Network…' }),
 
-            connecting: formatMessage({ defaultMessage: 'Connecting…' }),
             connectingElement: (
-                <InlineLoading status="active" description={formatMessage({ defaultMessage: 'Connecting…' })} />
+                <InlineLoading
+                    status="active"
+                    description={formatMessage({
+                        defaultMessage: 'Connecting…',
+                        description:
+                            "Label beside the spinner on a Wi-Fi dialog's submit button while the device joins the network",
+                    })}
+                />
             ),
 
             scanningElement: (
@@ -356,7 +388,15 @@ class View extends Component<Props, State> {
                 // Close
                 onRequestClose={wifiIsConnecting ? undefined : this.#wifiManualEntryDialogToggle}
                 onSecondarySubmit={wifiIsConnecting ? undefined : this.#wifiManualEntryDialogToggle}
-                secondaryButtonText={wifiIsConnecting ? undefined : formatMessage({ defaultMessage: 'Cancel' })}
+                secondaryButtonText={
+                    wifiIsConnecting
+                        ? undefined
+                        : formatMessage({
+                              defaultMessage: 'Cancel',
+                              description:
+                                  "Button that cancels a dialog, an action in progress or a table's row selection",
+                          })
+                }
                 // Submit
                 onRequestSubmit={this.#wifiManualEntryDialogSubmit}
                 primaryButtonDisabled={wifiIsConnecting}
@@ -473,7 +513,10 @@ class View extends Component<Props, State> {
 
         const txt = this.#txt;
         const title = intl.formatMessage(
-            { defaultMessage: 'Password for {ssid}' },
+            {
+                defaultMessage: 'Password for {ssid}',
+                description: "Title of the dialog asking for a Wi-Fi network's password; ssid is the network's name",
+            },
             {
                 ssid: <code key="ssid">{wifiCell?.ssid || pb.notAvailable(intl)}</code>,
             },
@@ -638,7 +681,14 @@ class View extends Component<Props, State> {
         return (
             <Form className={css.root}>
                 <FieldSet title={null}>
-                    <Field title={formatMessage({ defaultMessage: 'Status' })} children={this.#renderStats()} />
+                    <Field
+                        title={formatMessage({
+                            defaultMessage: 'Status',
+                            description:
+                                'Setting title on the network page above the details of the current connection',
+                        })}
+                        children={this.#renderStats()}
+                    />
 
                     {hostname != null ? (
                         <Field title={formatMessage({ defaultMessage: 'Hostname' })} disabled={hostname.disabled}>
@@ -657,7 +707,14 @@ class View extends Component<Props, State> {
                     ) : null}
 
                     {this.props.wifi != null ? (
-                        <Field title={formatMessage({ defaultMessage: 'Network' })} children={this.#renderWifi()} />
+                        <Field
+                            title={formatMessage({
+                                defaultMessage: 'Network',
+                                description:
+                                    'The Wi-Fi network the device is on, as a setting title on the network page and the name of its network picker',
+                            })}
+                            children={this.#renderWifi()}
+                        />
                     ) : null}
 
                     {/*

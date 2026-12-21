@@ -150,7 +150,12 @@ class View extends Component<Props> {
 
         return (
             <Form className={css.root}>
-                <FieldSet title={intl.formatMessage({ defaultMessage: 'Brightness' })}>
+                <FieldSet
+                    title={intl.formatMessage({
+                        defaultMessage: 'Brightness',
+                        description: 'Section heading in the display settings above the screen brightness slider',
+                    })}
+                >
                     <Field
                         title={intl.formatMessage({ defaultMessage: 'Screen Brightness' })}
                         disabled={brightness.disabled}
@@ -219,7 +224,11 @@ class View extends Component<Props> {
                     </Field>
 
                     <Field
-                        title={intl.formatMessage({ defaultMessage: 'Screen Auto-Off' })}
+                        title={intl.formatMessage({
+                            defaultMessage: 'Screen Auto-Off',
+                            description:
+                                'Setting title in the night mode section: turn the screen off after a while without a touch',
+                        })}
                         description={intl.formatMessage({
                             defaultMessage:
                                 'Turn off the screen after a period of inactivity during night mode. Touch to wake.',

@@ -171,7 +171,11 @@ class View extends Component<Props, State> {
     get #txt() {
         const { formatMessage } = this.props.intl;
         return {
-            title: formatMessage({ defaultMessage: 'Edit Combined Scene' }),
+            title: formatMessage({
+                defaultMessage: 'Edit Combined Scene',
+                description:
+                    'Title of the page editing a combined scene, a screen of several widgets laid out together',
+            }),
         };
     }
 
@@ -865,8 +869,15 @@ class View extends Component<Props, State> {
             danger: true,
             title: intl.formatMessage({ defaultMessage: 'Delete Scene' }),
             message: intl.formatMessage({ defaultMessage: 'Are you sure you want to delete this scene?' }),
-            confirmLabel: intl.formatMessage({ defaultMessage: 'Delete' }),
-            cancelLabel: intl.formatMessage({ defaultMessage: 'Cancel' }),
+            confirmLabel: intl.formatMessage({
+                defaultMessage: 'Delete',
+                description:
+                    'Button that deletes: the delete icon in an alarm row, and the confirm button of the dialogs deleting an alarm or a scene',
+            }),
+            cancelLabel: intl.formatMessage({
+                defaultMessage: 'Cancel',
+                description: "Button that cancels a dialog, an action in progress or a table's row selection",
+            }),
         });
         if (!answer) return;
 
@@ -959,7 +970,11 @@ class View extends Component<Props, State> {
                         <ButtonGroup spaced className={css.footer}>
                             <Button
                                 id={$('done')}
-                                children={intl.formatMessage({ defaultMessage: 'Done' })}
+                                children={intl.formatMessage({
+                                    defaultMessage: 'Done',
+                                    description:
+                                        'Button that finishes editing: closes the widget settings dialog, or leaves the combined-scene editor for the display page',
+                                })}
                                 onClick={this.#goBack}
                             />
                             <Button

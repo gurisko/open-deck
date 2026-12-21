@@ -159,7 +159,10 @@ class View extends Component<Props> {
                     <SceneOverviewRowSkeleton rowCount={3} className={css.skeleton} />
                     <h1
                         className={css.title}
-                        children={intl.formatMessage({ defaultMessage: 'No “Display widget” yet' })}
+                        children={intl.formatMessage({
+                            defaultMessage: 'No scenes yet',
+                            description: 'Heading on the display page while the device has no scenes',
+                        })}
                     />
                 </div>
             );

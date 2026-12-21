@@ -1591,7 +1591,7 @@ fn parse_scene_cycling_transition(
             Err(ConnectError::invalid_argument(format_message!(
                 intl,
                 default_message: "Choose a transition effect",
-                description: "Error when saving widget cycling with no transition between widgets",
+                description: "Error when saving scene cycling with no transition between scenes",
             )))
         }
         EnumValue::Unknown(value) => {
@@ -1599,7 +1599,7 @@ fn parse_scene_cycling_transition(
             Err(ConnectError::invalid_argument(format_message!(
                 intl,
                 default_message: "This device does not support that transition effect.",
-                description: "Error when saving widget cycling with a transition this firmware does not know",
+                description: "Error when saving scene cycling with a transition this firmware does not know",
             )))
         }
     }
@@ -2171,8 +2171,8 @@ impl GrpcSceneManagementService for SceneManagementService {
         let cycling = request.scene_cycling.as_option().ok_or_else(|| {
             ConnectError::invalid_argument(format_message!(
                 intl,
-                default_message: "The widget cycling settings are missing!",
-                description: "Error when saving widget cycling with no settings in the request",
+                default_message: "The scene cycling settings are missing!",
+                description: "Error when saving scene cycling with no settings in the request",
             ))
         })?;
 

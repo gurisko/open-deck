@@ -59,53 +59,134 @@ const STEPS: Record<UpgradeShape, StepDef[]> = {
     firmware: [
         {
             id: 'fw-download',
-            label: formatMessage => formatMessage({ defaultMessage: 'Downloading' }),
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Downloading',
+                    description:
+                        'Upgrade progress step, a row of the stepper while the system upgrades: downloading the firmware or the packages',
+                }),
             isDownload: true,
         },
-        { id: 'fw-verify', label: formatMessage => formatMessage({ defaultMessage: 'Verifying' }), isDownload: false },
-        { id: 'fw-apply', label: formatMessage => formatMessage({ defaultMessage: 'Applying' }), isDownload: false },
+        {
+            id: 'fw-verify',
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Verifying',
+                    description:
+                        'Upgrade progress step, a row of the stepper while the system upgrades: checking the downloaded firmware or packages',
+                }),
+            isDownload: false,
+        },
+        {
+            id: 'fw-apply',
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Applying',
+                    description:
+                        'Upgrade progress step, a row of the stepper while the system upgrades: installing the new firmware',
+                }),
+            isDownload: false,
+        },
     ],
     package: [
         {
             id: 'pkg-realize',
-            label: formatMessage => formatMessage({ defaultMessage: 'Downloading' }),
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Downloading',
+                    description:
+                        'Upgrade progress step, a row of the stepper while the system upgrades: downloading the firmware or the packages',
+                }),
             isDownload: true,
         },
-        { id: 'pkg-verify', label: formatMessage => formatMessage({ defaultMessage: 'Verifying' }), isDownload: false },
-        { id: 'pkg-build', label: formatMessage => formatMessage({ defaultMessage: 'Building' }), isDownload: false },
+        {
+            id: 'pkg-verify',
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Verifying',
+                    description:
+                        'Upgrade progress step, a row of the stepper while the system upgrades: checking the downloaded firmware or packages',
+                }),
+            isDownload: false,
+        },
+        {
+            id: 'pkg-build',
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Building',
+                    description:
+                        'Upgrade progress step, a row of the stepper while the system upgrades: preparing the downloaded packages for use',
+                }),
+            isDownload: false,
+        },
         {
             id: 'pkg-activate',
-            label: formatMessage => formatMessage({ defaultMessage: 'Activating' }),
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Activating',
+                    description:
+                        'Upgrade progress step, a row of the stepper while the system upgrades: switching the device over to the new packages',
+                }),
             isDownload: false,
         },
     ],
     combined: [
         {
             id: 'fw-download',
-            label: formatMessage => formatMessage({ defaultMessage: 'Downloading firmware' }),
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Downloading firmware',
+                    description: 'Upgrade progress step, a row of the stepper while the system upgrades',
+                }),
             isDownload: true,
         },
         {
             id: 'fw-verify',
-            label: formatMessage => formatMessage({ defaultMessage: 'Verifying firmware' }),
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Verifying firmware',
+                    description: 'Upgrade progress step, a row of the stepper while the system upgrades',
+                }),
             isDownload: false,
         },
         {
             id: 'pkg-realize',
-            label: formatMessage => formatMessage({ defaultMessage: 'Downloading packages' }),
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Downloading packages',
+                    description: 'Upgrade progress step, a row of the stepper while the system upgrades',
+                }),
             isDownload: true,
         },
         {
             id: 'pkg-verify',
-            label: formatMessage => formatMessage({ defaultMessage: 'Verifying packages' }),
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Verifying packages',
+                    description: 'Upgrade progress step, a row of the stepper while the system upgrades',
+                }),
             isDownload: false,
         },
         {
             id: 'pkg-build',
-            label: formatMessage => formatMessage({ defaultMessage: 'Building packages' }),
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Building packages',
+                    description:
+                        'Upgrade progress step, a row of the stepper while the system upgrades: preparing the downloaded packages for use',
+                }),
             isDownload: false,
         },
-        { id: 'fw-apply', label: formatMessage => formatMessage({ defaultMessage: 'Applying' }), isDownload: false },
+        {
+            id: 'fw-apply',
+            label: formatMessage =>
+                formatMessage({
+                    defaultMessage: 'Applying',
+                    description:
+                        'Upgrade progress step, a row of the stepper while the system upgrades: installing the new firmware',
+                }),
+            isDownload: false,
+        },
     ],
 };
 
@@ -212,7 +293,11 @@ export function UpgradeStepper(props: UpgradeStepperProps) {
                 <InlineLoading
                     className={css.finishing}
                     status="active"
-                    description={formatMessage({ defaultMessage: 'Finishing up…' })}
+                    description={formatMessage({
+                        defaultMessage: 'Finishing up…',
+                        description:
+                            'Label beside a spinner under the upgrade stepper once every step is done, while the device settles',
+                    })}
                 />
             ) : null}
         </>
@@ -259,10 +344,21 @@ function ActiveDetail({
                 const elapsed = Math.max(0, Math.floor(Date.now() / 1e3) - startTime);
                 const text = bytes
                     ? formatMessage(
-                          { defaultMessage: '{done} downloaded' },
+                          {
+                              defaultMessage: '{done} downloaded',
+                              description:
+                                  'Live detail under a running upgrade download of unknown size; done is the amount downloaded so far, such as 12.4 MB',
+                          },
                           { done: size(Number(bytes.downloadedBytes)) },
                       )
-                    : formatMessage({ defaultMessage: '{elapsed}s elapsed' }, { elapsed });
+                    : formatMessage(
+                          {
+                              defaultMessage: '{elapsed}s elapsed',
+                              description:
+                                  'Live detail under the running upgrade step; elapsed is how many seconds the step has run, a plain integer',
+                          },
+                          { elapsed },
+                      );
                 return <span className={css.sub} children={text} />;
             }}
         />

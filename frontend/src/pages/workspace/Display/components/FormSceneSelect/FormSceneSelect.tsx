@@ -72,38 +72,82 @@ function categoryLabel(intl: IntlShape, category: pb.WidgetCategory): string {
     const { formatMessage } = intl;
     switch (category) {
         case pb.WidgetCategory.MINING:
-            return formatMessage({ defaultMessage: 'Mining' });
+            return formatMessage({
+                defaultMessage: 'Mining',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: Bitcoin mining, such as miners, pools and the block height',
+            });
 
         case pb.WidgetCategory.FINANCE:
-            return formatMessage({ defaultMessage: 'Finance' });
+            return formatMessage({
+                defaultMessage: 'Finance',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: prices and markets, such as stock and coin tickers',
+            });
 
         case pb.WidgetCategory.CLOCK:
-            return formatMessage({ defaultMessage: 'Clock' });
+            return formatMessage({
+                defaultMessage: 'Clock',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: clocks showing the time',
+            });
 
         case pb.WidgetCategory.WEATHER:
-            return formatMessage({ defaultMessage: 'Weather' });
+            return formatMessage({
+                defaultMessage: 'Weather',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: weather conditions and forecasts',
+            });
 
         case pb.WidgetCategory.CALENDAR:
-            return formatMessage({ defaultMessage: 'Calendar' });
+            return formatMessage({
+                defaultMessage: 'Calendar',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: dates and days, such as name days',
+            });
 
         case pb.WidgetCategory.SPACE:
-            return formatMessage({ defaultMessage: 'Space' });
+            return formatMessage({
+                defaultMessage: 'Space',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: outer space, such as rocket launches and the space station',
+            });
 
         case pb.WidgetCategory.MEDIA:
-            return formatMessage({ defaultMessage: 'Media' });
+            return formatMessage({
+                defaultMessage: 'Media',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: pictures, photos and media playback',
+            });
 
         case pb.WidgetCategory.KNOWLEDGE:
-            return formatMessage({ defaultMessage: 'Knowledge' });
+            return formatMessage({
+                defaultMessage: 'Knowledge',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: facts and things to learn',
+            });
 
         case pb.WidgetCategory.SPORTS:
-            return formatMessage({ defaultMessage: 'Sports' });
+            return formatMessage({
+                defaultMessage: 'Sports',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: sports results and schedules',
+            });
 
         case pb.WidgetCategory.UTILITY:
-            return formatMessage({ defaultMessage: 'Utility' });
+            return formatMessage({
+                defaultMessage: 'Utility',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: practical tools, such as smart-home controls',
+            });
 
         case pb.WidgetCategory.MISC:
         case pb.WidgetCategory.UNSPECIFIED:
-            return formatMessage({ defaultMessage: 'Other' });
+            return formatMessage({
+                defaultMessage: 'Other',
+                description:
+                    'Widget category, a filter button and section heading in the add-widget picker: widgets of no other category',
+            });
 
         default:
             return assertUnreachable(category, 'widget category');

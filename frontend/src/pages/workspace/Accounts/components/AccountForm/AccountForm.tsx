@@ -80,7 +80,11 @@ export function AccountForm(props: AccountFormProps) {
                 // externally (same workaround as the display size selector).
                 key={`${$('type')}-${type.value ?? ''}`}
                 name={$('type')}
-                legendText={formatMessage({ defaultMessage: 'Type' })}
+                legendText={formatMessage({
+                    defaultMessage: 'Type',
+                    description:
+                        'Service an account holds credentials for, as the choice heading in the account dialog and a column of the connected accounts table',
+                })}
                 orientation="vertical"
                 value={type.value ?? undefined}
                 onChange={value => type.onChange?.(String(value))}

@@ -67,7 +67,10 @@ export function wifiEncryptionTypeToString(intl: IntlShape, x?: null | pb.Encryp
             return null;
 
         case pb.EncryptionType.NONE:
-            return formatMessage({ defaultMessage: 'None' });
+            return formatMessage({
+                defaultMessage: 'None',
+                description: 'Wi-Fi encryption type option: an open network with no password',
+            });
 
         case pb.EncryptionType.WEP:
             return formatMessage({ defaultMessage: 'WEP' });
@@ -128,25 +131,88 @@ export function weekdayToString(intl: IntlShape, x?: null | pb.Weekday, long?: b
             return null;
 
         case pb.Weekday.MONDAY:
-            return long ? formatMessage({ defaultMessage: 'Monday' }) : formatMessage({ defaultMessage: 'Mon' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Monday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Mon',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.TUESDAY:
-            return long ? formatMessage({ defaultMessage: 'Tuesday' }) : formatMessage({ defaultMessage: 'Tue' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Tuesday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Tue',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.WEDNESDAY:
-            return long ? formatMessage({ defaultMessage: 'Wednesday' }) : formatMessage({ defaultMessage: 'Wed' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Wednesday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Wed',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.THURSDAY:
-            return long ? formatMessage({ defaultMessage: 'Thursday' }) : formatMessage({ defaultMessage: 'Thu' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Thursday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Thu',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.FRIDAY:
-            return long ? formatMessage({ defaultMessage: 'Friday' }) : formatMessage({ defaultMessage: 'Fri' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Friday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Fri',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.SATURDAY:
-            return long ? formatMessage({ defaultMessage: 'Saturday' }) : formatMessage({ defaultMessage: 'Sat' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Saturday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Sat',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.SUNDAY:
-            return long ? formatMessage({ defaultMessage: 'Sunday' }) : formatMessage({ defaultMessage: 'Sun' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Sunday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Sun',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         default:
             assertUnreachable(x, 'weekday');
@@ -158,9 +224,21 @@ export function weekdayListToString(intl: IntlShape, x: Maybe<pb.Weekday[]>, fir
     const { formatMessage } = intl;
     const unique: pb.Weekday[] = Array.from(new Set(x.filter(Boolean))).sort();
 
-    if (isEqual(unique, weekdayOptionsAll)) return formatMessage({ defaultMessage: 'All days' });
-    if (isEqual(unique, weekdayOptionsWeek)) return formatMessage({ defaultMessage: 'Weekdays' });
-    if (isEqual(unique, weekdayOptionsWeekend)) return formatMessage({ defaultMessage: 'Weekends' });
+    if (isEqual(unique, weekdayOptionsAll))
+        return formatMessage({
+            defaultMessage: 'All days',
+            description: 'Alarm repeat days, in the alarms table and the delete confirmation: every day of the week',
+        });
+    if (isEqual(unique, weekdayOptionsWeek))
+        return formatMessage({
+            defaultMessage: 'Weekdays',
+            description: 'Alarm repeat days, in the alarms table and the delete confirmation: Monday to Friday',
+        });
+    if (isEqual(unique, weekdayOptionsWeekend))
+        return formatMessage({
+            defaultMessage: 'Weekends',
+            description: 'Alarm repeat days, in the alarms table and the delete confirmation: Saturday and Sunday',
+        });
     return weekdaysFrom(first)
         .filter(x => unique.includes(x))
         .map(x => weekdayToString(intl, x))
@@ -171,13 +249,21 @@ export function alarmSnoozeOptionsToString(intl: IntlShape, snoozeOptions: Maybe
     const { formatMessage } = intl;
     return snoozeOptions?.kind?.case === 'snooze'
         ? formatMessage(
-              { defaultMessage: 'On, {duration}, {limit}' },
+              {
+                  defaultMessage: 'On, {duration}, {limit}',
+                  description:
+                      "An alarm's snooze setting while snoozing is turned on, in the alarms table and the delete confirmation; duration is a snooze duration such as 5 minutes, limit a snooze limit such as 3 snoozes or Forever",
+              },
               {
                   duration: alarmSnoozeDurationToString(intl, snoozeOptions.kind.value.duration),
                   limit: alarmSnoozeLimitToString(intl, snoozeOptions.kind.value.limit),
               },
           )
-        : formatMessage({ defaultMessage: 'Off' });
+        : formatMessage({
+              defaultMessage: 'Off',
+              description:
+                  "An alarm's snooze setting while snoozing is turned off; when on, it reads On, 5 minutes, 3 snoozes",
+          });
 }
 
 export const alarmSnoozeLimitOptions: Array<Exclude<pb.SnoozeLimit, 0>> = [
@@ -197,13 +283,25 @@ export function alarmSnoozeLimitToString(intl: IntlShape, x?: null | pb.SnoozeLi
             return null;
 
         case pb.SnoozeLimit.SNOOZE_LIMIT_FOREVER:
-            return formatMessage({ defaultMessage: 'Forever' });
+            return formatMessage({
+                defaultMessage: 'Forever',
+                description:
+                    "Snooze limit, an option in the alarm form and part of an alarm's snooze summary: the alarm can be snoozed any number of times",
+            });
 
         case pb.SnoozeLimit.SNOOZE_LIMIT_3:
-            return formatMessage({ defaultMessage: '3 snoozes' });
+            return formatMessage({
+                defaultMessage: '3 snoozes',
+                description:
+                    "Snooze limit, an option in the alarm form and part of an alarm's snooze summary: how many times the alarm can be snoozed",
+            });
 
         case pb.SnoozeLimit.SNOOZE_LIMIT_5:
-            return formatMessage({ defaultMessage: '5 snoozes' });
+            return formatMessage({
+                defaultMessage: '5 snoozes',
+                description:
+                    "Snooze limit, an option in the alarm form and part of an alarm's snooze summary: how many times the alarm can be snoozed",
+            });
 
         default:
             assertUnreachable(x, 'alarm snooze limit');
@@ -228,16 +326,32 @@ export function alarmSnoozeDurationToString(intl: IntlShape, x?: null | pb.Snooz
             return null;
 
         case pb.SnoozeDuration.SNOOZE_DURATION_5_MINUTES:
-            return formatMessage({ defaultMessage: '5 minutes' });
+            return formatMessage({
+                defaultMessage: '5 minutes',
+                description:
+                    "Snooze duration, an option in the alarm form and part of an alarm's snooze summary: how long a snoozed alarm waits before ringing again",
+            });
 
         case pb.SnoozeDuration.SNOOZE_DURATION_10_MINUTES:
-            return formatMessage({ defaultMessage: '10 minutes' });
+            return formatMessage({
+                defaultMessage: '10 minutes',
+                description:
+                    "Snooze duration, an option in the alarm form and part of an alarm's snooze summary: how long a snoozed alarm waits before ringing again",
+            });
 
         case pb.SnoozeDuration.SNOOZE_DURATION_15_MINUTES:
-            return formatMessage({ defaultMessage: '15 minutes' });
+            return formatMessage({
+                defaultMessage: '15 minutes',
+                description:
+                    "Snooze duration, an option in the alarm form and part of an alarm's snooze summary: how long a snoozed alarm waits before ringing again",
+            });
 
         case pb.SnoozeDuration.SNOOZE_DURATION_30_MINUTES:
-            return formatMessage({ defaultMessage: '30 minutes' });
+            return formatMessage({
+                defaultMessage: '30 minutes',
+                description:
+                    "Snooze duration, an option in the alarm form and part of an alarm's snooze summary: how long a snoozed alarm waits before ringing again",
+            });
 
         default:
             assertUnreachable(x, 'alarm snooze duration');
@@ -261,13 +375,23 @@ export function sceneCyclingEffectToString(intl: IntlShape, x?: null | pb.SceneC
             return null;
 
         case pb.SceneCyclingTransition.FADE:
-            return formatMessage({ defaultMessage: 'Fade' });
+            return formatMessage({
+                defaultMessage: 'Fade',
+                description: 'Scene-cycling transition option: the next scene fades in over the current one',
+            });
 
         case pb.SceneCyclingTransition.SLIDE:
-            return formatMessage({ defaultMessage: 'Slide' });
+            return formatMessage({
+                defaultMessage: 'Slide',
+                description:
+                    'Scene-cycling transition option: the next scene slides in from the side, pushing the current one out',
+            });
 
         case pb.SceneCyclingTransition.NONE:
-            return formatMessage({ defaultMessage: 'None' });
+            return formatMessage({
+                defaultMessage: 'None',
+                description: 'Scene-cycling transition option: the next scene replaces the current one at once',
+            });
 
         default:
             assertUnreachable(x, 'Widget transition effect');

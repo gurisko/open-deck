@@ -197,7 +197,7 @@ class View extends Component<Props, State> {
             <div className={css.changelog}>
                 <h2
                     className={css.title}
-                    children={intl.formatMessage({ defaultMessage: 'Whats new in this Upgrade?' })}
+                    children={intl.formatMessage({ defaultMessage: 'What’s new in this update?' })}
                 />
 
                 {this.#renderDescription(primary.version, primary.description)}
@@ -432,11 +432,14 @@ class View extends Component<Props, State> {
                     // under-warning as an app restart.
                     case pb.UpgradeDisruption.REBOOT:
                     case pb.UpgradeDisruption.UNSPECIFIED:
-                        title = formatMessage({ defaultMessage: 'Braiins Deck is restarting…' });
+                        title = formatMessage({ defaultMessage: 'The device is restarting…' });
                         body = <FormattedMessage defaultMessage="Please wait for the device to restart." />;
                         break;
                     case pb.UpgradeDisruption.APP_RESTART:
-                        title = formatMessage({ defaultMessage: 'Restarting…' });
+                        title = formatMessage({
+                            defaultMessage: 'Restarting…',
+                            description: 'Title of the overlay shown while the app restarts to finish an upgrade',
+                        });
                         body = <FormattedMessage defaultMessage="Please wait for the app to restart." />;
                         break;
                     default:
@@ -458,6 +461,7 @@ class View extends Component<Props, State> {
                                 render={() => (
                                     <FormattedMessage
                                         defaultMessage="Time elapsed: {time}"
+                                        description="Line in the restart overlay after an upgrade; time is how long it has taken, such as 1 minute, 5 seconds"
                                         values={{ time: this.#renderInterval(getTimestamp() - status.startTime) }}
                                     />
                                 )}
@@ -512,8 +516,6 @@ class View extends Component<Props, State> {
                                 toggled={automaticUpgrades.value}
                                 onToggle={automaticUpgrades.onChange}
                                 disabled={automaticUpgrades.disabled}
-                                labelA={formatMessage({ defaultMessage: 'Off' })}
-                                labelB={formatMessage({ defaultMessage: 'On' })}
                             />
                         )}
                     </Field>

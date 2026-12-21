@@ -64,17 +64,29 @@ class View extends Component<Props> {
             },
             {
                 key: 'time',
-                header: formatMessage({ defaultMessage: 'Time' }),
+                header: formatMessage({
+                    defaultMessage: 'Time',
+                    description:
+                        "An alarm's time of day, as its field label in the alarm form, a column of the alarms table and a row of the delete confirmation",
+                }),
                 align: 'end',
             },
             {
                 key: 'label',
-                header: formatMessage({ defaultMessage: 'Label' }),
+                header: formatMessage({
+                    defaultMessage: 'Label',
+                    description:
+                        "An alarm's name, as a column of the alarms table and a row of the delete confirmation",
+                }),
                 align: 'start',
             },
             {
                 key: 'repeat',
-                header: formatMessage({ defaultMessage: 'Repeat' }),
+                header: formatMessage({
+                    defaultMessage: 'Repeat',
+                    description:
+                        'Days of the week an alarm rings on, as the label of the day buttons in the alarm form, a column of the alarms table and a row of the delete confirmation',
+                }),
                 align: 'start',
             },
             {
@@ -84,12 +96,19 @@ class View extends Component<Props> {
             },
             {
                 key: 'snooze',
-                header: formatMessage({ defaultMessage: 'Snooze' }),
+                header: formatMessage({
+                    defaultMessage: 'Snooze',
+                    description:
+                        "An alarm's snoozing, as the switch turning it on in the alarm form, a column of the alarms table and a row of the delete confirmation",
+                }),
                 align: 'start',
             },
             {
                 key: 'actions',
-                header: formatMessage({ defaultMessage: 'Actions' }),
+                header: formatMessage({
+                    defaultMessage: 'Actions',
+                    description: 'Heading over the buttons that act on a list row, such as Edit and Delete',
+                }),
                 align: 'start',
                 // Extra width helps with preventing tooltip caused overflow
                 minWidth: 100,
@@ -118,8 +137,6 @@ class View extends Component<Props> {
                                 { time: formatAlarmTime(time, timeFormat) },
                             )}
                             toggled={enabled}
-                            labelA={formatMessage({ defaultMessage: 'Off' })}
-                            labelB={formatMessage({ defaultMessage: 'On' })}
                             onToggle={checked => onToggle(id, checked)}
                         />
                     ),
@@ -134,7 +151,10 @@ class View extends Component<Props> {
                                 id={$('edit', id)}
                                 size="sm"
                                 kind="primary"
-                                children={formatMessage({ defaultMessage: 'Edit' })}
+                                children={formatMessage({
+                                    defaultMessage: 'Edit',
+                                    description: 'Button in a list row that opens its item for editing',
+                                })}
                                 onClick={() => onEdit(id)}
                             />
                             <Button
@@ -143,7 +163,11 @@ class View extends Component<Props> {
                                 kind="secondary"
                                 hasIconOnly
                                 icon={IconDelete}
-                                title={formatMessage({ defaultMessage: 'Delete' })}
+                                title={formatMessage({
+                                    defaultMessage: 'Delete',
+                                    description:
+                                        'Button that deletes: the delete icon in an alarm row, and the confirm button of the dialogs deleting an alarm or a scene',
+                                })}
                                 tooltipPosition="top"
                                 tooltipAlignment="end"
                                 onClick={() => onDelete(id)}

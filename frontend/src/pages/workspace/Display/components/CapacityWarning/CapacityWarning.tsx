@@ -44,11 +44,17 @@ export function CapacityWarning(props: CapacityWarningProps): null | ReactElemen
             theme="inverse"
             stretch
             hideCloseButton
-            title={formatMessage({ defaultMessage: 'All widget slots are in use' })}
+            title={formatMessage({
+                defaultMessage: 'Running widget limit reached',
+                description:
+                    'Title of the warning on the display page and in the combined-scene editor while the device already runs as many widgets as it can',
+            })}
             children={formatMessage(
                 {
                     defaultMessage:
-                        'This Deck runs up to {max} widgets at once. Turn off or delete a scene to free a slot before adding another.',
+                        'The device runs up to {max, plural, one {{max} widget} other {{max} widgets}} at once. Turn off or delete a scene to make room before adding another.',
+                    description:
+                        'Body under "Running widget limit reached"; max is the most widgets the device runs at once',
                 },
                 { max },
             )}

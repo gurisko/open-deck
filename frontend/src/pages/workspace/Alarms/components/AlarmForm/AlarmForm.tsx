@@ -161,7 +161,11 @@ class View extends Component<Props, State> {
                     <div className={css.time}>
                         <TimePicker
                             id={$('time')}
-                            labelText={formatMessage({ defaultMessage: 'Time' })}
+                            labelText={formatMessage({
+                                defaultMessage: 'Time',
+                                description:
+                                    "An alarm's time of day, as its field label in the alarm form, a column of the alarms table and a row of the delete confirmation",
+                            })}
                             value={is12h ? timeValue : (time.value ?? '')}
                             onChange={e => {
                                 if (is12h) {
@@ -209,7 +213,14 @@ class View extends Component<Props, State> {
                     </div>
                 </div>
 
-                <CarbonFormField className={css.fullWidth} labelText={formatMessage({ defaultMessage: 'Repeat' })}>
+                <CarbonFormField
+                    className={css.fullWidth}
+                    labelText={formatMessage({
+                        defaultMessage: 'Repeat',
+                        description:
+                            'Days of the week an alarm rings on, as the label of the day buttons in the alarm form, a column of the alarms table and a row of the delete confirmation',
+                    })}
+                >
                     <div
                         className={css.rowDays}
                         children={pb.weekdaysFrom(this.props.firstDay).map(x => {
@@ -263,9 +274,11 @@ class View extends Component<Props, State> {
                 <Toggle
                     id={$('snooze-enabled')}
                     toggled={!!snoozeEnabled.value}
-                    labelText={formatMessage({ defaultMessage: 'Snooze' })}
-                    labelA={formatMessage({ defaultMessage: 'Off' })}
-                    labelB={formatMessage({ defaultMessage: 'On' })}
+                    labelText={formatMessage({
+                        defaultMessage: 'Snooze',
+                        description:
+                            "An alarm's snoozing, as the switch turning it on in the alarm form, a column of the alarms table and a row of the delete confirmation",
+                    })}
                     onToggle={snoozeEnabled.onChange}
                 />
 
@@ -275,7 +288,10 @@ class View extends Component<Props, State> {
                             id={$('snooze-limit')}
                             className={css.dropdown}
                             autoAlign
-                            titleText={formatMessage({ defaultMessage: 'Snooze Limit' })}
+                            titleText={formatMessage({
+                                defaultMessage: 'Snooze Limit',
+                                description: 'Field label in the alarm form: how many times the alarm can be snoozed',
+                            })}
                             label={formatMessage({ defaultMessage: 'Select snooze limit…' })}
                             helperText={formatMessage({
                                 defaultMessage: 'Times alarm can be snoozed before dismissal',
@@ -293,7 +309,11 @@ class View extends Component<Props, State> {
                             id={$('snooze-duration')}
                             className={css.dropdown}
                             autoAlign
-                            titleText={formatMessage({ defaultMessage: 'Snooze Duration' })}
+                            titleText={formatMessage({
+                                defaultMessage: 'Snooze Duration',
+                                description:
+                                    'Field label in the alarm form: how long a snoozed alarm waits before ringing again',
+                            })}
                             label={formatMessage({ defaultMessage: 'Select snooze duration…' })}
                             items={pb.alarmSnoozeDurationOptions}
                             selectedItem={snoozeDuration.value ?? undefined}

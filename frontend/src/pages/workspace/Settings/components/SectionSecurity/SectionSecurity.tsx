@@ -92,7 +92,10 @@ class View extends Component<Props, State> {
     get #txt() {
         const { formatMessage } = this.props.intl;
         return {
-            cancel: formatMessage({ defaultMessage: 'Cancel' }),
+            cancel: formatMessage({
+                defaultMessage: 'Cancel',
+                description: "Button that cancels a dialog, an action in progress or a table's row selection",
+            }),
             requiredField: formatMessage({ defaultMessage: 'Required field!' }),
             passwordsMustMatch: formatMessage({ defaultMessage: 'Passwords must match!' }),
         };

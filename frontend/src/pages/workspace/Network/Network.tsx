@@ -287,9 +287,9 @@ class View extends Component<Props, State> {
                 const message = formatMessage(
                     {
                         defaultMessage:
-                            'The Deck may have switched to {ssid}. If this page stops responding, connect to {ssid} and open the Deck there.',
+                            'The device may have switched to {ssid}. If this page stops responding, connect to {ssid} and open this page again.',
                         description:
-                            'Notice after joining a Wi-Fi network got no answer from the Deck; ssid is the name of the network it was asked to join',
+                            'Notice after joining a Wi-Fi network got no answer from the device; ssid is the name of the network it was asked to join',
                     },
                     { ssid },
                 );
@@ -535,7 +535,13 @@ class View extends Component<Props, State> {
                     wifi={
                         wifiConfigurable(this.props.capabilities)
                             ? {
-                                  strings: { connect: formatMessage({ defaultMessage: 'Connect' }) },
+                                  strings: {
+                                      connect: formatMessage({
+                                          defaultMessage: 'Connect',
+                                          description:
+                                              'Submit button of the Wi-Fi password dialog, connecting the device to the network',
+                                      }),
+                                  },
                                   activeNetwork: {
                                       value: wifi.selection,
                                       disabled: wifi.isScanning,

@@ -66,8 +66,9 @@ export function SceneTypeIcons(props: SceneTypeIconsProps) {
                 icon={IconNight}
                 className={css.night}
                 text={formatMessage({
-                    defaultMessage:
-                        'Night Mode - First widget stays displayed during the night mode, when the rotation is disabled.',
+                    defaultMessage: 'Night mode: the first scene stays on screen, as scenes do not cycle at night.',
+                    description:
+                        "Tooltip of the moon icon on the display page's first enabled scene, the one night mode keeps showing",
                 })}
             />,
         );

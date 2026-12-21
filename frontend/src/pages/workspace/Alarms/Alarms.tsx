@@ -143,11 +143,17 @@ export class View extends Component<Props, State> {
     get #txt() {
         const { formatMessage } = this.props.intl;
         return {
-            title: formatMessage({ defaultMessage: 'Alarms' }),
+            title: formatMessage({
+                defaultMessage: 'Alarms',
+                description: 'Name of the alarms page, as its side-navigation link and its title',
+            }),
             blurb: formatMessage({
                 defaultMessage: 'Let’s make sure your alarm wakes you just right – not too loud, not too chill.',
             }),
-            addNewAlarm: formatMessage({ defaultMessage: 'Add New Alarm' }),
+            addNewAlarm: formatMessage({
+                defaultMessage: 'Add New Alarm',
+                description: 'Button in the alarms page header that opens the dialog creating an alarm',
+            }),
         };
     }
 
@@ -453,8 +459,15 @@ export class View extends Component<Props, State> {
         const confirmed = await confirm({
             size: 'xs',
             danger: true,
-            title: intl.formatMessage({ defaultMessage: 'Delete Alarm' }),
-            confirmLabel: intl.formatMessage({ defaultMessage: 'Delete' }),
+            title: intl.formatMessage({
+                defaultMessage: 'Delete Alarm',
+                description: "Title of the dialog confirming an alarm's deletion",
+            }),
+            confirmLabel: intl.formatMessage({
+                defaultMessage: 'Delete',
+                description:
+                    'Button that deletes: the delete icon in an alarm row, and the confirm button of the dialogs deleting an alarm or a scene',
+            }),
             message: (
                 <div className={css.deleteConfirmationMessage}>
                     <FormattedMessage defaultMessage="Are you sure you want to delete this alarm?" />
@@ -462,23 +475,43 @@ export class View extends Component<Props, State> {
                     <table>
                         <tbody>
                             <tr>
-                                <FormattedMessage tagName="th" defaultMessage="Time" />
+                                <FormattedMessage
+                                    tagName="th"
+                                    defaultMessage="Time"
+                                    description="An alarm's time of day, as its field label in the alarm form, a column of the alarms table and a row of the delete confirmation"
+                                />
                                 <td children={formatAlarmTime(d.time, timeFormat)} />
                             </tr>
                             <tr>
-                                <FormattedMessage tagName="th" defaultMessage="Label" />
+                                <FormattedMessage
+                                    tagName="th"
+                                    defaultMessage="Label"
+                                    description="An alarm's name, as a column of the alarms table and a row of the delete confirmation"
+                                />
                                 <td children={d.name || '--'} />
                             </tr>
                             <tr>
-                                <FormattedMessage tagName="th" defaultMessage="Repeat" />
+                                <FormattedMessage
+                                    tagName="th"
+                                    defaultMessage="Repeat"
+                                    description="Days of the week an alarm rings on, as the label of the day buttons in the alarm form, a column of the alarms table and a row of the delete confirmation"
+                                />
                                 <td children={pb.weekdayListToString(intl, d.repeat, store.formats.firstDay)} />
                             </tr>
                             <tr>
-                                <FormattedMessage tagName="th" defaultMessage="Sound" />
+                                <FormattedMessage
+                                    tagName="th"
+                                    defaultMessage="Sound"
+                                    description="An alarm's sound, a row of the dialog confirming the alarm's deletion"
+                                />
                                 <td children={d.sound?.name || '--'} />
                             </tr>
                             <tr>
-                                <FormattedMessage tagName="th" defaultMessage="Snooze" />
+                                <FormattedMessage
+                                    tagName="th"
+                                    defaultMessage="Snooze"
+                                    description="An alarm's snoozing, as the switch turning it on in the alarm form, a column of the alarms table and a row of the delete confirmation"
+                                />
                                 <td children={pb.alarmSnoozeOptionsToString(intl, d.snoozeOptions)} />
                             </tr>
                         </tbody>

@@ -149,7 +149,10 @@ class View extends Component<Props> {
             message: intl.formatMessage({
                 defaultMessage: 'Do you really want to reset the device to factory settings?',
             }),
-            confirmLabel: intl.formatMessage({ defaultMessage: 'Reset' }),
+            confirmLabel: intl.formatMessage({
+                defaultMessage: 'Reset',
+                description: 'Confirm button of the dialog asking to reset the device to factory settings',
+            }),
         });
         if (response) onFactoryReset();
     };
@@ -161,7 +164,11 @@ class View extends Component<Props> {
             danger: true,
             title: intl.formatMessage({ defaultMessage: 'Reboot Device' }),
             message: intl.formatMessage({ defaultMessage: 'Do you really want to reboot the device?' }),
-            confirmLabel: intl.formatMessage({ defaultMessage: 'Reboot' }),
+            confirmLabel: intl.formatMessage({
+                defaultMessage: 'Reboot',
+                description:
+                    'Button that reboots the device, in the general settings and as the confirm button of the reboot dialog',
+            }),
         });
         if (response) onSystemReboot();
     };
@@ -208,11 +215,19 @@ class View extends Component<Props> {
                             options={[
                                 {
                                     id: pb.TimeFormat.TIME_FORMAT_12_HOUR,
-                                    text: formatMessage({ defaultMessage: '12-hour' }),
+                                    text: formatMessage({
+                                        defaultMessage: '12-hour',
+                                        description:
+                                            'Time format option, a switch in the general settings: hours counted 1 to 12 with AM and PM',
+                                    }),
                                 },
                                 {
                                     id: pb.TimeFormat.TIME_FORMAT_24_HOUR,
-                                    text: formatMessage({ defaultMessage: '24-hour' }),
+                                    text: formatMessage({
+                                        defaultMessage: '24-hour',
+                                        description:
+                                            'Time format option, a switch in the general settings: hours counted 0 to 23',
+                                    }),
                                 },
                             ]}
                             size="md"
@@ -371,7 +386,11 @@ class View extends Component<Props> {
                                 id={$('system-reboot')}
                                 kind="tertiary"
                                 icon={IconRestart}
-                                children={formatMessage({ defaultMessage: 'Reboot' })}
+                                children={formatMessage({
+                                    defaultMessage: 'Reboot',
+                                    description:
+                                        'Button that reboots the device, in the general settings and as the confirm button of the reboot dialog',
+                                })}
                                 onClick={this.#reboot}
                             />
                         </Field>
@@ -386,7 +405,10 @@ class View extends Component<Props> {
                                 id={$('download-support-archive')}
                                 kind="tertiary"
                                 icon={IconDownload}
-                                children={formatMessage({ defaultMessage: 'Download' })}
+                                children={formatMessage({
+                                    defaultMessage: 'Download',
+                                    description: 'Button in the general settings that downloads the support archive',
+                                })}
                                 onClick={onDownloadSupportArchive}
                             />
                         </Field>
@@ -394,8 +416,7 @@ class View extends Component<Props> {
                         <Field
                             title={formatMessage({ defaultMessage: 'Reset to Factory Defaults' })}
                             description={formatMessage({
-                                defaultMessage:
-                                    'Warning: This will delete all your custom configurations and display widgets.',
+                                defaultMessage: 'Warning: This will delete all your custom settings and scenes.',
                             })}
                         >
                             <Button

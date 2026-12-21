@@ -88,7 +88,10 @@ export function AlarmDialog({
             onRequestSubmit={onSubmit}
             // Cancel
             onRequestClose={onClose}
-            secondaryButtonText={formatMessage({ defaultMessage: 'Cancel' })}
+            secondaryButtonText={formatMessage({
+                defaultMessage: 'Cancel',
+                description: "Button that cancels a dialog, an action in progress or a table's row selection",
+            })}
             onSecondarySubmit={onClose}
         >
             <InlineNotificationsGroup items={errors} kind="error" stretch className={css.errors} />

@@ -64,7 +64,14 @@ export function CredentialTypeForm({ type, values, onChange, errors }: Credentia
     return (
         <div className={css.root}>
             <div className={css.intro}>
-                <h4 className={css.title} children={formatMessage({ defaultMessage: 'Credentials' })} />
+                <h4
+                    className={css.title}
+                    children={formatMessage({
+                        defaultMessage: 'Credentials',
+                        description:
+                            "Heading in the account dialog above the fields for the service's credentials, such as an API key",
+                    })}
+                />
                 <Markdown className={css.description} source={type.description} />
                 <InlineNotification
                     theme="inverse"

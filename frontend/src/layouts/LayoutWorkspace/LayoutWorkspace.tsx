@@ -84,12 +84,34 @@ class Base extends Component<Props, State> {
             sidenav: formatMessage({ defaultMessage: 'Side navigation' }),
 
             topnav: formatMessage({ defaultMessage: 'Top level navigation' }),
-            dashboard: formatMessage({ defaultMessage: 'Dashboard' }),
-            configuration: formatMessage({ defaultMessage: 'Configuration' }),
-            system: formatMessage({ defaultMessage: 'System' }),
-            display: formatMessage({ defaultMessage: 'Display' }),
-            documentation: formatMessage({ defaultMessage: 'Documentation' }),
-            logout: formatMessage({ defaultMessage: 'Logout' }),
+            dashboard: formatMessage({
+                defaultMessage: 'Dashboard',
+                description:
+                    "Tab of the Braiins OS web UI, linked from the header and the side navigation when the app runs beside it; Braiins OS's own name for its overview page",
+            }),
+            configuration: formatMessage({
+                defaultMessage: 'Configuration',
+                description:
+                    "Tab of the Braiins OS web UI, linked from the header and the side navigation when the app runs beside it; Braiins OS's own name for its settings page",
+            }),
+            system: formatMessage({
+                defaultMessage: 'System',
+                description:
+                    "Tab of the Braiins OS web UI, linked from the header and the side navigation when the app runs beside it; Braiins OS's own name for its system page",
+            }),
+            display: formatMessage({
+                defaultMessage: 'Display',
+                description:
+                    "This app's tab beside the Braiins OS web UI's tabs, in the header and as a side-navigation heading; it opens the page of scenes shown on the screen",
+            }),
+            documentation: formatMessage({
+                defaultMessage: 'Documentation',
+                description: 'Header button opening the online documentation in a new browser tab',
+            }),
+            logout: formatMessage({
+                defaultMessage: 'Logout',
+                description: 'Header button that signs the user out',
+            }),
         };
     }
 
@@ -145,7 +167,10 @@ class Base extends Component<Props, State> {
                     <SideLink
                         icon={IconAlarm}
                         url={URLS.pages.alarms}
-                        label={formatMessage({ defaultMessage: 'Alarms' })}
+                        label={formatMessage({
+                            defaultMessage: 'Alarms',
+                            description: 'Name of the alarms page, as its side-navigation link and its title',
+                        })}
                     />
                 )}
                 {/*

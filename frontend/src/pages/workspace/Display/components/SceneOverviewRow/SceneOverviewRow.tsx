@@ -152,8 +152,7 @@ class View extends Component<Props> {
         return <div className={css.icon} children={icon} />;
     };
     Toggler = (props: { labeled?: boolean }): ReactElement => {
-        const { enabled, intl, locked } = this.props;
-        const { formatMessage } = intl;
+        const { enabled, locked } = this.props;
         const { labeled } = props;
 
         return (
@@ -163,8 +162,6 @@ class View extends Component<Props> {
                     size="md"
                     hideLabel={!labeled}
                     disabled={locked}
-                    labelA={formatMessage({ defaultMessage: 'Off' })}
-                    labelB={formatMessage({ defaultMessage: 'On' })}
                     toggled={enabled}
                     onToggle={this.#toggle}
                 />
@@ -236,7 +233,10 @@ class View extends Component<Props> {
                     disabled={locked}
                     tooltipPosition="bottom"
                     aria-label={formatMessage({ defaultMessage: 'Edit {scene}' }, { scene: name })}
-                    children={formatMessage({ defaultMessage: 'Edit' })}
+                    children={formatMessage({
+                        defaultMessage: 'Edit',
+                        description: 'Button in a list row that opens its item for editing',
+                    })}
                     onClick={this.#edit}
                 />
             </div>
@@ -285,7 +285,10 @@ class View extends Component<Props> {
 
                     <CarbonFormField
                         className={css.actionsWrapper}
-                        labelText={formatMessage({ defaultMessage: 'Actions' })}
+                        labelText={formatMessage({
+                            defaultMessage: 'Actions',
+                            description: 'Heading over the buttons that act on a list row, such as Edit and Delete',
+                        })}
                     >
                         <Actions />
                     </CarbonFormField>

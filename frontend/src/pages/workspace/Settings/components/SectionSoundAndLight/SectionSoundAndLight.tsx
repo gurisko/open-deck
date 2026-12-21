@@ -76,7 +76,12 @@ class View extends Component<Props> {
 
         return (
             <Fragment>
-                <FieldSet title={intl.formatMessage({ defaultMessage: 'Volume' })}>
+                <FieldSet
+                    title={intl.formatMessage({
+                        defaultMessage: 'Volume',
+                        description: 'Section heading in the sound and light settings above the sound volume slider',
+                    })}
+                >
                     <Field
                         title={intl.formatMessage({ defaultMessage: 'Sound Volume' })}
                         disabled={volume.disabled}
@@ -148,8 +153,7 @@ class View extends Component<Props> {
                     <Field
                         title={intl.formatMessage({ defaultMessage: 'Enable Boot Sound' })}
                         description={intl.formatMessage({
-                            defaultMessage:
-                                'Enable sound during splash screen animation played at every startup of the Deck.',
+                            defaultMessage: 'Play a sound with the startup animation each time the device starts.',
                         })}
                         disabled={bootSoundEnabled.disabled}
                     >

@@ -368,7 +368,10 @@ export class View<ColumnID extends string> extends Component<Props<ColumnID>, St
                 return selectedMessage;
 
             case 'carbon.table.batch.cancel':
-                return formatMessage({ defaultMessage: 'Cancel' });
+                return formatMessage({
+                    defaultMessage: 'Cancel',
+                    description: "Button that cancels a dialog, an action in progress or a table's row selection",
+                });
 
             default:
                 assertUnreachable(id);
@@ -603,7 +606,10 @@ export class View<ColumnID extends string> extends Component<Props<ColumnID>, St
 
         // "Expansion" header
         if (hasRowWithExpandedContent) {
-            const expandRow = formatMessage({ defaultMessage: 'Expand row' });
+            const expandRow = formatMessage({
+                defaultMessage: 'Expand row',
+                description: "Screen-reader name of the header cell above a table's column of expand toggles",
+            });
             lastHeaderLeadCells.push(
                 <TableExpandHeader
                     key="expand-header"
@@ -788,7 +794,10 @@ export class View<ColumnID extends string> extends Component<Props<ColumnID>, St
                         key,
                         id,
                         name: id,
-                        ariaLabel: formatMessage({ defaultMessage: 'Select row' }),
+                        ariaLabel: formatMessage({
+                            defaultMessage: 'Select row',
+                            description: 'Screen-reader name of the checkbox that selects a table row',
+                        }),
                         onChange: isChecked => this.#handleSelect([row.id], !!isChecked),
                         checked: row.selection?.checked ?? isSelected,
                         disabled: row.selection?.disabled,

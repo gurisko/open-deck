@@ -229,6 +229,11 @@
     "translation": "[Ƈǿǿŭŭŀḓƞ'ŧ ŧȧȧķḗḗ ŧħḗḗ ȧȧŀȧȧřḿ ǿǿƒƒ. Ŧřẏ ȧȧɠȧȧīƞ.]",
     "description": "Asked before an alarm is deleted, in place of the question's explanation after deleting failed because the Deck could not stop the alarm from ringing"
   },
+  "3f9sYKx0sg": {
+    "source": "This device does not support that transition effect.",
+    "translation": "[Ŧħīş ḓḗḗṽīƈḗḗ ḓǿǿḗḗş ƞǿǿŧ şŭŭƥƥǿǿřŧ ŧħȧȧŧ ŧřȧȧƞşīŧīǿǿƞ ḗḗƒƒḗḗƈŧ.]",
+    "description": "Error when saving scene cycling with a transition this firmware does not know"
+  },
   "3iGrpBDfUZ": {
     "source": "Adding took too long",
     "translation": "[Ȧḓḓīƞɠ ŧǿǿǿǿķ ŧǿǿǿǿ ŀǿǿƞɠ]",
@@ -764,11 +769,6 @@
     "translation": "[Ŀǿǿȧȧḓīƞɠ ȧȧŀȧȧřḿş…]",
     "description": "Settings › Alarms, the disabled Add alarm button beside the title while the alarm list has not arrived"
   },
-  "IyPL5sYhJO": {
-    "source": "Choose a transition effect",
-    "translation": "[Ƈħǿǿǿǿşḗḗ ȧȧ ŧřȧȧƞşīŧīǿǿƞ ḗḗƒƒḗḗƈŧ]",
-    "description": "Error when saving widget cycling with no transition between widgets"
-  },
   "J2yn46B7o8": {
     "source": "{page} / {count}",
     "translation": "[{page} / {count}]",
@@ -928,6 +928,11 @@
     "source": "Not available on this device",
     "translation": "[Ƞǿǿŧ ȧȧṽȧȧīŀȧȧƀŀḗḗ ǿǿƞ ŧħīş ḓḗḗṽīƈḗḗ]",
     "description": "Settings › System, under Restart on a Deck whose system cannot restart it from here"
+  },
+  "NzMFp32AMx": {
+    "source": "The scene cycling settings are missing!",
+    "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ƈẏƈŀīƞɠ şḗḗŧŧīƞɠş ȧȧřḗḗ ḿīşşīƞɠ!]",
+    "description": "Error when saving scene cycling with no settings in the request"
   },
   "O/OiMgIk4g": {
     "source": "Cannot check for upgrade: no packages are published for firmware {firmware} yet.",
@@ -1228,11 +1233,6 @@
     "source": "The device is still applying the settings from the setup.",
     "translation": "[Ŧħḗḗ ḓḗḗṽīƈḗḗ īş şŧīŀŀ ȧȧƥƥŀẏīƞɠ ŧħḗḗ şḗḗŧŧīƞɠş ƒřǿǿḿ ŧħḗḗ şḗḗŧŭŭƥ.]",
     "description": "Error when the setup's final form is sent again while the device is still applying it"
-  },
-  "VH1ha1g3d5": {
-    "source": "This device does not support that transition effect.",
-    "translation": "[Ŧħīş ḓḗḗṽīƈḗḗ ḓǿǿḗḗş ƞǿǿŧ şŭŭƥƥǿǿřŧ ŧħȧȧŧ ŧřȧȧƞşīŧīǿǿƞ ḗḗƒƒḗḗƈŧ.]",
-    "description": "Error when saving widget cycling with a transition this firmware does not know"
   },
   "VkC76W/AsH": {
     "source": "The alarm stays as it was.",
@@ -1964,6 +1964,11 @@
     "translation": "[Řḗḗƀǿǿǿǿŧīƞɠ]",
     "description": "Upgrade overlay title while the device restarts into the upgrade"
   },
+  "nHP84eF99K": {
+    "source": "Choose a transition effect",
+    "translation": "[Ƈħǿǿǿǿşḗḗ ȧȧ ŧřȧȧƞşīŧīǿǿƞ ḗḗƒƒḗḗƈŧ]",
+    "description": "Error when saving scene cycling with no transition between scenes"
+  },
   "nRSS5SujIl": {
     "source": "Saving…",
     "translation": "[Şȧȧṽīƞɠ…]",
@@ -2408,11 +2413,6 @@
     "source": "The restart command failed",
     "translation": "[Ŧħḗḗ řḗḗşŧȧȧřŧ ƈǿǿḿḿȧȧƞḓ ƒȧȧīŀḗḗḓ]",
     "description": "Settings tray notice, under its title when the restart is declined: the device's reboot call failed"
-  },
-  "yFW+ftEArY": {
-    "source": "The widget cycling settings are missing!",
-    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈẏƈŀīƞɠ şḗḗŧŧīƞɠş ȧȧřḗḗ ḿīşşīƞɠ!]",
-    "description": "Error when saving widget cycling with no settings in the request"
   },
   "yGWLOBVkoP": {
     "source": "Widget package rejected: archive must contain exactly one widget folder (holding manifest.json) under lib/bmc-widgets/, found: {found}.",

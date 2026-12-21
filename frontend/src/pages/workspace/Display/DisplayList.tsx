@@ -264,9 +264,18 @@ class View extends Component<Props, State> {
     #notifySuccessDebounced = debounce(toast.success, 1e3);
     #notifySceneAdded = () => {
         const { formatMessage } = this.props.intl;
-        toast.success(formatMessage({ defaultMessage: 'Display widget has been successfully added.' }), {
-            title: formatMessage({ defaultMessage: 'Display Widget Added' }),
-        });
+        toast.success(
+            formatMessage({
+                defaultMessage: 'Full-screen scene has been successfully added.',
+                description: 'Toast after adding a new full-screen scene to the display',
+            }),
+            {
+                title: formatMessage({
+                    defaultMessage: 'Full-Screen Scene Added',
+                    description: 'Toast title after adding a new full-screen scene to the display',
+                }),
+            },
+        );
     };
 
     private abortLoadMetadata = pb.abort.get();
@@ -375,8 +384,14 @@ class View extends Component<Props, State> {
         const { formatMessage } = this.props.intl;
         return {
             title: formatMessage({ defaultMessage: 'Display Widgets' }),
-            on: formatMessage({ defaultMessage: 'On' }),
-            off: formatMessage({ defaultMessage: 'Off' }),
+            on: formatMessage({
+                defaultMessage: 'On',
+                description: 'State of scene cycling, completing Scene cycling: {status} on the display page',
+            }),
+            off: formatMessage({
+                defaultMessage: 'Off',
+                description: 'State of scene cycling, completing Scene cycling: {status} on the display page',
+            }),
             addNew: formatMessage({ defaultMessage: 'Add New' }),
             installPackage: formatMessage({ defaultMessage: 'Install Widget' }),
         };
@@ -942,10 +957,10 @@ class View extends Component<Props, State> {
                     options,
                 ),
             );
-            toast.success(formatMessage({ defaultMessage: 'Widget moved!' }));
+            toast.success(formatMessage({ defaultMessage: 'Scene moved!' }));
         } catch ($) {
             toast.error(
-                pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Failed to move widget!' })),
+                pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Failed to move scene!' })),
             );
         }
 
@@ -979,9 +994,9 @@ class View extends Component<Props, State> {
             await this.#sceneWrite(options =>
                 pb.rpc.scenes.updateScene({ id, enabled, cycleDurationSec: valueSeconds }, options),
             );
-            this.#notifySuccessDebounced(formatMessage({ defaultMessage: 'Widget duration updated!' }));
+            this.#notifySuccessDebounced(formatMessage({ defaultMessage: 'Scene duration updated!' }));
         } catch ($) {
-            const fallback = formatMessage({ defaultMessage: 'Failed to update widget duration! Please try again!' });
+            const fallback = formatMessage({ defaultMessage: 'Failed to update scene duration! Please try again!' });
             toast.error(pb.collectAllErrorsAsFormattedList($, fallback));
         }
     }, 500);
@@ -1016,7 +1031,7 @@ class View extends Component<Props, State> {
             let msg = fn.runningWidgetLimitErrorMessage(this.props.intl, $);
             msg ||= pb.collectAllErrorsAsFormattedList(
                 $,
-                formatMessage({ defaultMessage: 'Failed to update widget state!' }),
+                formatMessage({ defaultMessage: 'Failed to turn the scene on or off!' }),
             );
             toast.error(msg);
         }
@@ -1032,10 +1047,10 @@ class View extends Component<Props, State> {
             this.setState(s => ({ scenes: s.scenes.filter(x => x.id !== id) }));
 
             await this.#sceneWrite(options => pb.rpc.scenes.removeScene({ value: id }, options));
-            toast.success(formatMessage({ defaultMessage: 'Widget deleted!' }));
+            toast.success(formatMessage({ defaultMessage: 'Scene deleted!' }));
         } catch ($) {
             toast.error(
-                pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Failed to delete widget!' })),
+                pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Failed to delete scene!' })),
             );
         }
 
@@ -1063,14 +1078,14 @@ class View extends Component<Props, State> {
             });
 
             await this.#sceneWrite(options => pb.rpc.scenes.cloneScene({ value: id }, options));
-            toast.success(formatMessage({ defaultMessage: 'Widget cloned!' }));
+            toast.success(formatMessage({ defaultMessage: 'Scene cloned!' }));
         } catch ($) {
             this.setState(s => ({ scenes: s.scenes.filter(scene => scene.id !== optimisticId) }));
 
             let msg = fn.runningWidgetLimitErrorMessage(this.props.intl, $);
             msg ||= pb.collectAllErrorsAsFormattedList(
                 $,
-                formatMessage({ defaultMessage: 'Failed to clone the widget!' }),
+                formatMessage({ defaultMessage: 'Failed to clone the scene!' }),
             );
             toast.error(msg);
         }
@@ -1179,11 +1194,11 @@ class View extends Component<Props, State> {
                 }),
                 { signal },
             );
-            toast.success(formatMessage({ defaultMessage: 'Widget cycling settings updated!' }));
+            toast.success(formatMessage({ defaultMessage: 'Scene cycling settings updated!' }));
         } catch ($) {
             if (pb.abort.is($)) return;
 
-            const fallback = formatMessage({ defaultMessage: 'Failed to update widget cycling settings!' });
+            const fallback = formatMessage({ defaultMessage: 'Failed to update scene cycling settings!' });
             toast.error(pb.collectAllErrorsAsFormattedList($, fallback));
         } finally {
             this.#loadScenesDebounced();
@@ -1212,7 +1227,10 @@ class View extends Component<Props, State> {
         const txt = this.#txt;
 
         const cycleToggleText: string = formatMessage(
-            { defaultMessage: 'Widget cycling: {status}' },
+            {
+                defaultMessage: 'Scene cycling: {status}',
+                description: 'Button on the display page opening the scene-cycling settings; status is On or Off',
+            },
             { status: cycle.isActive ? txt.on : txt.off },
         );
 
@@ -1317,7 +1335,7 @@ class View extends Component<Props, State> {
                             className={css.subtitle}
                             children={intl.formatMessage({
                                 defaultMessage:
-                                    'Configure the content displayed on your Deck. Enable, order, and set durations for each widget to control what’s shown.',
+                                    'Configure the content displayed on the device. Enable, order, and set durations for each scene to control what’s shown.',
                             })}
                         />
                         {runningWidgets ? (
@@ -1386,13 +1404,11 @@ function ScreenCyclingConfigForm(props: ScreenCyclingConfigFormProps): ReactElem
 
     const { formatMessage } = intl;
     const txt = {
-        enableCycling: formatMessage({ defaultMessage: 'Enable Screen Cycling' }),
-        on: formatMessage({ defaultMessage: 'On' }),
-        off: formatMessage({ defaultMessage: 'Off' }),
+        enableCycling: formatMessage({ defaultMessage: 'Enable Scene Cycling' }),
 
         defaultDuration: formatMessage({ defaultMessage: 'Default Display Duration' }),
         transitionEffect: formatMessage({ defaultMessage: 'Transition Effect' }),
-        title: formatMessage({ defaultMessage: 'Screen Cycling' }),
+        title: formatMessage({ defaultMessage: 'Scene Cycling' }),
     };
 
     const content = (
@@ -1403,8 +1419,6 @@ function ScreenCyclingConfigForm(props: ScreenCyclingConfigFormProps): ReactElem
                 toggled={!!cycle.value}
                 onToggle={cycle.onChange}
                 labelText={txt.enableCycling}
-                labelA={txt.off}
-                labelB={txt.on}
             />
 
             <Dropdown<number>

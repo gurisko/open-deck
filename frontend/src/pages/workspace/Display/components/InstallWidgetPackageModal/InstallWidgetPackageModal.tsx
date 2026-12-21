@@ -49,8 +49,14 @@ export function InstallWidgetPackageModal({ id, installing, onClose, onInstall }
             primaryButtonDisabled={!file}
             onRequestSubmit={() => file && onInstall(file)}
             loadingStatus={installing ? 'active' : 'inactive'}
-            loadingDescription={formatMessage({ defaultMessage: 'Installing…' })}
-            secondaryButtonText={formatMessage({ defaultMessage: 'Cancel' })}
+            loadingDescription={formatMessage({
+                defaultMessage: 'Installing…',
+                description: 'Progress text in place of the install button while a widget package installs',
+            })}
+            secondaryButtonText={formatMessage({
+                defaultMessage: 'Cancel',
+                description: "Button that cancels a dialog, an action in progress or a table's row selection",
+            })}
             onSecondarySubmit={onClose}
             // Without a handler the close button is hidden.
             onRequestClose={installing ? undefined : onClose}

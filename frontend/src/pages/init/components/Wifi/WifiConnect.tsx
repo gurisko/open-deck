@@ -97,7 +97,7 @@ class View extends Component<Props, State> {
                 description: 'Title of the setup step listing the Wi-Fi networks around the device',
             }),
             selectWifiNote: formatMessage({
-                defaultMessage: 'Select Wi-Fi you want to connect',
+                defaultMessage: 'Choose the network the device should join',
                 description: 'Line under the title of the setup step listing the Wi-Fi networks',
             }),
             otherNetworks: formatMessage({

@@ -160,7 +160,7 @@ describe('<Network /> a join the device never answers', () => {
         await waitFor(() =>
             expect(showToast).toHaveBeenCalledWith(
                 'warning',
-                'The Deck may have switched to TestNet. If this page stops responding, connect to TestNet and open the Deck there.',
+                'The device may have switched to TestNet. If this page stops responding, connect to TestNet and open this page again.',
                 { duration: Number.POSITIVE_INFINITY },
             ),
         );

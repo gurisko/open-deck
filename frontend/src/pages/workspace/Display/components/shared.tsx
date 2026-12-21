@@ -49,17 +49,29 @@ export function WidgetSizeSelector(props: WidgetSizeSelectorProps) {
             options={[
                 {
                     id: pb.WidgetSize.SMALL,
-                    text: formatMessage({ defaultMessage: 'Small' }),
+                    text: formatMessage({
+                        defaultMessage: 'Small',
+                        description:
+                            'Widget size option, a switch in the widget settings dialog choosing how much of the screen the widget takes',
+                    }),
                     disabled: !options.includes(pb.WidgetSize.SMALL),
                 },
                 {
                     id: pb.WidgetSize.MEDIUM,
-                    text: formatMessage({ defaultMessage: 'Medium' }),
+                    text: formatMessage({
+                        defaultMessage: 'Medium',
+                        description:
+                            'Widget size option, a switch in the widget settings dialog choosing how much of the screen the widget takes',
+                    }),
                     disabled: !options.includes(pb.WidgetSize.MEDIUM),
                 },
                 {
                     id: pb.WidgetSize.LARGE,
-                    text: formatMessage({ defaultMessage: 'Large' }),
+                    text: formatMessage({
+                        defaultMessage: 'Large',
+                        description:
+                            'Widget size option, a switch in the widget settings dialog choosing how much of the screen the widget takes',
+                    }),
                     disabled: !options.includes(pb.WidgetSize.LARGE),
                 },
             ]}

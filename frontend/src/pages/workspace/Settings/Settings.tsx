@@ -391,7 +391,10 @@ class View extends Component<Props, State> {
     get #txt() {
         const { formatMessage } = this.props.intl;
         return {
-            title: formatMessage({ defaultMessage: 'Settings' }),
+            title: formatMessage({
+                defaultMessage: 'Settings',
+                description: 'Title of the settings page, in the browser tab and as its heading',
+            }),
         };
     }
 
@@ -400,23 +403,40 @@ class View extends Component<Props, State> {
         const tabs: TabsProps<Tab>['tabs'] = [
             {
                 key: Tab.general,
-                label: formatMessage({ defaultMessage: 'General' }),
+                label: formatMessage({
+                    defaultMessage: 'General',
+                    description:
+                        'Tab of the settings page holding the general settings, such as the time format, region and system actions',
+                }),
             },
             {
                 key: Tab.display,
-                label: formatMessage({ defaultMessage: 'Display' }),
+                label: formatMessage({
+                    defaultMessage: 'Display',
+                    description: "Tab of the settings page holding the screen's settings, such as its brightness",
+                }),
             },
             {
                 key: Tab.soundAndLight,
-                label: formatMessage({ defaultMessage: 'Sound & Light' }),
+                label: formatMessage({
+                    defaultMessage: 'Sound & Light',
+                    description:
+                        'Tab of the settings page holding the sound volume, boot sound and LED notification lights',
+                }),
             },
             {
                 key: Tab.security,
-                label: formatMessage({ defaultMessage: 'Security' }),
+                label: formatMessage({
+                    defaultMessage: 'Security',
+                    description: 'Tab of the settings page holding the device password',
+                }),
             },
             {
                 key: Tab.updates,
-                label: formatMessage({ defaultMessage: 'Upgrades' }),
+                label: formatMessage({
+                    defaultMessage: 'Upgrades',
+                    description: 'Tab of the settings page holding the system upgrades and automatic updates',
+                }),
             },
         ];
         return tabs.filter(x => this.#isTabAvailable(x.key));
@@ -579,7 +599,7 @@ class View extends Component<Props, State> {
         } catch ($) {
             if (pb.abort.is($)) return;
 
-            const fallback = formatMessage({ defaultMessage: 'Failed to save SecondsInStatusbar' });
+            const fallback = formatMessage({ defaultMessage: 'Failed to save the time format!' });
             const error = pb.collectAllErrorsAsFormattedList($, fallback);
             void this.#setFieldAttr('timeFormat', 'errors', [error]);
         } finally {
@@ -631,7 +651,10 @@ class View extends Component<Props, State> {
             if (pb.abort.is($)) return;
 
             toast.error(
-                pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Failed to save DateFormat' })),
+                pb.collectAllErrorsAsFormattedList(
+                    $,
+                    formatMessage({ defaultMessage: 'Failed to save the date format!' }),
+                ),
             );
         } finally {
             // An aborted or dropped save may still have landed on the device.
@@ -722,7 +745,7 @@ class View extends Component<Props, State> {
             toast.error(
                 pb.collectAllErrorsAsFormattedList(
                     $,
-                    formatMessage({ defaultMessage: 'Failed to save firs week day' }),
+                    formatMessage({ defaultMessage: 'Failed to save the first day of the week!' }),
                 ),
             );
         } finally {
@@ -748,7 +771,7 @@ class View extends Component<Props, State> {
         } catch ($) {
             if (pb.abort.is($)) return;
 
-            const fallback = formatMessage({ defaultMessage: 'Failed to save TemperatureUnits' });
+            const fallback = formatMessage({ defaultMessage: 'Failed to save the temperature units!' });
             toast.error(pb.collectAllErrorsAsFormattedList($, fallback), { id: 'general-set-temperature-units' });
         } finally {
             await this.#generalFetch();
@@ -772,7 +795,7 @@ class View extends Component<Props, State> {
         } catch ($) {
             if (pb.abort.is($)) return;
 
-            const fallback = formatMessage({ defaultMessage: 'Failed to save unit system' });
+            const fallback = formatMessage({ defaultMessage: 'Failed to save the unit system!' });
             toast.error(pb.collectAllErrorsAsFormattedList($, fallback), { id: 'general-set-unit-system' });
         } finally {
             await this.#generalFetch();
@@ -797,7 +820,10 @@ class View extends Component<Props, State> {
             if (pb.abort.is($)) return;
 
             toast.error(
-                pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Failed to save NumberFormat' })),
+                pb.collectAllErrorsAsFormattedList(
+                    $,
+                    formatMessage({ defaultMessage: 'Failed to save the number format!' }),
+                ),
             );
         } finally {
             // An aborted or dropped save may still have landed on the device.
@@ -843,7 +869,16 @@ class View extends Component<Props, State> {
             toast.success(formatMessage({ defaultMessage: 'Factory reset complete' }));
         } catch ($) {
             if (pb.abort.is($)) return;
-            toast.error(pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Unknown error!' })));
+            toast.error(
+                pb.collectAllErrorsAsFormattedList(
+                    $,
+                    formatMessage({
+                        defaultMessage: 'Unknown error!',
+                        description:
+                            'Error notification when a factory reset or reboot fails and the device gives no reason',
+                    }),
+                ),
+            );
         }
     };
     #generalSystemReboot = async (): Promise<void> => {
@@ -855,7 +890,16 @@ class View extends Component<Props, State> {
         } catch ($) {
             if (pb.abort.is($)) return;
 
-            toast.error(pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Unknown error!' })));
+            toast.error(
+                pb.collectAllErrorsAsFormattedList(
+                    $,
+                    formatMessage({
+                        defaultMessage: 'Unknown error!',
+                        description:
+                            'Error notification when a factory reset or reboot fails and the device gives no reason',
+                    }),
+                ),
+            );
         }
     };
 
@@ -1587,13 +1631,22 @@ class View extends Component<Props, State> {
             title: formatMessage({ defaultMessage: 'Start the upgrade?' }),
             message: rebooting
                 ? formatMessage({
-                      defaultMessage: 'The Braiins Deck will reboot to finish, and be unavailable for a few minutes.',
+                      defaultMessage: 'The device will restart to finish and be unavailable for a few minutes.',
                   })
                 : formatMessage({ defaultMessage: 'The app may restart to finish the upgrade.' }),
             confirmLabel: rebooting
-                ? formatMessage({ defaultMessage: 'Upgrade & reboot' })
-                : formatMessage({ defaultMessage: 'Upgrade' }),
-            cancelLabel: formatMessage({ defaultMessage: 'Cancel' }),
+                ? formatMessage({
+                      defaultMessage: 'Upgrade & reboot',
+                      description: 'Confirm button of the dialog starting an upgrade that reboots the device',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Upgrade',
+                      description: 'Confirm button of the dialog starting an upgrade that only restarts the app',
+                  }),
+            cancelLabel: formatMessage({
+                defaultMessage: 'Cancel',
+                description: "Button that cancels a dialog, an action in progress or a table's row selection",
+            }),
         });
         if (!confirmed) return;
 
@@ -1672,7 +1725,13 @@ class View extends Component<Props, State> {
                             timeoutMs: this.#packageReconcileMs,
                             overlay: false,
                             onSettled: () => {
-                                toast.success(formatMessage({ defaultMessage: 'Packages updated' }));
+                                toast.success(
+                                    formatMessage({
+                                        defaultMessage: 'Packages updated',
+                                        description:
+                                            "Notification once an upgrade of the device's software packages has finished",
+                                    }),
+                                );
                                 // The stamp on disk changed with the generation; show none until re-read.
                                 this.setState(s => ({
                                     data: {

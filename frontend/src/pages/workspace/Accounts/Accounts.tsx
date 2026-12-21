@@ -110,10 +110,20 @@ class View extends Component<Props, State> {
         return {
             title: formatMessage({ defaultMessage: 'Connected Accounts' }),
             subtitle: formatMessage({ defaultMessage: 'Manage your API credentials and service accounts.' }),
-            add: formatMessage({ defaultMessage: 'Add New Account' }),
+            add: formatMessage({
+                defaultMessage: 'Add New Account',
+                description:
+                    'Button on the connected accounts page, and the title and submit button of the dialog that adds an account',
+            }),
             edit: formatMessage({ defaultMessage: 'Edit Account' }),
-            cancel: formatMessage({ defaultMessage: 'Cancel' }),
-            save: formatMessage({ defaultMessage: 'Save' }),
+            cancel: formatMessage({
+                defaultMessage: 'Cancel',
+                description: "Button that cancels a dialog, an action in progress or a table's row selection",
+            }),
+            save: formatMessage({
+                defaultMessage: 'Save',
+                description: 'Submit button of the dialog editing a connected account',
+            }),
             empty: formatMessage({ defaultMessage: 'No Connected Accounts Yet.' }),
         };
     }
@@ -223,7 +233,7 @@ class View extends Component<Props, State> {
 
             this.#close();
             toast.success(
-                formatMessage({ defaultMessage: 'Account "{name}" saved' }, { name: form.values.name ?? '' }),
+                formatMessage({ defaultMessage: 'Account “{name}” saved' }, { name: form.values.name ?? '' }),
             );
         } catch ($) {
             if (pb.abort.is($)) return;
@@ -276,7 +286,11 @@ class View extends Component<Props, State> {
                     found.push(
                         name ||
                             this.props.intl.formatMessage(
-                                { defaultMessage: 'Unknown widget ({id})' },
+                                {
+                                    defaultMessage: 'Unknown widget ({id})',
+                                    description:
+                                        "Entry in the list of widgets using an account, in the dialog confirming its deletion, for a widget type no longer installed; id is the widget type's identifier",
+                                },
                                 { id: widget.config?.widgetUid || widget.id },
                             ),
                     );
@@ -302,8 +316,14 @@ class View extends Component<Props, State> {
         } = this.props;
         const { confirm } = this.context;
 
-        const title = formatMessage({ defaultMessage: 'Delete Account' });
-        const cancel = formatMessage({ defaultMessage: 'Cancel' });
+        const title = formatMessage({
+            defaultMessage: 'Delete Account',
+            description: "Title and confirm button of the dialog confirming an account's deletion",
+        });
+        const cancel = formatMessage({
+            defaultMessage: 'Cancel',
+            description: "Button that cancels a dialog, an action in progress or a table's row selection",
+        });
         const connected = acc.connectedWidgets.length;
         // Deleting unbinds everywhere in one server-side step, so the dialog's job
         // is to say what that will affect rather than to send the operator away.
@@ -343,7 +363,7 @@ class View extends Component<Props, State> {
                     </Fragment>
                 ) : (
                     <FormattedMessage
-                        defaultMessage="This account isn’t used in any display widgets. You can safely delete {name} now."
+                        defaultMessage="No widget uses this account. You can safely delete {name} now."
                         values={{ name: <strong children={acc.name} /> }}
                     />
                 ),

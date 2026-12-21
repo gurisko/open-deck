@@ -630,7 +630,7 @@ test("names a scene's drag handle and buttons after the scene", async () => {
     }
 });
 
-test('adding a combined scene announces a scene, not a widget', async () => {
+test('adding a combined scene announces a combined scene, not a full-screen one', async () => {
     store.setHardwareCapabilities(deckCapabilities({ combinedScenesSupported: true }));
     registerMocks(pb.services.SceneManagementService, {
         addCombinedScene: () => ({ value: 'C' }),
@@ -643,7 +643,7 @@ test('adding a combined scene announces a scene, not a widget', async () => {
     await flush();
 
     expect(document.body.textContent).toContain('Combined Scene Added');
-    expect(document.body.textContent).not.toContain('Display Widget Added');
+    expect(document.body.textContent).not.toContain('Full-Screen Scene Added');
 });
 
 describe('scene write timeouts', () => {
@@ -1757,7 +1757,7 @@ describe('dialog session lifecycle', () => {
 });
 
 describe('the add control at capacity', () => {
-    const SLOTS_FULL_TITLE = 'All widget slots are in use';
+    const LIMIT_WARNING_ADVICE = 'Turn off or delete a scene to make room before adding another.';
 
     function addNewButton(): HTMLElement {
         return screen.getByRole('button', { name: 'Add New' });
@@ -1778,7 +1778,7 @@ describe('the add control at capacity', () => {
         renderPage();
         await flush();
 
-        expect(document.body.textContent).toContain(SLOTS_FULL_TITLE);
+        expect(document.body.textContent).toContain(LIMIT_WARNING_ADVICE);
         expect(addNewButton().hasAttribute('disabled')).toBe(true);
     });
 
@@ -1787,7 +1787,7 @@ describe('the add control at capacity', () => {
         renderPage();
         await flush();
 
-        expect(document.body.textContent).not.toContain(SLOTS_FULL_TITLE);
+        expect(document.body.textContent).not.toContain(LIMIT_WARNING_ADVICE);
         expect(addNewButton().hasAttribute('disabled')).toBe(false);
     });
 
@@ -1798,7 +1798,7 @@ describe('the add control at capacity', () => {
         renderPage();
         await flush();
 
-        expect(document.body.textContent).not.toContain(SLOTS_FULL_TITLE);
+        expect(document.body.textContent).not.toContain(LIMIT_WARNING_ADVICE);
         expect(addNewButton().hasAttribute('disabled')).toBe(false);
     });
 });
