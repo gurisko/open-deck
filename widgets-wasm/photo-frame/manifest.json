@@ -31,7 +31,10 @@
       "default_value": 30
     },
     "sizing": {
-      "name": "Sizing",
+      "name": {
+        "message": "Sizing",
+        "description": "how each photo fills the widget: whole with bars beside it, or cropped to the widget's edges"
+      },
       "description": "Fit each whole photo (letterboxed), or fill the widget and crop the overflow",
       "type": "string",
       "default_value": "contain",

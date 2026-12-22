@@ -30,7 +30,7 @@ use sha2::{Digest as _, Sha512};
 
 use crate::{
     CredentialKey, CredentialSlot, DoubleParam, IntegerParam, ListItems, Manifest, ParamDefinition,
-    ParamKey, ParamKind, ScalarKind, StringParam, TimezoneParam,
+    ParamKey, ParamKind, ScalarKind, StringParam, Text, TimezoneParam,
 };
 
 /// One text of a manifest, as a message to translate.
@@ -172,13 +172,13 @@ impl Manifest {
 
     fn walk_texts(&mut self, translate: impl FnMut(&ManifestText) -> Option<String>) {
         let mut walk = Walk {
-            widget: self.name.clone(),
+            widget: self.name.to_string(),
             translate,
         };
         walk.text(
             "manifest.name",
             Some(&mut self.name),
-            "its name in the web app, kept as written where it is a product's",
+            "its name in the web app",
         );
         walk.text(
             "manifest.subname",
@@ -215,23 +215,28 @@ struct Walk<F> {
 }
 
 impl<F: FnMut(&ManifestText) -> Option<String>> Walk<F> {
-    fn text(&mut self, place: &str, text: Option<&mut String>, what: &str) {
+    /// The author's own description of a text follows the one made here.
+    fn text(&mut self, place: &str, text: Option<&mut Text>, what: &str) {
         let Some(text) = text.filter(|text| !text.trim().is_empty()) else {
             return;
         };
+        let mut description = format!("{} widget, {what}", self.widget);
+        if let Some(note) = text.description() {
+            description = format!("{description}; {note}");
+        }
         let translated = (self.translate)(&ManifestText {
             place: place.to_owned(),
-            english: text.clone(),
-            description: format!("{} widget, {what}", self.widget),
+            english: text.to_string(),
+            description,
         });
         if let Some(translated) = translated {
-            *text = translated;
+            *text = Text::from(translated);
         }
     }
 
     fn credential(&mut self, key: &CredentialKey, slot: &mut CredentialSlot) {
         let place = format!("manifest.credentials.{}", key.as_str());
-        let label = slot.label.clone();
+        let label = slot.label.to_string();
         self.text(
             &format!("{place}.label"),
             Some(&mut slot.label),
@@ -250,7 +255,7 @@ impl<F: FnMut(&ManifestText) -> Option<String>> Walk<F> {
     }
 
     fn param(&mut self, key: &ParamKey, param: &mut ParamDefinition) {
-        let name = param.name.clone();
+        let name = param.name.to_string();
         let named = Named {
             key: key.as_str(),
             name: &name,
@@ -281,7 +286,7 @@ impl<F: FnMut(&ManifestText) -> Option<String>> Walk<F> {
             }
             ListItems::Object { object, .. } => {
                 for (key, field) in &mut object.fields {
-                    let name = field.name.clone();
+                    let name = field.name.to_string();
                     let setting = Setting::Field {
                         list,
                         field: Named {
@@ -342,7 +347,7 @@ impl<F: FnMut(&ManifestText) -> Option<String>> Walk<F> {
         self.placeholder(place, param.placeholder.as_mut(), setting);
     }
 
-    fn help(&mut self, place: &str, help: Option<&mut String>, setting: Setting<'_>) {
+    fn help(&mut self, place: &str, help: Option<&mut Text>, setting: Setting<'_>) {
         self.text(
             &format!("{place}.description"),
             help,
@@ -353,7 +358,7 @@ impl<F: FnMut(&ManifestText) -> Option<String>> Walk<F> {
         );
     }
 
-    fn placeholder(&mut self, place: &str, placeholder: Option<&mut String>, setting: Setting<'_>) {
+    fn placeholder(&mut self, place: &str, placeholder: Option<&mut Text>, setting: Setting<'_>) {
         self.text(
             &format!("{place}.placeholder"),
             placeholder,
@@ -361,7 +366,7 @@ impl<F: FnMut(&ManifestText) -> Option<String>> Walk<F> {
         );
     }
 
-    fn unit(&mut self, place: &str, unit: Option<&mut String>, setting: Setting<'_>) {
+    fn unit(&mut self, place: &str, unit: Option<&mut Text>, setting: Setting<'_>) {
         self.text(
             &format!("{place}.unit"),
             unit,
@@ -376,7 +381,7 @@ impl<F: FnMut(&ManifestText) -> Option<String>> Walk<F> {
         &mut self,
         place: &str,
         value: impl std::fmt::Display,
-        label: &mut String,
+        label: &mut Text,
         setting: Setting<'_>,
     ) {
         self.text(

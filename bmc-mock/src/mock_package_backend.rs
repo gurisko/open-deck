@@ -479,10 +479,10 @@ fn widget_from_manifest(root: &Path, widget_dir: &Path) -> Option<InstallableWid
         package_name,
         uid: manifest.uid.to_string(),
         version: manifest.version.to_string(),
-        display_name: manifest.name,
-        subname: manifest.subname,
+        display_name: manifest.name.into(),
+        subname: manifest.subname.map(String::from),
         category: InstallableCategory::Known(manifest.category),
-        description: Some(manifest.description),
+        description: Some(manifest.description.into()),
         icon,
         previews: Vec::new(),
         supported_viewports: manifest.supported_viewports,
@@ -721,7 +721,7 @@ impl PackageBackend for MockPackageBackend {
         .await?;
         Ok(InstalledWidget {
             package_name: package.package_name(),
-            display_name: package.manifest().name.clone(),
+            display_name: package.manifest().name.to_string(),
             version: package.manifest().version.to_string(),
             outcome,
         })

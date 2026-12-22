@@ -922,8 +922,8 @@ pub(crate) fn param_definition_to_proto(
     };
     web::ManifestParamDefinition {
         key: key.to_owned(),
-        name: def.name.clone(),
-        description: def.description.clone(),
+        name: def.name.to_string(),
+        description: def.description.clone().map(String::from),
         is_optional: def.is_optional,
         kind: Some(kind),
     }
@@ -945,8 +945,8 @@ pub(crate) fn scalar_field_to_proto(
     };
     web::ManifestParamDefinition {
         key: key.to_owned(),
-        name: field.name.clone(),
-        description: field.description.clone(),
+        name: field.name.to_string(),
+        description: field.description.clone().map(String::from),
         is_optional: field.is_optional,
         kind: Some(kind),
     }
@@ -1013,8 +1013,8 @@ fn object_param_to_proto(ObjectParam { fields }: &ObjectParam) -> web::ParamObje
             .iter()
             .map(|(key, field)| web::ObjectFieldDefinition {
                 key: key.as_str().to_owned(),
-                name: field.name.clone(),
-                description: field.description.clone(),
+                name: field.name.to_string(),
+                description: field.description.clone().map(String::from),
                 is_optional: field.is_optional,
                 kind: Some(match &field.kind {
                     ScalarKind::String(p) => FK::ParamString(string_param_to_proto(p)),
@@ -1051,12 +1051,12 @@ fn string_param_to_proto(
             .iter()
             .map(|o| web::StringOption {
                 value: o.value.clone(),
-                label: o.label.clone(),
+                label: o.label.to_string(),
             })
             .collect(),
         enum_control: Some(enum_control_to_proto(*enum_control).into()),
         default_value: default_value.clone(),
-        placeholder: placeholder.clone(),
+        placeholder: placeholder.clone().map(String::from),
     }
 }
 
@@ -1076,17 +1076,17 @@ fn double_param_to_proto(
         min: *min,
         max: *max,
         step: *step,
-        unit: unit.clone(),
+        unit: unit.clone().map(String::from),
         enum_values: enum_values
             .iter()
             .map(|o| web::DoubleOption {
                 value: o.value,
-                label: o.label.clone(),
+                label: o.label.to_string(),
             })
             .collect(),
         enum_control: Some(enum_control_to_proto(*enum_control).into()),
         default_value: *default_value,
-        placeholder: placeholder.clone(),
+        placeholder: placeholder.clone().map(String::from),
     }
 }
 
@@ -1106,17 +1106,17 @@ fn integer_param_to_proto(
         min: *min,
         max: *max,
         step: *step,
-        unit: unit.clone(),
+        unit: unit.clone().map(String::from),
         enum_values: enum_values
             .iter()
             .map(|o| web::IntegerOption {
                 value: o.value,
-                label: o.label.clone(),
+                label: o.label.to_string(),
             })
             .collect(),
         enum_control: Some(enum_control_to_proto(*enum_control).into()),
         default_value: *default_value,
-        placeholder: placeholder.clone(),
+        placeholder: placeholder.clone().map(String::from),
     }
 }
 
@@ -1143,7 +1143,7 @@ fn timezone_param_to_proto(
 ) -> web::ParamTimezone {
     web::ParamTimezone {
         default_value: default_value.clone(),
-        placeholder: placeholder.clone(),
+        placeholder: placeholder.clone().map(String::from),
     }
 }
 
@@ -1203,10 +1203,10 @@ fn widget_info_to_proto(
     let manifest = info.manifest_in(translations, language);
     web::WidgetManifest {
         uid: manifest.uid.to_string(),
-        name: manifest.name.clone(),
-        subname: manifest.subname.clone(),
-        description: manifest.description.clone(),
-        config_help: manifest.config_help.clone(),
+        name: manifest.name.to_string(),
+        subname: manifest.subname.clone().map(String::from),
+        description: manifest.description.to_string(),
+        config_help: manifest.config_help.clone().map(String::from),
         version: manifest.version.to_string(),
         supported_sizes: supported_sizes_for_constraints(platform, &manifest.supported_viewports)
             .into_iter()
@@ -1223,8 +1223,8 @@ fn widget_info_to_proto(
             .map(|(key, slot)| web::CredentialSlotDefinition {
                 key: key.as_str().to_owned(),
                 type_id: slot.type_id.clone(),
-                label: slot.label.clone(),
-                description: slot.description.clone(),
+                label: slot.label.to_string(),
+                description: slot.description.clone().map(String::from),
                 required: slot.required,
             })
             .collect(),
@@ -4787,9 +4787,9 @@ mod tests {
         let manifest = bmc_widget_manifest::Manifest {
             uid: widget_type_id,
             version: semver::Version::new(1, 0, 0),
-            name: "test-widget".to_owned(),
+            name: "test-widget".into(),
             subname: None,
-            description: "Test widget".to_owned(),
+            description: "Test widget".into(),
             config_help: None,
             author: None,
             binary: std::path::PathBuf::from("bin/widget"),

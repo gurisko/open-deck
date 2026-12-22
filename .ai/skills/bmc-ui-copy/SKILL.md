@@ -100,10 +100,13 @@ shows its English.
 
 **The texts of a widget's `manifest.json` are messages too**: its names, descriptions, help, option labels and the rest.
 Write them there as plain English, not ICU. `intl extract widgets` files each in the widget's `lang/<key>.json` with an
-id and a description of its own making, so nothing is declared. The id comes from the English and the text's place in
-the manifest, so renaming a param's key or an option's value changes the ids under it. These stay within 8,192 bytes
-once respelled for en-XA, which stands in for a wordier language and grows typical English about 2.4 times: some 3,300
-bytes of it. An option's label, which the widget may draw, stays within a widget message's limits.
+id and a description of its own making, so nothing is declared. Where that description cannot say what a text is — what
+a setting does, or that a name is a product's — write the text as
+`{ "message": "Sizing", "description": "how the image fills the widget…" }`, and the note follows the generated part.
+The id comes from the English and the text's place in the manifest, so adding a note keeps the translations, and
+renaming a param's key or an option's value changes the ids under it. These stay within 8,192 bytes once respelled for
+en-XA, which stands in for a wordier language and grows typical English about 2.4 times: some 3,300 bytes of it. An
+option's label, which the widget may draw, stays within a widget message's limits.
 
 ## The description
 

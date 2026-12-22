@@ -227,7 +227,7 @@ fn a_text_with_no_translation_stays_english() {
 #[test]
 fn an_empty_text_is_not_one_to_translate() {
     let mut manifest = manifest();
-    manifest.subname = Some("  ".to_owned());
+    manifest.subname = Some("  ".into());
     assert!(
         manifest
             .texts()
@@ -240,7 +240,7 @@ fn an_empty_text_is_not_one_to_translate() {
 fn texts_of_the_same_english_in_different_settings_are_told_apart() {
     let mut manifest = manifest();
     for param in manifest.params.values_mut() {
-        param.description = Some("Same help".to_owned());
+        param.description = Some("Same help".into());
     }
     let ids: BTreeSet<_> = manifest
         .texts()
@@ -249,6 +249,40 @@ fn texts_of_the_same_english_in_different_settings_are_told_apart() {
         .map(ManifestText::id)
         .collect();
     assert_eq!(ids.len(), manifest.params.len());
+}
+
+/// An option's label sits in the param's kind, which serde reads apart from its name.
+#[test]
+fn an_authors_note_follows_the_description_and_keeps_the_id() {
+    let described = MANIFEST
+        .replace(
+            r#""name": "Mode name""#,
+            r#""name": {"message": "Mode name", "description": "what the mode switches"}"#,
+        )
+        .replace(
+            r#""label": "Mode B""#,
+            r#""label": {"message": "Mode B", "description": "the second mode"}"#,
+        );
+    let described = Manifest::from_str(&described).expect("BUG: described texts are valid");
+    for (place, note) in [
+        ("manifest.params.mode.name", "what the mode switches"),
+        ("manifest.params.mode.options.b.label", "the second mode"),
+    ] {
+        let at = |manifest: &Manifest| {
+            manifest
+                .texts()
+                .into_iter()
+                .find(|text| text.place == place)
+                .expect("BUG: the test manifest has the text")
+        };
+        let (plain, described) = (at(&manifest()), at(&described));
+        assert_eq!(
+            described.description,
+            format!("{}; {note}", plain.description),
+            "{place}"
+        );
+        assert_eq!(described.id(), plain.id(), "{place}");
+    }
 }
 
 #[test]

@@ -42,7 +42,7 @@
   "Vm1JXjK2/Q": {
     "source": "Photo Frame",
     "translation": "相框",
-    "description": "Photo Frame widget, its name in the web app, kept as written where it is a product's"
+    "description": "Photo Frame widget, its name in the web app"
   },
   "ZEsyfvZVyg": {
     "source": "Fill — crop to edges",
@@ -72,6 +72,6 @@
   "y8DpBGXzIj": {
     "source": "Sizing",
     "translation": "缩放方式",
-    "description": "Photo Frame widget, the name of a setting in the web app"
+    "description": "Photo Frame widget, the name of a setting in the web app; how each photo fills the widget: whole with bars beside it, or cropped to the widget's edges"
   }
 }

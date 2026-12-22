@@ -395,7 +395,7 @@ impl WidgetPackage {
             version: self.manifest.version.to_string(),
             store_path,
             category: Some("widget".to_owned()),
-            description: Some(self.manifest.description.clone()),
+            description: Some(self.manifest.description.to_string()),
             upgrade_strategy: None,
             install_strategy: None,
             installed_by: InstalledBy::User,

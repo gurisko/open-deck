@@ -26,11 +26,34 @@
     },
     "config_help": {
       "description": "Optional Markdown shown in the operator's widget-config window: a\npreface above the parameter fields, and the sole content when the\nwidget declares no parameters. Capped at 2000 characters.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "maxLength": 2000
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 2000
+        },
+        {
+          "type": "object",
+          "properties": {
+            "description": {
+              "description": "What the text is, for its translator.",
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "description": "The text itself.",
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "message",
+            "description"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "credentials": {
       "description": "Credential slots the operator binds a saved account to, keyed by [`CredentialKey`].\nIteration order matches manifest order.",
@@ -44,8 +67,31 @@
     },
     "description": {
       "description": "One-line widget description, shown in the operator UI.\nCapped at 200 characters.",
-      "type": "string",
-      "maxLength": 200
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 200
+        },
+        {
+          "type": "object",
+          "properties": {
+            "description": {
+              "description": "What the text is, for its translator.",
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "description": "The text itself.",
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "message",
+            "description"
+          ]
+        }
+      ]
     },
     "icon": {
       "description": "Optional icon path, relative to the widget dir or absolute. Served by BMC.",
@@ -56,8 +102,31 @@
     },
     "name": {
       "description": "Human-readable widget name, shown in the operator UI.\nCapped at 50 characters.",
-      "type": "string",
-      "maxLength": 50
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 50
+        },
+        {
+          "type": "object",
+          "properties": {
+            "description": {
+              "description": "What the text is, for its translator.",
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "description": "The text itself.",
+              "type": "string",
+              "maxLength": 50
+            }
+          },
+          "required": [
+            "message",
+            "description"
+          ]
+        }
+      ]
     },
     "params": {
       "description": "Per-instance parameter declarations, keyed by [`ParamKey`].\nIteration order matches manifest order.",
@@ -82,11 +151,34 @@
     },
     "subname": {
       "description": "Optional short secondary label, shown grayed beside `name`.\nCapped at 30 characters.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "maxLength": 30
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 30
+        },
+        {
+          "type": "object",
+          "properties": {
+            "description": {
+              "description": "What the text is, for its translator.",
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "description": "The text itself.",
+              "type": "string",
+              "maxLength": 30
+            }
+          },
+          "required": [
+            "message",
+            "description"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "supported_viewports": {
       "description": "Viewport families this widget supports. Must be non-empty.",
@@ -140,16 +232,62 @@
       "properties": {
         "description": {
           "description": "Help text shown under the picker, for a slot whose label leaves something unsaid.\nOptional on purpose: requiring it only buys descriptions that restate the label.",
-          "type": [
-            "string",
-            "null"
-          ],
-          "maxLength": 200
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "description": "What the text is, for its translator.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "description": "The text itself.",
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "message",
+                "description"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "label": {
           "description": "Operator-facing slot label, shown beside the account picker.\nMust not be blank, and is capped like the widget's own name\n— it reaches the editor's picker unabridged.",
-          "type": "string",
-          "maxLength": 40
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 40
+            },
+            {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "description": "What the text is, for its translator.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "description": "The text itself.",
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "message",
+                "description"
+              ]
+            }
+          ]
         },
         "required": {
           "description": "Whether the widget cannot work without this slot bound.\n\nDefaults to true: an omitted key means the author did not consider it,\nand the cautious reading warns an operator about an unbound slot\nrather than staying silent.",
@@ -172,7 +310,7 @@
       "properties": {
         "label": {
           "description": "Human-readable label shown in the operator UI.",
-          "type": "string"
+          "$ref": "#/$defs/Text"
         },
         "value": {
           "description": "Wire value stored for this option.\nMust be finite and unique within the surrounding `enum_values` array after canonicalising\n`+0.0` and `-0.0` to the same bit pattern.",
@@ -216,7 +354,7 @@
       "properties": {
         "label": {
           "description": "Human-readable label shown in the operator UI.",
-          "type": "string"
+          "$ref": "#/$defs/Text"
         },
         "value": {
           "description": "Wire value stored for this option.\nMust be unique within the surrounding `enum_values` array.",
@@ -288,9 +426,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. BTC or AAPL\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "type": {
@@ -343,9 +485,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. 0.5\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "step": {
@@ -363,11 +509,34 @@
             },
             "unit": {
               "description": "What the number counts, such as \"s\" or \"%\"; the operator UI shows it with the field's name.",
-              "type": [
-                "string",
-                "null"
-              ],
-              "minLength": 1
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "description": "What the text is, for its translator.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "message": {
+                      "description": "The text itself.",
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "description"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -415,9 +584,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. 42\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "step": {
@@ -435,11 +608,34 @@
             },
             "unit": {
               "description": "What the number counts, such as \"s\" or \"%\"; the operator UI shows it with the field's name.",
-              "type": [
-                "string",
-                "null"
-              ],
-              "minLength": 1
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "description": "What the text is, for its translator.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "message": {
+                      "description": "The text itself.",
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "description"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -480,9 +676,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. Europe/Prague\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "type": {
@@ -553,14 +753,18 @@
       "properties": {
         "description": {
           "description": "Optional one-line field description, shown in the operator UI as help text.",
-          "type": [
-            "string",
-            "null"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "name": {
           "description": "Human-readable field name, shown in the operator UI.",
-          "type": "string"
+          "$ref": "#/$defs/Text"
         },
         "optional": {
           "description": "Whether the operator can leave this field unset.\nA required field must declare a `default_value`, except an `array`, whose omitted default is the empty list.\nThe `default_value` is seeded at widget creation, and an unset optional field is delivered as `Null`.",
@@ -624,9 +828,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. BTC or AAPL\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "type": {
@@ -679,9 +887,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. 0.5\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "step": {
@@ -699,11 +911,34 @@
             },
             "unit": {
               "description": "What the number counts, such as \"s\" or \"%\"; the operator UI shows it with the field's name.",
-              "type": [
-                "string",
-                "null"
-              ],
-              "minLength": 1
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "description": "What the text is, for its translator.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "message": {
+                      "description": "The text itself.",
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "description"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -751,9 +986,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. 42\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "step": {
@@ -771,11 +1010,34 @@
             },
             "unit": {
               "description": "What the number counts, such as \"s\" or \"%\"; the operator UI shows it with the field's name.",
-              "type": [
-                "string",
-                "null"
-              ],
-              "minLength": 1
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "description": "What the text is, for its translator.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "message": {
+                      "description": "The text itself.",
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "description"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -816,9 +1078,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. Europe/Prague\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "type": {
@@ -990,14 +1256,18 @@
       "properties": {
         "description": {
           "description": "Optional one-line field description, shown in the operator UI as help text.",
-          "type": [
-            "string",
-            "null"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "name": {
           "description": "Human-readable field name, shown in the operator UI.",
-          "type": "string"
+          "$ref": "#/$defs/Text"
         },
         "optional": {
           "description": "Whether the operator can leave this field unset, which holds it as `Null`.",
@@ -1061,9 +1331,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. BTC or AAPL\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "type": {
@@ -1116,9 +1390,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. 0.5\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "step": {
@@ -1136,11 +1414,34 @@
             },
             "unit": {
               "description": "What the number counts, such as \"s\" or \"%\"; the operator UI shows it with the field's name.",
-              "type": [
-                "string",
-                "null"
-              ],
-              "minLength": 1
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "description": "What the text is, for its translator.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "message": {
+                      "description": "The text itself.",
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "description"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -1188,9 +1489,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. 42\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "step": {
@@ -1208,11 +1513,34 @@
             },
             "unit": {
               "description": "What the number counts, such as \"s\" or \"%\"; the operator UI shows it with the field's name.",
-              "type": [
-                "string",
-                "null"
-              ],
-              "minLength": 1
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "description": "What the text is, for its translator.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "message": {
+                      "description": "The text itself.",
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "description"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -1253,9 +1581,13 @@
             },
             "placeholder": {
               "description": "Example text shown in the empty input, such as \"e.g. Europe/Prague\"; never a value.",
-              "type": [
-                "string",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "type": {
@@ -1346,7 +1678,7 @@
       "properties": {
         "label": {
           "description": "Human-readable label shown in the operator UI.",
-          "type": "string"
+          "$ref": "#/$defs/Text"
         },
         "value": {
           "description": "Wire value stored for this option.\nMust be unique within the surrounding `enum_values` array and non-empty after trim.\nCapped at [`MAX_PARAM_STRING_LENGTH`] bytes.",
@@ -1357,6 +1689,32 @@
       "required": [
         "value",
         "label"
+      ]
+    },
+    "Text": {
+      "description": "Plain English, or an object giving it with a note for its translator.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "description": {
+              "description": "What the text is, for its translator.",
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "description": "The text itself.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "message",
+            "description"
+          ]
+        }
       ]
     },
     "UniqueItems": {

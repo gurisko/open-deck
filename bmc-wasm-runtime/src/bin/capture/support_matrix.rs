@@ -153,7 +153,7 @@ fn collect_rows(workspaces: &[PathBuf], targets: &[Target]) -> Result<Vec<Widget
                     .map(|target| verdict(&manifest, *target))
                     .collect(),
                 dir,
-                name: manifest.name,
+                name: manifest.name.into(),
                 workspace: workspace_label(workspace).to_owned(),
             });
         }

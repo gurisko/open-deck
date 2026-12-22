@@ -82,6 +82,6 @@
   "yrpIGVuJ+5": {
     "source": "ISS Position",
     "translation": "国际空间站位置",
-    "description": "ISS Position widget, its name in the web app, kept as written where it is a product's"
+    "description": "ISS Position widget, its name in the web app"
   }
 }

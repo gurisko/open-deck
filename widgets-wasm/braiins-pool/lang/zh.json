@@ -47,7 +47,7 @@
   "C0ERaVuxIR": {
     "source": "Chart frame",
     "translation": "图表时段",
-    "description": "Braiins Pool widget, the name of a setting in the web app"
+    "description": "Braiins Pool widget, the name of a setting in the web app; how much time the hashrate chart spans"
   },
   "ClbqwE9lQS": {
     "source": "Big Chart",
@@ -122,7 +122,7 @@
   "bTZDYmB1Ky": {
     "source": "Braiins Pool",
     "translation": "Braiins Pool",
-    "description": "Braiins Pool widget, its name in the web app, kept as written where it is a product's"
+    "description": "Braiins Pool widget, its name in the web app; a product name, kept as written"
   },
   "bnAgDS5MmN": {
     "source": "≈ {amount}",

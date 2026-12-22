@@ -102,7 +102,7 @@
   "lVBPILMwob": {
     "source": "Financial Ticker List",
     "translation": "[Ƒīƞȧȧƞƈīȧȧŀ Ŧīƈķḗḗř Ŀīşŧ]",
-    "description": "Financial Ticker List widget, its name in the web app, kept as written where it is a product's"
+    "description": "Financial Ticker List widget, its name in the web app"
   },
   "mOqmm8mmz8": {
     "source": "Add a row per instrument. For a pair put the base in *Symbol* and the quote in *Quote currency*.\n\n**Currency pairs:** the base and the quote currency go in separate fields.\n\n- `EUR` / `USD` (Euro to US Dollar)\n- `USD` / `CZK` (US Dollar to Czech Koruna)\n- `EUR` / `CZK` (Euro to Czech Koruna)\n- `USD` / `JPY` (US Dollar to Japanese Yen)\n- `BTC` / `USD` (Bitcoin to US Dollar)\n\n**Indexes:** prefix index symbols with `^`.\n\n- `^GSPC` (S&P 500)\n- `^DJI` (Dow Jones Industrial Average)\n- `^IXIC` (Nasdaq Composite)\n- `^RUT` (Russell 2000)\n- `^VIX` (CBOE Volatility Index)\n\n**Stocks:** prices use the stock market''s base currency.\n\n- `AAPL` (Apple)\n- `MSFT` (Microsoft)\n- `NVDA` (Nvidia)\n- `TSLA` (Tesla)\n- `AMZN` (Amazon)\n\n**Gold:**\n\n- `XAU` / `USD` (Gold to US Dollar)\n\nAvailability varies by instrument; other symbol forms may not be supported.",

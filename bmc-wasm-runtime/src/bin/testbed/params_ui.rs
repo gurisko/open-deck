@@ -506,7 +506,7 @@ fn paint_object_fields(
         .show(ui, |grid| {
             for (field_key, field) in &object.fields {
                 let scalar = field.kind.as_scalar();
-                grid.label(&field.name);
+                grid.label(field.name.as_str());
                 grid.horizontal(|cell| {
                     let is_set = fields
                         .get(field_key)
@@ -712,12 +712,12 @@ fn paint_typed_input(
             let combo_label = enum_values
                 .iter()
                 .find(|o| o.value == *s)
-                .map_or_else(|| s.clone(), |o| o.label.clone());
+                .map_or_else(|| s.clone(), |o| o.label.to_string());
             let populate = |inner: &mut egui::Ui| {
                 let mut changed = false;
                 for opt in enum_values {
                     if inner
-                        .radio_value(s, opt.value.clone(), &opt.label)
+                        .radio_value(s, opt.value.clone(), opt.label.as_str())
                         .changed()
                     {
                         changed = true;
@@ -754,11 +754,14 @@ fn paint_typed_input(
             let combo_label = enum_values
                 .iter()
                 .find(|o| o.value == *n)
-                .map_or_else(|| n.to_string(), |o| o.label.clone());
+                .map_or_else(|| n.to_string(), |o| o.label.to_string());
             let populate = |inner: &mut egui::Ui| {
                 let mut changed = false;
                 for opt in enum_values {
-                    if inner.radio_value(n, opt.value, &opt.label).changed() {
+                    if inner
+                        .radio_value(n, opt.value, opt.label.as_str())
+                        .changed()
+                    {
                         changed = true;
                     }
                 }
@@ -817,7 +820,7 @@ fn paint_typed_input(
             let combo_label = enum_values
                 .iter()
                 .find(|o| (o.value - *f).abs() < f64::EPSILON)
-                .map_or_else(|| format!("{f}"), |o| o.label.clone());
+                .map_or_else(|| format!("{f}"), |o| o.label.to_string());
             let populate = |inner: &mut egui::Ui| {
                 let mut changed = false;
                 for opt in enum_values {
@@ -828,7 +831,10 @@ fn paint_typed_input(
                     // so this is fine for typical enums (Linear / Mac / sRGB etc.)
                     // — if a future manifest needs near-equality, switch
                     // to a `selectable_value` with epsilon comparison.
-                    if inner.radio_value(f, opt.value, &opt.label).changed() {
+                    if inner
+                        .radio_value(f, opt.value, opt.label.as_str())
+                        .changed()
+                    {
                         changed = true;
                     }
                 }

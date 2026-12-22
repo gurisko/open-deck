@@ -40,9 +40,9 @@ pub(crate) fn widget_manifest(
     Manifest {
         uid,
         version,
-        name: "T".to_owned(),
+        name: "T".into(),
         subname: None,
-        description: "T".to_owned(),
+        description: "T".into(),
         config_help: None,
         author: None,
         binary: PathBuf::from("widget"),
@@ -137,7 +137,7 @@ pub(crate) fn string_list_param(defaults: &[&str]) -> ParamDefinition {
 
 fn required(kind: ParamKind) -> ParamDefinition {
     ParamDefinition {
-        name: "T".to_owned(),
+        name: "T".into(),
         description: None,
         is_optional: false,
         kind,

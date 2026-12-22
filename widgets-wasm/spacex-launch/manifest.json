@@ -2,7 +2,10 @@
   "$schema": "../../bmc-widget-manifest/manifest.schema.json",
   "uid": "e854e395-5d90-45ca-b4c9-eb5ee327a457",
   "version": "0.1.0",
-  "name": "SpaceX Launch",
+  "name": {
+    "message": "SpaceX Launch",
+    "description": "SpaceX is a company name, kept as written; Launch means a rocket launch"
+  },
   "description": "Next SpaceX launch countdown and mission details",
   "author": {
     "name": "Braiins Forge",

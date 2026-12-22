@@ -491,8 +491,8 @@ fn secret_field(name: &str, description: &str) -> ScalarField {
 
 fn string_field(name: &str, description: &str, format: Option<StringFormat>) -> ScalarField {
     ScalarField {
-        name: name.to_owned(),
-        description: Some(description.to_owned()),
+        name: name.into(),
+        description: Some(description.into()),
         is_optional: false,
         kind: ScalarKind::String(StringParam {
             format,
@@ -652,11 +652,11 @@ fn websocket_url(address: &str) -> Option<String> {
 
 fn home_assistant() -> CredentialType {
     let address = ScalarField {
-        name: "Address".to_owned(),
+        name: "Address".into(),
         description: Some(
             "The address you type in your browser to open Home Assistant, \
              such as http://homeassistant.local:8123."
-                .to_owned(),
+                .into(),
         ),
         is_optional: false,
         kind: ScalarKind::String(StringParam {
@@ -666,7 +666,7 @@ fn home_assistant() -> CredentialType {
             enum_values: Vec::new(),
             enum_control: EnumControl::Dropdown,
             default_value: None,
-            placeholder: Some("http://homeassistant.local:8123".to_owned()),
+            placeholder: Some("http://homeassistant.local:8123".into()),
         }),
     };
 

@@ -314,7 +314,7 @@ mod tests {
                     slot(key),
                     CredentialSlot {
                         type_id: (*type_id).to_owned(),
-                        label: "Pool account".to_owned(),
+                        label: "Pool account".into(),
                         description: None,
                         required: false,
                     },

@@ -7,7 +7,7 @@
   "1YkliINQaI": {
     "source": "Picture of the Day",
     "translation": "每日一图",
-    "description": "Picture of the Day widget, its name in the web app, kept as written where it is a product's"
+    "description": "Picture of the Day widget, its name in the web app"
   },
   "5f3HU8nhXv": {
     "source": "Unsupported image",
@@ -22,7 +22,7 @@
   "FDQi1xpqi2": {
     "source": "Source",
     "translation": "来源",
-    "description": "Picture of the Day widget, the name of a setting in the web app"
+    "description": "Picture of the Day widget, the name of a setting in the web app; the feed the daily picture comes from"
   },
   "Iv92N9nDqW": {
     "source": "Feed to pull the daily picture from",

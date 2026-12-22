@@ -2,7 +2,10 @@
   "$schema": "../../bmc-widget-manifest/manifest.schema.json",
   "uid": "20326ae9-741c-4374-b322-b91ad377a0a3",
   "version": "0.1.0",
-  "name": "Formula 1",
+  "name": {
+    "message": "Formula 1",
+    "description": "a product name, kept as written"
+  },
   "description": "Formula 1 championship standings, driver stats, race info, and live timing",
   "author": {
     "name": "Braiins Forge",

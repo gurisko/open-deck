@@ -415,9 +415,9 @@ mod tests {
         let manifest = Manifest {
             uid: Uuid::parse_str(uid).expect("BUG: invalid test UUID"),
             version: semver::Version::new(1, 0, 0),
-            name: name.to_owned(),
+            name: name.into(),
             subname: None,
-            description: "Test widget".to_owned(),
+            description: "Test widget".into(),
             config_help: None,
             author: None,
             binary: PathBuf::from("bin/widget"),

@@ -364,7 +364,7 @@ fn emit_credential_slot(
     )];
     if let Some(description) = &slot.description {
         doc_lines.push(String::new());
-        doc_lines.push(description.clone());
+        doc_lines.push(description.to_string());
     }
     let docs = doc_lines.iter().map(|line| quote! { #[doc = #line] });
 

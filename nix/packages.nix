@@ -52,18 +52,20 @@ let
     let
       m = builtins.fromJSON (builtins.readFile manifest);
       icon = m.icon or null;
+      # A manifest text is a string or `{ message, description }`.
+      text = t: if builtins.isAttrs t then t.message else t;
     in
     {
       version = m.version;
-      description = m.description;
+      description = text m.description;
       metadata = {
         widget = {
           uid = m.uid;
-          display_name = m.name;
+          display_name = text m.name;
           category = m.category or "misc";
           supported_viewports = m.supported_viewports or [ ];
         } // lib.optionalAttrs (m ? subname && m.subname != null) {
-          subname = m.subname;
+          subname = text m.subname;
         };
       } // lib.optionalAttrs (icon != null) {
         assets.icon = mkPublicIcon manifest icon;

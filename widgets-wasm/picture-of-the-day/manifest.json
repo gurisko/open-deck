@@ -18,7 +18,10 @@
   ],
   "params": {
     "source": {
-      "name": "Source",
+      "name": {
+        "message": "Source",
+        "description": "the feed the daily picture comes from"
+      },
       "description": "Feed to pull the daily picture from",
       "type": "string",
       "default_value": "nasa_apod",

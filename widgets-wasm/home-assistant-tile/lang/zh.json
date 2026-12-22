@@ -242,7 +242,7 @@
   "xCMrbRPkET": {
     "source": "Home Assistant",
     "translation": "Home Assistant",
-    "description": "Home Assistant widget, its name in the web app, kept as written where it is a product's"
+    "description": "Home Assistant widget, its name in the web app; a product name, kept as written"
   },
   "xY7IzaF4FX": {
     "source": "Entity ID",

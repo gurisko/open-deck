@@ -358,13 +358,13 @@ mod tests {
     fn named_manifest(name: &str, uid: &str) -> Manifest {
         let uid = uid.parse().expect("BUG: a valid test uid");
         let mut manifest = widget_manifest(uid, semver::Version::new(1, 0, 0), 317, 238);
-        manifest.name = name.to_owned();
+        manifest.name = name.into();
         manifest
     }
 
     /// Writes `manifest` into a dir named after it, leaving the binary out.
     fn create_package(base_dir: &Path, manifest: &Manifest) -> PathBuf {
-        let widget_dir = base_dir.join(&manifest.name);
+        let widget_dir = base_dir.join(manifest.name.as_str());
         std_fs::create_dir_all(&widget_dir).expect("BUG: failed to create widget dir");
         write_manifest(&widget_dir, manifest);
         widget_dir
@@ -770,7 +770,7 @@ mod tests {
             param_key("pool"),
             CredentialSlot {
                 type_id: "braiins_pool".to_owned(),
-                label: "Pool account".to_owned(),
+                label: "Pool account".into(),
                 description: None,
                 required: true,
             },

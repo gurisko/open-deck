@@ -703,7 +703,7 @@ impl<N: bmc_nix::store::StoreOperations> PackageBackend for PackageUpgrader<N> {
         info!(package = package_name, version = %package.manifest().version, ?outcome, "widget package installed");
         Ok(InstalledWidget {
             package_name,
-            display_name: package.manifest().name.clone(),
+            display_name: package.manifest().name.to_string(),
             version: package.manifest().version.to_string(),
             outcome,
         })

@@ -1409,9 +1409,9 @@ mod tests {
         let manifest = Manifest {
             uid,
             version: semver::Version::new(1, 0, 0),
-            name: "test-widget".to_owned(),
+            name: "test-widget".into(),
             subname: None,
-            description: "Test widget".to_owned(),
+            description: "Test widget".into(),
             config_help: None,
             author: None,
             binary: PathBuf::from("bin/widget"),

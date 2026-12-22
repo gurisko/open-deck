@@ -51,7 +51,7 @@ pub use bmc_field_schema::{
     ListItems, MAX_ARRAY_ITEMS, MAX_FILE_BYTES, MAX_PARAM_KEY_LENGTH, MAX_PARAM_STRING_LENGTH,
     MissingValues, ObjectParam, ParamDefinition, ParamKey, ParamKind, ParamValue,
     ParamValueConversionError, RowUniqueness, Scalar, ScalarField, ScalarKind, Shape, StringFormat,
-    StringOption, StringParam, TimezoneParam, Violation, f64_canonical_bits, validate_values,
+    StringOption, StringParam, Text, TimezoneParam, Violation, f64_canonical_bits, validate_values,
 };
 use indexmap::IndexMap;
 use schemars::JsonSchema;
@@ -171,12 +171,12 @@ pub enum ManifestError {
 struct RawManifest {
     uid: Uuid,
     version: String,
-    name: String,
+    name: Text,
     #[serde(default)]
-    subname: Option<String>,
-    description: String,
+    subname: Option<Text>,
+    description: Text,
     #[serde(default)]
-    config_help: Option<String>,
+    config_help: Option<Text>,
     #[serde(default)]
     author: Option<Author>,
     binary: PathBuf,
@@ -262,13 +262,13 @@ pub struct CredentialSlot {
     /// Operator-facing slot label, shown beside the account picker.
     /// Must not be blank, and is capped like the widget's own name
     /// — it reaches the editor's picker unabridged.
-    #[schemars(length(max = 40))]
-    pub label: String,
+    #[schemars(schema_with = "Text::at_most::<MAX_CREDENTIAL_LABEL_LENGTH>")]
+    pub label: Text,
     /// Help text shown under the picker, for a slot whose label leaves something unsaid.
     /// Optional on purpose: requiring it only buys descriptions that restate the label.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(length(max = 200))]
-    pub description: Option<String>,
+    #[schemars(schema_with = "Text::optional_at_most::<MAX_DESCRIPTION_LENGTH>")]
+    pub description: Option<Text>,
     /// Whether the widget cannot work without this slot bound.
     ///
     /// Defaults to true: an omitted key means the author did not consider it,
@@ -339,23 +339,23 @@ pub struct Manifest {
     pub version: semver::Version,
     /// Human-readable widget name, shown in the operator UI.
     /// Capped at 50 characters.
-    #[schemars(length(max = 50))]
-    pub name: String,
+    #[schemars(schema_with = "Text::at_most::<MAX_NAME_LENGTH>")]
+    pub name: Text,
     /// Optional short secondary label, shown grayed beside `name`.
     /// Capped at 30 characters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(length(max = 30))]
-    pub subname: Option<String>,
+    #[schemars(schema_with = "Text::optional_at_most::<MAX_SUBNAME_LENGTH>")]
+    pub subname: Option<Text>,
     /// One-line widget description, shown in the operator UI.
     /// Capped at 200 characters.
-    #[schemars(length(max = 200))]
-    pub description: String,
+    #[schemars(schema_with = "Text::at_most::<MAX_DESCRIPTION_LENGTH>")]
+    pub description: Text,
     /// Optional Markdown shown in the operator's widget-config window: a
     /// preface above the parameter fields, and the sole content when the
     /// widget declares no parameters. Capped at 2000 characters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(length(max = 2000))]
-    pub config_help: Option<String>,
+    #[schemars(schema_with = "Text::optional_at_most::<MAX_CONFIG_HELP_LENGTH>")]
+    pub config_help: Option<Text>,
     /// Optional author block.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub author: Option<Author>,

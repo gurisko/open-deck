@@ -38,7 +38,10 @@ use thiserror::Error;
 
 pub mod credential;
 mod file;
+mod text;
 mod validate;
+
+pub use text::Text;
 
 pub use file::{
     FILE_HEADER_BYTES, FileFormat, FileHash, FileParam, InvalidFileHash, MAX_FILE_BYTES,
@@ -135,7 +138,7 @@ pub struct StringOption {
     #[schemars(length(max = MAX_PARAM_STRING_LENGTH))]
     pub value: String,
     /// Human-readable label shown in the operator UI.
-    pub label: String,
+    pub label: Text,
 }
 
 /// A single entry in a `ParamKind::Double` `enum_values` list.
@@ -147,7 +150,7 @@ pub struct DoubleOption {
     /// `+0.0` and `-0.0` to the same bit pattern.
     pub value: f64,
     /// Human-readable label shown in the operator UI.
-    pub label: String,
+    pub label: Text,
 }
 
 /// A single entry in a `ParamKind::Integer` `enum_values` list.
@@ -157,7 +160,7 @@ pub struct IntegerOption {
     /// Must be unique within the surrounding `enum_values` array.
     pub value: i32,
     /// Human-readable label shown in the operator UI.
-    pub label: String,
+    pub label: Text,
 }
 
 /// Optional structural hint on a `ParamKind::String`, instructing
@@ -497,10 +500,10 @@ where
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ParamDefinition {
     /// Human-readable field name, shown in the operator UI.
-    pub name: String,
+    pub name: Text,
     /// Optional one-line field description, shown in the operator UI as help text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
+    pub description: Option<Text>,
     /// Whether the operator can leave this field unset.
     /// A required field must declare a `default_value`, except an `array`, whose omitted default is the empty list.
     /// The `default_value` is seeded at widget creation, and an unset optional field is delivered as `Null`.
@@ -730,10 +733,10 @@ where
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ScalarField {
     /// Human-readable field name, shown in the operator UI.
-    pub name: String,
+    pub name: Text,
     /// Optional one-line field description, shown in the operator UI as help text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
+    pub description: Option<Text>,
     /// Whether the operator can leave this field unset, which holds it as `Null`.
     #[serde(
         default,
@@ -816,7 +819,7 @@ pub struct StringParam {
     pub default_value: Option<String>,
     /// Example text shown in the empty input, such as "e.g. BTC or AAPL"; never a value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub placeholder: Option<String>,
+    pub placeholder: Option<Text>,
 }
 
 /// The options of a [`ParamKind::Double`] field.
@@ -835,8 +838,8 @@ pub struct DoubleParam {
     pub step: Option<f64>,
     /// What the number counts, such as "s" or "%"; the operator UI shows it with the field's name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(length(min = 1))]
-    pub unit: Option<String>,
+    #[schemars(schema_with = "Text::optional_non_empty")]
+    pub unit: Option<Text>,
     /// Optional closed set of allowed values.
     /// When non-empty, the `default_value` must be one of these.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -849,7 +852,7 @@ pub struct DoubleParam {
     pub default_value: Option<f64>,
     /// Example text shown in the empty input, such as "e.g. 0.5"; never a value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub placeholder: Option<String>,
+    pub placeholder: Option<Text>,
 }
 
 /// The options of a [`ParamKind::Integer`] field.
@@ -868,8 +871,8 @@ pub struct IntegerParam {
     pub step: Option<i32>,
     /// What the number counts, such as "s" or "%"; the operator UI shows it with the field's name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[schemars(length(min = 1))]
-    pub unit: Option<String>,
+    #[schemars(schema_with = "Text::optional_non_empty")]
+    pub unit: Option<Text>,
     /// Optional closed set of allowed values.
     /// When non-empty, the `default_value` must be one of these.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -882,7 +885,7 @@ pub struct IntegerParam {
     pub default_value: Option<i32>,
     /// Example text shown in the empty input, such as "e.g. 42"; never a value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub placeholder: Option<String>,
+    pub placeholder: Option<Text>,
 }
 
 /// The options of a [`ParamKind::Boolean`] field.
@@ -905,7 +908,7 @@ pub struct TimezoneParam {
     pub default_value: Option<String>,
     /// Example text shown in the empty input, such as "e.g. Europe/Prague"; never a value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub placeholder: Option<String>,
+    pub placeholder: Option<Text>,
 }
 
 impl ParamDefinition {

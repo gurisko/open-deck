@@ -2,7 +2,10 @@
   "$schema": "../../bmc-widget-manifest/manifest.schema.json",
   "uid": "b4e0608d-d38c-4494-8bee-7df2a030c9b1",
   "version": "0.1.0",
-  "name": "Braiins Pool",
+  "name": {
+    "message": "Braiins Pool",
+    "description": "a product name, kept as written"
+  },
   "description": "Real-time hashrate, worker, and payout stats for your Braiins Pool account",
   "author": {
     "name": "Braiins Forge",
@@ -43,7 +46,10 @@
       "enum_control": "radio"
     },
     "chart_frame": {
-      "name": "Chart frame",
+      "name": {
+        "message": "Chart frame",
+        "description": "how much time the hashrate chart spans"
+      },
       "description": "Time span of the hashrate chart",
       "type": "string",
       "default_value": "hours_12",
