@@ -1,127 +1,127 @@
 {
   "+0c7pcgS3w": {
     "source": "Rate limited — retrying in {minutes} min",
-    "translation": null,
+    "translation": "Omezení požadavků – znovu za {minutes} min",
     "description": "Bitcoin Mining Data widget, the small warning pill when the server refuses more requests for now; minutes is a whole number, how long until the widget asks again"
   },
   "/0G1fjxcnE": {
     "source": "Bitcoin network difficulty, hashrate, fees, revenue, and market data",
-    "translation": null,
+    "translation": "Obtížnost, hashrate, poplatky, příjmy těžařů sítě Bitcoin a tržní data",
     "description": "Bitcoin Mining Data widget, the one-line description of it in the web app"
   },
   "/lFBHeisD4": {
     "source": "Bind a BOS account",
-    "translation": null,
+    "translation": "Přiřaďte účet BOS",
     "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
   },
   "0P+jSTp4hB": {
     "source": "No history",
-    "translation": null,
+    "translation": "Bez historie",
     "description": "Bitcoin Mining Data widget, in the middle of an empty chart whose data did not load; one line, about 250 pixels wide at most"
   },
   "3DIpJZCBC2": {
     "source": "Block Height",
-    "translation": null,
+    "translation": "Výška bloku",
     "description": "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: the number of the latest Bitcoin block; about 280 pixels wide at most"
   },
   "5q1pYIHplh": {
     "source": "Hash Price",
-    "translation": null,
+    "translation": "Hashprice",
     "description": "Bitcoin Mining Data widget, the title over what a petahash per second of mining earns in a day, such as 56.20 USD/PH/d"
   },
   "6hY14NkqL1": {
     "source": "Loading history…",
-    "translation": null,
+    "translation": "Načítání historie…",
     "description": "Bitcoin Mining Data widget, in place of a chart whose data is loading; one line, about 250 pixels wide at most"
   },
   "AKr1dLhQ2r": {
     "source": "Curr. Epoch Blk. Time",
-    "translation": null,
+    "translation": "Doba bloku v epoše",
     "description": "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: how long a block takes on average in the current difficulty epoch, such as 09:19; about 280 pixels wide at most"
   },
   "JETtHQUF9G": {
     "source": "Bitcoin Mining Data",
-    "translation": null,
+    "translation": "Data o těžbě bitcoinu",
     "description": "Bitcoin Mining Data widget, its name in the web app"
   },
   "NivV/Wqu7G": {
     "source": "Blocks this Epoch",
-    "translation": null,
+    "translation": "Bloky této epochy",
     "description": "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: how many blocks were mined in the current difficulty epoch, out of how many it has, such as 1,293/2,016; about 240 pixels wide at most"
   },
   "QfNkkqF3zj": {
     "source": "Avg. Fees per Block",
-    "translation": null,
+    "translation": "Prům. poplatky za blok",
     "description": "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: the transaction fees a Bitcoin block carries on average, such as ₿0.021; about 280 pixels wide at most"
   },
   "U/yKcbJFb5": {
     "source": "Fees % of Block Rew.",
-    "translation": null,
+    "translation": "Poplatky v % odměny",
     "description": "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: the share of the block reward that transaction fees make, a percentage; about 280 pixels wide at most"
   },
   "WqZFrFIal1": {
     "source": "Bind one BOS account, not both",
-    "translation": null,
+    "translation": "Přiřaďte jen jeden účet BOS",
     "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
   },
   "Yy4v0C2NMo": {
     "source": "Total Mining Rev.",
-    "translation": null,
+    "translation": "Celkové příjmy těžařů",
     "description": "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: what all of Bitcoin's miners earn in a day, such as USD 49.35M; about 240 pixels wide at most"
   },
   "Z0KTURmhpY": {
     "source": "N/A",
-    "translation": null,
+    "translation": "–",
     "description": "Bitcoin Mining Data widget, in place of a number that is not known. Short: the largest of them is drawn 48 pixels high"
   },
   "dfnaLrmAui": {
     "source": "Prev Adjust",
-    "translation": null,
+    "translation": "Posl. úprava",
     "description": "Bitcoin Mining Data widget, the label of a row on the previous adjustment of Bitcoin's mining difficulty, its time and percentage to the right; about 95 pixels wide at most, cut short with an ellipsis beyond"
   },
   "dwG752dtVi": {
     "source": "Bitcoin Difficulty",
-    "translation": null,
+    "translation": "Obtížnost Bitcoinu",
     "description": "Bitcoin Mining Data widget, the title over Bitcoin's mining difficulty; one line, about 165 pixels wide at the smallest, at 14 pixels high"
   },
   "gSwEhe33+j": {
     "source": "Next Adjust",
-    "translation": null,
+    "translation": "Příští úprava",
     "description": "Bitcoin Mining Data widget, the label of a row on the next adjustment of Bitcoin's mining difficulty, its estimated time and percentage to the right; about 95 pixels wide at most, cut short with an ellipsis beyond"
   },
   "mlxxU4exIS": {
     "source": "Hashrate",
-    "translation": null,
+    "translation": "Hashrate",
     "description": "Bitcoin Mining Data widget, the title over the hashrate of the whole Bitcoin network; about 150 pixels wide at most"
   },
   "n82YC2KInL": {
     "source": "~{nbsp}{time}",
-    "translation": null,
+    "translation": "~{nbsp}{time}",
     "description": "Bitcoin Mining Data widget, roughly when Bitcoin's mining difficulty is next adjusted, the ~ standing for about; time is a relative time such as in 9 days, kept current as time passes; nbsp is a no-break space"
   },
   "o2Wt/s7G9h": {
     "source": "1 year",
-    "translation": null,
+    "translation": "1 rok",
     "description": "Bitcoin Mining Data widget, beside the chart of Bitcoin's mining difficulty: the time it covers"
   },
   "q3pyhJfgvu": {
     "source": "Cannot authenticate",
-    "translation": null,
+    "translation": "Nelze se přihlásit",
     "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
   },
   "rY/GZOnHjv": {
     "source": "Blocks in last 24h",
-    "translation": null,
+    "translation": "Bloky za 24 h",
     "description": "Bitcoin Mining Data widget, a line in the list of figures, its value to the right: how many blocks were mined over the last 24 hours, out of how many are expected, such as 151/144; about 280 pixels wide at most"
   },
   "sFMGfxJI0y": {
     "source": "Bitcoin data unavailable",
-    "translation": null,
+    "translation": "Data Bitcoinu nedostupná",
     "description": "Bitcoin Mining Data widget, the small error pill when its figures cannot be fetched"
   },
   "vwQtIbEmy9": {
     "source": "24h",
-    "translation": null,
+    "translation": "24 h",
     "description": "Bitcoin Mining Data widget, beside the percentage by which the price or the hashrate changed over the last 24 hours. Short: about 40 pixels wide at most, at 20 pixels high, or the percentage is cut off"
   }
 }

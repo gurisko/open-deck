@@ -1,22 +1,22 @@
 {
   "9Te80l/GYK": {
     "source": "Display a random factoid.",
-    "translation": null,
+    "translation": "Zobrazí náhodnou zajímavost.",
     "description": "Random Facts widget, the one-line description of it in the web app"
   },
   "F1InWdcvN4": {
     "source": "Random Facts",
-    "translation": null,
+    "translation": "Náhodné zajímavosti",
     "description": "Random Facts widget, its name in the web app"
   },
   "YD0bqVA0MG": {
     "source": "Random Facts",
-    "translation": null,
+    "translation": "Náhodné zajímavosti",
     "description": "Random Facts widget, the small label at the top left, above the fact; at most 285 px at 24 px type"
   },
   "x9kNSBJUug": {
     "source": "Loading…",
-    "translation": null,
+    "translation": "Načítání…",
     "description": "Random Facts widget, large in the middle in place of the fact, until the first one arrives; shrinks to fit, so short"
   }
 }

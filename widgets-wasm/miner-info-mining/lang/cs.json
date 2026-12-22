@@ -1,212 +1,212 @@
 {
   "/lFBHeisD4": {
     "source": "Bind a BOS account",
-    "translation": null,
+    "translation": "Přiřaďte účet BOS",
     "description": "Small error pill over a widget reading a Bitcoin miner, when none of its accounts is picked in its settings; BOS is Braiins OS, the miner's firmware"
   },
   "2UvebVD41i": {
     "source": "Local BOS token",
-    "translation": null,
+    "translation": "Místní token BOS",
     "description": "Miner Info widget, the label of an account picker in the web app"
   },
   "3cc08h4inN": {
     "source": "For a miner elsewhere on your network. Bind an account with the miner''s password; the username is always root. Set the Miner URL to its API. Leave Local BOS token unbound.",
-    "translation": null,
+    "translation": "Pro miner jinde ve vaší síti. Přiřaďte účet s heslem mineru; uživatelské jméno je vždy root. V poli „Adresa URL mineru“ zadejte jeho API. Pole „Místní token BOS“ nechte prázdné.",
     "description": "Miner Info widget, the help under the account picker “Remote miner login” in the web app"
   },
   "Aw3iIh6wEW": {
     "source": "Failed to load: Miner, Network",
-    "translation": null,
+    "translation": "Nelze načíst: miner, síť",
     "description": "Miner Info widgets, the small error pill when neither the miner nor the source of the Bitcoin network's figures answers"
   },
   "BzKgp4j3u2": {
     "source": "Hashrate",
-    "translation": null,
+    "translation": "Hashrate",
     "description": "Miner Info widgets, the label of the miner's hashrate; about 130 pixels wide at most"
   },
   "D1TTfo4v6n": {
     "source": "N/A",
-    "translation": null,
+    "translation": "–",
     "description": "Ticker widgets, in place of a price or a price change that is not known. Short: it takes the place of a number such as 291.74"
   },
   "Eix5h78euB": {
     "source": "BTC Price",
-    "translation": null,
+    "translation": "Cena BTC",
     "description": "Miner Info widgets, the label of the price of one bitcoin; about 130 pixels wide at most"
   },
   "FpWp6u7dCG": {
     "source": "Miner Uptime",
-    "translation": null,
+    "translation": "Doba provozu",
     "description": "Miner Info widgets, the label of how long the miner has been running; about 130 pixels wide at most"
   },
   "KHYEUU2liA": {
     "source": "Fan Speed",
-    "translation": null,
+    "translation": "Otáčky ventilátoru",
     "description": "Miner Info widgets, the label of the speed of the miner's fan; about 130 pixels wide at most"
   },
   "KLOOCgYyJD": {
     "source": "MCR",
-    "translation": null,
+    "translation": "MCR",
     "description": "Miner Info widgets, the label of a percentage: the miner's real hashrate as a share of the nominal one. An abbreviation people in Bitcoin mining use, usually kept as it is"
   },
   "MGnlhqwsTW": {
     "source": "Est. Diff. Adjust.",
-    "translation": null,
+    "translation": "Odh. úprava obt.",
     "description": "Miner Info widgets, the label above the estimated next adjustment of Bitcoin's mining difficulty, a percentage; shortened to fit about 130 pixels"
   },
   "NOqQOKVv5a": {
     "source": "Reads one miner''s BOS REST API. Only Braiins OS miners serve this API.\n\n**The miner this display belongs to:** bind **Local BOS token** to the *Local BOS API* account and keep the Miner URL at `http://localhost/api/v1`. No password is needed, and the widget keeps working after you change the miner password.\n\n**Another miner on your network:** set the Miner URL to that miner''s API, for example `http://10.0.0.5/api/v1`, and bind **Remote miner login** to an account holding that miner''s password. The username is always `root`. Leave Local BOS token unbound.\n\nBind exactly one of the two accounts. With neither the widget asks you to bind one; with both it asks you to choose.\n\nAdd the widget once per miner to watch several at a time.",
-    "translation": null,
+    "translation": "Čte rozhraní BOS REST API jednoho mineru. Toto API poskytují jen minery s Braiins OS.\n\n**Miner, ke kterému toto zařízení patří:** v poli **Místní token BOS** přiřaďte účet *Local BOS API* a adresu URL mineru ponechte na `http://localhost/api/v1`. Heslo není potřeba a widget funguje dál i po změně hesla mineru.\n\n**Jiný miner ve vaší síti:** jako adresu URL mineru zadejte API tohoto mineru, například `http://10.0.0.5/api/v1`, a v poli **Přihlášení ke vzdálenému mineru** přiřaďte účet s heslem tohoto mineru. Uživatelské jméno je vždy `root`. Pole Místní token BOS nechte prázdné.\n\nPřiřaďte právě jeden z obou účtů. Bez účtu vás widget vyzve, abyste jeden přiřadili; s oběma vás vyzve k výběru.\n\nChcete-li sledovat více minerů najednou, přidejte widget pro každý miner zvlášť.",
     "description": "Miner Info widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
   },
   "OT62er5ORb": {
     "source": "Miner Info - Geek",
-    "translation": null,
+    "translation": "Miner v číslech – Geek",
     "description": "Miner Info widgets, the title over the Geek variant's readings: the widget's name and the variant's, as the web app names them"
   },
   "P1E9ipNC28": {
     "source": "Power Cons.",
-    "translation": null,
+    "translation": "Příkon",
     "description": "Miner Info widgets, the label under the power the miner draws, shortened to fit a quarter of a round screen"
   },
   "P4UO9NhRgE": {
     "source": "Prev. Diff. Adjust.",
-    "translation": null,
+    "translation": "Posl. úprava obt.",
     "description": "Miner Info widgets, the label above the previous adjustment of Bitcoin's mining difficulty, a percentage; shortened to fit about 130 pixels"
   },
   "P6Ec6UOn7U": {
     "source": "Miner Info - Info Overload",
-    "translation": null,
+    "translation": "Miner v číslech – Záplava dat",
     "description": "Miner Info widgets, the title over the Info Overload variant's readings: the widget's name and the variant's, as the web app names them"
   },
   "QtbgwsuXJn": {
     "source": "BOS REST API base URL of a remote miner, e.g. http://10.0.0.5/api/v1. Used only with Remote miner login; keep http://localhost/api/v1 for this display''s miner.",
-    "translation": null,
+    "translation": "Základní adresa URL rozhraní BOS REST API vzdáleného mineru, např. http://10.0.0.5/api/v1. Použije se jen s polem „Přihlášení ke vzdálenému mineru“; pro miner tohoto zařízení ponechte http://localhost/api/v1.",
     "description": "Miner Info widget, the help for the setting “Miner URL” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "STN0zj6+lW": {
     "source": "Miner URL",
-    "translation": null,
+    "translation": "Adresa URL mineru",
     "description": "Miner Info widget, the name of a setting in the web app"
   },
   "UJ54Lge4+d": {
     "source": "Remote miner login",
-    "translation": null,
+    "translation": "Přihlášení ke vzdálenému mineru",
     "description": "Miner Info widget, the label of an account picker in the web app"
   },
   "UzQrkf1nuF": {
     "source": "For the miner this display belongs to. Bind the Local BOS API account; the Miner URL is then ignored. Leave Remote miner login unbound.",
-    "translation": null,
+    "translation": "Pro miner, ke kterému toto zařízení patří. Přiřaďte účet Local BOS API; adresa URL mineru se pak nepoužije. Pole „Přihlášení ke vzdálenému mineru“ nechte prázdné.",
     "description": "Miner Info widget, the help under the account picker “Local BOS token” in the web app"
   },
   "WQIRPJAFWN": {
     "source": "Failed to load: Miner",
-    "translation": null,
+    "translation": "Nelze načíst: miner",
     "description": "Miner Info widgets, the small error pill when the miner does not answer"
   },
   "WqZFrFIal1": {
     "source": "Bind one BOS account, not both",
-    "translation": null,
+    "translation": "Přiřaďte jen jeden účet BOS",
     "description": "Small error pill over a widget reading a Bitcoin miner, when both of its accounts are picked in its settings; BOS is Braiins OS, the miner's firmware"
   },
   "WulUFwGm5z": {
     "source": "N/A",
-    "translation": null,
+    "translation": "–",
     "description": "Miner Info widgets, in place of a number that is not known. Short: the largest of them is drawn 64 pixels high in the middle of a round screen, with room for three Latin letters or two Chinese characters"
   },
   "YzYi1cImYf": {
     "source": "Epoch Progress",
-    "translation": null,
+    "translation": "Průběh epochy",
     "description": "Miner Info widgets, the label above how much of Bitcoin's difficulty epoch has passed, a percentage; about 130 pixels wide at most"
   },
   "Z6oQ4fCj3Z": {
     "source": "Hashvalue",
-    "translation": null,
+    "translation": "Hashvalue",
     "description": "Miner Info widgets, the label above what a terahash per second earns in a day, such as 70 sat/TH/d; about 130 pixels wide at most"
   },
   "asqnL0pqpD": {
     "source": "Hashrate, temperature, power and fan readings from one Bitcoin miner",
-    "translation": null,
+    "translation": "Hashrate, teplota, příkon a ventilátor jednoho bitcoinového mineru",
     "description": "Miner Info widget, the one-line description of it in the web app"
   },
   "cezVFsD7Mu": {
     "source": "Power Consump.",
-    "translation": null,
+    "translation": "Příkon",
     "description": "Miner Info widgets, the label above the power the miner draws, shortened to fit about 130 pixels"
   },
   "e/eD7CTtEu": {
     "source": "Failed to load: Network",
-    "translation": null,
+    "translation": "Nelze načíst: síť",
     "description": "Miner Info widgets, the small error pill when the source of the Bitcoin network's figures does not answer"
   },
   "f5xmVU88lG": {
     "source": "Miner Info",
-    "translation": null,
+    "translation": "Miner v číslech",
     "description": "Miner Info widget, its name in the web app"
   },
   "gP1+EQyfjR": {
     "source": "Temperature",
-    "translation": null,
+    "translation": "Teplota",
     "description": "Miner Info widgets, the label of the miner's temperature; about 130 pixels wide at most"
   },
   "hXvrYFOneI": {
     "source": "Bitcoin (24h)",
-    "translation": null,
+    "translation": "Bitcoin (24 h)",
     "description": "Miner Info widgets, the label above how much the price of bitcoin changed over the last 24 hours, a percentage; about 130 pixels wide at most"
   },
   "iHYX+YjchE": {
     "source": "1 min",
-    "translation": null,
+    "translation": "1 min",
     "description": "Miner Info widgets, small text under the label “Hashrate” on a round screen: the hashrate is the average of the last minute"
   },
   "iKsaeXf2RO": {
     "source": "Fees (144 Blocks)",
-    "translation": null,
+    "translation": "Poplatky (24 h)",
     "description": "Miner Info widgets, the label above the share of the block reward that transaction fees made over the last 144 blocks, a day's worth; about 130 pixels wide at most"
   },
   "irkS4wSwTn": {
     "source": "Current Hashrate",
-    "translation": null,
+    "translation": "Aktuální hashrate",
     "description": "Miner Info widgets, a line in the list of readings, its value to the right: the hashrate the miner runs at now"
   },
   "kTEDwNWNbS": {
     "source": "Miner Info - Mining",
-    "translation": null,
+    "translation": "Miner v číslech – Těžba",
     "description": "Miner Info widgets, the title over the Mining variant's readings: the widget's name and the variant's, as the web app names them"
   },
   "mg9uTNcPSw": {
     "source": "Efficiency",
-    "translation": null,
+    "translation": "Účinnost",
     "description": "Miner Info widgets, the label under the miner's power efficiency, such as 18.5 J/TH, in a quarter of a round screen"
   },
   "p6LKuxMi41": {
     "source": "Block Height",
-    "translation": null,
+    "translation": "Výška bloku",
     "description": "Miner Info widgets, the label above the number of the latest Bitcoin block; about 130 pixels wide at most"
   },
   "pud+K9OIwi": {
     "source": "Mining",
-    "translation": null,
+    "translation": "Těžba",
     "description": "Miner Info widget, the short label beside its name in the web app"
   },
   "q3pyhJfgvu": {
     "source": "Cannot authenticate",
-    "translation": null,
+    "translation": "Nelze se přihlásit",
     "description": "Small error pill over a widget reading a Bitcoin miner, which refused the account's token or password"
   },
   "q7LbNJCJ5y": {
     "source": "Power Consumption",
-    "translation": null,
+    "translation": "Příkon",
     "description": "Miner Info widgets, a line in the list of readings, its value to the right: the power the miner draws"
   },
   "vY6uM+YZI6": {
     "source": "Epoch Prog.",
-    "translation": null,
+    "translation": "Průb. epochy",
     "description": "Miner Info widgets, the label above how much of Bitcoin's difficulty epoch has passed, a percentage; shortened to fit about 90 pixels at the edge of a round screen"
   },
   "xEUVgMS/SE": {
     "source": "IP Address",
-    "translation": null,
+    "translation": "IP adresa",
     "description": "Miner Info widgets, a line in the list of readings, its value to the right: the miner's address on the local network"
   }
 }

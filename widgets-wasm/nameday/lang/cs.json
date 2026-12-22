@@ -1,127 +1,127 @@
 {
   "+2xojrlFHw": {
     "source": "Hungary",
-    "translation": null,
+    "translation": "Maďarsko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "+lT/k7hWKb": {
     "source": "Poland",
-    "translation": null,
+    "translation": "Polsko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "5fPwAuq6Gi": {
     "source": "Loading...",
-    "translation": null,
+    "translation": "Načítání…",
     "description": "Nameday widget, large in the middle in place of the names, until today's arrive; shrinks to fit, so short"
   },
   "9fLRlY+Xst": {
     "source": "Austria",
-    "translation": null,
+    "translation": "Rakousko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "9x85Z9pfih": {
     "source": "Lithuania",
-    "translation": null,
+    "translation": "Litva",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "BzNuYxwyYx": {
     "source": "United States",
-    "translation": null,
+    "translation": "Spojené státy",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "ECRPQVspba": {
     "source": "Display the current date alongside the nameday",
-    "translation": null,
+    "translation": "Zobrazí vedle svátku aktuální datum",
     "description": "Nameday widget, the help for the setting “Show Date” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "F0P+dcZIaU": {
     "source": "Denmark",
-    "translation": null,
+    "translation": "Dánsko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "JWVbR1sJqv": {
     "source": "Slovakia",
-    "translation": null,
+    "translation": "Slovensko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "Pnnvk6nB0h": {
     "source": "Italy",
-    "translation": null,
+    "translation": "Itálie",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "RPWHsssgD4": {
     "source": "Croatia",
-    "translation": null,
+    "translation": "Chorvatsko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "RRubMQ3guY": {
     "source": "Czechia",
-    "translation": null,
+    "translation": "Česko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "RiaIF98whf": {
     "source": "Display today''s nameday for the selected country.",
-    "translation": null,
+    "translation": "Zobrazí, kdo má dnes svátek ve zvolené zemi.",
     "description": "Nameday widget, the one-line description of it in the web app"
   },
   "Srrc3AiRQm": {
     "source": "Estonia",
-    "translation": null,
+    "translation": "Estonsko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "T2GXWn8Qlg": {
     "source": "France",
-    "translation": null,
+    "translation": "Francie",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "TWFfEU603q": {
     "source": "Sweden",
-    "translation": null,
+    "translation": "Švédsko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "YINN3XyoVh": {
     "source": "Show Date",
-    "translation": null,
+    "translation": "Zobrazit datum",
     "description": "Nameday widget, the name of a setting in the web app"
   },
   "f550+0q+1X": {
     "source": "Latvia",
-    "translation": null,
+    "translation": "Lotyšsko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "hP662QxlvE": {
     "source": "Finland",
-    "translation": null,
+    "translation": "Finsko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "i3ISrZvlov": {
     "source": "Spain",
-    "translation": null,
+    "translation": "Španělsko",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "kv7JGtixw9": {
     "source": "Country whose name day calendar is used to show today''s celebrated names",
-    "translation": null,
+    "translation": "Země, podle jejíhož jmenného kalendáře se zobrazí jména, která mají dnes svátek",
     "description": "Nameday widget, the help for the setting “Country” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "mvIjQNS0Es": {
     "source": "Germany",
-    "translation": null,
+    "translation": "Německo",
     "description": "Nameday widget, an option of the setting “Country”, in the web app's settings and wherever the widget draws it"
   },
   "s5IZZPvZp3": {
     "source": "N/A",
-    "translation": null,
+    "translation": "Jmeniny nejsou k dispozici",
     "description": "Nameday widget, large in the middle in place of the names, when the chosen country celebrates none today; shrinks to fit, so short"
   },
   "wu2Q1A4oDB": {
     "source": "Nameday",
-    "translation": null,
+    "translation": "Svátek",
     "description": "Nameday widget, its name in the web app"
   },
   "y4ezszMqam": {
     "source": "Country",
-    "translation": null,
+    "translation": "Země",
     "description": "Nameday widget, the name of a setting in the web app"
   }
 }

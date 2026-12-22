@@ -1,117 +1,117 @@
 {
   "+Azt5fRd9B": {
     "source": "Closed",
-    "translation": null,
+    "translation": "Zavřeno",
     "description": "Ticker List widget, under a symbol such as AAPL that has no prices because its market is closed; about 150 pixels wide at most, at 16 pixels high, cut short with an ellipsis beyond"
   },
   "2Lha2k8hFQ": {
     "source": "Financial Ticker List",
-    "translation": null,
+    "translation": "Kurzovní lístek",
     "description": "Ticker List widget, the small title over the list of prices on the BMM 101; one line, about 440 pixels wide at most, at 14 pixels high"
   },
   "4FsBnI53Kw": {
     "source": "Time period for the chart and the price change",
-    "translation": null,
+    "translation": "Období pro graf a změnu ceny",
     "description": "Financial Ticker List widget, the help for the setting “Time Period” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "4ewws+xI7b": {
     "source": "Time Period",
-    "translation": null,
+    "translation": "Období",
     "description": "Financial Ticker List widget, the name of a setting in the web app"
   },
   "5Dga0wWgmB": {
     "source": "No data",
-    "translation": null,
+    "translation": "Žádná data",
     "description": "Ticker List widget, under a symbol such as AAPL that has no prices in the chosen time period; about 150 pixels wide at most, at 16 pixels high, cut short with an ellipsis beyond"
   },
   "9c6UO7Sf6c": {
     "source": "Stock, index or pair base, such as AAPL, ^GSPC or EUR",
-    "translation": null,
+    "translation": "Akcie, index nebo základ páru, například AAPL, ^GSPC nebo EUR",
     "description": "Financial Ticker List widget, the help for the field “Symbol” in each row of the list “Symbols” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "BUoRBYab8p": {
     "source": "Quote currency",
-    "translation": null,
+    "translation": "Kotovaná měna",
     "description": "Financial Ticker List widget, the name of a field in each row of the list “Symbols” in the web app"
   },
   "D1TTfo4v6n": {
     "source": "N/A",
-    "translation": null,
+    "translation": "–",
     "description": "Ticker widgets, in place of a price or a price change that is not known. Short: it takes the place of a number such as 291.74"
   },
   "DL+as3E9j6": {
     "source": "Only for pairs: USD in EUR-USD",
-    "translation": null,
+    "translation": "Jen pro páry: USD v EUR-USD",
     "description": "Financial Ticker List widget, the help for the field “Quote currency” in each row of the list “Symbols” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "Em+aZvoixX": {
     "source": "Not found",
-    "translation": null,
+    "translation": "Nenalezeno",
     "description": "Ticker List widget, under a symbol the operator typed that names no known stock, currency or other instrument; about 150 pixels wide at most, at 16 pixels high, cut short with an ellipsis beyond"
   },
   "FSNd7esXIe": {
     "source": "Unavailable",
-    "translation": null,
+    "translation": "Nedostupné",
     "description": "Ticker List widget, under a symbol such as AAPL whose price cannot be fetched; about 150 pixels wide at most, at 16 pixels high, cut short with an ellipsis beyond"
   },
   "IXljchm3sH": {
     "source": "7 Days",
-    "translation": null,
+    "translation": "7 dní",
     "description": "Financial Ticker List widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
   },
   "NDYAyl3TXQ": {
     "source": "1 Month",
-    "translation": null,
+    "translation": "1 měsíc",
     "description": "Financial Ticker List widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
   },
   "OW3DttpnvW": {
     "source": "Symbols",
-    "translation": null,
+    "translation": "Symboly",
     "description": "Financial Ticker List widget, the name of a setting in the web app"
   },
   "RoJtU6C63c": {
     "source": "Rows in display order: a stock, index or pair base, and a quote currency for pairs",
-    "translation": null,
+    "translation": "Řádky v pořadí zobrazení: akcie, index nebo základ páru a u párů kotovaná měna",
     "description": "Financial Ticker List widget, the help for the setting “Symbols” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "awet369Ju8": {
     "source": "Symbol",
-    "translation": null,
+    "translation": "Symbol",
     "description": "Financial Ticker List widget, the name of a field in each row of the list “Symbols” in the web app"
   },
   "burFPSYHTU": {
     "source": "Loading…",
-    "translation": null,
+    "translation": "Načítání…",
     "description": "Ticker List widget, under a symbol such as AAPL while its price loads; about 150 pixels wide at most, at 16 pixels high, cut short with an ellipsis beyond"
   },
   "huea/waBCG": {
     "source": "1 Day",
-    "translation": null,
+    "translation": "1 den",
     "description": "Financial Ticker List widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
   },
   "iXi/SwqEkT": {
     "source": "Display multiple financial symbols with prices, changes, and sparkline charts",
-    "translation": null,
+    "translation": "Zobrazí více finančních symbolů s cenami, změnami a minigrafy",
     "description": "Financial Ticker List widget, the one-line description of it in the web app"
   },
   "lJ3tlCUyOv": {
     "source": "1 Hour",
-    "translation": null,
+    "translation": "1 hodina",
     "description": "Financial Ticker List widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
   },
   "lVBPILMwob": {
     "source": "Financial Ticker List",
-    "translation": null,
+    "translation": "Kurzovní lístek",
     "description": "Financial Ticker List widget, its name in the web app"
   },
   "mOqmm8mmz8": {
     "source": "Add a row per instrument. For a pair put the base in *Symbol* and the quote in *Quote currency*.\n\n**Currency pairs:** the base and the quote currency go in separate fields.\n\n- `EUR` / `USD` (Euro to US Dollar)\n- `USD` / `CZK` (US Dollar to Czech Koruna)\n- `EUR` / `CZK` (Euro to Czech Koruna)\n- `USD` / `JPY` (US Dollar to Japanese Yen)\n- `BTC` / `USD` (Bitcoin to US Dollar)\n\n**Indexes:** prefix index symbols with `^`.\n\n- `^GSPC` (S&P 500)\n- `^DJI` (Dow Jones Industrial Average)\n- `^IXIC` (Nasdaq Composite)\n- `^RUT` (Russell 2000)\n- `^VIX` (CBOE Volatility Index)\n\n**Stocks:** prices use the stock market''s base currency.\n\n- `AAPL` (Apple)\n- `MSFT` (Microsoft)\n- `NVDA` (Nvidia)\n- `TSLA` (Tesla)\n- `AMZN` (Amazon)\n\n**Gold:**\n\n- `XAU` / `USD` (Gold to US Dollar)\n\nAvailability varies by instrument; other symbol forms may not be supported.",
-    "translation": null,
+    "translation": "Přidejte řádek pro každý instrument. U páru zadejte základní měnu do pole *Symbol* a do pole *Kotovaná měna* měnu, ve které se cena zobrazuje.\n\n**Měnové páry:** základní měna a kotovaná měna patří do samostatných polí.\n\n- `EUR` / `USD` (euro vůči americkému dolaru)\n- `USD` / `CZK` (americký dolar vůči české koruně)\n- `EUR` / `CZK` (euro vůči české koruně)\n- `USD` / `JPY` (americký dolar vůči japonskému jenu)\n- `BTC` / `USD` (bitcoin vůči americkému dolaru)\n\n**Indexy:** před symbol indexu dejte `^`.\n\n- `^GSPC` (S&P 500)\n- `^DJI` (Dow Jones Industrial Average)\n- `^IXIC` (Nasdaq Composite)\n- `^RUT` (Russell 2000)\n- `^VIX` (CBOE Volatility Index)\n\n**Akcie:** ceny jsou v základní měně dané burzy.\n\n- `AAPL` (Apple)\n- `MSFT` (Microsoft)\n- `NVDA` (Nvidia)\n- `TSLA` (Tesla)\n- `AMZN` (Amazon)\n\n**Zlato:**\n\n- `XAU` / `USD` (zlato vůči americkému dolaru)\n\nDostupnost se u jednotlivých instrumentů liší; jiné tvary symbolů nemusí být podporované.",
     "description": "Financial Ticker List widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
   },
-  "pE1aFbyGKr": {
+  "zq/wvqWnOE": {
     "source": "No symbols provided",
-    "translation": null,
-    "description": "Ticker List widget, across the empty widget when its settings name no stock, currency or other symbol to show; about 290 pixels wide before it wraps, at 24 pixels high"
+    "translation": "Nejsou zadány žádné symboly",
+    "description": "Ticker List widget, across the empty widget when its settings name no stock, currency or other symbol to show; about 290 pixels wide before it wraps, at 24 pixels high; on a BMM101, 448 pixels wide at 20 pixels"
   }
 }

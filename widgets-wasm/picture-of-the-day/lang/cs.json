@@ -1,72 +1,72 @@
 {
   "/IA1jyL+0Z": {
     "source": "Close",
-    "translation": null,
+    "translation": "Zavřít",
     "description": "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: closes that menu; at most 150 px"
   },
   "1YkliINQaI": {
     "source": "Picture of the Day",
-    "translation": null,
+    "translation": "Obrázek dne",
     "description": "Picture of the Day widget, its name in the web app"
   },
   "5f3HU8nhXv": {
     "source": "Unsupported image",
-    "translation": null,
+    "translation": "Nepodporovaný obrázek",
     "description": "Widgets that show a picture off the web, when the device cannot read it as a picture; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
   },
   "5kLtGKMiDf": {
     "source": "Image too large",
-    "translation": null,
+    "translation": "Obrázek je příliš velký",
     "description": "Widgets that show a picture off the web, when it is too big for the device; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
   },
   "FDQi1xpqi2": {
     "source": "Source",
-    "translation": null,
+    "translation": "Zdroj",
     "description": "Picture of the Day widget, the name of a setting in the web app; the feed the daily picture comes from"
   },
   "Iv92N9nDqW": {
     "source": "Feed to pull the daily picture from",
-    "translation": null,
+    "translation": "Zdroj, ze kterého se načte obrázek dne",
     "description": "Picture of the Day widget, the help for the setting “Source” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "J10Up+mB+A": {
     "source": "Failed to load image",
-    "translation": null,
+    "translation": "Obrázek se nepodařilo načíst",
     "description": "Widgets that show a picture off the web, when it could not be downloaded; alone in the middle of the widget, or a small error pill over an earlier picture; at most 300 px at 24 px type"
   },
   "WFyWgJp+rh": {
     "source": "NASA Astronomy Picture of the Day",
-    "translation": null,
+    "translation": "Astronomický snímek dne NASA",
     "description": "Picture of the Day widget, an option of the setting “Source”, in the web app's settings and wherever the widget draws it"
   },
   "fguFDUrM3h": {
     "source": "Updating",
-    "translation": null,
+    "translation": "Obnovování",
     "description": "Widgets that show a picture off the web, a small pill over the picture while a newer one downloads"
   },
   "nDWeJhf67V": {
     "source": "Reload",
-    "translation": null,
+    "translation": "Znovu načíst",
     "description": "Widgets that show a picture off the web, a button of the menu a tap on the picture opens: downloads the picture again; at most 120 px"
   },
   "oN0L40boEn": {
     "source": "Loading image",
-    "translation": null,
+    "translation": "Načítání obrázku",
     "description": "Widgets that show a picture off the web, alone in the middle of the widget while the first picture downloads; at most 300 px at 24 px type"
   },
   "tA0XBrVBm8": {
     "source": "Show the picture''s title in the top-left corner",
-    "translation": null,
+    "translation": "Zobrazí název obrázku v levém horním rohu",
     "description": "Picture of the Day widget, the help for the setting “Show title” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "tFumn/QhZ9": {
     "source": "Show title",
-    "translation": null,
+    "translation": "Zobrazit název",
     "description": "Picture of the Day widget, the name of a setting in the web app"
   },
   "ufI7StaWKT": {
     "source": "Show today''s picture from a selected source, with its title and credit",
-    "translation": null,
+    "translation": "Zobrazí dnešní obrázek ze zvoleného zdroje s jeho názvem a autorem",
     "description": "Picture of the Day widget, the one-line description of it in the web app"
   }
 }

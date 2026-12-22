@@ -1,122 +1,122 @@
 {
   "4FsBnI53Kw": {
     "source": "Time period for the chart and the price change",
-    "translation": null,
+    "translation": "Období pro graf a změnu ceny",
     "description": "Ticker - Single widget, the help for the setting “Time Period” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "4cvJlGNr/W": {
     "source": "Loading…",
-    "translation": null,
+    "translation": "Načítání…",
     "description": "Ticker Single widget, across the empty widget while the prices load"
   },
   "4ewws+xI7b": {
     "source": "Time Period",
-    "translation": null,
+    "translation": "Období",
     "description": "Ticker - Single widget, the name of a setting in the web app"
   },
   "57PAA5UR06": {
     "source": "Precision",
-    "translation": null,
+    "translation": "Přesnost",
     "description": "Ticker - Single widget, the name of a setting in the web app"
   },
   "6du2GV9sZP": {
     "source": "{symbol} unavailable",
-    "translation": null,
+    "translation": "{symbol} není k dispozici",
     "description": "Ticker Single widget, across the empty widget when the prices cannot be fetched; symbol is the stock, currency or other instrument, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high"
   },
   "7WCG6dmsPd": {
     "source": "Symbol {symbol} not found",
-    "translation": null,
+    "translation": "Symbol {symbol} nenalezen",
     "description": "Ticker Single widget, across the empty widget when the symbol in its settings names no known stock, currency or other instrument; symbol is what the operator typed, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high"
   },
   "ABdcP6dWPp": {
     "source": "Financial symbol, index, currency pair, or cryptocurrency pair",
-    "translation": null,
+    "translation": "Finanční symbol, index, měnový pár nebo pár kryptoměn",
     "description": "Ticker - Single widget, the help for the setting “Symbol” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "AEMf4agpDs": {
     "source": "No data for this period",
-    "translation": null,
+    "translation": "Pro toto období nejsou data",
     "description": "Ticker Single widget, across the empty widget when there are no prices in the time period its settings choose; about 290 pixels wide before it wraps, at 24 pixels high"
   },
   "D1TTfo4v6n": {
     "source": "N/A",
-    "translation": null,
+    "translation": "–",
     "description": "Ticker widgets, in place of a price or a price change that is not known. Short: it takes the place of a number such as 291.74"
   },
   "GUN/M5x01e": {
     "source": "{symbol} — market closed",
-    "translation": null,
+    "translation": "{symbol} – trh je zavřený",
     "description": "Ticker Single widget, across the empty widget when there are no prices because the market is closed; symbol is the stock, currency or other instrument, such as AAPL; about 290 pixels wide before it wraps, at 24 pixels high"
   },
   "IXljchm3sH": {
     "source": "7 Days",
-    "translation": null,
+    "translation": "7 dní",
     "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
   },
   "InQDtnGSPW": {
     "source": "Chart style for the price series",
-    "translation": null,
+    "translation": "Styl grafu cenové řady",
     "description": "Ticker - Single widget, the help for the setting “View” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "KE136pqZ2G": {
     "source": "Enter a stock symbol, index, or pair.\n\n**Currency pairs:** write pairs as `BASE-QUOTE`; `-` separates the base and quote currencies.\n\n- `EUR-USD` (Euro to US Dollar)\n- `USD-CZK` (US Dollar to Czech Koruna)\n- `EUR-CZK` (Euro to Czech Koruna)\n- `USD-JPY` (US Dollar to Japanese Yen)\n- `BTC-USD` (Bitcoin to US Dollar)\n\n**Indexes:** prefix index symbols with `^`.\n\n- `^GSPC` (S&P 500)\n- `^DJI` (Dow Jones Industrial Average)\n- `^IXIC` (Nasdaq Composite)\n- `^RUT` (Russell 2000)\n- `^VIX` (CBOE Volatility Index)\n\n**Stocks:** prices use the stock market''s base currency.\n\n- `AAPL` (Apple)\n- `MSFT` (Microsoft)\n- `NVDA` (Nvidia)\n- `TSLA` (Tesla)\n- `AMZN` (Amazon)\n\n**Gold:**\n\n- `XAU-USD` (Gold to US Dollar)\n\nAvailability varies by instrument; other symbol forms may not be supported.",
-    "translation": null,
+    "translation": "Zadejte symbol akcie, index nebo pár.\n\n**Měnové páry:** zapisujte je jako `BASE-QUOTE`; `-` odděluje základní měnu a kotovanou měnu.\n\n- `EUR-USD` (euro vůči americkému dolaru)\n- `USD-CZK` (americký dolar vůči české koruně)\n- `EUR-CZK` (euro vůči české koruně)\n- `USD-JPY` (americký dolar vůči japonskému jenu)\n- `BTC-USD` (bitcoin vůči americkému dolaru)\n\n**Indexy:** před symbol indexu dejte `^`.\n\n- `^GSPC` (S&P 500)\n- `^DJI` (Dow Jones Industrial Average)\n- `^IXIC` (Nasdaq Composite)\n- `^RUT` (Russell 2000)\n- `^VIX` (CBOE Volatility Index)\n\n**Akcie:** ceny jsou v základní měně dané burzy.\n\n- `AAPL` (Apple)\n- `MSFT` (Microsoft)\n- `NVDA` (Nvidia)\n- `TSLA` (Tesla)\n- `AMZN` (Amazon)\n\n**Zlato:**\n\n- `XAU-USD` (zlato vůči americkému dolaru)\n\nDostupnost se u jednotlivých instrumentů liší; jiné tvary symbolů nemusí být podporované.",
     "description": "Ticker - Single widget, the help above its settings in the web app, in Markdown: keep the headings, lists, links and line breaks, and code in backticks as it is; a setting or account it names goes by its own entry's translation"
   },
   "MGkXHwLPi5": {
     "source": "Visualize stock, asset, and crypto prices on a sparkline or candlestick chart",
-    "translation": null,
+    "translation": "Ceny akcií, aktiv a kryptoměn na minigrafu nebo svíčkovém grafu",
     "description": "Ticker - Single widget, the one-line description of it in the web app"
   },
   "NDYAyl3TXQ": {
     "source": "1 Month",
-    "translation": null,
+    "translation": "1 měsíc",
     "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
   },
   "QXPU3pg0up": {
     "source": "Candlestick",
-    "translation": null,
+    "translation": "Svíčkový graf",
     "description": "Ticker - Single widget, an option of the setting “View”, in the web app's settings and wherever the widget draws it"
   },
   "hM4VOcLbp9": {
     "source": "Ticker - Single",
-    "translation": null,
+    "translation": "Graf kurzu",
     "description": "Ticker - Single widget, its name in the web app"
   },
   "huea/waBCG": {
     "source": "1 Day",
-    "translation": null,
+    "translation": "1 den",
     "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
   },
   "iuKp8m+zgN": {
     "source": "View",
-    "translation": null,
+    "translation": "Zobrazení",
     "description": "Ticker - Single widget, the name of a setting in the web app"
   },
   "lJ3tlCUyOv": {
     "source": "1 Hour",
-    "translation": null,
+    "translation": "1 hodina",
     "description": "Ticker - Single widget, an option of the setting “Time Period”, in the web app's settings and wherever the widget draws it"
   },
   "nk3/4PXkp+": {
     "source": "Enter symbol",
-    "translation": null,
+    "translation": "Zadejte symbol",
     "description": "Ticker Single widget, across the empty widget when its settings name no stock, currency or other symbol to show; about 290 pixels wide before it wraps, at 24 pixels high"
   },
   "pWH4843SJW": {
     "source": "Decimal places of the price; leave empty to pick them automatically",
-    "translation": null,
+    "translation": "Počet desetinných míst ceny; když pole necháte prázdné, zvolí se automaticky",
     "description": "Ticker - Single widget, the help for the setting “Precision” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "t0tvbDavsw": {
     "source": "Symbol",
-    "translation": null,
+    "translation": "Symbol",
     "description": "Ticker - Single widget, the name of a setting in the web app"
   },
   "uKtld7U3DL": {
     "source": "Sparkline",
-    "translation": null,
+    "translation": "Minigraf",
     "description": "Ticker - Single widget, an option of the setting “View”, in the web app's settings and wherever the widget draws it"
   }
 }

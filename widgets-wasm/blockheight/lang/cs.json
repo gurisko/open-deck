@@ -1,57 +1,57 @@
 {
   "3L/CCLSLSL": {
     "source": "Latest Bitcoin block height with optional timestamp",
-    "translation": null,
+    "translation": "Výška posledního bloku Bitcoinu, volitelně s časem",
     "description": "Block Height widget, the one-line description of it in the web app"
   },
   "KLCrbJS6j0": {
     "source": "Bold",
-    "translation": null,
+    "translation": "Tučné",
     "description": "Block Height widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
   },
   "Klc1QdZEAE": {
     "source": "Numbers font style",
-    "translation": null,
+    "translation": "Styl písma čísel",
     "description": "Block Height widget, the name of a setting in the web app"
   },
   "Ppnd7Y9op6": {
     "source": "Display the block time and date under the height",
-    "translation": null,
+    "translation": "Zobrazí pod výškou čas a datum bloku",
     "description": "Block Height widget, the help for the setting “Show time and date” in the web app; a setting or account it names goes by its own entry's translation"
   },
   "XZO1uNGZJ0": {
     "source": "Block Height",
-    "translation": null,
+    "translation": "Výška bloku",
     "description": "Block Height widget, its name in the web app"
   },
   "YVoeVTnZtU": {
     "source": "Block Height",
-    "translation": null,
+    "translation": "Výška bloku",
     "description": "Block Height widget, the title over the number of the latest Bitcoin block; one line, about 250 pixels wide at most, at 24 pixels high"
   },
   "hWSAYKK5qy": {
     "source": "Found at",
-    "translation": null,
+    "translation": "Vytěžen",
     "description": "Block Height widget, the caption over the date and time the latest Bitcoin block was mined; one line, about 280 pixels wide at most, at 18 pixels high"
   },
   "htFEBarc3Z": {
     "source": "Semi-bold",
-    "translation": null,
+    "translation": "Polotučné",
     "description": "Block Height widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
   },
   "jyMsfC2jaO": {
     "source": "Show time and date",
-    "translation": null,
+    "translation": "Zobrazit čas a datum",
     "description": "Block Height widget, the name of a setting in the web app"
   },
   "q68cA3I/6s": {
     "source": "Regular",
-    "translation": null,
+    "translation": "Obyčejné",
     "description": "Block Height widget, an option of the setting “Numbers font style”, in the web app's settings and wherever the widget draws it"
   },
   "rK3L5Ua2Wt": {
     "source": "Font weight of the block height numeral",
-    "translation": null,
+    "translation": "Tloušťka písma výšky bloku",
     "description": "Block Height widget, the help for the setting “Numbers font style” in the web app; a setting or account it names goes by its own entry's translation"
   }
 }

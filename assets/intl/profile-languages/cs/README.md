@@ -2,9 +2,7 @@
 
 The choices behind the Czech translations, for whoever translates or reviews them next.
 
-`system.json` is translated, `web.json` is under way, and the widgets are not started.
-
-_Not yet applied_ marks choices agreed for what is left.
+`system.json`, `web.json` and the production widgets are translated; the example widgets are left untranslated.
 
 The authority is the Ústav pro jazyk český, through its [Internetová jazyková příručka](https://prirucka.ujc.cas.cz/).
 Where it is silent, as on UI terms, the Czech wording of major operating systems and vendors decides.
@@ -40,65 +38,69 @@ Where it is silent, as on UI terms, the Czech wording of major operating systems
   - shown as a plain space in this file's examples.
 - Plurals use all four CLDR categories: `one` (1), `few` (2–4), `many` (decimals: _3,5 dne_), `other` (0, 5+).
 - Another product's settings path follows that product's own Czech UI where it has one (Home Assistant: _Nastavení →
-  Zařízení a služby → Entity_) and stays English where it has none (BOS). _Not yet applied._ This covers paths a user
-  follows in the other product, not this app's own labels: the header tabs linking into BOS are translated.
+  Zařízení a služby → Entity_) and stays English where it has none (BOS). This covers paths a user follows in the other
+  product, not this app's own labels: the header tabs linking into BOS are translated.
 
 ## Stays English (inflected as Czech nouns where the sentence needs it)
 
-| English  | Czech forms                                 | Note                                                                             |
-| -------- | ------------------------------------------- | -------------------------------------------------------------------------------- |
-| miner    | miner, mineru, minerem, minery, minerů      |                                                                                  |
-| hashrate | hashrate (not declined)                     | _hashrate 120 TH/s_, _graf hashrate_                                             |
-| pool     | pool, poolu, poolem, pooly, poolů           | _Braiins Pool_ as the product name                                               |
-| Wi-Fi    | Wi-Fi (not declined), _síť Wi-Fi_           |                                                                                  |
-| SSID     | SSID (not declined)                         | the label reads _Wi-Fi SSID_, in English order                                   |
-| Braiins  | Braiins                                     | product names: Braiins Pool, Braiins OS                                          |
-| Deck     | Deck (product name, not declined)           | product name only (_Braiins Deck_); UI copy says _zařízení_, _na tomto zařízení_ |
-| BOS      | BOS (not declined)                          | _v BOS_, _miner s BOS_                                                           |
-| token    | token, tokenu, tokenem, tokeny, tokenů      | _přístupový token_ where it needs spelling out                                   |
-| widget   | widget, widgetu, widgetem, widgety, widgetů | _Přidat widget_                                                                  |
-| firmware | firmware, firmwaru, firmwarem               | _aktualizace firmwaru_                                                           |
-| worker   | worker, workeru, workerem, workery, workerů | the pool's name for one machine                                                  |
-| halving  | halving                                     | the established Czech crypto term                                                |
-| offline  | OFFLINE (the corner chip)                   | Czech UIs keep it as a loanword                                                  |
+| English   | Czech forms                                 | Note                                                                             |
+| --------- | ------------------------------------------- | -------------------------------------------------------------------------------- |
+| miner     | miner, mineru, minerem, minery, minerů      |                                                                                  |
+| hashrate  | hashrate (not declined)                     | _hashrate 120 TH/s_, _graf hashrate_                                             |
+| hashprice | Hashprice (one word, as a title)            | Czech mining press keeps it: oneminers.com/cs, news.bitcoin.com/cs, Bitbo        |
+| hashvalue | Hashvalue (as a label)                      | kept beside _Hashprice_                                                          |
+| pool      | pool, poolu, poolem, pooly, poolů           | _Braiins Pool_ as the product name                                               |
+| Wi-Fi     | Wi-Fi (not declined), _síť Wi-Fi_           |                                                                                  |
+| SSID      | SSID (not declined)                         | the label reads _Wi-Fi SSID_, in English order                                   |
+| Braiins   | Braiins                                     | product names: Braiins Pool, Braiins OS                                          |
+| Deck      | Deck (product name, not declined)           | product name only (_Braiins Deck_); UI copy says _zařízení_, _na tomto zařízení_ |
+| BOS       | BOS (not declined)                          | _v BOS_, _miner s BOS_                                                           |
+| token     | token, tokenu, tokenem, tokeny, tokenů      | _přístupový token_ where it needs spelling out                                   |
+| widget    | widget, widgetu, widgetem, widgety, widgetů | _Přidat widget_                                                                  |
+| firmware  | firmware, firmwaru, firmwarem               | _aktualizace firmwaru_                                                           |
+| worker    | worker, workeru, workerem, workery, workerů | the pool's name for one machine                                                  |
+| halving   | halving                                     | the established Czech crypto term                                                |
+| offline   | OFFLINE (the corner chip)                   | Czech UIs keep it as a loanword                                                  |
+| N/A       | N/A (the web app's placeholder)             | fits every place the web app uses it; widgets write – for a missing figure       |
 
 Czech UIs keep _token_, _widget_ and _firmware_ too: Proton, Microsoft, iOS, Todoist, Samsung, ASUS, Synology, QNAP.
 
-_Not yet applied:_ hashrate, BOS, worker, halving.
-
 ## Translated
 
-| English              | Czech                                                    | Note                                      |
-| -------------------- | -------------------------------------------------------- | ----------------------------------------- |
-| scene                | scéna                                                    |                                           |
-| scene cycling        | střídání scén                                            | not _widget_ or _screen cycling_          |
-| slot (widget slot)   | pozice                                                   | _Na této pozici už je jiný widget._       |
-| alarm                | budík                                                    |                                           |
-| setup (first boot)   | průvodce nastavením / průvodce                           | the flow; _průvodce_ where space is tight |
-| setting up           | nastavit / nastavování                                   | the verb, and the process under way       |
-| settings             | nastavení                                                | only settings, never the flow             |
-| update / upgrade     | aktualizace / aktualizovat                               | one word for both, as Czech UI does       |
-| password             | heslo                                                    |                                           |
-| factory reset        | obnovit tovární nastavení / obnovení továrního nastavení | also _reset the device_ when it wipes it  |
-| account (credential) | účet                                                     |                                           |
-| full screen          | celá obrazovka / na celou obrazovku                      |                                           |
-| reconfigure Wi-Fi    | změnit Wi-Fi / změna Wi-Fi                               | _znovu nastavit_ breaks the heading       |
-| Wi-Fi setup          | změna Wi-Fi / nastavování Wi-Fi                          | the flow's notices / the state under way  |
-| warning              | varování                                                 | _upozornění_ also reads as a notification |
-| notification         | oznámení                                                 | _LED oznámení_                            |
-
-_Not yet applied:_
-
-| English           | Czech        | Note                          |
-| ----------------- | ------------ | ----------------------------- |
-| payout            | výplata      | _výplaty_, _poslední výplata_ |
-| block             | blok         | _bloky_, _výška bloku_        |
-| block height      | výška bloku  |                               |
-| epoch             | epocha       | _epocha obtížnosti_           |
-| difficulty        | obtížnost    |                               |
-| fee               | poplatek     |                               |
-| reward            | odměna       |                               |
-| tile              | dlaždice     |                               |
-| bind (an account) | přiřadit     | _Přiřaďte účet…_              |
-| uptime            | doba provozu |                               |
-| efficiency        | účinnost     |                               |
+| English              | Czech                                                    | Note                                          |
+| -------------------- | -------------------------------------------------------- | --------------------------------------------- |
+| scene                | scéna                                                    |                                               |
+| scene cycling        | střídání scén                                            | not _widget_ or _screen cycling_              |
+| slot (widget slot)   | pozice                                                   | _Na této pozici už je jiný widget._           |
+| alarm                | budík                                                    |                                               |
+| setup (first boot)   | průvodce nastavením / průvodce                           | the flow; _průvodce_ where space is tight     |
+| setting up           | nastavit / nastavování                                   | configuring; widgets loading _připravují se_  |
+| settings             | nastavení                                                | only settings, never the flow                 |
+| update / upgrade     | aktualizace / aktualizovat                               | software only; new content is _obnovování_    |
+| password             | heslo                                                    |                                               |
+| factory reset        | obnovit tovární nastavení / obnovení továrního nastavení | also _reset the device_ when it wipes it      |
+| account (credential) | účet                                                     |                                               |
+| full screen          | celá obrazovka / na celou obrazovku                      |                                               |
+| reconfigure Wi-Fi    | přenastavit Wi-Fi / přenastavení Wi-Fi                   | _znovu nastavit_ breaks the heading           |
+| Wi-Fi setup          | přenastavení Wi-Fi / nastavování Wi-Fi                   | reconfiguring only / any setup under way      |
+| warning              | varování                                                 | _upozornění_ also reads as a notification     |
+| notification         | oznámení                                                 | _LED oznámení_                                |
+| payout               | výplata                                                  | _výplaty_, _poslední výplata_                 |
+| block                | blok                                                     | _bloky_, _výška bloku_                        |
+| block height         | výška bloku                                              |                                               |
+| epoch                | epocha                                                   | _průběh epochy_                               |
+| difficulty           | obtížnost                                                |                                               |
+| fee                  | poplatek                                                 |                                               |
+| reward               | odměna                                                   |                                               |
+| tile                 | dlaždice                                                 |                                               |
+| bind (an account)    | přiřadit                                                 | _Přiřaďte účet…_                              |
+| uptime               | doba provozu                                             |                                               |
+| efficiency           | účinnost                                                 |                                               |
+| fleet (of miners)    | flotila                                                  | _Správa flotily_, _Stav flotily_; not _farma_ |
+| miner family         | rodina minerů                                            | firmware family; _řada_ is a model line       |
+| sizing (fit / fill)  | přizpůsobení                                             | not _velikost_, the widget size               |
+| credential type      | typ účtu                                                 | follows _account_ → _účet_                    |
+| miners' revenue      | příjmy těžařů                                            | not _výnos_, one machine's profitability      |
+| quote currency       | kotovaná měna                                            | the forex term; not a coined _měna ceny_      |
+| WEP Shared           | WEP (sdílený klíč)                                       | the key is shared, not WEP                    |
+| Regular (font)       | obyčejné                                                 | beside _polotučné_, _tučné_, as Office        |
