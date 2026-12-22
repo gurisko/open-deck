@@ -91,7 +91,7 @@ pub fn shown(value: &str) -> String {
     strum_discriminants(derive(strum::EnumIter))
 )]
 pub enum WidgetPackageError {
-    #[error("archive is larger than the {MAX_ARCHIVE_MIB} MiB limit")]
+    #[error("archive is larger than the {MAX_ARCHIVE_MIB}\u{a0}MiB limit")]
     TooLarge,
     #[error("not a valid NAR archive: {}", shown(.0))]
     Archive(String),

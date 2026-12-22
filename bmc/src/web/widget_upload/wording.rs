@@ -134,9 +134,9 @@ pub(super) fn package_rejected(intl: &Wording, error: &WidgetPackageError) -> St
     match error {
         WidgetPackageError::TooLarge => format_message!(
             intl,
-            default_message: "Widget package rejected: archive is larger than the {limit} MiB limit.",
-            description: "Error when an uploaded widget package is too big; limit is a whole number",
-            values: { limit: MAX_ARCHIVE_MIB.to_string() },
+            default_message: "Widget package rejected: archive is larger than the {size} limit.",
+            description: "Error when an uploaded widget package is too big; size is the largest size allowed, a number with the unit symbol MiB for mebibytes, such as 64 MiB",
+            values: { size: intl.mebibytes(MAX_ARCHIVE_MIB) },
         ),
         WidgetPackageError::Archive(_) => format_message!(
             intl,

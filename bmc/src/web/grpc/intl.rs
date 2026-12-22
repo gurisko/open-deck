@@ -21,9 +21,10 @@
 use std::ops::Deref;
 use std::sync::Arc;
 
-use bmc_intl::figure::{CldrUnit, Figure, Part};
+use bmc_intl::figure::{CldrUnit, Figure, Part, Prefix};
 use bmc_intl::{Intl, Language, Translations};
 use bmc_shared_utils::number_format::NumberStyle;
+use bmc_shared_utils::typography::NBSP;
 use connectrpc::RequestContext;
 use http::header::ACCEPT_LANGUAGE;
 use http::{HeaderMap, HeaderValue};
@@ -72,17 +73,32 @@ impl Wording {
     /// `count` bytes with the unit's symbol: `256 B`.
     /// The symbol does not decline,
     /// so no word around it has to agree with the count.
+    #[expect(clippy::cast_precision_loss, reason = "a byte limit is far below 2^53")]
     pub(crate) fn bytes(&self, count: usize) -> String {
-        let count = u32::try_from(count).expect("BUG: byte limits are small constants");
-        let figure = Figure::new(f64::from(count), Part::own("B", CldrUnit::DigitalByte), 0);
-        // Following the language fails where its data cannot write the digits;
-        // a fixed format always can.
+        self.byte_figure(count as f64, byte(), &format!("{count}{NBSP}B"))
+    }
+
+    /// `count` mebibytes, written as [`Self::bytes`] writes bytes: `64 MiB`.
+    #[expect(clippy::cast_precision_loss, reason = "a byte limit is far below 2^53")]
+    pub(crate) fn mebibytes(&self, count: u64) -> String {
+        let unit = byte().prefixed(Prefix::Binary(2));
+        self.byte_figure(count as f64, unit, &format!("{count}{NBSP}MiB"))
+    }
+
+    /// `plain` stands in where neither the language's format nor a fixed one writes the figure.
+    fn byte_figure(&self, count: f64, unit: Part, plain: &str) -> String {
+        let figure = Figure::new(count, unit, 0);
+        // Following the language fails where its data cannot write the digits.
         self.intl
             .figure(&figure, self.numbers)
             .or_else(|| self.intl.figure(&figure, NumberStyle::default()))
-            .expect("BUG: a whole number of bytes is written in a fixed format")
-            .to_string()
+            .map_or_else(|| plain.to_owned(), |written| written.to_string())
     }
+}
+
+/// The byte, spelled B in every language and placed as the language places its own.
+fn byte() -> Part {
+    Part::own("B", CldrUnit::DigitalByte)
 }
 
 impl Deref for Wording {

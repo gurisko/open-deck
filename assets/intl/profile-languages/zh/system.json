@@ -1494,6 +1494,11 @@
     "translation": "设备完成初始设置后才能使用此功能。",
     "description": "Error when a network setting is used before the device's first-time setup is done"
   },
+  "ba0CiPS4ES": {
+    "source": "Widget package rejected: archive is larger than the {size} limit.",
+    "translation": "小组件软件包被拒绝：归档超过了 {size} 的限制。",
+    "description": "Error when an uploaded widget package is too big; size is the largest size allowed, a number with the unit symbol MiB for mebibytes, such as 64 MiB"
+  },
   "bmLXPGi651": {
     "source": "Wi-Fi setup will open on the screen, where you can choose another network.",
     "translation": "屏幕上将打开 Wi-Fi 设置，您可以在那里选择其他网络。",
@@ -2273,11 +2278,6 @@
     "source": "Stop Alarm",
     "translation": "停止闹钟",
     "description": "Ringing alarm screen, button that dismisses the alarm"
-  },
-  "vPR+ubYHrq": {
-    "source": "Widget package rejected: archive is larger than the {limit} MiB limit.",
-    "translation": "小组件软件包被拒绝：归档超过了 {limit} MiB 的限制。",
-    "description": "Error when an uploaded widget package is too big; limit is a whole number"
   },
   "vRbCrkZYmj": {
     "source": "Failed to set the night mode sound volume!",

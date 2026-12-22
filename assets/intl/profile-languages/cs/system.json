@@ -1494,6 +1494,11 @@
     "translation": "Toto je dostupné až po dokončení průvodce nastavením.",
     "description": "Error when a network setting is used before the device's first-time setup is done"
   },
+  "ba0CiPS4ES": {
+    "source": "Widget package rejected: archive is larger than the {size} limit.",
+    "translation": "Balíček widgetu byl odmítnut: archiv přesahuje limit {size}.",
+    "description": "Error when an uploaded widget package is too big; size is the largest size allowed, a number with the unit symbol MiB for mebibytes, such as 64 MiB"
+  },
   "bmLXPGi651": {
     "source": "Wi-Fi setup will open on the screen, where you can choose another network.",
     "translation": "Na obrazovce se otevře přenastavení Wi-Fi, kde můžete zvolit jinou síť.",
@@ -2273,11 +2278,6 @@
     "source": "Stop Alarm",
     "translation": "Vypnout budík",
     "description": "Ringing alarm screen, button that dismisses the alarm"
-  },
-  "vPR+ubYHrq": {
-    "source": "Widget package rejected: archive is larger than the {limit} MiB limit.",
-    "translation": "Balíček widgetu byl odmítnut: archiv přesahuje limit {limit} MiB.",
-    "description": "Error when an uploaded widget package is too big; limit is a whole number"
   },
   "vRbCrkZYmj": {
     "source": "Failed to set the night mode sound volume!",

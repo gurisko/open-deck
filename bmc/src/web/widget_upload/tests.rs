@@ -28,7 +28,7 @@ use bmc_shared_utils::number_format::{NumberFormat, NumberStyle};
 use bmc_shared_utils::typography::NBSP;
 use bmc_upgrade::packages::WidgetInstallErrorDiscriminants as InstallName;
 use bmc_upgrade::widget_package::{
-    FolderClash, FolderClashDiscriminants as ClashName, MAX_SHOWN_CHARS,
+    FolderClash, FolderClashDiscriminants as ClashName, MAX_ARCHIVE_MIB, MAX_SHOWN_CHARS,
     WidgetPackageErrorDiscriminants as RejectionName,
 };
 use tokio::io::AsyncReadExt as _;
@@ -190,10 +190,14 @@ async fn an_announced_oversized_archive_is_refused_without_uploading() {
         .body(Body::from(&b"short"[..]))
         .expect("BUG: static request");
 
-    let (status, _body) = send(installer.clone(), InstallTarget::Local, request).await;
+    let (status, body) = send(installer.clone(), InstallTarget::Local, request).await;
 
     assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
     assert!(installer.received().is_empty());
+    assert_eq!(
+        body["error"],
+        format!("Widget package rejected: archive is larger than the 64{NBSP}MiB limit.")
+    );
 }
 
 #[tokio::test]
@@ -665,8 +669,9 @@ fn repeated_sentence(intl: &Wording, error: &WidgetInstallError) -> Option<Strin
 fn every_refused_upload_is_worded() {
     let rejected = every_rejection();
     let failed = every_install_failure();
-    let size = english_wording().bytes(FILE_LIMIT_SAMPLE);
-    assert_worded_keeping(&[&size], |intl| {
+    let file_limit = english_wording().bytes(FILE_LIMIT_SAMPLE);
+    let archive_limit = english_wording().mebibytes(MAX_ARCHIVE_MIB);
+    assert_worded_keeping(&[&file_limit, &archive_limit], |intl| {
         let mut refusals = vec![wording::wrong_content_type(intl, "1")];
         refusals.extend(
             rejected

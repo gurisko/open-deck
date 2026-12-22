@@ -1494,6 +1494,11 @@
     "translation": "[Ŧħīş īş ǿǿƞŀẏ ȧȧṽȧȧīŀȧȧƀŀḗḗ ǿǿƞƈḗḗ ŧħḗḗ ḓḗḗṽīƈḗḗ ħȧȧş ƒīƞīşħḗḗḓ īŧş şḗḗŧŭŭƥ.]",
     "description": "Error when a network setting is used before the device's first-time setup is done"
   },
+  "ba0CiPS4ES": {
+    "source": "Widget package rejected: archive is larger than the {size} limit.",
+    "translation": "[Ẇīḓɠḗḗŧ ƥȧȧƈķȧȧɠḗḗ řḗḗĵḗḗƈŧḗḗḓ: ȧȧřƈħīṽḗḗ īş ŀȧȧřɠḗḗř ŧħȧȧƞ ŧħḗḗ {size} ŀīḿīŧ.]",
+    "description": "Error when an uploaded widget package is too big; size is the largest size allowed, a number with the unit symbol MiB for mebibytes, such as 64 MiB"
+  },
   "bmLXPGi651": {
     "source": "Wi-Fi setup will open on the screen, where you can choose another network.",
     "translation": "[Ẇī-Ƒī şḗḗŧŭŭƥ ẇīŀŀ ǿǿƥḗḗƞ ǿǿƞ ŧħḗḗ şƈřḗḗḗḗƞ, ẇħḗḗřḗḗ ẏǿǿŭŭ ƈȧȧƞ ƈħǿǿǿǿşḗḗ ȧȧƞǿǿŧħḗḗř ƞḗḗŧẇǿǿřķ.]",
@@ -2273,11 +2278,6 @@
     "source": "Stop Alarm",
     "translation": "[Şŧǿǿƥ Ȧŀȧȧřḿ]",
     "description": "Ringing alarm screen, button that dismisses the alarm"
-  },
-  "vPR+ubYHrq": {
-    "source": "Widget package rejected: archive is larger than the {limit} MiB limit.",
-    "translation": "[Ẇīḓɠḗḗŧ ƥȧȧƈķȧȧɠḗḗ řḗḗĵḗḗƈŧḗḗḓ: ȧȧřƈħīṽḗḗ īş ŀȧȧřɠḗḗř ŧħȧȧƞ ŧħḗḗ {limit} ḾīƁ ŀīḿīŧ.]",
-    "description": "Error when an uploaded widget package is too big; limit is a whole number"
   },
   "vRbCrkZYmj": {
     "source": "Failed to set the night mode sound volume!",
