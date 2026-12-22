@@ -34,7 +34,7 @@ export interface CredentialTypeFormProps {
 // Renders a credential type's fields via the shared ParamField; secret fields mask via the Password
 // format. Controlled — the parent owns the field values and submits them.
 export function CredentialTypeForm({ type, values, onChange, errors }: CredentialTypeFormProps) {
-    const { formatMessage } = useIntl();
+    const { formatMessage, formatList } = useIntl();
 
     // Derived from the structured policy rather than the type's own prose,
     // so it stays truthful for a type whose description someone else wrote.
@@ -43,8 +43,12 @@ export function CredentialTypeForm({ type, values, onChange, errors }: Credentia
     switch (pin?.case) {
         case 'hosts':
             egress = formatMessage(
-                { defaultMessage: 'It is only ever sent to {hosts}.' },
-                { hosts: pin.value.allowHosts.join(', ') },
+                {
+                    defaultMessage: 'It is only ever sent to {hosts}.',
+                    description:
+                        'Account form notice on where a credential may be sent; hosts is the list of host names, such as api.example.com and auth.example.com',
+                },
+                { hosts: formatList(pin.value.allowHosts, { type: 'conjunction' }) },
             );
             break;
         case 'address':

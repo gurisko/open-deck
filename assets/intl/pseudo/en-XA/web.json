@@ -1323,6 +1323,11 @@
     "translation": "[Ḿǿǿṽḗḗ {widget}]",
     "description": "Name and tooltip of a widget's move handle in the scene editor, widget is the widget's name with its variant when it has one"
   },
+  "UFjAMrW2rR": {
+    "source": "It is only ever sent to {hosts}.",
+    "translation": "[Īŧ īş ǿǿƞŀẏ ḗḗṽḗḗř şḗḗƞŧ ŧǿǿ {hosts}.]",
+    "description": "Account form notice on where a credential may be sent; hosts is the list of host names, such as api.example.com and auth.example.com"
+  },
   "UGpcfi+FoN": {
     "source": "Done",
     "translation": "[Ḓǿǿƞḗḗ]",
@@ -2047,10 +2052,6 @@
   "kkKi1pmaD3": {
     "source": "Screen auto-off timeout saved",
     "translation": "[Şƈřḗḗḗḗƞ ȧȧŭŭŧǿǿ-ǿǿƒƒ ŧīḿḗḗǿǿŭŭŧ şȧȧṽḗḗḓ]"
-  },
-  "klMbtIhsCF": {
-    "source": "It is only ever sent to {hosts}.",
-    "translation": "[Īŧ īş ǿǿƞŀẏ ḗḗṽḗḗř şḗḗƞŧ ŧǿǿ {hosts}.]"
   },
   "krT6JyvdFH": {
     "source": "Failed to play the sound!",
