@@ -379,6 +379,11 @@ in
     CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER = "${wasm-test-runner}/bin/wasm-test";
   });
 
+  # The example widgets' unit tests, run as `test-wasm-widgets` runs the widgets'.
+  test-wasm-examples = profiles.wasm-examples-debug.nextest.overrideAttrs (_: {
+    CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER = "${wasm-test-runner}/bin/wasm-test";
+  });
+
   # The SDK's `#[wasm_test]`s, built in the widget workspace
   # that depends on it: the root workspace has no wasm32 profile.
   test-wasm-sdk = profiles.wasm-widgets-debug.nextest.overrideAttrs (old: {

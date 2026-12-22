@@ -197,6 +197,12 @@ workspace-deps-wasm-widgets:
   script:
     - nix build .#workspace-deps-wasm-widgets --no-link
 
+workspace-deps-wasm-examples:
+  stage: dependencies
+  needs: []
+  script:
+    - nix build .#workspace-deps-wasm-examples --no-link
+
 workspace-deps:
   stage: dependencies
   needs: []
@@ -334,6 +340,13 @@ test-wasm-widgets:
     - workspace-deps-wasm-widgets
   script:
     - nix build -L .#checks.x86_64-linux.test-wasm-widgets
+
+test-wasm-examples:
+  stage: check
+  needs:
+    - workspace-deps-wasm-examples
+  script:
+    - nix build -L .#checks.x86_64-linux.test-wasm-examples
 
 test-wasm-sdk:
   stage: check

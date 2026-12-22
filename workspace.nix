@@ -539,6 +539,7 @@ let
     gallery-deps = bmc.profiles.gallery.deps;
     workspace-deps = bmc.profiles.fast.deps;
     workspace-deps-wasm-widgets = bmc.profiles.wasm-widgets-debug.deps;
+    workspace-deps-wasm-examples = bmc.profiles.wasm-examples-debug.deps;
     inherit (bmc.profiles.ci) build clippy test nextest;
     workspace-deps-armv7 = bmc.profiles.armv7-glibc-release.deps;
     workspace-deps-armv7-musl = armv7MuslDeps;
