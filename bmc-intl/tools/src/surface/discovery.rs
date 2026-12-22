@@ -113,9 +113,26 @@ struct Metadata {
 /// Why `cargo metadata` failed, which the host and widget surfaces
 /// are read from, or a widget manifest that does not load.
 pub fn select(names: &[SurfaceName], repo: &Path) -> Result<Vec<Surface>, String> {
+    select_among(names, repo, &WIDGET_WORKSPACES)
+}
+
+/// [`select`] less the example widgets,
+/// which no device is sent.
+///
+/// # Errors
+/// As [`select`].
+pub fn select_shipped(names: &[SurfaceName], repo: &Path) -> Result<Vec<Surface>, String> {
+    select_among(names, repo, &[SHIPPED_WIDGETS])
+}
+
+fn select_among(
+    names: &[SurfaceName],
+    repo: &Path,
+    widget_workspaces: &[&str],
+) -> Result<Vec<Surface>, String> {
     let mut surfaces = Vec::new();
     for name in named(names) {
-        surfaces.extend(surfaces_named(*name, repo)?);
+        surfaces.extend(surfaces_named(*name, repo, widget_workspaces)?);
     }
     Ok(surfaces)
 }
@@ -178,10 +195,14 @@ pub fn unchecked_pack_widget_files(
     Ok(files)
 }
 
-fn surfaces_named(name: SurfaceName, repo: &Path) -> Result<Vec<Surface>, String> {
+fn surfaces_named(
+    name: SurfaceName,
+    repo: &Path,
+    widget_workspaces: &[&str],
+) -> Result<Vec<Surface>, String> {
     Ok(vec![match name {
         SurfaceName::Host => host_surface(repo, &workspace_packages(&repo.join("Cargo.toml"))?),
-        SurfaceName::Widgets => return widget_surfaces(repo),
+        SurfaceName::Widgets => return widget_surfaces(repo, widget_workspaces),
         SurfaceName::Web => Surface {
             name: "web".to_owned(),
             sources: vec![
@@ -225,7 +246,7 @@ pub(super) fn host_surface(repo: &Path, packages: &[Package]) -> Surface {
     }
 }
 
-/// One surface per widget of the [`WIDGET_WORKSPACES`],
+/// One surface per widget of the `workspaces`,
 /// named as its crate, with its translator files in its `lang/`
 /// and the pseudo-locale's filed under its manifest's uid,
 /// as a device looks it up, labelled with the crate's name.
@@ -233,9 +254,9 @@ pub(super) fn host_surface(repo: &Path, packages: &[Package]) -> Surface {
 /// # Errors
 /// As [`workspace_packages`], a widget manifest that does not load,
 /// or two widgets that [`refuse_shared`] refuses.
-fn widget_surfaces(repo: &Path) -> Result<Vec<Surface>, String> {
+fn widget_surfaces(repo: &Path, workspaces: &[&str]) -> Result<Vec<Surface>, String> {
     let mut found = Vec::new();
-    for workspace in WIDGET_WORKSPACES {
+    for workspace in workspaces {
         let members = workspace_packages(&repo.join(workspace).join("Cargo.toml"))?;
         found.extend(found_in(repo, &members)?);
     }

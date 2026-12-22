@@ -35,8 +35,8 @@ use crate::translator::{self, ByLanguage, Entries};
 /// The `--since` that stands for the merge request's base.
 pub const MERGE_BASE: &str = "merge-base";
 
-/// List the messages still waiting for a translation, with `since` only those
-/// newly waiting since it, any of which is exit 1: the merge request's warning.
+/// List the messages of what ships still waiting for a translation, with `since`
+/// only those newly waiting since it, any of which is exit 1: the merge request's warning.
 ///
 /// # Errors
 /// A `since` that is not a commit, no merge base, or a surface that cannot be read.
@@ -56,7 +56,7 @@ pub fn run(surfaces: &[SurfaceName], since: Option<&str>, repo: &Path) -> Result
         ));
     }
     let mut found = 0;
-    for surface in surface::select(surfaces, repo)? {
+    for surface in surface::select_shipped(surfaces, repo)? {
         let translations = surface.translations()?;
         let rows = waiting(
             &surface,

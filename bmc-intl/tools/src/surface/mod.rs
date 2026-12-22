@@ -39,7 +39,9 @@ mod discovery;
 #[cfg(test)]
 mod tests;
 
-pub use discovery::{select, stray_widget_pseudo_files, unchecked_pack_widget_files};
+pub use discovery::{
+    select, select_shipped, stray_widget_pseudo_files, unchecked_pack_widget_files,
+};
 
 /// Where a module's tests live, as the repository lays them out: `name/tests.rs`,
 /// or `name/tests/` once they grow. A test's messages are fixtures, not copy.

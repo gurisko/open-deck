@@ -184,8 +184,8 @@ device writes it, which the branch shows: `{count, plural, one {{shown} day} oth
    had one, every entry `null`.
 3. Fill the `null`s. Reuse the terms the files already use; leave product names as they are; match the register of
    neighbouring entries. One you cannot fill stays `null`, never `""`, which `intl verify` refuses. A `null` fails
-   nothing: it shows the parent pack's text, if any, else the English. `just intl::untranslated` lists every one that
-   reaches English, and the merge request's `intl-untranslated` job lists those newly waiting on the branch.
+   nothing: it shows the parent pack's text, if any, else the English. `just intl::untranslated` lists every one a
+   device shows in English, and the merge request's `intl-untranslated` job lists those newly waiting on the branch.
 4. `just intl::verify` — every surface must pass. It runs in `just validate` and CI.
 5. Never write a test that asserts one of your own translations; assert the English default only. Language coverage is
    the tooling's job.

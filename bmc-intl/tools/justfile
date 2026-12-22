@@ -33,7 +33,7 @@ extract *SURFACES:
 verify *SURFACES:
     {{ INTL }} verify "$@"
 
-# List the messages waiting for a translation; `--since <rev>` keeps those newly waiting since it.
+# List the shipped messages waiting for a translation; `--since <rev>` keeps those newly waiting since it.
 [no-cd]
 [no-exit-message]
 [positional-arguments]

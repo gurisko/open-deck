@@ -300,6 +300,68 @@ fn write_manifest(dir: &Path, uid: &str) -> PathBuf {
     path
 }
 
+/// A cargo workspace at `repo/workspace` whose one member is the widget `name`.
+fn write_widget_workspace(repo: &Path, workspace: &str, name: &str, uid: &str) {
+    let root = repo.join(workspace);
+    let widget = root.join(name);
+    std::fs::create_dir_all(widget.join("src")).expect("BUG: a writable temporary directory");
+    let files = [
+        (
+            root.join("Cargo.toml"),
+            indoc::formatdoc! {r#"
+                [workspace]
+                members = ["{name}"]
+                resolver = "2"
+            "#},
+        ),
+        (
+            widget.join("Cargo.toml"),
+            indoc::formatdoc! {r#"
+                [package]
+                name = "{name}"
+                version = "0.1.0"
+                edition = "2021"
+            "#},
+        ),
+        (widget.join("src/lib.rs"), String::new()),
+    ];
+    for (path, text) in files {
+        std::fs::write(path, text).expect("BUG: a writable temporary directory");
+    }
+    write_manifest(&widget, uid);
+}
+
+#[test]
+fn only_the_shipped_selection_leaves_the_example_widgets_out() {
+    let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+    let repo = dir.path();
+    write_widget_workspace(
+        repo,
+        "widgets-wasm",
+        "shipped",
+        "550e8400-e29b-41d4-a716-446655440000",
+    );
+    write_widget_workspace(
+        repo,
+        "widgets-wasm-examples",
+        "example",
+        "550e8400-e29b-41d4-a716-446655440001",
+    );
+    let names = |surfaces: Vec<Surface>| -> Vec<String> {
+        surfaces.into_iter().map(|surface| surface.name).collect()
+    };
+    let widgets = [SurfaceName::Widgets];
+
+    assert_eq!(
+        names(select(&widgets, repo).expect("BUG: the fixture workspaces load")),
+        ["example", "shipped"]
+    );
+    assert_eq!(
+        names(select_shipped(&widgets, repo).expect("BUG: the fixture workspaces load")),
+        ["shipped"]
+    );
+}
+
 #[test]
 fn a_widget_takes_the_sources_of_the_members_it_depends_on_through_any_other() {
     let root = Path::new("/widgets");

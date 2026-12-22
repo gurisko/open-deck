@@ -120,6 +120,7 @@ enum Command {
     /// List the messages still waiting for a translation, per surface and language.
     ///
     /// An untranslated message shows in English and fails nothing.
+    /// The example widgets ship to no device, so none of theirs is listed.
     /// A `widgets-wasm` widget with no file for a shipped pack's language
     /// counts as having translated nothing there.
     /// With `--since`, only those newly waiting since that commit
