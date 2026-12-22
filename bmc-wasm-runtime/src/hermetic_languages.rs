@@ -25,14 +25,18 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, ensure};
-use bmc_intl::Translations;
+use bmc_intl::{Translations, packs};
 
 /// The repo's `assets/intl`, or where the build baked a copy of its packs:
 /// a tool built in the Nix sandbox runs where the tree is not.
 #[must_use]
 pub fn intl_dir() -> PathBuf {
     option_env!("BMC_INTL_DIR").map_or_else(
-        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../assets/intl"),
+        || {
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("..")
+                .join(packs::INTL_DIR)
+        },
         PathBuf::from,
     )
 }
@@ -41,7 +45,10 @@ pub fn intl_dir() -> PathBuf {
 /// under `intl_dir`, laid out as the repo's `assets/intl`.
 #[must_use]
 pub fn pack_roots(intl_dir: &Path) -> [PathBuf; 2] {
-    [intl_dir.join("profile-languages"), intl_dir.join("pseudo")]
+    [
+        intl_dir.join(packs::PROFILE_DIR),
+        intl_dir.join(packs::PSEUDO_DIR),
+    ]
 }
 
 /// Install the packs of both [`pack_roots`] under `intl_dir`.
@@ -85,10 +92,14 @@ fn load(intl_dir: &Path) -> Result<Translations> {
 
 #[cfg(test)]
 mod tests {
+    use bmc_intl::packs::{INTL_DIR, PROFILE_DIR, PSEUDO_DIR};
+
     use super::load;
 
     fn repo_intl() -> std::path::PathBuf {
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/intl")
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(INTL_DIR)
     }
 
     #[test]
@@ -108,25 +119,25 @@ mod tests {
     #[test]
     fn a_missing_root_is_named() {
         let dir = tempfile::tempdir().expect("BUG: a temporary directory");
-        std::os::unix::fs::symlink(
-            repo_intl().join("profile-languages"),
-            dir.path().join("profile-languages"),
-        )
-        .expect("BUG: a writable temporary directory");
+        std::os::unix::fs::symlink(repo_intl().join(PROFILE_DIR), dir.path().join(PROFILE_DIR))
+            .expect("BUG: a writable temporary directory");
         let refused = load(dir.path()).expect_err("BUG: no pseudo root");
         assert!(
             refused.to_string()
-                == format!("no directory at {}", dir.path().join("pseudo").display()),
+                == format!("no directory at {}", dir.path().join(PSEUDO_DIR).display()),
             "{refused}"
         );
     }
 
     #[test]
     fn a_pack_beside_one_that_loads_still_fails_the_run() {
-        let dir = one_root_empty("profile-languages", "pseudo");
-        let pseudo = dir.path().join("pseudo");
-        std::os::unix::fs::symlink(repo_intl().join("pseudo/en-XA"), pseudo.join("en-XA"))
-            .expect("BUG: a writable temporary directory");
+        let dir = one_root_empty(PROFILE_DIR, PSEUDO_DIR);
+        let pseudo = dir.path().join(PSEUDO_DIR);
+        std::os::unix::fs::symlink(
+            repo_intl().join(PSEUDO_DIR).join("en-XA"),
+            pseudo.join("en-XA"),
+        )
+        .expect("BUG: a writable temporary directory");
         std::fs::create_dir(pseudo.join("not-a-tag!"))
             .expect("BUG: a writable temporary directory");
         let refused = load(dir.path())
@@ -140,10 +151,7 @@ mod tests {
 
     #[test]
     fn a_root_holding_no_pack_is_named_whichever_it_is() {
-        for (present, empty) in [
-            ("profile-languages", "pseudo"),
-            ("pseudo", "profile-languages"),
-        ] {
+        for (present, empty) in [(PROFILE_DIR, PSEUDO_DIR), (PSEUDO_DIR, PROFILE_DIR)] {
             let dir = one_root_empty(present, empty);
             let refused = load(dir.path()).expect_err("BUG: one root holds nothing");
             assert!(

@@ -326,7 +326,7 @@ mod native {
     fn speaking_chinese() -> SpeakingChinese {
         let installed = TRANSLATIONS.lock().unwrap_or_else(PoisonError::into_inner);
         let profile =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/intl/profile-languages");
+            bmc_intl::packs::profile_root(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."));
         Translations::install(Translations::load(&[profile]).0);
         crate::system::set_current(SnapshotBuilder::new().language("zh").build());
         SpeakingChinese(installed)
@@ -382,7 +382,7 @@ mod native {
         let _chinese = speaking_chinese();
         let packed = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/packs");
         let profile =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/intl/profile-languages");
+            bmc_intl::packs::profile_root(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."));
         let (translations, report) = Translations::load(&[profile, packed]);
         assert!(report.is_clean(), "{report}");
         Translations::install(translations);

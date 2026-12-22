@@ -40,9 +40,6 @@ mod tests;
 
 pub use discovery::{select, stray_widget_pseudo_files, unchecked_pack_widget_files};
 
-/// The BMC application's own language packs, one `<key>/` directory per language.
-pub const PROFILE_PACKS: &str = "assets/intl/profile-languages";
-
 /// Where a module's tests live, as the repository lays them out: `name/tests.rs`,
 /// or `name/tests/` once they grow. A test's messages are fixtures, not copy.
 const RUST_TEST_FILES: [&str; 2] = ["src/**/tests.rs", "src/**/tests/**"];

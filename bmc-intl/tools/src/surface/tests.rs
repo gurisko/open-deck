@@ -20,6 +20,7 @@
 
 use std::collections::BTreeSet;
 
+use bmc_intl::packs::{profile_root, pseudo_root};
 use bmc_intl_pattern::MAX_PATTERN_BYTES_SENT;
 use bmc_widget_manifest::ManifestText;
 
@@ -130,7 +131,7 @@ fn a_widget_surface_files_where_a_device_reads_under_the_widget_limit() {
     let surface = widget_surface(repo, &probe, std::slice::from_ref(&probe), "uid-a");
     assert_eq!(
         surface.pseudo_file,
-        repo.join("assets/intl/pseudo/en-XA/widgets/probe.uid-a.json")
+        pseudo_root(repo).join("en-XA/widgets/probe.uid-a.json")
     );
     assert_eq!(
         surface.translators,
@@ -147,7 +148,7 @@ fn a_pack_calls_for_a_shipped_widgets_file_and_not_for_an_examples() {
         let probe = member(&repo.join(workspace), "probe", &[]);
         widget_surface(repo, &probe, std::slice::from_ref(&probe), "uid-a").ships_beside
     };
-    assert_eq!(ships_beside("widgets-wasm"), Some(repo.join(PROFILE_PACKS)));
+    assert_eq!(ships_beside("widgets-wasm"), Some(profile_root(repo)));
     assert_eq!(ships_beside("widgets-wasm-examples"), None);
 }
 
@@ -187,10 +188,10 @@ fn a_pseudo_locale_file_no_widget_files_is_stray_to_a_run_over_every_widget() {
 fn a_packs_widget_file_is_unchecked_to_a_run_over_the_widgets() {
     let dir = tempfile::tempdir().expect("BUG: a temporary directory");
     let repo = dir.path();
-    let file = repo.join(PROFILE_PACKS).join("zh/widgets/probe.uid-a.json");
+    let file = profile_root(repo).join("zh/widgets/probe.uid-a.json");
     crate::translator::write_json(&file, &crate::translator::Entries::new())
         .expect("BUG: a writable temporary directory");
-    std::fs::write(repo.join(PROFILE_PACKS).join("README.md"), "")
+    std::fs::write(profile_root(repo).join("README.md"), "")
         .expect("BUG: a writable temporary directory");
     let found = |names: &[SurfaceName]| {
         unchecked_pack_widget_files(names, repo).expect("BUG: listable directories")

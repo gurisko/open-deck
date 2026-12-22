@@ -864,7 +864,6 @@ dependencies = [
  "bitcoin-mining-data",
  "bmc-forge-ui",
  "bmc-intl",
- "bmc-intl-pseudo",
  "bmc-overlay-alarm",
  "bmc-overlay-device-info",
  "bmc-overlay-offline",
@@ -970,16 +969,6 @@ version = "0.1.0"
 dependencies = [
  "formatjs_icu_messageformat",
  "formatjs_icu_messageformat_parser",
-]
-
-[[package]]
-name = "bmc-intl-pseudo"
-version = "0.1.0"
-dependencies = [
- "formatjs_icu_messageformat",
- "formatjs_icu_messageformat_parser",
- "serde",
- "serde_json",
 ]
 
 [[package]]

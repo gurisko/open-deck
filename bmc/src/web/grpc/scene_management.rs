@@ -5525,9 +5525,9 @@ mod tests {
                 None,
             )
         };
-        let packs = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../assets/intl/profile-languages");
-        let (translations, _) = Translations::load(&[packs]);
+        let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let (translations, report) = Translations::load(&[bmc_intl::packs::profile_root(&repo)]);
+        assert!(report.is_clean(), "{report}");
         let sent = |language| {
             super::widget_info_to_proto(
                 &info,

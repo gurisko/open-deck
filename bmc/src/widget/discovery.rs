@@ -723,9 +723,11 @@ mod tests {
     }
 
     fn translations() -> bmc_intl::Translations {
-        let packs =
-            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../assets/intl/profile-languages");
-        bmc_intl::Translations::load(&[packs]).0
+        let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let (translations, report) =
+            bmc_intl::Translations::load(&[bmc_intl::packs::profile_root(&repo)]);
+        assert!(report.is_clean(), "{report}");
+        translations
     }
 
     #[tokio::test]

@@ -39,14 +39,16 @@ type R<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
 /// The BMC application's own packs: Chinese, with its CLDR data and no translations yet.
 fn profile() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/intl/profile-languages")
+    crate::packs::profile_root(&repo())
 }
 
 /// The pseudo-locale's pack root, which a device carries only when installed by name.
 fn pseudo_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .join(bmc_intl_pseudo::PACK_ROOT)
+    crate::packs::pseudo_root(&repo())
+}
+
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 /// What [`Translations::languages`] lists over `packs`: the built-in Englishes, then the packs.

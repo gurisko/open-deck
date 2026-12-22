@@ -23,20 +23,20 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use bmc_intl::packs::{profile_root, pseudo_root};
 use bmc_intl_pattern::{MAX_PATTERN_BYTES_FILED, MAX_PATTERN_BYTES_SENT, literal_pattern};
 use bmc_shared_utils::language::Language;
 use bmc_widget_manifest::Manifest;
 use clap::ValueEnum;
 use serde::Deserialize;
 
-use super::{PROFILE_PACKS, Surface, SurfaceName, Translators, relative, rust_test_files};
+use super::{Surface, SurfaceName, Translators, relative, rust_test_files};
 use crate::console;
 use crate::translator::{Extracted, Extraction};
 
 /// The pseudo-locale's pack, whose translator files `intl extract` writes whole.
 fn pseudo_pack(repo: &Path) -> PathBuf {
-    repo.join(bmc_intl_pseudo::PACK_ROOT)
-        .join(Language::EN_XA.tag())
+    pseudo_root(repo).join(Language::EN_XA.tag())
 }
 
 /// Where the pseudo-locale's pack files each widget's catalog, by uid.
@@ -160,7 +160,7 @@ pub fn unchecked_pack_widget_files(
     if !named(names).contains(&SurfaceName::Widgets) {
         return Ok(Vec::new());
     }
-    let root = repo.join(PROFILE_PACKS);
+    let root = profile_root(repo);
     let packs = match std::fs::read_dir(&root) {
         Ok(listing) => listing,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -191,7 +191,7 @@ fn surfaces_named(name: SurfaceName, repo: &Path) -> Result<Vec<Surface>, String
             ],
             manifest: Extraction::new(),
             translators: Translators::Packs {
-                root: repo.join(PROFILE_PACKS),
+                root: profile_root(repo),
                 file_name: "web.json",
             },
             ships_beside: None,
@@ -200,7 +200,7 @@ fn surfaces_named(name: SurfaceName, repo: &Path) -> Result<Vec<Surface>, String
             ignore: vec!["**/*.d.ts".to_owned(), "**/*.spec.{ts,tsx}".to_owned()],
             fix_command: name.fix_command(),
             max_english_bytes: MAX_PATTERN_BYTES_FILED,
-            cldr_packs: repo.join(PROFILE_PACKS),
+            cldr_packs: profile_root(repo),
         },
     }])
 }
@@ -213,7 +213,7 @@ pub(super) fn host_surface(repo: &Path, packages: &[Package]) -> Surface {
         sources: sources_of(&crates),
         manifest: Extraction::new(),
         translators: Translators::Packs {
-            root: repo.join(PROFILE_PACKS),
+            root: profile_root(repo),
             file_name: "system.json",
         },
         ships_beside: None,
@@ -221,7 +221,7 @@ pub(super) fn host_surface(repo: &Path, packages: &[Package]) -> Surface {
         ignore: test_files_of(&crates),
         fix_command: SurfaceName::Host.fix_command(),
         max_english_bytes: MAX_PATTERN_BYTES_FILED,
-        cldr_packs: repo.join(PROFILE_PACKS),
+        cldr_packs: profile_root(repo),
     }
 }
 
@@ -287,12 +287,12 @@ pub(super) fn widget_surface(
         ships_beside: widget
             .dir()
             .starts_with(repo.join(SHIPPED_WIDGETS))
-            .then(|| repo.join(PROFILE_PACKS)),
+            .then(|| profile_root(repo)),
         pseudo_file: widget_pseudo_dir(repo).join(format!("{}.{uid}.json", widget.name)),
         ignore: test_files_of(&crates),
         fix_command: SurfaceName::Widgets.fix_command(),
         max_english_bytes: MAX_PATTERN_BYTES_SENT,
-        cldr_packs: repo.join(PROFILE_PACKS),
+        cldr_packs: profile_root(repo),
     }
 }
 

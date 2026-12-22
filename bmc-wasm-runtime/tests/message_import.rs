@@ -287,7 +287,7 @@ static TRANSLATIONS: Mutex<()> = Mutex::new(());
 
 fn install_the_profiles_languages() -> MutexGuard<'static, ()> {
     let installed = TRANSLATIONS.lock().unwrap_or_else(PoisonError::into_inner);
-    let profile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/intl/profile-languages");
+    let profile = bmc_intl::packs::profile_root(&Path::new(env!("CARGO_MANIFEST_DIR")).join(".."));
     Translations::install(Translations::load(&[profile]).0);
     installed
 }
@@ -388,7 +388,7 @@ fn a_packs_file_under_the_widgets_uid_words_over_its_package() {
         ),
     )
     .expect("BUG: the directory was just made");
-    let profile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/intl/profile-languages");
+    let profile = bmc_intl::packs::profile_root(&Path::new(env!("CARGO_MANIFEST_DIR")).join(".."));
     let (translations, report) = Translations::load(&[profile, packed.path().to_owned()]);
     assert!(report.is_clean(), "{report}");
     Translations::install(translations);

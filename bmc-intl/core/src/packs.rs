@@ -52,6 +52,28 @@ use icu_provider_blob::BlobDataProvider;
 use crate::widget::TranslatorFile;
 use crate::{Data, Language, units};
 
+/// Where the repository keeps its packs, relative to its root.
+pub const INTL_DIR: &str = "assets/intl";
+
+/// The root under [`INTL_DIR`] holding the profile's packs.
+pub const PROFILE_DIR: &str = "profile-languages";
+
+/// The root under [`INTL_DIR`] holding the en-XA pseudo-locale's pack.
+pub const PSEUDO_DIR: &str = "pseudo";
+
+/// The root of the profile's packs in the checkout at `repo`,
+/// one `<key>/` directory per language.
+#[must_use]
+pub fn profile_root(repo: &Path) -> PathBuf {
+    repo.join(INTL_DIR).join(PROFILE_DIR)
+}
+
+/// The root of the pseudo-locale's pack in the checkout at `repo`.
+#[must_use]
+pub fn pseudo_root(repo: &Path) -> PathBuf {
+    repo.join(INTL_DIR).join(PSEUDO_DIR)
+}
+
 /// Colon-separated roots, read in order; unset, [`DEFAULT_ROOTS`].
 pub const ROOTS_VAR: &str = "BMC_LANGUAGES_PATH";
 

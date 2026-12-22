@@ -119,9 +119,7 @@ pub(crate) fn violation_fields(error: &ConnectError) -> Vec<String> {
 }
 
 fn pseudo_pack() -> Translations {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join(bmc_intl_pseudo::PACK_ROOT);
+    let root = bmc_intl::packs::pseudo_root(&Path::new(env!("CARGO_MANIFEST_DIR")).join(".."));
     let (translations, report) = Translations::load(std::slice::from_ref(&root));
     assert!(report.is_clean(), "{report}");
     assert!(

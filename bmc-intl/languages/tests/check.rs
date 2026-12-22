@@ -25,7 +25,7 @@ use std::process::{Command, Output};
 const LANGUAGES: &str = "✓ languages: en-GB, en-US, zh";
 
 fn profile() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/intl/profile-languages")
+    bmc_intl::packs::profile_root(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
 }
 
 /// `bmc-languages check ROOTS`, the application's
