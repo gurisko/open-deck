@@ -55,8 +55,8 @@ export const wifiEncryptionTypeOptions: Array<Exclude<pb.EncryptionType, 0>> = [
     pb.EncryptionType.WPA2,
     pb.EncryptionType.WPA2_3,
 ];
-export function wifiEncryptionTypeToString(intl: IntlShape, x?: Maybe<pb.EncryptionType>): null;
 export function wifiEncryptionTypeToString(intl: IntlShape, x: Exclude<pb.EncryptionType, 0>): string;
+export function wifiEncryptionTypeToString(intl: IntlShape, x?: Maybe<pb.EncryptionType>): string | null;
 export function wifiEncryptionTypeToString(intl: IntlShape, x?: null | pb.EncryptionType) {
     const { formatMessage } = intl;
 
@@ -273,8 +273,8 @@ export const alarmSnoozeLimitOptions: Array<Exclude<pb.SnoozeLimit, 0>> = [
     pb.SnoozeLimit.SNOOZE_LIMIT_3,
     pb.SnoozeLimit.SNOOZE_LIMIT_5,
 ];
-export function alarmSnoozeLimitToString(intl: IntlShape, x?: Maybe<pb.SnoozeLimit>): null;
 export function alarmSnoozeLimitToString(intl: IntlShape, x: Exclude<pb.SnoozeLimit, 0>): string;
+export function alarmSnoozeLimitToString(intl: IntlShape, x?: Maybe<pb.SnoozeLimit>): string | null;
 export function alarmSnoozeLimitToString(intl: IntlShape, x?: null | pb.SnoozeLimit) {
     const { formatMessage } = intl;
 
@@ -316,8 +316,8 @@ export const alarmSnoozeDurationOptions: Array<Exclude<pb.SnoozeDuration, 0>> = 
     pb.SnoozeDuration.SNOOZE_DURATION_15_MINUTES,
     pb.SnoozeDuration.SNOOZE_DURATION_30_MINUTES,
 ];
-export function alarmSnoozeDurationToString(intl: IntlShape, x?: Maybe<pb.SnoozeDuration>): null;
 export function alarmSnoozeDurationToString(intl: IntlShape, x: Exclude<pb.SnoozeDuration, 0>): string;
+export function alarmSnoozeDurationToString(intl: IntlShape, x?: Maybe<pb.SnoozeDuration>): string | null;
 export function alarmSnoozeDurationToString(intl: IntlShape, x?: null | pb.SnoozeDuration) {
     const { formatMessage } = intl;
 
@@ -365,8 +365,8 @@ export const sceneCyclingEffectOptions: Array<Exclude<pb.SceneCyclingTransition,
     pb.SceneCyclingTransition.FADE,
     pb.SceneCyclingTransition.NONE,
 ];
-export function sceneCyclingEffectToString(intl: IntlShape, x?: Maybe<pb.SceneCyclingTransition>): null;
 export function sceneCyclingEffectToString(intl: IntlShape, x: Exclude<pb.SceneCyclingTransition, 0>): string;
+export function sceneCyclingEffectToString(intl: IntlShape, x?: Maybe<pb.SceneCyclingTransition>): string | null;
 export function sceneCyclingEffectToString(intl: IntlShape, x?: null | pb.SceneCyclingTransition) {
     const { formatMessage } = intl;
 
@@ -455,8 +455,8 @@ export function dateFormatLabel(intl: IntlShape, x?: Maybe<pb.DateFormat>) {
 }
 
 /** A fixed layout's notation, `null` where no fixed layout is chosen. */
-export function dateFormatToString(x: Maybe<pb.DateFormat>): null;
 export function dateFormatToString(x: Exclude<pb.DateFormat, 0 | pb.DateFormat.FOLLOW_LANGUAGE>): string;
+export function dateFormatToString(x: Maybe<pb.DateFormat>): string | null;
 export function dateFormatToString(x: Maybe<pb.DateFormat>) {
     switch (x) {
         case null:
@@ -474,8 +474,8 @@ export const temperatureUnitOptions: Map<Exclude<pb.TemperatureUnit, 0>, CarbonI
     [pb.TemperatureUnit.CELSIUS, TemperatureCelsius],
     [pb.TemperatureUnit.FAHRENHEIT, TemperatureFahrenheit],
 ]);
-export function temperatureUnitToString(intl: IntlShape, x?: Maybe<pb.TemperatureUnit>): null;
 export function temperatureUnitToString(intl: IntlShape, x: Exclude<pb.TemperatureUnit, 0>): string;
+export function temperatureUnitToString(intl: IntlShape, x?: Maybe<pb.TemperatureUnit>): string | null;
 export function temperatureUnitToString(intl: IntlShape, x?: null | pb.TemperatureUnit) {
     switch (x) {
         case null:
@@ -495,8 +495,8 @@ export function temperatureUnitToString(intl: IntlShape, x?: null | pb.Temperatu
 }
 
 export const unitSystemOptions: Array<Exclude<pb.UnitSystem, 0>> = [pb.UnitSystem.METRIC, pb.UnitSystem.IMPERIAL];
-export function unitSystemToString(intl: IntlShape, x?: Maybe<pb.UnitSystem>): null;
 export function unitSystemToString(intl: IntlShape, x: Exclude<pb.UnitSystem, 0>): string;
+export function unitSystemToString(intl: IntlShape, x?: Maybe<pb.UnitSystem>): string | null;
 export function unitSystemToString(intl: IntlShape, x?: null | pb.UnitSystem) {
     switch (x) {
         case null:

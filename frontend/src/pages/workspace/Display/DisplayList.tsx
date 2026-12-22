@@ -1440,7 +1440,7 @@ function ScreenCyclingConfigForm(props: ScreenCyclingConfigFormProps): ReactElem
                 onChange={x => (x.selectedItem ? transitionEffect.onChange?.(x.selectedItem) : null)}
                 selectedItem={transitionEffect.value || undefined}
                 itemToString={x => pb.sceneCyclingEffectToString(intl, x) ?? ''}
-                renderSelectedItem={x => pb.sceneCyclingEffectToString(intl, x) ?? ''}
+                renderSelectedItem={x => pb.sceneCyclingEffectToString(intl, x)}
             />
         </Form>
     );

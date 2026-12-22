@@ -102,20 +102,18 @@ class View extends Component<Props> {
 
     get #temperatureOptions(): Array<ButtonSwitchItem<pb.TemperatureUnit>> {
         const { intl } = this.props;
-        const notAvailable = pb.notAvailable(intl);
         return Array.from(pb.temperatureUnitOptions.entries()).map(([key, Icon]) => ({
             id: key,
-            text: pb.temperatureUnitToString(intl, key) ?? notAvailable,
+            text: pb.temperatureUnitToString(intl, key),
             icon: Icon,
         }));
     }
 
     get #unitSystemOptions(): Array<ButtonSwitchItem<pb.UnitSystem>> {
         const { intl } = this.props;
-        const notAvailable = pb.notAvailable(intl);
         return pb.unitSystemOptions.map(key => ({
             id: key,
-            text: pb.unitSystemToString(intl, key) ?? notAvailable,
+            text: pb.unitSystemToString(intl, key),
         }));
     }
 

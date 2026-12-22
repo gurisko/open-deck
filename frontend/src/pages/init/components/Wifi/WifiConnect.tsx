@@ -118,7 +118,7 @@ class View extends Component<Props, State> {
         const { intl } = this.props;
         const notAvailable = pb.notAvailable(intl);
         if (!type) return notAvailable;
-        return pb.wifiEncryptionTypeToString(intl, type) || notAvailable;
+        return pb.wifiEncryptionTypeToString(intl, type);
     };
     #netloadingEntries = Array.from({ length: 5 }, (_, i) => <WifiNetworkLine.Skeleton variant="inline" key={i} />);
 
