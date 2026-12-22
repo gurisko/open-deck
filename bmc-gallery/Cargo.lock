@@ -891,6 +891,7 @@ dependencies = [
  "miner-info-geek",
  "miner-info-mining",
  "miner-info-overload",
+ "nameday",
  "photo-frame",
  "prices",
  "rodio",
@@ -4996,6 +4997,13 @@ dependencies = [
  "indexmap",
  "rustc-hash 1.1.0",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "nameday"
+version = "0.2.0"
+dependencies = [
+ "bmc-wasm-sdk",
 ]
 
 [[package]]

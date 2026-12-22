@@ -24,22 +24,12 @@ use bmc_wasm_sdk::prelude::*;
 use bmc_wasm_sdk::*;
 
 use crate::manifest_params;
-use crate::render::{self, country_draw, date_draw};
-use crate::source::{NamedayData, NamedaySource, Names, is_today};
-
-const LOADING_TEXT: Message = message_descriptor!(
-    default_message: "Loading...",
-    description: "Nameday widget, large in the middle in place of the names, until today's arrive; shrinks to fit, so short",
-);
-const NOT_APPLICABLE_TEXT: Message = message_descriptor!(
-    default_message: "N/A",
-    description: "Nameday widget, large in the middle in place of the names, when the chosen country celebrates none today; shrinks to fit, so short",
-);
-const NOT_AVAILABLE_TEXT: &str = "--";
+use crate::screens::{DATE_UNKNOWN, Names, ViewData, nameday_view};
+use crate::source::{self, NamedayData, NamedaySource, is_today};
 
 struct Nameday {
     intl: Intl,
-    source: Names,
+    source: source::Names,
     /// The last accepted day's names, shown only on that day.
     names: Option<NamedayData>,
 }
@@ -73,49 +63,38 @@ impl Widget for Nameday {
     fn render(&mut self, _delta_ms: u32) {
         let ws = widget_size();
         let params = manifest_params::Params::current();
-        let mut root_children: Vec<Node> = vec![country_draw(&self.intl, ws, params.country)];
         // A past day's names are wrong, not stale. Checked per frame,
         // so a frame drawn before the day check fires hides them too.
-        let names = self
+        let today = self
             .names
             .as_ref()
             .filter(|names| is_today(&names.fetched_at));
 
-        let names_string = if let Some(names) = names {
-            if let Some(names) = names.names_for(params.country) {
-                names.to_owned()
-            } else {
-                format_lazy(&self.intl, &NOT_APPLICABLE_TEXT)
-            }
-        } else {
-            format_lazy(&self.intl, &LOADING_TEXT)
+        let names = match today {
+            None => Names::Loading,
+            Some(today) => today
+                .names_for(params.country)
+                .map_or(Names::Missing, |names| Names::Known(names.to_owned())),
         };
+        let date = params.show_date.then(|| {
+            today
+                .and_then(|today| {
+                    today.fetched_at.time.format_date(
+                        Some(&today.fetched_at.tz),
+                        DateShape::Numeric,
+                        NameWidth::Abbreviated,
+                    )
+                })
+                .unwrap_or_else(|| DATE_UNKNOWN.to_owned())
+        });
 
-        root_children.push(render::names_draw(ws, &names_string));
-
-        if params.show_date {
-            match names {
-                Some(names) => {
-                    let date_string = names
-                        .fetched_at
-                        .time
-                        .format_date(
-                            Some(&names.fetched_at.tz),
-                            DateShape::Numeric,
-                            NameWidth::Abbreviated,
-                        )
-                        .unwrap_or_else(|| NOT_AVAILABLE_TEXT.to_owned());
-
-                    root_children.push(date_draw(ws, &date_string));
-                }
-                None => {
-                    root_children.push(date_draw(ws, NOT_AVAILABLE_TEXT));
-                }
-            }
-        }
-
-        let root = col(props!(background: BLACK), root_children);
-        let _ = render_ui(ws.width, ws.height, root);
+        let view = ViewData {
+            size: ws,
+            country: params.country,
+            names,
+            date,
+        };
+        let _ = render_ui(ws.width, ws.height, nameday_view(&self.intl, &view));
     }
 
     fn on_params_update(&mut self) {

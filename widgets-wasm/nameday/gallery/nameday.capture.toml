@@ -1,0 +1,35 @@
+# Each state on one sheet of every frame the manifest admits.
+
+size = "1280x560"
+sheet = "sheet.png"
+report = "capture.json"
+settle = true
+
+[[shot]]
+name = "names"
+scene = "bmc_gallery::nameday::Sizes"
+
+[shot.knobs]
+State = "Names"
+
+[[shot]]
+name = "no-data"
+scene = "bmc_gallery::nameday::Sizes"
+
+[shot.knobs]
+State = "No data"
+
+[[shot]]
+name = "loading"
+scene = "bmc_gallery::nameday::Sizes"
+
+[shot.knobs]
+State = "Loading"
+
+[[shot]]
+name = "names-no-date"
+scene = "bmc_gallery::nameday::Sizes"
+
+[shot.knobs]
+State = "Names"
+"Show date" = false

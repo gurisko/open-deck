@@ -26,6 +26,8 @@ use bmc_wasm_sdk::*;
 
 const HEADER_COLOR: Color = GRAY_60;
 const TIMESTAMP_COLOR: Color = GRAY_60;
+const NAMES_COLOR: Color = GRAY_10;
+const STATUS_COLOR: Color = GRAY_60;
 const COUNTRY_FONT_SIZE: u32 = 24;
 const COUNTRY_ICON_SIZE: f32 = 24.0;
 const COUNTRY_TEXT_GAP_SIZE: u32 = 8;
@@ -33,6 +35,9 @@ const COUNTRY_TEXT_GAP_SIZE: u32 = 8;
 #[derive(Clone, Copy)]
 struct SizeParams {
     name_font_size: u32,
+    /// The ceiling for a status line in
+    /// the names' place, such as loading.
+    status_font_size: u32,
     date_font_size: u32,
     country_pad_left: u32,
     country_pad_top: u32,
@@ -43,6 +48,7 @@ struct SizeParams {
 
 const SMALL: SizeParams = SizeParams {
     name_font_size: 64,
+    status_font_size: 22,
     date_font_size: 24,
     country_pad_left: 16,
     country_pad_top: 8,
@@ -52,6 +58,7 @@ const SMALL: SizeParams = SizeParams {
 };
 const MEDIUM: SizeParams = SizeParams {
     name_font_size: 96,
+    status_font_size: 32,
     date_font_size: 24,
     country_pad_left: 16,
     country_pad_top: 8,
@@ -61,6 +68,7 @@ const MEDIUM: SizeParams = SizeParams {
 };
 const LARGE: SizeParams = SizeParams {
     name_font_size: 120,
+    status_font_size: 40,
     date_font_size: 24,
     country_pad_left: 16,
     country_pad_top: 8,
@@ -70,6 +78,7 @@ const LARGE: SizeParams = SizeParams {
 };
 const FULL: SizeParams = SizeParams {
     name_font_size: 200,
+    status_font_size: 64,
     date_font_size: 32,
     country_pad_left: 16,
     country_pad_top: 16,
@@ -91,6 +100,7 @@ impl SizeParams {
     fn scaled(self, fit: f32) -> Self {
         Self {
             name_font_size: scale_font(self.name_font_size, fit),
+            status_font_size: scale_font(self.status_font_size, fit),
             date_font_size: scale_font(self.date_font_size, fit),
             ..self
         }
@@ -112,8 +122,29 @@ pub(super) fn country_icon(country: Country, size: f32) -> Node {
 
 pub(super) fn names_draw(ws: WidgetSize, names: &str) -> Node {
     let size_params = get_size_params(ws.variant).scaled(ws.fit());
+    let look = (size_params.name_font_size, FontWeight::BOLD, NAMES_COLOR);
+    middle_draw(ws, &size_params, names, look)
+}
 
-    // Names region: full width, height left between the country and date bands.
+/// A line in the names' place saying why there are none, set apart from names.
+pub(super) fn status_draw(ws: WidgetSize, status: &str) -> Node {
+    let size_params = get_size_params(ws.variant).scaled(ws.fit());
+    let look = (
+        size_params.status_font_size,
+        FontWeight::REGULAR,
+        STATUS_COLOR,
+    );
+    middle_draw(ws, &size_params, status, look)
+}
+
+/// `content` autofit between the country
+/// and date bands, at most `size` high.
+fn middle_draw(
+    ws: WidgetSize,
+    size_params: &SizeParams,
+    content: &str,
+    (size, weight, color): (u32, FontWeight, Color),
+) -> Node {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -146,10 +177,11 @@ pub(super) fn names_draw(ws: WidgetSize, names: &str) -> Node {
             0.0,
             box_w,
             box_h,
-            names,
+            content,
             style!(
-                size: size_params.name_font_size,
-                weight: FontWeight::BOLD,
+                size: size,
+                weight: weight,
+                color: color,
                 align: TextAlign::Center,
                 valign: VerticalAlign::Center
             ),

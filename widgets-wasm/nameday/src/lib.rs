@@ -20,14 +20,15 @@
 
 //! Nameday widget, four sizes.
 
-#[cfg(target_arch = "wasm32")]
 mod icons;
 #[cfg(target_arch = "wasm32")]
 mod live;
 mod manifest_params;
-#[cfg(target_arch = "wasm32")]
 mod render;
+pub mod screens;
 #[cfg(target_arch = "wasm32")]
 mod source;
+
+pub use manifest_params::Country;
 
 bmc_wasm_sdk::intl_handle!();

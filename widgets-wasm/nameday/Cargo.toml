@@ -11,8 +11,9 @@ license = "GPL-3.0-or-later"
 [package.metadata.nix]
 include = ["assets/**", "lang/*.json", "manifest.json"]
 
+# `lib` (native rlib) beside the wasm `cdylib`, so the gallery can render the view off-device.
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "lib"]
 
 [dependencies]
 bmc-wasm-sdk = { path = "../../bmc-wasm-runtime/sdk" }

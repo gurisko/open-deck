@@ -19,9 +19,9 @@ it.
 - A header above the names shows the selected country's flag and name.
 - The names refresh automatically at local midnight, so the face always reflects the current day.
 - While the names are still loading — including when no value has been received yet because fetches keep failing — the
-  headline reads `Loading...`; failed fetches retry on their own without user action.
+  headline reads `Loading…`; failed fetches retry on their own without user action.
 - Just past local midnight the previous day's names leave the screen, with the date shown or hidden: the widget reads
-  `Loading...` until today's arrive.
+  `Loading…` until today's arrive.
 - When the day's data has loaded but the selected country has no nameday today, the headline reads `N/A`.
 
 ### Choose the country
@@ -60,11 +60,11 @@ it.
 - *Country* and *Show Date* are manifest-driven widget parameters, configurable from the web UI.
 - The date format and timezone follow the device's localization and timezone settings — they are not per-widget
   settings.
-- The names headline wraps to fit. Long lists of names are truncated with a trailing ellipsis (`...`), with a higher
+- The names headline wraps to fit. Long lists of names are truncated with a trailing ellipsis (`…`), with a higher
   character budget at the `full` size than at the smaller sizes.
 - Nameday data comes from the public nameday API at `nameday.abalin.net`. The widget requests the names for the current
   local day and month, refreshes at the next local midnight, and retries failed or unparseable fetches roughly every 10
   seconds.
-- The widget shows `Loading...` until the day's names arrive, `N/A` when the selected country has no nameday today, and
+- The widget shows `Loading…` until the day's names arrive, `N/A` when the selected country has no nameday today, and
   `--` when the date is unavailable.
 - The widget renders on rectangular viewports from 317x238 up to 1280x480.
