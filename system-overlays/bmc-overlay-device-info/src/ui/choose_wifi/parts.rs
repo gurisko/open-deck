@@ -269,7 +269,7 @@ pub(super) fn switch(
     };
     let starting = format_message!(
         intl,
-        default_message: "Starting...",
+        default_message: "Starting…",
         description: "Device-info Wi-Fi setup, shown with the switch segment 'Set up in a web browser' while the device's own setup network is still coming up, so that way cannot be picked yet: under its name, or in its place on a small screen; keep it as short as the English",
     );
     let browser_state = if browser_ready {

@@ -26,7 +26,7 @@ use crate::render::{fact_draw, header_draw};
 use crate::source::{FactSource, Facts};
 
 const LOADING_TEXT: Message = message_descriptor!(
-    default_message: "Loading...",
+    default_message: "Loading…",
     description: "Random Facts widget, large in the middle in place of the fact, until the first one arrives; shrinks to fit, so short",
 );
 

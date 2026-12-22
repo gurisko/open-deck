@@ -223,7 +223,7 @@ fn before_its_ap_is_up_the_browsers_way_waits_on_the_switch() {
         );
         let words = texts(&screen);
         assert!(
-            words.iter().any(|t| t == "Starting..."),
+            words.iter().any(|t| t == "Starting…"),
             "{panel:?}: {words:?}"
         );
         assert_eq!(

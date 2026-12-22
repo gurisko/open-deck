@@ -475,7 +475,7 @@ pub fn build_upgrade_tree(
                     };
                     let caption = format_message!(
                         intl,
-                        default_message: "{label} {percent}%...",
+                        default_message: "{label} {percent}%…",
                         description: "Upgrade overlay title during a download; label is the phase title (e.g. Downloading firmware), percent a whole number",
                         values: { label: label, percent: percent },
                     );
@@ -806,7 +806,7 @@ mod tests {
         assert!(matches!(
             &draws[3],
             Draw::Text { x: 650.0, text, style, .. }
-                if text == "Downloading firmware 54%..."
+                if text == "Downloading firmware 54%…"
                     && style.size == 24
                     && style.weight == FontWeight::BOLD
         ));
@@ -1098,7 +1098,7 @@ mod tests {
         assert!(matches!(
             &draws[5],
             Draw::Text { text, style, .. }
-                if text == "Downloading 54%..." && style.size == 18
+                if text == "Downloading 54%…" && style.size == 18
         ));
         assert!(
             !draws.iter().any(|draw| matches!(
@@ -1124,7 +1124,7 @@ mod tests {
 
         assert!(matches!(
             &draws[2],
-            Draw::Text { text, .. } if text == "Downloading packages 54%..."
+            Draw::Text { text, .. } if text == "Downloading packages 54%…"
         ));
         assert!(draws.iter().any(|draw| matches!(
             draw,
@@ -1202,7 +1202,7 @@ mod tests {
         assert!(matches!(
             &draws[3],
             Draw::Text { x: 240.0, text, style, .. }
-                if text == "Downloading firmware 54%..." && style.size == 24
+                if text == "Downloading firmware 54%…" && style.size == 24
         ));
         assert!(matches!(
             &draws[2],

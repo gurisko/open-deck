@@ -4,15 +4,15 @@
     "translation": "验证当前密码失败！",
     "description": "Error when the device could not compare the current password while changing or removing it, so it may well be right"
   },
-  "+SR1j9Py5N": {
-    "source": "Starting setup Wi-Fi...",
-    "translation": "正在启动设置 Wi-Fi…",
-    "description": "Device-info setup title while the device's own network is coming up"
-  },
   "+VdwzdCxqV": {
     "source": "Can't restart now: {reason}",
     "translation": "暂时无法重启：{reason}",
     "description": "Settings › System, under Restart for a few seconds after the Deck refused to restart; reason is the Deck's own sentence, such as An upgrade is in progress"
+  },
+  "+ZKZqMinWx": {
+    "source": "Restarting {device_name}…",
+    "translation": "正在重启 {device_name}…",
+    "description": "Device-info setup failure line while the BMC application restarts the device; device_name is the product name"
   },
   "+oTfHJv+oS": {
     "source": "Choose the first day of the week",
@@ -114,6 +114,11 @@
     "translation": "保存温度单位失败！",
     "description": "Error when the device could not store whether it shows Celsius or Fahrenheit"
   },
+  "1DOBT1BD7r": {
+    "source": "Starting…",
+    "translation": "正在启动…",
+    "description": "Device-info Wi-Fi setup, shown with the switch segment 'Set up in a web browser' while the device's own setup network is still coming up, so that way cannot be picked yet: under its name, or in its place on a small screen; keep it as short as the English"
+  },
   "1KxN6IjflZ": {
     "source": "This language is not available on this device.",
     "translation": "此设备不提供该语言。",
@@ -169,11 +174,6 @@
     "translation": "正在校验固件",
     "description": "Upgrade overlay title while the downloaded firmware is checked"
   },
-  "2Iz1yoG1of": {
-    "source": "{label} {percent}%...",
-    "translation": "{label} {percent}%…",
-    "description": "Upgrade overlay title during a download; label is the phase title (e.g. Downloading firmware), percent a whole number"
-  },
   "2UCpkgqg32": {
     "source": "Keep the device plugged in{br}and online during the update",
     "translation": "更新期间请保持设备接通电源并联网",
@@ -208,11 +208,6 @@
     "source": "Start",
     "translation": "启动",
     "description": "Asked before Settings starts Wi-Fi setup, the button that starts it; the verb of the question above it, Start Wi-Fi setup?"
-  },
-  "3KMjhU/aZV": {
-    "source": "Restarting {device_name}...",
-    "translation": "正在重启 {device_name}…",
-    "description": "Device-info setup failure line while the BMC application restarts the device; device_name is the product name"
   },
   "3POrQLfFIe": {
     "source": "Password",
@@ -253,6 +248,11 @@
     "source": "Invalid account ID!",
     "translation": "账户 ID 无效！",
     "description": "Error when a request names a credentials account by an identifier that is malformed"
+  },
+  "442x0KV3+q": {
+    "source": "Connecting to network…",
+    "translation": "正在连接网络…",
+    "description": "Device-info screen title while the device waits on its Ethernet cable, no Wi-Fi join under way"
   },
   "465v/DJW3P": {
     "source": "WPA",
@@ -474,6 +474,11 @@
     "translation": "使用默认设置继续",
     "description": "Device-info setup, a button on the settings step that finishes the setup on the device itself, keeping the settings it already has, instead of in a web browser; keep it short"
   },
+  "AHDFVfBbXG": {
+    "source": "Switching to the Ethernet cable…",
+    "translation": "正在切换到网线…",
+    "description": "Device-info title while a device redoing its Wi-Fi gives up its setup network and continues over its Ethernet cable"
+  },
   "BMkojZoTtL": {
     "source": "Settings",
     "translation": "设置",
@@ -493,6 +498,11 @@
     "source": "Invalid ID!",
     "translation": "ID 无效！",
     "description": "Error on a form field holding a malformed ID"
+  },
+  "CMmRCwIx56": {
+    "source": "{label} {percent}%…",
+    "translation": "{label} {percent}%…",
+    "description": "Upgrade overlay title during a download; label is the phase title (e.g. Downloading firmware), percent a whole number"
   },
   "CZXaPkl37T": {
     "source": "Couldn't continue with defaults. Try again.",
@@ -949,6 +959,11 @@
     "translation": "此小组件未安装。",
     "description": "Error when adding or editing a widget whose package is gone from the device"
   },
+  "OsmGtxo0D2": {
+    "source": "Starting setup Wi-Fi…",
+    "translation": "正在启动设置 Wi-Fi…",
+    "description": "Device-info setup title while the device's own network is coming up"
+  },
   "P+UosMugNf": {
     "source": "Tu",
     "translation": "二",
@@ -1023,11 +1038,6 @@
     "source": "Update Failed",
     "translation": "更新失败",
     "description": "Upgrade overlay title once the upgrade has failed"
-  },
-  "RKTaOddcJj": {
-    "source": "Connecting to Wi-Fi...",
-    "translation": "正在连接 Wi-Fi…",
-    "description": "Device-info screen title while the device joins a Wi-Fi network"
   },
   "ROOuiaa8x5": {
     "source": "Failed to apply the settings to the widget!",
@@ -1199,6 +1209,11 @@
     "translation": "设置",
     "description": "Settings tray, short badge in capitals beside the Wi-Fi setup network's name; five characters or fewer"
   },
+  "V+4c5HcZHG": {
+    "source": "Connecting to Wi-Fi…",
+    "translation": "正在连接 Wi-Fi…",
+    "description": "Device-info screen title while the device joins a Wi-Fi network"
+  },
   "V+CNTuUhBO": {
     "source": "This position is past the end of the list!",
     "translation": "此位置超出了列表末尾！",
@@ -1243,11 +1258,6 @@
     "source": "Th",
     "translation": "四",
     "description": "Thursday, shortened to fit a small round button and a row of seven day letters; two letters, or one character"
-  },
-  "WHbVPT51W7": {
-    "source": "Your device is being set up...",
-    "translation": "正在设置您的设备…",
-    "description": "Device-info title while a miner leaves its setup network for the chosen one"
   },
   "WL8AgmmVmt": {
     "source": "Cannot check for upgrade: the firmware index is unusable for this system version.",
@@ -1403,11 +1413,6 @@
     "source": "Choose a snooze limit",
     "translation": "请选择贪睡次数上限",
     "description": "Error under an alarm's snooze limit field when nothing is chosen"
-  },
-  "ZxWpIsL7nl": {
-    "source": "Starting...",
-    "translation": "正在启动…",
-    "description": "Device-info Wi-Fi setup, shown with the switch segment 'Set up in a web browser' while the device's own setup network is still coming up, so that way cannot be picked yet: under its name, or in its place on a small screen; keep it as short as the English"
   },
   "ZxZt5SFxDI": {
     "source": "Couldn't restart. Try again.",
@@ -1579,11 +1584,6 @@
     "translation": "重启",
     "description": "Settings tray, label under the restart button"
   },
-  "dfahNQHOhF": {
-    "source": "Switching to the Ethernet cable...",
-    "translation": "正在切换到网线…",
-    "description": "Device-info title while a device redoing its Wi-Fi gives up its setup network and continues over its Ethernet cable"
-  },
   "dnBRMZe2Go": {
     "source": "hold {seconds, plural, one {{seconds} second} other {{seconds} seconds}}",
     "translation": "长按 {seconds, plural, other {{seconds} 秒}}",
@@ -1669,6 +1669,11 @@
     "translation": "{count, plural, other {时长不得少于 {count} 秒。}}",
     "description": "Error when setting how long a scene shows; count is the fewest seconds allowed"
   },
+  "g4FUzs4Qzb": {
+    "source": "Your device is being set up…",
+    "translation": "正在设置您的设备…",
+    "description": "Device-info title while a miner leaves its setup network for the chosen one"
+  },
   "gNG7kOZl4V": {
     "source": "Couldn't save it",
     "translation": "无法保存",
@@ -1728,11 +1733,6 @@
     "source": "Reconfigure Wi-Fi?",
     "translation": "重新配置 Wi-Fi？",
     "description": "Settings tray notice title while the Wi-Fi reconfigure button is held"
-  },
-  "hPccsCm8wS": {
-    "source": "Connecting to network...",
-    "translation": "正在连接网络…",
-    "description": "Device-info screen title while the device waits on its Ethernet cable, no Wi-Fi join under way"
   },
   "hXwfdCnjxR": {
     "source": "Must be text",

@@ -396,15 +396,15 @@ pub enum FlowKind {
 }
 
 const SETUP_AP_PENDING_TITLE: Message = message_descriptor!(
-    default_message: "Starting setup Wi-Fi...",
+    default_message: "Starting setup Wi-Fi…",
     description: "Device-info setup title while the device's own network is coming up",
 );
 const CONNECTING_TITLE: Message = message_descriptor!(
-    default_message: "Connecting to Wi-Fi...",
+    default_message: "Connecting to Wi-Fi…",
     description: "Device-info screen title while the device joins a Wi-Fi network",
 );
 const CONNECTING_CABLE_TITLE: Message = message_descriptor!(
-    default_message: "Connecting to network...",
+    default_message: "Connecting to network…",
     description: "Device-info screen title while the device waits on its Ethernet cable, no Wi-Fi join under way",
 );
 const WAITING_FOR_IP: Message = message_descriptor!(
@@ -1697,7 +1697,7 @@ fn setup_fatal_tree(
     let (icon_id, line) = if restarting {
         let line = format_message!(
             intl,
-            default_message: "Restarting {device_name}...",
+            default_message: "Restarting {device_name}…",
             description: "Device-info setup failure line while the BMC application restarts the device; device_name is the product name",
             values: { device_name: device_name },
         );
@@ -1726,12 +1726,12 @@ fn turning_ap_off_tree(intl: &Intl, tier: Tier, flow_kind: FlowKind, ethernet: I
     let title_text = match flow_kind {
         FlowKind::FirstBoot => format_message!(
             intl,
-            default_message: "Your device is being set up...",
+            default_message: "Your device is being set up…",
             description: "Device-info title while a miner leaves its setup network for the chosen one",
         ),
         FlowKind::WifiReconfiguration => format_message!(
             intl,
-            default_message: "Switching to the Ethernet cable...",
+            default_message: "Switching to the Ethernet cable…",
             description: "Device-info title while a device redoing its Wi-Fi gives up its setup network and continues over its Ethernet cable",
         ),
     };
@@ -2571,7 +2571,7 @@ mod tests {
                     ap: None,
                     uplinks: Uplinks::WIFI_ONLY,
                 },
-                &["Initial Setup", "Starting setup Wi-Fi..."],
+                &["Initial Setup", "Starting setup Wi-Fi…"],
             ),
             (
                 DeviceInfoView::SetupStart {
@@ -2588,7 +2588,7 @@ mod tests {
             ),
             (
                 DeviceInfoView::SetupConnecting { link: wifi(None) },
-                &["Connecting to Wi-Fi...", "Waiting for Wi-Fi connection"],
+                &["Connecting to Wi-Fi…", "Waiting for Wi-Fi connection"],
             ),
             (
                 DeviceInfoView::SetupConnected {
@@ -2614,7 +2614,7 @@ mod tests {
                     link: wifi(Some("home")),
                     skip: SetupSkip::Unavailable,
                 },
-                &["Connecting to Wi-Fi...", "home"],
+                &["Connecting to Wi-Fi…", "home"],
             ),
             (
                 DeviceInfoView::SetupCompleted {
@@ -2631,7 +2631,7 @@ mod tests {
                     restarting: true,
                     dismissible: false,
                 },
-                &["Problem Occurred", "Restarting Braiins Deck..."],
+                &["Problem Occurred", "Restarting Braiins Deck…"],
             ),
             (
                 DeviceInfoView::SetupFatal {
@@ -2645,7 +2645,7 @@ mod tests {
                 DeviceInfoView::Connecting {
                     link: wifi(Some("home")),
                 },
-                &["Connecting to Wi-Fi...", "Wi-Fi SSID", "home"],
+                &["Connecting to Wi-Fi…", "Wi-Fi SSID", "home"],
             ),
             (
                 DeviceInfoView::Success { ip: IP },
@@ -2692,7 +2692,7 @@ mod tests {
                     ap: None,
                     uplinks: BOTH,
                 },
-                &["Starting setup Wi-Fi...", "or connect the Ethernet cable"],
+                &["Starting setup Wi-Fi…", "or connect the Ethernet cable"],
             ),
             (
                 DeviceInfoView::SetupStart {
@@ -2710,11 +2710,11 @@ mod tests {
             ),
             (
                 DeviceInfoView::SetupConnecting { link: Link::Cable },
-                &["Initial Setup", "Connecting to network..."],
+                &["Initial Setup", "Connecting to network…"],
             ),
             (
                 DeviceInfoView::Connecting { link: Link::Cable },
-                &["Connecting to network...", "Waiting for IP address"],
+                &["Connecting to network…", "Waiting for IP address"],
             ),
             (
                 DeviceInfoView::Failed { link: Link::Cable },
@@ -2764,7 +2764,7 @@ mod tests {
         assert!(
             rendered
                 .iter()
-                .any(|line| line == "Switching to the Ethernet cable..."),
+                .any(|line| line == "Switching to the Ethernet cable…"),
             "{rendered:?}"
         );
         assert!(

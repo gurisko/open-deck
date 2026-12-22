@@ -14,7 +14,7 @@ header. It fetches a fresh fact from Nexus and rotates to a new one every 15 min
   overflowing.
 - A fresh fact is fetched automatically every 15 minutes; no user action is needed.
 - While the first fact is still loading — including when no fact has been received yet because fetches keep failing —
-  the tile reads `Loading...`.
+  the tile reads `Loading…`.
 - Once a fact has been shown, it stays on screen if a later refresh fails; failed fetches retry on their own until a new
   fact arrives.
 
