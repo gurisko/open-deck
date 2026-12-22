@@ -119,8 +119,8 @@ export function weekdaysFrom(first: pb.Weekday): Array<Exclude<pb.Weekday, 0>> {
     const start = Math.max(0, (weekdayOptionsAll as pb.Weekday[]).indexOf(first));
     return [...weekdayOptionsAll.slice(start), ...weekdayOptionsAll.slice(0, start)];
 }
-export function weekdayToString(intl: IntlShape, x?: Maybe<pb.Weekday>, long?: boolean): null;
 export function weekdayToString(intl: IntlShape, x: Exclude<pb.Weekday, 0>, long?: boolean): string;
+export function weekdayToString(intl: IntlShape, x?: Maybe<pb.Weekday>, long?: boolean): string | null;
 export function weekdayToString(intl: IntlShape, x?: null | pb.Weekday, long?: boolean) {
     const { formatMessage } = intl;
 
@@ -239,10 +239,12 @@ export function weekdayListToString(intl: IntlShape, x: Maybe<pb.Weekday[]>, fir
             defaultMessage: 'Weekends',
             description: 'Alarm repeat days, in the alarms table and the delete confirmation: Saturday and Sunday',
         });
-    return weekdaysFrom(first)
-        .filter(x => unique.includes(x))
-        .map(x => weekdayToString(intl, x))
-        .join(', ');
+    return intl.formatList(
+        weekdaysFrom(first)
+            .filter(x => unique.includes(x))
+            .map(x => weekdayToString(intl, x)),
+        { type: 'conjunction' },
+    );
 }
 
 export function alarmSnoozeOptionsToString(intl: IntlShape, snoozeOptions: Maybe<pb.SnoozeOptionsWrapper>) {
