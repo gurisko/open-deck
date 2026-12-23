@@ -23,7 +23,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-use bmc_intl::{Digest, TranslatorFile};
+use bmc_intl::packs::WidgetFileFindings;
+use bmc_intl::{Digest, Messages, TranslatorFile};
 use bmc_intl_pattern::MAX_PATTERN_BYTES_FILED;
 use bmc_shared_utils::language::Language;
 use clap::ValueEnum;
@@ -94,27 +95,71 @@ pub enum Translators {
 /// What a device reports reading `bytes`
 /// as a widget's file for `language`.
 #[must_use]
-pub fn widget_file_findings(language: &str, bytes: Vec<u8>) -> Vec<String> {
+pub fn widget_file_findings(language: &str, bytes: Vec<u8>) -> WidgetFileFindings {
     let file = TranslatorFile::new(language.to_owned(), Digest::default(), move || {
         Ok(bytes.clone())
     });
     bmc_intl::packs::widget_file_findings(&file)
 }
 
-/// A translator file a device does not read whole,
+/// A translator file a device does not read in full,
 /// with what it reports of it.
-pub type Refused = (PathBuf, Vec<String>);
+pub type Reported = (PathBuf, Vec<String>);
 
-/// The translator files, parted by whether
-/// a device reads each whole.
+/// A translator file a device reads less some entries.
+#[derive(Debug)]
+pub struct Partly {
+    pub file: PathBuf,
+    /// The entries it does not read.
+    /// Any of them keeps `extract` off the file,
+    /// since some kinds are ones `extract` cannot read either.
+    pub skipped: Vec<String>,
+    /// The entries whose translation it refuses,
+    /// which a sync keeps as written.
+    pub invalid: Vec<String>,
+    /// The translations it takes.
+    pub taken: Messages,
+}
+
+impl Partly {
+    /// Whether `extract` may sync the file
+    /// without losing what it holds.
+    #[must_use]
+    pub fn syncs(&self) -> bool {
+        self.skipped.is_empty()
+    }
+
+    /// The file, with everything a device reports of it.
+    #[must_use]
+    pub fn reported(&self) -> Reported {
+        let findings = self.skipped.iter().chain(&self.invalid).cloned().collect();
+        (self.file.clone(), findings)
+    }
+}
+
+/// The translator files, parted by how much of each a device reads.
 #[derive(Debug, Default)]
 pub struct Judged {
+    /// Read in full: a device takes every entry.
     pub files: Vec<PathBuf>,
-    pub refused: Vec<Refused>,
+    /// Read less some entries.
+    pub partly: Vec<Partly>,
+    /// Left unread.
+    pub refused: Vec<Reported>,
+}
+
+impl Judged {
+    /// The files a device does not read in full.
+    pub fn reported(&self) -> impl Iterator<Item = Reported> + '_ {
+        self.partly
+            .iter()
+            .map(Partly::reported)
+            .chain(self.refused.iter().cloned())
+    }
 }
 
 impl Translators {
-    /// Every translator file, judged as a device reads it, each half sorted.
+    /// Every translator file, judged as a device reads it, each part sorted.
     /// A pack's files are judged as the pack loads, so only a widget's are read here.
     ///
     /// # Errors
@@ -123,17 +168,28 @@ impl Translators {
     pub fn judged(&self) -> Result<Judged, String> {
         let mut judged = Judged::default();
         for file in self.listed()? {
-            let findings = match self {
-                Self::Packs { .. } => Vec::new(),
-                Self::Dir(_) => {
-                    let bytes = std::fs::read(&file).map_err(|error| console::at(&file, error))?;
-                    widget_file_findings(&self.language_of(&file), bytes)
-                }
-            };
-            if findings.is_empty() {
+            if let Self::Packs { .. } = self {
                 judged.files.push(file);
-            } else {
-                judged.refused.push((file, findings));
+                continue;
+            }
+            let bytes = std::fs::read(&file).map_err(|error| console::at(&file, error))?;
+            let findings = widget_file_findings(&self.language_of(&file), bytes);
+            if findings.is_read_in_full() {
+                judged.files.push(file);
+                continue;
+            }
+            match findings {
+                WidgetFileFindings::Read {
+                    translations,
+                    skipped,
+                    invalid,
+                } => judged.partly.push(Partly {
+                    file,
+                    skipped,
+                    invalid,
+                    taken: translations,
+                }),
+                WidgetFileFindings::Refused(findings) => judged.refused.push((file, findings)),
             }
         }
         Ok(judged)
@@ -187,8 +243,9 @@ impl Translators {
 /// A surface's translator files, read once.
 #[derive(Debug)]
 pub struct Translations {
+    /// Of the [`Judged::files`] a device reads in full.
     pub entries: ByLanguage,
-    pub refused: Vec<Refused>,
+    pub judged: Judged,
 }
 
 #[derive(Debug)]
@@ -249,33 +306,34 @@ impl Surface {
         format!("{}: no messages yet", console::name(&self.name))
     }
 
-    /// Warn of each translator file the tool passed over,
-    /// as a device does not read it whole, with what the device reports.
-    pub fn warn_passed_over(&self, repo: &Path, refused: &[Refused]) {
-        if !refused.is_empty() {
+    /// Warn of each translator file a device does not
+    /// read in full, with what the device reports.
+    pub fn warn_not_read_in_full(&self, repo: &Path, reported: &[Reported]) {
+        if !reported.is_empty() {
             console::warn(&format!(
-                "{}: {} translator file(s) passed over, as a device does not read them whole",
+                "{}: {} translator file(s) a device does not read in full",
                 console::name(&self.name),
-                console::lit(&refused.len().to_string())
+                console::lit(&reported.len().to_string())
             ));
         }
-        for (file, findings) in refused {
+        for (file, findings) in reported {
             console::details(&console::path(relative(repo, file)), findings);
         }
     }
 
     /// The entries of every translator file a device
-    /// reads whole, and the files it does not.
+    /// reads in full, and the files it does not.
     ///
     /// # Errors
     /// As [`Translators::judged`], or a translator file that cannot be read.
     pub fn translations(&self) -> Result<Translations, String> {
-        let Judged { files, refused } = self.translators.judged()?;
-        let entries = files
+        let judged = self.translators.judged()?;
+        let entries = judged
+            .files
             .iter()
             .map(|file| Ok((self.translators.language_of(file), read_entries(file)?)))
             .collect::<Result<_, String>>()?;
-        Ok(Translations { entries, refused })
+        Ok(Translations { entries, judged })
     }
 
     /// The languages with a pack in [`Self::ships_beside`]

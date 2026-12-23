@@ -20,6 +20,7 @@
 
 //! `intl verify`: the gate over every surface's translator files.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -147,7 +148,8 @@ pub fn summary(surface: &str, checked: &[Checked]) -> String {
 
 /// Each of the surface's translator files, the pseudo-locale's last, checked against its extraction.
 ///
-/// A file a device does not read whole fails for what it reports of it alone.
+/// A file a device refuses fails for what it reports of it alone,
+/// one it reads less some entries for that and its own problems.
 /// The pseudo-locale's also carries the English a device will not translate.
 ///
 /// A file missing beside [`Surface::ships_beside`] counts as one of nulls, and is no problem.
@@ -164,10 +166,25 @@ pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked
     let fix = console::command(&surface.fix_command);
     let Translations {
         entries: mut by_language,
-        refused,
+        judged,
     } = surface.translations()?;
+    let mut unread = judged.refused;
+    let mut device_reports = BTreeMap::new();
+    for partly in judged.partly {
+        // One that does not decode here is judged
+        // by what a device reports alone.
+        match translator::read_entries(&partly.file) {
+            Ok(entries) => {
+                let language = surface.translators.language_of(&partly.file);
+                by_language.insert(language.clone(), entries);
+                // Its own checks name each invalid translation.
+                device_reports.insert(language, partly.skipped);
+            }
+            Err(_) => unread.push(partly.reported()),
+        }
+    }
     let nothing_filed =
-        by_language.values().all(translator::Entries::is_empty) && refused.is_empty();
+        by_language.values().all(translator::Entries::is_empty) && unread.is_empty();
     if extracted.is_empty() && nothing_filed && !surface.pseudo_file.exists() {
         return Ok(Vec::new());
     }
@@ -178,7 +195,7 @@ pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked
     let mut checked = Vec::new();
     for (language, entries) in &by_language {
         let file = surface.translators.file(language);
-        let translated = entries.values().any(|entry| entry.translation.is_some());
+        let translated = entries.values().any(translator::Entry::is_translated);
         let plurals = if translated {
             plurals_of(surface, language)?
         } else {
@@ -196,7 +213,18 @@ pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked
             };
             console::warn(&format!("{}: {why}", file.display()));
         }
-        let mut problems = translator::stale_entries(&extracted, entries, &fix);
+        let skipped = device_reports.remove(language).unwrap_or_default();
+        // `extract` leaves a file with skipped entries as it is.
+        let sync = if skipped.is_empty() {
+            format!("run {fix}")
+        } else {
+            format!("fix the entries a device skips, then run {fix}")
+        };
+        let mut problems: Vec<String> = skipped
+            .iter()
+            .map(|finding| format!("a device reports {finding}"))
+            .collect();
+        problems.extend(translator::stale_entries(&extracted, entries, &sync));
         problems.extend(translation_problems(&limited, entries, plurals.as_ref()));
         checked.push(Checked {
             file,
@@ -205,7 +233,7 @@ pub fn verify_surface(surface: &Surface, id_pattern: &str) -> Result<Vec<Checked
             problems,
         });
     }
-    checked.extend(refused.into_iter().map(|(file, findings)| {
+    checked.extend(unread.into_iter().map(|(file, findings)| {
         Checked {
             language: surface.translators.language_of(&file),
             problems: findings

@@ -964,6 +964,19 @@ fn of_two_files_for_one_widget_neither_is_read() {
 }
 
 #[test]
+fn a_widget_file_is_read_in_full_only_with_nothing_skipped_or_invalid() {
+    let read = |skipped: &[&str], invalid: &[&str]| packs::WidgetFileFindings::Read {
+        translations: Messages::new(),
+        skipped: skipped.iter().map(|&line| line.to_owned()).collect(),
+        invalid: invalid.iter().map(|&line| line.to_owned()).collect(),
+    };
+    assert!(read(&[], &[]).is_read_in_full());
+    assert!(!read(&["`bare` is not an entry object"], &[]).is_read_in_full());
+    assert!(!read(&[], &["`tick`: drops a placeholder"]).is_read_in_full());
+    assert!(!packs::WidgetFileFindings::Refused(vec![]).is_read_in_full());
+}
+
+#[test]
 fn every_simplified_chinese_spelling_reaches_the_zh_pack() -> R {
     let root = Root::new();
     root.write(

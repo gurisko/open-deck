@@ -518,7 +518,7 @@ mod tests {
     }
 
     #[test]
-    fn a_widget_file_a_device_does_not_read_whole_fails_with_its_report_and_is_left_alone() {
+    fn a_widget_file_a_device_does_not_read_in_full_fails_with_its_report_and_is_left_alone() {
         let too_long = vec![b' '; bmc_intl::packs::MAX_TRANSLATOR_FILE_BYTES + 1];
         let cases: [(&[u8], &str); 3] = [
             (&too_long, "1048577 bytes, past the 1048576"),
@@ -543,7 +543,7 @@ mod tests {
             extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
             assert!(
                 std::fs::read(&file).expect("BUG: kept") == bytes,
-                "extract writes nothing into a file a device does not read whole"
+                "extract writes nothing into a file a device does not read in full"
             );
             let problems = findings(&surface, &pattern);
             assert!(
@@ -551,6 +551,112 @@ mod tests {
                 "{problems:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_widget_file_a_device_reads_less_an_entry_is_checked_for_the_rest_too() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let lang = root.join("lang");
+        let surface = Surface {
+            translators: surface::Translators::Dir(lang.clone()),
+            ..rust_surface(root, "Hello {name}")
+        };
+        std::fs::create_dir_all(&lang).expect("BUG: a writable temporary directory");
+        let file = lang.join("zh.json");
+        std::fs::write(&file, "{}").expect("BUG: a writable temporary directory");
+        let pattern = id_pattern();
+        extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+        let mut entries = read_entries(&file).expect("BUG: just written");
+        let id = entries.keys().next().cloned().expect("BUG: one message");
+        entries.get_mut(&id).expect("BUG: present").translation = Some("你好".to_owned());
+        entries.insert("blank".to_owned(), translator::Entry::new("Bye", Some("")));
+        write_json(&file, &entries).expect("BUG: writable");
+
+        let problems = findings(&surface, &pattern);
+        assert!(
+            problems
+                .iter()
+                .any(|problem| problem.contains("`blank` is translated as blank text")),
+            "{problems:?}"
+        );
+        assert!(
+            problems
+                .iter()
+                .any(|problem| problem.contains(&id) && !problem.contains("a device reports")),
+            "the translation dropping its placeholder is checked too: {problems:?}"
+        );
+        let checked = verify::verify_surface(&surface, &pattern).expect("BUG: readable");
+        assert_eq!(
+            checked.iter().filter(|row| row.file == file).count(),
+            1,
+            "{checked:?}"
+        );
+    }
+
+    #[test]
+    fn extract_syncs_a_widget_file_whose_only_fault_is_a_translation_a_device_refuses() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let lang = root.join("lang");
+        let surface = Surface {
+            translators: surface::Translators::Dir(lang.clone()),
+            ..rust_surface(root, "Hello {name}")
+        };
+        std::fs::create_dir_all(&lang).expect("BUG: a writable temporary directory");
+        let file = lang.join("zh.json");
+        std::fs::write(&file, "{}").expect("BUG: a writable temporary directory");
+        let pattern = id_pattern();
+        extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+        let mut entries = read_entries(&file).expect("BUG: just written");
+        let id = entries.keys().next().cloned().expect("BUG: one message");
+        entries.get_mut(&id).expect("BUG: present").translation = Some("你好".to_owned());
+        entries.insert("gone".to_owned(), translator::Entry::new("Bye", None));
+        write_json(&file, &entries).expect("BUG: writable");
+
+        let problems = findings(&surface, &pattern);
+        assert!(
+            problems.iter().any(|problem| problem.contains("gone")
+                && problem.contains("; run ")
+                && !problem.contains("skips")),
+            "the hint is to run extract: {problems:?}"
+        );
+        let left_alone = extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+        assert_eq!(left_alone, [], "the file is synced");
+        let synced = read_entries(&file).expect("BUG: written");
+        assert!(!synced.contains_key("gone"), "{synced:?}");
+        assert_eq!(
+            synced[&id].translation.as_deref(),
+            Some("你好"),
+            "the refused translation is kept as written"
+        );
+    }
+
+    #[test]
+    fn verify_has_a_file_with_skipped_entries_fixed_before_extract_syncs_it() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let root = dir.path();
+        let lang = root.join("lang");
+        let surface = Surface {
+            translators: surface::Translators::Dir(lang.clone()),
+            ..rust_surface(root, "Hello {name}")
+        };
+        std::fs::create_dir_all(&lang).expect("BUG: a writable temporary directory");
+        let file = lang.join("zh.json");
+        std::fs::write(&file, "{}").expect("BUG: a writable temporary directory");
+        let pattern = id_pattern();
+        extract::extract_surface(&surface, &pattern).expect("BUG: an extraction");
+        let mut entries = read_entries(&file).expect("BUG: just written");
+        entries.insert("blank".to_owned(), translator::Entry::new("Bye", Some("")));
+        write_json(&file, &entries).expect("BUG: writable");
+
+        let problems = findings(&surface, &pattern);
+        assert!(
+            problems.iter().any(|problem| problem.contains(
+                "entry blank no longer in the source; fix the entries a device skips, then run"
+            )),
+            "{problems:?}"
+        );
     }
 
     #[test]

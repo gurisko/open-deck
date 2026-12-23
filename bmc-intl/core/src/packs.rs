@@ -591,19 +591,58 @@ fn one_file_each<K: Ord, F>(
         .collect()
 }
 
-/// What a device reports, reading a widget's translator `file` alone:
-/// why it leaves the file or one of its entries unread, as the load report words it.
-/// Empty where it reads every entry.
+/// What a device makes of a widget's translator file,
+/// each finding as the load report words it.
 ///
-/// A translation that will not parse is not among them:
-/// the report counts it as invalid, not skipped.
-/// Nor is one short of a plural branch, judged by a pack's categories the file does not bring.
+/// One short of a plural branch is taken, judged by no pack's categories.
+#[derive(Debug)]
+pub enum WidgetFileFindings {
+    /// The file is left unread, for these reasons.
+    Refused(Vec<String>),
+    /// The file is read: `translations` are what a device takes from it.
+    /// It leaves out the entries `skipped` names, which it cannot read as entries,
+    /// and those `invalid` names, whose translation it refuses.
+    Read {
+        translations: Messages,
+        skipped: Vec<String>,
+        invalid: Vec<String>,
+    },
+}
+
+impl WidgetFileFindings {
+    /// Whether a device takes every entry of the file.
+    #[must_use]
+    pub fn is_read_in_full(&self) -> bool {
+        matches!(self, Self::Read { skipped, invalid, .. } if skipped.is_empty() && invalid.is_empty())
+    }
+}
+
+/// What a device reports, reading a widget's translator `file` alone.
 #[must_use]
-pub fn widget_file_findings(file: &TranslatorFile) -> Vec<String> {
-    let chain: Vec<Language> = widget_file_language(&file.language).into_iter().collect();
+pub fn widget_file_findings(file: &TranslatorFile) -> WidgetFileFindings {
+    let path = widget_file_path(&file.language);
     let mut report = LoadReport::default();
-    read_widget_package(std::slice::from_ref(file), &chain, None, &mut report);
-    report.skipped
+    let read = widget_file_language(&file.language)
+        .map_err(|why| report.skip(&path, why))
+        .ok()
+        .and_then(|_| widget_file_text(&path, file, &mut report))
+        .and_then(|text| parse_translations(&path, &text, None, &mut report));
+    match read {
+        Some(translations) => WidgetFileFindings::Read {
+            translations,
+            skipped: report.skipped,
+            invalid: report.invalid,
+        },
+        None => WidgetFileFindings::Refused(report.skipped),
+    }
+}
+
+/// Where a package holds its translator file `name`,
+/// as the load report names it.
+fn widget_file_path(name: &str) -> PathBuf {
+    // Written out, where joining would let a language
+    // that opens with a slash stand for the whole path.
+    PathBuf::from(format!("lang/{name}.json"))
 }
 
 /// The language a widget's `lang/<name>.json` translates into,
@@ -701,11 +740,8 @@ pub(crate) fn read_widget_package(
 ) -> Messages {
     let mut claims = Vec::new();
     for file in files {
-        let name = &file.language;
-        // Written out, where joining would let a language
-        // that opens with a slash stand for the whole path.
-        let path = PathBuf::from(format!("lang/{name}.json"));
-        match widget_file_language(name) {
+        let path = widget_file_path(&file.language);
+        match widget_file_language(&file.language) {
             Err(why) => report.skip(&path, why),
             Ok(key) => claims.push((key, (path, file))),
         }
@@ -902,6 +938,13 @@ fn parse_translations(
                     }
                     Some(None) => {
                         report.skip(path, format_args!("`{id}` has no `translation`"));
+                        None
+                    }
+                    // Kept, it would win its id over the translations under it.
+                    Some(Some(serde_json::Value::String(translation)))
+                        if translation.trim().is_empty() =>
+                    {
+                        report.skip(path, format_args!("`{id}` is translated as blank text"));
                         None
                     }
                     Some(Some(serde_json::Value::String(translation))) => {

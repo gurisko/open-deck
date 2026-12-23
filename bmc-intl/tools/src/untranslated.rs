@@ -25,6 +25,9 @@ use std::iter;
 use std::path::Path;
 use std::process::ExitCode;
 
+use bmc_intl::Messages;
+use bmc_intl::packs::WidgetFileFindings;
+
 use crate::console;
 use crate::surface::{self, Surface, SurfaceName, Translations, Translators, git};
 use crate::translator::{self, ByLanguage, Entries};
@@ -64,7 +67,8 @@ pub fn run(surfaces: &[SurfaceName], since: Option<&str>, repo: &Path) -> Result
             render(&surface.name, &rows);
             found += rows.len();
         }
-        surface.warn_passed_over(repo, &translations.refused);
+        let reported: Vec<_> = translations.judged.reported().collect();
+        surface.warn_not_read_in_full(repo, &reported);
     }
     if found == 0 {
         let since_text = since
@@ -163,8 +167,8 @@ pub struct Waiting {
 /// less those already waiting there with the same English.
 ///
 /// A file missing beside [`Surface::ships_beside`],
-/// or one a device does not read whole, counts
-/// as one of nulls, then as now.
+/// or one a device refuses, counts as one of nulls, then as now.
+/// One a device reads less some entries counts as the translations it takes.
 ///
 /// A file refused by its name, such as `en.json`,
 /// names no language and counts for none.
@@ -178,18 +182,27 @@ pub fn waiting(
     since: Option<(&Path, &str)>,
 ) -> Result<Vec<Waiting>, String> {
     let mut by_language = translations.entries.clone();
+    let nothing = Messages::new();
+    let without_a_file = surface.languages_without_a_file()?;
     let refused_for_content = translations
+        .judged
         .refused
         .iter()
         .map(|(file, _)| surface.translators.language_of(file))
         .filter(|language| bmc_intl::packs::widget_file_language(language).is_ok());
-    for language in surface
-        .languages_without_a_file()?
+    let partly = translations
+        .judged
+        .partly
+        .iter()
+        .map(|partly| (surface.translators.language_of(&partly.file), &partly.taken));
+    for (language, taken) in without_a_file
         .into_iter()
         .chain(refused_for_content)
+        .map(|language| (language, &nothing))
+        .chain(partly)
     {
         let pseudo = translator::read_entries(&surface.pseudo_file)?;
-        by_language.insert(language, without_translations(pseudo));
+        by_language.insert(language, as_a_device_reads(pseudo, taken));
     }
     let before = match since {
         Some((repo, rev)) => at_commit_layered(surface, &by_language, repo, rev)?,
@@ -224,6 +237,16 @@ fn without_translations(mut pseudo: Entries) -> Entries {
     pseudo
 }
 
+/// The pseudo-locale's entries as a language's translated
+/// only by `taken`, what a device takes from its file.
+fn as_a_device_reads(pseudo: Entries, taken: &Messages) -> Entries {
+    let mut entries = without_translations(pseudo);
+    for (id, entry) in &mut entries {
+        entry.translation = taken.get(id).cloned();
+    }
+    entries
+}
+
 /// The entries of `now`'s languages and of every pack
 /// they layer over, as `rev` had them.
 fn at_commit_layered(
@@ -239,10 +262,10 @@ fn at_commit_layered(
     languages
         .into_iter()
         .map(|language| {
-            let entries = if lacked_a_file(surface, &language, repo, rev)?
-                || refused_at_commit(surface, &language, repo, rev)?
-            {
+            let entries = if lacked_a_file(surface, &language, repo, rev)? {
                 without_translations(at_commit(repo, rev, &surface.pseudo_file)?)
+            } else if let Some(taken) = taken_at_commit(surface, &language, repo, rev)? {
+                as_a_device_reads(at_commit(repo, rev, &surface.pseudo_file)?, &taken)
             } else {
                 at_commit(repo, rev, &surface.translators.file(&language))?
             };
@@ -271,20 +294,25 @@ fn lacked_a_file(
         && !existed(repo, rev, &surface.translators.file(language))?)
 }
 
-/// Whether `rev` had a widget's file for `language`
-/// that a device does not read whole.
-fn refused_at_commit(
+/// What a device took from the widget's file for `language` as `rev` had it,
+/// where it did not read the file in full: nothing from one it refused.
+fn taken_at_commit(
     surface: &Surface,
     language: &str,
     repo: &Path,
     rev: &str,
-) -> Result<bool, String> {
+) -> Result<Option<Messages>, String> {
     if !matches!(surface.translators, Translators::Dir(_)) {
-        return Ok(false);
+        return Ok(None);
     }
     let file = surface.translators.file(language);
-    Ok(bytes_at_commit(repo, rev, &file)?
-        .is_some_and(|(bytes, _)| !surface::widget_file_findings(language, bytes).is_empty()))
+    Ok(bytes_at_commit(repo, rev, &file)?.and_then(
+        |(bytes, _)| match surface::widget_file_findings(language, bytes) {
+            findings if findings.is_read_in_full() => None,
+            WidgetFileFindings::Read { translations, .. } => Some(translations),
+            WidgetFileFindings::Refused(_) => Some(Messages::new()),
+        },
+    ))
 }
 
 /// Whether `rev` had a file or directory at `path`.
@@ -360,6 +388,30 @@ mod tests {
                 id: "bbb".to_owned(),
                 english: "Loading…".to_owned(),
             }])
+        );
+    }
+
+    #[test]
+    fn a_blank_translation_waits_as_a_null_does() {
+        let (_dir, root) = repo();
+        write_translator_file(
+            &surface::probe_translator_file(&root, "zh"),
+            &[("blank", "Clear", Some(" ")), ("beneath", "Rain", Some(""))],
+        );
+        write_translator_file(
+            &surface::probe_translator_file(&root, "zh-SG"),
+            &[("blank", "Clear", Some("晴")), ("beneath", "Rain", None)],
+        );
+        let found = waiting_in(&surface::probe_surface(&root, "src/**/*.rs"), None)
+            .expect("BUG: readable files");
+        let listed: Vec<(&str, &str)> = found
+            .iter()
+            .map(|row| (row.language.as_str(), row.id.as_str()))
+            .collect();
+        assert_eq!(
+            listed,
+            [("zh", "beneath"), ("zh", "blank"), ("zh-SG", "beneath")],
+            "a device takes no blank translation, in `zh` or beneath `zh-SG`"
         );
     }
 
@@ -453,50 +505,137 @@ mod tests {
         assert_eq!(waiting_on(&widget, since), [row("zh", "clear")], "no file");
     }
 
-    /// A widget's translator file a device refuses whole, though it decodes here,
-    /// translation and all: one of its entries has no `translation`.
-    const REFUSED: &str = r#"{
+    /// A widget's translator file a device refuses whole: not a JSON object.
+    const REFUSED: &str = "[]";
+
+    /// A widget's translator file a device reads less three entries:
+    /// one translated by a pattern that does not parse, which decodes here,
+    /// one with no `translation` and one translated as blank text.
+    const PARTLY_READ: &str = r#"{
         "clear": { "source": "Clear", "translation": "晴" },
-        "rain": { "source": "Rain" }
+        "hail": { "source": "Hail", "translation": "冰雹 {" },
+        "rain": { "source": "Rain" },
+        "snow": { "source": "Snow", "translation": "" }
     }"#;
+
+    /// A widget's translator file a device reads less one entry,
+    /// translated by a pattern that does not parse, and skips nothing.
+    const ONE_INVALID: &str = r#"{
+        "clear": { "source": "Clear", "translation": "晴" },
+        "hail": { "source": "Hail", "translation": "冰雹 {" },
+        "rain": { "source": "Rain", "translation": "雨" },
+        "snow": { "source": "Snow", "translation": "雪" }
+    }"#;
+
+    /// A shipped widget with four messages, all translated
+    /// into Chinese, and the path of its Chinese file.
+    fn translated_widget(root: &Path) -> (Surface, PathBuf) {
+        let widget = surface::probe_widget(root, &["zh"]);
+        let zh = widget.translators.file("zh");
+        write_translator_file(
+            &widget.pseudo_file,
+            &[
+                ("clear", "Clear", Some("[Ƈŀḗȧř]")),
+                ("hail", "Hail", Some("[Ħȧīŀ]")),
+                ("rain", "Rain", Some("[Řȧīƞ]")),
+                ("snow", "Snow", Some("[Şƞǿẇ]")),
+            ],
+        );
+        write_translator_file(
+            &zh,
+            &[
+                ("clear", "Clear", Some("晴")),
+                ("hail", "Hail", Some("冰雹")),
+                ("rain", "Rain", Some("雨")),
+                ("snow", "Snow", Some("雪")),
+            ],
+        );
+        (widget, zh)
+    }
 
     #[test]
     fn every_message_waits_in_a_language_whose_file_a_device_refuses() {
         let (_dir, root) = repo();
-        let widget = surface::probe_widget(&root, &["zh"]);
-        write_translator_file(&widget.pseudo_file, &[("clear", "Clear", Some("[Ƈŀḗȧř]"))]);
-        let zh = widget.translators.file("zh");
-        std::fs::create_dir_all(zh.parent().expect("BUG: a file in a directory"))
-            .expect("BUG: a writable temporary directory");
+        let (widget, zh) = translated_widget(&root);
         std::fs::write(&zh, REFUSED).expect("BUG: a writable temporary directory");
         assert_eq!(
             waiting_on(&widget, None),
-            [row("zh", "clear")],
+            [
+                row("zh", "clear"),
+                row("zh", "hail"),
+                row("zh", "rain"),
+                row("zh", "snow")
+            ],
             "the device words the widget in English"
         );
     }
 
     #[test]
-    fn since_a_commit_a_refused_file_waits_only_where_it_was_read_before() {
+    fn only_the_entries_a_device_skips_wait_in_a_file_it_reads_the_rest_of() {
+        let (_dir, root) = repo();
+        let (widget, zh) = translated_widget(&root);
+        std::fs::write(&zh, PARTLY_READ).expect("BUG: a writable temporary directory");
+        assert_eq!(
+            waiting_on(&widget, None),
+            [row("zh", "hail"), row("zh", "rain"), row("zh", "snow")],
+            "the device words Clear in Chinese"
+        );
+    }
+
+    #[test]
+    fn a_translation_a_device_refuses_waits_with_nothing_skipped_beside_it() {
+        let (_dir, root) = repo();
+        let (widget, zh) = translated_widget(&root);
+        std::fs::write(&zh, ONE_INVALID).expect("BUG: a writable temporary directory");
+        assert_eq!(
+            waiting_on(&widget, None),
+            [row("zh", "hail")],
+            "the device words Hail in English"
+        );
+    }
+
+    #[test]
+    fn since_a_commit_a_file_not_read_in_full_waits_only_where_it_was_read_before() {
+        for (case, file, newly_waiting) in [
+            ("refused", REFUSED, &["clear", "hail", "rain", "snow"][..]),
+            ("partly read", PARTLY_READ, &["hail", "rain", "snow"][..]),
+            ("one invalid", ONE_INVALID, &["hail"][..]),
+        ] {
+            let (_dir, root) = repo();
+            run_git(&root, &["init", "-q"]);
+            let (widget, zh) = translated_widget(&root);
+            run_git(&root, &["add", "."]);
+            run_git(&root, &["commit", "-q", "-m", "translated"]);
+            let since = Some((&*root, "HEAD"));
+
+            std::fs::write(&zh, file).expect("BUG: a writable temporary directory");
+            let expected: Vec<_> = newly_waiting.iter().map(|id| row("zh", id)).collect();
+            assert_eq!(
+                waiting_on(&widget, since),
+                expected,
+                "{case}: the translations were read before"
+            );
+
+            run_git(&root, &["commit", "-q", "-am", "not read in full"]);
+            assert_eq!(waiting_on(&widget, since), [], "{case}: as then, so now");
+        }
+    }
+
+    #[test]
+    fn since_a_commit_a_file_read_partly_then_waits_where_it_was_taken() {
         let (_dir, root) = repo();
         run_git(&root, &["init", "-q"]);
-        let widget = surface::probe_widget(&root, &["zh"]);
-        let zh = widget.translators.file("zh");
-        write_translator_file(&widget.pseudo_file, &[("clear", "Clear", Some("[Ƈŀḗȧř]"))]);
-        write_translator_file(&zh, &[("clear", "Clear", Some("晴"))]);
+        let (widget, zh) = translated_widget(&root);
+        std::fs::write(&zh, PARTLY_READ).expect("BUG: a writable temporary directory");
         run_git(&root, &["add", "."]);
-        run_git(&root, &["commit", "-q", "-m", "translated"]);
-        let since = Some((&*root, "HEAD"));
+        run_git(&root, &["commit", "-q", "-m", "partly read"]);
 
         std::fs::write(&zh, REFUSED).expect("BUG: a writable temporary directory");
         assert_eq!(
-            waiting_on(&widget, since),
+            waiting_on(&widget, Some((&*root, "HEAD"))),
             [row("zh", "clear")],
-            "the translation was read before"
+            "a device took Clear before"
         );
-
-        run_git(&root, &["commit", "-q", "-am", "refused"]);
-        assert_eq!(waiting_on(&widget, since), [], "refused then as now");
     }
 
     #[test]

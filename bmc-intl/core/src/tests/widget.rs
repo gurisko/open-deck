@@ -474,6 +474,39 @@ fn the_devices_own_messages_lie_under_the_packs_and_the_packages() {
 }
 
 #[test]
+fn a_blank_translation_is_named_and_leaves_the_one_under_it_showing() {
+    let packs = Root::new();
+    packs.write(
+        "zh",
+        "system.json",
+        &translator_file(&[("of-the-device", "Probe", Some("系统"))]),
+    );
+    packs.write(
+        "zh",
+        &format!("widgets/{UID}.json"),
+        &translator_file(&[("of-the-package", "Probe", Some(""))]),
+    );
+    let (device, report) = Translations::load(&[profile(), packs.path()]);
+    assert!(
+        skipped(&report).contains("`of-the-package` is translated as blank text"),
+        "{report}"
+    );
+    let (_root, lang_dir) = package(&[
+        ("of-the-package", "Probe", Some("小部件")),
+        ("of-the-device", "Probe", Some(" ")),
+    ]);
+    let catalog = catalog_of(&lang_dir, UID);
+    let (_, report) = catalog.read(&device, Language::ZH);
+    assert!(
+        skipped(&report).contains("`of-the-device` is translated as blank text"),
+        "{report}"
+    );
+    for (id, text) in [("of-the-package", "小部件"), ("of-the-device", "系统")] {
+        assert_eq!(worded(&catalog, &device, Language::ZH, id), text, "{id}");
+    }
+}
+
+#[test]
 fn the_devices_own_messages_word_every_spelling_of_its_language() -> R {
     let packs = Root::new();
     packs.write(
