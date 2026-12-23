@@ -134,6 +134,12 @@ runs as a shell line, so `just bounded 'cmd && other | filter'` works too.
 - Work handed to `nix-daemon` (`nix build`, `nix run .#bmc-tui -- deploy`) runs outside the scope, so wrapping those
   bounds only the client.
 
+### Long-running jobs
+
+`just notified <command>` runs a command the same way, then raises a desktop notification saying whether it passed and
+in which checkout, and exits with the command's status. When handing the developer a long run such as
+`just validate && just check nextest`, give it wrapped: `just notified 'just validate && just check nextest'`.
+
 ### CI/Nix Checks
 
 We use GitLab, the checks are in `.gitlab-ci.yml`, mostly using flake outputs.

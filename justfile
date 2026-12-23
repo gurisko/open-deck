@@ -226,6 +226,23 @@ bounded +CMD:
       -p OOMPolicy=kill -p KillMode=control-group \
       -- "$@"
 
+# Run a command, or one quoted shell line, then raise a desktop notification of how it ended.
+[positional-arguments]
+notified +CMD:
+    #!/usr/bin/env bash
+    job="$*"
+    if [ "$#" -eq 1 ]; then set -- sh -c "$1"; fi
+
+    status=0; "$@" || status=$?
+    if [ "$status" -eq 0 ]; then outcome="Passed"; else outcome="Failed (exit $status)"; fi
+    where="{{ invocation_directory() }}"
+
+    nix run "{{ justfile_directory() }}#pkgs.noti" -- \
+        --title "$outcome · ${where#"${where%/*/*}/"}" \
+        --message "$job"
+
+    exit "$status"
+
 # Recreate/repair the per-skill symlinks from .ai/skills into both tool dirs.
 link-skills:
     cd "{{ justfile_directory() }}" && for s in .ai/skills/*/; do n="$(basename "$s")"; \
