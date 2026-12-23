@@ -21,9 +21,11 @@
 
 - **Wire and persisted formats are versioned.** A change to a persisted config or state file, the widget protocol or a
   Wayland protocol is either backward compatible or bumps the version. A widget manifest has no format version of its
-  own (its `version` is the widget's), so a change to it stays loadable by older and newer releases of the BMC
-  application: a new field is optional with a default. Protocol XML changes follow the `bmc-wayland-protocol-changes`
-  skill. Widget protocol changes follow `docs/devel/wasm-host/protocol-versioning.md`.
+  own (its `version` is the widget's), so a change to it keeps every existing manifest loading in newer releases of the
+  BMC application: a new field is optional with a default, and a field may widen to take a new form beside its old one.
+  Compatibility is backward only: a manifest written in a new form need not load in an older release. Protocol XML
+  changes follow the `bmc-wayland-protocol-changes` skill. Widget protocol changes follow
+  `docs/devel/wasm-host/protocol-versioning.md`.
 - **The web gRPC API is internal.** `bmc-grpc/proto/web/` ships in the same image as the frontend, so it changes without
   a version (`docs/devel/frontend.md`). A change to an RPC updates its callers outside `frontend/` in the same branch,
   such as `bmc-tui` and `bmc-virt/relay`. Search for the service and method, since `bmc-tui` joins the package name on
