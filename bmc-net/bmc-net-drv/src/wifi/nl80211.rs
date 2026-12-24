@@ -47,7 +47,9 @@ use super::utils::{
 use super::{SharedCache, WifiDriver};
 use crate::WIRELESS_CONFIG_FILE_PATH;
 
+mod bss;
 mod clients;
+mod scan_dump;
 mod scanner;
 mod sta;
 
@@ -105,8 +107,11 @@ impl OpenwrtWifiManager {
         Ok(mac)
     }
 
-    async fn get_wifi_filtered_scan_list(device: &str) -> Result<Vec<WifiScanItem>> {
-        Ok(WifiScanner::wifi_scan(device)
+    async fn get_wifi_filtered_scan_list(
+        handle: &Nl80211Handle,
+        device: &str,
+    ) -> Result<Vec<WifiScanItem>> {
+        Ok(WifiScanner::wifi_scan(handle, device)
             .await?
             .into_iter()
             .filter(filter_unsupported_enc)
@@ -414,12 +419,13 @@ impl WifiDriver for OpenwrtWifiManager {
 
     async fn scan(&self) -> Result<Vec<WifiScanItem>> {
         let device = WifiUtils::get_device_by_syspath(&self.wlan_dev_syspath).await?;
+        let handle = self.nl80211_handle.clone();
         let mut items = self
             .scan_result_list
             .lock()
             .await
             .cached_or_else(Box::pin(async move {
-                Self::get_wifi_filtered_scan_list(&device).await
+                Self::get_wifi_filtered_scan_list(&handle, &device).await
             }))
             .await?;
         mark_connected(&mut items, self.sta_ssid().await);

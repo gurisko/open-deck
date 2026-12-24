@@ -23,6 +23,9 @@ strum = { workspace = true, features = ["derive"] }
 tokio = { workspace = true, features = ["fs", "net", "process", "rt", "sync", "time"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+netlink-packet-core.workspace = true
+netlink-packet-generic.workspace = true
+netlink-sys = { workspace = true, features = ["tokio_socket"] }
 wl-nl80211.workspace = true
 
 [dev-dependencies]
