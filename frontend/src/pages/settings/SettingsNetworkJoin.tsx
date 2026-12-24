@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { TrashCan } from '@carbon/icons-react';
 import { TextInput } from '@carbon/react';
 import { Code, ConnectError } from '@connectrpc/connect';
 
-import { InlineNotificationsGroup, PasswordInput, SaveBar, Section } from '@/components';
+import { Button, InlineNotificationsGroup, PasswordInput, SaveBar, Section } from '@/components';
 import { URLS } from '@/constants';
 import { wifiConfigurable } from '@/lib/capabilities';
 import { useLeaveGuard } from '@/lib/react/hooks';
@@ -12,6 +13,7 @@ import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { useStore } from '@/store';
 import { usePageTitles } from '../titles';
+import { useForgetWifi } from './forgetWifi';
 import { ChoiceField, SettingsPage } from './SettingsPage';
 
 // The device settles a join within two 30-attempt waits, for the station
@@ -40,16 +42,25 @@ export default function SettingsNetworkJoin() {
     const capabilities = useStore(x => x.state.hardwareCapabilities);
     const [params] = useSearchParams();
     if (!wifiConfigurable(capabilities)) return <Navigate to={URLS.pages.settings.section('network')} replace />;
-    return <JoinForm key={params.toString()} listed={listedNetwork(params)} ssid={params.get('ssid') ?? ''} />;
+    return (
+        <JoinForm
+            key={params.toString()}
+            listed={listedNetwork(params)}
+            ssid={params.get('ssid') ?? ''}
+            saved={params.get('saved') === '1'}
+        />
+    );
 }
 
 // `ssid` prefills the name of a network whose security the link did not say.
-function JoinForm({ listed, ssid: named }: { listed: null | Values; ssid: string }) {
+// `saved` offers to forget the listed network, which the Deck remembers.
+function JoinForm({ listed, ssid: named, saved }: { listed: null | Values; ssid: string; saved: boolean }) {
     const intl = useIntl();
     const { formatMessage } = intl;
     const t = usePageTitles();
     const navigate = useNavigate();
     const back = URLS.pages.settings.section('network');
+    const forget = useForgetWifi();
 
     const [initial] = useState<Values>(listed ?? { ssid: named, security: pb.EncryptionType.WPA2, password: '' });
     const [values, setValues] = useState(initial);
@@ -197,6 +208,29 @@ function JoinForm({ listed, ssid: named }: { listed: null | Values; ssid: string
                 kind="error"
                 stretch
             />
+            {listed && saved ? (
+                <Section
+                    actions={
+                        <Button
+                            id="network-forget"
+                            kind="danger--tertiary"
+                            icon={TrashCan}
+                            disabled={joining}
+                            onClick={() =>
+                                void forget(listed.ssid, false).then(forgotten => {
+                                    if (!forgotten) return;
+                                    guard.markSaved();
+                                    void navigate(back);
+                                })
+                            }
+                            children={formatMessage({
+                                defaultMessage: 'Forget this network',
+                                description: 'Button dropping a saved Wi-Fi network, after a confirmation',
+                            })}
+                        />
+                    }
+                />
+            ) : null}
             <SaveBar
                 onSave={() => void join()}
                 onCancel={() => void navigate(back)}

@@ -2264,6 +2264,11 @@
     "translation": "必须是列表",
     "description": "Error under a widget list setting"
   },
+  "rKX4L08n7S": {
+    "source": "Failed to forget the Wi-Fi network!",
+    "translation": "无法忘记该 Wi-Fi 网络！",
+    "description": "Error when the device could not drop a saved Wi-Fi network"
+  },
   "rYe1Be9pBK": {
     "source": "Failed to save the accounts!",
     "translation": "保存账户失败！",

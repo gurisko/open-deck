@@ -96,6 +96,10 @@ message WifiSavedNetworksResponse {
   repeated WifiStatus status = 1;
 }
 
+message ForgetWifiRequest {
+  string ssid = 1;
+}
+
 service NetworkService {
   rpc GetNetworkInfo(google.protobuf.Empty) returns (NetworkInfoResponse);
   rpc GetNetworkConfig(google.protobuf.Empty) returns (NetworkConfig);
@@ -104,4 +108,7 @@ service NetworkService {
   rpc GetWifiSavedNetworks(google.protobuf.Empty) returns (WifiSavedNetworksResponse);
   rpc SetWifi(SetWifiRequest) returns (google.protobuf.Empty);
   rpc ScanWifi(google.protobuf.Empty) returns (ScanWifiResponse);
+  // Drops a saved network, leaving it first when the device is on it.
+  // Returns UNIMPLEMENTED on boser_managed platforms.
+  rpc ForgetWifi(ForgetWifiRequest) returns (google.protobuf.Empty);
 }

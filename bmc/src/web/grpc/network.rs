@@ -21,8 +21,8 @@
 
 use bmc_grpc::google::rpc::bad_request::FieldViolation;
 use bmc_grpc::web::{
-    EncryptionType as GrpcEncryptionType, NetworkConfig, NetworkConfigStatic, NetworkInfoResponse,
-    NetworkService as GrpcNetworkService, ScanWifiResponse, SetWifiRequest,
+    EncryptionType as GrpcEncryptionType, ForgetWifiRequest, NetworkConfig, NetworkConfigStatic,
+    NetworkInfoResponse, NetworkService as GrpcNetworkService, ScanWifiResponse, SetWifiRequest,
     SignalStrength as GrpcSignalStrength, WifiNetwork as GrpcWifiNetwork, WifiNetwork,
     WifiSavedNetworksResponse, WifiStatus as GrpcWifiStatus, WifiStatusResponse,
     network_config::Protocol,
@@ -251,6 +251,30 @@ where
                 warn!("Wi-Fi join failed: {e}");
                 failed_wifi_join(&intl)
             })?;
+        Response::ok(Empty::default())
+    }
+
+    async fn forget_wifi(
+        &self,
+        ctx: RequestContext,
+        request: ServiceRequest<'_, ForgetWifiRequest>,
+    ) -> ServiceResult<Empty> {
+        let intl = intl(&ctx);
+        self.require_setup_finished(&intl).await?;
+
+        let ssid = request.to_owned_message().ssid;
+        require_wifi(&intl, self.manager.network_manager())?;
+        let forgotten = self.wifi_joins.forget(ssid).await.unwrap_or_else(|e| {
+            warn!("Wi-Fi forget task failed: {e}");
+            Err(anyhow::anyhow!("the forget task failed"))
+        });
+        forgotten.map_err(|_| {
+            ConnectError::internal(format_message!(
+                intl,
+                default_message: "Failed to forget the Wi-Fi network!",
+                description: "Error when the device could not drop a saved Wi-Fi network",
+            ))
+        })?;
         Response::ok(Empty::default())
     }
 

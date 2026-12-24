@@ -1438,6 +1438,11 @@
     "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ ȧȧŧ řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
     "description": "Screen-reader name of a free space in the grid of a scene; row and column count from 1"
   },
+  "P6sSBUwJCv": {
+    "source": "Forget this network",
+    "translation": "[Ƒǿǿřɠḗḗŧ ŧħīş ƞḗḗŧẇǿǿřķ]",
+    "description": "Button dropping a saved Wi-Fi network, after a confirmation"
+  },
   "PCdDffUCiE": {
     "source": "Select Wi-Fi you want to connect",
     "translation": "[Şḗḗŀḗḗƈŧ Ẇī-Ƒī ẏǿǿŭŭ ẇȧȧƞŧ ŧǿǿ ƈǿǿƞƞḗḗƈŧ]",
@@ -1634,6 +1639,11 @@
     "translation": "[Şħǿǿẇ ƥȧȧşşẇǿǿřḓ]",
     "description": "Tooltip and screen-reader name of the button revealing a password field's text"
   },
+  "SxWekXGmVr": {
+    "source": "Forget {network}?",
+    "translation": "[Ƒǿǿřɠḗḗŧ {network}?]",
+    "description": "Asked before the network settings drop a saved Wi-Fi network, the question; network is its name"
+  },
   "SzL1fFVzGX": {
     "source": "Add to scene",
     "translation": "[Ȧḓḓ ŧǿǿ şƈḗḗƞḗḗ]",
@@ -1706,6 +1716,11 @@
     "translation": "[Ŧħḗḗ şḗḗŧŧīƞɠş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şȧȧṽḗḗḓ.]",
     "description": "Notice on a widget’s settings page when saving failed without saying why"
   },
+  "U0TT+wUw1v": {
+    "source": "The Deck will leave this network and join another saved one in range, or else ask for a network on its screen. This page may stop responding until you reach the Deck on its new network.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ ẇīŀŀ ŀḗḗȧȧṽḗḗ ŧħīş ƞḗḗŧẇǿǿřķ ȧȧƞḓ ĵǿǿīƞ ȧȧƞǿǿŧħḗḗř şȧȧṽḗḗḓ ǿǿƞḗḗ īƞ řȧȧƞɠḗḗ, ǿǿř ḗḗŀşḗḗ ȧȧşķ ƒǿǿř ȧȧ ƞḗḗŧẇǿǿřķ ǿǿƞ īŧş şƈřḗḗḗḗƞ. Ŧħīş ƥȧȧɠḗḗ ḿȧȧẏ şŧǿǿƥ řḗḗşƥǿǿƞḓīƞɠ ŭŭƞŧīŀ ẏǿǿŭŭ řḗḗȧȧƈħ ŧħḗḗ Ḓḗḗƈķ ǿǿƞ īŧş ƞḗḗẇ ƞḗḗŧẇǿǿřķ.]",
+    "description": "Asked before the network settings drop the saved Wi-Fi network the Deck is on, under the question"
+  },
   "UH6+xMS4eO": {
     "source": "The account could not be loaded",
     "translation": "[Ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
@@ -1730,6 +1745,11 @@
     "source": "Layout",
     "translation": "[Ŀȧȧẏǿǿŭŭŧ]",
     "description": "Heading above the choice of how a new scene shows its widget"
+  },
+  "UcJ+rOiXwF": {
+    "source": "Forget",
+    "translation": "[Ƒǿǿřɠḗḗŧ]",
+    "description": "Asked before the network settings drop a saved Wi-Fi network, the button that drops it"
   },
   "UortSeA91e": {
     "source": "Layout",
@@ -2365,6 +2385,11 @@
     "translation": "[Ħǿǿŭŭř]",
     "description": "Screen-reader name of the list picking the hour of a time, such as an alarm’s"
   },
+  "iK4YT0nBR5": {
+    "source": "The Deck will no longer join this network on its own.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ ẇīŀŀ ƞǿǿ ŀǿǿƞɠḗḗř ĵǿǿīƞ ŧħīş ƞḗḗŧẇǿǿřķ ǿǿƞ īŧş ǿǿẇƞ.]",
+    "description": "Asked before the network settings drop a saved Wi-Fi network the Deck is not on, under the question"
+  },
   "iPQbOsyppO": {
     "source": "No alarm is on",
     "translation": "[Ƞǿǿ ȧȧŀȧȧřḿ īş ǿǿƞ]",
@@ -2984,6 +3009,11 @@
     "translation": "[Īƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧş]",
     "description": "Link on the page of a widget that is not installed, to the installed ones"
   },
+  "tC9L8hs6Gm": {
+    "source": "The Deck left this network. If this page stops responding, find the Deck on its screen.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ ŀḗḗƒŧ ŧħīş ƞḗḗŧẇǿǿřķ. Īƒ ŧħīş ƥȧȧɠḗḗ şŧǿǿƥş řḗḗşƥǿǿƞḓīƞɠ, ƒīƞḓ ŧħḗḗ Ḓḗḗƈķ ǿǿƞ īŧş şƈřḗḗḗḗƞ.]",
+    "description": "Notice after the network settings forgot the Wi-Fi network the Deck was on"
+  },
   "tISM1BUO85": {
     "source": "Size and place saved.",
     "translation": "[Şīẑḗḗ ȧȧƞḓ ƥŀȧȧƈḗḗ şȧȧṽḗḗḓ.]",
@@ -3069,6 +3099,11 @@
   "vBScEAvc3M": {
     "source": "Building packages",
     "translation": "[Ɓŭŭīŀḓīƞɠ ƥȧȧƈķȧȧɠḗḗş]"
+  },
+  "vEnFSn5GGR": {
+    "source": "Failed to forget the Wi-Fi network!",
+    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ƒǿǿřɠḗḗŧ ŧħḗḗ Ẇī-Ƒī ƞḗḗŧẇǿǿřķ!]",
+    "description": "Error when the Deck did not drop a saved Wi-Fi network"
   },
   "vM8QaA5l0o": {
     "source": "No widget signs in with it.",

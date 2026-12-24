@@ -2264,6 +2264,11 @@
     "translation": "[Ḿŭŭşŧ ƀḗḗ ȧȧ ŀīşŧ]",
     "description": "Error under a widget list setting"
   },
+  "rKX4L08n7S": {
+    "source": "Failed to forget the Wi-Fi network!",
+    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ƒǿǿřɠḗḗŧ ŧħḗḗ Ẇī-Ƒī ƞḗḗŧẇǿǿřķ!]",
+    "description": "Error when the device could not drop a saved Wi-Fi network"
+  },
   "rYe1Be9pBK": {
     "source": "Failed to save the accounts!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧş!]",

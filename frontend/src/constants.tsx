@@ -63,10 +63,10 @@ export const URLS = {
             section: (section: SettingsSection) => `/settings/${section}`,
             accountNew: '/settings/accounts/new',
             account: (id: string) => `/settings/accounts/${encodeURIComponent(id)}`,
-            // A network the Deck found, else one joined by its name.
-            networkJoin: (network?: { ssid: string; encryptionType: number }) =>
+            // A network the Deck found or saved, else one joined by its name.
+            networkJoin: (network?: { ssid: string; encryptionType: number }, saved = false) =>
                 network
-                    ? `/settings/network/join?${new URLSearchParams({ ssid: network.ssid, security: String(network.encryptionType) })}`
+                    ? `/settings/network/join?${new URLSearchParams({ ssid: network.ssid, security: String(network.encryptionType), ...(saved ? { saved: '1' } : {}) })}`
                     : '/settings/network/join',
         },
     },
