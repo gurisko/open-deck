@@ -22,6 +22,7 @@
 
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
@@ -59,6 +60,21 @@ pub struct MockNetworkManager {
     /// Holds every [`WifiControl::wifi_save_and_connect`] and [`WifiControl::wifi_initial_setup`]
     /// until notified, so a test can act while a join is in flight.
     join_gate: Option<Arc<Notify>>,
+    /// Whether [`WifiControl::enter_wifi_reconfiguration`] fails, as when the setup AP does not come up.
+    reconfiguration_fails: bool,
+    /// Holds every [`WifiControl::enter_wifi_reconfiguration`] until notified,
+    /// so a test can act while the setup AP comes up.
+    reconfiguration_gate: Option<Arc<Notify>>,
+    /// Counts every [`WifiControl::enter_wifi_reconfiguration`], failed ones too.
+    reconfigurations: Arc<AtomicUsize>,
+    /// Holds every [`WifiControl::status`] until notified,
+    /// so a test can act while the station is read.
+    status_gate: Option<Arc<Notify>>,
+    /// How many [`WifiControl::scan`]s still fail, as while the radio's interface is gone.
+    failing_scans: AtomicUsize,
+    /// Whether [`WifiControl::status`] reports the station without an address,
+    /// as on a device whose network is out of range, until a join succeeds.
+    station_offline: AtomicBool,
     /// What [`WifiControl::saved_networks`] reports; empty unless seeded or joined.
     saved_networks: Mutex<Vec<WifiStatus>>,
     /// The password and encryption each saved network joins with.
@@ -118,6 +134,12 @@ impl Default for MockNetworkManager {
             connected_wifi: Mutex::new(None),
             join_fails: false,
             join_gate: None,
+            reconfiguration_fails: false,
+            reconfiguration_gate: None,
+            reconfigurations: Arc::default(),
+            status_gate: None,
+            failing_scans: AtomicUsize::new(0),
+            station_offline: AtomicBool::new(false),
             saved_networks: Mutex::new(Vec::new()),
             saved_credentials: Mutex::new(HashMap::new()),
             wifi_enabled: Mutex::new(true),
@@ -217,6 +239,67 @@ impl MockNetworkManager {
             join_gate: Some(gate),
             ..self
         }
+    }
+
+    /// Makes every [`WifiControl::enter_wifi_reconfiguration`] fail and leave the device as it was.
+    #[must_use]
+    pub fn with_failing_reconfiguration(self) -> Self {
+        Self {
+            reconfiguration_fails: true,
+            ..self
+        }
+    }
+
+    /// Makes every [`WifiControl::enter_wifi_reconfiguration`] wait for `gate`
+    /// before it starts, as a real one waits on the radio.
+    #[must_use]
+    pub fn with_reconfiguration_gate(self, gate: Arc<Notify>) -> Self {
+        Self {
+            reconfiguration_gate: Some(gate),
+            ..self
+        }
+    }
+
+    /// Counts every [`WifiControl::enter_wifi_reconfiguration`] into `tried`.
+    #[must_use]
+    pub fn counting_reconfigurations(self, tried: Arc<AtomicUsize>) -> Self {
+        Self {
+            reconfigurations: tried,
+            ..self
+        }
+    }
+
+    /// Makes every [`WifiControl::status`] wait for `gate` before it answers.
+    #[must_use]
+    pub fn with_status_gate(self, gate: Arc<Notify>) -> Self {
+        Self {
+            status_gate: Some(gate),
+            ..self
+        }
+    }
+
+    /// Makes the next `count` [`WifiControl::scan`]s fail,
+    /// as they do while the radio's interface is gone after the setup AP goes down.
+    #[must_use]
+    pub fn with_failing_scans(self, count: usize) -> Self {
+        Self {
+            failing_scans: AtomicUsize::new(count),
+            ..self
+        }
+    }
+
+    /// Leaves the station without an address, as on a device whose network is out of range.
+    #[must_use]
+    pub fn without_station_address(self) -> Self {
+        Self {
+            station_offline: AtomicBool::new(true),
+            ..self
+        }
+    }
+
+    /// Takes the station's address away, as when its network goes out of range.
+    pub fn lose_station_address(&self) {
+        self.station_offline.store(true, Ordering::SeqCst);
     }
 
     /// Takes the Wi-Fi away, as on a board with only a cable.
@@ -325,6 +408,14 @@ impl NetworkConfig for MockNetworkManager {
 #[async_trait]
 impl WifiControl for MockNetworkManager {
     async fn scan(&self) -> anyhow::Result<Vec<WifiScanItem>> {
+        let failing =
+            self.failing_scans
+                .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |left| {
+                    left.checked_sub(1)
+                });
+        if failing.is_ok() {
+            anyhow::bail!("the mock radio's interface is gone");
+        }
         // Bracket the scan with the same events the real managers emit, so the
         // LED and widget scan listeners fire in mock runs too.
         let _ = self.wifi_event_sender.send(WifiEvent::ScanStarted);
@@ -339,6 +430,9 @@ impl WifiControl for MockNetworkManager {
     }
 
     async fn status(&self) -> anyhow::Result<WifiData> {
+        if let Some(gate) = &self.status_gate {
+            gate.notified().await;
+        }
         // The mock simulates a station that reached the network, with the
         // address `ip_address` reports. Reflect the stored radio flag and the
         // connected network so `set_wifi_enabled` and a setup are observable.
@@ -355,7 +449,11 @@ impl WifiControl for MockNetworkManager {
         );
         Ok(WifiData {
             iface: IfaceData {
-                ip: self.ip_address().await,
+                ip: if self.station_offline.load(Ordering::SeqCst) {
+                    None
+                } else {
+                    self.ip_address().await
+                },
                 mac: self.mac_address().and_then(|mac| mac.parse().ok()),
             },
             status: WifiStatus {
@@ -425,6 +523,7 @@ impl WifiControl for MockNetworkManager {
             anyhow::bail!("mock join to {ssid} failed");
         }
         self.remember(&ssid, password.clone(), encryption);
+        self.station_offline.store(false, Ordering::SeqCst);
         *lock(&self.connected_wifi) = Some(WifiNetworkConfig {
             ssid,
             password,
@@ -473,6 +572,15 @@ impl WifiControl for MockNetworkManager {
     }
 
     async fn enter_wifi_reconfiguration(&self) -> Result<(), InitialSetupError> {
+        self.reconfigurations.fetch_add(1, Ordering::Relaxed);
+        if let Some(gate) = &self.reconfiguration_gate {
+            gate.notified().await;
+        }
+        if self.reconfiguration_fails {
+            return Err(InitialSetupError::UnexpectedFailure(
+                "mock setup AP did not come up".to_owned(),
+            ));
+        }
         self.provisioning
             .mark_wifi_reconfig()
             .await
@@ -630,6 +738,16 @@ mod tests {
                 mock.provisioning().device_state().await,
                 BmcState::FactoryDefault
             );
+        });
+    }
+
+    #[test]
+    fn a_scan_after_the_failing_ones_finds_networks() {
+        block_on(async {
+            let mock = MockNetworkManager::default().with_failing_scans(2);
+            let failed = [mock.scan().await.is_err(), mock.scan().await.is_err()];
+            let found = mock.scan().await.map(|items| items.is_empty());
+            assert_eq!((failed, found.ok()), ([true, true], Some(false)));
         });
     }
 
