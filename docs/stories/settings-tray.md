@@ -63,11 +63,28 @@ It also opens Settings, where the alarms are managed.
 > As a user, I want to restart Wi-Fi setup from the tray so that I can re-home the device onto a new network without the
 > web UI.
 
-- Reconfigure Wi-Fi lives in Settings › Network, beside the network's details. A tap asks first, saying that setup will
-  open on the screen; once setup starts the tray closes onto the setup screen, which offers to set up on the Deck or in
-  a web browser. A setup that does not start says so in the question.
+- Reconfigure Wi-Fi lives in Settings › Network, beside the network's details. A tap starts setup with no question. A
+  Deck on its Wi-Fi network closes the tray onto the setup screen at once and stays online until another network is
+  joined; an offline Deck says "Starting Wi-Fi setup…" until its setup network is up, then closes the tray onto the
+  setup screen, and says when setup did not start.
 - The tray shows the connection status: the connected network and signal strength, or that the Ethernet cable carries
   the connection.
+
+### Join or forget a saved Wi-Fi network from the Deck
+
+> As a user, I want to see the Wi-Fi networks my Deck remembers, switch to one, or forget one, so that it stops joining
+> a network I no longer use.
+
+- Settings › Network lists the saved networks beside the network's details, the one the Deck is set to join first at the
+  top, marked "Connected" while the Deck is on it. Four show at a time, with arrows for more.
+- A tap on a network joins it with its saved password, and the tray stays on the Network page: the card reads Joining
+  that network at once, Stop joining under it takes the Deck back to the network it was on, a tap on another network
+  joins that one instead, and the card then shows the network connected, or Couldn't join it for a few seconds before
+  the network the Deck went back to. Nothing takes over the screen; a tray closed mid-join leaves the join running. A
+  tap on the network the Deck is on does nothing.
+- Each network's trash button asks before forgetting it. Forgetting the network the Deck is on says that the Deck will
+  leave it and look for another saved one.
+- A Deck that remembers no network shows the details alone, as before.
 
 ### Manage alarms from the Deck
 

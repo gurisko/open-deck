@@ -110,8 +110,14 @@ Optional:
     Wi-Fi setup events, delivered before `tick` in the order they arrived, so a scan's entries come before the
     `scan_done` that closes them. A join's answer comes with the `WifiJoinTicket` the overlay asked with, exactly once
     per join. A decline carrying a reason this overlay was built without arrives as `WifiConnectDeclined::Unknown`.
-  - `drain_wifi_setup_requests` — Scan and connect requests to send this pass, drained after `render`. Each connect
-    carries a ticket the overlay picks, and the framework keeps it on the join's `deck_wifi_join_v1` object.
+  - `on_wifi_network_remembered(id)` — A network of the scan being delivered is a saved one, delivered after its entries
+    and before its `scan_done`; only from a compositor bound at version 2.
+  - `on_wifi_staying_on(ssid)` — The network the device stays on while the on-screen setup is open, `None` for none.
+    Delivered on bind and again whenever it changes, `None` when the setup ends; only from a compositor bound at version
+    2\.
+  - `drain_wifi_setup_requests` — Scan, connect, start-access-point and close requests to send this pass, drained after
+    `render`. Each connect carries a ticket the overlay picks, and the framework keeps it on the join's
+    `deck_wifi_join_v1` object.
 - `can_reuse_content(now)` / `layer_shell_offset(now, viewport)` / dirty-content hooks — Hooks for compositor-positioned
   slides (see below).
 

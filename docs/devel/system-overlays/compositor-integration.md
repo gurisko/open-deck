@@ -326,22 +326,24 @@ and the answers waiting for bmc.
 The compositor creates the `deck_wifi_setup_v1` global only on the Deck, and relays between the device-info overlay and
 bmc (`wifi_setup.rs`). It mirrors the alarm dispatch:
 
-- Incoming: `scan`, `connect(join, id, password)` and `connect_hidden(join, ssid, encryption, password)` are buffered as
-  `WifiSetupCommand`s and drained each loop pass into a dedicated mpsc channel to bmc. Each join's `deck_wifi_join_v1`
-  object is held under a `WifiJoinId` the command carries, until bmc answers it. `connect_hidden`'s encryption is mapped
-  to bmc's `EncryptionType` here, and one outside the enum posts `invalid_encryption`. An unknown request is logged by
-  opcode, since a later request's arguments may hold a password, and `WifiSetupCommand`'s `Debug` redacts the passwords
-  the connects carry.
+- Incoming: `scan`, `connect(join, id, password)`, `connect_hidden(join, ssid, encryption, password)`, and since v2
+  `start_access_point` and `close`, are buffered as `WifiSetupCommand`s and drained each loop pass into a dedicated mpsc
+  channel to bmc. Each join's `deck_wifi_join_v1` object is held under a `WifiJoinId` the command carries, until bmc
+  answers it. `connect_hidden`'s encryption is mapped to bmc's `EncryptionType` here, and one outside the enum posts
+  `invalid_encryption`. An unknown request is logged by opcode, since a later request's arguments may hold a password,
+  and `WifiSetupCommand`'s `Debug` redacts the passwords the connects carry.
 - Outgoing: bmc calls `broadcast_wifi_scan` and `answer_wifi_join`, which arrive as `CompositorCommand`s. A scan goes
   out to every live resource as its `network` events and one `scan_done`, or as one `scan_failed`, after pruning dead
   resources. bmc answers every join, as `started` or `declined`, on the one object its `WifiJoinId` names. A connect the
   compositor could not hand to bmc is declined there as `unavailable`, so no join waits for an answer that cannot come.
 
-Only `setup_client` is cached: it is replayed on bind and sent again only when it changes. A scan is a one-shot answer,
-stale by the time a later client binds, so it is not cached. bmc's setup-screen refresh calls
-`broadcast_wifi_setup_client` with its first known reading, then whenever a client joins or leaves the AP. bmc's
-device-info listener sends `false` when the setup ends, so a client that was on the AP is not replayed into the next
-setup.
+`setup_client` and `staying_on` are cached: each is replayed on bind and sent again only when it changes, `staying_on`
+only to a resource bound at version 2. A scan's `remembered` events go out with it, likewise only at version 2. The
+compositor also tells bmc whether any resource is bound at version 2, which bmc's Reconfigure needs before it opens the
+on-screen setup. A scan is a one-shot answer, stale by the time a later client binds, so it is not cached. bmc's
+setup-screen refresh calls `broadcast_wifi_setup_client` with its first known reading, then whenever a client joins or
+leaves the AP. bmc's device-info listener sends `false` when the setup ends, so a client that was on the AP is not
+replayed into the next setup.
 
 bmc's side is `bmc/src/wifi_setup.rs`, a task started from `bmc/src/startup.rs` that answers each command in turn. It
 reads the device state afresh for every command, hands out the network ids, and starts a join through

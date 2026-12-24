@@ -12,8 +12,11 @@ in advance. The Deck can also join a Wi-Fi network from its own screen, with no 
 > As a new owner, I want the device to tell me on its screen how to reach it so that I can configure it from my phone
 > without hunting for an address.
 
-- A Deck with no configuration opens on its list of networks, and offers the phone's way beside it: the name of the
-  Wi-Fi network it is broadcasting, plus a QR code that opens the setup wizard once the phone has joined that network.
+- A Deck with no configuration opens on its list of networks, and offers the phone's way beside it: picked, it
+  broadcasts a Wi-Fi network of its own and shows its name, plus a QR code that opens the setup wizard once the phone
+  has joined that network. It broadcasts no setup network until that way is picked.
+- A Deck whose screen cannot show the list, such as one whose screen has not come up within 20 seconds of starting,
+  opens its setup network after all, so it is never left with no way to be set up.
 - The QR code and the printed address always name the setup network's own address, so scanning it right after joining
   works.
 - The screen stays up as long as the device is waiting, and cannot be tapped away while the setup network is live.
@@ -29,8 +32,10 @@ in advance. The Deck can also join a Wi-Fi network from its own screen, with no 
 - The list keeps looking for networks while it is on screen, and Refresh looks again at once.
 - Tapping an open network joins it. Tapping a secured one opens an on-screen keyboard for its password: Join joins, and
   Networks goes back to the list on the page it left.
-- While the Deck joins, the screen names the network. A failed join returns to the list with a message naming the
-  network and what went wrong, and a tap closes it.
+- While the Deck joins, the list stays up: the network's row reads Connecting… and Stop. A tap on it stops the join, and
+  the Deck goes back to the network it was on, with no message; a tap on another network joins that one instead. A
+  network typed in by hand that the list does not show is named on a screen of its own instead. A failed join returns to
+  the list with a message naming the network and what went wrong, and a tap closes it.
 - A successful join goes on as a phone's would: it is confirmed, then the Deck shows the address to finish the setup at,
   with a QR code for it.
 
@@ -51,7 +56,11 @@ in advance. The Deck can also join a Wi-Fi network from its own screen, with no 
 > As a Deck owner who would rather use a phone or computer, I want the Deck to show me how to reach its setup wizard, so
 > that I can set it up the way the web wizard does it.
 
-- A switch on the screen picks between setting up on the Deck and in a web browser. Every new setup opens on the list.
+- A switch on the screen picks between setting up on the Deck and in a web browser. Every new setup opens on the list,
+  whose rows hold their places until the first search for networks answers.
+- The Deck opens its setup network only when the browser's way is picked. While it is on no network, the setup network
+  starts at once, with no question. Either way can be picked while it starts: the browser's way holds the places of the
+  code and the network's name, saying it is starting, until the network is up.
 - The browser's way shows a QR code that joins the Deck's setup network. Once a phone or computer has joined, the code
   changes to one that opens the setup wizard. With a network cable that has an address, it shows that address instead.
 - The Deck stops looking for networks while the browser's way is shown or a phone is on its setup network, since a
@@ -105,12 +114,20 @@ in advance. The Deck can also join a Wi-Fi network from its own screen, with no 
 
 > As a user, I want to re-run Wi-Fi setup from the device so that I can move it to another network without the web UI.
 
-- Starting Wi-Fi setup again from the settings tray shows the same setup screens as a first boot, and they stay up the
-  same way: the device keeps showing its setup network until the new credentials arrive. The Deck opens on its list of
-  networks.
-- A failed join leaves the device in setup, ready for another try, rather than back on the network it was on before.
-- On success the device confirms the join, then shows its new address with a QR code, since the phone that configured it
-  has to find it there. It hands over to the scenes on its own.
+- On a Deck that is on its Wi-Fi network, Reconfigure Wi-Fi opens its list of networks straight away and the Deck stays
+  on that network meanwhile, which the list marks Connected. Close leaves everything as it was.
+- The Deck leaves its network only to join the one chosen, or when the phone's way is picked. That asks first, as it
+  takes the Deck off its network to open its setup network.
+- A saved network joins on a tap, with its saved password. If that join fails, the next tap asks for the password.
+- A failed join from the list puts the Deck back on the network it was on, and the list stays up for another try.
+- On a Deck that is offline, Reconfigure Wi-Fi opens the same list, with no setup network: the browser's way starts one
+  at once. Meanwhile the Deck keeps joining a saved network it finds, and the list closes once it has, once the Deck is
+  back on its network, or when no screen shows it. Close returns to the clock.
+- A device without the list starts Wi-Fi setup through its setup network: the tray reads Starting Wi-Fi setup until the
+  setup network is up, and the device keeps showing it until the new credentials arrive. A failed join there leaves the
+  device in setup, ready for another try. A setup network the owner opened, with nobody joined to it, gives way to a
+  saved network in range after ten minutes.
+- On success the device goes straight back to the clock: Settings › Network shows the network it joined.
 
 ### Change the Wi-Fi network from the web UI
 
@@ -123,6 +140,23 @@ in advance. The Deck can also join a Wi-Fi network from its own screen, with no 
 - A failed join says so and goes back to the scenes after a moment or a tap. The Deck stays on the network it was on
   before, so a wrong password never leaves it unreachable.
 - Another change asked for while the Deck is still joining is refused until the first join ends.
+
+### Remember every network the Deck has joined
+
+> As a user who moves the Deck between home, the office and elsewhere, I want it to remember each Wi-Fi network it has
+> joined and get back onto one by itself, as a phone does, so that I set up a network once.
+
+- Every network the Deck joins is saved with its password. A join that fails, such as with a wrong password, saves
+  nothing and leaves the network's earlier password as it was.
+- Starting Wi-Fi setup again keeps the saved networks. A factory reset forgets them all.
+- A Deck that loses its network waits half a minute for it to come back, then joins the saved network in range that it
+  was last on, or else the one with the strongest signal. A round that joins none waits longer before the next one.
+- A Deck offline for three minutes opens its list of networks, with no setup network, and keeps joining a saved network
+  it finds; the list closes once it has. Closed, it opens again after another three minutes offline. A Deck whose screen
+  cannot show the list keeps joining the saved networks. A set-up Deck never opens its setup network by itself: an open
+  network raised only because the Wi-Fi went away would let anyone nearby point the Deck at a network of their own.
+- The Deck forgets a network from Settings › Network or from the web UI, after asking. Forgetting the network it is on
+  leaves it, and the Deck looks for another saved one.
 
 ### Understand a setup that cannot continue
 
@@ -170,8 +204,9 @@ in advance. The Deck can also join a Wi-Fi network from its own screen, with no 
   tray's, and a tap anywhere on the screen closes them.
 - Tapping the update confirmation moves on to the connect screens instead of closing, because the sequence is not
   finished yet.
-- The setup screens carry no close glyph and no tap closes them, so a tap cannot hide a live setup network. The one
-  exception is a failure on an already-configured device, which offers the same close glyph as the boot screens.
+- The setup screens carry no close glyph and no tap closes them, so a tap cannot hide a live setup network. The
+  exceptions are a failure on an already-configured device, which offers the same close glyph as the boot screens, and
+  the list a set-up Deck opens without its setup network, which has a Close button.
 - Once dismissed, the boot screens stay dismissed for that boot.
 
 ## Constraints

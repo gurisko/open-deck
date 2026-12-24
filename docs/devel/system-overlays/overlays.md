@@ -91,11 +91,17 @@ actually coming; the same failure during WiFi reconfiguration leaves the running
     text rows open the keyboard with Done and Back, and the form shows the password as dots. Connect waits for a name
     and, on a secured network, a password, then joins over `connect_hidden`. "Other…" reopens the form as it was last
     left, by Connect or by Networks, with the password typed again.
-  - The connecting screen shows the moment a join is asked for. A join that fails, or that bmc declines, returns to the
-    list with a dialog naming the network and the reason, and a tap anywhere closes it. A decline counts only for the
-    join it answers, matched by the ticket the join was asked with. Once bmc reports progress for any join, a phone's
-    included, the screen follows it and stops waiting for its own answer. After a failed join, the list scans again only
-    once the setup AP is back.
+  - A join shows on the list the moment it is asked for: the network's row reads "Connecting…" beside a spinner and
+    Stop, and the way switch, Refresh, "Other…" and Close dim and take no touch until the join ends. A tap on the
+    joining row sends `stop_join` and returns to the list at once with no dialog; bmc puts the previous network back and
+    reports the stopped join as `idle`, which also returns a join shown on the list or the connecting screen to the
+    list. The other rows and the pager stay live: another network replaces the join, as on a phone. A network the list
+    has no row for, such as a hidden one typed in by hand, joins on the connecting screen instead, and so does a join
+    the lifecycle hands to the wizard (`setup_pending`). A join that fails, or that bmc declines, returns to the list
+    with a dialog naming the network and the reason, and a tap anywhere closes it. A decline counts only for the join it
+    answers, matched by the ticket the join was asked with. Once bmc reports progress for any join, a phone's included,
+    the screen follows it and stops waiting for its own answer. After a failed join, the list scans again only once the
+    setup AP is back.
   - The gallery's "Overlays / Wi-Fi Setup" scene stages each state.
 - **First boot over a cable** (`factory_default` with the cable in, or plugged in during the AP screen): on a board
   without the network list, setup-start shows the wizard address and its QR alone, since there is no AP to join, and a
@@ -112,11 +118,11 @@ actually coming; the same failure during WiFi reconfiguration leaves the running
   uplink — a failed read is not evidence, and the reset destroys the configuration. Where the board has an ethernet port
   and no station network is configured there is no join to judge, so bmc runs no watchdog and the screen waits on the
   cable.
-- **WiFi reconfiguration**: the same setup flow, entered when `device_state` flips to `wifi_reconfiguration`; on
-  `wifi_reconfig_success` the connected screen shows 5 s, and on an operational device goes on to the operational
-  connect-info (IP + QR, 10 s), since the phone that configured it now has to find the device at its new address. With
-  no address yet, or with the lifecycle still reading `wifi_reconfiguration` when the 5 s run out (the join may yet turn
-  out to be mid-setup), it unmaps to scenes instead. The setup-start screen holds like a first boot's, for as long as
+- **WiFi reconfiguration**: the same setup flow, entered when `device_state` flips to `wifi_reconfiguration`; a
+  `wifi_reconfig_success` once the lifecycle has left for `operational` unmaps to scenes at once, with no connected
+  screen and no connect-info, since Settings › Network shows the network joined. A success that comes while the
+  lifecycle still reads `wifi_reconfiguration` shows the connected screen until `operational` lands, which unmaps it, or
+  for 5 s (the join may yet turn out to be mid-setup). The setup-start screen holds like a first boot's, for as long as
   the AP is up: the user asked for this flow from the tray, and hiding it would leave the AP broadcasting behind the
   scenes with nothing on screen to say so. Entering the flow replaces whatever setup screen was up, so a device parked
   on the connect-info with its setup unfinished shows setup-start the moment the tray starts it. Its setup is still
@@ -309,29 +315,39 @@ because a screen-edge overlay is only shown while both revealed *and* `tick`-vis
   to device-info's setup screen under the tray, which offers both ways to set up, and its Continue setup button closes
   the tray as Close does. The tray's setup mode and device-info's setup screen follow the same provisioning state; they
   part only when device-info has crashed or a reconfiguration failed to exit. The Network page keeps its row, which says
-  setup is running, points to the screen behind Settings and asks nothing. The other controls stay.
+  setup is running, points to the screen behind Settings and does nothing. The other controls stay.
 - **Questions** — Restart and Reconfigure Wi-Fi are plain list rows on the Settings pages, with keys of their own
-  (`settings_restart`, `settings_reconfigure`). A tap opens a dialog (`ui::settings::confirm`) over the page; confirming
-  calls the FSM's `confirm`, which goes straight to pending and sends the request. The dialog stays while the request is
-  out and keeps a failure, bmc's reason included, until it closes; setup that starts takes it away, as the tray then
-  retracts for the setup screen. Cancel, a tap beside it, leaving the page and a hide all close it. A row's supporting
-  line says what the row cannot show in its title: that it is not available, that setup is running, or, for a question
-  closed before its answer, the answer for `ERROR_DISPLAY`.
+  (`settings_restart`, `settings_reconfigure`). Restart and a saved network's trash button open a dialog
+  (`ui::settings::confirm`) over the page; confirming a restart calls the FSM's `confirm`, which goes straight to
+  pending and sends the request. The dialog stays while the request is out and keeps a failure, bmc's reason included,
+  until it closes. Cancel, a tap beside it, leaving the page and a hide all close it. Reconfigure Wi-Fi asks nothing. On
+  its Wi-Fi network with an address, the Deck sets up on its screen while staying online, so a tap sends the request and
+  retracts the tray at once for the setup screen under it. Otherwise bmc raises the setup AP: the tap calls the FSM's
+  `confirm`, the row reads "Starting Wi-Fi setup…" and then, after `RECONFIGURE_TIMEOUT`, "Couldn't start Wi-Fi setup.
+  Try again.", and the tray retracts once `wifi_ap` reports the AP it asked for. A tap on a saved network's row joins it
+  through `join_wifi` and keeps the tray open: the page reads the network as joining until bmc's `wifi_status` reports
+  the join (`tray_join.rs`), and a `wifi_join_failed` shows as Couldn't join for a few seconds. While a join runs, the
+  row under the card reads Stop joining in place of Reconfigure Wi-Fi and sends `stop_wifi_join`, and a tap on another
+  saved network replaces the join. `joins_saved` decides, for the tap and for the row's ripple alike, and refuses the
+  network the Deck is on or is joining, and every row while a setup AP runs. Reconfigure Wi-Fi is held while bmc looks
+  for a network. A row's supporting line says what the row cannot show in its title: that it is not available, that
+  setup is running, or, for a question closed before its answer, the answer for `ERROR_DISPLAY`.
 - **Press feedback** — the Deck's pages draw their own press feedback (`motion.rs`): a ripple under the finger, each
   step a rebuilt tree, as the design definition's
   [States and motion](../../design/forge-design-language.md#states-and-motion) asks.
-- **Reconfigure WiFi** — a question that sends `SettingsRequest::ReconfigureWifi`; the FSM advances through
-  holding/pending/active states from the `wifi_ap` event, and reports a failure if setup has not started within
-  `RECONFIGURE_TIMEOUT` (30 s). bmc confirms only once the AP is up, and bringing it up takes it tens of seconds, so the
-  timeout matches its own setup-AP window. The tray stays open while the question awaits its outcome, so the user sees a
-  failure rather than the tray closing on it.
+- **Reconfigure WiFi** — a tap that sends `SettingsRequest::ReconfigureWifi`; on a tap that waits for the AP, the FSM
+  advances through holding/pending/active states from the `wifi_ap` event, and reports a failure if setup has not
+  started within `RECONFIGURE_TIMEOUT` (30 s). bmc confirms only once the AP is up, and bringing it up takes it tens of
+  seconds, so the timeout matches its own setup-AP window. The tray stays open while the tap awaits its outcome, so the
+  user sees a failure rather than the tray closing on it.
 
 ### Settings (the Deck)
 
 The Settings pill on the main page opens a category column and the selected category's page: **Alarms** (only where the
 compositor offers `deck_alarm_management_v1`), **Scenes** (only where it offers `deck_scene_management_v1`), **Network**
-(its info rows and Reconfigure Wi-Fi) and **System** (the Deck's name and Restart), both actions asking first. The alarm
-list and the full-screen alarm editor talk to bmc through `deck_alarm_management_v1` (see
+(its info rows, Reconfigure Wi-Fi and the saved networks) and **System** (the Deck's name and Restart). Restart asks
+first; Reconfigure Wi-Fi acts on a tap; a saved network's row joins it on a tap and its trash button asks before
+forgetting it. The alarm list and the full-screen alarm editor talk to bmc through `deck_alarm_management_v1` (see
 [`protocols.md`](protocols.md)): `alarms/` sends each request under a serial of its own and routes every answer back to
 what asked, `alarm_list.rs` keeps the page, the switches bmc has not answered and a refusal, and `alarm_editor/` keeps
 the draft and the questions it asks before deleting, dropping changes or saving over a change made elsewhere. A list

@@ -74,24 +74,40 @@ D-Bus/PipeWire/UPower, and bmc owns the hardware drivers, so the overlay relays 
 The BDK-343 `dismiss` request is **dropped** in the re-home: hide is owned by `deck_screen_edge_v1` (`activate()` →
 `hidden`), so a compositor-driven dismiss is redundant.
 
-### `deck_settings_v1` (version 4)
+### `deck_settings_v1` (version 5)
 
 The main members; the `.xml` has the v2 controls (volume, night mode, restart, `capabilities`) and every detail.
 
 | Member                            | Kind    | Since | Notes                                                               |
 | --------------------------------- | ------- | ----- | ------------------------------------------------------------------- |
 | `set_brightness(value)`           | request | 1     | 0–100; bmc applies it night-mode-aware                              |
-| `reconfigure_wifi`                | request | 1     | Enter WiFi setup mode; progress via `wifi_ap`                       |
+| `reconfigure_wifi`                | request | 1     | Wi-Fi setup: on the screen while online, else the setup AP          |
 | `brightness(value)`               | event   | 1     | Effective 0–100; on bind and on change                              |
 | `wifi_ap(ssid)`                   | event   | 1     | Setup-AP SSID, empty when inactive; on bind and on change           |
 | `preempted(active)`               | event   | 3     | Modal overlay maps or the last one clears; tray retracts, no replay |
 | `restart_declined_reason(reason)` | event   | 4     | Tray words it; below 4, `restart_declined` in English               |
+| `forget_wifi(ssid)`               | request | 5     | Forget a saved network; on the current one, drops it                |
+| `join_wifi(ssid)`                 | request | 5     | Join a saved network with its saved password                        |
+| `wifi_join_failed(ssid)`          | event   | 5     | The join `join_wifi` asked for failed or did not start; no replay   |
+| `stop_wifi_join`                  | request | 5     | Stop the join under way; the previous network comes back            |
 
 **Responsibility split.** The overlay sends `set_brightness` / `reconfigure_wifi` (and the v2 controls); the compositor
 forwards them to bmc over the existing action channel and emits `brightness` / `wifi_ap` (and the v2 events) back when
 bmc broadcasts. The compositor caches the last brightness and SSID so a late-binding overlay receives current values
 immediately on bind. Brightness is applied by bmc night-mode-aware — bmc owns the *effective* value — which is exactly
 why the overlay routes through bmc rather than writing the backlight sysfs itself.
+
+**Reconfiguring and the saved networks.** `reconfigure_wifi` takes one of two paths in bmc. On a Wi-Fi-only board whose
+station has an address, in Operational, with a device-info overlay bound to `deck_wifi_setup_v1` at version 2, it opens
+the on-screen setup: the device stays on its network, the screen lists the others, and `wifi_ap` stays empty. Anywhere
+else it starts the setup AP, reported through `wifi_ap` as before. Neither runs while a join is under way. `join_wifi`
+joins a saved network with the password saved for it, only in Operational and outside the on-screen setup, and a failed
+one puts the previous network back. The tray stays open and shows the join itself: bmc sends it no setup progress, so
+the device-info overlay's screens stay away, and `wifi_join_failed` tells the tray of a join that failed or could not
+start. A `join_wifi` while another join runs replaces it, and `stop_wifi_join` stops it: the driver undoes the join
+before the next one starts, and neither a replaced nor a stopped join reports `wifi_join_failed`. Auto-join gives way to
+both, and its next round passes over a network just stopped. `forget_wifi` drops a saved network and its password;
+forgetting the current one takes the device off it, and ends an on-screen setup staying on it.
 
 `preempted` is different in kind: it does not come from bmc but from the compositor's own view of the layer stack, and
 it is *generic* — any full-screen modal overlay drives it, so the tray learns "something took the screen" without
@@ -360,7 +376,11 @@ one the owner picks. Like `deck_alarm_v1` it is a relay, because bmc owns the Wi
 the device-info overlay binds it. That holds by construction rather than by a client filter, which no global has: a wasm
 widget has no host call that reaches a Wayland global.
 
-### `deck_wifi_setup_v1` (version 1)
+### `deck_wifi_setup_v1` (version 2)
+
+Version 2 adds the on-screen setup while the device stays on its network: `start_access_point`, `close`, `remembered`,
+`staying_on` and `stop_join`. A client caps its bind at the version it was built for, and the compositor sends version
+2's events only to a resource bound at 2.
 
 Requests:
 
@@ -373,6 +393,13 @@ Requests:
   Join a network by name, for one no scan lists. Answered like `connect`, and a blank name is declined as
   `missing_name`. The `encryption` entries are the web wizard's seven, `none` to `wpa2_wpa3`, and a value outside them
   is the `invalid_encryption` protocol error.
+- `start_access_point` — Since v2. Leave the on-screen setup for the setup AP, which takes the device off its network.
+  bmc ignores it outside the on-screen setup and while a join is under way.
+- `close` — Since v2. End the on-screen setup, the device staying on its network. The overlay also sends it after ten
+  minutes without a touch on the setup screen.
+- `stop_join` — Since v2. Stop the join under way, the device going back to the network it was on. The stopped join
+  reads as `idle` on `setup_progress`, not as a failure. A `connect` while a join runs replaces that join instead of
+  being declined as `busy`.
 
 Events:
 
@@ -382,12 +409,17 @@ Events:
 - `setup_client(joined: uint)` — Whether a client has joined the setup AP. Emitted on bind and on each change.
 - `scan_failed` — A scan that failed or was refused. Unlike a `scan_done` with no entries, it says nothing of which
   networks are around, so the last scan's list stands.
+- `remembered(id: uint)` — Since v2. A network of the scan being sent is a saved one: sent after its `network` events
+  and before its `scan_done`, once per saved network. Only an entry whose name and encryption both match the saved
+  network is marked.
+- `staying_on(ssid: string)` — Since v2. The network the device stays on while the on-screen setup is open. Sent on bind
+  and again whenever it changes; an empty name means none, as when the setup ends.
 
-### `deck_wifi_join_v1` (version 1)
+### `deck_wifi_join_v1` (version 2)
 
-The answer to one `connect` or `connect_hidden`, like `wl_callback` for a sync. It has no requests, carries exactly one
-of its two events, and the compositor destroys it after that event. Only the client that asked hears it, so neither
-another client's join nor one from the web wizard can answer it.
+The answer to one `connect` or `connect_hidden`, like `wl_callback` for a sync. Its version follows the factory's, with
+nothing added at 2. It has no requests, carries exactly one of its two events, and the compositor destroys it after that
+event. Only the client that asked hears it, so neither another client's join nor one from the web wizard can answer it.
 
 Events:
 
@@ -407,12 +439,24 @@ designed to run on its screen. So a bound global is itself the answer: the frame
 that fails, or one asked for outside the setup, is answered with `scan_failed`, so the overlay's wait always ends. A
 `connect` or `connect_hidden` goes through the same join the web wizard uses, so it reports its progress on
 `deck_device_info_v1`'s `setup_progress`. It is declined as `busy` while another join, or a switch to the cable, is
-under way. bmc leaves out entries with no signal, and the compositor sends a NUL in any name as U+FFFD, since the wire
-cannot carry one. Which of the rest the list shows, one row per name and lock state at its strongest and without the
-setup AP itself, is the overlay's call. bmc learns of a joined client by asking the driver for the AP's associated
-clients (`iwinfo assoclist` on nl80211, once `iwinfo info` shows the radio serving as the AP) every two seconds. It asks
-in factory default and reconfiguration, and only while the AP itself is up: an AP that goes down reads as no client. A
-reading that fails, or takes longer than those two seconds, leaves the last one standing.
+under way. A `connect` or `connect_hidden` with no password, or an empty one, uses the password the device saved for
+that network, but only where the saved network's encryption matches the one asked for: a same-named network with other
+encryption, such as a weaker impostor, never gets it. bmc leaves out entries with no signal, and the compositor sends a
+NUL in any name as U+FFFD, since the wire cannot carry one. Which of the rest the list shows, one row per name and lock
+state at its strongest and without the setup AP itself, is the overlay's call. bmc learns of a joined client by asking
+the driver for the AP's associated clients (`iwinfo assoclist` on nl80211, once `iwinfo info` shows the radio serving as
+the AP) every two seconds. It asks in factory default and reconfiguration, and only while the AP itself is up: an AP
+that goes down reads as no client. A reading that fails, or takes longer than those two seconds, leaves the last one
+standing.
+
+**The on-screen setup while connected.** bmc opens it on `reconfigure_wifi` where it can (see `deck_settings_v1`) and
+never persists it, so a restart in the middle boots on the old network. While it is open, bmc announces the network in
+`staying_on` and shows the device as in reconfiguration on `deck_device_info_v1`, and it answers scans and joins as in
+the setup. A join from the list goes through the same guarded join, and the device leaves its network only for it. On
+success the setup ends; on failure the driver puts the previous network back and the list stays open on it. The setup
+also ends on `close`, on `start_access_point` once the AP is up, when the device leaves Operational, and whenever the
+station leaves its network otherwise: a join from the web, the tray or the offline autojoin that succeeds, or the
+current network forgotten.
 
 ## `deck_alarm_management_v1`
 
