@@ -27,7 +27,7 @@ use crate::motion::RippleSample;
 use crate::shape::{RADIUS_LARGE, RADIUS_SMALL};
 use crate::spacing::ROW_GAP;
 use crate::state::{Availability, Toggle};
-use crate::test_support::{canvases, mask_count, paragraphs, ripples_in};
+use crate::test_support::{canvases, draws_of, mask_count, paragraphs, ripples_in};
 
 const WIDTH: f32 = 600.0;
 
@@ -491,4 +491,59 @@ fn a_disabled_row_disables_its_switch() {
         !lit(Availability::Disabled),
         "a disabled row's switch does not"
     );
+}
+
+fn with_button(availability: Availability) -> ListRow<'static> {
+    ListRow {
+        availability,
+        trailing: Trailing::Button {
+            value: None,
+            icon: None,
+            ripple: None,
+            key: "office-forget",
+        },
+        ..list_row("office")
+    }
+}
+
+#[test]
+fn a_trailing_button_takes_its_own_tap() {
+    assert_eq!(
+        interaction_keys(&group(vec![with_button(Availability::Enabled)])),
+        ["office", "office-forget"],
+        "the button registers after the row's hit area, so a tap on it is its own"
+    );
+}
+
+#[test]
+fn a_disabled_row_disables_its_button() {
+    let enabled_fill = Fill::Solid(Theme::default().scheme.surface_container_highest);
+    let filled = |availability| {
+        draws_of(&group(vec![with_button(availability)]), "office-forget")
+            .expect("BUG: the row draws its button")
+            .iter()
+            .any(|draw| {
+                matches!(draw,
+                Draw::Rect { fill, .. } | Draw::Circle { fill, .. } if *fill == enabled_fill)
+            })
+    };
+    assert!(filled(Availability::Enabled), "an enabled button is filled");
+    assert!(
+        !filled(Availability::Disabled),
+        "a disabled row's button is not"
+    );
+}
+
+#[test]
+fn a_button_row_keeps_its_value_beside_the_button() {
+    let lines = words(ListRow {
+        trailing: Trailing::Button {
+            value: Some("Connected"),
+            icon: None,
+            ripple: None,
+            key: "office-forget",
+        },
+        ..list_row("office")
+    });
+    assert!(lines.iter().any(|(_, text)| text == "Connected"));
 }

@@ -23,6 +23,7 @@
 
 use bmc_ui::{Color, CrossAlign, Draw, Node, Span, SvgId, TextAlign, canvas, col, props, row};
 
+use crate::icon_button::{IconButton, SIZE as BUTTON_SIZE};
 use crate::layout::{hit_area, icon_slot, line, over_the_whole, space};
 use crate::motion::RippleSample;
 use crate::paint::rounded_rect;
@@ -94,6 +95,14 @@ pub enum Trailing<'a> {
         value: Option<&'a str>,
         chevron: Option<SvgId>,
     },
+    /// Its value, if it has one, then a round button with a key of its own,
+    /// so the row and the button do different things. It is as available as its row.
+    Button {
+        value: Option<&'a str>,
+        icon: Option<SvgId>,
+        ripple: Option<RippleSample>,
+        key: &'a str,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -153,7 +162,9 @@ impl ListRow<'_> {
         }
     }
 
-    fn view(&self, theme: &Theme, width: f32, radii: Radii) -> Node {
+    /// The row on its own with `radii` for corners, for a row attached to something other than a group.
+    #[must_use]
+    pub fn view(&self, theme: &Theme, width: f32, radii: Radii) -> Node {
         if self.form == RowForm::Skeleton {
             return canvas(
                 props!(width: width, height: self.height()),
@@ -237,6 +248,8 @@ impl ListRow<'_> {
             Trailing::Value(_) => Some(VALUE_BAR),
             Trailing::Navigate { value: Some(_), .. } => Some(VALUE_BAR + TRAILING_GAP + ICON_SIZE),
             Trailing::Navigate { value: None, .. } => Some(ICON_SIZE),
+            Trailing::Button { value: Some(_), .. } => Some(VALUE_BAR + TRAILING_GAP + BUTTON_SIZE),
+            Trailing::Button { value: None, .. } => Some(BUTTON_SIZE),
             Trailing::None | Trailing::Switch { .. } => None,
         };
         let words_right = if let Trailing::Switch { .. } = self.trailing {
@@ -281,7 +294,9 @@ impl ListRow<'_> {
         // the title is ours, the value can be any length, such as a network's name.
         let shows_value = matches!(
             self.trailing,
-            Trailing::Value(_) | Trailing::Navigate { value: Some(_), .. }
+            Trailing::Value(_)
+                | Trailing::Navigate { value: Some(_), .. }
+                | Trailing::Button { value: Some(_), .. }
         );
         let props = if shows_value {
             props!()
@@ -310,13 +325,7 @@ impl ListRow<'_> {
             ],
             Trailing::Value(value) => vec![self.value(theme, value)],
             Trailing::Navigate { value, chevron } => {
-                let mut nodes: Vec<Node> = value
-                    .map(|value| self.value(theme, value))
-                    .into_iter()
-                    .collect();
-                if value.is_some() {
-                    nodes.push(space(TRAILING_GAP));
-                }
+                let mut nodes = self.value_before(theme, value);
                 nodes.push(icon_slot(
                     chevron,
                     ICON_SIZE,
@@ -324,6 +333,32 @@ impl ListRow<'_> {
                 ));
                 nodes
             }
+            Trailing::Button {
+                value,
+                icon,
+                ripple,
+                key,
+            } => {
+                let mut nodes = self.value_before(theme, value);
+                nodes.push(
+                    IconButton {
+                        icon,
+                        availability: self.availability,
+                        ripple,
+                        key,
+                    }
+                    .view(theme),
+                );
+                nodes
+            }
+        }
+    }
+
+    /// The value, if there is one, and the gap between it and what follows it.
+    fn value_before(&self, theme: &Theme, value: Option<&str>) -> Vec<Node> {
+        match value {
+            Some(value) => vec![self.value(theme, value), space(TRAILING_GAP)],
+            None => Vec::new(),
         }
     }
 
