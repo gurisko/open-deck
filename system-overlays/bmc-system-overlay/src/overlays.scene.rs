@@ -36,11 +36,12 @@ use bmc_gallery::prelude::*;
 
 use bmc_overlay_alarm::{AlarmRenderState, AlarmView, RingMotion, render_alarm};
 use bmc_overlay_device_info::fixtures;
-use bmc_overlay_device_info::wifi_list::WifiList;
+use bmc_overlay_device_info::wifi_list::{SavedNetwork, WifiList};
 use bmc_overlay_device_info::{
     BrowserSetup, DeviceInfoRenderState, DeviceInfoView, FailedJoin, FlowKind, JoinFailure,
-    LanguageSwitch, Link, ManualScreen, ManualWifi, SetupFinish, SetupMode, SetupSkip, SetupWays,
-    TextEntry, TextFrame, Typing, Uplinks, WifiTap, render_device_info, render_text_entry,
+    LanguageSwitch, Leaving, Link, ManualScreen, ManualWifi, SetupFinish, SetupMode, SetupSkip,
+    SetupWays, TextEntry, TextFrame, Typing, Uplinks, WifiTap, render_device_info,
+    render_text_entry,
 };
 use bmc_overlay_install_confirm::{Prompt, build_prompt_tree};
 use bmc_overlay_offline::{Connectivity, OfflineView, decide, render_offline};
@@ -192,8 +193,25 @@ fn device_info_cell(
             {
                 opens_on = Some(*page);
                 *page = stage.wifi_page(*page);
-                if let SetupWays::Both { shown, .. } = ways {
-                    *shown = stage.wifi_way.unwrap_or(*shown);
+                match ways {
+                    SetupWays::Both { shown, .. } => {
+                        *shown = stage.wifi_way.unwrap_or(*shown);
+                    }
+                    SetupWays::StayingOn { network, leaving } => {
+                        match stage.leaving.unwrap_or(*leaving) {
+                            Leaving::ApStarting => {
+                                *ways = SetupWays::ApStarting {
+                                    shown: stage.wifi_way.unwrap_or(SetupMode::Browser),
+                                    staying_on: Some(network.clone()),
+                                };
+                            }
+                            now @ (Leaving::Not | Leaving::Asking) => *leaving = now,
+                        }
+                    }
+                    SetupWays::ApStarting { shown, .. } => {
+                        *shown = stage.wifi_way.unwrap_or(*shown);
+                    }
+                    SetupWays::Offline => {}
                 }
                 if stage.dismissed {
                     *failure = None;
@@ -228,6 +246,18 @@ fn device_info_cell(
                 }
                 (Some(WifiTap::ShowMode(shown)), _) => {
                     stage.wifi_way = Some(shown);
+                    if shown == SetupMode::Browser && stage.leaving != Some(Leaving::ApStarting) {
+                        stage.leaving = Some(Leaving::Asking);
+                    }
+                    true
+                }
+                (Some(WifiTap::KeepNetwork), _) => {
+                    stage.leaving = Some(Leaving::Not);
+                    true
+                }
+                (Some(WifiTap::LeaveNetwork), _) => {
+                    stage.leaving = Some(Leaving::ApStarting);
+                    stage.wifi_way = Some(SetupMode::Browser);
                     true
                 }
                 (Some(WifiTap::DismissFailure), _) => {
@@ -338,6 +368,8 @@ struct DeviceInfoStage {
     wifi_way: Option<SetupMode>,
     /// The card's dialog was closed.
     dismissed: bool,
+    /// Overrides how far a card staying on its network opens towards leaving it.
+    leaving: Option<Leaving>,
     clock: FrameClock,
 }
 
@@ -372,6 +404,7 @@ impl DeviceInfoStage {
             wifi_turn: None,
             wifi_way: None,
             dismissed: false,
+            leaving: None,
             clock: FrameClock(now),
         }
     }
@@ -394,10 +427,17 @@ render_states!(
     WIFI_SETUP_ONE_PAGE,
     WIFI_SETUP_REFRESHING,
     WIFI_SETUP_EMPTY,
+    WIFI_SETUP_LOADING,
     WIFI_SETUP_BROWSER,
     WIFI_SETUP_CLIENT_JOINED,
     WIFI_SETUP_AP_PENDING,
+    WIFI_SETUP_BROWSER_STARTING,
+    WIFI_SETUP_OFFLINE,
+    WIFI_SETUP_STAYING_ON,
+    WIFI_SETUP_LEAVE_QUESTION,
+    WIFI_SETUP_SAVED,
     WIFI_SETUP_OVER_CABLE,
+    WIFI_SETUP_JOINING,
     WIFI_SETUP_CONNECTING,
     WIFI_SETUP_JOIN_FAILED,
     WIFI_SETUP_BUSY,
@@ -648,11 +688,20 @@ render_states!(
     TRAY_CABLE_SETUP,
     TRAY_SETTINGS_ALARMS,
     TRAY_SETTINGS_NETWORK,
-    TRAY_SETTINGS_NETWORK_ASKING,
+    TRAY_SETTINGS_NETWORK_JOINING,
+    TRAY_SETTINGS_NETWORK_JOIN_FAILED,
+    TRAY_SETTINGS_NETWORK_RETRYING,
+    TRAY_SETTINGS_NETWORK_LOOKING,
+    TRAY_SETTINGS_NETWORK_OFFLINE,
+    TRAY_SETTINGS_NETWORK_HOTSPOT,
     TRAY_SETTINGS_NETWORK_STARTING,
-    TRAY_SETTINGS_NETWORK_QUESTION_FAILED,
     TRAY_SETTINGS_NETWORK_FAILED,
     TRAY_SETTINGS_NETWORK_SETUP,
+    TRAY_SETTINGS_NETWORK_SAVED,
+    TRAY_SETTINGS_NETWORK_SAVED_PAGES,
+    TRAY_SETTINGS_NETWORK_FORGET_CONNECTED,
+    TRAY_SETTINGS_NETWORK_FORGET_OTHER,
+    TRAY_SETTINGS_NETWORK_SAVED_SETUP,
     TRAY_SETTINGS_SYSTEM,
     TRAY_SETTINGS_SYSTEM_ASKING,
     TRAY_SETTINGS_SYSTEM_CONFIRMED,
@@ -830,13 +879,13 @@ const DEVICE_INFO_SCREENS: &[&str] = &[
     "SetupConnecting",
     "SetupConnected",
     "SetupConnecting (cable)",
-    "SetupConnectInfo",
-    "SetupConnectInfo (IP pending)",
+    "FirstRunConnectInfo",
+    "FirstRunConnectInfo (IP pending)",
     "SkipSetup",
     "SkipSetup (finishing)",
     "SkipSetup (failed)",
     "SkipSetup (ready)",
-    "SetupCompleted",
+    "FirstRunCompleted",
     "SetupError",
     "SetupError (dismissible)",
     "SetupFatal (restarting)",
@@ -980,9 +1029,9 @@ fn device_info_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
         );
     }
     stage(
-        "SetupConnectInfo",
+        "FirstRunConnectInfo",
         "device-setup URL + IP QR",
-        DeviceInfoView::SetupConnectInfo {
+        DeviceInfoView::FirstRunConnectInfo {
             ip: Some(ip),
             link: link(),
             skip: SetupSkip::Offered,
@@ -991,9 +1040,9 @@ fn device_info_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
     );
     if wifi {
         stage(
-            "SetupConnectInfo (IP pending)",
+            "FirstRunConnectInfo (IP pending)",
             "no station address yet",
-            DeviceInfoView::SetupConnectInfo {
+            DeviceInfoView::FirstRunConnectInfo {
                 ip: None,
                 link: joined(),
                 skip: SetupSkip::Unavailable,
@@ -1004,7 +1053,7 @@ fn device_info_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
     stage(
         "SkipSetup",
         "the settings step's Continue with defaults, its dialog asking first",
-        DeviceInfoView::SetupConnectInfo {
+        DeviceInfoView::FirstRunConnectInfo {
             ip: Some(ip),
             link: link(),
             skip: SetupSkip::Asking,
@@ -1014,7 +1063,7 @@ fn device_info_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
     stage(
         "SkipSetup (finishing)",
         "confirmed; the setup-completed screen follows",
-        DeviceInfoView::SetupConnectInfo {
+        DeviceInfoView::FirstRunConnectInfo {
             ip: Some(ip),
             link: link(),
             skip: SetupSkip::Finishing,
@@ -1024,7 +1073,7 @@ fn device_info_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
     stage(
         "SkipSetup (failed)",
         "the device did not finish; the dialog asks to try again",
-        DeviceInfoView::SetupConnectInfo {
+        DeviceInfoView::FirstRunConnectInfo {
             ip: Some(ip),
             link: link(),
             skip: SetupSkip::Failed,
@@ -1034,15 +1083,15 @@ fn device_info_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
     stage(
         "SkipSetup (ready)",
         "finished on the device; the way to the tray",
-        DeviceInfoView::SetupCompleted {
+        DeviceInfoView::FirstRunCompleted {
             finish: SetupFinish::OnDevice,
         },
         &DI_SKIP_SETUP_READY,
     );
     stage(
-        "SetupCompleted",
+        "FirstRunCompleted",
         "wizard finished",
-        DeviceInfoView::SetupCompleted {
+        DeviceInfoView::FirstRunCompleted {
             finish: SetupFinish::InBrowser,
         },
         &DI_SETUP_COMPLETED,
@@ -1156,10 +1205,15 @@ const WIFI_SETUP_SCREENS: &[&str] = &[
     "Networks",
     "One page",
     "Refreshing",
+    "Loading networks",
     "Nothing found",
     "Browser",
+    "Browser starting",
     "Client joined",
     "AP pending",
+    "Staying connected",
+    "Leave the network?",
+    "Saved network",
     "Over the cable",
     "Password",
     "Other network",
@@ -1167,12 +1221,14 @@ const WIFI_SETUP_SCREENS: &[&str] = &[
     "Ready to connect",
     "Open network",
     "Security",
+    "Joining",
     "Connecting",
     "Join failed",
     "Busy",
     "Network gone",
     "No password",
     "Setup ended",
+    "Offline",
 ];
 
 /// A card per state. A tap on a card's switch shows its other way.
@@ -1217,9 +1273,11 @@ fn wifi_setup_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
                 networks,
                 page,
                 refreshing: false,
+                loading: false,
                 ways,
                 uplinks: board.uplinks,
                 failure,
+                joining: None,
             },
             state,
         )
@@ -1235,6 +1293,30 @@ fn wifi_setup_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
         })
     };
     let declined = |reason| failed(JoinFailure::Declined(WifiConnectDeclined::Reason(reason)));
+    // The fixture scan's sightings of the networks the device has saved.
+    let saved_in_scan = |names: &[&str]| -> Vec<SavedNetwork> {
+        fixtures::scan(&ap.ssid)
+            .iter()
+            .filter(|network| names.contains(&network.ssid.as_str()))
+            .map(SavedNetwork::of)
+            .collect()
+    };
+    let saved_home = || {
+        networks
+            .clone()
+            .remembering(saved_in_scan(&[picked_network]))
+    };
+    // On HomeNet, with another network saved beside it.
+    let connected_home = || {
+        networks
+            .clone()
+            .remembering(saved_in_scan(&[picked_network, "Neighbour-5G"]))
+            .connected_to(Some(picked_network.to_owned()))
+    };
+    let staying_on = |leaving| SetupWays::StayingOn {
+        network: picked_network.to_owned(),
+        leaving,
+    };
     let failure_card = |heading, caption, failure, state| WifiSetupCard {
         heading,
         caption,
@@ -1277,11 +1359,30 @@ fn wifi_setup_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
                     networks: networks.clone(),
                     page: opening_page,
                     refreshing: true,
+                    loading: false,
                     ways: both(false, SetupMode::OnDevice),
                     uplinks: board.uplinks,
                     failure: None,
+                    joining: None,
                 },
                 &WIFI_SETUP_REFRESHING,
+            ),
+        },
+        WifiSetupCard {
+            heading: "Loading networks",
+            caption: "the setup just opened: rows hold the list's place until the first scan answers",
+            screen: WifiSetupScreen::View(
+                DeviceInfoView::ChooseWifi {
+                    networks: WifiList::default(),
+                    page: 0,
+                    refreshing: false,
+                    loading: true,
+                    ways: SetupWays::Offline,
+                    uplinks: board.uplinks,
+                    failure: None,
+                    joining: None,
+                },
+                &WIFI_SETUP_LOADING,
             ),
         },
         WifiSetupCard {
@@ -1307,6 +1408,20 @@ fn wifi_setup_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
             ),
         },
         WifiSetupCard {
+            heading: "Browser starting",
+            caption: "the browser's way picked before its AP is up: placeholders until the code comes",
+            screen: list(
+                few_networks.clone(),
+                opening_page,
+                SetupWays::ApStarting {
+                    shown: SetupMode::Browser,
+                    staying_on: None,
+                },
+                None,
+                &WIFI_SETUP_BROWSER_STARTING,
+            ),
+        },
+        WifiSetupCard {
             heading: "Client joined",
             caption: "a client joined the AP: the code opens the setup wizard",
             screen: list(
@@ -1319,13 +1434,60 @@ fn wifi_setup_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
         },
         WifiSetupCard {
             heading: "AP pending",
-            caption: "networks found before the AP is up: the browser's way still starting",
+            caption: "networks found before the AP is up: the browser's way a tap away all the same",
             screen: list(
                 few_networks.clone(),
                 opening_page,
-                SetupWays::DeviceOnly,
+                SetupWays::ApStarting {
+                    shown: SetupMode::OnDevice,
+                    staying_on: None,
+                },
                 None,
                 &WIFI_SETUP_AP_PENDING,
+            ),
+        },
+        WifiSetupCard {
+            heading: "Offline",
+            caption: "on no network, with no setup AP: the browser's way starts the AP on a tap, asking nothing",
+            screen: list(
+                few_networks.clone(),
+                opening_page,
+                SetupWays::Offline,
+                None,
+                &WIFI_SETUP_OFFLINE,
+            ),
+        },
+        WifiSetupCard {
+            heading: "Staying connected",
+            caption: "reconfiguring while the device stays on its network, which reads Connected: Close leaves it be, the phone's way a question away",
+            screen: list(
+                connected_home(),
+                opening_page,
+                staying_on(Leaving::Not),
+                None,
+                &WIFI_SETUP_STAYING_ON,
+            ),
+        },
+        WifiSetupCard {
+            heading: "Leave the network?",
+            caption: "the browser's way tapped while staying connected: Start leaves the network for the setup AP",
+            screen: list(
+                connected_home(),
+                opening_page,
+                staying_on(Leaving::Asking),
+                None,
+                &WIFI_SETUP_LEAVE_QUESTION,
+            ),
+        },
+        WifiSetupCard {
+            heading: "Saved network",
+            caption: "a network the device has saved: a tap joins it without the keyboard",
+            screen: list(
+                saved_home(),
+                opening_page,
+                both(false, SetupMode::OnDevice),
+                None,
+                &WIFI_SETUP_SAVED,
             ),
         },
         WifiSetupCard {
@@ -1392,8 +1554,25 @@ fn wifi_setup_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
             ),
         },
         WifiSetupCard {
+            heading: "Joining",
+            caption: "a network tapped: its row shows the join under way and stops it, another row replaces it, the rest of the screen held until it ends",
+            screen: WifiSetupScreen::View(
+                DeviceInfoView::ChooseWifi {
+                    networks: saved_home(),
+                    page: opening_page,
+                    refreshing: false,
+                    loading: false,
+                    ways: both(false, SetupMode::OnDevice),
+                    uplinks: board.uplinks,
+                    failure: None,
+                    joining: Some(picked_network.to_owned()),
+                },
+                &WIFI_SETUP_JOINING,
+            ),
+        },
+        WifiSetupCard {
             heading: "Connecting",
-            caption: "Connect tapped: the device joins the network",
+            caption: "Connect tapped on a network the list does not show: the device joins it",
             screen: WifiSetupScreen::View(
                 DeviceInfoView::SetupConnecting {
                     link: Link::Wifi {
@@ -1533,6 +1712,15 @@ type TrayCard = (
 );
 
 /// Settings open on `category`'s page.
+/// The network the stage is on and two more it remembers.
+fn remember_three(view: &mut SettingsTrayView) {
+    view.saved_networks = vec![
+        view.ssid.clone().unwrap_or_default(),
+        "Office".to_owned(),
+        "Cafe Guest".to_owned(),
+    ];
+}
+
 fn settings_page(
     stage: TrayStage,
     caps: SettingsCaps,
@@ -1544,18 +1732,18 @@ fn settings_page(
     view
 }
 
-/// One card for each Settings page and its states: the Network and System questions and the alarm list's.
+/// One card for each Settings page but Network and its states: the System question and the alarm list's.
 #[expect(
     clippy::too_many_lines,
     reason = "a flat catalogue: one card per state, which reads worse split \
               across helpers than listed page by page"
 )]
 fn settings_cards(stage: TrayStage, caps: SettingsCaps) -> Vec<TrayCard> {
+    use bmc_overlay_settings_tray::ui::settings::Category;
     use bmc_overlay_settings_tray::ui::settings::RequestView;
     use bmc_overlay_settings_tray::ui::settings::alarms::{AlarmData, Failure, RefusedSwitch};
     use bmc_overlay_settings_tray::ui::settings::confirm::{ConfirmView, Question};
     use bmc_overlay_settings_tray::ui::settings::system::RestartHint;
-    use bmc_overlay_settings_tray::ui::settings::{Category, ReconfigureHint};
     let on = |category| settings_page(stage, caps, category);
     let alarms = |list: Option<Vec<ListedAlarm>>, edit: fn(&mut SettingsTrayView)| {
         let mut view = on(Category::Alarms);
@@ -1564,11 +1752,6 @@ fn settings_cards(stage: TrayStage, caps: SettingsCaps) -> Vec<TrayCard> {
             now: alarm_cards_now(),
             ..AlarmData::default()
         };
-        edit(&mut view);
-        view
-    };
-    let network = |edit: fn(&mut SettingsTrayView)| {
-        let mut view = on(Category::Network);
         edit(&mut view);
         view
     };
@@ -1582,54 +1765,6 @@ fn settings_cards(stage: TrayStage, caps: SettingsCaps) -> Vec<TrayCard> {
             "Settings › Alarms, before the list arrives",
             on(Category::Alarms),
             &TRAY_SETTINGS_ALARMS,
-        ),
-        (
-            "Settings › Network",
-            network(|_| {}),
-            &TRAY_SETTINGS_NETWORK,
-        ),
-        (
-            "Settings › Network, asking to start setup",
-            network(|view| {
-                view.confirm = Some(ConfirmView {
-                    question: Question::ReconfigureWifi,
-                    answer: RequestView::Idle,
-                });
-            }),
-            &TRAY_SETTINGS_NETWORK_ASKING,
-        ),
-        (
-            "Settings › Network, setup starting",
-            network(|view| {
-                view.confirm = Some(ConfirmView {
-                    question: Question::ReconfigureWifi,
-                    answer: RequestView::Pending,
-                });
-            }),
-            &TRAY_SETTINGS_NETWORK_STARTING,
-        ),
-        (
-            "Settings › Network, setup failed in the question",
-            network(|view| {
-                view.confirm = Some(ConfirmView {
-                    question: Question::ReconfigureWifi,
-                    answer: RequestView::Failed(None),
-                });
-            }),
-            &TRAY_SETTINGS_NETWORK_QUESTION_FAILED,
-        ),
-        (
-            "Settings › Network, setup failed",
-            network(|view| view.reconfigure = ReconfigureHint::Failed),
-            &TRAY_SETTINGS_NETWORK_FAILED,
-        ),
-        (
-            "Settings › Network, setup running",
-            network(|view| {
-                view.setup_ssid = Some("Braiins-Deck-Setup-A1B2C3".to_owned());
-                view.reconfigure = ReconfigureHint::SetupRunning;
-            }),
-            &TRAY_SETTINGS_NETWORK_SETUP,
         ),
         ("Settings › System", system(|_| {}), &TRAY_SETTINGS_SYSTEM),
         (
@@ -1750,6 +1885,162 @@ fn settings_cards(stage: TrayStage, caps: SettingsCaps) -> Vec<TrayCard> {
             "Settings › Alarms, one snoozed",
             alarms(Some(three_alarms_one_snoozed()), |_| {}),
             &TRAY_ALARMS_SNOOZED,
+        ),
+    ]
+}
+
+/// One card for each of the Network page's states, its questions included.
+#[expect(
+    clippy::too_many_lines,
+    reason = "a flat catalogue: one card per state, which reads worse split \
+              across helpers than listed in one place"
+)]
+fn network_cards(stage: TrayStage, caps: SettingsCaps) -> Vec<TrayCard> {
+    use bmc_overlay_settings_tray::ui::settings::RequestView;
+    use bmc_overlay_settings_tray::ui::settings::confirm::{ConfirmView, Question};
+    use bmc_overlay_settings_tray::ui::settings::{Category, NetworkStatus, ReconfigureHint};
+    let network = |edit: fn(&mut SettingsTrayView)| {
+        let mut view = settings_page(stage, caps, Category::Network);
+        edit(&mut view);
+        view
+    };
+    vec![
+        (
+            "Settings › Network, connected",
+            network(|_| {}),
+            &TRAY_SETTINGS_NETWORK,
+        ),
+        (
+            "Settings › Network, joining a saved network: Stop joining, and another saved network replaces the join",
+            network(|view| {
+                remember_three(view);
+                view.saved_joinable = vec![false, false, true];
+                view.wifi_status = Some(NetworkStatus::Joining("Office".to_owned()));
+                view.reconfigure = ReconfigureHint::Joining;
+            }),
+            &TRAY_SETTINGS_NETWORK_JOINING,
+        ),
+        (
+            "Settings › Network, joining a saved network failed",
+            network(|view| {
+                remember_three(view);
+                view.wifi_status = Some(NetworkStatus::JoinFailed("Office".to_owned()));
+            }),
+            &TRAY_SETTINGS_NETWORK_JOIN_FAILED,
+        ),
+        (
+            "Settings › Network, waiting to try a saved network again",
+            network(|view| {
+                remember_three(view);
+                view.wifi_status = Some(NetworkStatus::Retrying {
+                    ssid: "Office".to_owned(),
+                    seconds: 12,
+                    wait: 30,
+                });
+            }),
+            &TRAY_SETTINGS_NETWORK_RETRYING,
+        ),
+        (
+            "Settings › Network, looking for the saved networks after Try now",
+            network(|view| {
+                remember_three(view);
+                view.ip = None;
+                view.wifi_status = Some(NetworkStatus::Looking);
+            }),
+            &TRAY_SETTINGS_NETWORK_LOOKING,
+        ),
+        (
+            "Settings › Network, not connected",
+            network(|view| {
+                view.ip = None;
+                view.wifi_status = Some(NetworkStatus::Offline);
+            }),
+            &TRAY_SETTINGS_NETWORK_OFFLINE,
+        ),
+        (
+            "Settings › Network, the setup hotspot on with saved networks to go back to",
+            network(|view| {
+                remember_three(view);
+                let hotspot = "Braiins-Deck-Setup-A1B2C3".to_owned();
+                view.setup_ssid = Some(hotspot.clone());
+                view.wifi_status = Some(NetworkStatus::Hotspot(hotspot));
+                view.reconfigure = ReconfigureHint::SetupRunning;
+            }),
+            &TRAY_SETTINGS_NETWORK_HOTSPOT,
+        ),
+        (
+            "Settings › Network, an offline Deck starting setup",
+            network(|view| view.reconfigure = ReconfigureHint::Starting),
+            &TRAY_SETTINGS_NETWORK_STARTING,
+        ),
+        (
+            "Settings › Network, setup failed to start",
+            network(|view| view.reconfigure = ReconfigureHint::Failed),
+            &TRAY_SETTINGS_NETWORK_FAILED,
+        ),
+        (
+            "Settings › Network, setup running",
+            network(|view| {
+                view.setup_ssid = Some("Braiins-Deck-Setup-A1B2C3".to_owned());
+                view.reconfigure = ReconfigureHint::SetupRunning;
+            }),
+            &TRAY_SETTINGS_NETWORK_SETUP,
+        ),
+        (
+            "Settings › Network, remembering three networks",
+            network(remember_three),
+            &TRAY_SETTINGS_NETWORK_SAVED,
+        ),
+        (
+            "Settings › Network, saved networks on two pages",
+            network(|view| {
+                view.saved_networks = vec![
+                    view.ssid.clone().unwrap_or_default(),
+                    "Office".to_owned(),
+                    "Cafe Guest".to_owned(),
+                    "Grandma's place".to_owned(),
+                    "Hotel Lobby 5G with a name too long to fit".to_owned(),
+                    "Workshop".to_owned(),
+                ];
+            }),
+            &TRAY_SETTINGS_NETWORK_SAVED_PAGES,
+        ),
+        (
+            "Settings › Network, asking to forget the network it is on",
+            network(|view| {
+                remember_three(view);
+                view.confirm = Some(ConfirmView {
+                    question: Question::ForgetWifi {
+                        ssid: view.ssid.clone().unwrap_or_default(),
+                        connected: true,
+                    },
+                    answer: RequestView::Idle,
+                });
+            }),
+            &TRAY_SETTINGS_NETWORK_FORGET_CONNECTED,
+        ),
+        (
+            "Settings › Network, asking to forget another network",
+            network(|view| {
+                remember_three(view);
+                view.confirm = Some(ConfirmView {
+                    question: Question::ForgetWifi {
+                        ssid: "Office".to_owned(),
+                        connected: false,
+                    },
+                    answer: RequestView::Idle,
+                });
+            }),
+            &TRAY_SETTINGS_NETWORK_FORGET_OTHER,
+        ),
+        (
+            "Settings › Network, setup running beside the saved networks",
+            network(|view| {
+                remember_three(view);
+                view.setup_ssid = Some("Braiins-Deck-Setup-A1B2C3".to_owned());
+                view.reconfigure = ReconfigureHint::SetupRunning;
+            }),
+            &TRAY_SETTINGS_NETWORK_SAVED_SETUP,
         ),
     ]
 }
@@ -2082,8 +2373,8 @@ fn caps_knobs(ctx: &mut SceneCtx, stage: TrayStage) -> SettingsCaps {
     }
 }
 
-/// The Settings pages in their states. A scene apart from the main page's and the alarm editor's:
-/// all three in one column outgrow the texture a capture renders into.
+/// The Settings pages in their states. A scene apart from the main page's, the Network page's
+/// and the alarm editor's: in one column they outgrow the texture a capture renders into.
 fn settings_screens(ctx: &mut SceneCtx, ui: &mut Ui, stage: TrayStage) {
     let flat = ctx.toggle("Flat backdrop", false).get();
     let caps = caps_knobs(ctx, stage);
@@ -2094,6 +2385,19 @@ fn settings_screens(ctx: &mut SceneCtx, ui: &mut Ui, stage: TrayStage) {
         flat,
         "Settings",
         &settings_cards(stage, caps),
+    );
+}
+
+fn network_screens(ctx: &mut SceneCtx, ui: &mut Ui, stage: TrayStage) {
+    let flat = ctx.toggle("Flat backdrop", false).get();
+    let caps = caps_knobs(ctx, stage);
+    tray_cards(
+        ctx,
+        ui,
+        stage,
+        flat,
+        "Settings › Network",
+        &network_cards(stage, caps),
     );
 }
 
@@ -2956,8 +3260,8 @@ mod settings_tray_bmc100 {
     use bmc_gallery::prelude::{SceneCtx, Ui, scene, scene_meta};
 
     use super::{
-        BMC100_TRAY, alarm_editor_screens, scene_editor_screens, scene_screens, settings_screens,
-        settings_tray_screens,
+        BMC100_TRAY, alarm_editor_screens, network_screens, scene_editor_screens, scene_screens,
+        settings_screens, settings_tray_screens,
     };
 
     scene_meta! { title: "Overlays / Settings Tray / BMC100" }
@@ -2970,6 +3274,11 @@ mod settings_tray_bmc100 {
     #[scene("Settings")]
     fn settings(ctx: &mut SceneCtx, ui: &mut Ui) {
         settings_screens(ctx, ui, BMC100_TRAY);
+    }
+
+    #[scene("Network")]
+    fn network(ctx: &mut SceneCtx, ui: &mut Ui) {
+        network_screens(ctx, ui, BMC100_TRAY);
     }
 
     #[scene("Alarm Editor")]
