@@ -117,7 +117,10 @@ impl WifiSetupState {
                 let unavailable = WifiJoinAnswer::Declined(WifiConnectDecline::Unavailable);
                 self.answer_join(*join, unavailable);
             }
-            WifiSetupCommand::Scan => {}
+            WifiSetupCommand::Scan
+            | WifiSetupCommand::StartAccessPoint
+            | WifiSetupCommand::Close
+            | WifiSetupCommand::StopJoin => {}
         }
     }
 
@@ -575,12 +578,14 @@ mod bind_wire_test {
                 ssid: "HomeNet".to_owned(),
                 signal_dbm: -48,
                 secured: true,
+                remembered: false,
             },
             WifiScanEntry {
                 id: 4,
                 ssid: "Cafe Guest".to_owned(),
                 signal_dbm: -58,
                 secured: false,
+                remembered: false,
             },
         ]));
         assert_eq!(
@@ -718,6 +723,7 @@ mod bind_wire_test {
                 ssid: "HomeNet".to_owned(),
                 signal_dbm: -48,
                 secured: true,
+                remembered: false,
             }]));
         let network = Heard::Network {
             id: 3,

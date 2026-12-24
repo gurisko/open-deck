@@ -25,7 +25,7 @@ use super::language::save_language;
 use super::system::into_grpc_timezone;
 use crate::config::ConfigHandle;
 use crate::i18n::{I18nMarker, Languages};
-use crate::initial_setup::DeviceSetupError;
+use crate::initial_setup::{DeviceSetupError, JoinSource};
 use crate::web::grpc::network::{scan_wifi_response, try_into_wifi_network_config};
 use crate::web::grpc::shared::{
     StatusExt as _, ToStatus, bad_request, internal_error, missing_value, require_state,
@@ -95,7 +95,7 @@ impl<T: BmcManager, F: FirmwareIndex> InitialSetupService<T, F> {
     async fn require_wifi_setup(&self, intl: &Intl) -> Result<BmcState, ConnectError> {
         require_state(
             &*self.manager,
-            |state| crate::wifi_setup::setup_join(state).is_some(),
+            |state| crate::wifi_setup::setup_join(state, false).is_some(),
             || {
                 format_message!(
                     intl,
@@ -145,7 +145,7 @@ impl<T: BmcManager, F: FirmwareIndex> GrpcInitialSetupService for InitialSetupSe
         }
 
         let config = try_into_wifi_network_config(&intl, request.to_owned_message())?;
-        let Some(setup) = crate::wifi_setup::setup_join(state) else {
+        let Some(setup) = crate::wifi_setup::setup_join(state, false) else {
             return Err(internal_error(
                 &intl,
                 "the Wi-Fi setup gate let a non-setup state in",
@@ -153,7 +153,7 @@ impl<T: BmcManager, F: FirmwareIndex> GrpcInitialSetupService for InitialSetupSe
         };
 
         self.initial_setup
-            .connect_to_wifi(config, setup)
+            .connect_to_wifi(config, setup, JoinSource::Web)
             .or_status(&intl)?;
         Response::ok(Empty::default())
     }

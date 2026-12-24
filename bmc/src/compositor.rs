@@ -207,6 +207,27 @@ pub enum DeclineReason {
     RestartFailed,
 }
 
+/// What the device's Wi-Fi is doing, as the settings tray shows it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WifiState {
+    Connected,
+    Joining,
+    Retrying,
+    Offline,
+    Hotspot,
+    /// Offline, while an attempt someone asked for looks for a saved network in range.
+    Looking,
+}
+
+/// The Wi-Fi state with the network it is about (empty when none) and,
+/// while retrying, the time until auto-join's next attempt.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WifiStatus {
+    pub state: WifiState,
+    pub ssid: String,
+    pub retry_in: std::time::Duration,
+}
+
 /// Names the request an answer about alarms belongs to.
 /// The compositor hands one out with each request and finds the overlay that asked by it,
 /// so bmc only passes it back.
@@ -408,6 +429,17 @@ pub enum SettingsCommand {
     Restart,
     /// WiFi-reconfiguration entry requested by the settings-tray overlay.
     ReconfigureWifi,
+    /// A saved WiFi network the settings-tray overlay asked the device to forget, by SSID.
+    ForgetWifi(String),
+    /// A saved WiFi network the settings-tray overlay asked the device to join, by SSID.
+    /// One asked for while a join runs replaces it.
+    JoinWifi(String),
+    /// Stop the Wi-Fi join under way, the device going back to the network it was on.
+    StopWifiJoin,
+    /// Run auto-join's next attempt now.
+    RetryWifiNow,
+    /// Leave the setup hotspot for the saved networks.
+    StopWifiHotspot,
     /// Device language picked on an overlay, as the BCP-47 tag it sent; bmc refuses one it does not offer.
     SetLanguage(String),
 }
@@ -631,6 +663,12 @@ pub enum WifiSetupCommand {
         encryption: EncryptionType,
         password: Option<String>,
     },
+    /// Leave the on-screen setup for the setup access point.
+    StartAccessPoint,
+    /// Leave the on-screen setup, the device staying on its network.
+    Close,
+    /// Stop the join under way, the device going back to the network it was on.
+    StopJoin,
 }
 
 /// Keeps the password out of the logs a command is traced into.
@@ -639,6 +677,9 @@ impl std::fmt::Debug for WifiSetupCommand {
         let redacted = |password: &Option<String>| password.as_ref().map(|_| "<redacted>");
         match self {
             Self::Scan => f.write_str("Scan"),
+            Self::StartAccessPoint => f.write_str("StartAccessPoint"),
+            Self::Close => f.write_str("Close"),
+            Self::StopJoin => f.write_str("StopJoin"),
             Self::Connect { join, id, password } => f
                 .debug_struct("Connect")
                 .field("join", join)
@@ -670,6 +711,8 @@ pub struct WifiScanEntry {
     pub ssid: String,
     pub signal_dbm: i32,
     pub secured: bool,
+    /// Whether the device has this network saved.
+    pub remembered: bool,
 }
 
 /// How a Wi-Fi setup scan ended.
@@ -865,6 +908,18 @@ pub trait Compositor: Send + Sync {
         Ok(())
     }
 
+    /// Report the Wi-Fi state to the settings-tray overlay via the
+    /// `deck_settings_v1` `wifi_status` event. Default: no-op.
+    fn broadcast_wifi_status(&self, _status: WifiStatus) -> Result<(), CompositorError> {
+        Ok(())
+    }
+
+    /// Report that the tray's join of `ssid` failed or did not start, via the
+    /// one-shot `deck_settings_v1` `wifi_join_failed` event. Default: no-op.
+    fn broadcast_wifi_join_failed(&self, _ssid: &str) -> Result<(), CompositorError> {
+        Ok(())
+    }
+
     /// Answer a Wi-Fi setup scan via the `deck_wifi_setup_v1` `network` events
     /// and the `scan_done` that closes them, or one `scan_failed`.
     ///
@@ -879,6 +934,23 @@ pub trait Compositor: Send + Sync {
     /// Default: no-op.
     fn broadcast_wifi_setup_client(&self, _joined: bool) -> Result<(), CompositorError> {
         Ok(())
+    }
+
+    /// Report the network the device stays on while the on-screen Wi-Fi setup
+    /// is open via the `deck_wifi_setup_v1` `staying_on` event.
+    /// `None` means it stays on none. Later binds are told the last value.
+    ///
+    /// Default: no-op.
+    fn broadcast_staying_on(&self, _ssid: Option<String>) -> Result<(), CompositorError> {
+        Ok(())
+    }
+
+    /// Whether a bound `deck_wifi_setup_v1` understands `staying_on`, so the
+    /// screen can set up the Wi-Fi while the device stays on its network.
+    ///
+    /// Default: `false`.
+    fn wifi_setup_offers_staying_on(&self) -> bool {
+        false
     }
 
     /// Answer the one join `join` names, on its `deck_wifi_join_v1` object.

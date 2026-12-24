@@ -34,7 +34,7 @@ use crate::compositor::{
     UpgradeRunSnapshot, UpgradeRunStatus, run_night_mode_cycling_task, run_screen_blank_reset_task,
 };
 use crate::config::{ConfigDefaults, ConfigHandle};
-use crate::initial_setup::{InitSetupState, InitialSetup, Uplink};
+use crate::initial_setup::{InitSetupState, InitialSetup, OnScreenSetup, Uplink};
 use crate::led::{LedController, run_led_state_task};
 use crate::led_coordinator::LedCoordinatorHandle;
 use crate::manager::{BmcManager, BmcState, UpgradeMarker};
@@ -200,7 +200,8 @@ const fn periods_in(window: Duration, period: Duration) -> usize {
 
 fn setup_progress(state: Option<InitSetupState>) -> SetupProgress {
     match state {
-        None => SetupProgress::Idle,
+        // A stopped join is no step: the screen goes back to where it was before the join.
+        None | Some(InitSetupState::JoinStopped) => SetupProgress::Idle,
         Some(InitSetupState::SwitchingUplink { uplink }) => match uplink {
             Uplink::Ethernet => SetupProgress::SwitchingUplink,
             Uplink::Wifi { ssid } => SetupProgress::ConnectingToWifi { wifi_ssid: ssid },
@@ -539,6 +540,25 @@ fn runs_setup_ap(state: BmcState) -> bool {
     }
 }
 
+/// The state the overlay is shown: an operational device with the on-screen setup open
+/// is in the Wi-Fi setup as far as the screen goes, while staying on its network.
+fn shown_state(state: BmcState, on_screen_setup: bool) -> BmcState {
+    match state {
+        BmcState::Operational if on_screen_setup => BmcState::WifiReconfiguration,
+        BmcState::FactoryDefault
+        | BmcState::SetupPending
+        | BmcState::WifiReconfiguration
+        | BmcState::Operational
+        | BmcState::Unsupported => state,
+    }
+}
+
+fn broadcast_shown_state(compositor: &dyn Compositor, state: BmcState, on_screen_setup: bool) {
+    if let Err(err) = compositor.broadcast_device_state(shown_state(state, on_screen_setup)) {
+        warn!(%err, "failed to signal device state to overlay");
+    }
+}
+
 /// Mirror bmc's device lifecycle to the device-info overlay
 /// and run the boot-time recovery policies the stable-26.02 `display_tasks` owned.
 ///
@@ -552,7 +572,9 @@ fn spawn_device_info_listener<T: BmcManager + 'static>(
     manager: Arc<T>,
     mut setup_rx: watch::Receiver<Option<InitSetupState>>,
     mut setup_ap_rx: watch::Receiver<bool>,
+    on_screen: OnScreenSetup,
 ) {
+    let mut on_screen_rx = on_screen.subscribe();
     tokio::spawn(async move {
         if manager
             .network_manager()
@@ -591,15 +613,17 @@ fn spawn_device_info_listener<T: BmcManager + 'static>(
                     .provisioning()
                     .device_state()
                     .await;
-                if let Err(err) = compositor.broadcast_device_state(state) {
-                    warn!(%err, "failed to signal device state to overlay");
-                }
+                on_screen.close_outside(state);
+                let on_screen_setup = on_screen_rx.borrow().is_some();
+                broadcast_shown_state(&*compositor, state, on_screen_setup);
                 // A newer transition supersedes one still resolving: its answer
                 // would describe an access point that has since changed.
                 if let Some(handle) = resolving.take() {
                     handle.abort();
                 }
-                if runs_setup_ap(state) {
+                // The on-screen setup runs without the access point,
+                // which would otherwise be given up on as one that never came up.
+                if runs_setup_ap(state) && !on_screen_setup {
                     resolving = Some(tokio::spawn(publish_access_point(
                         compositor.clone(),
                         manager.clone(),
@@ -630,10 +654,23 @@ fn spawn_device_info_listener<T: BmcManager + 'static>(
                     }
                     if completed {
                         let state = manager.network_manager().provisioning().device_state().await;
-                        if let Err(err) = compositor.broadcast_device_state(state) {
-                            warn!(%err, "failed to signal device state to overlay");
-                        }
+                        let on_screen_setup = on_screen_rx.borrow().is_some();
+                        broadcast_shown_state(&*compositor, state, on_screen_setup);
                     }
+                }
+                changed = on_screen_rx.changed() => {
+                    if changed.is_err() {
+                        break;
+                    }
+                    let staying_on = on_screen_rx
+                        .borrow()
+                        .as_ref()
+                        .and_then(|open| open.staying_on().map(str::to_owned));
+                    // First, so the screen knows it stays on the network by the time it opens.
+                    if let Err(err) = compositor.broadcast_staying_on(staying_on) {
+                        warn!(%err, "failed to signal the network stayed on to overlay");
+                    }
+                    setup_mode_changed = true;
                 }
             }
         }
@@ -998,6 +1035,13 @@ where
             config_handle.clone(),
             system_upgrade_service.clone(),
         );
+        // Before the listener's first pass, which would otherwise publish an access point.
+        if crate::initial_setup::first_setup_on_screen(&*manager).await
+            && initial_setup.open_first_setup().await
+        {
+            let setup = initial_setup.clone();
+            tokio::spawn(async move { setup.ready_station().await });
+        }
 
         spawn_device_info_listener(
             compositor.clone(),
@@ -1007,6 +1051,7 @@ where
                 .network_manager()
                 .provisioning()
                 .watch_setup_ap_active(),
+            initial_setup.on_screen_setup().clone(),
         );
         crate::wifi_setup::spawn_wifi_setup_handler(
             compositor.clone(),
@@ -1014,6 +1059,27 @@ where
             initial_setup.clone(),
         );
         crate::initial_setup::spawn_device_info_handler(compositor.clone(), initial_setup.clone());
+        if crate::wifi_autojoin::wifi_only(&*manager) {
+            let screen = compositor.clone();
+            let list_offered = move || screen.wifi_setup_offers_staying_on();
+            crate::wifi_autojoin::spawn(
+                manager.clone(),
+                initial_setup.clone(),
+                list_offered.clone(),
+            );
+            tokio::spawn(crate::initial_setup::keep_setup_reachable(
+                initial_setup.clone(),
+                list_offered,
+                crate::initial_setup::SCREEN_GRACE,
+                crate::initial_setup::SCREEN_POLL,
+            ));
+            crate::wifi_status::spawn_reporter(
+                compositor.clone(),
+                manager.clone(),
+                initial_setup.wifi_activity(),
+                initial_setup.join_lock(),
+            );
+        }
 
         let alarm_bus = AlarmBus::new();
 
@@ -1160,6 +1226,7 @@ where
             scenes_rx,
             system_manager.clone(),
             manager.clone(),
+            initial_setup.clone(),
             compositor.clone(),
             widget_store,
         );

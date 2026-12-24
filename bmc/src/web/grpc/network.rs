@@ -41,7 +41,7 @@ use super::intl::intl;
 use super::shared::{
     StatusExt as _, ToStatus, bad_request, missing_value, require_state, violation,
 };
-use crate::initial_setup::{WifiJoins, WifiSetupError};
+use crate::initial_setup::{JoinSource, WifiJoins, WifiSetupError};
 use crate::manager::{NetworkProtocolConfig, NetworkProtocolConfigStatic};
 use crate::{
     BmcManager,
@@ -238,7 +238,10 @@ where
         let config = try_into_wifi_network_config(&intl, request.to_owned_message())?;
         require_wifi(&intl, self.manager.network_manager())?;
 
-        let join = self.wifi_joins.join(config).or_status(&intl)?;
+        let join = self
+            .wifi_joins
+            .join(config, JoinSource::Web)
+            .or_status(&intl)?;
         join.await
             .map_err(|e| {
                 warn!("Wi-Fi join task failed: {e}");

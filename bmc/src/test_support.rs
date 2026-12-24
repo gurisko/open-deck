@@ -197,6 +197,12 @@ impl StubManager {
     pub(crate) fn on(self, platform: BosPlatform) -> Self {
         Self { platform, ..self }
     }
+
+    pub(crate) fn mock_network(&self) -> &bmc_net::mock::MockNetworkManager {
+        self.network
+            .as_ref()
+            .expect("BUG: the test built this stub with a network")
+    }
 }
 
 #[async_trait::async_trait]

@@ -105,6 +105,8 @@ pub(crate) struct RecordingCompositor {
     pub(crate) wifi_scans: Mutex<Vec<WifiScanAnswer>>,
     pub(crate) wifi_join_answers: Mutex<Vec<(WifiJoinId, WifiJoinAnswer)>>,
     pub(crate) wifi_setup_clients: Mutex<Vec<bool>>,
+    pub(crate) wifi_join_failures: Mutex<Vec<String>>,
+    pub(crate) staying_on: Mutex<Vec<Option<String>>>,
     pub(crate) access_points: Mutex<Vec<Option<AccessPointInfo>>>,
     alarm_messages: Mutex<Vec<AlarmMessage>>,
     alarm_management: Mutex<Option<tokio::sync::mpsc::UnboundedSender<AlarmManagementCommand>>>,
@@ -613,6 +615,14 @@ impl Compositor for RecordingCompositor {
         Ok(())
     }
 
+    fn broadcast_staying_on(&self, ssid: Option<String>) -> Result<(), CompositorError> {
+        self.staying_on
+            .lock()
+            .expect("BUG: recording compositor lock must not be poisoned")
+            .push(ssid);
+        Ok(())
+    }
+
     fn broadcast_wifi_setup_client(&self, joined: bool) -> Result<(), CompositorError> {
         self.wifi_setup_clients
             .lock()
@@ -809,6 +819,14 @@ impl Compositor for RecordingCompositor {
 
     fn shutdown(&self) -> Result<(), CompositorError> {
         self.shutdown_calls.fetch_add(1, Ordering::Relaxed);
+        Ok(())
+    }
+
+    fn broadcast_wifi_join_failed(&self, ssid: &str) -> Result<(), CompositorError> {
+        self.wifi_join_failures
+            .lock()
+            .expect("BUG: Wi-Fi join failure lock must not be poisoned")
+            .push(ssid.to_owned());
         Ok(())
     }
 
