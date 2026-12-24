@@ -296,13 +296,44 @@ pub enum ScreenEdge {
 
 /// A control request an overlay wants to send over `deck_settings_v1`. The
 /// framework drains these after `tick` and forwards them to the compositor.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SettingsRequest {
     SetBrightness(u8),
     SetVolume(u8),
     ToggleNightMode,
     Restart,
     ReconfigureWifi,
+    /// Forget the saved Wi-Fi network with this SSID.
+    ForgetWifi(String),
+    /// Join the saved Wi-Fi network with this SSID with its saved password.
+    JoinWifi(String),
+    /// Run auto-join's next attempt now.
+    RetryWifiNow,
+    /// Leave the setup hotspot for the saved networks.
+    StopWifiHotspot,
+    /// Stop the Wi-Fi join under way, the device going back to the network it was on.
+    StopWifiJoin,
+}
+
+/// What the device's Wi-Fi is doing, as bmc reports it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WifiState {
+    Connected,
+    Joining,
+    Retrying,
+    Offline,
+    Hotspot,
+    /// Offline, while an attempt someone asked for looks for a saved network in range.
+    Looking,
+}
+
+/// The device's Wi-Fi state, with the network it is about (empty when none)
+/// and, while retrying, the time until the next attempt.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WifiStatus {
+    pub state: WifiState,
+    pub ssid: String,
+    pub retry_in: std::time::Duration,
 }
 
 /// Decoded `deck_settings_v1` capability set: which optional controls this
@@ -433,6 +464,15 @@ pub enum WifiSetupRequest {
         security: WifiSecurity,
         password: Option<String>,
     },
+    /// Ask the device to start its setup access point.
+    /// Dropped when the compositor binds `deck_wifi_setup_v1` below version 2.
+    StartAccessPoint,
+    /// Leave the Wi-Fi setup, the device staying on its network.
+    /// Dropped when the compositor binds `deck_wifi_setup_v1` below version 2.
+    Close,
+    /// Stop the join under way, the device going back to the network it was on.
+    /// Dropped when the compositor binds `deck_wifi_setup_v1` below version 2.
+    StopJoin,
 }
 
 /// Keeps the password out of the logs a request is traced into.
@@ -441,6 +481,9 @@ impl std::fmt::Debug for WifiSetupRequest {
         let redacted = |password: &Option<String>| password.as_ref().map(|_| "<redacted>");
         match self {
             Self::Scan => f.write_str("Scan"),
+            Self::StartAccessPoint => f.write_str("StartAccessPoint"),
+            Self::Close => f.write_str("Close"),
+            Self::StopJoin => f.write_str("StopJoin"),
             Self::Connect {
                 ticket,
                 id,
@@ -799,6 +842,11 @@ pub(crate) enum WifiSetupEvent {
     SetupClient(bool),
     JoinAnswered(WifiJoinTicket, WifiJoinAnswer),
     ScanFailed,
+    /// The network of this scan with that id is a saved one.
+    Remembered(u32),
+    /// The network the device stays on while the screen is open,
+    /// `None` when it stays on none.
+    StayingOn(Option<String>),
 }
 
 impl WifiSetupEvent {
@@ -810,6 +858,8 @@ impl WifiSetupEvent {
             Self::SetupClient(joined) => overlay.on_wifi_setup_client(joined),
             Self::JoinAnswered(ticket, answer) => overlay.on_wifi_join_answered(ticket, answer),
             Self::ScanFailed => overlay.on_wifi_scan_failed(),
+            Self::Remembered(id) => overlay.on_wifi_network_remembered(WifiNetworkId::new(id)),
+            Self::StayingOn(ssid) => overlay.on_wifi_staying_on(ssid),
         }
     }
 }
@@ -1591,6 +1641,14 @@ pub trait SystemOverlay {
     /// no-op.
     fn on_wifi_ap(&mut self, _ssid: Option<&str>) {}
 
+    /// The device's Wi-Fi state: on bind once known and on every change.
+    /// Called before `tick`. Default: no-op.
+    fn on_wifi_status(&mut self, _status: WifiStatus) {}
+
+    /// One-shot notification that the join a `JoinWifi` request asked for, of `ssid`,
+    /// failed or did not start. Called after `on_wifi_status`, before `tick`. Default: no-op.
+    fn on_wifi_join_failed(&mut self, _ssid: &str) {}
+
     /// Preemption state reported by the compositor: `true` while a modal
     /// full-screen overlay (alarm, startup) is covering the scene, `false` once
     /// it clears. A transient overlay such as the settings-tray retracts on
@@ -1759,6 +1817,23 @@ pub trait SystemOverlay {
     ///
     /// Default: no-op.
     fn on_wifi_setup_client(&mut self, _joined: bool) {}
+
+    /// The network of the scan being delivered that `id` names is a saved one,
+    /// delivered before `tick`, after the scan's entries and before its `scan_done`.
+    ///
+    /// Sent only by a compositor that binds `deck_wifi_setup_v1` at version 2.
+    ///
+    /// Default: no-op.
+    fn on_wifi_network_remembered(&mut self, _id: WifiNetworkId) {}
+
+    /// The network the device stays on while the setup screen is open,
+    /// `None` when it stays on none, delivered before `tick`.
+    ///
+    /// Sent once on bind and again whenever it changes, `None` when the on-screen setup ends,
+    /// by a compositor that binds `deck_wifi_setup_v1` at version 2.
+    ///
+    /// Default: no-op.
+    fn on_wifi_staying_on(&mut self, _ssid: Option<String>) {}
 
     /// The answer to the join this overlay asked for with `ticket`, delivered before `tick`.
     /// Every join gets exactly one, and no other client's join answers it.

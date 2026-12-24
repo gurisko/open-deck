@@ -5,7 +5,7 @@
     SPDX-License-Identifier: MIT
   </copyright>
 
-  <interface name="deck_wifi_setup_v1" version="1">
+  <interface name="deck_wifi_setup_v1" version="2">
     <description summary="Deck on-screen Wi-Fi setup">
       Lets a system overlay set up the device's Wi-Fi from its own screen:
       scan for networks, join one,
@@ -108,9 +108,55 @@
       <arg name="encryption" type="uint" enum="encryption" summary="how the network is secured"/>
       <arg name="password" type="string" allow-null="true" summary="null for an open network"/>
     </request>
+
+    <request name="start_access_point" since="2">
+      <description summary="leave this screen for the setup access point">
+        Ask the device to start its setup access point,
+        the way a screen that cannot join a network itself would.
+        Meant for a device that stayed on its network (see staying_on),
+        so that setting it up from a phone is still one request away.
+      </description>
+    </request>
+
+    <request name="close" since="2">
+      <description summary="leave the Wi-Fi setup">
+        The user is done with the screen and wants the device to carry on
+        as it was, still on the network it stayed on.
+      </description>
+    </request>
+
+    <event name="remembered" since="2">
+      <description summary="a scanned network is a saved one">
+        Names a network event of the scan being sent,
+        sent after its network events and before its scan_done,
+        once for each network the device has saved.
+      </description>
+      <arg name="id" type="uint" summary="the id of a network event of this scan"/>
+    </event>
+
+    <event name="staying_on" since="2">
+      <description summary="the network the device stays on during setup">
+        Emitted once on bind and again whenever it changes.
+        The device stays connected to this network while the screen is open.
+        An empty name means it is not staying on a network,
+        as when the on-screen setup ends.
+      </description>
+      <arg name="ssid" type="string" summary="the network's name, empty for none"/>
+    </event>
+
+    <request name="stop_join" since="2">
+      <description summary="stop the join in progress">
+        Stop the join in progress and go back to the network the device was
+        on before, if any. A stopped join is no failure: its
+        deck_device_info_v1 setup_progress is idle, not wifi_connection_failed.
+        Ignored when no join runs.
+        A connect or connect_hidden while a join runs replaces that join
+        rather than being declined as busy.
+      </description>
+    </request>
   </interface>
 
-  <interface name="deck_wifi_join_v1" version="1">
+  <interface name="deck_wifi_join_v1" version="2">
     <description summary="the answer to one join">
       Created by connect or connect_hidden,
       it carries exactly one event, started or declined,

@@ -45,7 +45,7 @@ use bmc::compositor::{
     DeviceInfoCommand, InstallConfirmAnswer, InstalledWidgetItem, InstanceId, SceneLayout,
     SceneListItem, SceneManagementCommand, SceneOutcome, SceneTicket, SettingsCommand,
     SetupProgress, WidgetAction, WidgetInstanceKey, WidgetRegistration, WidgetReply,
-    WifiJoinAnswer, WifiJoinId, WifiScanAnswer, WifiSetupCommand,
+    WifiJoinAnswer, WifiJoinId, WifiScanAnswer, WifiSetupCommand, WifiStatus,
 };
 use bmc::manager::BmcState;
 use bmc_platform::TouchTransform;
@@ -80,7 +80,10 @@ use std::{
     num::NonZeroU64,
     os::fd::AsFd,
     path::{Path, PathBuf},
-    sync::{Arc, LazyLock, Mutex},
+    sync::{
+        Arc, LazyLock, Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
     thread,
     thread::JoinHandle,
     time::{Duration, Instant},
@@ -271,6 +274,7 @@ pub struct EglCompositor {
     scene_management_rx: Mutex<Option<mpsc::UnboundedReceiver<SceneManagementCommand>>>,
     wifi_setup_tx: mpsc::UnboundedSender<WifiSetupCommand>,
     wifi_setup_rx: Mutex<Option<mpsc::UnboundedReceiver<WifiSetupCommand>>>,
+    wifi_setup_offers_staying_on: Arc<AtomicBool>,
     device_info_tx: mpsc::UnboundedSender<DeviceInfoCommand>,
     device_info_rx: Mutex<Option<mpsc::UnboundedReceiver<DeviceInfoCommand>>>,
     thread_handle: Mutex<Option<JoinHandle<()>>>,
@@ -371,6 +375,7 @@ impl EglCompositor {
             scene_management_rx: Mutex::new(Some(scene_management_rx)),
             wifi_setup_tx,
             wifi_setup_rx: Mutex::new(Some(wifi_setup_rx)),
+            wifi_setup_offers_staying_on: Arc::new(AtomicBool::new(false)),
             device_info_tx,
             device_info_rx: Mutex::new(Some(device_info_rx)),
             thread_handle: Mutex::new(None),
@@ -431,6 +436,7 @@ impl EglCompositor {
         install_confirm_tx: mpsc::UnboundedSender<InstallConfirmAnswer>,
         scene_management_tx: mpsc::UnboundedSender<SceneManagementCommand>,
         wifi_setup_tx: mpsc::UnboundedSender<WifiSetupCommand>,
+        wifi_setup_offers_staying_on: Arc<AtomicBool>,
         device_info_tx: mpsc::UnboundedSender<DeviceInfoCommand>,
         status_rx: mpsc::UnboundedReceiver<WidgetReply>,
         active_scene_tx: watch::Sender<Option<ActiveScene>>,
@@ -515,6 +521,7 @@ impl EglCompositor {
             profile,
         );
         compositor_state.platform.system_version = system_version;
+        compositor_state.wifi_setup.offers_staying_on = wifi_setup_offers_staying_on;
         let listening_socket = try_init!(
             ListeningSocket::bind_auto("wayland", 0..33),
             "Failed to create Wayland socket"
@@ -2680,8 +2687,14 @@ fn handle_command(state: &mut AppState, cmd: CompositorCommand) {
         CompositorCommand::SetWifiAp { ssid } => {
             state.compositor.settings.set_wifi_ap(ssid);
         }
+        CompositorCommand::SetWifiStatus { status } => {
+            state.compositor.settings.set_wifi_status(status);
+        }
         CompositorCommand::WifiScan { answer } => {
             state.compositor.wifi_setup.scan(&answer);
+        }
+        CompositorCommand::SetStayingOn { ssid } => {
+            state.compositor.wifi_setup.set_staying_on(ssid);
         }
         CompositorCommand::SetWifiSetupClient { joined } => {
             state.compositor.wifi_setup.set_setup_client(joined);
@@ -2703,6 +2716,9 @@ fn handle_command(state: &mut AppState, cmd: CompositorCommand) {
         }
         CompositorCommand::RestartDeclined { reason } => {
             state.compositor.settings.restart_declined(reason);
+        }
+        CompositorCommand::WifiJoinFailed { ssid } => {
+            state.compositor.settings.wifi_join_failed(&ssid);
         }
         CompositorCommand::SetPackagesVersion { version } => {
             state.compositor.platform.set_packages_version(version);
@@ -2934,6 +2950,11 @@ fn process_protocol_events(state: &mut AppState) {
             SettingsAction::ToggleNightMode => SettingsCommand::ToggleNightMode,
             SettingsAction::Restart => SettingsCommand::Restart,
             SettingsAction::ReconfigureWifi => SettingsCommand::ReconfigureWifi,
+            SettingsAction::ForgetWifi(ssid) => SettingsCommand::ForgetWifi(ssid),
+            SettingsAction::JoinWifi(ssid) => SettingsCommand::JoinWifi(ssid),
+            SettingsAction::RetryWifiNow => SettingsCommand::RetryWifiNow,
+            SettingsAction::StopWifiHotspot => SettingsCommand::StopWifiHotspot,
+            SettingsAction::StopWifiJoin => SettingsCommand::StopWifiJoin,
         };
         if let Err(e) = state.settings_tx.send(cmd) {
             tracing::error!(
@@ -3077,6 +3098,7 @@ impl Compositor for EglCompositor {
         let install_confirm_tx = self.install_confirm_tx.clone();
         let scene_management_tx = self.scene_management_tx.clone();
         let wifi_setup_tx = self.wifi_setup_tx.clone();
+        let wifi_setup_offers_staying_on = Arc::clone(&self.wifi_setup_offers_staying_on);
         let device_info_tx = self.device_info_tx.clone();
         let status_rx = self
             .status_rx
@@ -3110,6 +3132,7 @@ impl Compositor for EglCompositor {
                     install_confirm_tx,
                     scene_management_tx,
                     wifi_setup_tx,
+                    wifi_setup_offers_staying_on,
                     device_info_tx,
                     status_rx,
                     active_scene_tx,
@@ -3285,10 +3308,34 @@ impl Compositor for EglCompositor {
             .map_err(|e| CompositorError::SendError(e.to_string()))
     }
 
+    fn broadcast_wifi_status(&self, status: WifiStatus) -> Result<(), CompositorError> {
+        self.command_tx
+            .send(CompositorCommand::SetWifiStatus { status })
+            .map_err(|e| CompositorError::SendError(e.to_string()))
+    }
+
+    fn broadcast_wifi_join_failed(&self, ssid: &str) -> Result<(), CompositorError> {
+        self.command_tx
+            .send(CompositorCommand::WifiJoinFailed {
+                ssid: ssid.to_owned(),
+            })
+            .map_err(|e| CompositorError::SendError(e.to_string()))
+    }
+
     fn broadcast_wifi_scan(&self, answer: WifiScanAnswer) -> Result<(), CompositorError> {
         self.command_tx
             .send(CompositorCommand::WifiScan { answer })
             .map_err(|e| CompositorError::SendError(e.to_string()))
+    }
+
+    fn broadcast_staying_on(&self, ssid: Option<String>) -> Result<(), CompositorError> {
+        self.command_tx
+            .send(CompositorCommand::SetStayingOn { ssid })
+            .map_err(|e| CompositorError::SendError(e.to_string()))
+    }
+
+    fn wifi_setup_offers_staying_on(&self) -> bool {
+        self.wifi_setup_offers_staying_on.load(Ordering::Relaxed)
     }
 
     fn broadcast_wifi_setup_client(&self, joined: bool) -> Result<(), CompositorError> {

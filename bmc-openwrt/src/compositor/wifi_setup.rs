@@ -25,6 +25,8 @@
 //! and holds each join's object until bmc answers it.
 
 use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use ::deck_wifi_setup_v1::server::deck_wifi_join_v1::{self, DeckWifiJoinV1};
 use ::deck_wifi_setup_v1::server::deck_wifi_setup_v1::{self, DeckWifiSetupV1};
@@ -32,6 +34,7 @@ use bmc::compositor::{
     WifiConnectDecline, WifiJoinAnswer, WifiJoinId, WifiScanAnswer, WifiSetupCommand,
 };
 use bmc_net_types::wifi::EncryptionType;
+use smithay::reexports::wayland_server::backend::ClientId;
 use smithay::reexports::wayland_server::{
     Client, DataInit, Dispatch, DisplayHandle, GlobalDispatch, New, Resource, WEnum,
 };
@@ -43,6 +46,11 @@ use super::wire_text::wire_text;
 pub struct WifiSetupState {
     pub resources: Vec<DeckWifiSetupV1>,
     pub setup_client: bool,
+    /// The network the device stays on, replayed to a client that binds later.
+    pub staying_on: Option<String>,
+    /// Whether any bound resource understands `staying_on`,
+    /// read by bmc off the compositor thread.
+    pub offers_staying_on: Arc<AtomicBool>,
     pub pending_commands: Vec<WifiSetupCommand>,
     joins: HashMap<WifiJoinId, DeckWifiJoinV1>,
     next_join: u64,
@@ -52,6 +60,15 @@ impl WifiSetupState {
     /// A client that vanishes without a `destroy` is reaped on the next emit.
     fn prune(&mut self) {
         self.resources.retain(Resource::is_alive);
+        self.publish_offers_staying_on();
+    }
+
+    fn publish_offers_staying_on(&self) {
+        let offers = self
+            .resources
+            .iter()
+            .any(|r| r.version() >= deck_wifi_setup_v1::EVT_STAYING_ON_SINCE);
+        self.offers_staying_on.store(offers, Ordering::Relaxed);
     }
 
     pub fn drain_commands(&mut self) -> Vec<WifiSetupCommand> {
@@ -73,6 +90,11 @@ impl WifiSetupState {
                             u32::from(entry.secured),
                         );
                     }
+                    if r.version() >= deck_wifi_setup_v1::EVT_REMEMBERED_SINCE {
+                        for entry in entries.iter().filter(|e| e.remembered) {
+                            r.remembered(entry.id);
+                        }
+                    }
                     r.scan_done();
                 }
                 WifiScanAnswer::Failed => r.scan_failed(),
@@ -89,6 +111,16 @@ impl WifiSetupState {
         for r in &self.resources {
             r.setup_client(u32::from(joined));
         }
+    }
+
+    /// Tell the clients that understand it which network the device stays on,
+    /// and the clients that bind later.
+    pub fn set_staying_on(&mut self, ssid: Option<String>) {
+        self.prune();
+        for r in &self.resources {
+            send_staying_on(r, ssid.as_deref());
+        }
+        self.staying_on = ssid;
     }
 
     fn hold_join(&mut self, join: DeckWifiJoinV1) -> WifiJoinId {
@@ -130,6 +162,12 @@ impl WifiSetupState {
     }
 }
 
+fn send_staying_on(resource: &DeckWifiSetupV1, ssid: Option<&str>) {
+    if resource.version() >= deck_wifi_setup_v1::EVT_STAYING_ON_SINCE {
+        resource.staying_on(wire_text(ssid.unwrap_or_default()));
+    }
+}
+
 fn decline_reason(reason: WifiConnectDecline) -> deck_wifi_join_v1::DeclineReason {
     use deck_wifi_join_v1::DeclineReason;
     match reason {
@@ -153,7 +191,9 @@ impl GlobalDispatch<DeckWifiSetupV1, ()> for CompositorState {
     ) {
         let resource = data_init.init(resource, ());
         resource.setup_client(u32::from(state.wifi_setup.setup_client));
+        send_staying_on(&resource, state.wifi_setup.staying_on.as_deref());
         state.wifi_setup.resources.push(resource);
+        state.wifi_setup.publish_offers_staying_on();
     }
 }
 
@@ -194,10 +234,11 @@ impl Dispatch<DeckWifiSetupV1, ()> for CompositorState {
                     password,
                 }
             }
-            deck_wifi_setup_v1::Request::Destroy => {
-                state.wifi_setup.resources.retain(|r| r != resource);
-                return;
-            }
+            deck_wifi_setup_v1::Request::StartAccessPoint => WifiSetupCommand::StartAccessPoint,
+            deck_wifi_setup_v1::Request::Close => WifiSetupCommand::Close,
+            deck_wifi_setup_v1::Request::StopJoin => WifiSetupCommand::StopJoin,
+            // `destroyed` drops the resource.
+            deck_wifi_setup_v1::Request::Destroy => return,
             // By opcode: a later request's `Debug` would print its arguments,
             // a secret among them.
             other => {
@@ -209,6 +250,13 @@ impl Dispatch<DeckWifiSetupV1, ()> for CompositorState {
             }
         };
         state.wifi_setup.pending_commands.push(command);
+    }
+
+    /// Also on a client that went away without a `destroy`,
+    /// whose screen no longer lists networks.
+    fn destroyed(state: &mut Self, _client: ClientId, resource: &DeckWifiSetupV1, (): &()) {
+        state.wifi_setup.resources.retain(|r| r != resource);
+        state.wifi_setup.publish_offers_staying_on();
     }
 }
 
@@ -280,6 +328,8 @@ mod bind_wire_test {
         ScanDone,
         SetupClient(u32),
         ScanFailed,
+        Remembered(u32),
+        StayingOn(String),
         /// The join the test tagged with this number started.
         Started(u32),
         /// The join the test tagged with this number was declined.
@@ -290,6 +340,7 @@ mod bind_wire_test {
         // How many times the global is bound.
         // Requests go out on the first bind.
         binds: usize,
+        version: u32,
         wifi_setup: Option<client_api::DeckWifiSetupV1>,
         heard: Vec<Heard>,
     }
@@ -311,7 +362,7 @@ mod bind_wire_test {
                 && interface == "deck_wifi_setup_v1"
             {
                 for _ in 0..state.binds {
-                    let bound = registry.bind(name, version.min(1), qh, ());
+                    let bound = registry.bind(name, version.min(state.version), qh, ());
                     state.wifi_setup.get_or_insert(bound);
                 }
             }
@@ -342,6 +393,8 @@ mod bind_wire_test {
                 client_api::Event::ScanDone => Heard::ScanDone,
                 client_api::Event::SetupClient { joined } => Heard::SetupClient(joined),
                 client_api::Event::ScanFailed => Heard::ScanFailed,
+                client_api::Event::Remembered { id } => Heard::Remembered(id),
+                client_api::Event::StayingOn { ssid } => Heard::StayingOn(ssid),
                 other => panic!("BUG: an event this test does not know: {other:?}"),
             });
         }
@@ -380,15 +433,21 @@ mod bind_wire_test {
         }
 
         fn bound_times(binds: usize) -> Self {
-            let mut wire = Self::advertised(binds);
+            let mut wire = Self::advertised(binds, 1);
             // What the binds replay is left for `hear`.
+            wire.send_requests();
+            wire
+        }
+
+        fn bound_at(version: u32) -> Self {
+            let mut wire = Self::advertised(1, version);
             wire.send_requests();
             wire
         }
 
         /// As [`Self::bound_times`], with the binds
         /// queued on the client but not yet sent.
-        fn advertised(binds: usize) -> Self {
+        fn advertised(binds: usize, version: u32) -> Self {
             let display: Display<CompositorState> =
                 Display::new().expect("BUG: test Wayland display should initialize");
             let compositor = CompositorState::new(
@@ -417,6 +476,7 @@ mod bind_wire_test {
                 queue,
                 client: TestClient {
                     binds,
+                    version,
                     wifi_setup: None,
                     heard: Vec::new(),
                 },
@@ -486,10 +546,160 @@ mod bind_wire_test {
 
     #[test]
     fn a_bind_learns_whether_a_client_has_joined() {
-        let mut wire = Wire::advertised(1);
+        let mut wire = Wire::advertised(1, 1);
         wire.compositor.wifi_setup.set_setup_client(true);
         wire.send_requests();
         assert_eq!(wire.hear(), [Heard::SetupClient(1)]);
+    }
+
+    fn entry(id: u32, ssid: &str, remembered: bool) -> WifiScanEntry {
+        WifiScanEntry {
+            id,
+            ssid: ssid.to_owned(),
+            signal_dbm: -50,
+            secured: true,
+            remembered,
+        }
+    }
+
+    #[test]
+    fn a_version_1_client_hears_neither_staying_on_nor_remembered() {
+        let mut wire = Wire::advertised(1, 1);
+        wire.compositor
+            .wifi_setup
+            .set_staying_on(Some("HomeNet".to_owned()));
+        wire.send_requests();
+        wire.compositor
+            .wifi_setup
+            .scan(&WifiScanAnswer::Found(vec![entry(3, "HomeNet", true)]));
+        assert_eq!(
+            wire.hear()
+                .into_iter()
+                .filter(|h| matches!(h, Heard::StayingOn(_) | Heard::Remembered(_)))
+                .collect::<Vec<_>>(),
+            []
+        );
+    }
+
+    #[test]
+    fn a_version_2_bind_learns_the_network_the_device_stays_on() {
+        let mut wire = Wire::advertised(1, 2);
+        wire.compositor
+            .wifi_setup
+            .set_staying_on(Some("HomeNet".to_owned()));
+        wire.send_requests();
+        assert_eq!(
+            wire.hear(),
+            [
+                Heard::SetupClient(0),
+                Heard::StayingOn("HomeNet".to_owned())
+            ]
+        );
+    }
+
+    #[test]
+    fn staying_on_cleared_is_announced_as_an_empty_name() {
+        let mut wire = Wire::bound_at(2);
+        wire.hear();
+        wire.compositor
+            .wifi_setup
+            .set_staying_on(Some("HomeNet".to_owned()));
+        wire.compositor.wifi_setup.set_staying_on(None);
+        assert_eq!(
+            wire.hear(),
+            [
+                Heard::StayingOn("HomeNet".to_owned()),
+                Heard::StayingOn(String::new())
+            ]
+        );
+    }
+
+    #[test]
+    fn remembered_networks_are_marked_between_the_entries_and_scan_done() {
+        let mut wire = Wire::bound_at(2);
+        wire.hear();
+        wire.compositor.wifi_setup.scan(&WifiScanAnswer::Found(vec![
+            entry(3, "HomeNet", true),
+            entry(4, "Cafe", false),
+            entry(5, "Office", true),
+        ]));
+        let heard: Vec<_> = wire
+            .hear()
+            .into_iter()
+            .map(|h| match h {
+                Heard::Network { id, .. } => format!("network {id}"),
+                Heard::Remembered(id) => format!("remembered {id}"),
+                Heard::ScanDone => "ScanDone".to_owned(),
+                other @ (Heard::SetupClient(_)
+                | Heard::ScanFailed
+                | Heard::StayingOn(_)
+                | Heard::Started(_)
+                | Heard::Declined(..)) => format!("{other:?}"),
+            })
+            .collect();
+        assert_eq!(
+            heard,
+            [
+                "network 3",
+                "network 4",
+                "network 5",
+                "remembered 3",
+                "remembered 5",
+                "ScanDone"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_staying_on_offer_follows_the_bound_version() {
+        let offered = |version| {
+            let wire = Wire::bound_at(version);
+            wire.compositor
+                .wifi_setup
+                .offers_staying_on
+                .load(std::sync::atomic::Ordering::Relaxed)
+        };
+        assert_eq!((offered(1), offered(2)), (false, true));
+    }
+
+    #[test]
+    fn a_client_gone_without_destroy_no_longer_offers_staying_on() {
+        let Wire {
+            mut display,
+            mut compositor,
+            conn,
+            queue,
+            client,
+        } = Wire::bound_at(2);
+        drop((client, queue, conn));
+
+        display
+            .dispatch_clients(&mut compositor)
+            .expect("BUG: a hung-up client is reaped, not an error");
+
+        assert!(
+            !compositor
+                .wifi_setup
+                .offers_staying_on
+                .load(std::sync::atomic::Ordering::Relaxed)
+        );
+    }
+
+    #[test]
+    fn the_new_requests_reach_bmc_as_commands() {
+        let mut wire = Wire::bound_at(2);
+        wire.wifi_setup().start_access_point();
+        wire.wifi_setup().close();
+        wire.wifi_setup().stop_join();
+        wire.send_requests();
+        assert_eq!(
+            wire.compositor.wifi_setup.drain_commands(),
+            [
+                WifiSetupCommand::StartAccessPoint,
+                WifiSetupCommand::Close,
+                WifiSetupCommand::StopJoin
+            ]
+        );
     }
 
     #[test]

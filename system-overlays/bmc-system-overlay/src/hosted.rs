@@ -189,6 +189,12 @@ impl HostedOverlay {
             if let Some(ap) = self.client.take_wifi_ap() {
                 self.overlay.on_wifi_ap(ap.as_deref());
             }
+            if let Some(status) = self.client.take_wifi_status() {
+                self.overlay.on_wifi_status(status);
+            }
+            if let Some(ssid) = self.client.take_wifi_join_failed() {
+                self.overlay.on_wifi_join_failed(&ssid);
+            }
             if let Some(v) = self.client.take_volume() {
                 self.overlay.on_volume(v);
             }

@@ -22,7 +22,7 @@ use bmc::compositor::{
     AccessPointInfo, AlarmListItem, AlarmOutcome, AlarmTicket, CompositorEvent, DeclineReason,
     InstalledWidgetItem, SceneCycling, SceneLayout, SceneListItem, SceneOutcome, SceneTicket,
     SetupProgress, UpgradeRunSnapshot, WidgetAction, WidgetInstanceKey, WidgetRegistration,
-    WifiJoinAnswer, WifiJoinId, WifiScanAnswer,
+    WifiJoinAnswer, WifiJoinId, WifiScanAnswer, WifiStatus,
 };
 use bmc::manager::BmcState;
 use bmc_widget_protocol::SettingUpdate;
@@ -71,8 +71,14 @@ pub enum CompositorCommand {
     SetWifiAp {
         ssid: Option<String>,
     },
+    SetWifiStatus {
+        status: WifiStatus,
+    },
     WifiScan {
         answer: WifiScanAnswer,
+    },
+    SetStayingOn {
+        ssid: Option<String>,
     },
     SetWifiSetupClient {
         joined: bool,
@@ -94,6 +100,9 @@ pub enum CompositorCommand {
     ClearUpgradeState,
     RestartDeclined {
         reason: DeclineReason,
+    },
+    WifiJoinFailed {
+        ssid: String,
     },
     SetPackagesVersion {
         version: Option<String>,

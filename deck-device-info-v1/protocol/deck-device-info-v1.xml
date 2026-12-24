@@ -110,6 +110,9 @@
         steps a client cannot derive from the other two events —
         unexpected_error, connecting_to_wifi and switching_uplink. The rest
         replay as idle, so a completed setup does not announce itself twice.
+
+        A transition to idle follows a join the user stopped,
+        which leaves the setup where it was before that join.
       </description>
       <arg name="state" type="uint" enum="setup_state" summary="current setup step"/>
       <arg name="wifi_ssid" type="string" summary="target SSID, empty unless connecting_to_wifi"/>

@@ -149,6 +149,9 @@ struct State {
         reason = "outer Option latches event-arrived; inner Option carries active/inactive SSID"
     )]
     pending_wifi_ap: Option<Option<String>>,
+    pending_wifi_status: Option<crate::overlay::WifiStatus>,
+    /// Set on a one-shot `wifi_join_failed` event: the network the failed join asked for.
+    pending_wifi_join_failed: Option<String>,
 
     /// Whether this overlay opted into `deck_alarm_v1` (its
     /// `SystemOverlay::uses_alarm`).
@@ -287,6 +290,8 @@ impl Default for State {
             pending_restart_declined: None,
             pending_preempted: None,
             pending_wifi_ap: None,
+            pending_wifi_status: None,
+            pending_wifi_join_failed: None,
             wants_alarm: false,
             alarm: None,
             pending_alarm_event: None,
@@ -923,6 +928,14 @@ impl LayerSurfaceClient {
         self.state.pending_wifi_ap.take()
     }
 
+    pub fn take_wifi_status(&mut self) -> Option<crate::overlay::WifiStatus> {
+        self.state.pending_wifi_status.take()
+    }
+
+    pub fn take_wifi_join_failed(&mut self) -> Option<String> {
+        self.state.pending_wifi_join_failed.take()
+    }
+
     pub fn take_alarm_event(&mut self) -> Option<AlarmEvent> {
         self.state.pending_alarm_event.take()
     }
@@ -1020,6 +1033,46 @@ impl LayerSurfaceClient {
                 tracing::warn!(?req, "dropping v2 settings request on a v1 compositor");
             }
             SettingsRequest::ReconfigureWifi => settings.reconfigure_wifi(),
+            SettingsRequest::ForgetWifi(ssid)
+                if settings.version() >= deck_settings_v1::REQ_FORGET_WIFI_SINCE =>
+            {
+                settings.forget_wifi(ssid);
+            }
+            SettingsRequest::ForgetWifi(_) => {
+                tracing::warn!("dropping forget_wifi on a compositor without it");
+            }
+            SettingsRequest::JoinWifi(ssid)
+                if settings.version() >= deck_settings_v1::REQ_JOIN_WIFI_SINCE =>
+            {
+                settings.join_wifi(ssid);
+            }
+            SettingsRequest::JoinWifi(_) => {
+                tracing::warn!("dropping join_wifi on a compositor without it");
+            }
+            SettingsRequest::RetryWifiNow
+                if settings.version() >= deck_settings_v1::REQ_RETRY_WIFI_NOW_SINCE =>
+            {
+                settings.retry_wifi_now();
+            }
+            SettingsRequest::RetryWifiNow => {
+                tracing::warn!("dropping retry_wifi_now on a compositor without it");
+            }
+            SettingsRequest::StopWifiHotspot
+                if settings.version() >= deck_settings_v1::REQ_STOP_WIFI_HOTSPOT_SINCE =>
+            {
+                settings.stop_wifi_hotspot();
+            }
+            SettingsRequest::StopWifiHotspot => {
+                tracing::warn!("dropping stop_wifi_hotspot on a compositor without it");
+            }
+            SettingsRequest::StopWifiJoin
+                if settings.version() >= deck_settings_v1::REQ_STOP_WIFI_JOIN_SINCE =>
+            {
+                settings.stop_wifi_join();
+            }
+            SettingsRequest::StopWifiJoin => {
+                tracing::warn!("dropping stop_wifi_join on a compositor without it");
+            }
         }
         self.flush()
     }
@@ -1167,6 +1220,26 @@ impl LayerSurfaceClient {
                 password,
             } => {
                 wifi_setup.connect_hidden(ssid, security, password, &qh, ticket);
+            }
+            WifiSetupRequest::StartAccessPoint
+                if wifi_setup.version() >= deck_wifi_setup_v1::REQ_START_ACCESS_POINT_SINCE =>
+            {
+                wifi_setup.start_access_point();
+            }
+            WifiSetupRequest::Close
+                if wifi_setup.version() >= deck_wifi_setup_v1::REQ_CLOSE_SINCE =>
+            {
+                wifi_setup.close();
+            }
+            WifiSetupRequest::StopJoin
+                if wifi_setup.version() >= deck_wifi_setup_v1::REQ_STOP_JOIN_SINCE =>
+            {
+                wifi_setup.stop_join();
+            }
+            WifiSetupRequest::StartAccessPoint
+            | WifiSetupRequest::Close
+            | WifiSetupRequest::StopJoin => {
+                tracing::debug!(?req, "deck_wifi_setup_v1 bound below the request's version");
             }
         }
         self.flush()
@@ -1343,7 +1416,7 @@ impl State {
                 self.screen_edge_manager = Some(manager);
             }
             "deck_settings_v1" if self.wants_settings => {
-                let settings = registry.bind::<DeckSettingsV1, _, _>(name, version.min(4), qh, ());
+                let settings = registry.bind::<DeckSettingsV1, _, _>(name, version.min(5), qh, ());
                 self.settings = Some(settings);
             }
             "deck_alarm_v1" if self.wants_alarm => {
@@ -1383,8 +1456,7 @@ impl State {
                 self.scene_management = Some(registry.bind(name, version.min(1), qh, ()));
             }
             "deck_wifi_setup_v1" if self.wants_wifi_setup => {
-                let wifi_setup =
-                    registry.bind::<DeckWifiSetupV1, _, _>(name, version.min(1), qh, ());
+                let wifi_setup = bind_wifi_setup(registry, name, version, qh);
                 self.wifi_setup = Some(wifi_setup);
                 self.pending_wifi_setup
                     .push(crate::overlay::WifiSetupEvent::Offered);
@@ -1506,6 +1578,30 @@ impl Dispatch<DeckSettingsV1, ()> for State {
             }
             deck_settings_v1::Event::Preempted { active } => {
                 state.pending_preempted = Some(active != 0);
+            }
+            deck_settings_v1::Event::WifiStatus {
+                state: wifi_state,
+                ssid,
+                retry_in,
+            } => {
+                use crate::overlay::WifiState;
+                let wifi_state = match wifi_state {
+                    WEnum::Value(deck_settings_v1::WifiState::Connected) => WifiState::Connected,
+                    WEnum::Value(deck_settings_v1::WifiState::Joining) => WifiState::Joining,
+                    WEnum::Value(deck_settings_v1::WifiState::Retrying) => WifiState::Retrying,
+                    WEnum::Value(deck_settings_v1::WifiState::Hotspot) => WifiState::Hotspot,
+                    WEnum::Value(deck_settings_v1::WifiState::Looking) => WifiState::Looking,
+                    // Offline, and any state a newer compositor adds.
+                    WEnum::Value(_) | WEnum::Unknown(_) => WifiState::Offline,
+                };
+                state.pending_wifi_status = Some(crate::overlay::WifiStatus {
+                    state: wifi_state,
+                    ssid,
+                    retry_in: std::time::Duration::from_secs(u64::from(retry_in)),
+                });
+            }
+            deck_settings_v1::Event::WifiJoinFailed { ssid } => {
+                state.pending_wifi_join_failed = Some(ssid);
             }
             other => tracing::debug!(?other, "unhandled deck_settings_v1 event"),
         }
@@ -2166,6 +2262,21 @@ impl State {
     }
 }
 
+/// Bound at the newest version both sides know, which gates what is sent and understood.
+fn bind_wifi_setup(
+    registry: &wl_registry::WlRegistry,
+    name: u32,
+    version: u32,
+    qh: &QueueHandle<State>,
+) -> DeckWifiSetupV1 {
+    registry.bind(
+        name,
+        version.min(DeckWifiSetupV1::interface().version),
+        qh,
+        (),
+    )
+}
+
 impl Dispatch<DeckWifiSetupV1, ()> for State {
     fn event(
         state: &mut Self,
@@ -2231,6 +2342,10 @@ impl State {
             }),
             deck_wifi_setup_v1::Event::ScanDone => WifiSetupEvent::ScanDone,
             deck_wifi_setup_v1::Event::ScanFailed => WifiSetupEvent::ScanFailed,
+            deck_wifi_setup_v1::Event::Remembered { id } => WifiSetupEvent::Remembered(id),
+            deck_wifi_setup_v1::Event::StayingOn { ssid } => {
+                WifiSetupEvent::StayingOn((!ssid.is_empty()).then_some(ssid))
+            }
             deck_wifi_setup_v1::Event::SetupClient { joined } => {
                 WifiSetupEvent::SetupClient(joined != 0)
             }
@@ -2667,6 +2782,32 @@ mod tests {
                 entry(1, "Cafe"),
                 WifiSetupEvent::ScanDone,
                 WifiSetupEvent::ScanFailed,
+            ]
+        );
+    }
+
+    #[test]
+    fn remembered_and_staying_on_are_queued_an_empty_name_as_none() {
+        use crate::overlay::WifiSetupEvent;
+        use ::deck_wifi_setup_v1::client::deck_wifi_setup_v1::Event;
+        let mut state = State::default();
+        for event in [
+            Event::Remembered { id: 4 },
+            Event::StayingOn {
+                ssid: "Home".to_owned(),
+            },
+            Event::StayingOn {
+                ssid: String::new(),
+            },
+        ] {
+            state.note_wifi_setup_event(event);
+        }
+        assert_eq!(
+            state.pending_wifi_setup,
+            [
+                WifiSetupEvent::Remembered(4),
+                WifiSetupEvent::StayingOn(Some("Home".to_owned())),
+                WifiSetupEvent::StayingOn(None),
             ]
         );
     }
