@@ -20,6 +20,7 @@
 // of such proprietary license or if you have any other questions, please
 // contact us at opensource@braiins.com.
 
+use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr};
 use std::sync::{Arc, Mutex};
 
@@ -33,7 +34,7 @@ use tokio::sync::{Notify, broadcast};
 
 use crate::openwrt::SetupApOwner;
 use crate::provisioning::{MockProvisioningState, ProvisioningState};
-use crate::{NetworkConfig, NetworkManager, SetupApClient, WifiControl};
+use crate::{JoinCancel, JoinCancelled, NetworkConfig, NetworkManager, SetupApClient, WifiControl};
 
 /// What reading the mock's setup AP client gives while the AP is up.
 #[derive(Debug, Clone, Copy)]
@@ -55,11 +56,13 @@ pub struct MockNetworkManager {
     /// Whether a join fails, as one with a wrong password does:
     /// [`WifiControl::wifi_save_and_connect`] and [`WifiControl::wifi_initial_setup`] alike.
     join_fails: bool,
-    /// Holds every [`WifiControl::wifi_save_and_connect`] until notified,
-    /// so a test can act while a join is in flight.
+    /// Holds every [`WifiControl::wifi_save_and_connect`] and [`WifiControl::wifi_initial_setup`]
+    /// until notified, so a test can act while a join is in flight.
     join_gate: Option<Arc<Notify>>,
-    /// What [`WifiControl::saved_networks`] reports; empty unless seeded.
+    /// What [`WifiControl::saved_networks`] reports; empty unless seeded or joined.
     saved_networks: Mutex<Vec<WifiStatus>>,
+    /// The password and encryption each saved network joins with.
+    saved_credentials: Mutex<HashMap<String, (Option<String>, EncryptionType)>>,
     wifi_enabled: Mutex<bool>,
     wifi_event_sender: broadcast::Sender<WifiEvent>,
     provisioning: MockProvisioningState,
@@ -116,6 +119,7 @@ impl Default for MockNetworkManager {
             join_fails: false,
             join_gate: None,
             saved_networks: Mutex::new(Vec::new()),
+            saved_credentials: Mutex::new(HashMap::new()),
             wifi_enabled: Mutex::new(true),
             wifi_event_sender: broadcast::channel(WIFI_EVENTS_CAPACITY).0,
             provisioning: MockProvisioningState::default(),
@@ -155,6 +159,43 @@ impl MockNetworkManager {
         self
     }
 
+    /// Saves `ssid` as the enabled station network and every other as disabled,
+    /// as a successful join leaves the real drivers' configuration.
+    fn remember(&self, ssid: &str, password: Option<String>, encryption: EncryptionType) {
+        let mut saved = lock(&self.saved_networks);
+        for status in saved.iter_mut() {
+            status.enabled = false;
+        }
+        saved.retain(|status| {
+            status
+                .configuration
+                .as_ref()
+                .is_none_or(|config| config.ssid != ssid)
+        });
+        saved.push(WifiStatus {
+            enabled: true,
+            configuration: Some(WifiConfiguration {
+                mode: WifiMode::Station,
+                ssid: ssid.to_owned(),
+                encryption_type: encryption,
+            }),
+            sta_link_state: None,
+        });
+        lock(&self.saved_credentials).insert(ssid.to_owned(), (password, encryption));
+    }
+
+    /// Waits for the join gate, if any, unless the join is cancelled first.
+    async fn wait_for_network(&self, cancel: &JoinCancel) -> Result<(), JoinCancelled> {
+        let Some(gate) = &self.join_gate else {
+            return Ok(());
+        };
+        tokio::select! {
+            biased;
+            how = cancel.cancelled() => Err(JoinCancelled(how)),
+            () = gate.notified() => Ok(()),
+        }
+    }
+
     /// Makes every join fail.
     /// [`WifiControl::wifi_save_and_connect`] keeps the station it had,
     /// as the real drivers do, and [`WifiControl::wifi_initial_setup`]
@@ -167,8 +208,9 @@ impl MockNetworkManager {
         }
     }
 
-    /// Makes every [`WifiControl::wifi_save_and_connect`] wait for `gate`
-    /// before it finishes, as a real join waits on the radio.
+    /// Makes every [`WifiControl::wifi_save_and_connect`] and [`WifiControl::wifi_initial_setup`]
+    /// wait for `gate` before it finishes, as a real join waits on the radio.
+    /// A join cancelled meanwhile ends there, leaving the station as it was, as the real drivers do.
     #[must_use]
     pub fn with_join_gate(self, gate: Arc<Notify>) -> Self {
         Self {
@@ -328,6 +370,39 @@ impl WifiControl for MockNetworkManager {
         Ok(lock(&self.saved_networks).clone())
     }
 
+    async fn saved_network_config(&self, ssid: &str) -> anyhow::Result<Option<WifiNetworkConfig>> {
+        let saved = lock(&self.saved_networks).iter().any(|status| {
+            status
+                .configuration
+                .as_ref()
+                .is_some_and(|config| config.ssid == ssid)
+        });
+        let (password, encryption) = lock(&self.saved_credentials)
+            .get(ssid)
+            .cloned()
+            .unwrap_or((None, EncryptionType::None));
+        Ok(saved.then(|| WifiNetworkConfig {
+            ssid: ssid.to_owned(),
+            password,
+            encryption,
+        }))
+    }
+
+    async fn forget_network(&self, ssid: &str) -> anyhow::Result<()> {
+        lock(&self.saved_networks).retain(|status| {
+            status
+                .configuration
+                .as_ref()
+                .is_none_or(|config| config.ssid != ssid)
+        });
+        lock(&self.saved_credentials).remove(ssid);
+        let mut connected = lock(&self.connected_wifi);
+        if connected.as_ref().is_some_and(|config| config.ssid == ssid) {
+            *connected = None;
+        }
+        Ok(())
+    }
+
     async fn ap_ssid(&self) -> Option<String> {
         Some("MockAP".to_owned())
     }
@@ -343,13 +418,13 @@ impl WifiControl for MockNetworkManager {
         ssid: String,
         password: Option<String>,
         encryption: EncryptionType,
+        cancel: JoinCancel,
     ) -> anyhow::Result<()> {
-        if let Some(gate) = &self.join_gate {
-            gate.notified().await;
-        }
+        self.wait_for_network(&cancel).await?;
         if self.join_fails {
             anyhow::bail!("mock join to {ssid} failed");
         }
+        self.remember(&ssid, password.clone(), encryption);
         *lock(&self.connected_wifi) = Some(WifiNetworkConfig {
             ssid,
             password,
@@ -371,7 +446,14 @@ impl WifiControl for MockNetworkManager {
         Ok(())
     }
 
-    async fn wifi_initial_setup(&self, config: WifiNetworkConfig) -> Result<(), InitialSetupError> {
+    async fn wifi_initial_setup(
+        &self,
+        config: WifiNetworkConfig,
+        cancel: JoinCancel,
+    ) -> Result<(), InitialSetupError> {
+        if let Err(JoinCancelled(how)) = self.wait_for_network(&cancel).await {
+            return Err(InitialSetupError::Cancelled(how));
+        }
         if self.join_fails {
             return Err(InitialSetupError::WifiConnectionFailure(format!(
                 "mock join to {} failed",
@@ -452,6 +534,7 @@ impl NetworkManager for MockNetworkManager {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::JoinStop;
     use bmc_net_types::network::BmcState;
 
     fn block_on<F: std::future::Future>(future: F) -> F::Output {
@@ -466,14 +549,81 @@ mod tests {
         block_on(async {
             let mock = MockNetworkManager::with_provisioning(true, false).with_failing_join();
             let joined = mock
-                .wifi_initial_setup(WifiNetworkConfig {
-                    ssid: "Home".to_owned(),
-                    password: Some("pass".to_owned()),
-                    encryption: EncryptionType::Wpa2,
-                })
+                .wifi_initial_setup(
+                    WifiNetworkConfig {
+                        ssid: "Home".to_owned(),
+                        password: Some("pass".to_owned()),
+                        encryption: EncryptionType::Wpa2,
+                    },
+                    JoinCancel::never(),
+                )
                 .await;
             assert!(
                 matches!(joined, Err(InitialSetupError::WifiConnectionFailure(_))),
+                "{joined:?}"
+            );
+            assert_eq!(
+                mock.provisioning().device_state().await,
+                BmcState::FactoryDefault
+            );
+        });
+    }
+
+    /// Asks `mock` to join Office, cancelled `how` while the join waits for its network.
+    async fn office_cancelled(mock: &MockNetworkManager, how: JoinStop) -> anyhow::Result<()> {
+        let (canceller, cancel) = JoinCancel::new();
+        let joining = mock.wifi_save_and_connect(
+            "Office".to_owned(),
+            Some("wrong".to_owned()),
+            EncryptionType::Wpa2,
+            cancel,
+        );
+        let cancelling = async {
+            tokio::task::yield_now().await;
+            canceller.cancel(how);
+        };
+        tokio::join!(joining, cancelling).0
+    }
+
+    #[test]
+    fn a_join_cancelled_while_it_waits_ends_cancelled() {
+        block_on(async {
+            for how in [JoinStop::Stop, JoinStop::Switch] {
+                let mock = MockNetworkManager::default().with_join_gate(Arc::default());
+                let joined = office_cancelled(&mock, how).await;
+                let err = joined.expect_err("a cancelled join is no success");
+                assert_eq!(JoinCancelled::of(&err), Some(how));
+            }
+        });
+    }
+
+    #[test]
+    fn a_join_cancelled_while_it_waits_remembers_nothing() {
+        block_on(async {
+            let mock = MockNetworkManager::default()
+                .with_saved_station("Home")
+                .with_join_gate(Arc::default());
+            let _ = office_cancelled(&mock, JoinStop::Stop).await;
+            let saved = mock.saved_network_config("Office").await;
+            assert!(matches!(saved, Ok(None)), "{saved:?}");
+        });
+    }
+
+    #[test]
+    fn a_first_join_cancelled_while_it_waits_stays_in_the_setup() {
+        block_on(async {
+            let mock =
+                MockNetworkManager::with_provisioning(true, false).with_join_gate(Arc::default());
+            let (canceller, cancel) = JoinCancel::new();
+            canceller.cancel(JoinStop::Stop);
+            let config = WifiNetworkConfig {
+                ssid: "Home".to_owned(),
+                password: None,
+                encryption: EncryptionType::None,
+            };
+            let joined = mock.wifi_initial_setup(config, cancel).await;
+            assert!(
+                matches!(joined, Err(InitialSetupError::Cancelled(JoinStop::Stop))),
                 "{joined:?}"
             );
             assert_eq!(

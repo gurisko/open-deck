@@ -34,14 +34,15 @@ use tokio::task::JoinHandle;
 use tokio::time::{self, Duration, Instant, MissedTickBehavior};
 use wl_nl80211::Nl80211Handle;
 
+use super::join::{JoinCancel, JoinCancelled, Rollback, Waited, settle, wait_or_cancel};
 use super::uci::{
     HtMode, SavedStation, UciHelper, map_uci_iface_to_wifi_status, pick_reported_status,
 };
 use super::utils::{
     ATTEMPTS_TO_ACTIVATE_AP, ATTEMPTS_TO_GET_IP, CommandUtils, WifiCommand, WifiUtils,
-    filter_empty_ssid, filter_unsupported_enc, mark_connected, station_authorized_on,
-    wait_for_interface_up, wait_for_network_ip_address, wait_for_station_authorized,
-    wait_for_wireless_config,
+    filter_empty_ssid, filter_unsupported_enc, has_ipv4_address, mark_connected,
+    station_authorized_on, station_dump_on, wait_for_address, wait_for_interface_up,
+    wait_for_station_authorized, wait_for_wireless_config,
 };
 use super::{SharedCache, WifiDriver};
 use crate::WIRELESS_CONFIG_FILE_PATH;
@@ -128,29 +129,135 @@ impl OpenwrtWifiManager {
         uci.save_changes().await
     }
 
-    /// After a failed join, put back the station that was active before,
+    /// After a join that did not end on its network, save the station that was active before
+    /// back as the enabled one, and with `bring_up` put it back on the air and wait for it,
     /// so a typo in an SSID or a password does not leave the device offline.
-    /// Errors are logged: the caller reports the join failure itself.
-    async fn restore_station(&self, previous: Option<SavedStation>, attempted: &str) {
+    /// A join replacing this one ends that wait: it reconfigures the radio itself.
+    /// Errors are logged: the caller reports how the join ended itself.
+    async fn restore_station(
+        &self,
+        previous: Option<SavedStation>,
+        attempted: &str,
+        bring_up: bool,
+        cancel: &JoinCancel,
+    ) {
         let Some(previous) = previous else {
             return;
         };
         let previous_ssid = previous.ssid().to_owned();
-        let restored = async {
-            let uci = UciHelper::new(&self.wlan_dev_syspath);
+        let uci = UciHelper::new(&self.wlan_dev_syspath);
+        let saved = async {
             uci.restore_station(previous).await?;
-            uci.save_changes().await?;
-            self.enable_radio(true).await
+            uci.save_changes().await
         }
         .await;
-        match restored {
-            Ok(()) => {
-                warn!("Joining {attempted} failed; restored the previous station {previous_ssid}");
-            }
-            Err(e) => warn!(
-                "Joining {attempted} failed and the previous station {previous_ssid} could not be restored: {e:#}"
-            ),
+        let restored = match saved {
+            Ok(()) if bring_up => self.enable_radio(true).await,
+            restored => restored,
+        };
+        if let Err(e) = restored {
+            warn!(
+                "Leaving {attempted}, the previous station {previous_ssid} could not be restored: {e:#}"
+            );
+            return;
         }
+        if !bring_up {
+            debug!(
+                "Leaving {attempted} for another join; saved the previous station {previous_ssid} back"
+            );
+            return;
+        }
+        // Any session counts: the attempt's reload already ended the one from before it.
+        tokio::select! {
+            () = cancel.switched() => {
+                debug!("Another join replaces the restore of {previous_ssid}");
+            }
+            joined = self.wait_until_joined(&previous_ssid, None) => match joined {
+                Ok(()) => warn!("Left {attempted}; restored the previous station {previous_ssid}"),
+                Err(e) => warn!(
+                    "Left {attempted}; the previous station {previous_ssid} is configured again but not back on its network: {e:#}"
+                ),
+            },
+        }
+    }
+
+    /// Joins `ssid`, putting back the station from before where the join fails or is stopped.
+    async fn join_station(
+        &self,
+        ssid: String,
+        password: Option<String>,
+        encryption: EncryptionType,
+        cancel: JoinCancel,
+    ) -> Result<()> {
+        if let Some(how) = cancel.stopped() {
+            return Err(JoinCancelled(how).into());
+        }
+        let uci = UciHelper::new(&self.wlan_dev_syspath);
+        // Remember the station we are leaving so a failed join can put it back,
+        // and the section the attempt overwrites, so a wrong password is not remembered.
+        let previous = uci.saved_station().await;
+        let attempted_before = uci.station(&ssid).await?;
+        let unchanged = previous
+            .as_ref()
+            .is_some_and(|saved| saved.matches(&ssid, password.as_deref(), encryption));
+        if unchanged && self.station_authorized_now(&ssid).await {
+            debug!("The station is already joined to {ssid} with this config");
+            return match wait_or_cancel(self.wait_until_joined(&ssid, None), &cancel).await {
+                Waited::Joined => Ok(()),
+                Waited::Failed(e) => Err(e),
+                Waited::Cancelled(how) => Err(JoinCancelled(how).into()),
+            };
+        }
+        self.configure_wifi_iface(WifiMode::Station, ssid.clone(), password, encryption)
+            .await?;
+        let reloaded_at = Instant::now();
+        self.enable_radio(true).await?;
+        // Rewriting an unchanged config may not re-associate, so a session from
+        // before the reload is the one asked for; otherwise it is the one the reload ends.
+        let since = (!unchanged).then_some(reloaded_at);
+        let waited = wait_or_cancel(self.wait_until_joined(&ssid, since), &cancel).await;
+        let rollback = StationRollback {
+            manager: self,
+            attempted: &ssid,
+            attempted_before,
+            previous,
+            cancel: &cancel,
+        };
+        settle(waited, &rollback).await
+    }
+
+    async fn station_authorized_now(&self, ssid: &str) -> bool {
+        match WifiUtils::get_device_by_syspath(&self.wlan_dev_syspath).await {
+            Ok(device) => station_authorized_on(&device, ssid).await,
+            Err(_) => false,
+        }
+    }
+
+    /// Waits until the station is authorized on `ssid` and holds an address.
+    /// The netdev is looked up on every poll: a reload of this USB radio
+    /// removes it for seconds and brings it back under a new name.
+    async fn wait_until_joined(&self, ssid: &str, since: Option<Instant>) -> Result<()> {
+        let syspath = self.wlan_dev_syspath.as_str();
+        wait_for_station_authorized(
+            || async move {
+                let device = WifiUtils::get_device_by_syspath(syspath).await.ok()?;
+                station_dump_on(&device, ssid).await
+            },
+            ssid,
+            ATTEMPTS_TO_GET_IP,
+            since,
+        )
+        .await?;
+        wait_for_address(
+            || async move {
+                match WifiUtils::get_device_by_syspath(syspath).await {
+                    Ok(device) => has_ipv4_address(device).await,
+                    Err(_) => false,
+                }
+            },
+            ATTEMPTS_TO_GET_IP,
+        )
+        .await
     }
 
     async fn configure_radio_for_ap(&self) -> Result<(), anyhow::Error> {
@@ -275,33 +382,32 @@ impl WifiDriver for OpenwrtWifiManager {
         ssid: String,
         password: Option<String>,
         encryption: EncryptionType,
+        cancel: JoinCancel,
     ) -> Result<()> {
-        let device = WifiUtils::get_device_by_syspath(&self.wlan_dev_syspath).await?;
-        // Remember the station we are leaving so a failed join can put it back.
-        let previous = UciHelper::new(&self.wlan_dev_syspath).saved_station().await;
-        // Rewriting an unchanged config may not re-associate,
-        // and the join waits for a session begun after the reload.
-        if previous
-            .as_ref()
-            .is_some_and(|saved| saved.matches(&ssid, password.as_deref(), encryption))
-            && station_authorized_on(&device, &ssid).await
-        {
-            debug!("{device} is already joined to {ssid} with this config");
-            return wait_for_network_ip_address(&device, ATTEMPTS_TO_GET_IP).await;
-        }
-        self.configure_wifi_iface(WifiMode::Station, ssid.clone(), password, encryption)
-            .await?;
-        let reloaded_at = Instant::now();
-        self.enable_radio(true).await?;
+        let joined = self.join_station(ssid, password, encryption, cancel).await;
+        // A status read during the join or the restore would otherwise be served for seconds after it.
+        self.wifi_status_cache.lock().await.clear();
+        joined
+    }
 
-        let joined = async {
-            wait_for_station_authorized(&device, &ssid, ATTEMPTS_TO_GET_IP, reloaded_at).await?;
-            wait_for_network_ip_address(&device, ATTEMPTS_TO_GET_IP).await
-        }
-        .await;
-        if let Err(e) = joined {
-            self.restore_station(previous, &ssid).await;
-            return Err(e);
+    async fn station_credentials(
+        &self,
+        ssid: &str,
+    ) -> Result<Option<(Option<String>, EncryptionType)>> {
+        let uci = UciHelper::new(&self.wlan_dev_syspath);
+        Ok(uci
+            .station(ssid)
+            .await?
+            .map(|station| station.credentials()))
+    }
+
+    async fn forget_station(&self, ssid: &str) -> Result<()> {
+        let uci = UciHelper::new(&self.wlan_dev_syspath);
+        let was_enabled = uci.forget_station(ssid).await?;
+        uci.save_changes().await?;
+        self.wifi_status_cache.lock().await.clear();
+        if was_enabled {
+            WifiCommand::reload().await?;
         }
         Ok(())
     }
@@ -338,8 +444,16 @@ impl WifiDriver for OpenwrtWifiManager {
             .await
     }
 
-    async fn reset_config(&self) -> Result<()> {
-        debug!("Removing wireless config");
+    async fn reset_config(&self, keep_stations: bool) -> Result<()> {
+        let kept = if keep_stations {
+            UciHelper::new(&self.wlan_dev_syspath).stations().await?
+        } else {
+            Vec::new()
+        };
+        debug!(
+            "Removing wireless config, keeping {} saved stations",
+            kept.len()
+        );
         match tokio::fs::remove_file(WIRELESS_CONFIG_FILE_PATH).await {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -348,7 +462,44 @@ impl WifiDriver for OpenwrtWifiManager {
             Err(e) => bail!("Unable to remove wireless config: {e}"),
         }
         WifiCommand::config().await?;
-        wait_for_wireless_config().await
+        wait_for_wireless_config().await?;
+        let uci = UciHelper::new(&self.wlan_dev_syspath);
+        uci.add_stations(kept).await?;
+        uci.save_changes().await
+    }
+}
+
+/// What undoes a join of `attempted` on this radio.
+struct StationRollback<'a> {
+    manager: &'a OpenwrtWifiManager,
+    attempted: &'a str,
+    /// The attempted network's saved section before the join wrote it, `None` where it had none.
+    attempted_before: Option<SavedStation>,
+    /// The station the join left.
+    previous: Option<SavedStation>,
+    cancel: &'a JoinCancel,
+}
+
+impl Rollback for StationRollback<'_> {
+    async fn put_back(&self) {
+        let put_back = async {
+            let uci = UciHelper::new(&self.manager.wlan_dev_syspath);
+            uci.put_back_station(self.attempted, self.attempted_before.clone())
+                .await?;
+            uci.save_changes().await
+        };
+        if let Err(e) = put_back.await {
+            warn!(
+                "Cannot put back the saved {} after leaving its join: {e:#}",
+                self.attempted
+            );
+        }
+    }
+
+    async fn restore(&self, bring_up: bool) {
+        self.manager
+            .restore_station(self.previous.clone(), self.attempted, bring_up, self.cancel)
+            .await;
     }
 }
 

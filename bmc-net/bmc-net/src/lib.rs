@@ -41,6 +41,8 @@ use async_trait::async_trait;
 use get_if_addrs::{IfAddr, Interface};
 use tokio::sync::Notify;
 
+pub use bmc_net_drv::wifi::join::{JoinCancel, JoinCancelled, JoinCanceller, JoinStop};
+
 pub mod buildroot;
 mod command;
 pub mod mock;
@@ -197,6 +199,12 @@ pub trait WifiControl: Send + Sync + std::fmt::Debug {
     async fn status(&self) -> anyhow::Result<WifiData>;
     /// Status of every saved WiFi network.
     async fn saved_networks(&self) -> anyhow::Result<Vec<WifiStatus>>;
+    /// What joins the saved station network `ssid` again,
+    /// `None` when the device does not remember it.
+    async fn saved_network_config(&self, ssid: &str) -> anyhow::Result<Option<WifiNetworkConfig>>;
+    /// Deletes the saved station network `ssid` and its password.
+    /// Forgetting the network the device is on disconnects it.
+    async fn forget_network(&self, ssid: &str) -> anyhow::Result<()>;
     /// SSID of the access point the device is currently advertising, or `None`
     /// when no AP is up.
     ///
@@ -210,11 +218,14 @@ pub trait WifiControl: Send + Sync + std::fmt::Debug {
     /// SSID the device currently advertises (AP) or is joined to (station).
     async fn ssid(&self) -> anyhow::Result<String>;
     /// Saves the given credentials and connects to the network in station mode.
+    /// A join `cancel` stops while it waits for the network is undone as a failed one is,
+    /// and ends in [`JoinCancelled`].
     async fn wifi_save_and_connect(
         &self,
         ssid: String,
         password: Option<String>,
         encryption: EncryptionType,
+        cancel: JoinCancel,
     ) -> anyhow::Result<()>;
     /// Enables or disables the WiFi radio.
     async fn set_wifi_enabled(&self, enable: bool) -> anyhow::Result<()>;
@@ -227,7 +238,12 @@ pub trait WifiControl: Send + Sync + std::fmt::Debug {
     /// [`init_wifi_ap`]: WifiControl::init_wifi_ap
     async fn stop_wifi_ap(&self) -> anyhow::Result<()>;
     /// Runs first-time WiFi setup with the supplied credentials.
-    async fn wifi_initial_setup(&self, config: WifiNetworkConfig) -> Result<(), InitialSetupError>;
+    /// A join `cancel` stops ends in [`InitialSetupError::Cancelled`].
+    async fn wifi_initial_setup(
+        &self,
+        config: WifiNetworkConfig,
+        cancel: JoinCancel,
+    ) -> Result<(), InitialSetupError>;
     /// Reverts to the initial setup AP (only valid while factory-default).
     async fn revert_to_initial_setup(&self) -> Result<(), InitialSetupError>;
     /// Enters WiFi-reconfiguration mode (setup AP + captive portal).

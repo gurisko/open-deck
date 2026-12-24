@@ -64,7 +64,7 @@ pub(crate) async fn wait_for_interface_up(interface: &str, attempts: u8) -> Resu
     bail!("{interface} did not come up with an address")
 }
 
-/// How many times [`wait_for_network_ip_address`] polls before giving up.
+/// How many times each phase of a join's wait polls before giving up.
 pub(crate) const ATTEMPTS_TO_GET_IP: u8 = 30;
 /// How many times the AP-activation waits poll before giving up.
 pub(crate) const ATTEMPTS_TO_ACTIVATE_AP: u8 = 20;
@@ -77,33 +77,6 @@ const WIRELESS_CONFIG_GET_ATTEMPTS: u8 = 20;
 /// The default OpenWRT `/etc/config/wireless` is always at least this large, so
 /// a smaller file means the (asynchronous) write is still in progress.
 const WIRELESS_CONFIG_MIN_SIZE: u64 = 300;
-
-/// Wait until `device` has an IPv4 address assigned, polling once per second.
-///
-/// Shared by every backend so a retry budget tuned for one does not silently
-/// diverge from the other. The `getifaddrs(3)` walk runs on the blocking pool:
-/// it can stall for seconds while the kernel holds the rtnl lock.
-pub(crate) async fn wait_for_network_ip_address(device: &str, attempts: u8) -> Result<()> {
-    debug!("Wifi connected, waiting for IP address...");
-    let mut interval = time::interval(IP_CHECK_INTERVAL);
-    interval.set_missed_tick_behavior(MissedTickBehavior::Skip);
-
-    for i in 0..attempts {
-        debug!("{i}/{attempts} attempt to get IP address from {device}");
-        interval.tick().await;
-        let device = device.to_owned();
-        let ip = tokio::task::spawn_blocking(move || {
-            NetworkInterface::get_by_substr(&device).and_then(|network| network.ipv4_address())
-        })
-        .await
-        .map_err(|e| anyhow!("interface walk task panicked: {e}"))?;
-        if let Some(ip) = ip {
-            debug!("IP is assigned: {ip}, connection is complete");
-            return Ok(());
-        }
-    }
-    Err(anyhow!("IP cannot be assigned. Failed to setup wifi"))
-}
 
 /// Whether `iw dev <device> station dump` reports the peer authorized:
 /// the kernel sets the flag once the key handshake completes,
@@ -134,7 +107,7 @@ fn fresh_authorized_session(output: &str, window: Duration) -> bool {
 }
 
 /// The station dump for `device`, or `None` unless its link names `ssid`.
-async fn station_dump_on(device: &str, ssid: &str) -> Option<String> {
+pub(crate) async fn station_dump_on(device: &str, ssid: &str) -> Option<String> {
     match CommandUtils::call_iw_cmd(&["dev", device, "link"]).await {
         Ok(output)
             if parse_iw_link_ssid(&output).is_some_and(|joined| joined == ssid.as_bytes()) => {}
@@ -157,38 +130,79 @@ pub(crate) async fn station_authorized_on(device: &str, ssid: &str) -> bool {
         .is_some_and(|dump| parse_iw_station_authorized(&dump))
 }
 
-/// Wait until `device` is authorized on `ssid` in a session begun after
-/// `reloaded_at`, polling once per second.
+/// Whether `device` holds an IPv4 address.
+/// The `getifaddrs(3)` walk runs on the blocking pool:
+/// it can stall for seconds while the kernel holds the rtnl lock.
+pub(crate) async fn has_ipv4_address(device: String) -> bool {
+    tokio::task::spawn_blocking(move || {
+        NetworkInterface::get_by_substr(&device).and_then(|network| network.ipv4_address())
+    })
+    .await
+    .inspect_err(|e| debug!("interface walk task panicked: {e}"))
+    .ok()
+    .flatten()
+    .is_some()
+}
+
+/// Wait until the station is authorized on `ssid`, polling `dump` once per second.
+/// `dump` reads the station dump on `ssid`, `None` while the station is elsewhere or has no netdev.
+/// With `since`, only a session begun after it counts.
 ///
 /// Neither an address nor the association proves a join. The previous lease
 /// can still sit on the netdev, a wrong passphrase associates first
 /// and only fails the key handshake afterwards, and joining the network
 /// the station is already on finds the old session up until the reload lands.
-pub(crate) async fn wait_for_station_authorized(
-    device: &str,
+pub(crate) async fn wait_for_station_authorized<P, Fut>(
+    mut dump: P,
     ssid: &str,
     attempts: u8,
-    reloaded_at: Instant,
-) -> Result<()> {
+    since: Option<Instant>,
+) -> Result<()>
+where
+    P: FnMut() -> Fut,
+    Fut: Future<Output = Option<String>>,
+{
     let mut interval = time::interval(IP_CHECK_INTERVAL);
     interval.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut associated = false;
     for i in 0..attempts {
         interval.tick().await;
-        debug!("{i}/{attempts} attempt to see {device} authorized on {ssid}");
-        let Some(dump) = station_dump_on(device, ssid).await else {
+        debug!("{i}/{attempts} attempt to see the station authorized on {ssid}");
+        let Some(dump) = dump().await else {
             continue;
         };
         associated = true;
-        if fresh_authorized_session(&dump, reloaded_at.elapsed()) {
-            debug!("{device} is authorized on {ssid}");
+        let authorized = match since {
+            Some(since) => fresh_authorized_session(&dump, since.elapsed()),
+            None => parse_iw_station_authorized(&dump),
+        };
+        if authorized {
+            debug!("The station is authorized on {ssid}");
             return Ok(());
         }
     }
     if associated {
         bail!("Could not connect to {ssid}. The password may be wrong.")
     }
-    bail!("{device} did not associate with {ssid}")
+    bail!("the station did not associate with {ssid}")
+}
+
+/// Wait until `has_address` holds, polling once per second.
+pub(crate) async fn wait_for_address<A, Fut>(mut has_address: A, attempts: u8) -> Result<()>
+where
+    A: FnMut() -> Fut,
+    Fut: Future<Output = bool>,
+{
+    let mut interval = time::interval(IP_CHECK_INTERVAL);
+    interval.set_missed_tick_behavior(MissedTickBehavior::Skip);
+    for i in 0..attempts {
+        interval.tick().await;
+        debug!("{i}/{attempts} attempt to see the station with an IP address");
+        if has_address().await {
+            return Ok(());
+        }
+    }
+    Err(anyhow!("IP cannot be assigned. Failed to setup wifi"))
 }
 
 /// Wait until `/etc/config/wireless` exists and looks fully written.
@@ -454,11 +468,13 @@ mod tests {
     use super::{
         filter_sort_by_strongest_signal, fresh_authorized_session, mark_connected,
         parse_iw_link_ssid, parse_iw_station_authorized, parse_iw_station_connected_time,
-        redact_wifi_key,
+        redact_wifi_key, wait_for_address, wait_for_station_authorized,
     };
     use bmc_net_observe::decode_printf;
     use bmc_net_types::wifi::{EncryptionType, WifiScanItem};
+    use std::collections::VecDeque;
     use std::time::Duration;
+    use tokio::time::Instant;
 
     #[test]
     fn dedups_matching_networks_keeping_strongest_signal() {
@@ -597,5 +613,76 @@ mod tests {
             redact_wifi_key(r#"{"a":"1","b":"2"}"#),
             r#"{"a":"1","b":"2"}"#
         );
+    }
+
+    /// Hands out `reads` one per poll, then `None` for good.
+    fn polls<T: Clone>(reads: &[T]) -> impl FnMut() -> Option<T> + use<T> {
+        let mut reads: VecDeque<T> = reads.iter().cloned().collect();
+        move || reads.pop_front()
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_station_still_coming_back_is_waited_for() {
+        let mut dumps = polls(&[None, None, Some(station_dump("yes", 0))]);
+
+        let authorized =
+            wait_for_station_authorized(|| std::future::ready(dumps().flatten()), "home", 5, None)
+                .await;
+
+        assert!(authorized.is_ok(), "{authorized:?}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_station_that_never_comes_back_is_reported() {
+        let authorized =
+            wait_for_station_authorized(|| std::future::ready(None), "home", 5, None).await;
+
+        assert!(
+            authorized.is_err_and(|e| e.to_string().contains("did not associate")),
+            "a station that never shows up on the network is not back"
+        );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn without_a_reload_to_outlast_an_older_session_counts() {
+        let dump = station_dump("yes", 3600);
+
+        let authorized =
+            wait_for_station_authorized(|| std::future::ready(Some(dump.clone())), "home", 3, None)
+                .await;
+
+        assert!(authorized.is_ok(), "{authorized:?}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn after_a_reload_the_session_it_replaces_does_not_count() {
+        let dump = station_dump("yes", 3600);
+        let reloaded_at = Instant::now();
+
+        let authorized = wait_for_station_authorized(
+            || std::future::ready(Some(dump.clone())),
+            "home",
+            3,
+            Some(reloaded_at),
+        )
+        .await;
+
+        assert!(authorized.is_err());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_address_that_arrives_late_is_waited_for() {
+        let mut reads = polls(&[false, false, true]);
+
+        let addressed = wait_for_address(|| std::future::ready(reads().unwrap_or(false)), 5).await;
+
+        assert!(addressed.is_ok(), "{addressed:?}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_address_that_never_arrives_is_reported() {
+        let addressed = wait_for_address(|| std::future::ready(false), 5).await;
+
+        assert!(addressed.is_err());
     }
 }

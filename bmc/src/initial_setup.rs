@@ -27,6 +27,7 @@ use crate::{
     config::ConfigHandle,
     manager::{BmcState, InitialSetupError, WifiNetworkConfig},
 };
+use bmc_net::JoinCancel;
 use bmc_shared_time::time::{DateLayout, TimeSystem, Timezone};
 use bmc_shared_utils::{
     number_format::NumberStyle, temperature::TemperatureUnit, unit_system::UnitSystem,
@@ -175,7 +176,7 @@ impl<T: BmcManager, F: FirmwareIndex> InitialSetup<T, F> {
             state_service.notify(InitSetupState::UnexpectedError { restarting: false });
             return;
         };
-        match wifi.wifi_initial_setup(config).await {
+        match wifi.wifi_initial_setup(config, JoinCancel::never()).await {
             Ok(()) => {
                 state_service.notify(InitSetupState::WifiConnectionSuccess);
                 info!("WiFi initial setup completed successfully");
@@ -190,6 +191,10 @@ impl<T: BmcManager, F: FirmwareIndex> InitialSetup<T, F> {
                     "Unexpected failure during WiFi initial setup, rebooting device"
                 );
                 Self::notify_failure_and_reboot(manager, state_service).await;
+            }
+            Err(InitialSetupError::Cancelled(how)) => {
+                warn!(?how, "WiFi initial setup cancelled");
+                state_service.notify(InitSetupState::WifiConnectionFailed);
             }
             Err(InitialSetupError::WifiConnectionFailure(err)) => {
                 warn!(error = %err, "Failed to connect to WiFi");
@@ -218,7 +223,12 @@ impl<T: BmcManager, F: FirmwareIndex> InitialSetup<T, F> {
             return;
         };
         match wifi
-            .wifi_save_and_connect(config.ssid, config.password, config.encryption)
+            .wifi_save_and_connect(
+                config.ssid,
+                config.password,
+                config.encryption,
+                JoinCancel::never(),
+            )
             .await
         {
             Ok(()) => {
@@ -516,8 +526,13 @@ impl<T: BmcManager> WifiJoins<T> {
             });
             let joined = match manager.network_manager().wifi() {
                 Some(wifi) => {
-                    wifi.wifi_save_and_connect(config.ssid, config.password, config.encryption)
-                        .await
+                    wifi.wifi_save_and_connect(
+                        config.ssid,
+                        config.password,
+                        config.encryption,
+                        JoinCancel::never(),
+                    )
+                    .await
                 }
                 None => Err(anyhow::anyhow!("Wi-Fi is not supported on this device")),
             };
