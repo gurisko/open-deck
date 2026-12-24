@@ -93,7 +93,7 @@ fn a_screen_change_paints_as_a_full_paint_does() {
         screen(
             run,
             &mut state,
-            &DeviceInfoView::SetupCompleted {
+            &DeviceInfoView::FirstRunCompleted {
                 finish: SetupFinish::InBrowser,
             },
         );

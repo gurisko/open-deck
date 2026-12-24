@@ -98,7 +98,7 @@ fn a_resumed_bind_still_enters_the_setup_flow() {
     let _ = pending.tick(t0());
     assert_eq!(
         pending.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(Ipv4Addr::new(10, 0, 0, 5)),
             dialog: SkipDialog::Closed,
         },
@@ -151,14 +151,14 @@ fn first_boot_success_walks_to_connect_info() {
     let _ = overlay.tick(start + HOLD);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(Ipv4Addr::new(10, 0, 0, 5)),
             dialog: SkipDialog::Closed,
         }
     );
     assert_eq!(
         overlay.view(),
-        DeviceInfoView::SetupConnectInfo {
+        DeviceInfoView::FirstRunConnectInfo {
             ip: Some(Ipv4Addr::new(10, 0, 0, 5)),
             link: Link::Wifi {
                 ssid: Some("HomeNet".to_owned())
@@ -229,7 +229,7 @@ fn skipping_wifi_shows_the_switchover_until_the_lifecycle_advances() {
     let _ = overlay.tick(t0());
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(Ipv4Addr::new(10, 0, 0, 5)),
             dialog: SkipDialog::Closed,
         }
@@ -255,7 +255,7 @@ fn setup_pending_advances_to_connect_info_on_ip() {
     let _ = overlay.tick(t0());
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(Ipv4Addr::new(10, 0, 0, 5)),
             dialog: SkipDialog::Closed,
         }
@@ -286,7 +286,7 @@ fn connection_failure_returns_to_setup_start_once_the_ap_is_back() {
 }
 
 #[test]
-fn reconfig_success_shows_where_the_device_is_reached_now() {
+fn reconfig_success_returns_to_the_clock() {
     let new_ip = Ipv4Addr::new(192, 168, 1, 20);
     let (mut overlay, prober) = overlay_with_prober(None);
     overlay.on_device_state(DeviceState::WifiReconfiguration, false);
@@ -301,14 +301,33 @@ fn reconfig_success_shows_where_the_device_is_reached_now() {
 
     prober.publish(Some(new_ip));
     overlay.on_setup_progress(SetupStep::WifiReconfigSuccess, "");
+    let tick = overlay.tick(t0());
+    assert_eq!(
+        overlay.screen,
+        Screen::Done,
+        "neither the connected screen nor the new address"
+    );
+    assert!(!tick.visible);
+}
+
+#[test]
+fn a_web_ui_join_after_a_reconfiguration_still_shows_where_the_device_is_reached() {
+    let new_ip = Ipv4Addr::new(192, 168, 1, 20);
+    let (mut overlay, prober) = overlay_with_prober(None);
+    overlay.on_device_state(DeviceState::WifiReconfiguration, false);
+    overlay.on_setup_progress(SetupStep::ConnectingToWifi, "HomeNet");
+    overlay.on_device_state(DeviceState::Operational, false);
+    overlay.on_setup_progress(SetupStep::WifiReconfigSuccess, "");
+    assert_eq!(overlay.screen, Screen::Done);
+
+    overlay.on_setup_progress(SetupStep::ConnectingToWifi, "Office");
+    prober.publish(Some(new_ip));
+    overlay.on_setup_progress(SetupStep::WifiConnectionSuccess, "");
     let start = t0();
     let _ = overlay.tick(start + HOLD);
-    assert!(matches!(
-        overlay.screen,
-        Screen::OpSuccess { ip, .. } if ip == new_ip
-    ));
-
-    let tick = overlay.tick(start + HOLD + SUCCESS_VISIBLE_FOR);
-    assert_eq!(overlay.screen, Screen::Done);
-    assert!(!tick.visible);
+    assert!(
+        matches!(overlay.screen, Screen::OpSuccess { ip, .. } if ip == new_ip),
+        "the web UI's join is no reconfiguration: {:?}",
+        overlay.screen
+    );
 }

@@ -33,7 +33,9 @@ mod language;
 mod lifecycle;
 mod naming;
 mod network_list;
+mod offline;
 mod skip_setup;
+mod staying_on;
 mod upgrade;
 mod wifi_joins;
 mod wifi_typing;
@@ -43,9 +45,9 @@ use button::dismissed_operational;
 use language::chip_center;
 use lifecycle::settled_overlay;
 use naming::{EYEBROW_FIRST_BOOT, EYEBROW_WIFI_RECONFIGURATION, eyebrow_drawn};
-use network_list::{list_showing, list_target, list_target_on, open};
+use network_list::{list_showing, list_showing_in, list_target, list_target_on, open};
 use wifi_joins::shown_failure;
-use wifi_typing::{KEYBOARD_CANCEL, typing_for_home_net};
+use wifi_typing::{KEYBOARD_CANCEL, type_and_confirm, typing_for_home_net};
 
 fn t0() -> Instant {
     Instant::now()

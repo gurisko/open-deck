@@ -24,11 +24,17 @@
 
 use std::time::{Duration, Instant};
 
-use bmc_system_overlay::{WifiJoinTicket, WifiScanEntry, WifiSecurity, WifiSetupRequest};
+use bmc_system_overlay::{
+    WifiConnectDeclineReason, WifiConnectDeclined, WifiJoinTicket, WifiNetworkId, WifiScanEntry,
+    WifiSecurity, WifiSetupRequest,
+};
 
 use crate::text_entry::{TextEntry, Typing};
-use crate::wifi_list::WifiList;
-use crate::{FailedJoin, ManualScreen, ManualTap, ManualWifi, SetupMode, Uplinks, WifiTap};
+use crate::wifi_list::{SavedNetwork, WifiList};
+use crate::{
+    FailedJoin, JoinFailure, Leaving, ManualScreen, ManualTap, ManualWifi, SetupMode, Uplinks,
+    WifiTap,
+};
 
 #[derive(Default)]
 pub(crate) struct WifiSetup {
@@ -41,9 +47,25 @@ pub(crate) struct WifiSetup {
     setup_client: SetupClient,
     /// The last scan that finished.
     scan: Vec<WifiScanEntry>,
+    first_scan: FirstScan,
     /// The scan under way, shown once it finishes,
     /// so the list never redraws mid-scan.
     incoming: Vec<WifiScanEntry>,
+    /// The networks of the last scan the device has saved.
+    saved: Vec<SavedNetwork>,
+    saved_incoming: Vec<SavedNetwork>,
+    /// Saved networks whose join without a password failed in this setup,
+    /// so a tap asks for the password again.
+    password_needed: Vec<SavedNetwork>,
+    /// The saved network the last join asked for without a password.
+    saved_join: Option<SavedNetwork>,
+    /// The network the device stays on while the screen is open,
+    /// until bmc starts the setup AP or leaves the setup.
+    staying_on: Option<String>,
+    leaving: Leaving,
+    close: CloseAsk,
+    /// Since when the setup AP was asked for, stamped by a tick.
+    ap_asked: Option<Instant>,
     page: usize,
     /// The way the owner last switched the setup to.
     mode: SetupMode,
@@ -68,10 +90,14 @@ pub(crate) struct WifiSetup {
     pending: Option<PendingJoin>,
     next_ticket: u64,
     setup_ap: SetupAp,
+    /// The setup AP has come up during this setup.
+    ap_served: bool,
     /// The scan asked for, until its answer comes.
     /// One at a time: each takes the setup AP off the air for a moment.
     scan_out: Option<ScanOut>,
     requests: Vec<WifiSetupRequest>,
+    /// Since when the on-screen setup has gone without a touch, stamped by a tick.
+    idle_since: Option<Instant>,
 }
 
 /// Whether a client has joined the setup network,
@@ -83,6 +109,22 @@ enum SetupClient {
     Unheard,
     Joined,
     Absent,
+}
+
+/// Whether a scan has answered in this setup, a failed one too.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum FirstScan {
+    #[default]
+    Awaited,
+    Answered,
+}
+
+/// Whether Close was asked for in this setup.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum CloseAsk {
+    #[default]
+    NotAsked,
+    Asked,
 }
 
 /// Whether the setup AP is there for the list's scans.
@@ -158,6 +200,12 @@ const RESCAN: Duration = Duration::from_secs(10);
 /// bmc answers every scan, a failed one too, so this bound
 /// only ends a wait for an answer lost on the way.
 const SCAN_ANSWER: Duration = Duration::from_secs(30);
+/// How long the setup opened while the device stays on its network waits for a touch before it closes,
+/// as long as the setup hotspot the owner asked for waits for a client.
+pub(crate) const ON_SCREEN_SETUP_IDLE: Duration = Duration::from_secs(600);
+/// How long the list waits for the setup AP it asked for before it gives up on it:
+/// bmc waits out a join under way first, and the AP takes a while to come up after.
+pub(crate) const AP_START_WAIT: Duration = Duration::from_secs(45);
 
 impl WifiSetup {
     pub(crate) fn confirm_board(&mut self, uplinks: Uplinks) {
@@ -179,19 +227,79 @@ impl WifiSetup {
         self.incoming.push(entry.clone());
     }
 
+    /// The network of the scan under way that `id` names is a saved one.
+    pub(crate) fn remember(&mut self, id: WifiNetworkId) {
+        if let Some(entry) = self.incoming.iter().find(|entry| entry.id == id) {
+            self.saved_incoming.push(SavedNetwork::of(entry));
+        } else {
+            tracing::warn!(?id, "a saved network the scan under way did not find");
+        }
+    }
+
     /// Returns whether what the list shows changed.
     pub(crate) fn finish_scan(&mut self) -> bool {
         let finished = std::mem::take(&mut self.incoming);
-        let changed = finished != self.scan;
+        let saved = std::mem::take(&mut self.saved_incoming);
+        let changed = finished != self.scan || saved != self.saved;
         self.scan = finished;
-        self.answer_scan() || changed
+        self.saved = saved;
+        let first = self.first_answer();
+        self.answer_scan() || changed || first
     }
 
     /// Keeps the last scan's list.
     /// Returns whether what the list shows changed.
     pub(crate) fn fail_scan(&mut self) -> bool {
         self.incoming.clear();
-        self.answer_scan()
+        self.saved_incoming.clear();
+        let first = self.first_answer();
+        self.answer_scan() || first
+    }
+
+    /// Returns whether this is the setup's first answer, which ends the placeholder rows.
+    fn first_answer(&mut self) -> bool {
+        std::mem::replace(&mut self.first_scan, FirstScan::Answered) == FirstScan::Awaited
+    }
+
+    pub(crate) fn scanned(&self) -> bool {
+        self.first_scan == FirstScan::Answered
+    }
+
+    /// bmc naming no network is the setup ending: after Close, the screen keeps its Close
+    /// until the device is operational, rather than show the phone's way starting,
+    /// and a join the screen asked for keeps the network until its outcome.
+    /// After Start it is the setup AP coming up, and otherwise the station losing its address.
+    /// Returns whether what the screen shows changed.
+    pub(crate) fn set_staying_on(&mut self, network: Option<String>) -> bool {
+        match network {
+            Some(network) => self.staying_on.replace(network.clone()) != Some(network),
+            None if self.leaving != Leaving::ApStarting
+                && (self.close == CloseAsk::Asked || self.pending.is_some()) =>
+            {
+                false
+            }
+            None => {
+                if self.leaving == Leaving::Asking {
+                    self.leaving = Leaving::Not;
+                }
+                self.staying_on.take().is_some()
+            }
+        }
+    }
+
+    /// The device is off the network it stayed on, or done with the setup.
+    /// Returns whether what the screen shows changed.
+    pub(crate) fn leave_network(&mut self) -> bool {
+        self.leaving = Leaving::Not;
+        self.staying_on.take().is_some()
+    }
+
+    pub(crate) fn staying_on(&self) -> Option<&str> {
+        self.staying_on.as_deref()
+    }
+
+    pub(crate) fn leaving(&self) -> Leaving {
+        self.leaving
     }
 
     /// Returns whether a refresh stopped turning.
@@ -232,6 +340,13 @@ impl WifiSetup {
     /// without the setup network named `setup_ssid`.
     pub(crate) fn list(&self, setup_ssid: Option<&str>) -> WifiList {
         WifiList::new(self.scan.iter().cloned(), setup_ssid)
+            .remembering(
+                self.saved
+                    .iter()
+                    .filter(|saved| !self.password_needed.contains(saved))
+                    .cloned(),
+            )
+            .connected_to(self.staying_on.clone())
     }
 
     pub(crate) fn page(&self) -> usize {
@@ -253,7 +368,15 @@ impl WifiSetup {
     pub(crate) fn start_flow(&mut self) {
         self.page = 0;
         self.scan.clear();
+        self.first_scan = FirstScan::Awaited;
         self.incoming.clear();
+        self.saved.clear();
+        self.saved_incoming.clear();
+        self.password_needed.clear();
+        self.saved_join = None;
+        self.leaving = Leaving::Not;
+        self.close = CloseAsk::NotAsked;
+        self.ap_served = false;
         self.mode = SetupMode::OnDevice;
         self.typing = None;
         self.manual = None;
@@ -295,6 +418,50 @@ impl WifiSetup {
         }
     }
 
+    pub(crate) fn touched(&mut self) {
+        self.idle_since = None;
+    }
+
+    /// While the setup opened on the device's network is `in_sight`, asks to close it
+    /// after [`ON_SCREEN_SETUP_IDLE`] without a touch. Returns when to wake for that.
+    pub(crate) fn tick_idle(&mut self, in_sight: bool, now: Instant) -> Option<Instant> {
+        if !in_sight {
+            self.idle_since = None;
+            return None;
+        }
+        let due = *self.idle_since.get_or_insert(now) + ON_SCREEN_SETUP_IDLE;
+        if now < due {
+            return Some(due);
+        }
+        self.ask_to_close();
+        self.idle_since = None;
+        None
+    }
+
+    /// Back to the list where the setup AP asked for has not come up within [`AP_START_WAIT`],
+    /// so the screen is never left with no way on. Returns when to wake for that,
+    /// and whether the screen changed.
+    pub(crate) fn tick_ap_start(&mut self, now: Instant) -> (Option<Instant>, bool) {
+        if self.leaving != Leaving::ApStarting {
+            self.ap_asked = None;
+            return (None, false);
+        }
+        let due = *self.ap_asked.get_or_insert(now) + AP_START_WAIT;
+        if now < due {
+            return (Some(due), false);
+        }
+        tracing::warn!("the setup AP asked for did not come up; back to the list");
+        self.ap_asked = None;
+        self.leaving = Leaving::Not;
+        self.mode = SetupMode::OnDevice;
+        (None, true)
+    }
+
+    fn ask_to_close(&mut self) {
+        self.requests.push(WifiSetupRequest::Close);
+        self.close = CloseAsk::Asked;
+    }
+
     fn answer_due(&self) -> Option<Instant> {
         let asked = self.scan_out.as_ref()?.asked?;
         Some(asked + SCAN_ANSWER)
@@ -304,12 +471,26 @@ impl WifiSetup {
         std::mem::take(&mut self.requests)
     }
 
-    /// A secured network opens its password keyboard
-    /// over the list, which keeps its page for the way back.
+    /// The list keeps its page for the way back from the keyboard.
     pub(crate) fn act_on(&mut self, tap: WifiTap) {
         match tap {
             WifiTap::ShowPage(page) => self.page = page,
+            WifiTap::ShowMode(SetupMode::Browser)
+                if self.staying_on.is_some() && self.leaving != Leaving::ApStarting =>
+            {
+                if self.leaving == Leaving::Not {
+                    self.leaving = Leaving::Asking;
+                }
+            }
             WifiTap::ShowMode(mode) => self.mode = mode,
+            WifiTap::KeepNetwork => self.leaving = Leaving::Not,
+            // The phone's way shows its placeholders until bmc has its setup AP up.
+            WifiTap::LeaveNetwork => {
+                self.requests.push(WifiSetupRequest::StartAccessPoint);
+                self.leaving = Leaving::ApStarting;
+                self.mode = SetupMode::Browser;
+            }
+            WifiTap::Close => self.ask_to_close(),
             // A scan already out is as fresh as another would be.
             WifiTap::Refresh => {
                 if self.scan_out.is_none() {
@@ -322,29 +503,59 @@ impl WifiSetup {
                 out.by = ScanAsker::Refresh;
             }
             WifiTap::DismissFailure => self.failure = None,
-            WifiTap::Network { id } => match self.scan.iter().find(|entry| entry.id == id) {
-                Some(entry) if entry.secured => {
-                    let typing = Typing::Password {
-                        network: id,
-                        ssid: entry.ssid.clone(),
-                    };
-                    self.typing = Some(TextEntry::new(typing, ""));
-                }
-                Some(entry) => {
-                    let ssid = entry.ssid.clone();
-                    self.ask_to_join(ssid, |ticket| WifiSetupRequest::Connect {
-                        ticket,
-                        id,
-                        password: None,
-                    });
-                }
-                None => tracing::warn!(?id, "a tap named a network the last scan did not find"),
-            },
+            WifiTap::Network { id } => self.tap_network(id),
             WifiTap::OtherNetwork => {
                 self.manual = Some(self.manual_left.clone().unwrap_or_else(ManualForm::new));
             }
             WifiTap::Manual(tap) => self.act_on_manual(tap),
+            WifiTap::StopJoin => {
+                self.requests.push(WifiSetupRequest::StopJoin);
+                self.started = None;
+                self.pending = None;
+                self.saved_join = None;
+            }
         }
+    }
+
+    /// A secured network opens its password keyboard over the list,
+    /// unless the device has it saved; the one the device is on joins nothing.
+    fn tap_network(&mut self, id: WifiNetworkId) {
+        let Some(entry) = self.scan.iter().find(|entry| entry.id == id).cloned() else {
+            tracing::warn!(?id, "a tap named a network the last scan did not find");
+            return;
+        };
+        if self.staying_on.as_deref() == Some(entry.ssid.as_str()) {
+            tracing::debug!(?id, "a tap on the network the device is on joins nothing");
+        } else if let Some(saved) = self.saved_to_join(&entry).cloned() {
+            let id = saved.id;
+            self.ask_to_join(entry.ssid, |ticket| WifiSetupRequest::Connect {
+                ticket,
+                id,
+                password: None,
+            });
+            self.saved_join = Some(saved);
+        } else if entry.secured {
+            let typing = Typing::Password {
+                network: id,
+                ssid: entry.ssid,
+            };
+            self.typing = Some(TextEntry::new(typing, ""));
+        } else {
+            self.ask_to_join(entry.ssid, |ticket| WifiSetupRequest::Connect {
+                ticket,
+                id,
+                password: None,
+            });
+        }
+    }
+
+    /// The saved network a tap on `entry`'s row joins with the password the device has,
+    /// which may be a quieter sighting of its name than the one the row shows.
+    fn saved_to_join(&self, entry: &WifiScanEntry) -> Option<&SavedNetwork> {
+        self.saved
+            .iter()
+            .filter(|_| entry.secured)
+            .find(|saved| saved.listed_as(entry) && !self.password_needed.contains(saved))
     }
 
     /// The form's text rows open the keyboard over it, prefilled.
@@ -443,6 +654,7 @@ impl WifiSetup {
         let ticket = WifiJoinTicket(self.next_ticket);
         self.next_ticket += 1;
         self.requests.push(request(ticket));
+        self.saved_join = None;
         self.started = Some(ssid.clone());
         self.pending = Some(PendingJoin { ticket, ssid });
     }
@@ -467,9 +679,23 @@ impl WifiSetup {
             .map(|join| join.ssid)
     }
 
+    /// A saved network whose join failed, or whose password the device turned out not to have,
+    /// asks for its password from then on.
     pub(crate) fn fail_join(&mut self, failure: FailedJoin) {
         self.typing = None;
         self.manual = None;
+        let saved_password_failed = matches!(
+            failure.why,
+            JoinFailure::Failed
+                | JoinFailure::Declined(WifiConnectDeclined::Reason(
+                    WifiConnectDeclineReason::MissingPassword
+                ))
+        );
+        if let Some(saved) = self.saved_join.take()
+            && saved_password_failed
+        {
+            self.password_needed.push(saved);
+        }
         self.failure = Some(failure);
     }
 
@@ -479,6 +705,11 @@ impl WifiSetup {
 
     pub(crate) fn ap_back(&mut self) {
         self.setup_ap = SetupAp::Up;
+        self.ap_served = true;
+    }
+
+    pub(crate) fn ap_served(&self) -> bool {
+        self.ap_served
     }
 
     pub(crate) fn awaiting_ap(&self) -> bool {
@@ -495,6 +726,9 @@ impl WifiSetup {
     pub(crate) fn close_over_list(&mut self) {
         self.typing = None;
         self.manual = None;
+        if self.leaving == Leaving::Asking {
+            self.leaving = Leaving::Not;
+        }
         self.stop_refresh();
     }
 }

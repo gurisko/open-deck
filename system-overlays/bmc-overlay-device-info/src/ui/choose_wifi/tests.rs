@@ -31,9 +31,9 @@ use super::theme::CONTROL_PRESSED;
 use super::{Arrow, ListKey, ManualKey, Theme, wifi_join_payload};
 use crate::fixtures;
 use crate::ui::{
-    BrowserSetup, DeviceInfoFrame, DeviceInfoRenderState, DeviceInfoView, FlowKind, LanguageSwitch,
-    ManualScreen, ManualTap, ManualWifi, SetupMode, SetupWays, Uplinks, WifiTap,
-    build_device_info_tree, render_device_info, tier_for,
+    BrowserSetup, DeviceInfoFrame, DeviceInfoRenderState, DeviceInfoView, FailedJoin, FlowKind,
+    JoinFailure, LanguageSwitch, Leaving, ManualScreen, ManualTap, ManualWifi, SetupMode,
+    SetupWays, Uplinks, WifiTap, build_device_info_tree, render_device_info, tier_for,
 };
 use crate::wifi_list::WifiList;
 
@@ -107,21 +107,69 @@ fn tree_at(
     page: usize,
     ways: SetupWays,
 ) -> Node {
+    tree_failing(panel, uplinks, networks, page, ways, None)
+}
+
+/// The list after a join to Net 0 did not work.
+fn tree_after_a_failed_join(ways: SetupWays) -> Node {
+    tree_failing(
+        DECK_PANEL,
+        Uplinks::WIFI_ONLY,
+        networks(2),
+        0,
+        ways,
+        Some(FailedJoin {
+            ssid: Some("Net 0".to_owned()),
+            why: JoinFailure::Failed,
+        }),
+    )
+}
+
+fn tree_failing(
+    panel: (u32, u32),
+    uplinks: Uplinks,
+    networks: WifiList,
+    page: usize,
+    ways: SetupWays,
+    failure: Option<FailedJoin>,
+) -> Node {
+    tree_in_flow(
+        FlowKind::FirstBoot,
+        panel,
+        uplinks,
+        networks,
+        page,
+        ways,
+        failure,
+    )
+}
+
+fn tree_in_flow(
+    flow_kind: FlowKind,
+    panel: (u32, u32),
+    uplinks: Uplinks,
+    networks: WifiList,
+    page: usize,
+    ways: SetupWays,
+    failure: Option<FailedJoin>,
+) -> Node {
     build_device_info_tree(
         &english(),
         &DeviceInfoView::ChooseWifi {
             networks,
             page,
             refreshing: false,
+            loading: false,
             ways,
             uplinks,
-            failure: None,
+            failure,
+            joining: None,
         },
         &distinct_icons(),
         tier_for(panel),
         panel,
         "Braiins Deck",
-        FlowKind::FirstBoot,
+        flow_kind,
         None,
         None,
         None,
@@ -154,7 +202,11 @@ fn arrows(node: &Node) -> Vec<Arrow> {
             | ListKey::Refresh
             | ListKey::Mode(_)
             | ListKey::DismissFailure
-            | ListKey::OtherNetwork => None,
+            | ListKey::OtherNetwork
+            | ListKey::Close
+            | ListKey::KeepNetwork
+            | ListKey::LeaveNetwork
+            | ListKey::StopJoin => None,
         })
         .collect()
 }
@@ -169,7 +221,11 @@ fn mode_targets(node: &Node) -> Vec<SetupMode> {
             | ListKey::Refresh
             | ListKey::Arrow(_)
             | ListKey::DismissFailure
-            | ListKey::OtherNetwork => None,
+            | ListKey::OtherNetwork
+            | ListKey::Close
+            | ListKey::KeepNetwork
+            | ListKey::LeaveNetwork
+            | ListKey::StopJoin => None,
         })
         .collect()
 }
@@ -210,27 +266,274 @@ fn the_browser_way_shows_no_list() {
     assert!(!keys.contains(&ListKey::Refresh.key()), "{keys:?}");
 }
 
+/// The setup AP coming up, `shown` in use.
+fn starting(shown: SetupMode) -> SetupWays {
+    SetupWays::ApStarting {
+        shown,
+        staying_on: None,
+    }
+}
+
+/// How many loading placeholders `node` draws.
+fn skeletons(node: &Node) -> usize {
+    let own = usize::from(matches!(node, Node::Skeleton(_)));
+    own + children(node)
+        .unwrap_or_default()
+        .iter()
+        .map(skeletons)
+        .sum::<usize>()
+}
+
 #[test]
-fn before_its_ap_is_up_the_browsers_way_waits_on_the_switch() {
+fn before_its_ap_is_up_the_browsers_way_can_be_picked() {
     for panel in [DECK_PANEL, COMPACT_PANEL] {
         let screen = tree_at(
             panel,
             Uplinks::WIFI_ONLY,
             networks(2),
             0,
-            SetupWays::DeviceOnly,
+            starting(SetupMode::OnDevice),
+        );
+        assert_eq!(mode_targets(&screen), [SetupMode::Browser], "{panel:?}");
+    }
+}
+
+#[test]
+fn the_browsers_way_starting_holds_places_for_the_code_and_the_network() {
+    for panel in [DECK_PANEL, COMPACT_PANEL] {
+        let screen = tree_at(
+            panel,
+            Uplinks::WIFI_ONLY,
+            networks(2),
+            0,
+            starting(SetupMode::Browser),
         );
         let words = texts(&screen);
         assert!(
-            words.iter().any(|t| t == "Starting..."),
+            words.iter().any(|t| t == "Starting the setup Wi-Fi…"),
+            "{panel:?}: {words:?}"
+        );
+        assert_eq!(qr_payloads(&screen), Vec::<&str>::new(), "{panel:?}");
+        assert_eq!(skeletons(&screen), 1, "{panel:?}: the network's name");
+        assert!(
+            !touch_keys(&screen).contains(&secured_key("Net 0")),
+            "{panel:?}: no list beside it"
+        );
+    }
+}
+
+#[test]
+fn the_browsers_way_starting_switches_back_to_the_list() {
+    let screen = tree(networks(2), 0, starting(SetupMode::Browser));
+    assert_eq!(mode_targets(&screen), [SetupMode::OnDevice]);
+}
+
+fn staying_on(leaving: Leaving) -> SetupWays {
+    SetupWays::StayingOn {
+        network: "Net 1".to_owned(),
+        leaving,
+    }
+}
+
+#[test]
+fn staying_on_the_phones_way_is_offered_without_waiting() {
+    for panel in [DECK_PANEL, COMPACT_PANEL] {
+        let screen = tree_at(
+            panel,
+            Uplinks::WIFI_ONLY,
+            networks(2),
+            0,
+            staying_on(Leaving::Not),
+        );
+        let words = texts(&screen);
+        assert!(
+            words
+                .iter()
+                .any(|t| t.replace('\n', " ") == "Set up in a web browser"),
+            "{panel:?}: the segment keeps its name: {words:?}"
+        );
+        assert_eq!(mode_targets(&screen), [SetupMode::Browser], "{panel:?}");
+    }
+}
+
+#[test]
+fn staying_on_the_list_offers_close() {
+    for panel in [DECK_PANEL, COMPACT_PANEL] {
+        let screen = tree_at(
+            panel,
+            Uplinks::WIFI_ONLY,
+            networks(2),
+            0,
+            staying_on(Leaving::Not),
+        );
+        assert!(
+            touch_keys(&screen).contains(&ListKey::Close.key()),
+            "{panel:?}"
+        );
+    }
+}
+
+#[test]
+fn once_the_setup_ap_is_asked_for_off_a_network_close_stays() {
+    let screen = tree(
+        networks(2),
+        0,
+        SetupWays::ApStarting {
+            shown: SetupMode::Browser,
+            staying_on: Some("Net 1".to_owned()),
+        },
+    );
+    assert!(touch_keys(&screen).contains(&ListKey::Close.key()));
+}
+
+#[test]
+fn before_the_first_scan_answers_the_list_holds_rows_without_words() {
+    for panel in [DECK_PANEL, COMPACT_PANEL] {
+        let loading = tree_loading(panel, WifiList::default());
+        let words = texts(&loading);
+        assert!(
+            !words.iter().any(|t| t == "Looking for networks…"),
             "{panel:?}: {words:?}"
         );
         assert_eq!(
-            mode_targets(&screen),
-            [],
-            "{panel:?}: a way still starting is no more a target than the one in use"
+            skeletons(&loading),
+            2 * 4,
+            "{panel:?}: a name and glyphs, four rows"
+        );
+        assert!(
+            touch_keys(&loading).contains(&ListKey::Refresh.key()),
+            "{panel:?}"
         );
     }
+}
+
+#[test]
+fn once_a_scan_answers_the_placeholder_rows_go() {
+    let screen = tree(networks(2), 0, on_device());
+    assert_eq!(skeletons(&screen), 0);
+}
+
+fn tree_loading(panel: (u32, u32), networks: WifiList) -> Node {
+    build_device_info_tree(
+        &english(),
+        &DeviceInfoView::ChooseWifi {
+            networks,
+            page: 0,
+            refreshing: false,
+            loading: true,
+            ways: on_device(),
+            uplinks: Uplinks::WIFI_ONLY,
+            failure: None,
+            joining: None,
+        },
+        &distinct_icons(),
+        tier_for(panel),
+        panel,
+        "Braiins Deck",
+        FlowKind::WifiReconfiguration,
+        None,
+        None,
+        None,
+    )
+    .expect("BUG: the network list builds a tree")
+}
+
+#[test]
+fn reconfiguring_with_the_hotspot_up_offers_close_on_either_way() {
+    for panel in [DECK_PANEL, COMPACT_PANEL] {
+        for shown in [SetupMode::OnDevice, SetupMode::Browser] {
+            let screen = tree_in_flow(
+                FlowKind::WifiReconfiguration,
+                panel,
+                Uplinks::WIFI_ONLY,
+                networks(2),
+                0,
+                both(browser(false), shown),
+                None,
+            );
+            assert!(
+                touch_keys(&screen).contains(&ListKey::Close.key()),
+                "{panel:?} {shown:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_first_boot_with_the_hotspot_up_offers_no_close() {
+    for shown in [SetupMode::OnDevice, SetupMode::Browser] {
+        let screen = tree(networks(2), 0, both(browser(false), shown));
+        assert!(
+            !touch_keys(&screen).contains(&ListKey::Close.key()),
+            "{shown:?}"
+        );
+    }
+}
+
+#[test]
+fn the_question_names_the_network_the_device_would_leave() {
+    for panel in [DECK_PANEL, COMPACT_PANEL] {
+        let screen = tree_at(
+            panel,
+            Uplinks::WIFI_ONLY,
+            networks(2),
+            0,
+            staying_on(Leaving::Asking),
+        );
+        assert!(
+            texts(&screen).iter().any(|t| t
+                == "The Deck will leave Net 1 and open its own network for your phone to join."),
+            "{panel:?}"
+        );
+    }
+}
+
+#[test]
+fn a_failed_join_while_staying_on_says_the_deck_is_still_on_its_network() {
+    let words = texts(&tree_after_a_failed_join(staying_on(Leaving::Not)));
+    assert!(
+        words.iter().any(|t| t
+            == "The Deck is still on Net 1. Check the password and that the network is in range, then try again."),
+        "{words:?}"
+    );
+}
+
+#[test]
+fn a_failed_join_off_the_network_names_none_kept() {
+    let words = texts(&tree_after_a_failed_join(on_device()));
+    assert!(
+        words
+            .iter()
+            .any(|t| t == "Check the password and that the network is in range, then try again."),
+        "{words:?}"
+    );
+}
+
+#[test]
+fn a_saved_networks_row_says_so() {
+    let list = networks(2).remembering([crate::wifi_list::SavedNetwork {
+        id: WifiNetworkId::new(0),
+        ssid: "Net 0".to_owned(),
+        secured: true,
+    }]);
+    let words = texts(&tree(list, 0, on_device()));
+    assert_eq!(
+        words.iter().filter(|t| *t == "Saved").count(),
+        1,
+        "{words:?}"
+    );
+}
+
+#[test]
+fn the_network_the_device_stays_on_reads_connected_and_takes_no_tap() {
+    let list = networks(2).connected_to(Some("Net 1".to_owned()));
+    let screen = tree(list, 0, staying_on(Leaving::Not));
+    assert!(texts(&screen).iter().any(|t| t == "Connected"));
+    let open_row = ListKey::Network {
+        ssid: "Net 1".to_owned(),
+        secured: false,
+    };
+    assert!(!touch_keys(&screen).contains(&open_row.key()));
 }
 
 #[test]
@@ -286,7 +589,8 @@ fn a_setup_over_the_cable_offers_its_address_rather_than_a_network_to_join() {
 fn a_board_with_an_ethernet_port_offers_its_cable_on_either_way() {
     for ways in [
         on_device(),
-        SetupWays::DeviceOnly,
+        starting(SetupMode::OnDevice),
+        starting(SetupMode::Browser),
         both(browser(false), SetupMode::Browser),
         both(browser(true), SetupMode::Browser),
     ] {
@@ -309,9 +613,11 @@ fn on_the_compact_panel_the_cable_sits_once_at_the_foot_beside_the_code() {
                 networks: networks(2),
                 page: 0,
                 refreshing: false,
+                loading: false,
                 ways: both(browser(joined), SetupMode::Browser),
                 uplinks: BOTH,
                 failure: None,
+                joining: None,
             },
             &english(),
             "Braiins Deck",
@@ -426,11 +732,15 @@ fn a_secured_network_shows_the_closed_padlock_and_an_open_one_the_open_padlock()
 
 #[test]
 fn an_empty_list_says_the_device_keeps_looking_and_can_still_be_refreshed_or_typed_in() {
-    let empty = tree(WifiList::default(), 0, SetupWays::DeviceOnly);
+    let empty = tree(WifiList::default(), 0, starting(SetupMode::OnDevice));
     assert!(texts(&empty).iter().any(|t| t == "Looking for networks…"));
     assert_eq!(
         touch_keys(&empty),
-        [ListKey::OtherNetwork.key(), ListKey::Refresh.key()]
+        [
+            ListKey::Mode(SetupMode::Browser).key(),
+            ListKey::OtherNetwork.key(),
+            ListKey::Refresh.key()
+        ]
     );
 }
 
@@ -474,9 +784,11 @@ fn list_view(page: usize) -> DeviceInfoView {
         networks: WifiList::new(fixtures::scan(SETUP_SSID), Some(SETUP_SSID)),
         page,
         refreshing: false,
+        loading: false,
         ways: on_device(),
         uplinks: Uplinks::WIFI_ONLY,
         failure: None,
+        joining: None,
     }
 }
 
@@ -614,4 +926,87 @@ fn on_the_compact_panel_the_pickers_back_button_leaves_it() {
         compact_tap(&picker, &ManualKey::KeepSecurity.key()),
         Some(WifiTap::Manual(ManualTap::KeepSecurity))
     );
+}
+
+/// The list while a join to `ssid` runs, on either panel.
+fn joining_tree(panel: (u32, u32), networks: WifiList, ways: SetupWays, ssid: &str) -> Node {
+    build_device_info_tree(
+        &english(),
+        &DeviceInfoView::ChooseWifi {
+            networks,
+            page: 0,
+            refreshing: false,
+            loading: false,
+            ways,
+            uplinks: Uplinks::WIFI_ONLY,
+            failure: None,
+            joining: Some(ssid.to_owned()),
+        },
+        &distinct_icons(),
+        tier_for(panel),
+        panel,
+        "Braiins Deck",
+        FlowKind::WifiReconfiguration,
+        None,
+        None,
+        None,
+    )
+    .expect("BUG: the network list builds a tree")
+}
+
+#[test]
+fn the_row_being_joined_reads_connecting_in_place_of_its_note() {
+    let list = networks(2).remembering([crate::wifi_list::SavedNetwork {
+        id: WifiNetworkId::new(0),
+        ssid: "Net 0".to_owned(),
+        secured: true,
+    }]);
+    let words = texts(&joining_tree(DECK_PANEL, list, on_device(), "Net 0"));
+    assert!(words.iter().any(|t| t == "Connecting…"), "{words:?}");
+    assert!(!words.iter().any(|t| t == "Saved"), "{words:?}");
+}
+
+#[test]
+fn while_a_join_runs_only_the_rows_and_the_pager_take_a_touch() {
+    for panel in [DECK_PANEL, COMPACT_PANEL] {
+        // Paged, with Close and the phone's way offered.
+        let screen = joining_tree(panel, networks(9), staying_on(Leaving::Not), "Net 0");
+        let held: Vec<_> = touch_keys(&screen)
+            .iter()
+            .filter_map(|key| ListKey::parse(key))
+            .filter(|key| {
+                !matches!(
+                    key,
+                    ListKey::Network { .. } | ListKey::Arrow(_) | ListKey::StopJoin
+                )
+            })
+            .collect();
+        assert_eq!(held, [], "{panel:?}");
+    }
+}
+
+#[test]
+fn the_row_being_joined_stops_the_join() {
+    for panel in [DECK_PANEL, COMPACT_PANEL] {
+        let screen = joining_tree(panel, networks(3), on_device(), "Net 0");
+        let keys = touch_keys(&screen);
+        assert!(
+            keys.contains(&ListKey::StopJoin.key())
+                && !keys.iter().any(|key| key.ends_with("Net 0")),
+            "{panel:?}: {keys:?}"
+        );
+    }
+}
+
+#[test]
+fn the_row_being_joined_says_stop() {
+    let words = texts(&joining_tree(DECK_PANEL, networks(3), on_device(), "Net 0"));
+    assert!(words.iter().any(|t| t == "Stop"), "{words:?}");
+}
+
+#[test]
+fn the_other_rows_take_a_touch_while_a_join_runs() {
+    let screen = joining_tree(DECK_PANEL, networks(3), on_device(), "Net 0");
+    let keys = touch_keys(&screen);
+    assert!(keys.iter().any(|key| key.ends_with("Net 1")), "{keys:?}");
 }

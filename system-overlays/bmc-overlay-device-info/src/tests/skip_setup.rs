@@ -34,7 +34,7 @@ fn settings_step(offered: bool) -> DeviceInfoOverlay {
     let _ = overlay.tick(t0());
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(IP),
             dialog: SkipDialog::Closed
         }
@@ -70,7 +70,7 @@ fn tap_skip(overlay: &mut DeviceInfoOverlay, key: SkipKey) {
 }
 
 fn skip_shown(overlay: &DeviceInfoOverlay) -> SetupSkip {
-    let DeviceInfoView::SetupConnectInfo { skip, .. } = overlay.view() else {
+    let DeviceInfoView::FirstRunConnectInfo { skip, .. } = overlay.view() else {
         panic!("not at the settings step: {:?}", overlay.view());
     };
     skip
@@ -88,7 +88,7 @@ fn the_button_waits_for_the_address_it_sits_under() {
     let mut overlay = overlay_with_ip(None);
     overlay.on_finish_setup_offered();
     overlay.on_device_state(DeviceState::SetupPending, false);
-    overlay.screen = Screen::SetupConnectInfo {
+    overlay.screen = Screen::FirstRunConnectInfo {
         ip: None,
         dialog: SkipDialog::Closed,
     };
@@ -145,7 +145,7 @@ fn the_address_shown_ahead_of_the_settings_step_offers_no_button() {
     let _ = overlay.tick(t0() + HOLD);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(IP),
             dialog: SkipDialog::Closed
         }
@@ -222,7 +222,7 @@ fn rejoin(overlay: &mut DeviceInfoOverlay) {
     assert!(
         matches!(
             overlay.screen,
-            Screen::SetupConnectInfo { ip: Some(IP), .. }
+            Screen::FirstRunConnectInfo { ip: Some(IP), .. }
         ),
         "not back at the settings step: {:?}",
         overlay.screen
@@ -272,7 +272,7 @@ fn a_finish_sent_before_an_address_poll_is_credited_to_the_device() {
     overlay.on_setup_progress(SetupStep::DeviceSetupSuccess, "");
     assert_eq!(
         overlay.view(),
-        DeviceInfoView::SetupCompleted {
+        DeviceInfoView::FirstRunCompleted {
             finish: SetupFinish::OnDevice
         },
         "the Continue tapped before the poll finished the setup"
@@ -285,7 +285,7 @@ fn finishing_on_the_device_leaves_the_login_off_the_ready_screen() {
     overlay.on_setup_progress(SetupStep::DeviceSetupSuccess, "");
     assert_eq!(
         overlay.view(),
-        DeviceInfoView::SetupCompleted {
+        DeviceInfoView::FirstRunCompleted {
             finish: SetupFinish::OnDevice
         },
         "no browser was opened to log in to"
@@ -299,7 +299,7 @@ fn a_setup_finished_in_the_browser_keeps_the_login() {
     overlay.on_setup_progress(SetupStep::DeviceSetupSuccess, "");
     assert_eq!(
         overlay.view(),
-        DeviceInfoView::SetupCompleted {
+        DeviceInfoView::FirstRunCompleted {
             finish: SetupFinish::InBrowser
         }
     );
@@ -312,7 +312,7 @@ fn a_browser_finishing_first_keeps_the_login_when_the_refusal_follows() {
     overlay.on_finish_setup_failed();
     assert_eq!(
         overlay.view(),
-        DeviceInfoView::SetupCompleted {
+        DeviceInfoView::FirstRunCompleted {
             finish: SetupFinish::InBrowser
         },
         "the refusal says the success came from the browser"
@@ -326,7 +326,7 @@ fn a_browser_finishing_after_a_failure_keeps_the_login() {
     overlay.on_setup_progress(SetupStep::DeviceSetupSuccess, "");
     assert_eq!(
         overlay.view(),
-        DeviceInfoView::SetupCompleted {
+        DeviceInfoView::FirstRunCompleted {
             finish: SetupFinish::InBrowser
         }
     );

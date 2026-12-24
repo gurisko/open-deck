@@ -193,8 +193,13 @@ fn a_client_joining_the_setup_network_reaches_the_list() {
 
 /// A first setup showing `entries`, its opening scan request already drained.
 pub(super) fn list_showing(entries: &[WifiScanEntry]) -> DeviceInfoOverlay {
+    list_showing_in(DeviceState::FactoryDefault, entries)
+}
+
+/// The list of `entries` with the setup AP up, in the setup flow `state` opens.
+pub(super) fn list_showing_in(state: DeviceState, entries: &[WifiScanEntry]) -> DeviceInfoOverlay {
     let mut overlay = wifi_only_board();
-    overlay.on_device_state(DeviceState::FactoryDefault, false);
+    overlay.on_device_state(state, false);
     overlay.on_access_point(Some(&setup_ap()));
     overlay.tick(t0());
     let _ = overlay.drain_wifi_setup_requests();
@@ -457,8 +462,8 @@ fn leaving_the_list_ends_its_refresh() {
 /// The way the list screen shows, when it is the screen.
 fn shown_way(overlay: &DeviceInfoOverlay) -> Option<SetupMode> {
     match shown_list(overlay)?.1 {
-        SetupWays::DeviceOnly => None,
-        SetupWays::Both { shown, .. } => Some(shown),
+        SetupWays::Offline | SetupWays::StayingOn { .. } => None,
+        SetupWays::ApStarting { shown, .. } | SetupWays::Both { shown, .. } => Some(shown),
     }
 }
 
@@ -473,11 +478,113 @@ fn switch_to(overlay: &mut DeviceInfoOverlay, mode: SetupMode) {
 }
 
 #[test]
-fn a_setup_without_its_ap_offers_no_other_way() {
-    let mut overlay = wifi_only_board();
+fn a_setup_on_a_board_with_a_cable_waits_for_its_ap() {
+    let mut overlay = wired_board(
+        Uplinks {
+            wifi: true,
+            ethernet: true,
+        },
+        None,
+    );
+    overlay.on_wifi_setup_offered();
     overlay.on_device_state(DeviceState::FactoryDefault, false);
     let (_, ways) = shown_list(&overlay).expect("BUG: the list is the screen");
-    assert_eq!(ways, SetupWays::DeviceOnly);
+    assert_eq!(
+        ways,
+        SetupWays::ApStarting {
+            shown: SetupMode::OnDevice,
+            staying_on: None,
+        }
+    );
+}
+
+/// Whether the list screen holds placeholder rows for a scan yet to answer.
+fn loading(overlay: &DeviceInfoOverlay) -> Option<bool> {
+    let DeviceInfoView::ChooseWifi { loading, .. } = overlay.view() else {
+        return None;
+    };
+    Some(loading)
+}
+
+#[test]
+fn a_reconfiguration_opens_on_the_list_before_its_first_scan_answers() {
+    let mut overlay = wifi_only_board();
+    overlay.on_wifi_staying_on(Some("Home".to_owned()));
+    overlay.on_device_state(DeviceState::WifiReconfiguration, false);
+    overlay.tick(t0());
+    assert_eq!(
+        overlay.drain_wifi_setup_requests(),
+        [WifiSetupRequest::Scan]
+    );
+    assert_eq!(loading(&overlay), Some(true));
+}
+
+#[test]
+fn the_first_answer_ends_the_placeholder_rows_even_with_nothing_found() {
+    let mut overlay = wifi_only_board();
+    overlay.on_device_state(DeviceState::WifiReconfiguration, false);
+    overlay.tick(t0());
+    overlay.dirty = false;
+    overlay.on_wifi_scan_done();
+    assert_eq!(loading(&overlay), Some(false));
+    assert!(overlay.dirty, "the rows give way to the empty list's words");
+}
+
+#[test]
+fn a_failed_first_scan_ends_the_placeholder_rows() {
+    let mut overlay = wifi_only_board();
+    overlay.on_device_state(DeviceState::FactoryDefault, false);
+    overlay.tick(t0());
+    overlay.on_wifi_scan_failed();
+    assert_eq!(loading(&overlay), Some(false));
+}
+
+#[test]
+fn a_new_setup_holds_placeholder_rows_again() {
+    let mut overlay = list_showing(&[entry(1, "HomeNet")]);
+    overlay.on_device_state(DeviceState::WifiReconfiguration, false);
+    assert_eq!(loading(&overlay), Some(true));
+}
+
+/// A first boot on a board with a cable, whose setup AP bmc brings up on its own.
+fn cable_board_setup() -> DeviceInfoOverlay {
+    let mut overlay = wired_board(BOTH, None);
+    overlay.on_wifi_setup_offered();
+    overlay.on_device_state(DeviceState::FactoryDefault, false);
+    overlay
+}
+
+#[test]
+fn the_browsers_way_is_picked_while_its_setup_ap_comes_up() {
+    let mut overlay = cable_board_setup();
+    switch_to(&mut overlay, SetupMode::Browser);
+    let (_, ways) = shown_list(&overlay).expect("BUG: the list screen shows");
+    assert_eq!(
+        ways,
+        SetupWays::ApStarting {
+            shown: SetupMode::Browser,
+            staying_on: None,
+        }
+    );
+}
+
+#[test]
+fn the_setup_ap_coming_up_fills_in_the_browsers_way_picked_before() {
+    let mut overlay = cable_board_setup();
+    switch_to(&mut overlay, SetupMode::Browser);
+    overlay.on_access_point(Some(&setup_ap()));
+    assert_eq!(shown_way(&overlay), Some(SetupMode::Browser));
+}
+
+#[test]
+fn the_browsers_way_starting_stops_the_list_scanning() {
+    let mut overlay = cable_board_setup();
+    let _ = overlay.tick(t0());
+    let _ = overlay.drain_wifi_setup_requests();
+    overlay.on_wifi_scan_done();
+    switch_to(&mut overlay, SetupMode::Browser);
+    let _ = overlay.tick(t0() + Duration::from_secs(60));
+    assert_eq!(overlay.drain_wifi_setup_requests(), []);
 }
 
 #[test]

@@ -19,6 +19,11 @@
     "translation": "暂时无法重启：{reason}",
     "description": "Settings › System, under Restart for a few seconds after the Deck refused to restart; reason is the Deck's own sentence, such as An upgrade is in progress"
   },
+  "+f/wbF8Rx2": {
+    "source": "Set up from your phone?",
+    "translation": "用手机设置？",
+    "description": "Device-info Wi-Fi setup, the title of a question over the network list after 'Set up in a web browser' was tapped while the device is still on its current network"
+  },
   "+oTfHJv+oS": {
     "source": "Choose the first day of the week",
     "translation": "请选择每周首日",
@@ -239,6 +244,11 @@
     "translation": "更新完成",
     "description": "Device-info title on the first boot after a firmware upgrade"
   },
+  "2w4GzKWNfW": {
+    "source": "Saved",
+    "translation": "已保存",
+    "description": "Device-info Wi-Fi list, a quiet note at the end of a network's row: the device has this network's password saved and joins it without asking; keep it as short as the English"
+  },
   "33QD0tiSvb": {
     "source": "Invalid field name: {key}!",
     "translation": "字段名称无效：{key}！",
@@ -298,6 +308,11 @@
     "source": "No network in range",
     "translation": "附近没有网络",
     "description": "Settings › Network, the status card's title while the Deck is on no network and none of its saved networks is around"
+  },
+  "4rzLDOZXtl": {
+    "source": "The Deck will leave {network} and open its own network for your phone to join.",
+    "translation": "Deck 将断开 {network}，并开启自己的网络供您的手机加入。",
+    "description": "Device-info Wi-Fi setup, the body of the question titled 'Set up from your phone?': setting the device up from a phone takes it off its current network and starts its own setup network. Deck is the product name; network is the current network's name"
   },
   "5E2DQVd7xu": {
     "source": "This widget has been stopped",
@@ -414,6 +429,11 @@
     "translation": "与第 {position} 项相同！",
     "description": "Error on a widget list row's field; position is the earlier row's number"
   },
+  "7XD5pdoTwG": {
+    "source": "Close",
+    "translation": "关闭",
+    "description": "Device-info Wi-Fi setup, a button that leaves the setup screen while the device is still on its current network, which it stays on; keep it short"
+  },
   "7eLl7jEfOp": {
     "source": "{page}/{count}",
     "translation": "{page}/{count}",
@@ -508,6 +528,11 @@
     "source": "Hostname",
     "translation": "主机名",
     "description": "Settings tray, label of the device's host name"
+  },
+  "9MfmznWnG7": {
+    "source": "Stop",
+    "translation": "停止",
+    "description": "Device-info Wi-Fi list, at the end of the row of the network the device is joining: a tap stops the join, and the device goes back to the network it was on; keep it as short as the English"
   },
   "9N98hvEj3B": {
     "source": "Alarms",
@@ -1524,6 +1549,11 @@
     "translation": "运行中的小组件过多，上限为 {max} 个。",
     "description": "Error when enabling more widgets than the device runs at once; max is a whole number"
   },
+  "YcPxGOzv7C": {
+    "source": "Connected",
+    "translation": "已连接",
+    "description": "Device-info Wi-Fi list, a quiet note at the end of a network's row: the device is on this network now, and stays on it while the list is open; keep it as short as the English"
+  },
   "YhMJTmrA8+": {
     "source": "Line {line}: brackets can only open an IPv6 literal.",
     "translation": "第 {line} 行：方括号只能用于开头的 IPv6 地址。",
@@ -1583,11 +1613,6 @@
     "source": "Choose a snooze limit",
     "translation": "请选择贪睡次数上限",
     "description": "Error under an alarm's snooze limit field when nothing is chosen"
-  },
-  "ZxWpIsL7nl": {
-    "source": "Starting...",
-    "translation": "正在启动…",
-    "description": "Device-info Wi-Fi setup, shown with the switch segment 'Set up in a web browser' while the device's own setup network is still coming up, so that way cannot be picked yet: under its name, or in its place on a small screen; keep it as short as the English"
   },
   "ZxZt5SFxDI": {
     "source": "Couldn't restart. Try again.",
@@ -1733,6 +1758,11 @@
     "source": "Continue setup",
     "translation": "继续 Wi-Fi 设置",
     "description": "Settings tray main page in Wi-Fi setup mode, the button that closes Settings and goes back to the Wi-Fi setup screen"
+  },
+  "ceHuNUfmiN": {
+    "source": "Start",
+    "translation": "开始",
+    "description": "Device-info Wi-Fi setup, a button of the question 'Set up from your phone?': leave the current network and start the device's own setup network for the phone; keep it short"
   },
   "ci1nZHQeQD": {
     "source": "Saving…",
@@ -2289,6 +2319,11 @@
     "translation": "删除闹钟失败！",
     "description": "Error when the device could not delete an alarm"
   },
+  "q9iGwM+JCX": {
+    "source": "The Deck is still on {network}. Check the password and that the network is in range, then try again.",
+    "translation": "Deck 仍连接在 {network}。请检查密码，并确认网络在范围内，然后重试。",
+    "description": "Device-info Wi-Fi setup, the body of the dialog after the device tried to join a network and could not, while it stayed on the network it was on; it cannot tell a wrong password from a weak signal. Deck is the product name; network is the name of the network it is still on"
+  },
   "qBRFBymcul": {
     "source": "Ethernet",
     "translation": "以太网",
@@ -2383,6 +2418,11 @@
     "source": "Failed to switch night mode!",
     "translation": "切换夜间模式失败！",
     "description": "Error when the device could not apply the night mode switch"
+  },
+  "rshqA+tDo3": {
+    "source": "Connecting…",
+    "translation": "正在连接…",
+    "description": "Device-info Wi-Fi list, a quiet note in a network's row beside a spinner, before Stop: the device is joining this network now; keep it as short as the English"
   },
   "rxVHUrUPnA": {
     "source": "{page}/{count}",
@@ -2634,10 +2674,20 @@
     "translation": "Wi-Fi 设置进行中：关闭“设置”即可继续",
     "description": "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup already runs on the device's own screen, behind Settings"
   },
+  "xoKqourfyC": {
+    "source": "Starting the setup Wi-Fi…",
+    "translation": "正在启动设置 Wi-Fi…",
+    "description": "Device-info Wi-Fi setup, a line beside the empty space for a QR code after 'Set up in a web browser' was picked while the device's own setup network is still coming up; the code and the network's name replace it once the network is up"
+  },
   "xoyxfgsoKu": {
     "source": "This widget does not exist.",
     "translation": "此小组件不存在。",
     "description": "Error for a request naming a widget by a malformed ID"
+  },
+  "xsgu+LDgcp": {
+    "source": "Cancel",
+    "translation": "取消",
+    "description": "Device-info Wi-Fi setup, a button of the question 'Set up from your phone?': close the question, the device staying on its network; keep it short"
   },
   "xuufSH6v9I": {
     "source": "The setup then opens in its web browser",

@@ -20,25 +20,27 @@
 
 //! The screen's pieces, each drawn from the view's data and the [`Theme`] alone.
 
+use std::f32::consts::TAU;
+
 use bmc_intl::{Intl, format_message};
 use bmc_net_types::wifi::SignalStrength;
 use bmc_render::gpu::SC_SCRIPTS;
 use bmc_render::ui::{
-    AnimProperty, Color, CrossAlign, Draw, Easing, Fill, FontWeight, Interpolation, Justify,
-    LoopMode, Node, PathPaint, PropsData, QrStyle, SkeletonData, SkeletonKind, SpanOverrides,
-    StyleResult, TRANSPARENT, TextAlign, TextOverflow, TextStyle, canvas, col, fixed_height, row,
-    text, touchable,
+    AnimProperty, ArcCap, ArcFill, ArcSegments, Color, CrossAlign, Draw, Easing, Fill, FontWeight,
+    Interpolation, Justify, LoopMode, Node, PathPaint, PropsData, QrStyle, SkeletonData,
+    SkeletonKind, SpanOverrides, StyleResult, TRANSPARENT, TextAlign, TextOverflow, TextStyle,
+    canvas, col, dimmed, fixed_height, row, text, touchable,
 };
 use bmc_system_overlay::{WifiConnectDeclineReason, WifiConnectDeclined, WifiScanEntry};
 use unicode_script::UnicodeScript;
 
 use super::theme::{
     CONTROL_FILL, CONTROL_PRESSED, DEAD_ARROW_ALPHA, DIALOG_BACKDROP, DIALOG_FILL, ERROR_EDGE,
-    GHOST_ROW, INK, Layout, PLACEHOLDER, PRIMARY, PRIMARY_PRESSED, QR_DARK, QR_LIGHT, QUIET_INK,
-    SEGMENT_OTHER_DISC, SEGMENT_OTHER_INK, SEGMENT_SHOWN, SEGMENT_SHOWN_INK, SEGMENT_WAITING_INK,
+    GHOST_ROW, INERT_BRIGHTNESS, INK, Layout, PLACEHOLDER, PRIMARY, PRIMARY_PRESSED, QR_DARK,
+    QR_LIGHT, QUIET_INK, SEGMENT_OTHER_DISC, SEGMENT_OTHER_INK, SEGMENT_SHOWN, SEGMENT_SHOWN_INK,
     Theme, VALUE_INK,
 };
-use super::{Arrow, ListKey, wifi_join_payload};
+use super::{Arrow, ListKey, ListShown, wifi_join_payload};
 use crate::icons::{DeviceInfoIcons, Icon};
 use crate::ui::{
     BrowserSetup, FailedJoin, FlowKind, JoinFailure, SetupMode, close_affordance, style,
@@ -46,11 +48,13 @@ use crate::ui::{
 use crate::wifi_list::Page;
 
 /// Over the list until the owner closes it.
+/// `staying_on` names the network the device is still on, if any.
 pub(super) fn failure_dialog(
     intl: &Intl,
     theme: Theme,
     icons: &DeviceInfoIcons,
     failure: &FailedJoin,
+    staying_on: Option<&str>,
 ) -> Node {
     let title = if let Some(network) = &failure.ssid {
         format_message!(
@@ -66,7 +70,7 @@ pub(super) fn failure_dialog(
             description: "Device-info Wi-Fi setup, the title of a dialog over the network list after joining a network did not work, when the network's name is not known",
         )
     };
-    let why = failure_reason(intl, failure.why);
+    let why = failure_reason(intl, failure.why, staying_on);
     let words = col(
         PropsData {
             gap: theme.line_gap,
@@ -139,8 +143,17 @@ pub(super) fn failure_dialog(
     )
 }
 
-/// What the owner can do about `why`, in a sentence or two.
-fn failure_reason(intl: &Intl, why: JoinFailure) -> String {
+/// What the owner can do about `why`, in a sentence or two,
+/// and the network the device is still on, where it stayed on one.
+fn failure_reason(intl: &Intl, why: JoinFailure, staying_on: Option<&str>) -> String {
+    if let (JoinFailure::Failed, Some(network)) = (why, staying_on) {
+        return format_message!(
+            intl,
+            default_message: "The Deck is still on {network}. Check the password and that the network is in range, then try again.",
+            description: "Device-info Wi-Fi setup, the body of the dialog after the device tried to join a network and could not, while it stayed on the network it was on; it cannot tell a wrong password from a weak signal. Deck is the product name; network is the name of the network it is still on",
+            values: { network: network },
+        );
+    }
     match why {
         JoinFailure::Failed => format_message!(
             intl,
@@ -230,13 +243,13 @@ pub(super) fn flow(intl: &Intl, theme: Theme, flow_kind: FlowKind) -> Node {
     )
 }
 
-/// Only the way not in use takes a touch.
+/// Only the way not in use takes a touch, and only while `live`.
 pub(super) fn switch(
     intl: &Intl,
     theme: Theme,
     icons: &DeviceInfoIcons,
     shown: SetupMode,
-    browser_ready: bool,
+    live: bool,
     pressed: Option<&str>,
 ) -> Node {
     let (on_device, in_browser) = match theme.layout {
@@ -267,30 +280,17 @@ pub(super) fn switch(
             ),
         ),
     };
-    let starting = format_message!(
-        intl,
-        default_message: "Starting...",
-        description: "Device-info Wi-Fi setup, shown with the switch segment 'Set up in a web browser' while the device's own setup network is still coming up, so that way cannot be picked yet: under its name, or in its place on a small screen; keep it as short as the English",
-    );
-    let browser_state = if browser_ready {
-        SegmentState::Offered
-    } else {
-        SegmentState::Waiting(&starting)
-    };
     let segments = [
-        (
-            SetupMode::OnDevice,
-            icons.touch,
-            on_device,
-            SegmentState::Offered,
-        ),
-        (SetupMode::Browser, icons.globe, in_browser, browser_state),
+        (SetupMode::OnDevice, icons.touch, on_device),
+        (SetupMode::Browser, icons.globe, in_browser),
     ]
-    .map(|(mode, icon, label, state)| {
+    .map(|(mode, icon, label)| {
         let state = if mode == shown {
             SegmentState::InUse
+        } else if live {
+            SegmentState::Offered
         } else {
-            state
+            SegmentState::Inert
         };
         segment(theme, mode, icon, &label, state, pressed)
     });
@@ -300,18 +300,19 @@ pub(super) fn switch(
         border_radius: theme.radius + theme.track_padding,
         ..PropsData::default()
     };
-    match theme.layout {
+    let switch = match theme.layout {
         Layout::Rail { .. } => col(track, segments),
         Layout::Stacked => row(track, segments),
-    }
+    };
+    inert_unless(live, switch)
 }
 
-#[derive(Clone, Copy)]
-enum SegmentState<'a> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SegmentState {
     InUse,
     Offered,
-    /// With the note saying why.
-    Waiting(&'a str),
+    /// The way not in use, while a join runs.
+    Inert,
 }
 
 fn segment(
@@ -319,65 +320,39 @@ fn segment(
     mode: SetupMode,
     icon: Icon,
     label: &str,
-    state: SegmentState<'_>,
+    state: SegmentState,
     pressed: Option<&str>,
 ) -> Node {
     let key = ListKey::Mode(mode).key();
-    let (background, disc, ink, weight) = match state {
+    let (background, disc, ink, glyph_ink, weight) = match state {
         SegmentState::InUse => (
             SEGMENT_SHOWN,
             SEGMENT_SHOWN_INK,
             SEGMENT_SHOWN_INK,
+            SEGMENT_SHOWN,
             FontWeight::BOLD,
         ),
-        SegmentState::Offered => (
-            if pressed == Some(key.as_str()) {
+        SegmentState::Offered | SegmentState::Inert => (
+            if state == SegmentState::Offered && pressed == Some(key.as_str()) {
                 CONTROL_PRESSED
             } else {
                 TRANSPARENT
             },
             SEGMENT_OTHER_DISC,
             SEGMENT_OTHER_INK,
-            FontWeight::REGULAR,
-        ),
-        SegmentState::Waiting(_) => (
-            TRANSPARENT,
-            SEGMENT_OTHER_DISC,
-            SEGMENT_WAITING_INK,
+            SEGMENT_OTHER_INK,
             FontWeight::REGULAR,
         ),
     };
-    let glyph_ink = match state {
-        SegmentState::InUse => SEGMENT_SHOWN,
-        SegmentState::Offered | SegmentState::Waiting(_) => ink,
-    };
-    let label_style = style(theme.segment_text_size, ink, weight, TextAlign::Left);
-    let (words, label) = match (state, theme.layout) {
-        (SegmentState::Waiting(note), Layout::Rail { .. }) => (
-            label,
-            col(
-                PropsData {
-                    gap: theme.tight_gap,
-                    ..PropsData::default()
-                },
-                [
-                    text(label, label_style),
-                    text(
-                        note,
-                        style(theme.note_size, ink, FontWeight::REGULAR, TextAlign::Left),
-                    ),
-                ],
-            ),
-        ),
-        // No room for both, and the icon still names the way.
-        (SegmentState::Waiting(note), Layout::Stacked) => (note, text(note, label_style)),
-        (SegmentState::InUse | SegmentState::Offered, _) => (label, text(label, label_style)),
-    };
+    let words = text(
+        label,
+        style(theme.segment_text_size, ink, weight, TextAlign::Left),
+    );
     let mut children = vec![
         disc_with(theme, icon, disc, glyph_ink),
-        dropped(theme, words, label),
+        dropped(theme, label, words),
     ];
-    if matches!(state, SegmentState::Offered) {
+    if state == SegmentState::Offered {
         children.push(touchable(&key, fill_insets(), []));
     }
     row(
@@ -430,29 +405,37 @@ fn disc_with(theme: Theme, icon: Icon, disc: Color, ink: Color) -> Node {
 }
 
 /// Stacked, the switch already names the way, so Refresh tops the pager instead of a title line.
+/// While a join runs, the rows and the pager alone take a touch:
+/// another network replaces the join, and the joined network's row stops it.
 pub(super) fn device_way(
     intl: &Intl,
     theme: Theme,
     icons: &DeviceInfoIcons,
-    page: Page<'_>,
-    refreshing: bool,
+    list: ListShown<'_>,
     pressed: Option<&str>,
 ) -> Vec<Node> {
+    let ListShown {
+        page,
+        refreshing,
+        loading,
+        joining,
+    } = list;
+    let live = joining.is_none();
     let refresh_glyph = if refreshing {
         spinning_glyph(icons.refresh_glyph, theme.chip_glyph, INK)
     } else {
         glyph(icons.refresh_glyph, theme.chip_glyph, INK)
     };
-    let refresh = chip(theme, &ListKey::Refresh, true, pressed, refresh_glyph);
-    let rows = if page.networks.is_empty() {
+    let refresh = inert_unless(
+        live,
+        chip(theme, &ListKey::Refresh, live, pressed, refresh_glyph),
+    );
+    let rows = if loading {
+        skeleton_rows(theme)
+    } else if page.networks.is_empty() {
         placeholder_rows(intl, theme)
     } else {
-        let ghosts = theme.rows.get().saturating_sub(page.networks.len());
-        page.networks
-            .iter()
-            .map(|network| network_row(theme, icons, network, pressed))
-            .chain(std::iter::repeat_with(|| ghost_row(theme)).take(ghosts))
-            .collect()
+        network_rows(intl, theme, icons, page, joining, pressed)
     };
     let rows = col(
         PropsData {
@@ -463,7 +446,7 @@ pub(super) fn device_way(
         rows,
     );
     let paged = page.count > 1;
-    let list = |side: Option<Node>| {
+    let rows_beside = |side: Option<Node>| {
         row(
             PropsData {
                 gap: theme.row_gap,
@@ -492,7 +475,7 @@ pub(super) fn device_way(
                             TextAlign::Left,
                         )),
                     ),
-                    other_button(intl, theme, icons, pressed),
+                    other_button(intl, theme, icons, live, pressed),
                     gap_of(theme.row_gap),
                     refresh,
                 ],
@@ -503,7 +486,7 @@ pub(super) fn device_way(
             } else {
                 gap_of(theme.control)
             };
-            vec![header, list(Some(side))]
+            vec![header, rows_beside(Some(side))]
         }
         Layout::Stacked => {
             let below_refresh = theme.page_height() - theme.control - theme.row_gap;
@@ -516,15 +499,44 @@ pub(super) fn device_way(
                 std::iter::once(refresh)
                     .chain(paged.then(|| pager(intl, theme, page, pressed, below_refresh))),
             );
-            vec![list(Some(side))]
+            vec![rows_beside(Some(side))]
         }
     }
+}
+
+/// The page's rows, empty ones making up a short page.
+fn network_rows(
+    intl: &Intl,
+    theme: Theme,
+    icons: &DeviceInfoIcons,
+    page: Page<'_>,
+    joining: Option<&str>,
+    pressed: Option<&str>,
+) -> Vec<Node> {
+    let ghosts = theme.rows.get().saturating_sub(page.networks.len());
+    page.networks
+        .iter()
+        .map(|network| {
+            let standing = if joining == Some(network.ssid.as_str()) {
+                RowStanding::Joining
+            } else if page.is_connected(network) {
+                RowStanding::Connected
+            } else if page.is_saved(network) {
+                RowStanding::Saved
+            } else {
+                RowStanding::Other
+            };
+            network_row(intl, theme, icons, network, standing, pressed)
+        })
+        .chain(std::iter::repeat_with(|| ghost_row(theme)).take(ghosts))
+        .collect()
 }
 
 pub(super) fn other_button(
     intl: &Intl,
     theme: Theme,
     icons: &DeviceInfoIcons,
+    live: bool,
     pressed: Option<&str>,
 ) -> Node {
     let other = format_message!(
@@ -532,14 +544,40 @@ pub(super) fn other_button(
         default_message: "Other…",
         description: "Device-info Wi-Fi setup, a button beside the list's title, or at the foot of the list on a small screen, that opens a form to type in a network the list does not show, such as a hidden one; keep it short",
     );
-    labelled_button(
+    let key = ListKey::OtherNetwork.key();
+    let button = labelled_button(
         theme,
-        Some(&ListKey::OtherNetwork.key()),
+        live.then_some(key.as_str()),
         ButtonLook::Plain,
         glyph(icons.add, theme.button_glyph, INK),
         &other,
         pressed,
-    )
+    );
+    inert_unless(live, button)
+}
+
+pub(super) fn close_button(
+    intl: &Intl,
+    theme: Theme,
+    icons: &DeviceInfoIcons,
+    live: bool,
+    pressed: Option<&str>,
+) -> Node {
+    let close = format_message!(
+        intl,
+        default_message: "Close",
+        description: "Device-info Wi-Fi setup, a button that leaves the setup screen while the device is still on its current network, which it stays on; keep it short",
+    );
+    let key = ListKey::Close.key();
+    let button = labelled_button(
+        theme,
+        live.then_some(key.as_str()),
+        ButtonLook::Plain,
+        glyph(icons.close, theme.button_glyph, INK),
+        &close,
+        pressed,
+    );
+    inert_unless(live, button)
 }
 
 pub(super) fn cable_hint(intl: &Intl, theme: Theme) -> Node {
@@ -559,13 +597,112 @@ pub(super) fn cable_hint(intl: &Intl, theme: Theme) -> Node {
     )
 }
 
+/// What a row says of its network beside its name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum RowStanding {
+    Other,
+    Saved,
+    Connected,
+    /// A join to it is under way.
+    Joining,
+}
+
 fn network_row(
+    intl: &Intl,
     theme: Theme,
     icons: &DeviceInfoIcons,
     network: &WifiScanEntry,
+    standing: RowStanding,
     pressed: Option<&str>,
 ) -> Node {
-    let key = ListKey::network(network).key();
+    let key = match standing {
+        RowStanding::Joining => ListKey::StopJoin,
+        RowStanding::Other | RowStanding::Saved | RowStanding::Connected => {
+            ListKey::network(network)
+        }
+    }
+    .key();
+    let name = text(
+        network.ssid.as_str(),
+        TextStyle {
+            text_overflow: TextOverflow::Ellipsis,
+            ..style(
+                theme.row_text_size,
+                INK,
+                FontWeight::REGULAR,
+                TextAlign::Left,
+            )
+        },
+    );
+    let note = match standing {
+        RowStanding::Other => None,
+        RowStanding::Saved => Some(format_message!(
+            intl,
+            default_message: "Saved",
+            description: "Device-info Wi-Fi list, a quiet note at the end of a network's row: the device has this network's password saved and joins it without asking; keep it as short as the English",
+        )),
+        RowStanding::Connected => Some(format_message!(
+            intl,
+            default_message: "Connected",
+            description: "Device-info Wi-Fi list, a quiet note at the end of a network's row: the device is on this network now, and stays on it while the list is open; keep it as short as the English",
+        )),
+        RowStanding::Joining => Some(format_message!(
+            intl,
+            default_message: "Connecting…",
+            description: "Device-info Wi-Fi list, a quiet note in a network's row beside a spinner, before Stop: the device is joining this network now; keep it as short as the English",
+        )),
+    };
+    let spinner = (standing == RowStanding::Joining).then(|| spinner(theme));
+    let note = note.map(|note| {
+        let label = text(
+            &note,
+            style(
+                theme.label_size,
+                QUIET_INK,
+                FontWeight::REGULAR,
+                TextAlign::Left,
+            ),
+        );
+        col(
+            PropsData::default(),
+            [fixed_height(2.0 * drop_of(theme, &note)), label],
+        )
+    });
+    let end = row_end(intl, theme, icons, network, standing);
+    // The network the device is on has nothing to join.
+    let live = standing != RowStanding::Connected;
+    let touch = live.then(|| touchable(&key, fill_insets(), []));
+    control_row(
+        theme,
+        live && pressed == Some(key.as_str()),
+        std::iter::once(dropped(theme, &network.ssid, name))
+            .chain(spinner)
+            .chain(note)
+            .chain(end)
+            .chain(touch)
+            .collect(),
+    )
+}
+
+/// The lock and signal, or for the network being joined the Stop its touch means.
+fn row_end(
+    intl: &Intl,
+    theme: Theme,
+    icons: &DeviceInfoIcons,
+    network: &WifiScanEntry,
+    standing: RowStanding,
+) -> Vec<Node> {
+    if standing == RowStanding::Joining {
+        let stop = format_message!(
+            intl,
+            default_message: "Stop",
+            description: "Device-info Wi-Fi list, at the end of the row of the network the device is joining: a tap stops the join, and the device goes back to the network it was on; keep it as short as the English",
+        );
+        return vec![text(
+            &stop,
+            style(theme.label_size, INK, FontWeight::BOLD, TextAlign::Left),
+        )];
+    }
     let lock = if network.secured {
         icons.lock_closed
     } else {
@@ -593,28 +730,7 @@ fn network_row(
             TRANSPARENT,
         )],
     );
-    let name = text(
-        network.ssid.as_str(),
-        TextStyle {
-            text_overflow: TextOverflow::Ellipsis,
-            ..style(
-                theme.row_text_size,
-                INK,
-                FontWeight::REGULAR,
-                TextAlign::Left,
-            )
-        },
-    );
-    control_row(
-        theme,
-        pressed == Some(key.as_str()),
-        vec![
-            dropped(theme, &network.ssid, name),
-            glyph(lock, theme.lock_glyph, INK),
-            signal,
-            touchable(&key, fill_insets(), []),
-        ],
-    )
+    vec![glyph(lock, theme.lock_glyph, INK), signal]
 }
 
 fn placeholder_rows(intl: &Intl, theme: Theme) -> Vec<Node> {
@@ -658,6 +774,51 @@ fn placeholder_rows(intl: &Intl, theme: Theme) -> Vec<Node> {
         .chain(bars)
         .take(theme.rows.get())
         .collect()
+}
+
+/// Rows of a network row's shape, with bars where its name and glyphs would be.
+fn skeleton_rows(theme: Theme) -> Vec<Node> {
+    let glyphs = theme.lock_glyph + theme.row_gap + theme.glyph;
+    // Uneven, so the bars read as names.
+    [12.0, 8.0, 14.0, 10.0]
+        .into_iter()
+        .cycle()
+        .take(theme.rows.get())
+        .map(|chars| {
+            control_row(
+                theme,
+                false,
+                vec![
+                    grow_with(Node::Skeleton(SkeletonData {
+                        kind: SkeletonKind::Text,
+                        chars,
+                        font_size: font_px(theme.row_text_size),
+                        color: PLACEHOLDER,
+                        ..SkeletonData::default()
+                    })),
+                    Node::Skeleton(SkeletonData {
+                        kind: SkeletonKind::Placeholder,
+                        width: glyphs,
+                        height: theme.glyph,
+                        color: PLACEHOLDER,
+                        ..SkeletonData::default()
+                    }),
+                ],
+            )
+        })
+        .collect()
+}
+
+/// `node` taking the row's spare width, so what follows it sits at the row's end.
+fn grow_with(node: Node) -> Node {
+    col(
+        PropsData {
+            flex: 1.0,
+            width: 1.0,
+            ..PropsData::default()
+        },
+        [node],
+    )
 }
 
 fn ghost_row(theme: Theme) -> Node {
@@ -706,6 +867,7 @@ fn pager(intl: &Intl, theme: Theme, page: Page<'_>, pressed: Option<&str>, heigh
         description: "Device-info Wi-Fi list, between the pager's arrows: the page shown and how many pages there are",
         values: { page: (page.index + 1) as u64, count: page.count as u64 },
     );
+    let arrow = |which| arrow(theme, page, which, pressed);
     col(
         PropsData {
             width: theme.control,
@@ -715,7 +877,7 @@ fn pager(intl: &Intl, theme: Theme, page: Page<'_>, pressed: Option<&str>, heigh
             ..PropsData::default()
         },
         [
-            arrow(theme, page, Arrow::Previous, pressed),
+            arrow(Arrow::Previous),
             text(
                 &position,
                 style(
@@ -725,13 +887,14 @@ fn pager(intl: &Intl, theme: Theme, page: Page<'_>, pressed: Option<&str>, heigh
                     TextAlign::Center,
                 ),
             ),
-            arrow(theme, page, Arrow::Next, pressed),
+            arrow(Arrow::Next),
         ],
     )
 }
 
+/// An arrow with no page to turn to reads dead; one the list holds still only takes no touch.
 fn arrow(theme: Theme, page: Page<'_>, arrow: Arrow, pressed: Option<&str>) -> Node {
-    let live = arrow.target(page).is_some();
+    let has_page = arrow.target(page).is_some();
     let size = theme.chevron;
     let (tip, ends) = match arrow {
         Arrow::Previous => (size * 0.25, size * 0.75),
@@ -746,7 +909,7 @@ fn arrow(theme: Theme, page: Page<'_>, arrow: Arrow, pressed: Option<&str>) -> N
         [Draw::Path {
             points: vec![(0.0, ends), (size / 2.0, tip), (size, ends)],
             paint: PathPaint::Stroke {
-                color: if live {
+                color: if has_page {
                     INK
                 } else {
                     INK.with_alpha(DEAD_ARROW_ALPHA)
@@ -758,7 +921,7 @@ fn arrow(theme: Theme, page: Page<'_>, arrow: Arrow, pressed: Option<&str>) -> N
             interpolation: Interpolation::Linear,
         }],
     );
-    chip(theme, &ListKey::Arrow(arrow), live, pressed, chevron)
+    chip(theme, &ListKey::Arrow(arrow), has_page, pressed, chevron)
 }
 
 /// Between a button's glyph and its label, on either panel.
@@ -913,6 +1076,11 @@ pub(super) fn browser_way(
             (url.clone(), address(intl, theme, &open, url))
         }
     };
+    beside_code(theme, qr_plate(theme, &code), words, foot)
+}
+
+/// `code` with `words` beside it, and `foot` under them.
+fn beside_code(theme: Theme, code: Node, words: Vec<Node>, foot: Option<Node>) -> Node {
     // One child, so the column's gap comes once.
     let foot = foot.map(|foot| {
         col(
@@ -934,8 +1102,8 @@ pub(super) fn browser_way(
             ..PropsData::default()
         },
         [
-            // So the plate keeps its own height.
-            col(PropsData::default(), [qr_plate(theme, &code)]),
+            // So the code keeps its own height.
+            col(PropsData::default(), [code]),
             // So long translations wrap.
             col(
                 PropsData {
@@ -947,6 +1115,43 @@ pub(super) fn browser_way(
                 words.into_iter().chain(foot),
             ),
         ],
+    )
+}
+
+/// The browser's way while the setup AP comes up: a square where the code goes
+/// and a bar where the network's name goes, beside a line saying it is starting.
+pub(super) fn browser_starting(intl: &Intl, theme: Theme, foot: Option<Node>) -> Node {
+    let starting = format_message!(
+        intl,
+        default_message: "Starting the setup Wi-Fi…",
+        description: "Device-info Wi-Fi setup, a line beside the empty space for a QR code after 'Set up in a web browser' was picked while the device's own setup network is still coming up; the code and the network's name replace it once the network is up",
+    );
+    let square = theme.qr;
+    let code = col(
+        PropsData {
+            width: square,
+            height: square,
+            background: PLACEHOLDER,
+            border_radius: theme.radius,
+            ..PropsData::default()
+        },
+        [],
+    );
+    let name = Node::Skeleton(SkeletonData {
+        kind: SkeletonKind::Text,
+        chars: 10.0,
+        font_size: font_px(theme.value_size),
+        color: PLACEHOLDER,
+        ..SkeletonData::default()
+    });
+    beside_code(
+        theme,
+        code,
+        vec![
+            group(theme, vec![headline(theme, &starting)]),
+            row(PropsData::default(), [name]),
+        ],
+        foot,
     )
 }
 
@@ -1059,6 +1264,56 @@ pub(super) fn glyph(icon: Icon, height: f32, color: Color) -> Node {
 
 /// One turn of a glyph that spins while something is under way.
 const SPIN_MS: u32 = 2_000;
+
+/// One turn of the joining row's spinner.
+const RING_SPIN_MS: u32 = 1_200;
+/// How much of its ring the joining row's spinner covers.
+const RING_SHARE: f32 = 0.25;
+
+/// A ring with a turning arc, as tall as a row's glyphs, for a join under way.
+fn spinner(theme: Theme) -> Node {
+    let size = theme.lock_glyph;
+    let width = size / 8.0;
+    let centre = size / 2.0;
+    let radius = centre - width / 2.0;
+    let ring = |end: f32, color: Color| Draw::Arc {
+        cx: centre,
+        cy: centre,
+        radius,
+        start_angle: 0.0,
+        end_angle: end,
+        width,
+        fill: ArcFill::Solid(color),
+        segments: ArcSegments::Continuous,
+        cap: ArcCap::Round,
+    };
+    canvas(
+        PropsData {
+            width: size,
+            height: size,
+            ..PropsData::default()
+        },
+        [
+            ring(TAU, CONTROL_PRESSED),
+            ring(TAU * RING_SHARE, PRIMARY).animate(
+                AnimProperty::Rotate,
+                0.0,
+                TAU,
+                RING_SPIN_MS,
+                Easing::Linear,
+                LoopMode::Forever,
+            ),
+        ],
+    )
+}
+
+fn inert_unless(live: bool, node: Node) -> Node {
+    if live {
+        node
+    } else {
+        dimmed(INERT_BRIGHTNESS, node)
+    }
+}
 
 /// [`glyph`] turning about its centre for as long as it is drawn,
 /// on a canvas as wide as its diagonal, which clips no angle of it.

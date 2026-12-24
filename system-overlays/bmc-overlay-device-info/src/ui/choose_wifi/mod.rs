@@ -35,15 +35,18 @@ mod theme;
 pub(crate) use manual::ManualKey;
 pub(super) use manual::{manual_keys, manual_tap, manual_tree};
 
-use bmc_intl::Intl;
+use bmc_forge_ui::dialog::DialogBody;
+use bmc_forge_ui::pill_button::Emphasis;
+use bmc_forge_ui::{Dialog, PillButton, RippleSample};
+use bmc_intl::{Intl, format_message};
 use bmc_render::ui::{Justify, Node, PropsData, col, fixed_height, row};
 use bmc_system_overlay::WifiScanEntry;
 
 pub(crate) use theme::Theme;
 
 use super::{
-    BrowserSetup, FailedJoin, FlowKind, SCREEN_EDGE_INSET, SetupMode, SetupWays, Switch, Tier,
-    Uplinks, WifiTap, fixed_width, screen,
+    BrowserSetup, FailedJoin, FlowKind, Leaving, SCREEN_EDGE_INSET, SetupMode, SetupWays, Switch,
+    Tier, Uplinks, WifiTap, fixed_width, screen,
 };
 use crate::icons::DeviceInfoIcons;
 use crate::wifi_list::Page;
@@ -65,6 +68,13 @@ pub(crate) enum ListKey {
     /// Anywhere on the failed join's dialog, which a touch closes.
     DismissFailure,
     OtherNetwork,
+    Close,
+    /// The question's Cancel.
+    KeepNetwork,
+    /// The question's Start.
+    LeaveNetwork,
+    /// The row of the network being joined.
+    StopJoin,
 }
 
 impl ListKey {
@@ -77,6 +87,11 @@ impl ListKey {
     const IN_BROWSER: &str = "wifi:mode:browser";
     const DISMISS_FAILURE: &str = "wifi:failure:close";
     const OTHER_NETWORK: &str = "wifi:other";
+    const CLOSE: &str = "wifi:close";
+    const KEEP_NETWORK: &str = "wifi:leave:cancel";
+    const LEAVE_NETWORK: &str = "wifi:leave:start";
+    const QUESTION: &str = "wifi:leave";
+    const STOP_JOIN: &str = "wifi:join:stop";
 
     /// The row `network` is drawn as.
     pub(crate) fn network(network: &WifiScanEntry) -> Self {
@@ -103,6 +118,10 @@ impl ListKey {
             Self::Mode(SetupMode::Browser) => Self::IN_BROWSER.to_owned(),
             Self::DismissFailure => Self::DISMISS_FAILURE.to_owned(),
             Self::OtherNetwork => Self::OTHER_NETWORK.to_owned(),
+            Self::Close => Self::CLOSE.to_owned(),
+            Self::KeepNetwork => Self::KEEP_NETWORK.to_owned(),
+            Self::LeaveNetwork => Self::LEAVE_NETWORK.to_owned(),
+            Self::StopJoin => Self::STOP_JOIN.to_owned(),
         }
     }
 
@@ -122,6 +141,10 @@ impl ListKey {
             Self::IN_BROWSER => Some(Self::Mode(SetupMode::Browser)),
             Self::DISMISS_FAILURE => Some(Self::DismissFailure),
             Self::OTHER_NETWORK => Some(Self::OtherNetwork),
+            Self::CLOSE => Some(Self::Close),
+            Self::KEEP_NETWORK => Some(Self::KeepNetwork),
+            Self::LEAVE_NETWORK => Some(Self::LeaveNetwork),
+            Self::STOP_JOIN => Some(Self::StopJoin),
             _ => None,
         }
     }
@@ -140,10 +163,22 @@ impl ListKey {
             Self::Mode(mode) => Some(WifiTap::ShowMode(mode)),
             Self::DismissFailure => Some(WifiTap::DismissFailure),
             Self::OtherNetwork => Some(WifiTap::OtherNetwork),
+            Self::Close => Some(WifiTap::Close),
+            Self::KeepNetwork => Some(WifiTap::KeepNetwork),
+            Self::LeaveNetwork => Some(WifiTap::LeaveNetwork),
+            Self::StopJoin => Some(WifiTap::StopJoin),
         }
     }
 
-    /// Every target `page` and the switch may draw.
+    /// Whether `key` is one of the question's buttons, which ripple under a finger.
+    pub(crate) fn ripples(key: &str) -> bool {
+        matches!(
+            Self::parse(key),
+            Some(Self::KeepNetwork | Self::LeaveNetwork)
+        )
+    }
+
+    /// Every target `page`, the switch, Close and a join's Stop may draw.
     pub(super) fn all_on(page: Page<'_>) -> impl Iterator<Item = Self> + '_ {
         let networks = page.networks.iter().map(Self::network);
         let arrows = [Arrow::Previous, Arrow::Next]
@@ -153,7 +188,12 @@ impl ListKey {
         let modes = [SetupMode::OnDevice, SetupMode::Browser].map(Self::Mode);
         networks
             .chain(arrows)
-            .chain([Self::Refresh, Self::OtherNetwork])
+            .chain([
+                Self::Refresh,
+                Self::OtherNetwork,
+                Self::Close,
+                Self::StopJoin,
+            ])
             .chain(modes)
     }
 }
@@ -189,82 +229,179 @@ fn wifi_join_payload(ssid: &str) -> String {
     format!("WIFI:S:{escaped};T:nopass;;")
 }
 
+/// The networks as the screen shows them.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct ListShown<'a> {
+    pub(super) page: Page<'a>,
+    pub(super) refreshing: bool,
+    pub(super) loading: bool,
+    pub(super) joining: Option<&'a str>,
+}
+
 #[expect(
     clippy::too_many_arguments,
-    reason = "the formatter, the panel, the flow, the artwork, the page, whether it is refreshing, the ways in, the uplinks, the failed join, the language switch and the press"
+    reason = "the formatter, the panel, the flow, the artwork, the list, the ways in, the uplinks, the failed join, the language switch, and the press and its ripple"
 )]
 pub(super) fn tree(
     intl: &Intl,
     tier: Tier,
+    panel: (u32, u32),
     flow_kind: FlowKind,
     icons: &DeviceInfoIcons,
-    page: Page<'_>,
-    refreshing: bool,
+    list: ListShown<'_>,
     ways: &SetupWays,
     uplinks: Uplinks,
     failure: Option<&FailedJoin>,
     switch: Option<Switch<'_>>,
     pressed: Option<&str>,
+    ripple: Option<(&str, RippleSample)>,
 ) -> Node {
     let theme = tier.wifi_setup;
-    let (browser, shown) = match ways {
-        SetupWays::DeviceOnly => (None, None),
-        SetupWays::Both { browser, shown } => (Some(browser), Some(*shown)),
+    let shown = match ways {
+        SetupWays::Offline | SetupWays::StayingOn { .. } => SetupMode::OnDevice,
+        SetupWays::ApStarting { shown, .. } | SetupWays::Both { shown, .. } => *shown,
+    };
+    let staying_on = match ways {
+        SetupWays::StayingOn { network, leaving } => Some((network.as_str(), *leaving)),
+        SetupWays::ApStarting {
+            staying_on: Some(network),
+            ..
+        } => Some((network.as_str(), Leaving::ApStarting)),
+        SetupWays::ApStarting { .. } | SetupWays::Offline | SetupWays::Both { .. } => None,
     };
     // Over the cable, the browser's way
     // already offers the address.
-    let offers_cable = uplinks.ethernet && !matches!(browser, Some(BrowserSetup::OverCable { .. }));
+    let offers_cable = uplinks.ethernet
+        && !matches!(
+            ways,
+            SetupWays::Both {
+                browser: BrowserSetup::OverCable { .. },
+                ..
+            }
+        );
+    let live = list.joining.is_none();
     let mut cable = offers_cable.then(|| parts::cable_hint(intl, theme));
-    let on_device = !matches!(
-        ways,
-        SetupWays::Both {
-            shown: SetupMode::Browser,
-            ..
+    let other = (shown == SetupMode::OnDevice && matches!(theme.layout, Layout::Stacked))
+        .then(|| parts::other_button(intl, theme, icons, live, pressed));
+    let body = match shown {
+        SetupMode::OnDevice => Body::Device(parts::device_way(intl, theme, icons, list, pressed)),
+        SetupMode::Browser => {
+            // Under the address, so the code can take the footer's height.
+            let foot = match theme.layout {
+                Layout::Rail { .. } => None,
+                Layout::Stacked => cable.take(),
+            };
+            Body::Browser(match ways {
+                SetupWays::Both { browser, .. } => parts::browser_way(intl, theme, browser, foot),
+                SetupWays::ApStarting { .. } | SetupWays::Offline | SetupWays::StayingOn { .. } => {
+                    parts::browser_starting(intl, theme, foot)
+                }
+            })
         }
-    );
-    let other = (on_device && matches!(theme.layout, Layout::Stacked))
-        .then(|| parts::other_button(intl, theme, icons, pressed));
+    };
     let screen_parts = ScreenParts {
         flow: parts::flow(intl, theme, flow_kind),
-        // Drawn before the AP is up too,
-        // so the switch stays put when it comes.
-        mode_switch: parts::switch(
-            intl,
-            theme,
-            icons,
-            shown.unwrap_or_default(),
-            browser.is_some(),
-            pressed,
-        ),
-        body: match ways {
-            SetupWays::Both {
-                browser,
-                shown: SetupMode::Browser,
-            } => {
-                // Under the address, so the code can take the footer's height.
-                let foot = match theme.layout {
-                    Layout::Rail { .. } => None,
-                    Layout::Stacked => cable.take(),
-                };
-                Body::Browser(parts::browser_way(intl, theme, browser, foot))
-            }
-            SetupWays::DeviceOnly
-            | SetupWays::Both {
-                shown: SetupMode::OnDevice,
-                ..
-            } => Body::Device(parts::device_way(
-                intl, theme, icons, page, refreshing, pressed,
-            )),
-        },
+        mode_switch: parts::switch(intl, theme, icons, shown, live, pressed),
+        body,
         cable,
         other,
+        close: closable(ways, flow_kind)
+            .then(|| parts::close_button(intl, theme, icons, live, pressed)),
         languages: switch,
-        dialog: failure.map(|failure| parts::failure_dialog(intl, theme, icons, failure)),
+        dialog: failure.map(|failure| {
+            parts::failure_dialog(
+                intl,
+                theme,
+                icons,
+                failure,
+                staying_on.map(|(network, _)| network),
+            )
+        }),
     };
-    match theme.layout {
+    let screen = match theme.layout {
         Layout::Rail { width } => rail_screen(theme, width, screen_parts),
         Layout::Stacked => stacked_screen(tier, theme, screen_parts),
+    };
+    match staying_on {
+        Some((network, Leaving::Asking)) if failure.is_none() => {
+            leave_question(intl, network, screen, panel, ripple)
+        }
+        Some(_) | None => screen,
     }
+}
+
+/// Whether the list may close: one the device stays on its network under,
+/// and a set-up device's offline or hotspot one, whose Close leaves the hotspot for auto-join.
+/// A first boot's list is the only way through its setup.
+fn closable(ways: &SetupWays, flow_kind: FlowKind) -> bool {
+    match ways {
+        SetupWays::StayingOn { .. }
+        | SetupWays::ApStarting {
+            staying_on: Some(_),
+            ..
+        } => true,
+        SetupWays::Offline | SetupWays::Both { .. } => flow_kind == FlowKind::WifiReconfiguration,
+        SetupWays::ApStarting {
+            staying_on: None, ..
+        } => false,
+    }
+}
+
+/// `screen` under the question asked before the phone's way takes the device off `network`.
+fn leave_question(
+    intl: &Intl,
+    network: &str,
+    screen: Node,
+    panel: (u32, u32),
+    ripple: Option<(&str, RippleSample)>,
+) -> Node {
+    let title = format_message!(
+        intl,
+        default_message: "Set up from your phone?",
+        description: "Device-info Wi-Fi setup, the title of a question over the network list after 'Set up in a web browser' was tapped while the device is still on its current network",
+    );
+    let body = format_message!(
+        intl,
+        default_message: "The Deck will leave {network} and open its own network for your phone to join.",
+        description: "Device-info Wi-Fi setup, the body of the question titled 'Set up from your phone?': setting the device up from a phone takes it off its current network and starts its own setup network. Deck is the product name; network is the current network's name",
+        values: { network: network },
+    );
+    let cancel = format_message!(
+        intl,
+        default_message: "Cancel",
+        description: "Device-info Wi-Fi setup, a button of the question 'Set up from your phone?': close the question, the device staying on its network; keep it short",
+    );
+    let start = format_message!(
+        intl,
+        default_message: "Start",
+        description: "Device-info Wi-Fi setup, a button of the question 'Set up from your phone?': leave the current network and start the device's own setup network for the phone; keep it short",
+    );
+    let rippling = |key: &str| {
+        ripple
+            .filter(|(held, _)| *held == key)
+            .map(|(_, sample)| sample)
+    };
+    let (keep_key, leave_key) = (ListKey::KeepNetwork.key(), ListKey::LeaveNetwork.key());
+    let dialog = Dialog {
+        key: ListKey::QUESTION,
+        title: Some(&title),
+        body: DialogBody::Text(&body),
+        leading: None,
+        actions: vec![
+            PillButton {
+                ripple: rippling(&keep_key),
+                ..PillButton::new(&cancel, &keep_key)
+            },
+            PillButton {
+                emphasis: Emphasis::Filled,
+                ripple: rippling(&leave_key),
+                ..PillButton::new(&start, &leave_key)
+            },
+        ],
+        // Leaving the network is not to be agreed to, nor refused, by a stray touch.
+        outside_key: None,
+    };
+    super::under_dialog(&dialog, screen, panel)
 }
 
 /// What the screen shows, for the panel's layout to place.
@@ -274,6 +411,8 @@ struct ScreenParts<'a> {
     cable: Option<Node>,
     /// "Other…" at the foot, where the layout has no title line beside the list for it.
     other: Option<Node>,
+    /// Leaves the setup for a device that stayed on its network.
+    close: Option<Node>,
     body: Body,
     languages: Option<Switch<'a>>,
     /// Placed over the whole screen, so it takes no room in the flow.
@@ -311,6 +450,7 @@ fn rail_screen(theme: Theme, width: f32, parts: ScreenParts<'_>) -> Node {
         .into_iter()
         .flatten()
         .chain([parts::grow()])
+        .chain(parts.close)
         .chain(languages),
     );
     let body = col(
@@ -339,6 +479,7 @@ fn stacked_screen(tier: Tier, theme: Theme, parts: ScreenParts<'_>) -> Node {
     let top_line = parts::band(
         theme,
         std::iter::once(parts.flow)
+            .chain(parts.close)
             .chain(parts.languages.map(|switch| switch.line_of(theme.control)))
             .collect(),
     );

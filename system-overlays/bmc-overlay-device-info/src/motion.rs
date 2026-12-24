@@ -18,7 +18,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-//! The ripple under a finger on the settings step's buttons.
+//! The ripple under a finger on the settings step's buttons and the Wi-Fi question's.
 
 // TODO(BDK-1269): share `Press` with the settings tray's copy.
 
@@ -29,10 +29,10 @@ use bmc_forge_ui::motion::Ripple;
 use bmc_render::tree::TouchHit;
 use bmc_system_overlay::TouchInput;
 
-use crate::ui::SkipKey;
+use crate::ui::{ListKey, SkipKey};
 
 fn ripples(key: &str) -> bool {
-    SkipKey::parse(key).is_some_and(|control| control != SkipKey::Outside)
+    SkipKey::parse(key).is_some_and(|control| control != SkipKey::Outside) || ListKey::ripples(key)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

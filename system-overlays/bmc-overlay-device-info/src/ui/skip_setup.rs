@@ -21,14 +21,12 @@
 //! Finishing the setup on the device itself, with the settings it already has,
 //! instead of on the settings page in a web browser.
 
-use std::sync::Once;
-
-use bmc_forge_ui::dialog::{DialogBody, Viewport};
+use bmc_forge_ui::dialog::DialogBody;
 use bmc_forge_ui::pill_button::Emphasis;
 use bmc_forge_ui::spacing::GAP_SMALL;
 use bmc_forge_ui::{Availability, Dialog, PillButton, RippleSample, Theme};
 use bmc_intl::{Intl, format_message};
-use bmc_render::ui::{BLACK, Node, PropsData, TextAlign, ViewportShape, col, fixed_height, row};
+use bmc_render::ui::{BLACK, Node, PropsData, TextAlign, col, fixed_height, row};
 
 use super::{Tier, content};
 
@@ -134,8 +132,6 @@ pub(super) fn button(intl: &Intl, tier: Tier, skip: SkipControls<'_>) -> Option<
     }
 }
 
-static NOT_A_ROW_REPORTED: Once = Once::new();
-
 /// `page` under the dialog that asks before finishing on the device, while `skip` has it open.
 pub(super) fn dialog_over(
     page: Node,
@@ -211,36 +207,5 @@ pub(super) fn dialog_over(
         // Once sent there is nothing to go back to.
         outside_key: (!finishing).then_some(SkipKey::Outside.key()),
     };
-    let (width, height) = panel;
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "a panel's pixels are far inside f32's exact range"
-    )]
-    let viewport = Viewport {
-        width: width as f32,
-        height: height as f32,
-        shape: ViewportShape::Rectangular,
-    };
-    // Stacked under the scrim, the page no longer fills the screen by itself.
-    debug_assert!(
-        matches!(page, Node::Row(..)),
-        "BUG: every screen is rooted in a row"
-    );
-    let filling = |props| PropsData {
-        width: viewport.width,
-        height: viewport.height,
-        ..props
-    };
-    let page = if let Node::Row(props, columns) = page {
-        Node::Row(filling(props), columns)
-    } else {
-        // A wrapping row sizes the page to its content, but the dialog still asks.
-        NOT_A_ROW_REPORTED
-            .call_once(|| tracing::error!("the settings step is not rooted in a row"));
-        row(filling(PropsData::default()), [page])
-    };
-    row(
-        PropsData::default(),
-        [dialog.view(&Theme::default(), page, viewport)],
-    )
+    super::under_dialog(&dialog, page, panel)
 }

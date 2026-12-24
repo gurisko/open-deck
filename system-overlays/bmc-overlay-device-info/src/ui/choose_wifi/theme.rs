@@ -23,8 +23,8 @@
 use std::num::NonZeroUsize;
 
 use bmc_render::ui::{
-    BLACK, Color, GRAY_40, GRAY_60, GRAY_70, GRAY_80, GRAY_90, GRAY_100, RED_60, TextAlign,
-    VIOLET_40, VIOLET_60, VIOLET_70, WHITE,
+    BLACK, Color, GRAY_40, GRAY_70, GRAY_80, GRAY_90, GRAY_100, RED_60, TextAlign, VIOLET_40,
+    VIOLET_60, VIOLET_70, WHITE,
 };
 
 const FOUR_ROWS: NonZeroUsize = NonZeroUsize::new(4).expect("BUG: four is not zero");
@@ -80,7 +80,6 @@ pub(crate) struct Theme {
     /// Text is centred by its line box, which sets its capitals high,
     /// so a label in a control drops by this much.
     pub(super) label_drop: f32,
-    pub(super) note_size: u32,
     pub(super) headline_size: u32,
     pub(super) label_size: u32,
     pub(super) value_size: u32,
@@ -133,7 +132,6 @@ impl Theme {
         segment_text_size: 24,
         button_text_size: 24,
         label_drop: 2.0,
-        note_size: 18,
         headline_size: 30,
         label_size: 24,
         value_size: 36,
@@ -178,7 +176,6 @@ impl Theme {
         segment_text_size: 13,
         button_text_size: 16,
         label_drop: 1.5,
-        note_size: 10,
         headline_size: 15,
         label_size: 12,
         value_size: 16,
@@ -215,13 +212,15 @@ pub(super) const PRIMARY_PRESSED: Color = VIOLET_70;
 pub(super) const SEGMENT_SHOWN_INK: Color = WHITE;
 pub(super) const SEGMENT_OTHER_INK: Color = GRAY_40;
 pub(super) const SEGMENT_OTHER_DISC: Color = GRAY_80;
-pub(super) const SEGMENT_WAITING_INK: Color = GRAY_60;
+/// Bars and boxes standing in for what is still loading, as the design language's skeletons.
 pub(super) const PLACEHOLDER: Color = GRAY_80;
 /// Barely off black, so an empty row reads as room, not loading.
 pub(super) const GHOST_ROW: Color = GRAY_100;
 pub(super) const QUIET_INK: Color = GRAY_40;
 pub(super) const VALUE_INK: Color = VIOLET_40;
 pub(super) const DEAD_ARROW_ALPHA: f32 = 0.3;
+/// How bright a control that takes no touch while a join runs is drawn.
+pub(super) const INERT_BRIGHTNESS: f32 = 0.4;
 /// Dims the list rather than hiding it.
 pub(super) const DIALOG_BACKDROP: Color = BLACK.with_alpha(0.75);
 pub(super) const DIALOG_FILL: Color = GRAY_100;

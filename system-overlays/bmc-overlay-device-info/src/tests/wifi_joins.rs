@@ -37,24 +37,214 @@ const BUSY: bmc_system_overlay::WifiConnectDeclined =
 
 /// A first setup that asked to join Cafe Guest, open, from its list.
 fn joining_cafe_guest() -> DeviceInfoOverlay {
-    let mut overlay = list_showing(&[entry(1, "HomeNet"), open(2, "Cafe Guest")]);
+    joining_cafe_guest_in(DeviceState::FactoryDefault)
+}
+
+/// The setup flow `state` opens, after asking to join Cafe Guest from its list.
+fn joining_cafe_guest_in(state: DeviceState) -> DeviceInfoOverlay {
+    let mut overlay = list_showing_in(state, &[entry(1, "HomeNet"), open(2, "Cafe Guest")]);
     let cafe = list_target(&mut overlay, &ui::ListKey::network(&open(2, "Cafe Guest")));
     let _ = tap_drawing_the_press(&mut overlay, cafe);
     let _ = overlay.drain_wifi_setup_requests();
     overlay
 }
 
+const SETUP_FLOWS: [DeviceState; 2] = [
+    DeviceState::FactoryDefault,
+    DeviceState::WifiReconfiguration,
+];
+
+/// The network whose row shows a join under way, when the list is the screen.
+fn joining_row(overlay: &DeviceInfoOverlay) -> Option<String> {
+    let DeviceInfoView::ChooseWifi { joining, .. } = overlay.view() else {
+        return None;
+    };
+    joining
+}
+
 #[test]
-fn a_join_the_list_asks_for_shows_under_way_at_once() {
-    let overlay = joining_cafe_guest();
+fn a_join_the_list_asks_for_shows_on_its_row_at_once() {
+    for state in SETUP_FLOWS {
+        let overlay = joining_cafe_guest_in(state);
+        assert_eq!(
+            joining_row(&overlay).as_deref(),
+            Some("Cafe Guest"),
+            "{state:?}: on the list, with no wait for bmc's own progress"
+        );
+    }
+}
+
+#[test]
+fn bmc_naming_the_join_keeps_it_on_its_row() {
+    for state in SETUP_FLOWS {
+        let mut overlay = joining_cafe_guest_in(state);
+        overlay.on_setup_progress(SetupStep::ConnectingToWifi, "Cafe Guest");
+        assert_eq!(
+            joining_row(&overlay).as_deref(),
+            Some("Cafe Guest"),
+            "{state:?}"
+        );
+    }
+}
+
+#[test]
+fn another_row_tapped_while_a_join_runs_joins_it_instead() {
+    for state in SETUP_FLOWS {
+        let mut overlay = list_showing_in(state, &[open(1, "Library"), open(2, "Cafe Guest")]);
+        let cafe = list_target(&mut overlay, &ui::ListKey::network(&open(2, "Cafe Guest")));
+        let _ = tap_drawing_the_press(&mut overlay, cafe);
+        let library = list_target(&mut overlay, &ui::ListKey::network(&open(1, "Library")));
+        let _ = overlay.drain_wifi_setup_requests();
+
+        let _ = tap_drawing_the_press(&mut overlay, library);
+
+        assert_eq!(
+            (
+                overlay.drain_wifi_setup_requests(),
+                joining_row(&overlay).as_deref()
+            ),
+            (
+                vec![WifiSetupRequest::Connect {
+                    ticket: WifiJoinTicket(1),
+                    id: bmc_system_overlay::WifiNetworkId::new(1),
+                    password: None
+                }],
+                Some("Library")
+            ),
+            "{state:?}"
+        );
+    }
+}
+
+#[test]
+fn a_secured_row_tapped_while_a_join_runs_asks_for_its_password() {
+    let mut overlay = joining_cafe_guest();
+    let home = list_target(&mut overlay, &ui::ListKey::network(&entry(1, "HomeNet")));
+    let _ = tap_drawing_the_press(&mut overlay, home);
+    assert!(overlay.wifi.typing());
+}
+
+#[test]
+fn the_joining_row_stops_the_join() {
+    for state in SETUP_FLOWS {
+        let mut overlay = joining_cafe_guest_in(state);
+        let stop = list_target(&mut overlay, &ui::ListKey::StopJoin);
+        let _ = tap_drawing_the_press(&mut overlay, stop);
+        assert_eq!(
+            overlay.drain_wifi_setup_requests(),
+            [WifiSetupRequest::StopJoin],
+            "{state:?}"
+        );
+    }
+}
+
+#[test]
+fn a_stopped_join_goes_back_to_the_list_at_once() {
+    for state in SETUP_FLOWS {
+        let mut overlay = joining_cafe_guest_in(state);
+        let stop = list_target(&mut overlay, &ui::ListKey::StopJoin);
+        let _ = tap_drawing_the_press(&mut overlay, stop);
+        assert_eq!(
+            (shown_list(&overlay).is_some(), joining_row(&overlay)),
+            (true, None),
+            "{state:?}"
+        );
+    }
+}
+
+#[test]
+fn bmc_saying_idle_after_a_stop_shows_no_failure() {
+    for state in SETUP_FLOWS {
+        let mut overlay = joining_cafe_guest_in(state);
+        overlay.on_setup_progress(SetupStep::ConnectingToWifi, "Cafe Guest");
+        let stop = list_target(&mut overlay, &ui::ListKey::StopJoin);
+        let _ = tap_drawing_the_press(&mut overlay, stop);
+        overlay.on_setup_progress(SetupStep::Idle, "");
+        assert_eq!(
+            (shown_failure(&overlay), joining_row(&overlay)),
+            (None, None),
+            "{state:?}"
+        );
+    }
+}
+
+#[test]
+fn a_join_bmc_says_was_stopped_goes_back_to_the_list() {
+    for state in SETUP_FLOWS {
+        let mut overlay = joining_cafe_guest_in(state);
+        overlay.on_setup_progress(SetupStep::ConnectingToWifi, "Cafe Guest");
+        overlay.on_setup_progress(SetupStep::Idle, "");
+        assert_eq!(
+            (
+                shown_list(&overlay).is_some(),
+                joining_row(&overlay),
+                shown_failure(&overlay)
+            ),
+            (true, None, None),
+            "{state:?}"
+        );
+    }
+}
+
+#[test]
+fn the_way_switch_takes_no_tap_while_a_join_runs() {
+    for state in SETUP_FLOWS {
+        let mut overlay = joining_cafe_guest_in(state);
+        let mut bare = list_showing_in(state, &[entry(1, "HomeNet"), open(2, "Cafe Guest")]);
+        let browser = list_target(&mut bare, &ui::ListKey::Mode(SetupMode::Browser));
+        let _ = tap_drawing_the_press(&mut overlay, browser);
+        assert_eq!(overlay.wifi.mode(), SetupMode::OnDevice, "{state:?}");
+    }
+}
+
+#[test]
+fn a_join_that_fails_on_its_row_shows_the_dialog_over_the_list() {
+    for state in SETUP_FLOWS {
+        let mut overlay = joining_cafe_guest_in(state);
+        overlay.on_setup_progress(SetupStep::ConnectingToWifi, "Cafe Guest");
+        overlay.on_setup_progress(SetupStep::WifiConnectionFailed, "");
+        assert_eq!(
+            shown_failure(&overlay),
+            Some(FailedJoin {
+                ssid: Some("Cafe Guest".to_owned()),
+                why: JoinFailure::Failed,
+            }),
+            "{state:?}"
+        );
+        assert_eq!(joining_row(&overlay), None, "{state:?}: the join is over");
+    }
+}
+
+#[test]
+fn a_typed_password_joins_on_the_networks_row() {
+    let mut overlay = typing_for_home_net();
+    type_and_confirm(&mut overlay, "pw");
+    assert_eq!(joining_row(&overlay).as_deref(), Some("HomeNet"));
+}
+
+#[test]
+fn a_join_on_the_list_moves_to_the_connect_screen_once_the_wizard_takes_over() {
+    let mut overlay = joining_cafe_guest();
+    overlay.on_device_state(DeviceState::SetupPending, false);
     assert_eq!(
         overlay.view(),
         DeviceInfoView::SetupConnecting {
             link: Link::Wifi {
                 ssid: Some("Cafe Guest".to_owned())
             }
-        },
-        "no wait for bmc's own progress"
+        }
+    );
+}
+
+#[test]
+fn a_first_boot_join_on_the_list_still_reports_its_success() {
+    let mut overlay = joining_cafe_guest();
+    overlay.on_setup_progress(SetupStep::WifiConnectionSuccess, "");
+    assert_eq!(
+        overlay.view(),
+        DeviceInfoView::SetupConnected {
+            ssid: Some("Cafe Guest".to_owned())
+        }
     );
 }
 
@@ -264,4 +454,26 @@ fn the_language_switch_and_the_list_share_a_screen_without_mistaking_each_others
             password: None
         }]
     );
+}
+
+#[test]
+fn a_reconfiguration_join_on_the_list_returns_to_the_clock() {
+    for operational_first in [true, false] {
+        let mut overlay = joining_cafe_guest_in(DeviceState::WifiReconfiguration);
+        overlay.on_setup_progress(SetupStep::ConnectingToWifi, "Cafe Guest");
+        if operational_first {
+            overlay.on_device_state(DeviceState::Operational, false);
+            overlay.on_setup_progress(SetupStep::WifiReconfigSuccess, "");
+        } else {
+            overlay.on_setup_progress(SetupStep::WifiReconfigSuccess, "");
+            overlay.on_device_state(DeviceState::Operational, false);
+        }
+        let tick = overlay.tick(t0());
+        assert_eq!(
+            overlay.view(),
+            DeviceInfoView::Done,
+            "operational first: {operational_first}"
+        );
+        assert!(!tick.visible, "operational first: {operational_first}");
+    }
 }

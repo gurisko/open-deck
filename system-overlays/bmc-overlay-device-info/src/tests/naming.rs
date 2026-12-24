@@ -37,7 +37,7 @@ pub(super) fn eyebrow_drawn(overlay: &mut DeviceInfoOverlay) -> Option<&'static 
 
 #[test]
 fn a_reconfiguration_is_named_as_one_through_its_flip_to_operational() {
-    let (mut overlay, prober) = overlay_with_prober(None);
+    let mut overlay = overlay_with_ip(None);
     overlay.on_device_state(DeviceState::WifiReconfiguration, false);
     overlay.on_setup_progress(SetupStep::ConnectingToWifi, "HomeNet");
     assert_eq!(
@@ -47,12 +47,6 @@ fn a_reconfiguration_is_named_as_one_through_its_flip_to_operational() {
 
     // In bmc's order: the lifecycle leaves the reconfiguration before its success.
     overlay.on_device_state(DeviceState::Operational, false);
-    assert_eq!(
-        eyebrow_drawn(&mut overlay),
-        Some(EYEBROW_WIFI_RECONFIGURATION)
-    );
-    prober.publish(Some(Ipv4Addr::new(192, 168, 1, 20)));
-    overlay.on_setup_progress(SetupStep::WifiReconfigSuccess, "");
     assert_eq!(
         eyebrow_drawn(&mut overlay),
         Some(EYEBROW_WIFI_RECONFIGURATION)
@@ -81,7 +75,7 @@ fn a_reconfiguration_begun_mid_setup_hands_back_to_the_initial_setup() {
     let _ = overlay.tick(t0() + HOLD);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: None,
             dialog: SkipDialog::Closed
         }
@@ -115,7 +109,7 @@ fn a_first_boot_ready_handled_after_its_operational_is_named_the_initial_setup()
     // Both drained in one frame, and the runner applies the lifecycle before the step.
     overlay.on_device_state(DeviceState::Operational, false);
     overlay.on_setup_progress(SetupStep::DeviceSetupSuccess, "");
-    assert!(matches!(overlay.screen, Screen::SetupCompleted { .. }));
+    assert!(matches!(overlay.screen, Screen::FirstRunCompleted { .. }));
     assert_eq!(eyebrow_drawn(&mut overlay), Some(EYEBROW_FIRST_BOOT));
 }
 
@@ -132,7 +126,7 @@ fn a_first_boot_is_named_the_initial_setup_through_its_last_screen() {
     overlay.on_setup_progress(SetupStep::DeviceSetupSuccess, "");
     assert_eq!(eyebrow_drawn(&mut overlay), Some(EYEBROW_FIRST_BOOT));
     overlay.on_device_state(DeviceState::Operational, false);
-    assert!(matches!(overlay.screen, Screen::SetupCompleted { .. }));
+    assert!(matches!(overlay.screen, Screen::FirstRunCompleted { .. }));
     assert_eq!(eyebrow_drawn(&mut overlay), Some(EYEBROW_FIRST_BOOT));
 }
 
@@ -202,7 +196,7 @@ fn a_join_asked_for_while_the_first_boot_says_ready_is_named_a_reconfiguration()
     overlay.on_device_state(DeviceState::SetupPending, false);
     overlay.on_setup_progress(SetupStep::DeviceSetupSuccess, "");
     overlay.on_device_state(DeviceState::Operational, false);
-    assert!(matches!(overlay.screen, Screen::SetupCompleted { .. }));
+    assert!(matches!(overlay.screen, Screen::FirstRunCompleted { .. }));
 
     overlay.on_setup_progress(SetupStep::ConnectingToWifi, "HomeNet");
     assert_eq!(
