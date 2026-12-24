@@ -86,6 +86,7 @@ impl Prober {
                 ipv4: ip,
                 station_ipv4: ip,
                 station_ssid,
+                saved_ssids: Vec::new(),
                 wifi_signal_dbm: None,
                 cable_uplink: false,
             },

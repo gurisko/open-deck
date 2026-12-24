@@ -279,6 +279,7 @@ mod tests {
             ipv4: Some(std::net::Ipv4Addr::new(10, 0, 0, 5)),
             station_ipv4: None,
             station_ssid: None,
+            saved_ssids: Vec::new(),
             wifi_signal_dbm: None,
             cable_uplink: false,
         }
@@ -289,6 +290,7 @@ mod tests {
             ipv4: None,
             station_ipv4: None,
             station_ssid: None,
+            saved_ssids: Vec::new(),
             wifi_signal_dbm: None,
             cable_uplink: false,
         }

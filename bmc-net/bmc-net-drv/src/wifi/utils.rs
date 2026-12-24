@@ -32,6 +32,7 @@ use tokio::process::Command;
 use tokio::time::{self, Duration, Instant, MissedTickBehavior};
 
 use crate::{NetworkInterface, WIRELESS_CONFIG_FILE_PATH};
+pub(crate) use bmc_net_observe::parse_iw_link_ssid;
 
 /// Polls netifd until `interface` (a `network` section name such as `wifi_ap`)
 /// reports itself up with an IPv4 address, which is the condition dnsmasq's
@@ -102,47 +103,6 @@ pub(crate) async fn wait_for_network_ip_address(device: &str, attempts: u8) -> R
         }
     }
     Err(anyhow!("IP cannot be assigned. Failed to setup wifi"))
-}
-
-/// SSID of the association `iw dev <device> link` reports, as the bytes iw
-/// escaped through `print_ssid_escaped`; `None` while the station is not
-/// connected (`Not connected.`) or the SSID line is missing.
-pub(crate) fn parse_iw_link_ssid(output: &str) -> Option<Vec<u8>> {
-    output
-        .lines()
-        .find_map(|line| line.trim().strip_prefix("SSID:"))
-        .map(|ssid| decode_printf(ssid.trim()))
-        .filter(|ssid| !ssid.is_empty())
-}
-
-/// Undoes the escaping wpa_supplicant's `printf_encode` and iw's
-/// `print_ssid_escaped` apply to an SSID: `\xNN` for every byte neither prints
-/// as is, and the supplicant's `\"`, `\\`, `\e`, `\n`, `\r` and `\t`.
-pub(crate) fn decode_printf(field: &str) -> Vec<u8> {
-    let mut out = Vec::with_capacity(field.len());
-    let mut bytes = field.bytes();
-    while let Some(byte) = bytes.next() {
-        if byte != b'\\' {
-            out.push(byte);
-            continue;
-        }
-        match bytes.next() {
-            Some(b'x') => {
-                let hex: String = bytes.by_ref().take(2).map(char::from).collect();
-                match u8::from_str_radix(&hex, 16) {
-                    Ok(value) => out.push(value),
-                    Err(_) => out.extend_from_slice(format!("\\x{hex}").as_bytes()),
-                }
-            }
-            Some(b'e') => out.push(0x1b),
-            Some(b'n') => out.push(b'\n'),
-            Some(b'r') => out.push(b'\r'),
-            Some(b't') => out.push(b'\t'),
-            Some(other) => out.push(other),
-            None => out.push(b'\\'),
-        }
-    }
-    out
 }
 
 /// Whether `iw dev <device> station dump` reports the peer authorized:
@@ -492,10 +452,11 @@ impl WifiCommand {
 #[cfg(test)]
 mod tests {
     use super::{
-        decode_printf, filter_sort_by_strongest_signal, fresh_authorized_session, mark_connected,
+        filter_sort_by_strongest_signal, fresh_authorized_session, mark_connected,
         parse_iw_link_ssid, parse_iw_station_authorized, parse_iw_station_connected_time,
         redact_wifi_key,
     };
+    use bmc_net_observe::decode_printf;
     use bmc_net_types::wifi::{EncryptionType, WifiScanItem};
     use std::time::Duration;
 
