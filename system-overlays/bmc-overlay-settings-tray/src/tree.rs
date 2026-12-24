@@ -26,7 +26,7 @@ use bmc_system_overlay::{OverlayFrame, OverlayViewport, RenderOutcome};
 use crate::ui::WifiView;
 use crate::ui::settings::system::{RestartHint, SystemView};
 use crate::ui::settings::{
-    Category, Connection, NetworkPage, ReconfigureHint, Screen, SettingsScreen,
+    Category, Connection, NetworkPage, NetworkStatus, ReconfigureHint, Screen, SettingsScreen,
 };
 use crate::{SettingsTrayRenderState, SettingsTrayView, icons, ui, wifi_view};
 
@@ -95,6 +95,23 @@ fn connection(view: &SettingsTrayView) -> Connection<'_> {
     }
 }
 
+/// Where the Wi-Fi stands on the status card: what bmc says, which knows of a join from the hotspot,
+/// else, from a bmc that does not say, the hotspot or the cable where they take the line,
+/// else what the connectivity snapshot shows.
+pub(crate) fn network_status(view: &SettingsTrayView) -> NetworkStatus {
+    if let Some(status) = &view.wifi_status {
+        return status.clone();
+    }
+    match wifi_view(view) {
+        WifiView::Cable => NetworkStatus::Cable,
+        WifiView::Setup { ap_ssid } => NetworkStatus::Hotspot(ap_ssid.to_owned()),
+        WifiView::Idle => match (&view.ssid, &view.ip) {
+            (Some(ssid), Some(_)) => NetworkStatus::Connected(ssid.clone()),
+            (Some(_) | None, _) => NetworkStatus::Offline,
+        },
+    }
+}
+
 /// The Settings screen on `category`'s page.
 fn settings_tree(
     view: &SettingsTrayView,
@@ -104,7 +121,7 @@ fn settings_tree(
     theme: &Theme,
     category: Category,
 ) -> bmc_render::tree::Node {
-    let connection = connection(view);
+    let status = network_status(view);
     #[expect(
         clippy::cast_precision_loss,
         reason = "surface sizes are far below f32 mantissa precision"
@@ -120,7 +137,7 @@ fn settings_tree(
         icons: icons.main.forge,
         press: view.press.as_ref(),
         network: NetworkPage {
-            connection,
+            status: &status,
             ip: view.ip.as_deref(),
             hostname: view.hostname.as_deref(),
             hint: if view.wifi_button {
@@ -128,6 +145,13 @@ fn settings_tree(
             } else {
                 ReconfigureHint::Unavailable
             },
+            saved: &view.saved_networks,
+            saved_page: view.saved_page,
+            manages_saved: view.wifi_button,
+            joinable: &view.saved_joinable,
+            hotspot_stops: view.wifi_button
+                && view.wifi_status.is_some()
+                && !view.saved_networks.is_empty(),
         },
         product_name: view.product_name.as_deref(),
         alarms: &view.alarm_data,

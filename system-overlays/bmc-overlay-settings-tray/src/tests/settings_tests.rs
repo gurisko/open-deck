@@ -293,10 +293,6 @@ fn asking_restart(t0: Instant) -> SettingsTrayOverlay {
     asking(Category::System, ui::settings::system::RESTART_KEY, t0)
 }
 
-fn asking_setup(t0: Instant) -> SettingsTrayOverlay {
-    asking(Category::Network, ui::settings::RECONFIGURE_KEY, t0)
-}
-
 #[test]
 fn a_tap_on_restart_asks_first() {
     let t0 = Instant::now();
@@ -421,60 +417,6 @@ fn a_failed_restart_can_be_confirmed_again() {
 }
 
 #[test]
-fn confirming_setup_sends_it() {
-    let t0 = Instant::now();
-    let mut overlay = asking_setup(t0);
-    tap(&mut overlay, confirm::CONFIRM_KEY, t0);
-    assert_eq!(
-        overlay.drain_settings_requests(),
-        vec![SettingsRequest::ReconfigureWifi]
-    );
-}
-
-#[test]
-fn setup_that_starts_takes_its_question_away() {
-    let t0 = Instant::now();
-    let mut overlay = asking_setup(t0);
-    tap(&mut overlay, confirm::CONFIRM_KEY, t0);
-    overlay.on_wifi_ap(Some("Braiins-Deck-Setup-A1B2C3"));
-    assert_eq!(question(&overlay, t0), None);
-}
-
-#[test]
-fn setup_that_never_starts_fails_in_its_question() {
-    let t0 = Instant::now();
-    let mut overlay = asking_setup(t0);
-    tap(&mut overlay, confirm::CONFIRM_KEY, t0);
-    overlay.advance_buttons(t0 + fsm::RECONFIGURE_TIMEOUT);
-    assert_eq!(
-        question(&overlay, t0).map(|view| view.answer),
-        Some(RequestView::Failed(None))
-    );
-}
-
-#[test]
-fn a_failed_setup_question_never_carries_the_restarts_refusal() {
-    let t0 = Instant::now();
-    let mut overlay = asking_setup(t0);
-    tap(&mut overlay, confirm::CONFIRM_KEY, t0);
-    let refused = t0
-        + fsm::RECONFIGURE_TIMEOUT
-            .checked_sub(Duration::from_secs(1))
-            .expect("BUG: setup waits longer than a second");
-    // A restart confirmed and cancelled earlier, refused just before setup times out.
-    overlay.restart.on_declined(
-        RestartDeclined::Worded("An upgrade is in progress".to_owned()),
-        refused,
-    );
-    let timeout = t0 + fsm::RECONFIGURE_TIMEOUT;
-    overlay.advance_buttons(timeout);
-    assert_eq!(
-        question(&overlay, timeout).map(|view| view.answer),
-        Some(RequestView::Failed(None))
-    );
-}
-
-#[test]
 fn a_restart_already_on_its_way_asks_nothing() {
     let t0 = Instant::now();
     let mut overlay = in_settings(t0);
@@ -485,7 +427,7 @@ fn a_restart_already_on_its_way_asks_nothing() {
 }
 
 #[test]
-fn a_deck_without_wifi_setup_never_asks_to_start_it() {
+fn a_deck_without_wifi_setup_never_starts_it() {
     let t0 = Instant::now();
     let mut overlay = in_settings(t0);
     overlay.on_capabilities(bmc_system_overlay::SettingsCaps {
@@ -494,7 +436,7 @@ fn a_deck_without_wifi_setup_never_asks_to_start_it() {
     });
     nav(&mut overlay, Nav::Category(Category::Network), t0);
     tap(&mut overlay, ui::settings::RECONFIGURE_KEY, t0);
-    assert_eq!(question(&overlay, t0), None);
+    assert!(overlay.drain_settings_requests().is_empty());
 }
 
 #[test]
@@ -772,49 +714,20 @@ fn an_unavailable_row_asks_for_no_repaints() {
     assert!(!overlay.tick(t0 + Duration::from_secs(1)).wants_render);
 }
 
-#[test]
-fn a_quick_reconfigure_answer_never_shows_the_wait() {
-    let t0 = Instant::now();
-    let mut overlay = in_settings(t0);
-    overlay.button = ButtonState::Pending { since: t0 };
-    assert_eq!(overlay.reconfigure_hint(t0), ReconfigureHint::Rest);
-    assert_eq!(
-        overlay.reconfigure_hint(t0 + PENDING_SHOWS_AFTER),
-        ReconfigureHint::Starting
-    );
-}
-
-#[test]
-fn the_wait_showing_repaints_the_network_page() {
-    let t0 = Instant::now();
-    let mut overlay = in_settings(t0);
-    nav(&mut overlay, Nav::Category(Category::Network), t0);
-    overlay.button = ButtonState::Pending { since: t0 };
-    let early = overlay.tick(t0);
-    assert_eq!(early.next_wake, Some(t0 + PENDING_SHOWS_AFTER));
-    overlay.content_dirty = false;
-    let shown = overlay.tick(t0 + PENDING_SHOWS_AFTER);
-    assert!(shown.wants_render);
-}
-
-/// Touches through real frames: the row the Network page draws asks its question.
-#[test]
-fn a_tap_on_the_drawn_reconfigure_row_asks_first() {
-    let t0 = Instant::now();
-    let mut overlay = in_settings(t0);
-    nav(&mut overlay, Nav::Category(Category::Network), t0);
+/// Renders the page on show, then taps where the paragraph reading `text` was drawn.
+fn tap_drawn_text(overlay: &mut SettingsTrayOverlay, text: &str) {
     let viewport = OverlayViewport::rectangular(1_280, 480);
     let mut warm_up = ShapingRecorder::new(1_280.0, 480.0);
     let _ = overlay.render(&mut warm_up, viewport, &english(), FrameKind::Fresh);
-    let title = warm_up
+    let drawn = warm_up
         .paragraphs
         .iter()
-        .find(|paragraph| paragraph.text == "Reconfigure Wi-Fi")
-        .expect("BUG: the Network page draws its Reconfigure Wi-Fi row");
+        .find(|paragraph| paragraph.text == text)
+        .unwrap_or_else(|| panic!("BUG: the page draws {text}"));
     overlay.on_touch(TouchEvent::Down {
         id: 0,
-        x: f64::from(title.x + 10.0),
-        y: f64::from(title.y + 10.0),
+        x: f64::from(drawn.x + 10.0),
+        y: f64::from(drawn.y + 10.0),
     });
     overlay.on_touch(TouchEvent::Up { id: 0 });
     let _ = overlay.render(
@@ -823,10 +736,94 @@ fn a_tap_on_the_drawn_reconfigure_row_asks_first() {
         &english(),
         FrameKind::Fresh,
     );
+}
+
+/// The Deck's tray on Settings › Network, on its Wi-Fi network with an address or offline.
+fn on_network(online: bool, t0: Instant) -> SettingsTrayOverlay {
+    let mut overlay = in_settings(t0);
+    nav(&mut overlay, Nav::Category(Category::Network), t0);
+    if online {
+        overlay.ssid = Some("Home".to_owned());
+        overlay.station_ip = Some(Ipv4Addr::new(192, 168, 1, 42));
+        overlay.ip = Some("192.168.1.42".to_owned());
+    }
+    overlay
+}
+
+/// Touches through real frames: setup opens on the screen under the tray, so the tray gets out of its way.
+#[test]
+fn reconfigure_while_connected_closes_the_tray_at_once() {
+    let t0 = Instant::now();
+    let mut overlay = on_network(true, t0);
+    tap_drawn_text(&mut overlay, "Reconfigure Wi-Fi");
+    let _ = overlay.tick(t0 + Duration::from_millis(1));
     assert_eq!(
-        question(&overlay, t0).map(|view| view.question),
-        Some(Question::ReconfigureWifi)
+        (
+            overlay.drain_settings_requests(),
+            question(&overlay, t0),
+            overlay.slide.is_dismissing()
+        ),
+        (vec![SettingsRequest::ReconfigureWifi], None, true)
     );
+}
+
+#[test]
+fn reconfigure_while_offline_shows_starting_and_stays_open() {
+    let t0 = Instant::now();
+    let mut overlay = on_network(false, t0);
+    tap(&mut overlay, ui::settings::RECONFIGURE_KEY, t0);
+    let shown = t0 + PENDING_SHOWS_AFTER;
+    let _ = overlay.tick(shown);
+    assert_eq!(
+        (
+            overlay.drain_settings_requests(),
+            overlay.reconfigure_hint(shown),
+            overlay.slide.is_dismissing()
+        ),
+        (
+            vec![SettingsRequest::ReconfigureWifi],
+            ReconfigureHint::Starting,
+            false
+        )
+    );
+}
+
+#[test]
+fn the_tray_closes_once_the_setup_ap_is_up() {
+    let t0 = Instant::now();
+    let mut overlay = on_network(false, t0);
+    tap(&mut overlay, ui::settings::RECONFIGURE_KEY, t0);
+    overlay.on_wifi_ap(Some("Braiins-Deck-Setup-A1B2C3"));
+    let _ = overlay.tick(t0 + Duration::from_millis(1));
+    assert!(overlay.slide.is_dismissing());
+}
+
+#[test]
+fn a_setup_ap_the_tray_did_not_ask_for_leaves_it_open() {
+    let t0 = Instant::now();
+    let mut overlay = on_network(false, t0);
+    overlay.on_wifi_ap(Some("Braiins-Deck-Setup-A1B2C3"));
+    let _ = overlay.tick(t0 + Duration::from_millis(1));
+    assert!(!overlay.slide.is_dismissing());
+}
+
+#[test]
+fn a_setup_that_never_starts_reads_failed() {
+    let t0 = Instant::now();
+    let mut overlay = on_network(false, t0);
+    tap(&mut overlay, ui::settings::RECONFIGURE_KEY, t0);
+    let timed_out = t0 + fsm::RECONFIGURE_TIMEOUT;
+    overlay.advance_buttons(timed_out);
+    assert_eq!(overlay.reconfigure_hint(timed_out), ReconfigureHint::Failed);
+}
+
+#[test]
+fn a_setup_hotspot_already_up_keeps_the_tray_from_starting_another() {
+    let t0 = Instant::now();
+    let mut overlay = on_network(true, t0);
+    overlay.on_wifi_ap(Some("Braiins-Deck-Setup-A1B2C3"));
+    tap(&mut overlay, ui::settings::RECONFIGURE_KEY, t0);
+    assert!(overlay.drain_settings_requests().is_empty());
 }
 
 fn on_system(t0: Instant) -> SettingsTrayOverlay {
@@ -942,13 +939,412 @@ fn a_restart_bmc_never_answers_fails_and_clears() {
     assert_eq!(overlay.restart_hint(cleared), RestartHint::Rest);
 }
 
-/// Touches through real frames: the question's Start reaches down over the row that asked it,
-/// and a double tap there must not answer it.
 #[test]
-fn a_double_tap_on_the_reconfigure_row_starts_nothing() {
+fn a_double_tap_on_the_reconfigure_row_starts_setup_once() {
     let t0 = Instant::now();
     let mut overlay = in_settings(t0);
     nav(&mut overlay, Nav::Category(Category::Network), t0);
+    tap_drawn_text(&mut overlay, "Choose a network");
+    tap_drawn_text(&mut overlay, "Choose a network");
+    assert_eq!(
+        overlay.drain_settings_requests(),
+        vec![SettingsRequest::ReconfigureWifi]
+    );
+}
+
+/// The tray on Settings › Network, remembering `saved` and on `connected`.
+fn remembering(saved: &[&str], connected: Option<&str>, t0: Instant) -> SettingsTrayOverlay {
+    let opened = t0
+        .checked_sub(CONFIRM_ARMS_AFTER)
+        .expect("BUG: the test clock runs past the confirm guard");
+    let mut overlay = in_settings(opened);
+    overlay.saved_networks = saved.iter().map(|&ssid| ssid.to_owned()).collect();
+    overlay.ssid = connected.map(str::to_owned);
+    overlay.station_ip = connected.map(|_| Ipv4Addr::new(192, 168, 1, 42));
+    nav(&mut overlay, Nav::Category(Category::Network), opened);
+    overlay
+}
+
+fn asking_to_forget(index: usize, t0: Instant) -> SettingsTrayOverlay {
+    let mut overlay = remembering(&["Home", "Office"], Some("Home"), t0);
+    let opened = t0
+        .checked_sub(CONFIRM_ARMS_AFTER)
+        .expect("BUG: the test clock runs past the confirm guard");
+    tap(&mut overlay, &ui::settings::forget_key(index), opened);
+    overlay
+}
+
+#[test]
+fn the_trash_button_asks_to_forget() {
+    let t0 = Instant::now();
+    let overlay = asking_to_forget(1, t0);
+    assert_eq!(
+        question(&overlay, t0).map(|view| view.question),
+        Some(Question::ForgetWifi {
+            ssid: "Office".to_owned(),
+            connected: false,
+        })
+    );
+}
+
+#[test]
+fn forgetting_the_network_the_deck_is_on_says_so() {
+    let t0 = Instant::now();
+    let overlay = asking_to_forget(0, t0);
+    assert_eq!(
+        question(&overlay, t0).map(|view| view.question),
+        Some(Question::ForgetWifi {
+            ssid: "Home".to_owned(),
+            connected: true,
+        })
+    );
+}
+
+#[test]
+fn the_network_a_setup_hotspot_replaced_is_not_the_one_the_deck_is_on() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home"], Some("Home"), t0);
+    overlay.on_wifi_ap(Some("Braiins-Deck-Setup-A1B2C3"));
+    tap(&mut overlay, &ui::settings::forget_key(0), t0);
+    assert_eq!(
+        question(&overlay, t0).map(|view| view.question),
+        Some(Question::ForgetWifi {
+            ssid: "Home".to_owned(),
+            connected: false,
+        })
+    );
+}
+
+#[test]
+fn confirming_a_forget_sends_it_and_closes_the_question() {
+    let t0 = Instant::now();
+    let mut overlay = asking_to_forget(1, t0);
+    tap(&mut overlay, confirm::CONFIRM_KEY, t0);
+    assert_eq!(
+        (overlay.drain_settings_requests(), question(&overlay, t0)),
+        (vec![SettingsRequest::ForgetWifi("Office".to_owned())], None)
+    );
+}
+
+#[test]
+fn cancelling_a_forget_sends_nothing() {
+    let t0 = Instant::now();
+    let mut overlay = asking_to_forget(1, t0);
+    tap(&mut overlay, confirm::CANCEL_KEY, t0);
+    assert!(overlay.drain_settings_requests().is_empty());
+}
+
+#[test]
+fn a_deck_without_wifi_setup_never_asks_to_forget() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home"], None, t0);
+    overlay.on_capabilities(bmc_system_overlay::SettingsCaps {
+        wifi_setup: false,
+        ..DECK_CAPS
+    });
+    tap(&mut overlay, &ui::settings::forget_key(0), t0);
+    assert_eq!(question(&overlay, t0), None);
+}
+
+#[test]
+fn a_row_past_the_saved_list_asks_nothing() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home"], None, t0);
+    tap(&mut overlay, &ui::settings::forget_key(3), t0);
+    assert_eq!(question(&overlay, t0), None);
+}
+
+#[test]
+fn the_saved_list_pages_down_and_stops_at_the_last_page() {
+    let t0 = Instant::now();
+    let saved = ["A", "B", "C", "D", "E"];
+    let mut overlay = remembering(&saved, None, t0);
+    tap(&mut overlay, ui::settings::SAVED_PAGE_DOWN_KEY, t0);
+    tap(&mut overlay, ui::settings::SAVED_PAGE_DOWN_KEY, t0);
+    assert_eq!(overlay.view(t0, &english()).saved_page, 1);
+}
+
+#[test]
+fn a_saved_list_that_shrinks_pulls_the_page_back() {
+    struct ShrunkEnv;
+    impl Env for ShrunkEnv {
+        fn snapshot_if_changed(&self, seen: Option<SnapshotVersion>) -> Option<VersionedSnapshot> {
+            seen.is_none().then(|| VersionedSnapshot {
+                version: SnapshotVersion::FIRST,
+                snapshot: bmc_system_overlay::Snapshot {
+                    ipv4: None,
+                    station_ipv4: None,
+                    station_ssid: None,
+                    saved_ssids: vec!["Home".to_owned()],
+                    wifi_signal_dbm: None,
+                    cable_uplink: false,
+                },
+            })
+        }
+    }
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["A", "B", "C", "D", "E"], None, t0);
+    tap(&mut overlay, ui::settings::SAVED_PAGE_DOWN_KEY, t0);
+    overlay.env = Box::new(ShrunkEnv);
+    let _ = overlay.tick(t0);
+    let view = overlay.view(t0, &english());
+    assert_eq!(
+        (view.saved_networks, view.saved_page),
+        (vec!["Home".to_owned()], 0)
+    );
+}
+
+/// Touches through real frames: a saved network's row joins it,
+/// and the tray stays on the Network page, which shows the join.
+#[test]
+fn tapping_a_saved_network_joins_it_and_keeps_the_tray_open() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home", "Office"], Some("Home"), t0);
+    tap_drawn_text(&mut overlay, "Office");
+    let _ = overlay.tick(t0 + Duration::from_millis(1));
+    assert_eq!(
+        (
+            overlay.drain_settings_requests(),
+            question(&overlay, t0),
+            overlay.slide.is_dismissing()
+        ),
+        (
+            vec![SettingsRequest::JoinWifi("Office".to_owned())],
+            None,
+            false
+        )
+    );
+}
+
+/// The tray on Settings › Network, on Home, having asked at `t0` to join Office.
+fn joining_office(t0: Instant) -> SettingsTrayOverlay {
+    let mut overlay = remembering(&["Home", "Office", "Cafe"], Some("Home"), t0);
+    overlay.on_wifi_status_at(
+        WifiStatus {
+            state: WifiState::Connected,
+            ssid: "Home".to_owned(),
+            retry_in: Duration::ZERO,
+        },
+        t0,
+    );
+    tap(&mut overlay, &ui::settings::saved_key(1), t0);
+    overlay.drain_settings_requests();
+    overlay
+}
+
+fn wifi(state: WifiState, ssid: &str) -> WifiStatus {
+    WifiStatus {
+        state,
+        ssid: ssid.to_owned(),
+        retry_in: Duration::ZERO,
+    }
+}
+
+#[test]
+fn a_tapped_network_shows_joining_before_bmc_says_so() {
+    let t0 = Instant::now();
+    let overlay = joining_office(t0);
+    assert_eq!(
+        overlay.view(t0, &english()).wifi_status,
+        Some(NetworkStatus::Joining("Office".to_owned()))
+    );
+}
+
+#[test]
+fn another_network_tapped_while_a_join_is_asked_for_replaces_it() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    tap(&mut overlay, &ui::settings::saved_key(2), t0);
+    assert_eq!(
+        overlay.drain_settings_requests(),
+        vec![SettingsRequest::JoinWifi("Cafe".to_owned())]
+    );
+}
+
+#[test]
+fn another_network_tapped_shows_joining_it_at_once() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Joining, "Office"), t0);
+    tap(&mut overlay, &ui::settings::saved_key(2), t0);
+    assert_eq!(
+        overlay.view(t0, &english()).wifi_status,
+        Some(NetworkStatus::Joining("Cafe".to_owned()))
+    );
+}
+
+#[test]
+fn the_other_rows_stay_live_while_bmc_joins() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Joining, "Office"), t0);
+    assert_eq!(
+        overlay.view(t0, &english()).saved_joinable,
+        [false, false, true],
+        "another network joins; neither the one the Deck is on nor the one it joins"
+    );
+}
+
+#[test]
+fn stop_joining_asks_bmc_to_stop() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Joining, "Office"), t0);
+    tap(&mut overlay, ui::settings::STOP_JOIN_KEY, t0);
+    assert_eq!(
+        overlay.drain_settings_requests(),
+        vec![SettingsRequest::StopWifiJoin]
+    );
+}
+
+#[test]
+fn stop_joining_before_bmc_takes_the_join_up_shows_the_network_the_deck_is_on() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    tap(&mut overlay, ui::settings::STOP_JOIN_KEY, t0);
+    assert_eq!(
+        overlay.view(t0, &english()).wifi_status,
+        Some(NetworkStatus::Connected("Home".to_owned()))
+    );
+}
+
+#[test]
+fn a_stopped_join_shows_no_failure_once_bmc_is_back() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Joining, "Office"), t0);
+    tap(&mut overlay, ui::settings::STOP_JOIN_KEY, t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Connected, "Home"), t0);
+    assert_eq!(
+        overlay.view(t0, &english()).wifi_status,
+        Some(NetworkStatus::Connected("Home".to_owned()))
+    );
+}
+
+#[test]
+fn stop_joining_sends_nothing_with_no_join_under_way() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home", "Office"], Some("Home"), t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Connected, "Home"), t0);
+    tap(&mut overlay, ui::settings::STOP_JOIN_KEY, t0);
+    assert!(overlay.drain_settings_requests().is_empty());
+}
+
+#[test]
+fn reconfigure_is_held_while_a_join_runs() {
+    let t0 = Instant::now();
+    let overlay = joining_office(t0);
+    assert_eq!(overlay.reconfigure_hint(t0), ReconfigureHint::Joining);
+}
+
+#[test]
+fn a_tap_on_reconfigure_sends_nothing_while_a_join_runs() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    tap(&mut overlay, ui::settings::RECONFIGURE_KEY, t0);
+    assert!(overlay.drain_settings_requests().is_empty());
+}
+
+#[test]
+fn the_join_bmc_reports_follows_the_one_asked_for() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Joining, "Office"), t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Connected, "Office"), t0);
+    assert_eq!(
+        overlay.view(t0, &english()).wifi_status,
+        Some(NetworkStatus::Connected("Office".to_owned()))
+    );
+}
+
+#[test]
+fn a_failed_join_shows_on_the_page() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Joining, "Office"), t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Connected, "Home"), t0);
+    overlay.on_wifi_join_failed_at("Office", t0);
+    assert_eq!(
+        overlay.view(t0, &english()).wifi_status,
+        Some(NetworkStatus::JoinFailed("Office".to_owned()))
+    );
+}
+
+#[test]
+fn a_failed_join_keeps_the_tray_open() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_join_failed_at("Office", t0);
+    let _ = overlay.tick(t0 + Duration::from_millis(1));
+    assert!(!overlay.slide.is_dismissing());
+}
+
+#[test]
+fn a_failed_join_can_be_tried_again() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_join_failed_at("Office", t0);
+    tap(&mut overlay, &ui::settings::saved_key(1), t0);
+    assert_eq!(
+        overlay.drain_settings_requests(),
+        vec![SettingsRequest::JoinWifi("Office".to_owned())]
+    );
+}
+
+#[test]
+fn a_failed_join_gives_way_to_the_wifi_status_after_a_while() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Connected, "Home"), t0);
+    overlay.on_wifi_join_failed_at("Office", t0);
+    let later = t0 + Duration::from_secs(10);
+    let _ = overlay.tick(later);
+    assert_eq!(
+        overlay.view(later, &english()).wifi_status,
+        Some(NetworkStatus::Connected("Home".to_owned()))
+    );
+}
+
+#[test]
+fn a_failed_join_wakes_the_tray_when_it_clears() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_join_failed_at("Office", t0);
+    assert_eq!(
+        overlay.tick(t0 + Duration::from_millis(9_500)).next_wake,
+        Some(t0 + Duration::from_secs(10))
+    );
+}
+
+#[test]
+fn another_join_takes_over_from_a_failed_one() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    overlay.on_wifi_join_failed_at("Office", t0);
+    overlay.on_wifi_status_at(wifi(WifiState::Joining, "Cafe"), t0);
+    assert_eq!(
+        overlay.view(t0, &english()).wifi_status,
+        Some(NetworkStatus::Joining("Cafe".to_owned()))
+    );
+}
+
+#[test]
+fn a_join_bmc_never_takes_up_stops_showing() {
+    let t0 = Instant::now();
+    let mut overlay = joining_office(t0);
+    let later = t0 + Duration::from_secs(10);
+    let _ = overlay.tick(later);
+    assert_eq!(
+        overlay.view(later, &english()).wifi_status,
+        Some(NetworkStatus::Connected("Home".to_owned()))
+    );
+}
+
+/// Touches through real frames: the trash button the row draws asks rather than joins.
+#[test]
+fn a_tap_on_a_drawn_trash_button_asks_to_forget() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home", "Office"], Some("Home"), t0);
     let viewport = OverlayViewport::rectangular(1_280, 480);
     let frame = |overlay: &mut SettingsTrayOverlay| {
         let _ = overlay.render(
@@ -959,33 +1355,254 @@ fn a_double_tap_on_the_reconfigure_row_starts_nothing() {
         );
     };
     frame(&mut overlay);
-    let row = overlay
+    let (x, y) = overlay
         .render_state
         .tree
-        .element_bounds(ui::settings::RECONFIGURE_KEY)
-        .expect("BUG: the Network page lays out its Reconfigure Wi-Fi row");
-    tap(&mut overlay, ui::settings::RECONFIGURE_KEY, t0);
+        .element_bounds(&ui::settings::forget_key(1))
+        .expect("BUG: Office's row lays out its trash button")
+        .centre();
+    overlay.on_touch(TouchEvent::Down {
+        id: 0,
+        x: f64::from(x),
+        y: f64::from(y),
+    });
+    overlay.on_touch(TouchEvent::Up { id: 0 });
     frame(&mut overlay);
-    let start = overlay
-        .render_state
-        .tree
-        .element_bounds(confirm::CONFIRM_KEY)
-        .expect("BUG: the question lays out its Start");
-    tap(&mut overlay, confirm::CANCEL_KEY, t0);
-    frame(&mut overlay);
-    assert!(
-        start.y + start.h > row.y,
-        "BUG: Start no longer covers the row, so this double tap tests nothing"
+    assert_eq!(
+        (
+            overlay.drain_settings_requests(),
+            question(&overlay, t0).map(|view| view.question)
+        ),
+        (
+            Vec::new(),
+            Some(Question::ForgetWifi {
+                ssid: "Office".to_owned(),
+                connected: false,
+            })
+        )
     );
-    let (x, y) = (
-        f64::from(start.centre().0),
-        f64::from((row.y + start.y + start.h) / 2.0),
+}
+
+#[test]
+fn the_connected_network_row_does_not_join() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home", "Office"], Some("Home"), t0);
+    tap(&mut overlay, &ui::settings::saved_key(0), t0);
+    assert_eq!(
+        (overlay.drain_settings_requests(), overlay.dismissing),
+        (Vec::new(), false)
     );
-    for _ in 0..2 {
-        overlay.on_touch(TouchEvent::Down { id: 0, x, y });
-        frame(&mut overlay);
-        overlay.on_touch(TouchEvent::Up { id: 0 });
-        frame(&mut overlay);
-    }
+}
+
+#[test]
+fn a_network_the_station_has_no_address_on_still_joins() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home", "Office"], Some("Home"), t0);
+    overlay.station_ip = None;
+    tap(&mut overlay, &ui::settings::saved_key(0), t0);
+    assert_eq!(
+        overlay.drain_settings_requests(),
+        vec![SettingsRequest::JoinWifi("Home".to_owned())]
+    );
+}
+
+#[test]
+fn a_deck_without_wifi_setup_never_joins() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home", "Office"], None, t0);
+    overlay.on_capabilities(bmc_system_overlay::SettingsCaps {
+        wifi_setup: false,
+        ..DECK_CAPS
+    });
+    tap(&mut overlay, &ui::settings::saved_key(1), t0);
+    assert!(overlay.drain_settings_requests().is_empty());
+}
+
+#[test]
+fn no_saved_network_is_joined_while_the_setup_hotspot_runs() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home"], Some("Home"), t0);
+    overlay.on_wifi_ap(Some("Braiins-Deck-Setup-A1B2C3"));
+    tap(&mut overlay, &ui::settings::saved_key(0), t0);
+    assert!(overlay.drain_settings_requests().is_empty());
+}
+
+#[test]
+fn only_a_network_the_deck_is_not_on_joins() {
+    let t0 = Instant::now();
+    let overlay = remembering(&["Home", "Office"], Some("Home"), t0);
+    assert_eq!(overlay.view(t0, &english()).saved_joinable, [false, true]);
+}
+
+/// The tray on Settings › Network, bmc waiting `wait` from `t0` before it tries Home again.
+fn retrying_for(wait: Duration, t0: Instant) -> SettingsTrayOverlay {
+    let mut overlay = on_network(false, t0);
+    overlay.on_wifi_status_at(
+        WifiStatus {
+            state: WifiState::Retrying,
+            ssid: "Home".to_owned(),
+            retry_in: wait,
+        },
+        t0,
+    );
+    overlay.drawn_retry = overlay.retry_seconds(t0);
+    overlay.content_dirty = false;
+    overlay
+}
+
+#[test]
+fn the_countdown_wakes_the_tray_when_its_second_changes() {
+    let t0 = Instant::now();
+    let mut overlay = retrying_for(Duration::from_millis(2_500), t0);
+    assert_eq!(
+        overlay.tick(t0).next_wake,
+        Some(t0 + Duration::from_millis(500))
+    );
+}
+
+#[test]
+fn the_countdown_asks_for_no_repaint_within_a_second() {
+    let t0 = Instant::now();
+    let mut overlay = retrying_for(Duration::from_millis(2_500), t0);
+    assert!(!overlay.tick(t0 + Duration::from_millis(400)).wants_render);
+}
+
+#[test]
+fn the_countdown_repaints_once_its_second_changes() {
+    let t0 = Instant::now();
+    let mut overlay = retrying_for(Duration::from_millis(2_500), t0);
+    assert!(overlay.tick(t0 + Duration::from_millis(500)).wants_render);
+}
+
+#[test]
+fn the_countdown_stops_at_zero() {
+    let t0 = Instant::now();
+    let overlay = retrying_for(Duration::from_secs(3), t0);
+    let late = t0 + Duration::from_secs(5);
+    assert_eq!(
+        (overlay.retry_seconds(late), overlay.next_retry_second(late)),
+        (Some(0), None)
+    );
+}
+
+#[test]
+fn the_countdown_reaches_the_page() {
+    let t0 = Instant::now();
+    let overlay = retrying_for(Duration::from_secs(30), t0);
+    assert_eq!(
+        overlay
+            .view(t0 + Duration::from_millis(10_500), &english())
+            .wifi_status,
+        Some(NetworkStatus::Retrying {
+            ssid: "Home".to_owned(),
+            seconds: 20,
+            wait: 30,
+        })
+    );
+}
+
+#[test]
+fn without_a_wifi_status_the_page_reads_a_connected_snapshot() {
+    let t0 = Instant::now();
+    let overlay = on_network(true, t0);
+    assert_eq!(
+        crate::tree::network_status(&overlay.view(t0, &english())),
+        NetworkStatus::Connected("Home".to_owned())
+    );
+}
+
+#[test]
+fn without_a_wifi_status_or_an_address_the_page_reads_not_connected() {
+    let t0 = Instant::now();
+    let overlay = on_network(false, t0);
+    assert_eq!(
+        crate::tree::network_status(&overlay.view(t0, &english())),
+        NetworkStatus::Offline
+    );
+}
+
+fn reported(overlay: &mut SettingsTrayOverlay, state: WifiState, ssid: &str, t0: Instant) {
+    overlay.on_wifi_status_at(
+        WifiStatus {
+            state,
+            ssid: ssid.to_owned(),
+            retry_in: Duration::from_secs(20),
+        },
+        t0,
+    );
+}
+
+#[test]
+fn try_now_asks_bmc_to_retry_at_once() {
+    let t0 = Instant::now();
+    let mut overlay = on_network(false, t0);
+    reported(&mut overlay, WifiState::Retrying, "Home", t0);
+    tap(&mut overlay, ui::settings::RETRY_NOW_KEY, t0);
+    assert_eq!(
+        overlay.drain_settings_requests(),
+        vec![SettingsRequest::RetryWifiNow]
+    );
+}
+
+#[test]
+fn a_round_bmc_looks_for_networks_in_reads_as_looking() {
+    let t0 = Instant::now();
+    let mut overlay = on_network(false, t0);
+    reported(&mut overlay, WifiState::Looking, "", t0);
+    assert_eq!(
+        crate::tree::network_status(&overlay.view(t0, &english())),
+        NetworkStatus::Looking
+    );
+}
+
+#[test]
+fn try_now_while_bmc_already_looks_sends_nothing() {
+    let t0 = Instant::now();
+    let mut overlay = on_network(false, t0);
+    reported(&mut overlay, WifiState::Looking, "", t0);
+    tap(&mut overlay, ui::settings::RETRY_NOW_KEY, t0);
+    assert!(overlay.drain_settings_requests().is_empty());
+}
+
+#[test]
+fn stop_the_hotspot_asks_bmc_to_leave_it() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home"], None, t0);
+    reported(&mut overlay, WifiState::Hotspot, "Braiins-Deck-Setup", t0);
+    tap(&mut overlay, ui::settings::STOP_HOTSPOT_KEY, t0);
+    assert_eq!(
+        overlay.drain_settings_requests(),
+        vec![SettingsRequest::StopWifiHotspot]
+    );
+}
+
+#[test]
+fn stop_the_hotspot_without_saved_networks_sends_nothing() {
+    let t0 = Instant::now();
+    let mut overlay = on_network(false, t0);
+    reported(&mut overlay, WifiState::Hotspot, "Braiins-Deck-Setup", t0);
+    tap(&mut overlay, ui::settings::STOP_HOTSPOT_KEY, t0);
+    assert!(overlay.drain_settings_requests().is_empty());
+}
+
+#[test]
+fn a_join_from_the_hotspot_reads_as_joining() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home"], None, t0);
+    overlay.on_wifi_ap(Some("Braiins-Deck-Setup-A1B2C3"));
+    reported(&mut overlay, WifiState::Joining, "Home", t0);
+    assert_eq!(
+        crate::tree::network_status(&overlay.view(t0, &english())),
+        NetworkStatus::Joining("Home".to_owned())
+    );
+}
+
+#[test]
+fn a_join_from_the_hotspot_offers_no_stop() {
+    let t0 = Instant::now();
+    let mut overlay = remembering(&["Home"], None, t0);
+    overlay.on_wifi_ap(Some("Braiins-Deck-Setup-A1B2C3"));
+    reported(&mut overlay, WifiState::Joining, "Home", t0);
+    tap(&mut overlay, ui::settings::STOP_HOTSPOT_KEY, t0);
     assert!(overlay.drain_settings_requests().is_empty());
 }

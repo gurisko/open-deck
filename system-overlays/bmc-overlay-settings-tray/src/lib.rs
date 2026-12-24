@@ -35,8 +35,10 @@ mod motion;
 mod scenes;
 mod slide;
 mod slider_value;
+mod tray_join;
 mod tree;
 pub mod ui;
+mod wifi_status;
 
 use std::net::Ipv4Addr;
 use std::time::{Duration, Instant, SystemTime};
@@ -51,6 +53,7 @@ use bmc_system_overlay::{
     OverlayFrame, OverlayViewport, PlatformCaps, RenderOutcome, RestartDeclined, SURFACE_LAYERING,
     SceneManagementRequest, SceneResult, ScreenEdge, SettingsRequest, SlotGrid, SnapshotVersion,
     SystemOverlay, TickOutcome, TimeSystem, TouchEvent, TouchInput, TreeUi, VersionedSnapshot,
+    WifiState, WifiStatus,
 };
 
 pub use crate::alarm_editor::Draft;
@@ -60,6 +63,7 @@ pub use crate::motion::PressedControl;
 use crate::motion::{MotionClock, Press};
 use crate::slide::{Slide, TouchTrack};
 use crate::slider_value::SliderValue;
+use crate::tray_join::TrayJoin;
 pub use crate::tree::render_settings_tray;
 use crate::ui::WifiView;
 use crate::ui::settings::RequestView;
@@ -67,7 +71,8 @@ use crate::ui::settings::alarms::editor::EditorView;
 use crate::ui::settings::alarms::{AlarmData, AlarmListView};
 use crate::ui::settings::confirm::{self, ConfirmView, Question};
 use crate::ui::settings::system::RestartHint;
-use crate::ui::settings::{Category, ReconfigureHint, Screen};
+use crate::ui::settings::{Category, NetworkStatus, ReconfigureHint, Screen};
+use crate::wifi_status::WifiReport;
 
 /// Idle wake cadence for re-reading the connectivity snapshot while up.
 const NETWORK_REFRESH: Duration = Duration::from_secs(2);
@@ -133,6 +138,12 @@ pub struct SettingsTrayView {
     pub ip: Option<String>,
     pub ssid: Option<String>,
     pub setup_ssid: Option<String>,
+    /// The Wi-Fi networks the Deck remembers, the one it is set to join first.
+    pub saved_networks: Vec<String>,
+    /// The page of the saved networks Settings › Network shows, counted from 0.
+    pub saved_page: usize,
+    /// For each saved network, whether a tap on its row joins it.
+    pub saved_joinable: Vec<bool>,
     pub cable: Cable,
     pub wifi_button: bool,
     pub screen: Screen,
@@ -155,6 +166,9 @@ pub struct SettingsTrayView {
     pub reconfigure: ReconfigureHint,
     /// The question open over a Settings page.
     pub confirm: Option<ConfirmView>,
+    /// Where bmc says the Wi-Fi stands; `None` from a bmc that does not say,
+    /// where Settings reads it off the connectivity snapshot.
+    pub wifi_status: Option<NetworkStatus>,
 }
 
 impl SettingsTrayView {
@@ -175,6 +189,9 @@ impl SettingsTrayView {
             ip: None,
             ssid: None,
             setup_ssid: None,
+            saved_networks: Vec::new(),
+            saved_page: 0,
+            saved_joinable: Vec::new(),
             cable: Cable::default(),
             wifi_button: true,
             screen: Screen::Main,
@@ -193,6 +210,7 @@ impl SettingsTrayView {
             night_pending: false,
             reconfigure: ReconfigureHint::Rest,
             confirm: None,
+            wifi_status: None,
         }
     }
 
@@ -274,8 +292,15 @@ impl SettingsTrayRenderState {
     }
 }
 
+/// Direction of a step tap.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Step {
+    Down,
+    Up,
+}
+
 /// What the touches resolved before a frame mean to the tray.
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct TrayInput {
     /// Where along the brightness slider the finger is, while it is down.
     pub brightness_drag: Option<f32>,
@@ -285,12 +310,25 @@ pub(crate) struct TrayInput {
     pub close_tapped: bool,
     pub nav: Option<Nav>,
     pub ask: Option<Ask>,
+    pub saved_page: Option<Step>,
 }
 
-/// A tap on a Settings row that asks before it acts, or on the question it asked.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// A tap on a Settings row that acts or asks before it acts, or on the question it asked.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Ask {
     Open(Question),
+    /// Reconfigure Wi-Fi: starts setup on the screen under the tray, so the tray gets out of its way.
+    Reconfigure,
+    /// Try now: asks bmc to try the saved network it waits on at once.
+    RetryNow,
+    /// Stop the hotspot: asks bmc to leave the setup hotspot for the saved networks.
+    StopHotspot,
+    /// Stop joining: asks bmc to stop the join under way and go back to the network it was on.
+    StopJoin,
+    /// A saved network's row, by its index in the saved list: joins it.
+    Join(usize),
+    /// A saved network's trash button, by its index in the saved list: asks before forgetting it.
+    Forget(usize),
     Confirm,
     Cancel,
 }
@@ -300,10 +338,18 @@ impl Ask {
         let (key, _) = touches.click.as_ref()?;
         match key.as_str() {
             ui::settings::system::RESTART_KEY => Some(Self::Open(Question::Restart)),
-            ui::settings::RECONFIGURE_KEY => Some(Self::Open(Question::ReconfigureWifi)),
+            ui::settings::RECONFIGURE_KEY => Some(Self::Reconfigure),
+            ui::settings::RETRY_NOW_KEY => Some(Self::RetryNow),
+            ui::settings::STOP_HOTSPOT_KEY => Some(Self::StopHotspot),
+            ui::settings::STOP_JOIN_KEY => Some(Self::StopJoin),
             confirm::CONFIRM_KEY => Some(Self::Confirm),
             confirm::CANCEL_KEY | confirm::OUTSIDE_KEY => Some(Self::Cancel),
-            _ => None,
+            key => {
+                let index = |prefix| key.strip_prefix(prefix)?.parse().ok();
+                index(ui::settings::SAVED_KEY_PREFIX)
+                    .map(Self::Join)
+                    .or_else(|| index(ui::settings::FORGET_KEY_PREFIX).map(Self::Forget))
+            }
         }
     }
 }
@@ -413,6 +459,13 @@ impl TrayInput {
                 || touches.click(ui::main_page::CONTINUE_SETUP_KEY).is_some(),
             nav: Nav::from_touches(touches),
             ask: Ask::from_touches(touches),
+            saved_page: if touches.click(ui::settings::SAVED_PAGE_UP_KEY).is_some() {
+                Some(Step::Up)
+            } else if touches.click(ui::settings::SAVED_PAGE_DOWN_KEY).is_some() {
+                Some(Step::Down)
+            } else {
+                None
+            },
         }
     }
 }
@@ -449,6 +502,15 @@ pub struct SettingsTrayOverlay {
     snapshot_version: Option<SnapshotVersion>,
     /// WiFi setup-AP SSID from `on_wifi_ap` (`None` = not in setup mode).
     setup_ssid: Option<String>,
+    /// The Wi-Fi networks the Deck remembers, from the connectivity snapshot.
+    saved_networks: Vec<String>,
+    saved_page: usize,
+    /// The station's address, `None` while it has none.
+    station_ip: Option<Ipv4Addr>,
+    /// What bmc last said of the Wi-Fi, `None` from one that does not say.
+    wifi: Option<WifiReport>,
+    /// The join a tap on a saved network asked for, while the page shows it.
+    join: Option<TrayJoin>,
 
     button: ButtonState,
 
@@ -497,6 +559,8 @@ pub struct SettingsTrayOverlay {
     drawn_reconfigure: ReconfigureHint,
     /// Whether the last frame drew the night tile waiting.
     drawn_night_pending: bool,
+    /// The retry countdown's second the last frame drew.
+    drawn_retry: Option<u64>,
     /// The Restart hint the last frame drew, so a tick sees when it is out of date.
     drawn_restart: RestartHint,
     /// Whether a frame has been drawn since the overlay was created.
@@ -525,6 +589,11 @@ impl SettingsTrayOverlay {
             ssid: None,
             cable: Cable::default(),
             snapshot_version: None,
+            saved_networks: Vec::new(),
+            saved_page: 0,
+            station_ip: None,
+            wifi: None,
+            join: None,
             setup_ssid: None,
             button: ButtonState::default(),
             restart: Restart::default(),
@@ -554,6 +623,7 @@ impl SettingsTrayOverlay {
             question: None,
             drawn_reconfigure: ReconfigureHint::Rest,
             drawn_night_pending: false,
+            drawn_retry: None,
             drawn_restart: RestartHint::Rest,
             drawn: false,
             env: Box::new(OsEnv),
@@ -575,6 +645,13 @@ impl SettingsTrayOverlay {
         view.ip.clone_from(&self.ip);
         view.ssid.clone_from(&self.ssid);
         view.setup_ssid.clone_from(&self.setup_ssid);
+        view.saved_networks.clone_from(&self.saved_networks);
+        view.saved_page = self.saved_page;
+        view.saved_joinable = self
+            .saved_networks
+            .iter()
+            .map(|ssid| self.joins_saved(ssid))
+            .collect();
         view.cable = self.cable;
         view.screen = self.screen;
         view.dragging = self.dragging;
@@ -607,8 +684,12 @@ impl SettingsTrayOverlay {
         });
         view.reconfigure = self.reconfigure_hint(now);
         view.restart = self.restart_hint(now);
+        view.wifi_status = match &self.join {
+            Some(join) => Some(join.status()),
+            None => self.wifi.as_ref().map(|wifi| wifi.status(now)),
+        };
         view.confirm = self.question.as_ref().map(|open| ConfirmView {
-            question: open.question,
+            question: open.question.clone(),
             answer: match &open.outcome {
                 Outcome::Sent { since } if now >= *since + PENDING_SHOWS_AFTER => {
                     RequestView::Pending
@@ -650,6 +731,9 @@ impl SettingsTrayOverlay {
         if self.setup_running() {
             return ReconfigureHint::SetupRunning;
         }
+        if self.join_under_way() {
+            return ReconfigureHint::Joining;
+        }
         match self.button {
             ButtonState::Active => ReconfigureHint::SetupRunning,
             ButtonState::Pending { since } if now >= since + PENDING_SHOWS_AFTER => {
@@ -689,13 +773,64 @@ impl SettingsTrayOverlay {
             .is_some_and(|press| press.ripple.moving(now))
     }
 
-    /// Opens, confirms or cancels a Settings question.
+    /// Acts on a Settings row's tap, or opens, confirms or cancels its question.
     fn on_ask(&mut self, ask: Ask, now: Instant) {
         match ask {
+            Ask::Reconfigure if self.reconfigure_answers() => {
+                if self.setup_stays_online() {
+                    self.pending_requests.push(SettingsRequest::ReconfigureWifi);
+                    self.begin_dismiss();
+                } else if self.button.confirm(now) == FsmAction::SendReconfigure {
+                    // The setup AP takes a while: the row says so, and the tray closes once it is up.
+                    self.pending_requests.push(SettingsRequest::ReconfigureWifi);
+                }
+            }
+            Ask::Reconfigure => {}
+            Ask::RetryNow => {
+                if self.wifi_in(WifiState::Retrying) {
+                    self.pending_requests.push(SettingsRequest::RetryWifiNow);
+                }
+            }
+            Ask::StopHotspot => {
+                if self.wifi_in(WifiState::Hotspot)
+                    && self.reconfigure_offered()
+                    && !self.saved_networks.is_empty()
+                {
+                    self.pending_requests.push(SettingsRequest::StopWifiHotspot);
+                }
+            }
+            Ask::StopJoin => {
+                if self.joining().is_some() {
+                    self.join = None;
+                    self.pending_requests.push(SettingsRequest::StopWifiJoin);
+                }
+            }
+            Ask::Join(index) => {
+                if let Some(ssid) = self.saved_networks.get(index)
+                    && self.joins_saved(ssid)
+                {
+                    self.join = Some(TrayJoin::Asked {
+                        ssid: ssid.clone(),
+                        since: now,
+                    });
+                    self.pending_requests
+                        .push(SettingsRequest::JoinWifi(ssid.clone()));
+                    self.content_dirty = true;
+                }
+            }
+            Ask::Forget(index) => {
+                if let Some(ssid) = self.saved_networks.get(index) {
+                    let question = Question::ForgetWifi {
+                        connected: self.is_on(ssid),
+                        ssid: ssid.clone(),
+                    };
+                    return self.on_ask(Ask::Open(question), now);
+                }
+            }
             Ask::Open(question) => {
                 let answers = match question {
                     Question::Restart => self.restart_answers(),
-                    Question::ReconfigureWifi => self.reconfigure_answers(),
+                    Question::ForgetWifi { .. } => self.reconfigure_offered(),
                 };
                 if answers {
                     self.question = Some(OpenQuestion {
@@ -712,12 +847,17 @@ impl SettingsTrayOverlay {
                 if now.saturating_duration_since(open.opened) < CONFIRM_ARMS_AFTER {
                     return;
                 }
-                let request = match open.question {
+                let request = match &open.question {
                     Question::Restart => (self.restart.confirm(now) == RestartAction::SendRestart)
                         .then_some(SettingsRequest::Restart),
-                    Question::ReconfigureWifi => (self.button.confirm(now)
-                        == FsmAction::SendReconfigure)
-                        .then_some(SettingsRequest::ReconfigureWifi),
+                    // Nothing answers a forget but the saved list it changes, so the question closes.
+                    Question::ForgetWifi { ssid, .. } => {
+                        self.pending_requests
+                            .push(SettingsRequest::ForgetWifi(ssid.clone()));
+                        self.question = None;
+                        self.content_dirty = true;
+                        return;
+                    }
                 };
                 if let Some(request) = request {
                     self.pending_requests.push(request);
@@ -729,24 +869,19 @@ impl SettingsTrayOverlay {
         self.content_dirty = true;
     }
 
-    /// Follows the request an open question confirmed: setup that started takes the question away,
-    /// a failure stays in it, and a request its state machine dropped lets it ask again.
+    /// Follows the request an open question confirmed: a failure stays in it,
+    /// and a request its state machine dropped lets it ask again.
     fn follow_question(&mut self) {
-        let setup_running = self.setup_running() || self.button == ButtonState::Active;
         let Some(open) = self.question.as_mut() else {
             return;
         };
-        if open.question == Question::ReconfigureWifi && setup_running {
-            self.question = None;
-            self.content_dirty = true;
-            return;
-        }
         if !matches!(open.outcome, Outcome::Sent { .. }) {
             return;
         }
         // Each question takes its failure from its own state machine:
         // only the restart's carries bmc's refusal.
         open.outcome = match open.question {
+            Question::ForgetWifi { .. } => return,
             Question::Restart => match self.restart.fsm {
                 RestartState::Pending { .. } => return,
                 RestartState::Idle {
@@ -755,13 +890,6 @@ impl SettingsTrayOverlay {
                 RestartState::Idle {
                     message_since: None,
                 } => Outcome::Asking,
-            },
-            Question::ReconfigureWifi => match self.button {
-                ButtonState::Pending { .. } => return,
-                ButtonState::Idle {
-                    error_since: Some(_),
-                } => Outcome::Failed(None),
-                ButtonState::Idle { error_since: None } | ButtonState::Active => Outcome::Asking,
             },
         };
         self.content_dirty = true;
@@ -783,9 +911,15 @@ impl SettingsTrayOverlay {
         let ip = snapshot.ipv4.as_ref().map(Ipv4Addr::to_string);
         let content_changed = ip != self.ip
             || snapshot.station_ssid != self.ssid
+            || snapshot.saved_ssids != self.saved_networks
             || snapshot.cable_uplink != self.cable.carries_uplink;
         self.ip = ip;
+        self.saved_page = self
+            .saved_page
+            .min(ui::settings::saved_page_count(snapshot.saved_ssids.len()) - 1);
+        self.saved_networks = snapshot.saved_ssids;
         self.ssid = snapshot.station_ssid;
+        self.station_ip = snapshot.station_ipv4;
         self.cable.carries_uplink = snapshot.cable_uplink;
         self.content_dirty |= content_changed;
     }
@@ -926,6 +1060,14 @@ impl SettingsTrayOverlay {
         if let Some(ask) = input.ask {
             self.on_ask(ask, now);
         }
+        if let Some(step) = input.saved_page {
+            let last = ui::settings::saved_page_count(self.saved_networks.len()) - 1;
+            self.saved_page = match step {
+                Step::Up => self.saved_page.saturating_sub(1),
+                Step::Down => (self.saved_page + 1).min(last),
+            };
+            self.content_dirty = true;
+        }
         if input.close_tapped {
             self.begin_dismiss();
         }
@@ -955,6 +1097,11 @@ impl SettingsTrayOverlay {
     fn repaint_what_time_moved(&mut self, now: Instant) {
         if self.screen == Screen::Settings(Category::Network)
             && self.reconfigure_hint(now) != self.drawn_reconfigure
+        {
+            self.content_dirty = true;
+        }
+        if self.screen == Screen::Settings(Category::Network)
+            && self.retry_seconds(now) != self.drawn_retry
         {
             self.content_dirty = true;
         }
@@ -1014,6 +1161,57 @@ impl SettingsTrayOverlay {
         self.pending_scene_requests.push(request);
     }
 
+    fn wifi_in(&self, state: WifiState) -> bool {
+        self.wifi.as_ref().is_some_and(|wifi| wifi.state() == state)
+    }
+
+    fn retry_seconds(&self, now: Instant) -> Option<u64> {
+        self.wifi.as_ref()?.retry_seconds(now)
+    }
+
+    /// When the retry countdown on the Network page next shows another second.
+    fn next_retry_second(&self, now: Instant) -> Option<Instant> {
+        if self.screen != Screen::Settings(Category::Network) {
+            return None;
+        }
+        self.wifi.as_ref()?.next_second(now)
+    }
+
+    /// [`SystemOverlay::on_wifi_status`] with an explicit `now`, from which the retry countdown runs.
+    fn on_wifi_status_at(&mut self, status: WifiStatus, now: Instant) {
+        // bmc's join, the one asked for or another, outdates the join the page shows.
+        if status.state == WifiState::Joining {
+            self.join = None;
+        }
+        self.wifi = Some(WifiReport::new(status, now));
+        self.content_dirty = true;
+    }
+
+    /// [`SystemOverlay::on_wifi_join_failed`] with an explicit `now`, from which the failure shows.
+    fn on_wifi_join_failed_at(&mut self, ssid: &str, now: Instant) {
+        self.join = Some(TrayJoin::Failed {
+            ssid: ssid.to_owned(),
+            since: now,
+        });
+        self.content_dirty = true;
+    }
+
+    /// Lets go of the join the page shows once its time is up.
+    fn expire_join(&mut self, now: Instant) {
+        if self.join.as_ref().is_some_and(|join| now >= join.ends()) {
+            self.join = None;
+            self.content_dirty = true;
+        }
+    }
+
+    /// Whether a Wi-Fi join runs, or the tray asked for one bmc has not taken up yet:
+    /// bmc refuses another join and Wi-Fi setup until it ends.
+    fn join_under_way(&self) -> bool {
+        self.join.as_ref().is_some_and(TrayJoin::asked)
+            || self.wifi_in(WifiState::Joining)
+            || self.wifi_in(WifiState::Looking)
+    }
+
     /// Whether this Deck can start Wi-Fi setup from the tray.
     fn reconfigure_offered(&self) -> bool {
         self.caps.is_some_and(|caps| caps.wifi_setup)
@@ -1028,12 +1226,44 @@ impl SettingsTrayOverlay {
     fn reconfigure_answers(&self) -> bool {
         self.reconfigure_offered()
             && !self.setup_running()
+            && !self.join_under_way()
             && !matches!(self.button, ButtonState::Pending { .. })
     }
 
     /// Whether Restart would act: the compositor takes it, and no restart is on its way.
     fn restart_answers(&self) -> bool {
         self.restart_offered() && !matches!(self.restart.fsm, RestartState::Pending { .. })
+    }
+
+    /// Whether a tap on the saved network `ssid` joins it: the tray can,
+    /// no setup hotspot runs, where joining is the setup screen's job,
+    /// and the Deck is neither on it already nor joining it.
+    /// A join to another network is replaced, as on a phone.
+    fn joins_saved(&self, ssid: &str) -> bool {
+        self.reconfigure_offered()
+            && self.setup_ssid.is_none()
+            && self.joining().as_deref() != Some(ssid)
+            && !self.is_on(ssid)
+    }
+
+    /// The network a join the tray asked for, or bmc reports, goes to.
+    fn joining(&self) -> Option<String> {
+        if let Some(TrayJoin::Asked { ssid, .. }) = &self.join {
+            return Some(ssid.clone());
+        }
+        self.wifi.as_ref()?.joining().map(str::to_owned)
+    }
+
+    /// Whether bmc will set up Wi-Fi on the screen and stay online rather than raise its setup AP:
+    /// the Deck is on its Wi-Fi network with an address, and no cable carries it.
+    fn setup_stays_online(&self) -> bool {
+        self.ssid.is_some() && self.station_ip.is_some() && !self.cable.carries_uplink
+    }
+
+    /// Whether the Deck is on the saved network `ssid` with an address;
+    /// a setup hotspot replaces the station.
+    fn is_on(&self, ssid: &str) -> bool {
+        self.setup_ssid.is_none() && self.station_ip.is_some() && self.ssid.as_deref() == Some(ssid)
     }
 
     /// Whether Wi-Fi setup is up and its network shows.
@@ -1254,8 +1484,13 @@ impl SystemOverlay for SettingsTrayOverlay {
         // An empty SSID means setup is inactive; treat it as `None` so the setup
         // view shows only for a real AP, independent of upstream filtering.
         let ssid = ssid.filter(|s| !s.is_empty());
+        let asked = matches!(self.button, ButtonState::Pending { .. });
         self.setup_ssid = ssid.map(str::to_owned);
         self.button.on_wifi_ap(ssid.is_some());
+        // The setup screen under the tray takes over from the setup the Deck's tray asked for.
+        if asked && ssid.is_some() {
+            self.begin_dismiss();
+        }
         self.follow_question();
         self.content_dirty = true;
     }
@@ -1264,8 +1499,17 @@ impl SystemOverlay for SettingsTrayOverlay {
         self.on_touch_at(event, Instant::now());
     }
 
+    fn on_wifi_status(&mut self, status: WifiStatus) {
+        self.on_wifi_status_at(status, Instant::now());
+    }
+
+    fn on_wifi_join_failed(&mut self, ssid: &str) {
+        self.on_wifi_join_failed_at(ssid, Instant::now());
+    }
+
     fn tick(&mut self, now: Instant) -> TickOutcome {
         self.refresh_network();
+        self.expire_join(now);
         let brightness = self.brightness.send_when_due(now);
         let volume = self.volume.send_when_due(now);
         self.request_sliders(brightness, volume);
@@ -1345,6 +1589,8 @@ impl SystemOverlay for SettingsTrayOverlay {
                 night_edge,
                 self.alarm_edge,
                 self.scenes.next_wake(),
+                self.next_retry_second(now),
+                self.join.as_ref().map(TrayJoin::ends),
             ]
             .into_iter()
             .flatten()
@@ -1425,6 +1671,7 @@ impl SystemOverlay for SettingsTrayOverlay {
         let view = self.view(now, intl);
         self.drawn_reconfigure = self.reconfigure_hint(now);
         self.drawn_night_pending = view.night_pending;
+        self.drawn_retry = self.retry_seconds(now);
         self.drawn_restart = self.restart_hint(now);
         let outcome = render_settings_tray(
             renderer,

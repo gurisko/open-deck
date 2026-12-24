@@ -39,7 +39,11 @@ use bmc_render::ui::{CrossAlign, Node, Span, SvgId, TextOverflow, col, props, ro
 
 use crate::motion::PressedControl;
 
-pub use network::{Connection, NetworkPage, RECONFIGURE_KEY, ReconfigureHint};
+pub use network::{
+    Connection, FORGET_KEY_PREFIX, NetworkPage, NetworkStatus, RECONFIGURE_KEY, RETRY_NOW_KEY,
+    ReconfigureHint, SAVED_KEY_PREFIX, SAVED_PAGE_DOWN_KEY, SAVED_PAGE_UP_KEY, STOP_HOTSPOT_KEY,
+    STOP_JOIN_KEY, forget_key, saved_key, saved_page_count,
+};
 
 use super::CLOSE_KEY;
 
@@ -346,7 +350,7 @@ impl SettingsScreen<'_> {
         match category {
             Category::Alarms => alarms::summary(self),
             Category::Scenes => scenes::summary(self),
-            Category::Network => Some(self.network.connection.name(self.intl)),
+            Category::Network => Some(self.network.status.menu_line(self.intl)),
             Category::System => None,
         }
     }
