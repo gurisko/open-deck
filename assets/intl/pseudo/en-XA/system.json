@@ -764,6 +764,11 @@
     "translation": "[Ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ]",
     "description": "Scene editor, the name shown for a placed widget whose package is no longer on the Deck"
   },
+  "HTESEC6L9r": {
+    "source": "This package is not a widget, so it cannot be installed on its own.",
+    "translation": "[Ŧħīş ƥȧȧƈķȧȧɠḗḗ īş ƞǿǿŧ ȧȧ ẇīḓɠḗḗŧ, şǿǿ īŧ ƈȧȧƞƞǿǿŧ ƀḗḗ īƞşŧȧȧŀŀḗḗḓ ǿǿƞ īŧş ǿǿẇƞ.]",
+    "description": "Error when the web app asks to install a package from the package server that is a part of the system rather than a widget"
+  },
   "HfwpNDwXu6": {
     "source": "Failed to save the date format!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ḓȧȧŧḗḗ ƒǿǿřḿȧȧŧ!]",
@@ -973,6 +978,11 @@
     "source": "Must be an object",
     "translation": "[Ḿŭŭşŧ ƀḗḗ ȧȧƞ ǿǿƀĵḗḗƈŧ]",
     "description": "Error on a widget list row; an object is a set of fields"
+  },
+  "N2iL+386o0": {
+    "source": "Cannot check for upgrade: \"{package}\" is not yet updated for the installed system.",
+    "translation": "[Ƈȧȧƞƞǿǿŧ ƈħḗḗƈķ ƒǿǿř ŭŭƥɠřȧȧḓḗḗ: \"{package}\" īş ƞǿǿŧ ẏḗḗŧ ŭŭƥḓȧȧŧḗḗḓ ƒǿǿř ŧħḗḗ īƞşŧȧȧŀŀḗḗḓ şẏşŧḗḗḿ.]",
+    "description": "Error when checking for an upgrade that was to install a widget whose only build is for an older system than the device runs, so the widget's maker has yet to update it; package is its name"
   },
   "N3uTWaGA5X": {
     "source": "Failed to save language!",

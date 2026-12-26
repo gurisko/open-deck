@@ -154,6 +154,20 @@ async fn a_package_the_running_firmware_lacks_needs_the_firmware() {
 }
 
 #[tokio::test]
+async fn a_package_that_is_not_a_widget_is_refused_as_such() {
+    let backend = CatalogueBackend::answering(Err(ApplyError::NotAWidget {
+        package: "bos-avahi".to_owned(),
+    }));
+    let (service, _timezone) = service_with(backend, Arc::new(RefreshCounter::default())).await;
+
+    let result = service
+        .install_catalogue_widget("bos-avahi".to_owned())
+        .await;
+
+    assert_eq!(result, Err(CatalogueChangeError::NotAWidget));
+}
+
+#[tokio::test]
 async fn an_install_on_a_profile_another_writer_keeps_locked_is_busy() {
     let backend = CatalogueBackend::answering(Err(ApplyError::ProfileBusy));
     let lifecycle = Arc::new(RefreshCounter::default());

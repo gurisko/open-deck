@@ -692,7 +692,10 @@ fn spawn_packages_run(
                     | bmc_upgrade::packages::ApplyError::NeedsSystemUpdate { .. }
                     | bmc_upgrade::packages::ApplyError::NotUpdatedForThisSystem {
                         ..
-                    }) => SystemUpgradeError::PackageUpgradeFailed(refused.to_string()),
+                    }
+                    | bmc_upgrade::packages::ApplyError::NotAWidget { .. }) => {
+                        SystemUpgradeError::PackageUpgradeFailed(refused.to_string())
+                    }
                 };
                 _ = tx.send(UpgradeRunState::Failed(failure));
             }
@@ -1074,6 +1077,10 @@ impl<T: FirmwareIndex, U: BmcManager> SystemUpgradeService<T, U> {
                 Err(bmc_upgrade::packages::ApplyError::NotUpdatedForThisSystem { .. }) => {
                     warn!(package, "The package has no build for the running core yet");
                     Err(CatalogueChangeError::NotUpdatedForThisSystem)
+                }
+                Err(bmc_upgrade::packages::ApplyError::NotAWidget { .. }) => {
+                    warn!(package, "The package is not a widget");
+                    Err(CatalogueChangeError::NotAWidget)
                 }
                 Err(error) => {
                     error!(
@@ -1730,6 +1737,8 @@ pub(crate) enum CatalogueChangeError {
     NeedsSystemUpdate,
     #[error("the package is built for an older core than the running one")]
     NotUpdatedForThisSystem,
+    #[error("the package is not a widget")]
+    NotAWidget,
 }
 
 #[derive(Debug, Error, Clone, PartialEq)]

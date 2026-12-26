@@ -101,6 +101,10 @@ pub enum PackageProbeError {
     InstallTargetUnavailable {
         package: String,
     },
+    /// The requested widget's only builds are for an older protocol major than the running core's.
+    NotUpdatedForThisSystem {
+        package: String,
+    },
     /// Servers tied on version and priority offer different builds of the package.
     InstallTargetAmbiguous {
         package: String,
@@ -148,6 +152,12 @@ impl std::fmt::Display for PackageProbeError {
                 write!(
                     f,
                     "requested package '{package}' is ambiguous across package servers"
+                )
+            }
+            Self::NotUpdatedForThisSystem { package } => {
+                write!(
+                    f,
+                    "requested package '{package}' has no build for the running core yet"
                 )
             }
         }
@@ -211,6 +221,8 @@ pub enum ApplyError {
     NeedsSystemUpdate { package: String },
     #[error("{package} is built for an older protocol major than the running core speaks")]
     NotUpdatedForThisSystem { package: String },
+    #[error("{package} is not a widget, so it does not install on its own")]
+    NotAWidget { package: String },
     #[error("{0}")]
     Failed(String),
 }
@@ -866,9 +878,7 @@ impl<N: bmc_nix::store::StoreOperations> PackageBackend for PackageUpgrader<N> {
             match InstallFit::of(resolved, self.running_major) {
                 InstallFit::Runs => {}
                 InstallFit::NotAWidget => {
-                    return Err(ApplyError::Resolve(
-                        PackageProbeError::InstallTargetUnavailable { package },
-                    ));
+                    return Err(ApplyError::NotAWidget { package });
                 }
                 InstallFit::NeedsNewerCore => {
                     return Err(ApplyError::NeedsSystemUpdate { package });
@@ -1107,7 +1117,7 @@ impl ScopedChange {
                     &mut change.plan_scope,
                     running_major,
                 );
-                change.hold_installs_for_another_core(merged, running_major)?;
+                change.hold_installs_for_another_core(merged, manifest, running_major)?;
             }
             UpgradeScope::All | UpgradeScope::System => {
                 let Some(target) = target_core_major(manifest, merged) else {
@@ -1133,14 +1143,24 @@ impl ScopedChange {
 
     /// Holds back each requested widget whose build needs a newer core,
     /// and refuses one that is no widget or awaits a build for the running core.
-    /// A name the index cannot resolve is left for [`resolve_installs`] to report.
+    /// A name the index cannot resolve is left for [`resolve_installs`] to report,
+    /// and an installed user widget for the widget hold, which already judged its update.
     fn hold_installs_for_another_core(
         &mut self,
         merged: &bmc_nix::types::MergedIndex,
+        manifest: &bmc_nix::types::Manifest,
         running_major: u16,
     ) -> Result<(), PackageProbeError> {
         let mut runnable = Vec::new();
         for package in std::mem::take(&mut self.install) {
+            if manifest
+                .packages
+                .get(&package)
+                .is_some_and(|installed| scope::is_user_widget(&package, installed))
+            {
+                runnable.push(package);
+                continue;
+            }
             let Ok(resolved) = bmc_nix::index::resolve_new_package(
                 merged,
                 &package,
@@ -1153,8 +1173,11 @@ impl ScopedChange {
             match InstallFit::of(&resolved, running_major) {
                 InstallFit::Runs => runnable.push(package),
                 InstallFit::NeedsNewerCore => self.widgets_need_system_update.push(package),
-                InstallFit::NotAWidget | InstallFit::AwaitsBuildForThisCore => {
+                InstallFit::NotAWidget => {
                     return Err(PackageProbeError::InstallTargetUnavailable { package });
+                }
+                InstallFit::AwaitsBuildForThisCore => {
+                    return Err(PackageProbeError::NotUpdatedForThisSystem { package });
                 }
             }
         }

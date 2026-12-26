@@ -236,22 +236,42 @@ fn a_widget_installed_outside_the_index_without_a_wrapper_is_assumed_to_survive(
     assert_eq!(compatibility, WidgetCompatibility::default());
 }
 
+/// Weather is installed at a major 1 build; its newest build is still for major 0.
+fn index_with_weather_newest_for_major_0() -> MergedIndex {
+    index(&[
+        ("widget-weather", "1.0.0", "/nix/store/weather-1", 1),
+        ("widget-weather", "1.1.0", "/nix/store/weather-1.1", 0),
+    ])
+}
+
 #[test]
 fn widgets_scope_holds_a_major_0_build_under_a_major_1_core() {
     let manifest = installed();
     let mut scope = plan_scope(&UpgradeScope::Widgets { only: Vec::new() }, &manifest);
 
-    let held = hold_widgets_needing_system_update(
+    hold_widgets_needing_system_update(
         &manifest,
-        &index(&[
-            ("widget-weather", "1.0.0", "/nix/store/weather-1", 1),
-            ("widget-weather", "1.1.0", "/nix/store/weather-1.1", 0),
-        ]),
+        &index_with_weather_newest_for_major_0(),
         &mut scope,
         1,
     );
 
-    assert_eq!(held, ["widget-weather"]);
+    assert!(scope.held.contains("widget-weather"));
+}
+
+#[test]
+fn a_major_0_build_under_a_major_1_core_needs_no_system_update() {
+    let manifest = installed();
+    let mut scope = plan_scope(&UpgradeScope::Widgets { only: Vec::new() }, &manifest);
+
+    let held = hold_widgets_needing_system_update(
+        &manifest,
+        &index_with_weather_newest_for_major_0(),
+        &mut scope,
+        1,
+    );
+
+    assert_eq!(held, Vec::<String>::new());
 }
 
 #[test]
@@ -353,14 +373,17 @@ fn a_build_for_another_major_needs_a_system_update() {
 }
 
 #[test]
-fn a_major_0_build_under_a_major_1_core_needs_a_system_update() {
-    let merged = index(&[
-        ("widget-weather", "1.0.0", "/nix/store/weather-1", 1),
-        ("widget-weather", "1.1.0", "/nix/store/weather-1.1", 0),
-    ]);
+fn a_major_0_build_under_a_major_1_core_is_not_offered() {
     let weather = listed(
         "widget-weather",
-        &installed_widget_packages(&installed(), Some(&merged), 1),
+        &installed_widget_packages(
+            &installed(),
+            Some(&index_with_weather_newest_for_major_0()),
+            1,
+        ),
     );
-    assert!(weather.needs_system_update);
+    assert_eq!(
+        (weather.available_version, weather.needs_system_update),
+        (None, false)
+    );
 }

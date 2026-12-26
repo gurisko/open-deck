@@ -594,8 +594,7 @@ async fn an_install_of_a_package_that_is_not_a_widget_is_refused() {
     assert!(
         matches!(
             &result,
-            Err(ApplyError::Resolve(PackageProbeError::InstallTargetUnavailable { package }))
-                if package == "bos-avahi"
+            Err(ApplyError::NotAWidget { package }) if package == "bos-avahi"
         ),
         "got {result:?}"
     );
