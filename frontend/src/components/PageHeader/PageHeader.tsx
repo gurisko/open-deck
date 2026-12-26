@@ -9,9 +9,12 @@ export interface PageHeaderProps {
     title: string;
     // The page Back leads to; a top-level page has none.
     parent?: { to: string; title: string };
+    // The page's own controls, at the end of the bar.
+    actions?: ReactNode;
 }
 
-export function PageHeader({ title, parent }: PageHeaderProps) {
+/** A page's top bar: its title, the way back up and its own controls. */
+export function PageHeader({ title, parent, actions }: PageHeaderProps) {
     const { formatMessage } = useIntl();
 
     return (
@@ -33,6 +36,7 @@ export function PageHeader({ title, parent }: PageHeaderProps) {
                 />
             ) : null}
             <h1 className={css.title} children={title} />
+            {actions ? <div className={css.actions} children={actions} /> : null}
         </header>
     );
 }

@@ -938,7 +938,7 @@ class View extends Component<Props, State> {
                         <Comp.CapacityWarning className={css.capacityWarning} {...runningWidgets} />
                     ) : null}
 
-                    <main className={css.main}>
+                    <div className={css.main}>
                         <p
                             className={css.explainer}
                             children={intl.formatMessage({
@@ -969,7 +969,7 @@ class View extends Component<Props, State> {
                                 onClick={this.#delete}
                             />
                         </ButtonGroup>
-                    </main>
+                    </div>
 
                     <Comp.FormSceneSelect
                         isOpen={openDialogKind === 'scene-select'}

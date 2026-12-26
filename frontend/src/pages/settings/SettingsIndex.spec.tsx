@@ -1,19 +1,45 @@
-import { afterEach, describe, expect, test } from '@rstest/core';
-import { cleanup, render, screen, within } from '@testing-library/react/pure';
+import { afterEach, describe, expect, rstest, test } from '@rstest/core';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react/pure';
 import { HelmetProvider } from '@dr.pogodin/react-helmet';
 import { RawIntlProvider } from 'react-intl';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 
 import { intlFor } from '@/lib/intl';
 import type { Capabilities } from '@/lib/system';
+import type { ServiceMocks } from '@/lib/proto';
+import * as pb from '@/proto';
+import { mocks } from '@/proto/transport';
 import { store } from '@/store';
 import { deckCapabilities } from '@/pages/workspace/Display/capabilities.fixture';
 import SettingsIndex from './SettingsIndex';
 
+rstest.mock('@/routes', () => ({ default: { navigate: rstest.fn() } }));
+
 afterEach(() => {
     cleanup();
+    mocks.clear();
+    rstest.clearAllMocks();
     store.setHardwareCapabilities(null);
 });
+
+type AnyService = Parameters<typeof mocks.service>[0];
+function registerMocks<S extends AnyService>(service: S, methods: Partial<ServiceMocks<S>>): void {
+    mocks.service(service, methods as ServiceMocks<S>);
+}
+
+async function signIn(hasPassword: boolean): Promise<ReturnType<typeof rstest.fn>> {
+    store.setHardwareCapabilities(deckCapabilities());
+    let authenticated = true;
+    const logout = rstest.fn(() => {
+        if (hasPassword) authenticated = false;
+        return {};
+    });
+    registerMocks(pb.services.AuthenticationService, { logout, isAuthenticated: () => ({ value: authenticated }) });
+    registerMocks(pb.services.SystemService, { hasPassword: () => ({ value: hasPassword }) });
+    rstest.spyOn(store, 'loadFormats').mockResolvedValue();
+    await store.fetchSessionInfo();
+    return logout;
+}
 
 function Landed() {
     return <p children={`at ${useLocation().pathname}`} />;
@@ -87,5 +113,30 @@ describe('SettingsIndex', () => {
         renderIndex(deckCapabilities(), '/settings#constructor');
 
         expect(screen.getByRole('list', { name: 'Settings sections' })).toBeTruthy();
+    });
+
+    test('a Deck without a password offers no log out', async () => {
+        await signIn(false);
+        renderIndex(deckCapabilities());
+
+        expect(screen.queryByRole('button', { name: 'Log out' })).toBeNull();
+    });
+
+    test('a Deck with a password ends the session from here', async () => {
+        const logout = await signIn(true);
+        renderIndex(deckCapabilities());
+
+        fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
+
+        await waitFor(() => expect(store.state.sessionInfo.isAuthenticated).toBe(false));
+        expect(logout).toHaveBeenCalledOnce();
+    });
+
+    test('links the documentation', () => {
+        renderIndex();
+
+        expect(screen.getByRole('link', { name: /Documentation/ }).getAttribute('href')).toBe(
+            'https://academy.braiins.com/',
+        );
     });
 });

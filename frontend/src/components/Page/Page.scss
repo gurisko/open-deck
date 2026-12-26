@@ -1,0 +1,5 @@
+@use 'styles/var/design' as *;
+
+.root {
+    max-width: $layout-centered-content-width;
+}

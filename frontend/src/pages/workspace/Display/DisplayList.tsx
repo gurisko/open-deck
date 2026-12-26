@@ -1332,7 +1332,7 @@ class View extends Component<Props, State> {
 
                 {runningWidgets ? <Comp.CapacityWarning className={css.capacityWarning} {...runningWidgets} /> : null}
 
-                <main>
+                <div>
                     <Comp.SceneOverviewList
                         scenes={scenes}
                         manifests={this.state.manifestLookup}
@@ -1345,7 +1345,7 @@ class View extends Component<Props, State> {
                         cycleDefaultDuration={cycle.defaultDurationSeconds}
                         cycleEnabled={!!cycle.isActive}
                     />
-                </main>
+                </div>
 
                 {this.#sceneAddRender()}
             </div>

@@ -4,7 +4,7 @@ import { URLS } from './constants';
 
 import Root from './pages/Root';
 import ContainerAuth from './pages/auth/Container';
-import ContainerWorkspace from './pages/workspace/Container';
+import { LayoutApp } from './layouts/LayoutApp';
 
 import PageInitSetup from './pages/init/InitSetup';
 import PageNotFound from './pages/404';
@@ -38,7 +38,7 @@ export const routes: RouteObject[] = [
                 children: [{ path: URLS.auth.login, Component: PageLogin }],
             },
             {
-                Component: ContainerWorkspace,
+                Component: LayoutApp,
                 children: [
                     { index: true, Component: PageHome },
 

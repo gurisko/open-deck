@@ -503,6 +503,11 @@
     "translation": "[Ƥȧȧşşẇǿǿřḓ]",
     "description": "Login page, the label of the device's web password field"
   },
+  "9/RY9uvOdd": {
+    "source": "Main",
+    "translation": "[Ḿȧȧīƞ]",
+    "description": "Screen-reader name of the app navigation, the links to Home, Widgets, Alarms and Settings"
+  },
   "9BBNEzxnNi": {
     "source": "Metric (km, kg)",
     "translation": "[Ḿḗḗŧřīƈ (ķḿ, ķɠ)]"
@@ -634,10 +639,6 @@
   "C4ENlvYIEr": {
     "source": "Tue",
     "translation": "[Ŧŭŭḗḗ]"
-  },
-  "C81/uGekIK": {
-    "source": "Logout",
-    "translation": "[Ŀǿǿɠǿǿŭŭŧ]"
   },
   "CA24+j3ogx": {
     "source": "System reboot triggered",
@@ -1283,6 +1284,11 @@
     "translation": "[Ƞḗḗŧẇǿǿřķ]",
     "description": "Title of the settings section for Wi-Fi and the network connection"
   },
+  "Sx4XkDRP82": {
+    "source": "Documentation",
+    "translation": "[Ḓǿǿƈŭŭḿḗḗƞŧȧȧŧīǿǿƞ]",
+    "description": "Link below the settings sections to the Deck documentation, which opens in a new tab"
+  },
   "SxNT+AqC/C": {
     "source": "Show password",
     "translation": "[Şħǿǿẇ ƥȧȧşşẇǿǿřḓ]",
@@ -1688,6 +1694,11 @@
     "translation": "[Ƞḗḗẋŧ ḿǿǿƞŧħ]",
     "description": "Date picker button that shows the following month"
   },
+  "fEkRS1imsW": {
+    "source": "Alarms",
+    "translation": "[Ȧŀȧȧřḿş]",
+    "description": "Main navigation link to the alarms"
+  },
   "fK3IL8V9tc": {
     "source": "Start and end time cannot be the same!",
     "translation": "[Şŧȧȧřŧ ȧȧƞḓ ḗḗƞḓ ŧīḿḗḗ ƈȧȧƞƞǿǿŧ ƀḗḗ ŧħḗḗ şȧȧḿḗḗ!]"
@@ -1724,6 +1735,11 @@
   "fs2vLGEYKg": {
     "source": "Sound volume saved",
     "translation": "[Şǿǿŭŭƞḓ ṽǿǿŀŭŭḿḗḗ şȧȧṽḗḗḓ]"
+  },
+  "fxfhEjm6DB": {
+    "source": "Settings",
+    "translation": "[Şḗḗŧŧīƞɠş]",
+    "description": "Main navigation link to the device settings"
   },
   "g1WnkhGz7l": {
     "source": "Do you really want to reset the device to factory settings?",
@@ -1825,10 +1841,6 @@
     "source": "Password Repeat",
     "translation": "[Ƥȧȧşşẇǿǿřḓ Řḗḗƥḗḗȧȧŧ]"
   },
-  "isGKnzG5uL": {
-    "source": "Documentation",
-    "translation": "[Ḓǿǿƈŭŭḿḗḗƞŧȧȧŧīǿǿƞ]"
-  },
   "j+pbFftuWC": {
     "source": "Device",
     "translation": "[Ḓḗḗṽīƈḗḗ]",
@@ -1873,11 +1885,6 @@
   "jmd2a35up4": {
     "source": "Are you sure you want to delete this scene?",
     "translation": "[Ȧřḗḗ ẏǿǿŭŭ şŭŭřḗḗ ẏǿǿŭŭ ẇȧȧƞŧ ŧǿǿ ḓḗḗŀḗḗŧḗḗ ŧħīş şƈḗḗƞḗḗ?]"
-  },
-  "jpR2/SnyTG": {
-    "source": "Close menu",
-    "translation": "[Ƈŀǿǿşḗḗ ḿḗḗƞŭŭ]",
-    "description": "Screen-reader name of the header button hiding the side navigation"
   },
   "jtxiwX6IYP": {
     "source": "Language no longer available",
@@ -2048,10 +2055,6 @@
     "source": "Temperature units changed",
     "translation": "[Ŧḗḗḿƥḗḗřȧȧŧŭŭřḗḗ ŭŭƞīŧş ƈħȧȧƞɠḗḗḓ]"
   },
-  "neGa+mSx96": {
-    "source": "System Settings",
-    "translation": "[Şẏşŧḗḗḿ Şḗḗŧŧīƞɠş]"
-  },
   "nkMxhWPmk+": {
     "source": "Must be a whole number",
     "translation": "[Ḿŭŭşŧ ƀḗḗ ȧȧ ẇħǿǿŀḗḗ ƞŭŭḿƀḗḗř]",
@@ -2167,11 +2170,6 @@
     "source": "No account bound",
     "translation": "[Ƞǿǿ ȧȧƈƈǿǿŭŭƞŧ ƀǿǿŭŭƞḓ]"
   },
-  "qFurhxSzn+": {
-    "source": "Open menu",
-    "translation": "[Ǿƥḗḗƞ ḿḗḗƞŭŭ]",
-    "description": "Screen-reader name of the header button showing the side navigation"
-  },
   "qJIygmfSym": {
     "source": "Alarm has been added",
     "translation": "[Ȧŀȧȧřḿ ħȧȧş ƀḗḗḗḗƞ ȧȧḓḓḗḗḓ]"
@@ -2213,6 +2211,11 @@
     "source": "Time & Date",
     "translation": "[Ŧīḿḗḗ & Ḓȧȧŧḗḗ]"
   },
+  "rYEO9BPeIV": {
+    "source": "Home",
+    "translation": "[Ħǿǿḿḗḗ]",
+    "description": "Main navigation link to the home page, which shows what the Deck displays now"
+  },
   "rclAAmG7Gz": {
     "source": "Number Format",
     "translation": "[Ƞŭŭḿƀḗḗř Ƒǿǿřḿȧȧŧ]"
@@ -2247,6 +2250,11 @@
     "translation": "[Ẇḗḗŀƈǿǿḿḗḗ ŧǿǿ Ẏǿǿŭŭř Ƞḗḗẇ {product}!]",
     "description": "Title of the setup welcome page; product is the device name, such as Braiins Deck"
   },
+  "rygi2WC4vS": {
+    "source": "Widgets",
+    "translation": "[Ẇīḓɠḗḗŧş]",
+    "description": "Main navigation link to the widgets installed on the Deck"
+  },
   "s30llJGEgl": {
     "source": "Failed to update widget cycling settings!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŭŭƥḓȧȧŧḗḗ ẇīḓɠḗḗŧ ƈẏƈŀīƞɠ şḗḗŧŧīƞɠş!]"
@@ -2271,10 +2279,6 @@
   "sarXeRvcZa": {
     "source": "Add to {list}",
     "translation": "[Ȧḓḓ ŧǿǿ {list}]"
-  },
-  "sjSEXT1XSi": {
-    "source": "Side navigation",
-    "translation": "[Şīḓḗḗ ƞȧȧṽīɠȧȧŧīǿǿƞ]"
   },
   "ssL153Y+fz": {
     "source": "Enable LED Notifications",
@@ -2303,13 +2307,14 @@
     "source": "Failed to save the night mode brightness!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ƞīɠħŧ ḿǿǿḓḗḗ ƀřīɠħŧƞḗḗşş!]"
   },
-  "tC2qpKg7rE": {
-    "source": "Braiins DECK",
-    "translation": "[Ɓřȧȧīīƞş ḒḖƇĶ]"
-  },
   "tHi5lfQuKw": {
     "source": "Failed to toggle alarm!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŧǿǿɠɠŀḗḗ ȧȧŀȧȧřḿ!]"
+  },
+  "tJTtUVvPUu": {
+    "source": "Log out",
+    "translation": "[Ŀǿǿɠ ǿǿŭŭŧ]",
+    "description": "Button below the settings sections ending the web session"
   },
   "tN+OD5TZik": {
     "source": "{name} {subname}",

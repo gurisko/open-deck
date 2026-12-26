@@ -47,3 +47,10 @@ $layout-centered-content-width-narrow: 1170px;
 //
 // …and this is the width that we'll use
 $l-topbar-workspace-button-width: 200px;
+
+// From this width the app's navigation is a rail beside the page rather than a bar below it.
+@mixin layout-rail {
+    @media (width >= 1024px) {
+        @content;
+    }
+}

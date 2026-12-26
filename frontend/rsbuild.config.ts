@@ -88,6 +88,11 @@ export default defineConfig({
     html: {
         template: './src/index.html',
         favicon: './src/icon.png',
+        // The app reaches under a phone's notch and home indicator and pads by the safe-area insets itself.
+        meta: ({ value, entryName }) =>
+            entryName === 'index'
+                ? { ...value, viewport: 'width=device-width, initial-scale=1.0, viewport-fit=cover' }
+                : value,
     },
 
     output: {

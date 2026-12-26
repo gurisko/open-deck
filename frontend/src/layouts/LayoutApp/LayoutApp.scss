@@ -1,0 +1,37 @@
+@use 'styles/carbon' as *;
+@use 'styles/var/design' as *;
+@use '@carbon/react/scss/utilities/focus-outline' as *;
+
+.root {
+    min-height: 100dvh;
+}
+
+.skip {
+    position: fixed;
+    inset-block-start: mini-units(1);
+    inset-inline-start: mini-units(1);
+    z-index: z('modal');
+    padding: mini-units(1) mini-units(2);
+    color: $text-on-color;
+    background-color: $button-primary;
+    transform: translateY(-200%);
+
+    &:focus {
+        @include focus-outline('outline');
+        transform: none;
+    }
+}
+
+.main {
+    padding-block: mini-units(2) calc(#{$layout-nav-height} + env(safe-area-inset-bottom) + #{mini-units(3)});
+    padding-inline: max(#{mini-units(2)}, env(safe-area-inset-left)) max(#{mini-units(2)}, env(safe-area-inset-right));
+
+    &:focus {
+        outline: none;
+    }
+
+    @include layout-rail {
+        margin-inline-start: $layout-menubar-collapsed-width;
+        padding: mini-units(3) mini-units(4);
+    }
+}

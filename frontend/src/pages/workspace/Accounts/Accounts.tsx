@@ -468,7 +468,7 @@ class View extends Component<Props, State> {
                     <div className={css.headerControls} children={this.#renderAddButton()} />
                 </header>
 
-                <main className={css.main} children={content} />
+                <div className={css.main} children={content} />
 
                 {this.#renderModal()}
             </div>
