@@ -1015,6 +1015,39 @@ async fn all_probe_keeps_a_widget_off_a_major_0_build_under_a_major_1_core() {
 }
 
 #[tokio::test]
+async fn widgets_probe_after_a_major_1_core_update_ignores_a_newer_major_0_build() {
+    let dir = tempfile::tempdir().expect("BUG: tempdir");
+    write_manifest(
+        &dir.path().join("profile"),
+        &[
+            ("core", "2.0.0", InstalledBy::System),
+            ("widget-news", "1.0.0", InstalledBy::User),
+        ],
+    );
+    let mut upgrader = upgrader_serving_majors(
+        dir.path(),
+        &[
+            ("core", "2.0.0", 1),
+            ("widget-news", "1.0.0", 0),
+            ("widget-news", "1.1.0", 0),
+        ],
+    )
+    .await;
+    upgrader.running_major = 1;
+
+    let probe = upgrader
+        .probe(
+            None,
+            EstimateMode::Skip,
+            &[],
+            &UpgradeScope::Widgets { only: Vec::new() },
+        )
+        .await;
+
+    assert!(matches!(probe, PackageProbe::UpToDate), "got {probe:?}");
+}
+
+#[tokio::test]
 async fn system_probe_to_a_major_0_core_reports_widgets_built_for_major_1() {
     let dir = tempfile::tempdir().expect("BUG: tempdir");
     write_manifest(

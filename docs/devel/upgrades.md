@@ -164,11 +164,12 @@ survive a core update.
 - **System update.** A widget built for another major than the planned core is carried when the index has a build for
   the core's major: it updates in the same run. Otherwise it is held and listed in the preview's `widgets_stop_working`;
   the update still runs once the owner confirms. A widget already on the core's major stays put.
-- **Widget update.** A widget whose newer build needs another major than the running core is held at its installed
+- **Widget update.** A widget whose newer build needs a newer major than the running core is held at its installed
   version and listed in `widgets_need_system_update`, as is a widget asked to be installed whose build needs a newer
-  core. When that is all a check finds, the response carries the list with no `upgrade_id`, as there is nothing to
-  start. A `System` or `All` check that would change nothing answers up to date instead. A widget update refuses to
-  install a package that is not a widget, or a widget whose only build is for an older major.
+  core. A newer build for an older major is not offered at all: the widget stays where it is, unlisted. When that is all
+  a check finds, the response carries the list with no `upgrade_id`, as there is nothing to start. A `System` or `All`
+  check that would change nothing answers up to date instead. A widget update refuses to install a package that is not a
+  widget, or a widget whose only build is for an older major.
 
 Entries marked `metadata.widget.example` (the SDK examples) are left out of the widget catalogue. They stay reachable
 through `deck deploy` and sideloading.

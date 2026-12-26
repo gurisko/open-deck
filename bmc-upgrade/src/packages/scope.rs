@@ -127,7 +127,8 @@ pub fn widget_compatibility(
 }
 
 /// Holds back the widgets `scope` would move to a build for a protocol major
-/// other than `core_major`, returning their names.
+/// other than `core_major`, and returns those whose build needs a newer core;
+/// a build for an older major is simply not offered.
 pub fn hold_widgets_needing_system_update(
     manifest: &Manifest,
     merged: &MergedIndex,
@@ -149,9 +150,11 @@ pub fn hold_widgets_needing_system_update(
         if planned.store_path == package.store_path || major == core_major {
             continue;
         }
-        held.push(name.clone());
+        scope.held.insert(name.clone());
+        if major > core_major {
+            held.push(name.clone());
+        }
     }
-    scope.held.extend(held.iter().cloned());
     held
 }
 
@@ -163,7 +166,7 @@ pub struct InstalledWidgetPackage {
     /// Installed by the system, so only a system update changes it.
     pub builtin: bool,
     pub available_version: Option<String>,
-    /// The available build is for a protocol major the running core does not speak.
+    /// The available build is for a newer protocol major than the running core speaks.
     pub needs_system_update: bool,
 }
 
@@ -183,10 +186,13 @@ pub fn installed_widget_packages(
                 .and_then(|merged| {
                     bmc_nix::index::resolve_installed_package(merged, name, package).ok()
                 })
-                .filter(|planned| planned.store_path != package.store_path);
+                .filter(|planned| {
+                    planned.store_path != package.store_path
+                        && protocol_major(&planned.metadata) >= core_major
+                });
             let needs_system_update = update
                 .as_ref()
-                .is_some_and(|planned| protocol_major(&planned.metadata) != core_major);
+                .is_some_and(|planned| protocol_major(&planned.metadata) > core_major);
             InstalledWidgetPackage {
                 name: name.clone(),
                 version: package.version.clone(),
