@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from '@rstest/core';
 import { cleanup, render, screen, within } from '@testing-library/react/pure';
 import { HelmetProvider } from '@dr.pogodin/react-helmet';
 import { RawIntlProvider } from 'react-intl';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 
 import { intlFor } from '@/lib/intl';
 import type { Capabilities } from '@/lib/system';
@@ -15,13 +15,20 @@ afterEach(() => {
     store.setHardwareCapabilities(null);
 });
 
-function renderIndex(caps: Capabilities = deckCapabilities()) {
+function Landed() {
+    return <p children={`at ${useLocation().pathname}`} />;
+}
+
+function renderIndex(caps: Capabilities = deckCapabilities(), path = '/settings') {
     store.setHardwareCapabilities(caps);
     render(
         <HelmetProvider>
             <RawIntlProvider value={intlFor({ tag: 'en' })}>
-                <MemoryRouter initialEntries={['/settings']}>
-                    <SettingsIndex />
+                <MemoryRouter initialEntries={[path]}>
+                    <Routes>
+                        <Route path="/settings" element={<SettingsIndex />} />
+                        <Route path="/settings/:section" element={<Landed />} />
+                    </Routes>
                 </MemoryRouter>
             </RawIntlProvider>
         </HelmetProvider>,
@@ -62,5 +69,23 @@ describe('SettingsIndex', () => {
         const hrefs = sectionLinks().map(([, href]) => href);
         expect(hrefs).not.toContain('/settings/network');
         expect(hrefs).not.toContain('/settings/sound');
+    });
+
+    test.each([
+        ['#general', '/settings/time'],
+        ['#display', '/settings/display'],
+        ['#sound-and-light', '/settings/sound'],
+        ['#security', '/settings/security'],
+        ['#updates', '/settings/updates'],
+    ])('the old tab link %s opens %s', async (hash, section) => {
+        renderIndex(deckCapabilities(), `/settings${hash}`);
+
+        expect(await screen.findByText(`at ${section}`)).toBeTruthy();
+    });
+
+    test('an unknown hash stays on the section list', () => {
+        renderIndex(deckCapabilities(), '/settings#constructor');
+
+        expect(screen.getByRole('list', { name: 'Settings sections' })).toBeTruthy();
     });
 });

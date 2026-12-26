@@ -1,5 +1,5 @@
 import { useIntl } from 'react-intl';
-import { Link } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { ChevronRight } from '@carbon/icons-react';
 
 import { PageHeader } from '@/components';
@@ -10,10 +10,20 @@ import { usePageTitles } from '../titles';
 
 import css from './SettingsIndex.scss';
 
+// Today's settings tabs, which old links name in the hash.
+const LEGACY_TABS = new Map<string, SettingsSection>([
+    ['general', 'time'],
+    ['display', 'display'],
+    ['sound-and-light', 'sound'],
+    ['security', 'security'],
+    ['updates', 'updates'],
+]);
+
 export default function SettingsIndex() {
     const { formatMessage } = useIntl();
     const t = usePageTitles();
     const capabilities = useStore(x => x.state.hardwareCapabilities);
+    const legacyTab = LEGACY_TABS.get(useLocation().hash.slice(1));
 
     const sections: [SettingsSection, string, boolean][] = [
         ['time', t.settingsTime, true],
@@ -25,6 +35,8 @@ export default function SettingsIndex() {
         ['updates', t.settingsUpdates, true],
         ['device', t.settingsDevice, true],
     ];
+
+    if (legacyTab) return <Navigate to={URLS.pages.settings.section(legacyTab)} replace />;
 
     return (
         <>

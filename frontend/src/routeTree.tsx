@@ -23,6 +23,7 @@ import {
 import { LegacyAccounts, LegacyAlarms, LegacyNetwork, LegacyScene, LegacyScenes, LegacySettings } from './pages/legacy';
 import { Tab } from './pages/workspace/Settings';
 import PageSettingsIndex from './pages/settings/SettingsIndex';
+import { legacyRedirects } from './pages/redirects';
 
 export const routes: RouteObject[] = [
     // Outside Root, which would send a visitor without a session to the login.
@@ -92,6 +93,8 @@ export const routes: RouteObject[] = [
             },
         ],
     },
+
+    ...legacyRedirects,
 
     { id: 'not-found', path: '*', Component: PageNotFound },
 ];
