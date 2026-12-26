@@ -1182,3 +1182,51 @@ async fn widgets_probe_refuses_an_install_that_is_not_a_widget() {
         "got {probe:?}"
     );
 }
+
+#[tokio::test]
+async fn widgets_probe_lists_an_installed_widget_needing_a_newer_core_once() {
+    let dir = tempfile::tempdir().expect("BUG: tempdir");
+    write_manifest(
+        &dir.path().join("profile"),
+        &[
+            ("core", "1.0.0", InstalledBy::System),
+            ("widget-weather", "1.0.0", InstalledBy::User),
+        ],
+    );
+    let running = crate::widget_package::WASM_PROTOCOL_MAJOR;
+    let upgrader = upgrader_serving_majors(
+        dir.path(),
+        &[
+            ("core", "1.0.0", running),
+            ("widget-weather", "1.0.0", running),
+            ("widget-weather", "2.0.0", running + 1),
+        ],
+    )
+    .await;
+
+    let preview = offered_preview(probe_widgets_installing(&upgrader, "widget-weather").await);
+
+    assert_eq!(preview.widgets_need_system_update, ["widget-weather"]);
+}
+
+#[tokio::test]
+async fn widgets_probe_installing_an_installed_widget_with_only_older_builds_changes_nothing() {
+    let dir = tempfile::tempdir().expect("BUG: tempdir");
+    write_manifest(
+        &dir.path().join("profile"),
+        &[
+            ("core", "1.0.0", InstalledBy::System),
+            ("widget-news", "1.0.0", InstalledBy::User),
+        ],
+    );
+    let mut upgrader = upgrader_serving_majors(
+        dir.path(),
+        &[("core", "1.0.0", 1), ("widget-news", "1.0.0", 0)],
+    )
+    .await;
+    upgrader.running_major = 1;
+
+    let probe = probe_widgets_installing(&upgrader, "widget-news").await;
+
+    assert!(matches!(probe, PackageProbe::UpToDate), "got {probe:?}");
+}

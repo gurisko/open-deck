@@ -1107,7 +1107,7 @@ impl ScopedChange {
                     &mut change.plan_scope,
                     running_major,
                 );
-                change.hold_installs_for_another_core(merged, running_major)?;
+                change.hold_installs_for_another_core(merged, manifest, running_major)?;
             }
             UpgradeScope::All | UpgradeScope::System => {
                 let Some(target) = target_core_major(manifest, merged) else {
@@ -1133,14 +1133,20 @@ impl ScopedChange {
 
     /// Holds back each requested widget whose build needs a newer core,
     /// and refuses one that is no widget or awaits a build for the running core.
-    /// A name the index cannot resolve is left for [`resolve_installs`] to report.
+    /// A name the index cannot resolve is left for [`resolve_installs`] to report,
+    /// and an installed one for the widget hold, which already judged its update.
     fn hold_installs_for_another_core(
         &mut self,
         merged: &bmc_nix::types::MergedIndex,
+        manifest: &bmc_nix::types::Manifest,
         running_major: u16,
     ) -> Result<(), PackageProbeError> {
         let mut runnable = Vec::new();
         for package in std::mem::take(&mut self.install) {
+            if manifest.packages.contains_key(&package) {
+                runnable.push(package);
+                continue;
+            }
             let Ok(resolved) = bmc_nix::index::resolve_new_package(
                 merged,
                 &package,
@@ -1152,7 +1158,11 @@ impl ScopedChange {
             };
             match InstallFit::of(&resolved, running_major) {
                 InstallFit::Runs => runnable.push(package),
-                InstallFit::NeedsNewerCore => self.widgets_need_system_update.push(package),
+                InstallFit::NeedsNewerCore => {
+                    if !self.widgets_need_system_update.contains(&package) {
+                        self.widgets_need_system_update.push(package);
+                    }
+                }
                 InstallFit::NotAWidget | InstallFit::AwaitsBuildForThisCore => {
                     return Err(PackageProbeError::InstallTargetUnavailable { package });
                 }
