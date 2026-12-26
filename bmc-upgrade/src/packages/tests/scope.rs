@@ -1230,3 +1230,32 @@ async fn widgets_probe_installing_an_installed_widget_with_only_older_builds_cha
 
     assert!(matches!(probe, PackageProbe::UpToDate), "got {probe:?}");
 }
+
+#[tokio::test]
+async fn widgets_probe_refuses_to_install_an_installed_system_package() {
+    let dir = tempfile::tempdir().expect("BUG: tempdir");
+    write_manifest(
+        &dir.path().join("profile"),
+        &[
+            ("core", "1.0.0", InstalledBy::System),
+            ("bos-avahi", "1.0.0", InstalledBy::System),
+        ],
+    );
+    let running = crate::widget_package::WASM_PROTOCOL_MAJOR;
+    let upgrader = upgrader_serving_majors(
+        dir.path(),
+        &[("core", "1.0.0", running), ("bos-avahi", "1.0.0", running)],
+    )
+    .await;
+
+    let probe = probe_widgets_installing(&upgrader, "bos-avahi").await;
+
+    assert!(
+        matches!(
+            &probe,
+            PackageProbe::Failed(PackageProbeError::InstallTargetUnavailable { package })
+                if package == "bos-avahi"
+        ),
+        "got {probe:?}"
+    );
+}

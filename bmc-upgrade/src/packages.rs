@@ -1144,7 +1144,7 @@ impl ScopedChange {
     /// Holds back each requested widget whose build needs a newer core,
     /// and refuses one that is no widget or awaits a build for the running core.
     /// A name the index cannot resolve is left for [`resolve_installs`] to report,
-    /// and an installed one for the widget hold, which already judged its update.
+    /// and an installed user widget for the widget hold, which already judged its update.
     fn hold_installs_for_another_core(
         &mut self,
         merged: &bmc_nix::types::MergedIndex,
@@ -1153,7 +1153,11 @@ impl ScopedChange {
     ) -> Result<(), PackageProbeError> {
         let mut runnable = Vec::new();
         for package in std::mem::take(&mut self.install) {
-            if manifest.packages.contains_key(&package) {
+            if manifest
+                .packages
+                .get(&package)
+                .is_some_and(|installed| scope::is_user_widget(&package, installed))
+            {
                 runnable.push(package);
                 continue;
             }
@@ -1168,11 +1172,7 @@ impl ScopedChange {
             };
             match InstallFit::of(&resolved, running_major) {
                 InstallFit::Runs => runnable.push(package),
-                InstallFit::NeedsNewerCore => {
-                    if !self.widgets_need_system_update.contains(&package) {
-                        self.widgets_need_system_update.push(package);
-                    }
-                }
+                InstallFit::NeedsNewerCore => self.widgets_need_system_update.push(package),
                 InstallFit::NotAWidget => {
                     return Err(PackageProbeError::InstallTargetUnavailable { package });
                 }
