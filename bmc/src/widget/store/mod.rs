@@ -417,7 +417,8 @@ fn uninstall_status(removed: Result<(), CatalogueChangeError>) -> WidgetInstallS
             CatalogueChangeError::Failed
             | CatalogueChangeError::NotForThisFirmware
             | CatalogueChangeError::NeedsSystemUpdate
-            | CatalogueChangeError::NotUpdatedForThisSystem,
+            | CatalogueChangeError::NotUpdatedForThisSystem
+            | CatalogueChangeError::NotAWidget,
         ) => WidgetInstallStatus::Failed,
     }
 }
@@ -648,7 +649,9 @@ fn install_status(installed: Result<(), CatalogueChangeError>) -> WidgetInstallS
         Err(CatalogueChangeError::NotForThisFirmware | CatalogueChangeError::NeedsSystemUpdate) => {
             WidgetInstallStatus::NeedsFirmware
         }
-        Err(CatalogueChangeError::NotUpdatedForThisSystem) => WidgetInstallStatus::Unavailable,
+        Err(CatalogueChangeError::NotUpdatedForThisSystem | CatalogueChangeError::NotAWidget) => {
+            WidgetInstallStatus::Unavailable
+        }
         Err(CatalogueChangeError::Failed | CatalogueChangeError::NotInstalled) => {
             WidgetInstallStatus::Failed
         }

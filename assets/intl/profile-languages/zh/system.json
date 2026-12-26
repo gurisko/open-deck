@@ -764,6 +764,11 @@
     "translation": "未安装",
     "description": "Scene editor, the name shown for a placed widget whose package is no longer on the Deck"
   },
+  "HTESEC6L9r": {
+    "source": "This package is not a widget, so it cannot be installed on its own.",
+    "translation": "此软件包不是小组件，无法单独安装。",
+    "description": "Error when the web app asks to install a package from the package server that is a part of the system rather than a widget"
+  },
   "HfwpNDwXu6": {
     "source": "Failed to save the date format!",
     "translation": "保存日期格式失败！",
@@ -973,6 +978,11 @@
     "source": "Must be an object",
     "translation": "必须是一组字段",
     "description": "Error on a widget list row; an object is a set of fields"
+  },
+  "N2iL+386o0": {
+    "source": "Cannot check for upgrade: \"{package}\" is not yet updated for the installed system.",
+    "translation": "无法检查升级：“{package}”尚未针对当前安装的系统更新。",
+    "description": "Error when checking for an upgrade that was to install a widget whose only build is for an older system than the device runs, so the widget's maker has yet to update it; package is its name"
   },
   "N3uTWaGA5X": {
     "source": "Failed to save language!",

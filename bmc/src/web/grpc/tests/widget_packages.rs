@@ -482,6 +482,35 @@ async fn a_widget_for_a_newer_core_needs_a_system_update_first() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_package_that_is_not_a_widget_is_refused_as_such() {
+    let backend = Arc::new(RecordingBackend {
+        install: Some(|| {
+            Err(ApplyError::NotAWidget {
+                package: "bos-avahi".to_owned(),
+            })
+        }),
+        ..RecordingBackend::default()
+    });
+    let deck = Deck::with(backend).await;
+    wire_request!(request, named("bos-avahi"));
+
+    let error = deck
+        .service
+        .install_widget(no_session(), request)
+        .await
+        .expect_err("a system package is refused");
+
+    assert_eq!(
+        (error.code, crate::web::grpc::tests::status_text(&error)),
+        (
+            ErrorCode::InvalidArgument,
+            "This package is not a widget, so it cannot be installed on its own.".to_owned()
+        )
+    );
+    deck.shut_down().await;
+}
+
+#[tokio::test(start_paused = true)]
 async fn a_widget_without_a_build_for_the_running_core_is_not_said_to_need_a_newer_one() {
     let backend = Arc::new(RecordingBackend {
         install: Some(|| {

@@ -618,6 +618,11 @@ impl ToStatus for CatalogueChangeError {
                 default_message: "No package server offers this widget for the installed system.",
                 description: "Error when installing a widget that the package servers do not offer for the system version the device runs",
             )),
+            CatalogueChangeError::NotAWidget => ConnectError::invalid_argument(format_message!(
+                intl,
+                default_message: "This package is not a widget, so it cannot be installed on its own.",
+                description: "Error when the web app asks to install a package from the package server that is a part of the system rather than a widget",
+            )),
             CatalogueChangeError::Failed => ConnectError::internal(format_message!(
                 intl,
                 default_message: "The widget change failed.",
@@ -708,6 +713,12 @@ fn package_check_failed(intl: &Intl, probe: &PackageProbeError) -> String {
             description: "Error when checking for an upgrade that was to install a package no package server offers; package is its name",
             values: { package: package.as_str() },
         ),
+        PackageProbeError::NotUpdatedForThisSystem { package } => format_message!(
+            intl,
+            default_message: "Cannot check for upgrade: \"{package}\" is not yet updated for the installed system.",
+            description: "Error when checking for an upgrade that was to install a widget whose only build is for an older system than the device runs, so the widget's maker has yet to update it; package is its name",
+            values: { package: package.as_str() },
+        ),
         PackageProbeError::InstallTargetAmbiguous { package } => format_message!(
             intl,
             default_message: "Cannot check for upgrade: package servers with the same priority offer different builds of \"{package}\". Check the package server configuration.",
@@ -761,6 +772,7 @@ mod tests {
             PackageProbeError::Unrealizable(text("1")),
             PackageProbeError::InstallTargetUnavailable { package: text("1") },
             PackageProbeError::InstallTargetAmbiguous { package: text("1") },
+            PackageProbeError::NotUpdatedForThisSystem { package: text("1") },
         ];
         assert_worded(|intl| {
             let mut refusals: Vec<String> = [
@@ -806,6 +818,7 @@ mod tests {
                     CatalogueChangeError::NotInstalled,
                     CatalogueChangeError::NeedsSystemUpdate,
                     CatalogueChangeError::NotUpdatedForThisSystem,
+                    CatalogueChangeError::NotAWidget,
                 ]
                 .iter()
                 .map(|error| status_text(&error.to_status(intl))),
@@ -977,6 +990,21 @@ mod tests {
         assert_eq!(
             error.message.as_deref(),
             Some("Cannot check for upgrade: no package server offers \"widget-nope\".")
+        );
+    }
+
+    #[test]
+    fn an_install_awaiting_a_build_for_this_system_says_so() {
+        let error = status(&SystemUpgradeError::PackageCheckFailed(
+            PackageProbeError::NotUpdatedForThisSystem {
+                package: "widget-photo".to_owned(),
+            },
+        ));
+        assert_eq!(
+            error.message.as_deref(),
+            Some(
+                "Cannot check for upgrade: \"widget-photo\" is not yet updated for the installed system."
+            )
         );
     }
 

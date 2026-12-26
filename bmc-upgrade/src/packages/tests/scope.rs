@@ -1154,7 +1154,7 @@ async fn widgets_probe_refuses_an_install_built_for_an_older_core() {
     assert!(
         matches!(
             &probe,
-            PackageProbe::Failed(PackageProbeError::InstallTargetUnavailable { package })
+            PackageProbe::Failed(PackageProbeError::NotUpdatedForThisSystem { package })
                 if package == "widget-photo"
         ),
         "got {probe:?}"
