@@ -1,0 +1,97 @@
+import type { RouteObject } from 'react-router';
+
+import { URLS } from './constants';
+
+import Root from './pages/Root';
+import ContainerAuth from './pages/auth/Container';
+import ContainerWorkspace from './pages/workspace/Container';
+
+import PageInitSetup from './pages/init/InitSetup';
+import PageNotFound from './pages/404';
+import PageLogin from './pages/auth/Login';
+
+import {
+    PageAlarm,
+    PageAlarmNew,
+    PageHome,
+    PageSceneNew,
+    PageWidget,
+    PageWidgetAdd,
+    PageWidgetInstance,
+    PageWidgets,
+} from './pages/placeholders';
+import { LegacyAccounts, LegacyAlarms, LegacyNetwork, LegacyScene, LegacyScenes, LegacySettings } from './pages/legacy';
+import { Tab } from './pages/workspace/Settings';
+import PageSettingsIndex from './pages/settings/SettingsIndex';
+
+export const routes: RouteObject[] = [
+    // Outside Root, which would send a visitor without a session to the login.
+    { id: 'init-setup', path: URLS.pages.initSetup, Component: PageInitSetup },
+
+    {
+        path: '/',
+        Component: Root,
+        children: [
+            {
+                Component: ContainerAuth,
+                children: [{ path: URLS.auth.login, Component: PageLogin }],
+            },
+            {
+                Component: ContainerWorkspace,
+                children: [
+                    { index: true, Component: PageHome },
+
+                    { path: 'widgets', Component: PageWidgets },
+                    { path: 'widgets/add', Component: PageWidgetAdd },
+                    { path: 'widgets/:uid', Component: PageWidget },
+                    { path: 'widgets/:uid/instances/:widgetId', Component: PageWidgetInstance },
+
+                    { id: 'legacy-scenes', path: 'scenes', Component: LegacyScenes },
+                    { path: 'scenes/new', Component: PageSceneNew },
+                    { id: 'legacy-scene', path: 'scenes/:id', Component: LegacyScene },
+
+                    { id: 'legacy-alarms', path: 'alarms', Component: LegacyAlarms },
+                    { path: 'alarms/new', Component: PageAlarmNew },
+                    { path: 'alarms/:id', Component: PageAlarm },
+
+                    { path: 'settings', Component: PageSettingsIndex },
+                    {
+                        id: 'legacy-settings-time',
+                        path: 'settings/time',
+                        element: <LegacySettings tab={Tab.general} title="settingsTime" />,
+                    },
+                    {
+                        id: 'legacy-settings-display',
+                        path: 'settings/display',
+                        element: <LegacySettings tab={Tab.display} title="settingsDisplay" />,
+                    },
+                    {
+                        id: 'legacy-settings-sound',
+                        path: 'settings/sound',
+                        element: <LegacySettings tab={Tab.soundAndLight} title="settingsSound" />,
+                    },
+                    { id: 'legacy-network', path: 'settings/network', Component: LegacyNetwork },
+                    {
+                        id: 'legacy-settings-security',
+                        path: 'settings/security',
+                        element: <LegacySettings tab={Tab.security} title="settingsSecurity" />,
+                    },
+                    { id: 'legacy-accounts', path: 'settings/accounts', Component: LegacyAccounts },
+                    {
+                        id: 'legacy-settings-updates',
+                        path: 'settings/updates',
+                        element: <LegacySettings tab={Tab.updates} title="settingsUpdates" />,
+                    },
+                    // Today's General tab also holds the restart, the reset and the support archive.
+                    {
+                        id: 'legacy-settings-device',
+                        path: 'settings/device',
+                        element: <LegacySettings tab={Tab.general} title="settingsDevice" />,
+                    },
+                ],
+            },
+        ],
+    },
+
+    { id: 'not-found', path: '*', Component: PageNotFound },
+];

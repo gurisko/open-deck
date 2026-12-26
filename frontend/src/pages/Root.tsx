@@ -43,7 +43,6 @@ interface Props {
     intl: IntlShape;
     pathname: string;
     navigate: NavigateFunction;
-    isRootPath: boolean;
     isAuthenticated: null | boolean;
 }
 
@@ -88,10 +87,7 @@ class View extends Component<Props, State> {
     }
     componentDidMount = () => this.#mount();
     componentDidUpdate(prevProps: Readonly<Props>) {
-        const { isRootPath, isAuthenticated } = this.props;
-        // Since there is nothing usefull on the roo path,
-        // we have to always redirect it to "somthing"
-        if (prevProps.isAuthenticated !== isAuthenticated || isRootPath) {
+        if (prevProps.isAuthenticated !== this.props.isAuthenticated) {
             // This already runs the mount's check with fresher props; letting it fire too redirects twice.
             this.#mount.cancel();
             void this.#maybeRedirect();
@@ -107,14 +103,14 @@ class View extends Component<Props, State> {
         void this.#maybeRedirect();
     }, 150);
     #maybeRedirect = async (): Promise<void> => {
-        const { navigate, pathname, isAuthenticated, isRootPath } = this.props;
+        const { navigate, pathname, isAuthenticated } = this.props;
 
         const isPublicPage: boolean = Object.values(URLS.auth).some(x => pathname.startsWith(x));
 
         // Redirects based on authentication status
         //  - redirect to dashboard "from login / signup" if switched to authenticated
         //  - redirect to login if switched to UNauthenticated
-        if (isAuthenticated === true && (isPublicPage || isRootPath)) return navigate(URLS.defaultScreen);
+        if (isAuthenticated === true && isPublicPage) return navigate(URLS.home);
         if (isAuthenticated === false && !isPublicPage) return store.goToLogin();
     };
 
@@ -248,15 +244,6 @@ export default function Root() {
     const intl = useIntl();
     const { pathname } = useLocation();
     const navigate = useNavigate();
-    const isRootPath: boolean = pathname === '/';
     const isAuthenticated = useStore(x => x.state.sessionInfo.isAuthenticated);
-    return (
-        <View
-            intl={intl}
-            navigate={navigate}
-            pathname={pathname}
-            isAuthenticated={isAuthenticated}
-            isRootPath={isRootPath}
-        />
-    );
+    return <View intl={intl} navigate={navigate} pathname={pathname} isAuthenticated={isAuthenticated} />;
 }

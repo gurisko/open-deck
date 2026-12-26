@@ -597,7 +597,7 @@ export default function NetworkPage() {
     const hidden = !networkConfigurable(capabilities);
 
     useEffect(() => {
-        if (hidden) void navigate(URLS.pages.display.list, { replace: true });
+        if (hidden) void navigate(URLS.pages.settings.index, { replace: true });
     }, [navigate, hidden]);
 
     if (hidden) return null;

@@ -98,6 +98,11 @@
     "translation": "已拿起 {widget}。",
     "description": "Screen-reader announcement on starting to drag a widget in the scene editor"
   },
+  "/tFR7jETV9": {
+    "source": "Scenes",
+    "translation": "场景",
+    "description": "Title of the page listing the scenes the Deck cycles through; a scene is one screen of widgets"
+  },
   "0AXMjjEUXt": {
     "source": "24-hour",
     "translation": "24 小时制"
@@ -122,6 +127,11 @@
   "0ah2udCSKF": {
     "source": "Space",
     "translation": "空格"
+  },
+  "0c0UUaaHDa": {
+    "source": "Widget",
+    "translation": "小组件",
+    "description": "Title of the page about one installed widget, until it shows the widget’s name"
   },
   "0c4/C8Va7J": {
     "source": "No Connected Accounts Yet.",
@@ -157,6 +167,11 @@
     "source": "Upgrade & reboot",
     "translation": "升级并重启"
   },
+  "19sCVX3+6e": {
+    "source": "Settings",
+    "translation": "设置",
+    "description": "Title of the page listing the sections of the device settings"
+  },
   "1Aday2s3it": {
     "source": "Sun",
     "translation": "周日"
@@ -164,6 +179,11 @@
   "1Fwe4lt9St": {
     "source": "Add New Account",
     "translation": "添加新账户"
+  },
+  "1LvF+fSpxR": {
+    "source": "Security",
+    "translation": "安全",
+    "description": "Title of the settings section for the web password"
   },
   "1MZGBfDJ6f": {
     "source": "Boot Sound",
@@ -379,6 +399,11 @@
   "5o1fLY9oqK": {
     "source": "Night Mode - First widget stays displayed during the night mode, when the rotation is disabled.",
     "translation": "夜间模式 - 关闭轮播后，夜间模式期间将一直显示第一个小组件。"
+  },
+  "5q/rHWiqMl": {
+    "source": "Back to {page}",
+    "translation": "返回{page}",
+    "description": "Screen-reader name of the arrow link at the top of a page leading up a level; page is the title of the page it leads to, such as Widgets"
   },
   "5q3qC0sC3r": {
     "source": "Download",
@@ -756,6 +781,11 @@
     "translation": "{time} 的闹钟",
     "description": "Screen-reader name of an alarm's on/off switch in the alarm list; time is the alarm's time, such as 10:15 PM"
   },
+  "GFy2m1X51h": {
+    "source": "Widgets",
+    "translation": "小组件",
+    "description": "Title of the page listing the widgets installed on the Deck"
+  },
   "GJwREVlv5b": {
     "source": "Failed to load accounts!",
     "translation": "加载账户失败！"
@@ -933,6 +963,11 @@
     "source": "LED notifications in night mode enabled",
     "translation": "已启用夜间模式 LED 通知"
   },
+  "KiEWzzZklv": {
+    "source": "Widget settings",
+    "translation": "小组件设置",
+    "description": "Title of the page editing the settings of one widget placed on the display"
+  },
   "KkcVdK23kV": {
     "source": "Failed to set Wi-Fi!",
     "translation": "设置 Wi-Fi 失败！",
@@ -950,6 +985,11 @@
     "source": "Your session ended. Sign in and add the picture again.",
     "translation": "您的会话已结束。请登录后重新添加图片。",
     "description": "Error under a widget picture whose upload was refused for an expired login"
+  },
+  "L45xEo8ePw": {
+    "source": "Scene",
+    "translation": "场景",
+    "description": "Title of the page editing the layout of one scene, a screen of widgets"
   },
   "LMNOdP7nhY": {
     "source": "Time, Date and Regional Settings",
@@ -1162,6 +1202,11 @@
     "translation": "清除所有选择",
     "description": "Screen-reader name of the button emptying a multi-choice dropdown's choices"
   },
+  "QEhi5cdlgQ": {
+    "source": "Alarms",
+    "translation": "闹钟",
+    "description": "Title of the page listing the alarms"
+  },
   "QMUuIJvBmO": {
     "source": "Unknown widget ({id})",
     "translation": "未知小组件（{id}）"
@@ -1189,6 +1234,11 @@
   "R9A/SYzgqu": {
     "source": "Default Display Duration",
     "translation": "默认显示时长"
+  },
+  "RDDT7ucHp7": {
+    "source": "Alarm",
+    "translation": "闹钟",
+    "description": "Title of the page editing one alarm"
   },
   "RI2CsW84g7": {
     "source": "Weekends",
@@ -1228,6 +1278,11 @@
     "source": "No Alarms Yet",
     "translation": "尚无闹钟"
   },
+  "Se4PiqwghW": {
+    "source": "Network",
+    "translation": "网络",
+    "description": "Title of the settings section for Wi-Fi and the network connection"
+  },
   "SxNT+AqC/C": {
     "source": "Show password",
     "translation": "显示密码",
@@ -1245,6 +1300,11 @@
   "TFnbe20MHH": {
     "source": "{name} ({unit})",
     "translation": "{name}（{unit}）"
+  },
+  "TK68uSkEdE": {
+    "source": "Time and language",
+    "translation": "时间与语言",
+    "description": "Title of the settings section for the time zone, the language and the date and time formats"
   },
   "Te+AgCSR0y": {
     "source": "Picture",
@@ -1502,6 +1562,11 @@
     "source": "Wi-Fi",
     "translation": "Wi-Fi"
   },
+  "c91E92H/6j": {
+    "source": "Sound and light",
+    "translation": "声音与灯光",
+    "description": "Title of the settings section for the volume and the LED"
+  },
   "cG0Q8MnYSg": {
     "source": "Temperature",
     "translation": "温度"
@@ -1550,6 +1615,11 @@
   "dI4IXz/8W0": {
     "source": "Failed to save NumberFormat",
     "translation": "保存数字格式失败"
+  },
+  "dMGfPpNvSx": {
+    "source": "Display",
+    "translation": "显示",
+    "description": "Title of the settings section for the screen: brightness, night mode and the like"
   },
   "dOWDNQKFJ+": {
     "source": "N/A",
@@ -1738,6 +1808,11 @@
     "translation": "完成",
     "description": "Screen-reader name of the check mark replacing a busy spinner once it's done"
   },
+  "i4wMEJWs/w": {
+    "source": "Accounts",
+    "translation": "账户",
+    "description": "Title of the settings section for the online accounts widgets sign in with"
+  },
   "iNtUkuk4tv": {
     "source": "Unknown scene!",
     "translation": "未知场景！"
@@ -1753,6 +1828,11 @@
   "isGKnzG5uL": {
     "source": "Documentation",
     "translation": "文档"
+  },
+  "j+pbFftuWC": {
+    "source": "Device",
+    "translation": "设备",
+    "description": "Title of the settings section to restart or reset the Deck and download a support archive"
   },
   "j4oJRYW99S": {
     "source": "Failed to check whether a password is set!",
@@ -1878,6 +1958,11 @@
     "translation": "{count, plural, other {有 {count} 张图片}}未添加：“{list}”最多容纳 {max} 张。",
     "description": "Notice under the drop zone of a widget picture list after a drop beyond its limit; count is how many were left out, list its name, max the limit"
   },
+  "m4Qh5Enu6k": {
+    "source": "Settings sections",
+    "translation": "设置分区",
+    "description": "Screen-reader name of the list of links to each section of the settings"
+  },
   "mAkYaQQoNL": {
     "source": "{item} moved to position {position} of {count}.",
     "translation": "{item} 已移到第 {position} 位（共 {count} 项）。"
@@ -1975,6 +2060,11 @@
   "nnTDy2H+X0": {
     "source": "Move {scene}",
     "translation": "移动“{scene}”"
+  },
+  "nvDxIUyS6T": {
+    "source": "New alarm",
+    "translation": "新建闹钟",
+    "description": "Title of the page adding an alarm"
   },
   "o4UE9ZNe3H": {
     "source": "System Actions",
@@ -2284,6 +2374,11 @@
     "source": "Edit {scene}",
     "translation": "编辑“{scene}”"
   },
+  "v7HEIykx2T": {
+    "source": "Home",
+    "translation": "首页",
+    "description": "Title of the web home page, which shows what the Deck displays now"
+  },
   "vBScEAvc3M": {
     "source": "Building packages",
     "translation": "正在构建软件包"
@@ -2312,6 +2407,11 @@
   "vuLI07G2N7": {
     "source": "Your device is being set up, the setup continues here shortly.",
     "translation": "设备正在设置中，稍后将在此继续。"
+  },
+  "w6v24pOQSU": {
+    "source": "Add a widget",
+    "translation": "添加小组件",
+    "description": "Title of the page that installs a widget from the catalog or from a file"
   },
   "wEQDC6Wv3/": {
     "source": "Edit",
@@ -2398,6 +2498,11 @@
     "source": "Expand row",
     "translation": "展开行"
   },
+  "xOcGMErMGk": {
+    "source": "New scene",
+    "translation": "新建场景",
+    "description": "Title of the page adding a scene, a screen of widgets, to the display"
+  },
   "xQ6aNcwuOd": {
     "source": "Create Password",
     "translation": "创建密码"
@@ -2435,6 +2540,11 @@
   "yGW47+VBZ+": {
     "source": "Check for a new version",
     "translation": "检查新版本"
+  },
+  "yJv2LZGgxN": {
+    "source": "Updates",
+    "translation": "更新",
+    "description": "Title of the settings section for firmware and widget updates"
   },
   "yLMog6i2hb": {
     "source": "Latest packages version:",

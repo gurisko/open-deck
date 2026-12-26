@@ -63,10 +63,10 @@ function Mounted({ onMount }: { onMount(): void }) {
 function renderPage(onMount: () => void) {
     render(
         <RawIntlProvider value={intlFor({ tag: 'en' })}>
-            <MemoryRouter initialEntries={[URLS.pages.display.list]}>
+            <MemoryRouter initialEntries={[URLS.pages.scenes.list]}>
                 <Routes>
                     <Route element={<WorkspaceContainer />}>
-                        <Route path={URLS.pages.display.list} element={<Mounted onMount={onMount} />} />
+                        <Route path={URLS.pages.scenes.list} element={<Mounted onMount={onMount} />} />
                     </Route>
                 </Routes>
             </MemoryRouter>

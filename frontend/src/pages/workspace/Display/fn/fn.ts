@@ -717,5 +717,5 @@ export function combinedSceneAvailable(caps: Capabilities): boolean {
 }
 
 export function combinedEditorRedirectTarget(caps: Capabilities): null | string {
-    return caps.combinedScenesSupported ? null : URLS.pages.display.list;
+    return caps.combinedScenesSupported ? null : URLS.pages.scenes.list;
 }

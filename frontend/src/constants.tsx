@@ -18,8 +18,10 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
+export type SettingsSection = 'time' | 'display' | 'sound' | 'network' | 'security' | 'accounts' | 'updates' | 'device';
+
 export const URLS = {
-    defaultScreen: '/display',
+    home: '/',
 
     auth: {
         login: '/login',
@@ -28,17 +30,27 @@ export const URLS = {
     pages: {
         initSetup: '/init_setup',
 
-        display: {
-            list: '/display',
-            combined: {
-                path: '/display/:id',
-                getHref: (id: string) => `/display/${id}`,
-            },
+        widgets: {
+            list: '/widgets',
+            add: '/widgets/add',
+            detail: (uid: string) => `/widgets/${encodeURIComponent(uid)}`,
+            instance: (uid: string, widgetId: string) =>
+                `/widgets/${encodeURIComponent(uid)}/instances/${encodeURIComponent(widgetId)}`,
         },
-        settings: '/settings',
-        alarms: '/alarms',
-        network: '/network',
-        accounts: '/accounts',
+        scenes: {
+            list: '/scenes',
+            new: '/scenes/new',
+            detail: (id: string) => `/scenes/${encodeURIComponent(id)}`,
+        },
+        alarms: {
+            list: '/alarms',
+            new: '/alarms/new',
+            detail: (id: string) => `/alarms/${encodeURIComponent(id)}`,
+        },
+        settings: {
+            index: '/settings',
+            section: (section: SettingsSection) => `/settings/${section}`,
+        },
     },
 
     api: {

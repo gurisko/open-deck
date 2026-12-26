@@ -581,7 +581,7 @@ class View extends Component<Props, State> {
 
         try {
             const response = await this.#sceneWrite(options => pb.rpc.scenes.addCombinedScene({}, options));
-            navigate(URLS.pages.display.combined.getHref(response.value), { replace: false });
+            navigate(URLS.pages.scenes.detail(response.value), { replace: false });
             toast.success(
                 intl.formatMessage({
                     defaultMessage: 'Combined scene has been successfully added.',
@@ -1089,7 +1089,7 @@ class View extends Component<Props, State> {
                 return;
 
             case 'combined':
-                navigate(URLS.pages.display.combined.getHref(id), { replace: false });
+                navigate(URLS.pages.scenes.detail(id), { replace: false });
                 return;
 
             case 'fullscreen': {

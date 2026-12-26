@@ -63,17 +63,19 @@ interface Props {
     location: Location;
     hasPassword: null | boolean;
     capabilities: Capabilities;
+    // Shows this one tab alone, with no tab strip and no hash.
+    pinnedTab?: Tab;
 }
 
 // The value is used in location hash, so be mindfull of that.
-enum Tab {
+export enum Tab {
     general = 'general',
     display = 'display',
     soundAndLight = 'sound-and-light',
     security = 'security',
     updates = 'updates',
 }
-const isTabAvailable = (tab: Tab, caps: Capabilities): boolean => {
+export const isTabAvailable = (tab: Tab, caps: Capabilities): boolean => {
     switch (tab) {
         case Tab.soundAndLight:
             return soundOrLightConfigurable(caps);
@@ -273,7 +275,7 @@ class View extends Component<Props, State> {
 
     constructor(props: Props) {
         super(props);
-        this.state = getInitialState();
+        this.state = { ...getInitialState(), activeTab: props.pinnedTab ?? Tab.general };
     }
 
     componentDidMount = () => this.#mount();
@@ -288,7 +290,8 @@ class View extends Component<Props, State> {
         void this.#fetchData();
     }, 150);
     #syncTabs = () => {
-        const { location } = this.props;
+        const { location, pinnedTab } = this.props;
+        if (pinnedTab) return;
         const maybeTabHash = location.hash.slice(1);
         const tab = Object.values(Tab).find(x => x === maybeTabHash);
         if (tab !== undefined && this.#isTabAvailable(tab)) {
@@ -1829,10 +1832,13 @@ class View extends Component<Props, State> {
 
         return (
             <div className={css.root}>
-                <Helmet title={title} />
-                <h1 className={css.title} children={title} />
-
-                <Tabs tabs={this.#tabs} activeTab={activeTab} onChange={this.#tabChange} className={css.tabs} />
+                {this.props.pinnedTab ? null : (
+                    <>
+                        <Helmet title={title} />
+                        <h1 className={css.title} children={title} />
+                        <Tabs tabs={this.#tabs} activeTab={activeTab} onChange={this.#tabChange} className={css.tabs} />
+                    </>
+                )}
                 <InlineNotificationsGroup
                     kind="error"
                     items={errors}
@@ -1846,10 +1852,12 @@ class View extends Component<Props, State> {
     }
 }
 
-export default function Settings() {
+export default function Settings({ tab }: { tab?: Tab }) {
     const intl = useIntl();
     const location = useLocation();
     const hasPassword = useStore(x => x.state.sessionInfo.hasPassword);
     const capabilities = useStore(x => x.state.hardwareCapabilities);
-    return <View intl={intl} location={location} hasPassword={hasPassword} capabilities={capabilities} />;
+    return (
+        <View intl={intl} location={location} hasPassword={hasPassword} capabilities={capabilities} pinnedTab={tab} />
+    );
 }

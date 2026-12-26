@@ -44,6 +44,7 @@ export * from './ModalCustom';
 export * from './NumberInput';
 export * from './Overlay';
 export * from './OverflowMenu';
+export * from './PageHeader';
 export * from './ParamField';
 export * from './PasswordInput';
 export * from './PortalContext';

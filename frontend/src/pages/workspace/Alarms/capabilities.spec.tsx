@@ -30,11 +30,11 @@ afterEach(cleanup);
 
 function renderGate(caps: Capabilities) {
     return render(
-        <MemoryRouter initialEntries={[URLS.pages.alarms]}>
+        <MemoryRouter initialEntries={[URLS.pages.alarms.list]}>
             <Routes>
-                <Route path={URLS.pages.display.list} element={<div>display list</div>} />
+                <Route path={URLS.home} element={<div>home</div>} />
                 <Route
-                    path={URLS.pages.alarms}
+                    path={URLS.pages.alarms.list}
                     element={
                         <AlarmsCapabilityGate capabilities={caps}>
                             <div>alarms body</div>
@@ -51,8 +51,8 @@ describe('alarmsRedirectTarget', () => {
         expect(alarmsRedirectTarget(deckCapabilities({ alarmSupported: true }))).toBeNull();
     });
 
-    test('redirects to the display list without alarm support', () => {
-        expect(alarmsRedirectTarget(deckCapabilities({ alarmSupported: false }))).toBe(URLS.pages.display.list);
+    test('redirects to Home without alarm support', () => {
+        expect(alarmsRedirectTarget(deckCapabilities({ alarmSupported: false }))).toBe(URLS.home);
     });
 });
 
@@ -60,12 +60,12 @@ describe('AlarmsCapabilityGate', () => {
     test('renders the page when alarms are supported', () => {
         const view = renderGate(deckCapabilities({ alarmSupported: true }));
         expect(view.getByText('alarms body')).toBeTruthy();
-        expect(view.queryByText('display list')).toBeNull();
+        expect(view.queryByText('home')).toBeNull();
     });
 
     test('redirects through the router when alarms are unsupported', async () => {
         const view = renderGate(deckCapabilities({ alarmSupported: false }));
-        expect(await view.findByText('display list')).toBeTruthy();
+        expect(await view.findByText('home')).toBeTruthy();
         expect(view.queryByText('alarms body')).toBeNull();
     });
 });

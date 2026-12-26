@@ -554,7 +554,7 @@ export class View extends Component<Props, State> {
 }
 
 export function alarmsRedirectTarget(caps: Capabilities): null | string {
-    return alarmsAvailable(caps) ? null : URLS.pages.display.list;
+    return alarmsAvailable(caps) ? null : URLS.home;
 }
 
 export function AlarmsCapabilityGate(props: {

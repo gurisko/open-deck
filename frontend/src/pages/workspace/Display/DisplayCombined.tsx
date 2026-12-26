@@ -792,7 +792,7 @@ class View extends Component<Props, State> {
     };
 
     #goBack = (): void => {
-        this.props.navigate(URLS.pages.display.list);
+        this.props.navigate(URLS.pages.scenes.list);
     };
 
     // The picker opens no session, so closing it must not run session cleanup.

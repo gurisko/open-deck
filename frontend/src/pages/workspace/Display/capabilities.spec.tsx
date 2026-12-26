@@ -70,11 +70,11 @@ describe('CombinedSceneMenuAction', () => {
 
 function renderCombinedGate(caps: Capabilities) {
     return render(
-        <MemoryRouter initialEntries={[URLS.pages.display.combined.getHref('scene-1')]}>
+        <MemoryRouter initialEntries={[URLS.pages.scenes.detail('scene-1')]}>
             <Routes>
-                <Route path={URLS.pages.display.list} element={<div>display list</div>} />
+                <Route path={URLS.pages.scenes.list} element={<div>display list</div>} />
                 <Route
-                    path={URLS.pages.display.combined.path}
+                    path={'/scenes/:id'}
                     element={
                         <CombinedEditorCapabilityGate capabilities={caps}>
                             <div>editor body</div>
@@ -94,7 +94,7 @@ describe('combinedEditorRedirectTarget', () => {
 
     test('redirects to display list when combined scenes are unsupported', () => {
         const caps = deckCapabilities({ combinedScenesSupported: false });
-        expect(combinedEditorRedirectTarget(caps)).toBe(URLS.pages.display.list);
+        expect(combinedEditorRedirectTarget(caps)).toBe(URLS.pages.scenes.list);
     });
 });
 

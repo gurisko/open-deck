@@ -98,6 +98,11 @@
     "translation": "[Ƥīƈķḗḗḓ ŭŭƥ {widget}.]",
     "description": "Screen-reader announcement on starting to drag a widget in the scene editor"
   },
+  "/tFR7jETV9": {
+    "source": "Scenes",
+    "translation": "[Şƈḗḗƞḗḗş]",
+    "description": "Title of the page listing the scenes the Deck cycles through; a scene is one screen of widgets"
+  },
   "0AXMjjEUXt": {
     "source": "24-hour",
     "translation": "[24-ħǿǿŭŭř]"
@@ -122,6 +127,11 @@
   "0ah2udCSKF": {
     "source": "Space",
     "translation": "[Şƥȧȧƈḗḗ]"
+  },
+  "0c0UUaaHDa": {
+    "source": "Widget",
+    "translation": "[Ẇīḓɠḗḗŧ]",
+    "description": "Title of the page about one installed widget, until it shows the widget’s name"
   },
   "0c4/C8Va7J": {
     "source": "No Connected Accounts Yet.",
@@ -157,6 +167,11 @@
     "source": "Upgrade & reboot",
     "translation": "[Ŭƥɠřȧȧḓḗḗ & řḗḗƀǿǿǿǿŧ]"
   },
+  "19sCVX3+6e": {
+    "source": "Settings",
+    "translation": "[Şḗḗŧŧīƞɠş]",
+    "description": "Title of the page listing the sections of the device settings"
+  },
   "1Aday2s3it": {
     "source": "Sun",
     "translation": "[Şŭŭƞ]"
@@ -164,6 +179,11 @@
   "1Fwe4lt9St": {
     "source": "Add New Account",
     "translation": "[Ȧḓḓ Ƞḗḗẇ Ȧƈƈǿǿŭŭƞŧ]"
+  },
+  "1LvF+fSpxR": {
+    "source": "Security",
+    "translation": "[Şḗḗƈŭŭřīŧẏ]",
+    "description": "Title of the settings section for the web password"
   },
   "1MZGBfDJ6f": {
     "source": "Boot Sound",
@@ -379,6 +399,11 @@
   "5o1fLY9oqK": {
     "source": "Night Mode - First widget stays displayed during the night mode, when the rotation is disabled.",
     "translation": "[Ƞīɠħŧ Ḿǿǿḓḗḗ - Ƒīřşŧ ẇīḓɠḗḗŧ şŧȧȧẏş ḓīşƥŀȧȧẏḗḗḓ ḓŭŭřīƞɠ ŧħḗḗ ƞīɠħŧ ḿǿǿḓḗḗ, ẇħḗḗƞ ŧħḗḗ řǿǿŧȧȧŧīǿǿƞ īş ḓīşȧȧƀŀḗḗḓ.]"
+  },
+  "5q/rHWiqMl": {
+    "source": "Back to {page}",
+    "translation": "[Ɓȧȧƈķ ŧǿǿ {page}]",
+    "description": "Screen-reader name of the arrow link at the top of a page leading up a level; page is the title of the page it leads to, such as Widgets"
   },
   "5q3qC0sC3r": {
     "source": "Download",
@@ -756,6 +781,11 @@
     "translation": "[Ȧŀȧȧřḿ ȧȧŧ {time}]",
     "description": "Screen-reader name of an alarm's on/off switch in the alarm list; time is the alarm's time, such as 10:15 PM"
   },
+  "GFy2m1X51h": {
+    "source": "Widgets",
+    "translation": "[Ẇīḓɠḗḗŧş]",
+    "description": "Title of the page listing the widgets installed on the Deck"
+  },
   "GJwREVlv5b": {
     "source": "Failed to load accounts!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ȧȧƈƈǿǿŭŭƞŧş!]"
@@ -933,6 +963,11 @@
     "source": "LED notifications in night mode enabled",
     "translation": "[ĿḖḒ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş īƞ ƞīɠħŧ ḿǿǿḓḗḗ ḗḗƞȧȧƀŀḗḗḓ]"
   },
+  "KiEWzzZklv": {
+    "source": "Widget settings",
+    "translation": "[Ẇīḓɠḗḗŧ şḗḗŧŧīƞɠş]",
+    "description": "Title of the page editing the settings of one widget placed on the display"
+  },
   "KkcVdK23kV": {
     "source": "Failed to set Wi-Fi!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şḗḗŧ Ẇī-Ƒī!]",
@@ -950,6 +985,11 @@
     "source": "Your session ended. Sign in and add the picture again.",
     "translation": "[Ẏǿǿŭŭř şḗḗşşīǿǿƞ ḗḗƞḓḗḗḓ. Şīɠƞ īƞ ȧȧƞḓ ȧȧḓḓ ŧħḗḗ ƥīƈŧŭŭřḗḗ ȧȧɠȧȧīƞ.]",
     "description": "Error under a widget picture whose upload was refused for an expired login"
+  },
+  "L45xEo8ePw": {
+    "source": "Scene",
+    "translation": "[Şƈḗḗƞḗḗ]",
+    "description": "Title of the page editing the layout of one scene, a screen of widgets"
   },
   "LMNOdP7nhY": {
     "source": "Time, Date and Regional Settings",
@@ -1162,6 +1202,11 @@
     "translation": "[Ƈŀḗḗȧȧř şḗḗŀḗḗƈŧḗḗḓ īŧḗḗḿş]",
     "description": "Screen-reader name of the button emptying a multi-choice dropdown's choices"
   },
+  "QEhi5cdlgQ": {
+    "source": "Alarms",
+    "translation": "[Ȧŀȧȧřḿş]",
+    "description": "Title of the page listing the alarms"
+  },
   "QMUuIJvBmO": {
     "source": "Unknown widget ({id})",
     "translation": "[Ŭƞķƞǿǿẇƞ ẇīḓɠḗḗŧ ({id})]"
@@ -1189,6 +1234,11 @@
   "R9A/SYzgqu": {
     "source": "Default Display Duration",
     "translation": "[Ḓḗḗƒȧȧŭŭŀŧ Ḓīşƥŀȧȧẏ Ḓŭŭřȧȧŧīǿǿƞ]"
+  },
+  "RDDT7ucHp7": {
+    "source": "Alarm",
+    "translation": "[Ȧŀȧȧřḿ]",
+    "description": "Title of the page editing one alarm"
   },
   "RI2CsW84g7": {
     "source": "Weekends",
@@ -1228,6 +1278,11 @@
     "source": "No Alarms Yet",
     "translation": "[Ƞǿǿ Ȧŀȧȧřḿş Ẏḗḗŧ]"
   },
+  "Se4PiqwghW": {
+    "source": "Network",
+    "translation": "[Ƞḗḗŧẇǿǿřķ]",
+    "description": "Title of the settings section for Wi-Fi and the network connection"
+  },
   "SxNT+AqC/C": {
     "source": "Show password",
     "translation": "[Şħǿǿẇ ƥȧȧşşẇǿǿřḓ]",
@@ -1245,6 +1300,11 @@
   "TFnbe20MHH": {
     "source": "{name} ({unit})",
     "translation": "[{name} ({unit})]"
+  },
+  "TK68uSkEdE": {
+    "source": "Time and language",
+    "translation": "[Ŧīḿḗḗ ȧȧƞḓ ŀȧȧƞɠŭŭȧȧɠḗḗ]",
+    "description": "Title of the settings section for the time zone, the language and the date and time formats"
   },
   "Te+AgCSR0y": {
     "source": "Picture",
@@ -1502,6 +1562,11 @@
     "source": "Wi-Fi",
     "translation": "[Ẇī-Ƒī]"
   },
+  "c91E92H/6j": {
+    "source": "Sound and light",
+    "translation": "[Şǿǿŭŭƞḓ ȧȧƞḓ ŀīɠħŧ]",
+    "description": "Title of the settings section for the volume and the LED"
+  },
   "cG0Q8MnYSg": {
     "source": "Temperature",
     "translation": "[Ŧḗḗḿƥḗḗřȧȧŧŭŭřḗḗ]"
@@ -1550,6 +1615,11 @@
   "dI4IXz/8W0": {
     "source": "Failed to save NumberFormat",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ȠŭŭḿƀḗḗřƑǿǿřḿȧȧŧ]"
+  },
+  "dMGfPpNvSx": {
+    "source": "Display",
+    "translation": "[Ḓīşƥŀȧȧẏ]",
+    "description": "Title of the settings section for the screen: brightness, night mode and the like"
   },
   "dOWDNQKFJ+": {
     "source": "N/A",
@@ -1738,6 +1808,11 @@
     "translation": "[Ḓǿǿƞḗḗ]",
     "description": "Screen-reader name of the check mark replacing a busy spinner once it's done"
   },
+  "i4wMEJWs/w": {
+    "source": "Accounts",
+    "translation": "[Ȧƈƈǿǿŭŭƞŧş]",
+    "description": "Title of the settings section for the online accounts widgets sign in with"
+  },
   "iNtUkuk4tv": {
     "source": "Unknown scene!",
     "translation": "[Ŭƞķƞǿǿẇƞ şƈḗḗƞḗḗ!]"
@@ -1753,6 +1828,11 @@
   "isGKnzG5uL": {
     "source": "Documentation",
     "translation": "[Ḓǿǿƈŭŭḿḗḗƞŧȧȧŧīǿǿƞ]"
+  },
+  "j+pbFftuWC": {
+    "source": "Device",
+    "translation": "[Ḓḗḗṽīƈḗḗ]",
+    "description": "Title of the settings section to restart or reset the Deck and download a support archive"
   },
   "j4oJRYW99S": {
     "source": "Failed to check whether a password is set!",
@@ -1878,6 +1958,11 @@
     "translation": "[{count, plural, one {Ǿƞḗḗ ƥīƈŧŭŭřḗḗ ẇȧȧş} other {{count} ƥīƈŧŭŭřḗḗş ẇḗḗřḗḗ}} ƞǿǿŧ ȧȧḓḓḗḗḓ: {list} ħǿǿŀḓş ȧȧŧ ḿǿǿşŧ {max}.]",
     "description": "Notice under the drop zone of a widget picture list after a drop beyond its limit; count is how many were left out, list its name, max the limit"
   },
+  "m4Qh5Enu6k": {
+    "source": "Settings sections",
+    "translation": "[Şḗḗŧŧīƞɠş şḗḗƈŧīǿǿƞş]",
+    "description": "Screen-reader name of the list of links to each section of the settings"
+  },
   "mAkYaQQoNL": {
     "source": "{item} moved to position {position} of {count}.",
     "translation": "[{item} ḿǿǿṽḗḗḓ ŧǿǿ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
@@ -1975,6 +2060,11 @@
   "nnTDy2H+X0": {
     "source": "Move {scene}",
     "translation": "[Ḿǿǿṽḗḗ {scene}]"
+  },
+  "nvDxIUyS6T": {
+    "source": "New alarm",
+    "translation": "[Ƞḗḗẇ ȧȧŀȧȧřḿ]",
+    "description": "Title of the page adding an alarm"
   },
   "o4UE9ZNe3H": {
     "source": "System Actions",
@@ -2284,6 +2374,11 @@
     "source": "Edit {scene}",
     "translation": "[Ḗḓīŧ {scene}]"
   },
+  "v7HEIykx2T": {
+    "source": "Home",
+    "translation": "[Ħǿǿḿḗḗ]",
+    "description": "Title of the web home page, which shows what the Deck displays now"
+  },
   "vBScEAvc3M": {
     "source": "Building packages",
     "translation": "[Ɓŭŭīŀḓīƞɠ ƥȧȧƈķȧȧɠḗḗş]"
@@ -2312,6 +2407,11 @@
   "vuLI07G2N7": {
     "source": "Your device is being set up, the setup continues here shortly.",
     "translation": "[Ẏǿǿŭŭř ḓḗḗṽīƈḗḗ īş ƀḗḗīƞɠ şḗḗŧ ŭŭƥ, ŧħḗḗ şḗḗŧŭŭƥ ƈǿǿƞŧīƞŭŭḗḗş ħḗḗřḗḗ şħǿǿřŧŀẏ.]"
+  },
+  "w6v24pOQSU": {
+    "source": "Add a widget",
+    "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ]",
+    "description": "Title of the page that installs a widget from the catalog or from a file"
   },
   "wEQDC6Wv3/": {
     "source": "Edit",
@@ -2398,6 +2498,11 @@
     "source": "Expand row",
     "translation": "[Ḗẋƥȧȧƞḓ řǿǿẇ]"
   },
+  "xOcGMErMGk": {
+    "source": "New scene",
+    "translation": "[Ƞḗḗẇ şƈḗḗƞḗḗ]",
+    "description": "Title of the page adding a scene, a screen of widgets, to the display"
+  },
   "xQ6aNcwuOd": {
     "source": "Create Password",
     "translation": "[Ƈřḗḗȧȧŧḗḗ Ƥȧȧşşẇǿǿřḓ]"
@@ -2435,6 +2540,11 @@
   "yGW47+VBZ+": {
     "source": "Check for a new version",
     "translation": "[Ƈħḗḗƈķ ƒǿǿř ȧȧ ƞḗḗẇ ṽḗḗřşīǿǿƞ]"
+  },
+  "yJv2LZGgxN": {
+    "source": "Updates",
+    "translation": "[Ŭƥḓȧȧŧḗḗş]",
+    "description": "Title of the settings section for firmware and widget updates"
   },
   "yLMog6i2hb": {
     "source": "Latest packages version:",

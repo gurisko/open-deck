@@ -420,7 +420,9 @@ describe('FormWidgetManifest credential slots', () => {
         const { queryByText, getByText } = renderSlots({ accounts: [account('t1', 'Some Token', 'generic-token')] });
 
         expect(queryByText('No matching account')).toBeTruthy();
-        expect(getByText('add one in Accounts').closest('a')?.getAttribute('href')).toBe(URLS.pages.accounts);
+        expect(getByText('add one in Accounts').closest('a')?.getAttribute('href')).toBe(
+            URLS.pages.settings.section('accounts'),
+        );
     });
 
     test('the empty state outranks the unbound-required warning', () => {

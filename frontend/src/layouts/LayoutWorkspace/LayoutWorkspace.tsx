@@ -81,7 +81,7 @@ class Base extends Component<Props, State> {
     }
 
     #gotHome = (): void => {
-        this.props.navigate(URLS.pages.display.list);
+        this.props.navigate(URLS.home);
     };
     #renderSidenavItems = (): ReactNode => {
         const { formatMessage } = this.props.intl;
@@ -90,30 +90,30 @@ class Base extends Component<Props, State> {
             <Fragment>
                 <SideLink
                     icon={IconScreen}
-                    url={URLS.pages.display.list}
+                    url={URLS.pages.scenes.list}
                     label={formatMessage({ defaultMessage: 'Display Widgets' })}
                 />
                 <SideLink
                     icon={IconSettings}
-                    url={URLS.pages.settings}
+                    url={URLS.pages.settings.index}
                     label={formatMessage({ defaultMessage: 'System Settings' })}
                 />
                 {networkConfigurable(this.props.capabilities) && (
                     <SideLink
                         icon={IconNetwork}
-                        url={URLS.pages.network}
+                        url={URLS.pages.settings.section('network')}
                         label={formatMessage({ defaultMessage: 'Network Configuration' })}
                     />
                 )}
                 <SideLink
                     icon={IconApi}
-                    url={URLS.pages.accounts}
+                    url={URLS.pages.settings.section('accounts')}
                     label={formatMessage({ defaultMessage: 'Connected Accounts' })}
                 />
                 {alarmsAvailable(this.props.capabilities) && (
                     <SideLink
                         icon={IconAlarm}
-                        url={URLS.pages.alarms}
+                        url={URLS.pages.alarms.list}
                         label={formatMessage({ defaultMessage: 'Alarms' })}
                     />
                 )}

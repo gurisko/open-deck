@@ -189,7 +189,7 @@ function CredentialSlotField(props: CredentialSlotFieldProps) {
                             defaultMessage="No {type} account exists yet — <a>add one in Accounts</a>."
                             values={{
                                 type: typeName,
-                                a: ch => <Link href={URLS.pages.accounts} children={ch} />,
+                                a: ch => <Link href={URLS.pages.settings.section('accounts')} children={ch} />,
                             }}
                         />
                     }

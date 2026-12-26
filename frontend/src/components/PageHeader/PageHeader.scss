@@ -1,0 +1,30 @@
+@use 'styles/carbon' as *;
+
+.root {
+    display: flex;
+    align-items: center;
+    gap: mini-units(1);
+    min-height: mini-units(7);
+    margin-block-end: mini-units(2);
+}
+
+.back {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: mini-units(6);
+    height: mini-units(6);
+    margin-inline-start: mini-units(-1.5);
+    color: $text-primary;
+
+    &:focus-visible {
+        outline: 2px solid $focus;
+        outline-offset: -2px;
+    }
+}
+
+.title {
+    composes: heading-04 from 'styles/carbon/typography.scss';
+    overflow-wrap: anywhere;
+}
