@@ -49,6 +49,7 @@ export default function WidgetList() {
                         <InlineNotification
                             kind="info"
                             lowContrast
+                            stretch
                             hideCloseButton
                             title={formatMessage({
                                 defaultMessage: 'The widget catalog cannot be reached',

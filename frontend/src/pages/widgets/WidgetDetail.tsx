@@ -106,6 +106,7 @@ function NotInstalled() {
             <InlineNotification
                 kind="info"
                 lowContrast
+                stretch
                 hideCloseButton
                 title={formatMessage({
                     defaultMessage: 'This widget is not installed',
@@ -206,6 +207,7 @@ function UpdateSection({ widget, onUpdated }: { widget: pb.InstalledWidget; onUp
                 <InlineNotification
                     kind="success"
                     lowContrast
+                    stretch
                     hideCloseButton
                     title={formatMessage(
                         {
@@ -220,6 +222,7 @@ function UpdateSection({ widget, onUpdated }: { widget: pb.InstalledWidget; onUp
                 <InlineNotification
                     kind="info"
                     lowContrast
+                    stretch
                     hideCloseButton
                     title={formatMessage(
                         {
@@ -231,7 +234,7 @@ function UpdateSection({ widget, onUpdated }: { widget: pb.InstalledWidget; onUp
                 />
             ) : null}
             {state.kind === 'failed' ? (
-                <InlineNotification kind="error" lowContrast hideCloseButton children={state.reason} />
+                <InlineNotification kind="error" lowContrast stretch hideCloseButton children={state.reason} />
             ) : null}
             {version != null && state.kind !== 'running' ? (
                 <UpdateOffer widget={widget} version={version} onStart={() => void start(version)} />
@@ -475,7 +478,7 @@ function RemoveSection({ widget }: { widget: pb.InstalledWidget }) {
 
     return (
         <section className={css.section}>
-            {reason ? <InlineNotification kind="error" lowContrast hideCloseButton children={reason} /> : null}
+            {reason ? <InlineNotification kind="error" lowContrast stretch hideCloseButton children={reason} /> : null}
             <Button
                 id="widget-remove"
                 className={css.action}

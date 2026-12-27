@@ -20,7 +20,7 @@
 // the grant above.
 
 import { Component, createRef, Fragment, type ReactElement } from 'react';
-import { debounce, escape, isPlainObject, once } from 'es-toolkit';
+import { debounce } from 'es-toolkit';
 import { type IntlShape, useIntl } from 'react-intl';
 import { type NavigateFunction, useNavigate } from 'react-router';
 
@@ -30,28 +30,25 @@ import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from './fn';
 import { getID } from './const';
 import { toast } from '@/lib/toast';
 import { serial } from '@/lib/async';
-import { listenDocumentEvent, unloadGuard } from '@/lib/dom';
+import { listenDocumentEvent } from '@/lib/dom';
 import { setState, stopEventPropagation } from '@/lib/react';
 import { Form, type iField } from '@/lib/form';
-import { assertUnreachable } from '@/lib/ts';
 import { uploads } from '@/lib/uploads';
 
 // App
 import * as pb from '@/proto';
-import { getRequestLanguage } from '@/proto/transport';
 import type { Capabilities } from '@/lib/system';
-import { store, useStore } from '@/store';
+import { useStore } from '@/store';
 import { URLS } from '@/constants';
 import AppContext, { type AppContextType } from '@/context';
 
 // Components
-import { Button, Dropdown, OverflowMenu, Toggle } from '@/components';
+import { Dropdown, OverflowMenu, Toggle } from '@/components';
 import { MenuButton, MenuItem, Layer } from '@carbon/react';
 import {
     CarouselHorizontal as IconCycle,
     ChevronDown as IconChevronDown,
     ChevronUp as IconChevronUp,
-    Upload as IconUpload,
     type CarbonIconType,
 } from '@carbon/react/icons';
 import * as Comp from './components';
@@ -63,42 +60,6 @@ const $ = getID('list').get;
 
 // Monotonic source of unique ids for optimistic clone placeholders.
 let optimisticCloneSeq = 0;
-
-// The backend accepts no other type: one outside the CORS safelist makes a
-// cross-site page preflight, which the device never answers.
-const WIDGET_PACKAGE_CONTENT_TYPE = 'application/x-nix-archive';
-
-// Comfortably past the backend's upload deadline and profile-lock wait;
-// the build and activation after them have no bound of their own.
-const INSTALL_WIDGET_PACKAGE_TIMEOUT_MS = 8 * 60 * 1000;
-// Install failures explain themselves in a sentence or two,
-// which the default 3 s takes away before it is read.
-const INSTALL_WIDGET_PACKAGE_ERROR_SECONDS = 10;
-
-type InstalledWidgetPackage = { display_name: string; version: string } & (
-    | { outcome: 'installed' | 'reinstalled' | 'already_installed' }
-    | { outcome: 'replaced'; previous_version: string }
-);
-
-function installedWidgetPackage(body: unknown): InstalledWidgetPackage | null {
-    if (!isPlainObject(body)) return null;
-    const { display_name, version, outcome, previous_version } = body;
-    if (typeof display_name !== 'string' || typeof version !== 'string') return null;
-    switch (outcome) {
-        case 'installed':
-        case 'reinstalled':
-        case 'already_installed':
-            return { display_name, version, outcome };
-        case 'replaced':
-            return typeof previous_version === 'string' ? { display_name, version, outcome, previous_version } : null;
-        default:
-            return null;
-    }
-}
-
-// Once the device has the whole upload it installs regardless,
-// so the dialog stays up while installing and a timeout is not a failure.
-type PackageDialog = 'closed' | 'open' | 'installing';
 
 type OpenDialogKind = null | 'scene-select' | 'manifest';
 
@@ -136,7 +97,6 @@ interface State {
     manifestWidgets: pb.WidgetManifest[];
     manifestLookup: pb.ManifestLookup;
     manifestsLoading: boolean;
-    packageDialog: PackageDialog;
     timezones: pb.Timezone[];
     accounts: null | pb.Account[];
     credentialTypes: pb.CredentialTypeLookup;
@@ -161,7 +121,6 @@ const getInitialState = (): State => ({
     manifestWidgets: [],
     manifestLookup: new Map(),
     manifestsLoading: false,
-    packageDialog: 'closed',
     timezones: [],
     accounts: null,
     credentialTypes: new Map(),
@@ -375,7 +334,6 @@ class View extends Component<Props, State> {
             on: formatMessage({ defaultMessage: 'On' }),
             off: formatMessage({ defaultMessage: 'Off' }),
             addNew: formatMessage({ defaultMessage: 'Add New' }),
-            installPackage: formatMessage({ defaultMessage: 'Install Widget' }),
         };
     }
 
@@ -384,102 +342,6 @@ class View extends Component<Props, State> {
         const { runningWidgets } = this.state;
         if (runningWidgets === null || runningWidgets.max <= 0) return false;
         return runningWidgets.count >= runningWidgets.max;
-    }
-
-    // Carbon 1.115 keeps the first onRequestClose for Escape (its effect depends on `open` only),
-    // so the dialog hiding its close button does not stop Escape.
-    #closePackageModal = (): void => {
-        if (this.state.packageDialog === 'open') this.setState({ packageDialog: 'closed' });
-    };
-    #installWidgetPackage = async (file: File): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-        this.setState({ packageDialog: 'installing' });
-        const releaseUnloadGuard = unloadGuard.enable();
-
-        // A dialog opened after this upload's is not this one's to close.
-        const settle = once((): void => {
-            releaseUnloadGuard();
-            this.setState({ packageDialog: 'closed' });
-        });
-
-        try {
-            const response = await fetch(URLS.api.installWidgetPackage, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': WIDGET_PACKAGE_CONTENT_TYPE,
-                    'Accept-Language': getRequestLanguage(),
-                },
-                body: file,
-                credentials: 'same-origin',
-                signal: AbortSignal.timeout(INSTALL_WIDGET_PACKAGE_TIMEOUT_MS),
-            });
-            const body: unknown = await response.json().catch(() => null);
-
-            if (response.status === 401) {
-                // The upload is over, so nothing waits on the session check with the dialog up.
-                settle();
-
-                // A lost session leaves the page;
-                // a renewed one shows the failure below.
-                await store.recheckSession();
-                if (!store.state.sessionInfo.isAuthenticated) return;
-            }
-            if (!response.ok) {
-                // Toast messages are rendered as HTML; the reason can quote package-controlled text.
-                const error = isPlainObject(body) && typeof body.error === 'string' ? escape(body.error) : '';
-                toast.error(error || formatMessage({ defaultMessage: 'Failed to install the widget package!' }), {
-                    duration: INSTALL_WIDGET_PACKAGE_ERROR_SECONDS,
-                });
-                return;
-            }
-
-            const installed = installedWidgetPackage(body);
-            toast.success(
-                installed
-                    ? this.#packageInstalledMessage(installed)
-                    : formatMessage({ defaultMessage: 'The widget package was installed.' }),
-                { title: formatMessage({ defaultMessage: 'Widget Package Installed' }) },
-            );
-            void this.#loadManifestWidgets();
-        } catch (error) {
-            const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
-            toast.error(
-                timedOut
-                    ? formatMessage({
-                          defaultMessage:
-                              'The device did not answer in time. The install may still finish; check the widget list in a moment.',
-                      })
-                    : formatMessage({ defaultMessage: 'Failed to install the widget package!' }),
-                { duration: INSTALL_WIDGET_PACKAGE_ERROR_SECONDS },
-            );
-        } finally {
-            settle();
-        }
-    };
-    #packageInstalledMessage(installed: InstalledWidgetPackage): string {
-        const { formatMessage } = this.props.intl;
-        // The message is rendered as HTML and these values come from the package.
-        const name = escape(installed.display_name);
-        const version = escape(installed.version);
-        const { outcome } = installed;
-        switch (outcome) {
-            case 'installed':
-                return formatMessage(
-                    { defaultMessage: '{name} {version} can now be added to a scene.' },
-                    { name, version },
-                );
-            case 'replaced':
-                return formatMessage(
-                    { defaultMessage: '{name} was upgraded from {previous} to {version}.' },
-                    { name, version, previous: escape(installed.previous_version) },
-                );
-            case 'reinstalled':
-                return formatMessage({ defaultMessage: '{name} {version} was reinstalled.' }, { name, version });
-            case 'already_installed':
-                return formatMessage({ defaultMessage: '{name} {version} was already installed.' }, { name, version });
-            default:
-                return assertUnreachable(outcome, 'widget install outcome');
-        }
     }
 
     #sceneAddChooseKind = (): void => {
@@ -1215,23 +1077,6 @@ class View extends Component<Props, State> {
 
         return (
             <div className={css.headerControls}>
-                <Button
-                    id={$('install-widget-package')}
-                    kind="secondary"
-                    renderIcon={IconUpload}
-                    onClick={() => this.setState({ packageDialog: 'open' })}
-                    children={txt.installPackage}
-                />
-                {/* Mounted per opening, so a cancelled pick does not come back. */}
-                {this.state.packageDialog !== 'closed' && (
-                    <Comp.InstallWidgetPackageModal
-                        id={$('install-widget-package-modal')}
-                        installing={this.state.packageDialog === 'installing'}
-                        onClose={this.#closePackageModal}
-                        onInstall={this.#installWidgetPackage}
-                    />
-                )}
-
                 <ScreenCyclingConfigForm
                     cycle={{ value: cycle.isActive, onChange: this.#cycleChangeActive }}
                     duration={{

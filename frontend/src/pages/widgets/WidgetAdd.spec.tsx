@@ -90,4 +90,12 @@ describe('WidgetAdd', () => {
 
         expect(await screen.findByText('Every widget in the catalog is installed.')).toBeTruthy();
     });
+
+    test('a widget package file is installed on a page of its own', async () => {
+        setup({ getInstallableWidgets: () => ({ widgets: [] }) });
+
+        fireEvent.click(await screen.findByRole('link', { name: 'Install from a file' }));
+
+        expect(await screen.findByText('at /widgets/add/file')).toBeTruthy();
+    });
 });

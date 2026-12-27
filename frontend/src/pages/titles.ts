@@ -15,6 +15,10 @@ export function pageTitles(formatMessage: IntlShape['formatMessage']) {
             defaultMessage: 'Add a widget',
             description: 'Title of the page that installs a widget from the catalog or from a file',
         }),
+        widgetInstallFile: formatMessage({
+            defaultMessage: 'Install from a file',
+            description: 'Title of the page that installs a widget from a package file',
+        }),
         widget: formatMessage({
             defaultMessage: 'Widget',
             description: 'Title of the page about one installed widget, until it shows the widget’s name',

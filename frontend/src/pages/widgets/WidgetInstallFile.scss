@@ -1,0 +1,14 @@
+@use 'styles/carbon' as *;
+
+.root {
+    composes: body-long-01 from 'styles/carbon/typography.scss';
+    display: flex;
+    flex-direction: column;
+    gap: mini-units(2);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: mini-units(1);
+}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { escape } from 'es-toolkit';
 import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router';
-import { Download } from '@carbon/icons-react';
+import { DocumentImport, Download } from '@carbon/icons-react';
 
 import { Button, InlineNotification, Loading, LoadError, Page } from '@/components';
 import { URLS } from '@/constants';
@@ -43,6 +43,34 @@ export default function WidgetAdd() {
                         />
                     ) : null}
                     {catalog.state === 'done' ? <Catalog widgets={catalog.data.widgets} /> : null}
+                </section>
+                <section className={css.section}>
+                    <h2
+                        className={css.heading}
+                        children={formatMessage({
+                            defaultMessage: 'From a file',
+                            description: 'Heading above the way to install a widget package from a file',
+                        })}
+                    />
+                    <p
+                        className={css.text}
+                        children={formatMessage({
+                            defaultMessage:
+                                'Install a widget someone gave you as a package file. Braiins Forge does not check these packages.',
+                            description: 'Explains installing a widget from a file, above the button that starts it',
+                        })}
+                    />
+                    <Button
+                        id="widget-add-file"
+                        kind="secondary"
+                        className={css.action}
+                        icon={DocumentImport}
+                        to={URLS.pages.widgets.addFile}
+                        children={formatMessage({
+                            defaultMessage: 'Install from a file',
+                            description: 'Button opening the page that installs a widget package from a file',
+                        })}
+                    />
                 </section>
             </div>
         </Page>
@@ -130,6 +158,7 @@ function Catalog({ widgets }: { widgets: pb.InstallableWidget[] }) {
                         <InlineNotification
                             kind="error"
                             lowContrast
+                            stretch
                             hideCloseButton
                             children={refusals[widget.packageName]}
                         />

@@ -16,6 +16,7 @@ import { Tab } from './pages/workspace/Settings';
 import PageSettingsIndex from './pages/settings/SettingsIndex';
 import PageWidgetAdd from './pages/widgets/WidgetAdd';
 import PageWidget from './pages/widgets/WidgetDetail';
+import PageWidgetInstallFile from './pages/widgets/WidgetInstallFile';
 import PageWidgets from './pages/widgets/WidgetList';
 import { legacyRedirects } from './pages/redirects';
 
@@ -38,6 +39,7 @@ export const routes: RouteObject[] = [
 
                     { path: 'widgets', Component: PageWidgets },
                     { path: 'widgets/add', Component: PageWidgetAdd },
+                    { path: 'widgets/add/file', Component: PageWidgetInstallFile },
                     { path: 'widgets/:uid', Component: PageWidget },
                     { path: 'widgets/:uid/instances/:widgetId', Component: PageWidgetInstance },
 

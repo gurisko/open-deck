@@ -55,6 +55,7 @@ describe('route tree', () => {
         ['/', 'Home'],
         ['/widgets', 'Widgets'],
         ['/widgets/add', 'Add a widget'],
+        ['/widgets/add/file', 'Install from a file'],
         ['/widgets/clock', 'Widget'],
         ['/widgets/clock/instances/w1', 'Widget settings'],
         ['/scenes/new', 'New scene'],

@@ -33,6 +33,7 @@ export const URLS = {
         widgets: {
             list: '/widgets',
             add: '/widgets/add',
+            addFile: '/widgets/add/file',
             detail: (uid: string) => `/widgets/${encodeURIComponent(uid)}`,
             instance: (uid: string, widgetId: string) =>
                 `/widgets/${encodeURIComponent(uid)}/instances/${encodeURIComponent(widgetId)}`,

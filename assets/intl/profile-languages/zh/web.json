@@ -92,10 +92,6 @@
     "source": "Failed to remove scene!",
     "translation": "移除场景失败！"
   },
-  "/RqouoHUXX": {
-    "source": "{name} {version} was reinstalled.",
-    "translation": "已重新安装 {name} {version}。"
-  },
   "/V8BzndIyW": {
     "source": "Open scene {number}",
     "translation": "打开场景 {number}",
@@ -109,10 +105,6 @@
     "source": "This widget is not installed",
     "translation": "未安装此小组件",
     "description": "Notice on the page of a widget the Deck does not have, such as one just removed"
-  },
-  "/hv08Ikekx": {
-    "source": "{name} {version} was already installed.",
-    "translation": "{name} {version} 此前已安装。"
   },
   "/p/SkEUoHw": {
     "source": "Picked up {widget}.",
@@ -220,6 +212,11 @@
     "source": "Boot Sound",
     "translation": "开机音效"
   },
+  "1NOhc2SXo/": {
+    "source": "Install only packages you trust",
+    "translation": "仅安装您信任的软件包",
+    "description": "Warning above the upload of a widget package file, which nobody has checked"
+  },
   "1OK0Tyma4D": {
     "source": "Downloading firmware",
     "translation": "正在下载固件"
@@ -231,10 +228,6 @@
   "1aH4BWz5x/": {
     "source": "Braiins Deck is restarting…",
     "translation": "Braiins Deck 正在重启…"
-  },
-  "1eJ3yKy9wd": {
-    "source": "Install a Third-Party Widget",
-    "translation": "安装第三方小组件"
   },
   "1iCdMnLOTr": {
     "source": "With other widgets, in row {row}, column {column}",
@@ -256,6 +249,11 @@
   "2/2yg+qAwp": {
     "source": "Add",
     "translation": "添加"
+  },
+  "2AnrRWFxn9": {
+    "source": "Install from a file",
+    "translation": "从文件安装",
+    "description": "Title of the page that installs a widget from a package file"
   },
   "2K+1WmoUbx": {
     "source": "The picture could not be read. Pick it again.",
@@ -291,6 +289,11 @@
     "source": "Passwords must match!",
     "translation": "两次输入的密码必须一致！"
   },
+  "2lOHvFK6WQ": {
+    "source": "Installing…",
+    "translation": "正在安装…",
+    "description": "Status of a widget package file being uploaded and installed"
+  },
   "2m+pAldxBC": {
     "source": "Finishing up…",
     "translation": "即将完成…"
@@ -319,10 +322,6 @@
   "3WkdVPzexe": {
     "source": "Account Name",
     "translation": "账户名称"
-  },
-  "3XWwCpGTuD": {
-    "source": "The widget package was installed.",
-    "translation": "小组件软件包已安装。"
   },
   "3ojzO1+QQ0": {
     "source": "Account deletion failed!",
@@ -381,6 +380,11 @@
   "4g30pbZpx7": {
     "source": "Hide Older Updates",
     "translation": "隐藏更早的更新"
+  },
+  "4glU7ac+Zf": {
+    "source": "Install from a file",
+    "translation": "从文件安装",
+    "description": "Button opening the page that installs a widget package from a file"
   },
   "4onmuJxEo0": {
     "source": "Enter Wi-Fi details manually",
@@ -611,10 +615,6 @@
     "source": "Packages updated",
     "translation": "软件包已更新"
   },
-  "ALTo8Sekfo": {
-    "source": "Widget Package Installed",
-    "translation": "小组件软件包已安装"
-  },
   "AOpaouJV7E": {
     "source": "WPA2",
     "translation": "WPA2"
@@ -784,14 +784,15 @@
     "source": "{count, plural, one {{count} package update available} other {{count} package updates available}}",
     "translation": "{count, plural, one {有 {count} 个软件包更新可用} other {有 {count} 个软件包更新可用}}"
   },
+  "DyBcvf1AJ0": {
+    "source": "The widget package could not be installed.",
+    "translation": "无法安装该小组件软件包。",
+    "description": "Notice when installing a widget package file failed without the device saying why"
+  },
   "E3X5QnrwOh": {
     "source": "On",
     "translation": "开",
     "description": "State shown beside a switch that is turned on"
-  },
-  "EGe5tCAxZi": {
-    "source": "{name} was upgraded from {previous} to {version}.",
-    "translation": "{name} 已从 {previous} 升级到 {version}。"
   },
   "EXPh3I0MA0": {
     "source": "Copy to clipboard",
@@ -891,6 +892,11 @@
     "source": "Reset to Defaults",
     "translation": "恢复默认设置"
   },
+  "Gdm1VJVQty": {
+    "source": "{name} {version} was reinstalled.",
+    "translation": "已重新安装 {name} {version}。",
+    "description": "Notice after a rebuilt widget package file of the installed version was installed"
+  },
   "Ge9e7TvlRp": {
     "source": "Remove {row}",
     "translation": "移除“{row}”"
@@ -925,10 +931,6 @@
   "HRnS4bKmua": {
     "source": "Reload {scene}",
     "translation": "重新加载“{scene}”"
-  },
-  "HVe69RMKpZ": {
-    "source": "The device did not answer in time. The install may still finish; check the widget list in a moment.",
-    "translation": "设备未及时响应。安装可能仍会完成，请稍后查看小组件列表。"
   },
   "HW39/g3o6g": {
     "source": "Failed to save TemperatureUnits",
@@ -1154,13 +1156,14 @@
     "translation": "{count, plural, =0 {未用于任何场景} other {用于 {count} 个场景}}",
     "description": "How many scenes, screens the Deck cycles through, show a widget; in the list of widgets"
   },
+  "MrqSNAsdbX": {
+    "source": "Widget packages installed from a file are not checked by Braiins Forge. A malicious package can take over this device and anything it can reach on your network. Install only packages from a source you trust.",
+    "translation": "从文件安装的小组件软件包未经 Braiins Forge 检查。恶意软件包可能控制此设备，以及它在您网络中能访问的一切。请只安装来自可信来源的软件包。",
+    "description": "Warning above the upload of a widget package file"
+  },
   "Mz/gsaLDvA": {
     "source": "Page Not Found",
     "translation": "页面未找到"
-  },
-  "N03g5tFdW6": {
-    "source": "Install Widget",
-    "translation": "安装小组件"
   },
   "N2IrpMDHDB": {
     "source": "Confirm",
@@ -1288,10 +1291,6 @@
     "translation": "图片过大。",
     "description": "Error under a widget picture over the upload size limit"
   },
-  "PcBtrgfx1Z": {
-    "source": "Upload the widget as a .nar archive of its package. See the <a>bmc-main repository</a> for instructions.",
-    "translation": "请以小组件软件包的 .nar 归档上传小组件。操作说明请参阅 <a>bmc-main 仓库</a>。"
-  },
   "PeYyCLgn2e": {
     "source": "Failed to save LED notifications night mode setting!",
     "translation": "保存夜间模式 LED 通知设置失败！"
@@ -1313,6 +1312,11 @@
   "PzevgpbqT7": {
     "source": "Alarm has been deleted.",
     "translation": "闹钟已删除。"
+  },
+  "Q09BJpoEzn": {
+    "source": "{name} {version} can now be added to a scene.",
+    "translation": "现在可以将 {name} {version} 添加到场景中。",
+    "description": "Notice after a widget package file was installed; version is like 1.2.0"
   },
   "Q0V8x685mi": {
     "source": "Initial Setup",
@@ -1403,6 +1407,11 @@
   "SP7AGQeYkz": {
     "source": "Create your first alarm to get started",
     "translation": "创建您的第一个闹钟以开始使用"
+  },
+  "SZLdVGoJ+S": {
+    "source": "Upload the widget as a .nar archive of its package. See the <a>bmc-main repository</a> for instructions.",
+    "translation": "请以小组件软件包的 .nar 归档上传小组件。操作说明请参阅 <a>bmc-main 仓库</a>。",
+    "description": "Above the upload of a widget package file; the tag is a link to the source repository and may move"
   },
   "Sadv9ep2vs": {
     "source": "No Alarms Yet",
@@ -1579,10 +1588,6 @@
     "source": "Tuesday",
     "translation": "星期二"
   },
-  "YEeUZJzlqw": {
-    "source": "Failed to install the widget package!",
-    "translation": "安装小组件软件包失败！"
-  },
   "YKWofizr24": {
     "source": "Picked up {item}, position {position} of {count}.",
     "translation": "已拿起 {item}，位于第 {position} 位（共 {count} 项）。"
@@ -1614,10 +1619,6 @@
     "source": "Options",
     "translation": "更多操作",
     "description": "Tooltip and screen-reader name of an icon button opening a menu of more actions"
-  },
-  "ZGZEMNAA8T": {
-    "source": "{name} {version} can now be added to a scene.",
-    "translation": "现在可以将 {name} {version} 添加到场景中。"
   },
   "ZK1d6fQ6/I": {
     "source": "SSID",
@@ -1800,6 +1801,11 @@
     "translation": "安装 {name}",
     "description": "Screen-reader name of the Install button of a catalog widget; name is the widget’s"
   },
+  "dtIRat0Fv7": {
+    "source": "Install a widget someone gave you as a package file. Braiins Forge does not check these packages.",
+    "translation": "安装他人以软件包文件形式提供的小组件。Braiins Forge 不会检查这些软件包。",
+    "description": "Explains installing a widget from a file, above the button that starts it"
+  },
   "e+KIbbJVo0": {
     "source": "This Deck runs up to {max} widgets at once. Turn off or delete a scene to free a slot before adding another.",
     "translation": "此 Deck 最多同时运行 {max} 个小组件。请先关闭或删除一个场景以腾出位置，再添加新的。"
@@ -1894,6 +1900,11 @@
   "fs2vLGEYKg": {
     "source": "Sound volume saved",
     "translation": "音量已保存"
+  },
+  "fsayVMP3B8": {
+    "source": "{name} was upgraded from {previous} to {version}.",
+    "translation": "{name} 已从 {previous} 升级到 {version}。",
+    "description": "Notice after a widget package file replaced an older version; previous and version are like 1.2.0"
   },
   "fxfhEjm6DB": {
     "source": "Settings",
@@ -2134,6 +2145,11 @@
     "source": "Wednesday",
     "translation": "星期三"
   },
+  "lxwBaemyjg": {
+    "source": "Accept the risk and install",
+    "translation": "接受风险并安装",
+    "description": "Button uploading the chosen widget package file, after the warning about its risk"
+  },
   "m4EgT8lZ9J": {
     "source": "{count, plural, one {One picture was} other {{count} pictures were}} not added: {list} holds at most {max}.",
     "translation": "{count, plural, other {有 {count} 张图片}}未添加：“{list}”最多容纳 {max} 张。",
@@ -2271,6 +2287,11 @@
     "translation": "保存初始设置失败！",
     "description": "Initial setup form error when saving the setup fails, such as with the device unreachable"
   },
+  "oKR7Lyqslh": {
+    "source": "Installed widgets",
+    "translation": "已安装的小组件",
+    "description": "Button after a widget package file was installed, opening the installed widgets"
+  },
   "oKuLmWIZjG": {
     "source": "Failed to save the timezone!",
     "translation": "保存时区失败！",
@@ -2304,6 +2325,11 @@
   "p8p49fQ/4q": {
     "source": "Widget deleted!",
     "translation": "小组件已删除！"
+  },
+  "pEahC34OA8": {
+    "source": "{name} {version} was already installed.",
+    "translation": "{name} {version} 此前已安装。",
+    "description": "Notice after a widget package file that was already installed was uploaded again"
   },
   "pEoLA1p1RA": {
     "source": "Preparing the picture…",
@@ -2479,10 +2505,6 @@
     "source": "Enable LED Notifications",
     "translation": "启用 LED 通知"
   },
-  "sv/rpClw+A": {
-    "source": "Widget packages installed from a file are not checked by Braiins Forge. A malicious package can take over this device and anything it can reach on your network. Install only packages from a source you trust.",
-    "translation": "从文件安装的小组件软件包未经 Braiins Forge 检查。恶意软件包可能控制此设备，以及它在您网络中能访问的一切。请只安装来自可信来源的软件包。"
-  },
   "syQeS1noc3": {
     "source": "Language",
     "translation": "语言",
@@ -2572,10 +2594,6 @@
   "ug01MkZy2v": {
     "source": "Time",
     "translation": "时间"
-  },
-  "uhx3NcomO0": {
-    "source": "Accept the Risk and Install",
-    "translation": "接受风险并安装"
   },
   "v+ng25gutv": {
     "source": "{item} dropped outside the list, back at position {position} of {count}.",
@@ -2706,6 +2724,11 @@
     "source": "Please wait for the app to restart.",
     "translation": "请等待应用重启。"
   },
+  "wwg9KaGlrO": {
+    "source": "The device did not answer in time. The install may still finish; check the widget list in a moment.",
+    "translation": "设备未及时响应。安装可能仍会完成，请稍后查看小组件列表。",
+    "description": "Notice when the device did not answer a widget package upload in time"
+  },
   "wz3ar7+Agy": {
     "source": "Failed to load the languages",
     "translation": "加载语言列表失败",
@@ -2768,6 +2791,11 @@
     "source": "Activating",
     "translation": "正在激活"
   },
+  "y9qRmtKPIA": {
+    "source": "The widget package was installed.",
+    "translation": "小组件软件包已安装。",
+    "description": "Notice after a widget package file was installed, when the device did not say which widget"
+  },
   "yGW47+VBZ+": {
     "source": "Check for a new version",
     "translation": "检查新版本"
@@ -2825,6 +2853,11 @@
     "translation": "您的更改将会丢失。",
     "description": "Text of the dialog asking before leaving a page with unsaved changes"
   },
+  "zcQASKgmiS": {
+    "source": "From a file",
+    "translation": "从文件安装",
+    "description": "Heading above the way to install a widget package from a file"
+  },
   "zdwI8oJb0I": {
     "source": "Scenes showing {name}",
     "translation": "显示 {name} 的场景",
@@ -2833,9 +2866,5 @@
   "zeOegLHTsi": {
     "source": "Failed to load display settings!",
     "translation": "加载显示设置失败！"
-  },
-  "zgw2I8nSaM": {
-    "source": "Installing…",
-    "translation": "正在安装…"
   }
 }

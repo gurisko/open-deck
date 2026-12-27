@@ -17,6 +17,7 @@ export function LoadError({ title, error, onRetry }: LoadErrorProps) {
         <InlineNotification
             kind="error"
             lowContrast
+            stretch
             hideCloseButton
             title={title}
             action={{
