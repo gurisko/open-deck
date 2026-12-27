@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Link } from 'react-router';
-import { Add, ChevronRight, Draggable, Screen } from '@carbon/icons-react';
+import { Add, Draggable, Screen } from '@carbon/icons-react';
 import { OverflowMenuItem } from '@carbon/react';
 import { arrayMove } from '@dnd-kit/sortable';
 import cn from 'clsx';
@@ -10,6 +9,7 @@ import {
     Button,
     Dropdown,
     Empty,
+    LinkRow,
     LoadError,
     Loading,
     OverflowMenu,
@@ -148,6 +148,7 @@ function Scenes({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
             <CapacityWarning {...loaded.running} />
             {scenes.length ? (
                 <Sortable<pb.Scene>
+                    className={css.list}
                     label={formatMessage({
                         defaultMessage: 'Scenes',
                         description: 'Screen-reader name of the list of scenes, the screens the Deck cycles through',
@@ -231,83 +232,85 @@ function SceneRow({ item, index, state, rootProps, dragHandleProps, ...row }: Sc
     }
 
     return (
-        <div
-            role="listitem"
+        <LinkRow
             ref={rootProps?.ref}
             style={rootProps?.style}
             className={cn(css.row, state.isDragging && css.dragging)}
-        >
-            {dragHandleProps ? (
-                <span
-                    {...dragHandleProps}
-                    role="button"
-                    tabIndex={0}
-                    className={css.handle}
-                    aria-label={formatMessage(
-                        {
-                            defaultMessage: 'Reorder {scene}',
-                            description:
-                                'Screen-reader name of the drag handle of a scene in the list of scenes; scene names it by its widgets',
-                        },
-                        { scene: name },
-                    )}
-                    children={<Draggable size={20} aria-hidden />}
-                />
-            ) : null}
-            <Link to={URLS.pages.scenes.detail(item.id)} className={css.link} aria-label={name}>
-                <span className={css.text}>
-                    <span children={name} />
-                    <span className={css.facts} children={facts.join(' · ')} />
-                </span>
-                <ChevronRight size={20} className={css.chevron} aria-hidden />
-            </Link>
-            <div className={css.toggle}>
-                <Toggle
-                    id={`scene-shown-${item.id}`}
-                    size="sm"
-                    hideLabel
-                    labelText={formatMessage(
-                        {
-                            defaultMessage: 'Show {scene}',
-                            description:
-                                'Screen-reader name of the switch turning a scene on or off in the list of scenes; scene names it by its widgets',
-                        },
-                        { scene: name },
-                    )}
-                    toggled={item.enabled}
-                    onToggle={onShow}
-                />
-            </div>
-            <OverflowMenu
-                size="lg"
-                flipped
-                iconDescription={formatMessage(
-                    {
-                        defaultMessage: 'Move {scene}',
-                        description:
-                            'Screen-reader name of the menu button with Move up and Move down for a scene; scene names it by its widgets',
-                    },
-                    { scene: name },
-                )}
-            >
-                <OverflowMenuItem
-                    itemText={formatMessage({
-                        defaultMessage: 'Move up',
-                        description: 'Menu item moving a scene one place earlier in the order the Deck shows them',
-                    })}
-                    disabled={index === 0}
-                    onClick={() => onMove(index - 1)}
-                />
-                <OverflowMenuItem
-                    itemText={formatMessage({
-                        defaultMessage: 'Move down',
-                        description: 'Menu item moving a scene one place later in the order the Deck shows them',
-                    })}
-                    disabled={last}
-                    onClick={() => onMove(index + 1)}
-                />
-            </OverflowMenu>
-        </div>
+            to={URLS.pages.scenes.detail(item.id)}
+            label={name}
+            description={facts.join(' · ')}
+            start={
+                dragHandleProps ? (
+                    <span
+                        {...dragHandleProps}
+                        role="button"
+                        tabIndex={0}
+                        className={css.handle}
+                        aria-label={formatMessage(
+                            {
+                                defaultMessage: 'Reorder {scene}',
+                                description:
+                                    'Screen-reader name of the drag handle of a scene in the list of scenes; scene names it by its widgets',
+                            },
+                            { scene: name },
+                        )}
+                        children={<Draggable size={20} aria-hidden />}
+                    />
+                ) : null
+            }
+            end={
+                <>
+                    <div className={css.control}>
+                        <Toggle
+                            id={`scene-shown-${item.id}`}
+                            size="sm"
+                            hideLabel
+                            labelText={formatMessage(
+                                {
+                                    defaultMessage: 'Show {scene}',
+                                    description:
+                                        'Screen-reader name of the switch turning a scene on or off in the list of scenes; scene names it by its widgets',
+                                },
+                                { scene: name },
+                            )}
+                            toggled={item.enabled}
+                            onToggle={onShow}
+                        />
+                    </div>
+                    <OverflowMenu
+                        size="lg"
+                        flipped
+                        iconDescription={formatMessage(
+                            {
+                                defaultMessage: 'Move {scene}',
+                                description:
+                                    'Screen-reader name of the menu button with Move up and Move down for a scene; scene names it by its widgets',
+                            },
+                            { scene: name },
+                        )}
+                    >
+                        <OverflowMenuItem
+                            itemText={formatMessage({
+                                defaultMessage: 'Move up',
+                                description:
+                                    'Menu item moving a scene one place earlier in the order the Deck shows them',
+                            })}
+                            disabled={index === 0}
+                            onClick={() => onMove(index - 1)}
+                        />
+                        <OverflowMenuItem
+                            itemText={formatMessage({
+                                defaultMessage: 'Move down',
+                                description:
+                                    'Menu item moving a scene one place later in the order the Deck shows them',
+                            })}
+                            disabled={last}
+                            onClick={() => onMove(index + 1)}
+                        />
+                    </OverflowMenu>
+                </>
+            }
+        />
     );
 }
 

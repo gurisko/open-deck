@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react/pure';
 import { MemoryRouter } from 'react-router';
 import { Alarm } from '@carbon/icons-react';
 
-import { LinkList, type LinkListItem } from './LinkList';
+import { LinkList, type LinkListItem, LinkRow } from './LinkList';
 
 afterEach(cleanup);
 
@@ -74,5 +74,35 @@ describe('LinkList', () => {
             '_blank',
             'noopener noreferrer',
         ]);
+    });
+});
+
+describe('LinkRow', () => {
+    const renderRow = () =>
+        render(
+            <MemoryRouter>
+                <div role="list">
+                    <LinkRow
+                        to="/scenes/s1"
+                        label="Clock"
+                        description="Full screen"
+                        start={<button type="button" children="Drag" />}
+                        end={<button type="button" children="Menu" />}
+                    />
+                </div>
+            </MemoryRouter>,
+        );
+
+    test('is a list item around its link', () => {
+        renderRow();
+        const row = screen.getByRole('listitem');
+        expect(within(row).getByRole('link', { name: 'Clock' }).getAttribute('href')).toBe('/scenes/s1');
+    });
+
+    test('puts its controls before and after the link, outside it', () => {
+        renderRow();
+        const row = screen.getByRole('listitem');
+        const order = Array.from(row.children).map(el => el.textContent);
+        expect(order).toEqual(['Drag', 'ClockFull screen', 'Menu']);
     });
 });
