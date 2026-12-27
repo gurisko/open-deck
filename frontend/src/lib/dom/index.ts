@@ -20,3 +20,4 @@
 
 export * from './abort';
 export * from './unloadGuard';
+export * from './headingFocus';

@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { useIntl } from 'react-intl';
 
+import { headingFocus } from '@/lib/dom';
 import { Button } from '../Button';
 
 import css from './SaveBar.scss';
@@ -17,6 +19,22 @@ export interface SaveBarProps {
 /** An edit page's Save and Cancel, kept in view at the bottom of the screen above the tab bar. */
 export function SaveBar({ onSave, onCancel, saveDisabled, saving, saveLabel, cancelLabel }: SaveBarProps) {
     const { formatMessage } = useIntl();
+    const wasSaving = useRef(false);
+    // Save is off while it saves, and stays off once the page is clean, so it cannot keep the focus.
+    // A save may outlast the hand-over window, so it is asked again as the save ends or leaves the page.
+    useEffect(() => {
+        if (wasSaving.current && !saving) {
+            headingFocus.ask();
+            headingFocus.restore();
+        }
+        wasSaving.current = !!saving;
+    }, [saving]);
+    useEffect(
+        () => () => {
+            if (wasSaving.current) headingFocus.ask();
+        },
+        [],
+    );
 
     return (
         <div className={css.root}>
@@ -37,7 +55,10 @@ export function SaveBar({ onSave, onCancel, saveDisabled, saving, saveLabel, can
                 id="save-bar-save"
                 kind="primary"
                 className={css.button}
-                onClick={onSave}
+                onClick={() => {
+                    headingFocus.ask();
+                    onSave();
+                }}
                 disabled={saveDisabled}
                 loading={saving}
                 children={
