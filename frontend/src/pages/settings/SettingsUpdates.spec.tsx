@@ -1,0 +1,326 @@
+import { afterEach, describe, expect, rstest, test } from '@rstest/core';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react/pure';
+import { Code, ConnectError } from '@connectrpc/connect';
+
+import type { ServiceMocks } from '@/lib/proto';
+import { toast } from '@/lib/toast';
+import { proto } from '@/mocks/proto';
+import * as pb from '@/proto';
+import { mocks } from '@/proto/transport';
+import { registerMocks, renderAt } from '../widgets/widgets.fixture';
+import SettingsUpdates from './SettingsUpdates';
+
+afterEach(() => {
+    cleanup();
+    mocks.clear();
+    rstest.restoreAllMocks();
+    rstest.useRealTimers();
+});
+
+type Progress = pb.UpgradeProgress;
+const pkgPhase = (value: pb.PackageUpgradePhase): Progress => ({ event: { case: 'packagePhase', value } }) as Progress;
+const finished: Progress = { event: { case: 'finished', value: {} } } as Progress;
+type Upgrades = ServiceMocks<typeof pb.services.UpgradeService>;
+
+const change = (name: string, versionFrom?: string, versionTo?: string) =>
+    pb.create(pb.PackageChangeSchema, { name, versionFrom, versionTo });
+
+const systemOffer = () =>
+    pb.create(pb.CheckForUpgradeResponseSchema, {
+        upgradeId: 'sys-1',
+        disruption: pb.UpgradeDisruption.APP_RESTART,
+        packages: {
+            bmcVersion: '2026.07.04-424f9a7f-26.07',
+            bmcChangelog: 'Faster clock.',
+            downloadSizeBytes: 2_000_000n,
+            changes: [change('core', '26.06', '26.07'), change('widget-clock', '0.1.0', '0.1.0')],
+        },
+    });
+
+const widgetsOffer = () =>
+    pb.create(pb.CheckForUpgradeResponseSchema, {
+        upgradeId: 'wid-1',
+        packages: {
+            changes: [change('widget-ticker', '0.1.0', '0.2.0')],
+            widgetsNeedSystemUpdate: ['widget-weather'],
+        },
+    });
+
+interface Options {
+    offers?: Partial<Record<pb.UpgradeScope, () => pb.CheckForUpgradeResponse>>;
+    startUpgrade?: Upgrades['startUpgrade'];
+    automatic?: () => boolean;
+    setAutomatic?: () => void;
+    answer?: boolean;
+    strict?: boolean;
+}
+
+function setup(options: Options = {}) {
+    const device = { checked: [] as pb.UpgradeScope[], started: [] as string[], metadataReads: 0, automatic: false };
+    registerMocks(pb.services.MetadataService, {
+        getMetadata: () => {
+            device.metadataReads += 1;
+            return pb.create(pb.MetadataSchema, {
+                version: '2026-05-21-0-e05df053-26.05-plus',
+                packagesVersion: device.metadataReads > 1 ? 'after-build' : '2026.05.21-e05df053-26.05',
+            });
+        },
+        getServerInstance: () => pb.create(pb.GetServerInstanceResponseSchema, { serverInstanceId: 'same' }),
+    });
+    registerMocks(pb.services.UpgradeService, {
+        checkForUpgrade: ({ req }) => {
+            device.checked.push(req.scope);
+            return options.offers?.[req.scope]?.() ?? pb.create(pb.CheckForUpgradeResponseSchema, {});
+        },
+        startUpgrade: (call => {
+            device.started.push(call.req.upgradeId);
+            return (options.startUpgrade ?? async function* () {})(call);
+        }) as Upgrades['startUpgrade'],
+        getAutoUpgrade: () => ({ enabled: options.automatic?.() ?? true }),
+        setAutoUpgrade: () => {
+            options.setAutomatic?.();
+            return {};
+        },
+    });
+    const { confirm } = renderAt(
+        '/settings/updates',
+        [{ path: '/settings/updates', Component: SettingsUpdates }],
+        options.answer ?? true,
+        options.strict,
+    );
+    return { device, confirm };
+}
+
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const system = () => within(screen.getByRole('region', { name: 'System' }));
+const widgets = () => within(screen.getByRole('region', { name: 'Widgets' }));
+
+describe('the system updates', () => {
+    test('show the release the Deck runs, and its full builds on request', async () => {
+        setup();
+
+        await screen.findByText('26.05');
+
+        expect(system().getByText('2026-05-21-0-e05df053-26.05-plus')).toBeTruthy();
+        expect(system().getByText('2026.05.21-e05df053-26.05')).toBeTruthy();
+    });
+
+    test('check the system alone, and say when it is up to date', async () => {
+        const { device } = setup();
+        await screen.findByText('26.05');
+
+        click('Check for system updates');
+
+        expect(await screen.findByText('The system is up to date.')).toBeTruthy();
+        expect(device.checked).toEqual([pb.UpgradeScope.SYSTEM]);
+    });
+
+    test('an update shows its release, size, moved packages and notes', async () => {
+        setup({ offers: { [pb.UpgradeScope.SYSTEM]: systemOffer } });
+        await screen.findByText('26.05');
+
+        click('Check for system updates');
+
+        await screen.findByText('System 26.07 is available.');
+        const moved = within(screen.getByRole('list', { name: 'Packages the update changes' }));
+        expect([
+            moved.getAllByRole('listitem').map(item => item.firstElementChild?.textContent),
+            system().getByText('2 MB') != null,
+            system().getByText('Faster clock.') != null,
+        ]).toEqual([['core'], true, true]);
+    });
+
+    test('an update starts once confirmed, a double tap starting it once', async () => {
+        const { device, confirm } = setup({ offers: { [pb.UpgradeScope.SYSTEM]: systemOffer } });
+        await screen.findByText('26.05');
+        click('Check for system updates');
+        await screen.findByText('System 26.07 is available.');
+
+        click('Update the system');
+        click('Update the system');
+
+        await waitFor(() => expect(device.started).toEqual(['sys-1']));
+        expect(confirm).toHaveBeenCalledTimes(1);
+    });
+
+    test('a declined update does not start', async () => {
+        const { device, confirm } = setup({ offers: { [pb.UpgradeScope.SYSTEM]: systemOffer }, answer: false });
+        await screen.findByText('26.05');
+        click('Check for system updates');
+        await screen.findByText('System 26.07 is available.');
+
+        click('Update the system');
+
+        await waitFor(() => expect(confirm).toHaveBeenCalled());
+        expect([device.started, screen.getByRole('button', { name: 'Update the system' }) != null]).toEqual([[], true]);
+    });
+
+    test('a failed update says why and checks again', async () => {
+        const { device } = setup({
+            offers: { [pb.UpgradeScope.SYSTEM]: systemOffer },
+            startUpgrade: async function* () {
+                yield pkgPhase(pb.PackageUpgradePhase.ACTIVATING);
+                throw new ConnectError('activation failed', Code.Internal);
+            },
+        });
+        await screen.findByText('26.05');
+        click('Check for system updates');
+        await screen.findByText('System 26.07 is available.');
+
+        click('Update the system');
+
+        expect(await screen.findByText('activation failed')).toBeTruthy();
+        await waitFor(() => expect(device.checked).toEqual([pb.UpgradeScope.SYSTEM, pb.UpgradeScope.SYSTEM]));
+    });
+
+    test('a finished update reads the installed build again', async () => {
+        rstest.useFakeTimers({ shouldAdvanceTime: true });
+        const success = rstest.spyOn(toast, 'success');
+        const { device } = setup({
+            offers: { [pb.UpgradeScope.SYSTEM]: systemOffer },
+            startUpgrade: async function* () {
+                yield finished;
+            },
+        });
+        await screen.findByText('26.05');
+        click('Check for system updates');
+        await screen.findByText('System 26.07 is available.');
+
+        click('Update the system');
+        await act(() => rstest.advanceTimersByTimeAsync(11_000));
+
+        expect(await screen.findByText('after-build')).toBeTruthy();
+        expect([success.mock.calls.at(-1), device.metadataReads]).toEqual([['The system is updated.'], 2]);
+    });
+
+    test('a check that loses the device says so in the page’s words', async () => {
+        setup({
+            offers: {
+                [pb.UpgradeScope.SYSTEM]: () => {
+                    throw proto.lostConnection();
+                },
+            },
+        });
+        await screen.findByText('26.05');
+
+        click('Check for system updates');
+
+        expect(await screen.findByText('The Deck could not check for updates.')).toBeTruthy();
+    });
+
+    test('a check the device refuses keeps its words', async () => {
+        setup({
+            offers: {
+                [pb.UpgradeScope.SYSTEM]: () => {
+                    throw new ConnectError('The upgrade server cannot be reached.', Code.Unavailable);
+                },
+            },
+        });
+        await screen.findByText('26.05');
+
+        click('Check for system updates');
+
+        expect(await screen.findByText('The upgrade server cannot be reached.')).toBeTruthy();
+    });
+});
+
+describe('the widget updates', () => {
+    test('check the widgets alone, listing what moves and what waits for the system', async () => {
+        const { device } = setup({ offers: { [pb.UpgradeScope.WIDGETS]: widgetsOffer } });
+        await screen.findByText('26.05');
+
+        click('Check for widget updates');
+
+        await screen.findByText('1 widget update is available.');
+        expect([
+            device.checked,
+            widgets().getByText('widget-ticker') != null,
+            widgets().getByText('These need a system update first: widget-weather.') != null,
+        ]).toEqual([[pb.UpgradeScope.WIDGETS], true, true]);
+    });
+
+    test('an update installs them, then checks again', async () => {
+        const success = rstest.spyOn(toast, 'success');
+        const { device } = setup({
+            offers: { [pb.UpgradeScope.WIDGETS]: widgetsOffer },
+            startUpgrade: async function* () {
+                yield finished;
+            },
+        });
+        await screen.findByText('26.05');
+        click('Check for widget updates');
+        await screen.findByText('1 widget update is available.');
+
+        click('Update the widgets');
+
+        await waitFor(() => expect(success).toHaveBeenCalledWith('The widgets are updated.'));
+        expect([device.started, device.checked.length]).toEqual([['wid-1'], 2]);
+    });
+
+    // The device holds one prepared update, which a check of the other scope replaces.
+    test('a widget check drops the system update found before', async () => {
+        setup({ offers: { [pb.UpgradeScope.SYSTEM]: systemOffer, [pb.UpgradeScope.WIDGETS]: widgetsOffer } });
+        await screen.findByText('26.05');
+        click('Check for system updates');
+        await screen.findByText('System 26.07 is available.');
+
+        click('Check for widget updates');
+
+        await screen.findByText('1 widget update is available.');
+        expect(screen.queryByRole('button', { name: 'Update the system' })).toBeNull();
+    });
+});
+
+describe('the automatic updates', () => {
+    const toggle = () =>
+        screen.findByRole<HTMLButtonElement>('switch', { name: 'Install system updates automatically' });
+
+    test('show in StrictMode, which mounts the page twice', async () => {
+        setup({ automatic: () => true, strict: true });
+
+        expect(await toggle()).toBeTruthy();
+    });
+
+    test('that are on cannot be switched off', async () => {
+        setup({ automatic: () => true });
+
+        const on = await toggle();
+
+        expect([on.getAttribute('aria-checked'), on.disabled]).toEqual(['true', true]);
+    });
+
+    test('that are off can be switched back on', async () => {
+        let enabled = false;
+        setup({ automatic: () => enabled, setAutomatic: () => (enabled = true) });
+
+        fireEvent.click(await toggle());
+
+        await waitFor(async () => expect((await toggle()).disabled).toBe(true));
+        expect(enabled).toBe(true);
+    });
+
+    test('a failed enable shows the device’s state again', async () => {
+        setup({
+            automatic: () => false,
+            setAutomatic: () => {
+                throw new ConnectError('config not saved', Code.Internal);
+            },
+        });
+
+        fireEvent.click(await toggle());
+
+        await waitFor(async () => expect((await toggle()).getAttribute('aria-checked')).toBe('false'));
+        expect((await toggle()).disabled).toBe(false);
+    });
+
+    test('an unknown state shows no switch rather than a false Off', async () => {
+        setup({
+            automatic: () => {
+                throw new ConnectError('unreachable', Code.Unavailable);
+            },
+        });
+
+        expect(await screen.findByText('Whether the Deck updates itself is unknown.')).toBeTruthy();
+        expect(screen.queryByRole('switch')).toBeNull();
+    });
+});

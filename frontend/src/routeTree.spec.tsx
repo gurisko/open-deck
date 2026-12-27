@@ -75,6 +75,7 @@ describe('route tree', () => {
         ['/settings/accounts/new', 'New account'],
         ['/settings/network', 'Network'],
         ['/settings/network/join', 'Join a network'],
+        ['/settings/updates', 'Updates'],
     ])('%s shows the page titled %s', async (path, title) => {
         await signIn();
 
@@ -82,13 +83,6 @@ describe('route tree', () => {
 
         expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
     });
-
-    test.each([['/settings/updates', 'legacy-settings-updates']])(
-        '%s keeps today’s page until its own is built',
-        (path, id) => {
-            expect(leafId(path)).toBe(id);
-        },
-    );
 
     test.each(['/settings/bogus', '/widgets/clock/extra', '/nowhere'])('%s is not found', path => {
         expect(leafId(path)).toBe('not-found');

@@ -18,7 +18,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import type { Component, SyntheticEvent, UIEvent as ReactUIEvent, FocusEvent as ReactFocusEvent } from 'react';
+import type { Component, SyntheticEvent, UIEvent as ReactUIEvent } from 'react';
 
 export { HelmetProvider, Helmet } from '@dr.pogodin/react-helmet';
 
@@ -47,16 +47,6 @@ export function stopEventPropagation(e: SyntheticEvent | Event) {
 export function blockEvent(e: SyntheticEvent | Event) {
     e.preventDefault();
     e.stopPropagation();
-}
-
-export function selfSelect<El extends HTMLInputElement | HTMLTextAreaElement>(e: FocusEvent | ReactFocusEvent<El>) {
-    // Being a purely cosmetic function,
-    // we don't want cause more harm than good
-    try {
-        (e.target as Maybe<El>)?.select();
-    } catch (e) {
-        console.warn('selfSelect caused an error', e);
-    }
 }
 
 export function resizeInput(e: HTMLInputElement, extraSpace?: number) {

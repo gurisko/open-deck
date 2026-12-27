@@ -13,7 +13,6 @@ import PageLogin from './pages/auth/Login';
 import { PageHome } from './pages/placeholders';
 import PageAlarm from './pages/alarms/AlarmEdit';
 import PageAlarms from './pages/alarms/AlarmList';
-import { LegacyUpdates } from './pages/legacy';
 import PageSceneAddWidget from './pages/scenes/SceneAddWidget';
 import PageScene from './pages/scenes/SceneDetail';
 import PageScenes from './pages/scenes/SceneList';
@@ -23,6 +22,7 @@ import PageSettingsAccount from './pages/settings/SettingsAccount';
 import PageSettingsAccounts from './pages/settings/SettingsAccounts';
 import PageSettingsNetwork from './pages/settings/SettingsNetwork';
 import PageSettingsNetworkJoin from './pages/settings/SettingsNetworkJoin';
+import PageSettingsUpdates from './pages/settings/SettingsUpdates';
 import PageSettingsDevice from './pages/settings/SettingsDevice';
 import PageSettingsDisplay from './pages/settings/SettingsDisplay';
 import PageSettingsIndex from './pages/settings/SettingsIndex';
@@ -79,7 +79,7 @@ export const routes: RouteObject[] = [
                     { path: 'settings/accounts', Component: PageSettingsAccounts },
                     { path: 'settings/accounts/new', Component: PageSettingsAccount },
                     { path: 'settings/accounts/:id', Component: PageSettingsAccount },
-                    { id: 'legacy-settings-updates', path: 'settings/updates', Component: LegacyUpdates },
+                    { path: 'settings/updates', Component: PageSettingsUpdates },
                     { path: 'settings/device', Component: PageSettingsDevice },
                 ],
             },

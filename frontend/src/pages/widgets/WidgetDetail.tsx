@@ -14,7 +14,7 @@ import { sceneLabel, sceneWidgets, widgetCell } from '@/lib/scenes';
 import { getTimestamp } from '@/lib/time';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
-import { UpgradeStepper } from '@/pages/workspace/Settings/components/SectionUpgrade/UpgradeStepper';
+import { UpgradeStepper } from '../settings/UpgradeStepper';
 import { usePageTitles } from '../titles';
 import { type UpdateProgress, updateWidget } from './update';
 import { hasUpdate } from './widgets';

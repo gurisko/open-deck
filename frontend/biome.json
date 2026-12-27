@@ -58,8 +58,6 @@
                                     "Checkbox",
                                     "ComboBox",
                                     "CopyButton",
-                                    "DataTable",
-                                    "DataTableSkeleton",
                                     "Dropdown",
                                     "FileUploader",
                                     "InlineLoading",
@@ -73,7 +71,6 @@
                                     "ProgressStep",
                                     "Section",
                                     "Slider",
-                                    "Tabs",
                                     "Toggle",
                                     "Tooltip"
                                 ]

@@ -1,0 +1,75 @@
+// Copyright (C) 2026  Braiins Forge s.r.o.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// Braiins Systems s.r.o. and Braiins Forge s.r.o. each reserve the right
+// to grant any party a license to this program, or any part thereof,
+// under any terms, and such a grant shall be considered distinct from
+// the grant above.
+
+import { useIntl } from 'react-intl';
+import { Tag } from '@carbon/react';
+
+import type * as pb from '@/proto';
+import { Markdown } from '@/components';
+import css from './PackageChanges.scss';
+
+// Like kinds cluster by category, uncategorized last, ties broken by name.
+function sortPackageChanges(changes: pb.PackageChange[]): pb.PackageChange[] {
+    return changes.toSorted(
+        (a, b) => (a.category ?? '￿').localeCompare(b.category ?? '￿') || a.name.localeCompare(b.name),
+    );
+}
+
+export interface PackageChangesProps {
+    label: string;
+    changes: pb.PackageChange[];
+}
+
+/** The packages an update changes, each with its versions and its changelog when it has one, stacked to fit a phone. */
+export function PackageChanges({ label, changes }: PackageChangesProps) {
+    const { formatMessage } = useIntl();
+
+    // A missing `from` is a fresh install and a missing `to` a removal, neither a muted "no data".
+    const newLabel = <span className={css.operation} children={formatMessage({ defaultMessage: 'new' })} />;
+    const removedLabel = <span className={css.operation} children={formatMessage({ defaultMessage: 'removed' })} />;
+
+    return (
+        <ul aria-label={label} className={css.root}>
+            {sortPackageChanges(changes).map(change => (
+                <li key={change.name} className={css.item}>
+                    <div className={css.head}>
+                        <span className={css.name} children={change.name} />
+                        {change.category ? <Tag size="sm" type="cool-gray" children={change.category} /> : null}
+                    </div>
+                    <div className={css.versions}>
+                        {change.versionFrom ?? newLabel} → {change.versionTo ?? removedLabel}
+                    </div>
+                    {change.changelog ? (
+                        <details className={css.changelog}>
+                            <summary
+                                children={formatMessage({
+                                    defaultMessage: 'What’s new',
+                                    description:
+                                        'Opens the changelog of one package in the list of an update’s changes',
+                                })}
+                            />
+                            <Markdown source={change.changelog} />
+                        </details>
+                    ) : null}
+                </li>
+            ))}
+        </ul>
+    );
+}

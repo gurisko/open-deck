@@ -18,7 +18,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import { useState, useLayoutEffect, useMemo, type RefObject, useRef } from 'react';
+import { useState, useLayoutEffect, useMemo, type RefObject } from 'react';
 import { throttle } from 'es-toolkit';
 
 type Ref = RefObject<null | HTMLElement>;
@@ -74,12 +74,4 @@ export function useSize(target: Ref, throttleMs?: number): undefined | Rect {
 export function useSizeSelector<R>(target: Ref, selector: (size: undefined | Rect) => R): R {
     const size = useSize(target);
     return selector(size);
-}
-
-export function Sized<Element extends HTMLElement>(props: {
-    render(ref: RefObject<null | Element>, size: undefined | Rect): ReactNode;
-}) {
-    const ref = useRef<null | Element>(null);
-    const size = useSize(ref);
-    return props.render(ref, size);
 }

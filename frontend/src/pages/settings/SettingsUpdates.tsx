@@ -1,0 +1,729 @@
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
+import { Renew, Restart, Upgrade } from '@carbon/icons-react';
+
+import {
+    Button,
+    Facts,
+    InlineLoading,
+    InlineNotification,
+    Markdown,
+    Overlay,
+    Section,
+    Tick,
+    Toggle,
+} from '@/components';
+import AppContext from '@/context';
+import { unloadGuard } from '@/lib/dom';
+import { formatBytes, formatDuration } from '@/lib/format';
+import { getTimestamp } from '@/lib/time';
+import { assertUnreachable } from '@/lib/ts';
+import { toast } from '@/lib/toast';
+import * as pb from '@/proto';
+import { useStore } from '@/store';
+import { usePageTitles } from '../titles';
+import { runWidgetUpdate, type UpdateProgress } from '../widgets/update';
+import { PackageChanges } from './PackageChanges';
+import { LoadedSettingsPage } from './SettingsPage';
+import { type RunView, runSystemUpgrade, UpgradeEndedEarly } from './systemUpgrade';
+import { UpgradeStepper } from './UpgradeStepper';
+import { releaseOf } from './versions';
+
+import css from './SettingsUpdates.scss';
+
+type Scope = 'system' | 'widgets';
+
+type Check =
+    | { kind: 'idle' }
+    | { kind: 'checking' }
+    | { kind: 'up-to-date' }
+    | { kind: 'offer'; offer: pb.CheckForUpgradeResponse }
+    | { kind: 'failed'; reason: string };
+
+const IDLE: Check = { kind: 'idle' };
+
+const loadMetadata = (signal: AbortSignal) => pb.rpc.meta.getMetadata({}, { signal });
+
+// A rebuilt package keeps its version: the update still installs it, but only a moved version is worth a row.
+const movedVersions = (offer: pb.CheckForUpgradeResponse) =>
+    offer.packages?.changes.filter(x => x.versionFrom !== x.versionTo) ?? [];
+
+export default function SettingsUpdates() {
+    const t = usePageTitles();
+    return (
+        <LoadedSettingsPage title={t.settingsUpdates} load={loadMetadata}>
+            {metadata => <Updates loaded={metadata} />}
+        </LoadedSettingsPage>
+    );
+}
+
+function Updates({ loaded }: { loaded: pb.Metadata }) {
+    const { formatMessage } = useIntl();
+    const [metadata, setMetadata] = useState(loaded);
+    const [checks, setChecks] = useState<Record<Scope, Check>>({ system: IDLE, widgets: IDLE });
+    const [running, setRunning] = useState<null | Scope>(null);
+    const checking = useRef<null | AbortController>(null);
+    useEffect(() => () => checking.current?.abort(), []);
+
+    // A check prepares the one upgrade the device holds, replacing the other scope's offer.
+    const check = useCallback(
+        async (scope: Scope) => {
+            checking.current?.abort();
+            const controller = new AbortController();
+            checking.current = controller;
+            setChecks({ system: IDLE, widgets: IDLE, [scope]: { kind: 'checking' } });
+            let result: Check;
+            try {
+                const offer = await pb.rpc.upgrade.checkForUpgrade(
+                    { scope: scope === 'system' ? pb.UpgradeScope.SYSTEM : pb.UpgradeScope.WIDGETS },
+                    { signal: controller.signal },
+                );
+                result = offer.upgradeId == null ? { kind: 'up-to-date' } : { kind: 'offer', offer };
+            } catch ($) {
+                if (pb.abort.is($)) return;
+                result = {
+                    kind: 'failed',
+                    reason: pb.collectAllErrorsAsFormattedList(
+                        $,
+                        formatMessage({
+                            defaultMessage: 'The Deck could not check for updates.',
+                            description: 'Notice when checking for system or widget updates failed',
+                        }),
+                    ),
+                };
+            }
+            setChecks(current => ({ ...current, [scope]: result }));
+        },
+        [formatMessage],
+    );
+
+    // The packages build on disk changed with the update, so none shows until it is read again.
+    const refreshMetadata = async () => {
+        setMetadata(current => ({ ...current, packagesVersion: undefined }));
+        try {
+            setMetadata(await pb.rpc.meta.getMetadata({}));
+        } catch ($) {
+            toast.error(
+                pb.collectAllErrorsAsFormattedList(
+                    $,
+                    formatMessage({
+                        defaultMessage: 'Failed to load the installed versions!',
+                        description:
+                            'Settings page error when the system and packages versions cannot be re-read after a packages update, such as with the device unreachable',
+                    }),
+                ),
+            );
+        }
+    };
+
+    return (
+        <>
+            <SystemSection
+                metadata={metadata}
+                check={checks.system}
+                busy={running === 'widgets'}
+                onCheck={() => void check('system')}
+                onRunning={on => setRunning(on ? 'system' : null)}
+                onUpdated={() => {
+                    void refreshMetadata();
+                    void check('system');
+                }}
+            />
+            <WidgetsSection
+                check={checks.widgets}
+                busy={running === 'system'}
+                onCheck={() => void check('widgets')}
+                onRunning={on => setRunning(on ? 'widgets' : null)}
+                onUpdated={() => void check('widgets')}
+            />
+            <AutomaticSection />
+        </>
+    );
+}
+
+interface ScopeProps {
+    check: Check;
+    // The other scope runs an update, which the device takes one at a time.
+    busy: boolean;
+    onCheck(): void;
+    onRunning(running: boolean): void;
+    onUpdated(): void;
+}
+
+function CheckState({ check, upToDate }: { check: Check; upToDate: string }) {
+    const { formatMessage } = useIntl();
+    switch (check.kind) {
+        case 'idle':
+        case 'offer':
+            return null;
+        case 'checking':
+            return (
+                <InlineLoading
+                    status="active"
+                    description={formatMessage({ defaultMessage: 'Checking for updates…' })}
+                />
+            );
+        case 'up-to-date':
+            return <InlineNotification kind="success" lowContrast stretch hideCloseButton title={upToDate} />;
+        case 'failed':
+            return <InlineNotification kind="error" lowContrast stretch hideCloseButton title={check.reason} />;
+        default:
+            return assertUnreachable(check, 'update check');
+    }
+}
+
+function SystemSection({
+    metadata,
+    check,
+    busy,
+    onCheck,
+    onRunning,
+    onUpdated,
+}: ScopeProps & { metadata: pb.Metadata }) {
+    const intl = useIntl();
+    const { formatMessage } = intl;
+    const { confirm } = useContext(AppContext);
+    const formats = useStore(x => x.formats);
+    const [view, setView] = useState<null | RunView>(null);
+    const [failure, setFailure] = useState<null | string>(null);
+    const run = useRef<null | AbortController>(null);
+    useEffect(() => () => run.current?.abort(), []);
+
+    const offer = check.kind === 'offer' ? check.offer : null;
+
+    const start = async (target: pb.CheckForUpgradeResponse) => {
+        // A double tap must not ask twice, nor start a second run that would abort the first.
+        if (run.current) return;
+        const controller = new AbortController();
+        run.current = controller;
+        const rebooting = target.firmware != null;
+        const sure = await confirm({
+            size: 'sm',
+            danger: rebooting,
+            title: formatMessage({
+                defaultMessage: 'Update the system?',
+                description: 'Title of the confirmation before a system update starts',
+            }),
+            message: rebooting
+                ? formatMessage({
+                      defaultMessage: 'The Deck restarts to finish, and is unavailable for a few minutes.',
+                      description: 'Confirmation before a system update that restarts the Deck',
+                  })
+                : formatMessage({
+                      defaultMessage: 'The Deck’s app may restart to finish.',
+                      description: 'Confirmation before a system update that may restart the Deck’s app',
+                  }),
+            confirmLabel: rebooting
+                ? formatMessage({
+                      defaultMessage: 'Update and restart',
+                      description: 'Button starting a system update that restarts the Deck',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Update',
+                      description: 'Button starting a system update',
+                  }),
+        });
+        if (!sure) {
+            run.current = null;
+            return;
+        }
+        setFailure(null);
+        onRunning(true);
+        // The update ends in a failure or a restart, and leaving the page in between would lose sight of it.
+        const release = unloadGuard.enable();
+        try {
+            const outcome = await runSystemUpgrade(target, controller.signal, setView);
+            if (outcome === 'packages-updated') {
+                toast.success(
+                    formatMessage({
+                        defaultMessage: 'The system is updated.',
+                        description: 'Toast once a system update finished without restarting the Deck',
+                    }),
+                );
+                onUpdated();
+            }
+            if (outcome === 'did-not-return') {
+                setFailure(
+                    formatMessage({
+                        defaultMessage:
+                            'The device did not come back online after the upgrade. It may still be restarting — reload the page to check.',
+                    }),
+                );
+            }
+        } catch ($) {
+            if (pb.abort.is($)) return;
+            setFailure(
+                $ instanceof UpgradeEndedEarly
+                    ? formatMessage({ defaultMessage: 'The upgrade ended unexpectedly.' })
+                    : pb.collectAllErrorsAsFormattedList(
+                          $,
+                          formatMessage({ defaultMessage: 'Failed to upgrade the system!' }),
+                      ),
+            );
+            onCheck();
+        } finally {
+            release();
+            run.current = null;
+            setView(null);
+            onRunning(false);
+        }
+    };
+
+    const size = offer ? (offer.firmware?.fileSizeBytes ?? 0n) + (offer.packages?.downloadSizeBytes ?? 0n) : 0n;
+    const moved = offer ? movedVersions(offer) : [];
+    const newRelease = offer?.firmware?.version ?? offer?.packages?.bmcVersion;
+
+    return (
+        <Section
+            title={formatMessage({
+                defaultMessage: 'System',
+                description: 'Heading above the Deck’s system version and its updates',
+            })}
+            actions={
+                offer && !view ? (
+                    <Button
+                        id="updates-system-start"
+                        icon={Upgrade}
+                        disabled={busy}
+                        onClick={() => void start(offer)}
+                        children={formatMessage({
+                            defaultMessage: 'Update the system',
+                            description: 'Button starting the system update that was found, after a confirmation',
+                        })}
+                    />
+                ) : (
+                    <Button
+                        id="updates-system-check"
+                        kind="tertiary"
+                        icon={Renew}
+                        disabled={busy || !!view || check.kind === 'checking'}
+                        onClick={onCheck}
+                        children={formatMessage({
+                            defaultMessage: 'Check for system updates',
+                            description: 'Button asking the update server whether a newer system exists',
+                        })}
+                    />
+                )
+            }
+        >
+            <Facts
+                items={[
+                    {
+                        term: formatMessage({
+                            defaultMessage: 'Version',
+                            description: 'Label of the release of the system the Deck runs, such as 26.07',
+                        }),
+                        value: releaseOf(metadata.version),
+                    },
+                ]}
+            />
+            <details className={css.details}>
+                <summary
+                    children={formatMessage({
+                        defaultMessage: 'Build details',
+                        description: 'Opens the full build ids of the Deck’s system, below its version',
+                    })}
+                />
+                <Facts
+                    items={[
+                        {
+                            term: formatMessage({
+                                defaultMessage: 'System build',
+                                description: 'Label of the full build id of the Deck’s firmware',
+                            }),
+                            value: metadata.version || pb.notAvailable(intl),
+                        },
+                        {
+                            term: formatMessage({
+                                defaultMessage: 'Packages build',
+                                description: 'Label of the full build id of the packages the Deck’s system runs',
+                            }),
+                            value: metadata.packagesVersion ?? pb.notAvailable(intl),
+                        },
+                    ]}
+                />
+            </details>
+            {failure ? <InlineNotification kind="error" lowContrast stretch hideCloseButton title={failure} /> : null}
+            <CheckState
+                check={check}
+                upToDate={formatMessage({
+                    defaultMessage: 'The system is up to date.',
+                    description: 'Notice when the update server offers no newer system',
+                })}
+            />
+            {offer && !view ? (
+                <>
+                    <InlineNotification
+                        kind="info"
+                        lowContrast
+                        stretch
+                        hideCloseButton
+                        title={
+                            newRelease
+                                ? formatMessage(
+                                      {
+                                          defaultMessage: 'System {version} is available.',
+                                          description:
+                                              'Notice of a system update; version is its release, such as 26.07',
+                                      },
+                                      { version: releaseOf(newRelease) },
+                                  )
+                                : formatMessage({
+                                      defaultMessage: 'A system update is available.',
+                                      description: 'Notice of a system update that names no release',
+                                  })
+                        }
+                    />
+                    {size > 0n ? (
+                        <Facts
+                            items={[
+                                {
+                                    term: formatMessage({
+                                        defaultMessage: 'Download size',
+                                        description: 'Label of how much a system update downloads',
+                                    }),
+                                    value: formatBytes(size, formats.number, formats.language),
+                                },
+                            ]}
+                        />
+                    ) : null}
+                    {moved.length ? (
+                        <PackageChanges
+                            label={formatMessage({
+                                defaultMessage: 'Packages the update changes',
+                                description: 'Screen-reader name of the list of packages a system update changes',
+                            })}
+                            changes={moved}
+                        />
+                    ) : null}
+                    <ReleaseNotes offer={offer} />
+                </>
+            ) : null}
+            <Overlay inPortal isOpen={!!view} children={view ? <RunOverlay view={view} /> : null} />
+        </Section>
+    );
+}
+
+function ReleaseNotes({ offer }: { offer: pb.CheckForUpgradeResponse }) {
+    const { formatMessage } = useIntl();
+    const { firmware, packages } = offer;
+    // The firmware's notes lead; an update of packages alone has the core's changelog.
+    const primary = firmware
+        ? { version: firmware.version, description: firmware.description }
+        : packages?.bmcChangelog
+          ? { version: packages.bmcVersion ?? '', description: packages.bmcChangelog }
+          : null;
+    if (!primary) return null;
+    const earlier = firmware?.previousReleases ?? [];
+    const note = ({ version, description }: { version: string; description: string }) => (
+        <div key={version} className={css.notes}>
+            <h3 children={releaseOf(version)} />
+            <Markdown container="div" source={description} />
+        </div>
+    );
+    return (
+        <>
+            {note(primary)}
+            {earlier.length ? (
+                <details className={css.details}>
+                    <summary
+                        children={formatMessage(
+                            {
+                                defaultMessage:
+                                    '{count, plural, one {{count} earlier release} other {{count} earlier releases}}',
+                                description: 'Opens the notes of the releases before the offered system update',
+                            },
+                            { count: earlier.length },
+                        )}
+                    />
+                    {earlier.map(note)}
+                </details>
+            ) : null}
+        </>
+    );
+}
+
+function RunOverlay({ view }: { view: RunView }) {
+    const intl = useIntl();
+    const { formatMessage } = intl;
+    if (view.kind === 'upgrading') {
+        return (
+            <div className={css.overlay}>
+                <h2
+                    className={css.overlayTitle}
+                    children={formatMessage({
+                        defaultMessage: 'Updating the system',
+                        description: 'Heading over the progress of a running system update',
+                    })}
+                />
+                <UpgradeStepper {...view.progress} />
+            </div>
+        );
+    }
+    const reboot = view.disruption !== pb.UpgradeDisruption.APP_RESTART;
+    return (
+        <div className={css.overlay}>
+            <h2 className={css.overlayTitle}>
+                <Restart size={32} className={css.restartIcon} />
+                <span
+                    children={
+                        reboot
+                            ? formatMessage({ defaultMessage: 'Braiins Deck is restarting…' })
+                            : formatMessage({ defaultMessage: 'Restarting…' })
+                    }
+                />
+            </h2>
+            <p>
+                {reboot ? (
+                    <FormattedMessage defaultMessage="Please wait for the device to restart." />
+                ) : (
+                    <FormattedMessage defaultMessage="Please wait for the app to restart." />
+                )}
+                <br />
+                <Tick
+                    intervalMs={1_000}
+                    render={() => (
+                        <FormattedMessage
+                            defaultMessage="Time elapsed: {time}"
+                            values={{ time: formatDuration(intl, Math.abs(getTimestamp() - view.startTime)) }}
+                        />
+                    )}
+                />
+            </p>
+        </div>
+    );
+}
+
+function WidgetsSection({ check, busy, onCheck, onRunning, onUpdated }: ScopeProps) {
+    const { formatMessage } = useIntl();
+    const [progress, setProgress] = useState<null | (UpdateProgress & { startTime: number })>(null);
+    const [failure, setFailure] = useState<null | string>(null);
+    const run = useRef<null | AbortController>(null);
+    useEffect(() => () => run.current?.abort(), []);
+
+    const offer = check.kind === 'offer' ? check.offer : null;
+    const moved = offer ? movedVersions(offer) : [];
+    const held = offer?.packages?.widgetsNeedSystemUpdate ?? [];
+
+    const start = async (upgradeId: string) => {
+        if (run.current) return;
+        const controller = new AbortController();
+        run.current = controller;
+        const startTime = getTimestamp();
+        setFailure(null);
+        setProgress({ packagePhase: null, download: null, startTime });
+        onRunning(true);
+        const release = unloadGuard.enable();
+        try {
+            await runWidgetUpdate(upgradeId, controller.signal, next => setProgress({ ...next, startTime }));
+            toast.success(
+                formatMessage({
+                    defaultMessage: 'The widgets are updated.',
+                    description: 'Toast once a widget update finished',
+                }),
+            );
+            onUpdated();
+        } catch ($) {
+            if (pb.abort.is($)) return;
+            setFailure(
+                pb.collectAllErrorsAsFormattedList(
+                    $,
+                    formatMessage({
+                        defaultMessage: 'The update did not finish.',
+                        description: 'Notice on a widget’s page when its update failed without saying why',
+                    }),
+                ),
+            );
+            onCheck();
+        } finally {
+            release();
+            run.current = null;
+            setProgress(null);
+            onRunning(false);
+        }
+    };
+
+    return (
+        <Section
+            title={formatMessage({
+                defaultMessage: 'Widgets',
+                description: 'Heading above the updates of the widgets the owner installed',
+            })}
+            actions={
+                offer?.upgradeId && !progress ? (
+                    <Button
+                        id="updates-widgets-start"
+                        icon={Upgrade}
+                        disabled={busy}
+                        onClick={() => offer.upgradeId && void start(offer.upgradeId)}
+                        children={formatMessage({
+                            defaultMessage: 'Update the widgets',
+                            description: 'Button installing the widget updates that were found',
+                        })}
+                    />
+                ) : (
+                    <Button
+                        id="updates-widgets-check"
+                        kind="tertiary"
+                        icon={Renew}
+                        disabled={busy || !!progress || check.kind === 'checking'}
+                        onClick={onCheck}
+                        children={formatMessage({
+                            defaultMessage: 'Check for widget updates',
+                            description:
+                                'Button asking the widget catalog whether newer versions of the installed widgets exist',
+                        })}
+                    />
+                )
+            }
+        >
+            <p
+                children={formatMessage({
+                    defaultMessage: 'The widgets you installed update apart from the system.',
+                    description: 'Text above the check for widget updates',
+                })}
+            />
+            {failure ? <InlineNotification kind="error" lowContrast stretch hideCloseButton title={failure} /> : null}
+            <CheckState
+                check={check}
+                upToDate={formatMessage({
+                    defaultMessage: 'The widgets are up to date.',
+                    description: 'Notice when the widget catalog offers no newer version of any installed widget',
+                })}
+            />
+            {offer && !progress ? (
+                <>
+                    <InlineNotification
+                        kind="info"
+                        lowContrast
+                        stretch
+                        hideCloseButton
+                        title={formatMessage(
+                            {
+                                defaultMessage:
+                                    '{count, plural, =0 {A widget update is available.} one {{count} widget update is available.} other {{count} widget updates are available.}}',
+                                description: 'Notice of widget updates; count is how many widgets get a new version',
+                            },
+                            { count: moved.length },
+                        )}
+                    />
+                    {moved.length ? (
+                        <PackageChanges
+                            label={formatMessage({
+                                defaultMessage: 'Widgets the update changes',
+                                description: 'Screen-reader name of the list of widgets an update changes',
+                            })}
+                            changes={moved}
+                        />
+                    ) : null}
+                    {held.length ? (
+                        <p
+                            children={formatMessage(
+                                {
+                                    defaultMessage: 'These need a system update first: {names}.',
+                                    description:
+                                        'Under the widget updates: widgets whose new version waits for a system update; names is a list of widget packages',
+                                },
+                                { names: held.join(', ') },
+                            )}
+                        />
+                    ) : null}
+                </>
+            ) : null}
+            {progress ? (
+                <UpgradeStepper
+                    shape="package"
+                    firmwarePhase={null}
+                    packagePhase={progress.packagePhase}
+                    download={progress.download}
+                    startTime={progress.startTime}
+                />
+            ) : null}
+        </Section>
+    );
+}
+
+type Automatic = { state: 'loading' } | { state: 'known'; enabled: boolean; saving: boolean } | { state: 'unknown' };
+
+/** Automatic system updates, which may be turned back on here but never off. */
+function AutomaticSection() {
+    const { formatMessage } = useIntl();
+    const [automatic, setAutomatic] = useState<Automatic>({ state: 'loading' });
+    const live = useRef<null | AbortController>(null);
+
+    const read = useCallback(
+        async (signal: AbortSignal) => {
+            try {
+                const { enabled } = await pb.rpc.upgrade.getAutoUpgrade({}, { signal });
+                setAutomatic({ state: 'known', enabled, saving: false });
+            } catch ($) {
+                if (pb.abort.is($)) return;
+                setAutomatic({ state: 'unknown' });
+                toast.error(
+                    pb.collectAllErrorsAsFormattedList(
+                        $,
+                        formatMessage({ defaultMessage: 'Failed to load automatic updates setting!' }),
+                    ),
+                );
+            }
+        },
+        [formatMessage],
+    );
+    useEffect(() => {
+        const controller = new AbortController();
+        live.current = controller;
+        void read(controller.signal);
+        return () => controller.abort();
+    }, [read]);
+
+    const enable = async () => {
+        const signal = live.current?.signal;
+        if (!signal) return;
+        setAutomatic({ state: 'known', enabled: true, saving: true });
+        try {
+            await pb.rpc.upgrade.setAutoUpgrade({ enabled: true }, { signal });
+            toast.success(formatMessage({ defaultMessage: 'Automatic updates enabled' }));
+        } catch ($) {
+            if (pb.abort.is($)) return;
+            toast.error(
+                pb.collectAllErrorsAsFormattedList(
+                    $,
+                    formatMessage({ defaultMessage: 'Failed to enable automatic updates!' }),
+                ),
+            );
+        }
+        await read(signal);
+    };
+
+    return (
+        <Section
+            title={formatMessage({
+                defaultMessage: 'Automatic updates',
+                description: 'Heading above the switch installing system updates without being asked',
+            })}
+        >
+            {automatic.state === 'known' ? (
+                <Toggle
+                    id="updates-automatic"
+                    labelText={formatMessage({
+                        defaultMessage: 'Install system updates automatically',
+                        description: 'Switch: the Deck installs system updates as they come out',
+                    })}
+                    toggled={automatic.enabled}
+                    // On is final here: only a developer turns it off, on the device itself.
+                    disabled={automatic.enabled || automatic.saving}
+                    onToggle={on => on && void enable()}
+                />
+            ) : null}
+            {automatic.state === 'loading' ? <InlineLoading status="active" /> : null}
+            {automatic.state === 'unknown' ? (
+                <p
+                    children={formatMessage({
+                        defaultMessage: 'Whether the Deck updates itself is unknown.',
+                        description: 'In place of the automatic updates switch when the device did not say its state',
+                    })}
+                />
+            ) : null}
+        </Section>
+    );
+}

@@ -1,6 +1,7 @@
 import { rstest } from '@rstest/core';
 import { render } from '@testing-library/react/pure';
 import { HelmetProvider } from '@dr.pogodin/react-helmet';
+import { StrictMode } from 'react';
 import { RawIntlProvider } from 'react-intl';
 import { createMemoryRouter, type RouteObject, RouterProvider, useLocation } from 'react-router';
 
@@ -57,18 +58,20 @@ export function Landed() {
  * Renders `routes` at `path` with what a page needs around it, answering confirmations with `answer`.
  * A list of paths is the history, the last one open.
  */
-export function renderAt(path: string | string[], routes: RouteObject[], answer = true) {
+export function renderAt(path: string | string[], routes: RouteObject[], answer = true, strict = false) {
     const confirm = rstest.fn(() => Promise.resolve(answer));
     const initialEntries = Array.isArray(path) ? path : [path];
     const router = createMemoryRouter(routes, { initialEntries, initialIndex: initialEntries.length - 1 });
-    render(
+    const app = (
         <HelmetProvider>
             <RawIntlProvider value={intlFor({ tag: 'en' })}>
                 <AppContext value={{ ...getAppContextDefault(), confirm }}>
                     <RouterProvider router={router} />
                 </AppContext>
             </RawIntlProvider>
-        </HelmetProvider>,
+        </HelmetProvider>
     );
+    // The app runs in StrictMode, whose second mount catches an effect that cannot run twice.
+    render(strict ? <StrictMode children={app} /> : app);
     return { confirm, router };
 }

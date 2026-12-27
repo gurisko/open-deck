@@ -23,9 +23,18 @@ export async function updateWidget(
         { signal },
     );
     if (offer.upgradeId == null) return 'up-to-date';
+    await runWidgetUpdate(offer.upgradeId, signal, onProgress);
+    return 'updated';
+}
 
+/** Runs the widgets-only update a check prepared as `upgradeId`, resolving once it finished. */
+export async function runWidgetUpdate(
+    upgradeId: string,
+    signal: AbortSignal,
+    onProgress: (progress: UpdateProgress) => void,
+): Promise<void> {
     let progress: UpdateProgress = { packagePhase: null, download: null };
-    for await (const { event } of pb.rpc.upgrade.startUpgrade({ upgradeId: offer.upgradeId }, { signal })) {
+    for await (const { event } of pb.rpc.upgrade.startUpgrade({ upgradeId }, { signal })) {
         switch (event.case) {
             case 'download':
                 progress = { ...progress, download: event.value };
@@ -34,7 +43,7 @@ export async function updateWidget(
                 progress = { packagePhase: event.value, download: null };
                 break;
             case 'finished':
-                return 'updated';
+                return;
             // A widgets-only update never moves the firmware.
             case 'firmwarePhase':
             case undefined:
