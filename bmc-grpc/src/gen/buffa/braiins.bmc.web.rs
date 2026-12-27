@@ -18756,6 +18756,10 @@ pub struct InstalledWidget {
     ///
     /// Field 9: `used_in_scenes`
     pub used_in_scenes: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
+    /// RemoveWidgetPackage would accept this package: a widget the user installed, not a built-in.
+    ///
+    /// Field 10: `removable`
+    pub removable: bool,
 }
 impl ::core::fmt::Debug for InstalledWidget {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
@@ -18769,6 +18773,7 @@ impl ::core::fmt::Debug for InstalledWidget {
             .field("builtin", &self.builtin)
             .field("needs_system_update", &self.needs_system_update)
             .field("used_in_scenes", &self.used_in_scenes)
+            .field("removable", &self.removable)
             .finish()
     }
 }
@@ -18848,6 +18853,9 @@ impl ::buffa::Message for InstalledWidget {
         for v in &self.used_in_scenes {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.removable {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         ::buffa::saturate_size(size)
     }
     fn write_to(
@@ -18883,6 +18891,9 @@ impl ::buffa::Message for InstalledWidget {
         }
         for v in &self.used_in_scenes {
             ::buffa::types::put_string_field(9u32, v, buf);
+        }
+        if self.removable {
+            ::buffa::types::put_bool_field(10u32, self.removable, buf);
         }
     }
     fn merge_field(
@@ -18971,6 +18982,13 @@ impl ::buffa::Message for InstalledWidget {
                 )?;
                 self.used_in_scenes.push(__elem);
             }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.removable = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, buf, ctx.depth())?;
             }
@@ -18987,6 +19005,7 @@ impl ::buffa::Message for InstalledWidget {
         self.builtin = false;
         self.needs_system_update = false;
         self.used_in_scenes.clear();
+        self.removable = false;
     }
 }
 #[derive(Clone, PartialEq, Default)]
@@ -56289,6 +56308,10 @@ pub mod __buffa {
             ///
             /// Field 9: `used_in_scenes`
             pub used_in_scenes: ::buffa::RepeatedView<'a, &'a str>,
+            /// RemoveWidgetPackage would accept this package: a widget the user installed, not a built-in.
+            ///
+            /// Field 10: `removable`
+            pub removable: bool,
         }
         impl<'a> ::buffa::MessageView<'a> for InstalledWidgetView<'a> {
             type Owned = super::super::InstalledWidget;
@@ -56386,6 +56409,13 @@ pub mod __buffa {
                             &mut cur,
                         )?;
                     }
+                    10u32 => {
+                        ::buffa::encoding::check_wire_type(
+                            tag,
+                            ::buffa::encoding::WireType::Varint,
+                        )?;
+                        view.removable = ::buffa::types::decode_bool(&mut cur)?;
+                    }
                     9u32 => {
                         ::buffa::encoding::check_wire_type(
                             tag,
@@ -56436,6 +56466,7 @@ pub mod __buffa {
                         .iter()
                         .map(|s| s.to_string())
                         .collect(),
+                    removable: self.removable,
                     ..::core::default::Default::default()
                 })
             }
@@ -56481,6 +56512,9 @@ pub mod __buffa {
                 for v in &self.used_in_scenes {
                     size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
                 }
+                if self.removable {
+                    size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+                }
                 ::buffa::saturate_size(size)
             }
             #[allow(clippy::needless_borrow)]
@@ -56517,6 +56551,9 @@ pub mod __buffa {
                 }
                 for v in &self.used_in_scenes {
                     ::buffa::types::put_string_field(9u32, v, buf);
+                }
+                if self.removable {
+                    ::buffa::types::put_bool_field(10u32, self.removable, buf);
                 }
             }
         }
@@ -56666,6 +56703,13 @@ pub mod __buffa {
             #[must_use]
             pub fn used_in_scenes(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
                 &self.0.reborrow().used_in_scenes
+            }
+            /// RemoveWidgetPackage would accept this package: a widget the user installed, not a built-in.
+            ///
+            /// Field 10: `removable`
+            #[must_use]
+            pub fn removable(&self) -> bool {
+                self.0.reborrow().removable
             }
         }
         impl ::core::convert::From<::buffa::OwnedView<InstalledWidgetView<'static>>>

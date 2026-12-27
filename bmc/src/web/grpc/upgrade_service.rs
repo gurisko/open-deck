@@ -217,9 +217,16 @@ where
             .list_installed_widgets()
             .await
             .or_status(&intl)?;
+        // The same list RemoveWidgetPackage checks, so the page offers no removal it refuses.
+        let removable = self
+            .system_upgrade
+            .removable_widget_packages()
+            .await
+            .or_status(&intl)?;
         let mut widgets = Vec::with_capacity(packages.len());
         for package in packages {
-            widgets.push(self.installed_widget(&intl, package).await);
+            let is_removable = removable.contains(&package.name);
+            widgets.push(self.installed_widget(&intl, package, is_removable).await);
         }
         Response::ok(ListInstalledWidgetsResponse {
             widgets,
@@ -264,6 +271,7 @@ where
         &self,
         intl: &Intl,
         package: InstalledWidgetPackage,
+        removable: bool,
     ) -> InstalledWidget {
         let loaded = self.scenes.installed_widget_info(&package.name);
         let uid = loaded
@@ -297,6 +305,7 @@ where
             builtin: package.builtin,
             needs_system_update: package.needs_system_update,
             used_in_scenes,
+            removable,
         }
     }
 }
