@@ -10,8 +10,6 @@ import { widgetKey } from './widgets';
 import { WidgetPicture } from './WidgetPicture';
 import { WidgetStatus } from './WidgetStatus';
 
-import css from './WidgetList.scss';
-
 const loadInstalled = (signal: AbortSignal) => pb.rpc.upgrade.listInstalledWidgets({}, { signal });
 
 export default function WidgetList() {
@@ -88,7 +86,6 @@ function WidgetSummary({ widget }: { widget: pb.InstalledWidget }) {
     return (
         <>
             <span
-                className={css.line}
                 children={formatMessage(
                     {
                         defaultMessage: 'Version {version}',
@@ -99,7 +96,6 @@ function WidgetSummary({ widget }: { widget: pb.InstalledWidget }) {
             />
             <WidgetStatus widget={widget} />
             <span
-                className={css.line}
                 children={formatMessage(
                     {
                         defaultMessage:

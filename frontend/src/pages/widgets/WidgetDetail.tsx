@@ -3,9 +3,9 @@ import { escape } from 'es-toolkit';
 import invariant from 'invariant';
 import { type IntlShape, useIntl } from 'react-intl';
 import { useNavigate, useParams } from 'react-router';
-import { TrashCan, Upgrade } from '@carbon/icons-react';
+import { Screen, TrashCan, Upgrade } from '@carbon/icons-react';
 
-import { Button, InlineNotification, LinkList, Loading, LoadError, Page, Section } from '@/components';
+import { Button, Empty, InlineNotification, LinkList, Loading, LoadError, Page, Section } from '@/components';
 import { URLS } from '@/constants';
 import AppContext from '@/context';
 import { unloadGuard } from '@/lib/dom';
@@ -375,8 +375,11 @@ function Placements({ widget, scenes }: { widget: pb.InstalledWidget; scenes: pb
                     }))}
                 />
             ) : (
-                <p
-                    children={formatMessage(
+                <Empty
+                    icon={Screen}
+                    iconSize={32}
+                    fullWidth
+                    message={formatMessage(
                         {
                             defaultMessage: '{name} is not on any scene yet.',
                             description: 'On a widget’s page when no scene, a screen the Deck cycles through, shows it',
@@ -395,7 +398,6 @@ function PlacementFacts({ scene, widget }: { scene: pb.Scene; widget: pb.Widget 
     return (
         <>
             <span
-                className={css.line}
                 children={
                     scene.kind.case === 'combined'
                         ? formatMessage(
@@ -414,7 +416,6 @@ function PlacementFacts({ scene, widget }: { scene: pb.Scene; widget: pb.Widget 
             />
             {scene.enabled ? null : (
                 <span
-                    className={css.line}
                     children={formatMessage({
                         defaultMessage: 'Turned off',
                         description: 'Under a widget’s settings link: its scene is left out of the cycle',

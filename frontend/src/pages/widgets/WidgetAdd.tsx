@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { escape } from 'es-toolkit';
 import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router';
-import { DocumentImport, Download } from '@carbon/icons-react';
+import { CheckmarkOutline, DocumentImport, Download } from '@carbon/icons-react';
 
-import { Button, InlineNotification, Loading, LoadError, Page, Section } from '@/components';
+import { Button, Empty, InlineNotification, Loading, LoadError, Page, Section } from '@/components';
 import { URLS } from '@/constants';
 import { useLoad } from '@/lib/react/hooks';
 import { toast } from '@/lib/toast';
@@ -81,9 +81,11 @@ function Catalog({ widgets }: { widgets: pb.InstallableWidget[] }) {
 
     if (!widgets.length) {
         return (
-            <p
-                className={css.text}
-                children={formatMessage({
+            <Empty
+                icon={CheckmarkOutline}
+                iconSize={32}
+                fullWidth
+                message={formatMessage({
                     defaultMessage: 'Every widget in the catalog is installed.',
                     description: 'In place of the widget catalog when the Deck has all it offers',
                 })}
