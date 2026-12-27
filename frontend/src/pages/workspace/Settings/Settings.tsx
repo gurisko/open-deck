@@ -21,9 +21,7 @@
 
 import { Component } from 'react';
 import { debounce, isEqual } from 'es-toolkit';
-import { Helmet } from '@dr.pogodin/react-helmet';
 import { type IntlShape, useIntl } from 'react-intl';
-import { type Location, useLocation } from 'react-router';
 import { Code, ConnectError } from '@connectrpc/connect';
 
 // Lib
@@ -32,20 +30,18 @@ import type { iField } from '@/lib/form';
 import { toast } from '@/lib/toast';
 import { assertUnreachable } from '@/lib/ts';
 import { getTimestamp, validateTime24 } from '@/lib/time';
-import { unloadGuard, downloadURL } from '@/lib/dom';
+import { unloadGuard } from '@/lib/dom';
 import { delay } from '@/lib/async';
 
 // App
 import * as pb from '@/proto';
 import type { Capabilities } from '@/lib/system';
 import { ledConfigurable, soundConfigurable, soundOrLightConfigurable } from '@/lib/capabilities';
-import { URLS } from '@/constants';
 import { store, useStore } from '@/store';
 import AppContext, { type AppContextType } from '@/context';
 
 // Components
 import {
-    SectionGeneral,
     SectionSecurity,
     SectionUpgrade,
     SectionDisplay,
@@ -53,23 +49,19 @@ import {
     type UpgradeFromFeedStatus,
 } from './components';
 import type { UpgradeShape, UpgradeStepperProps } from './components/SectionUpgrade/UpgradeStepper';
-import { InlineNotificationsGroup, Tabs, type TabsProps } from '@/components';
+import { InlineNotificationsGroup } from '@/components';
 
 // Styles
 import css from './Settings.scss';
 
 interface Props {
     intl: IntlShape;
-    location: Location;
     hasPassword: null | boolean;
     capabilities: Capabilities;
-    // Shows this one tab alone, with no tab strip and no hash.
-    pinnedTab?: Tab;
+    tab: Tab;
 }
 
-// The value is used in location hash, so be mindfull of that.
 export enum Tab {
-    general = 'general',
     display = 'display',
     soundAndLight = 'sound-and-light',
     security = 'security',
@@ -123,18 +115,12 @@ function getFieldStateDefault<T>(init?: {
 }
 
 interface State {
-    activeTab: Tab;
     // A failed read, until a read covering the same data answers
     loadErrors: Partial<Record<'systemInfo' | 'metadata', string[]>>;
 
     // Data that does not fit neatly into the form fields.
     data: {
         metadata: null | pb.Metadata;
-        timezones: ReadonlyArray<pb.Timezone>;
-        languages: ReadonlyArray<pb.LanguageInfo>;
-        // Tells a language the device no longer offers,
-        // which it leaves out, from one not yet read.
-        generalLoaded: boolean;
         upgradeInfo: null | pb.CheckForUpgradeResponse;
         displayNightmodeIntervalBackendValue: null | pb.TimeInterval;
     };
@@ -142,17 +128,6 @@ interface State {
     // Strictly just the FieldState objects to allow us
     // to abstract away a lot of the interactions and getters
     values: {
-        // General
-        timeFormat: FieldState<pb.TimeFormat>;
-        dateFormat: FieldState<pb.DateFormat>;
-        numberFormat: FieldState<pb.NumberFormat>;
-        // showSecondsStatusBar: LeafState<boolean>;
-        firstDayOfWeek: FieldState<pb.Weekday>;
-        temperatureUnit: FieldState<pb.TemperatureUnit>;
-        unitSystem: FieldState<pb.UnitSystem>;
-        timezone: FieldState<pb.Timezone>;
-        language: FieldState<string>;
-
         // Sound & Light
         volume: FieldState<pb.SoundVolume>;
         volumeNightmode: FieldState<pb.SoundVolume>;
@@ -190,29 +165,14 @@ function systemInfoAnswered(
 }
 
 const getInitialState = (): State => ({
-    activeTab: Tab.general,
     loadErrors: {},
 
     data: {
         metadata: null,
-        timezones: [],
-        languages: [],
-        generalLoaded: false,
         upgradeInfo: null,
         displayNightmodeIntervalBackendValue: null,
     },
     values: {
-        // General
-        timeFormat: getFieldStateDefault(),
-        dateFormat: getFieldStateDefault(),
-        numberFormat: getFieldStateDefault(),
-        // showSecondsStatusBar: getEmptyLeafState(),
-        firstDayOfWeek: getFieldStateDefault(),
-        temperatureUnit: getFieldStateDefault(),
-        unitSystem: getFieldStateDefault(),
-        timezone: getFieldStateDefault(),
-        language: getFieldStateDefault(),
-
         // Sound & Light
         volume: getFieldStateDefault(),
         volumeNightmode: getFieldStateDefault(),
@@ -236,9 +196,6 @@ const getInitialState = (): State => ({
 });
 
 const noop = (): void => {};
-
-// A reload request; the default 3 s takes it away before it is read.
-const LANGUAGE_RELOAD_TOAST_SECONDS = 10;
 
 // Exhaustive so a new proto phase forces a terminal/not-terminal decision here,
 // rather than silently mis-classifying the "stream closed = success" path.
@@ -273,45 +230,18 @@ class View extends Component<Props, State> {
 
     #releaseUnloadGuard?: () => void;
 
-    constructor(props: Props) {
-        super(props);
-        this.state = { ...getInitialState(), activeTab: props.pinnedTab ?? Tab.general };
-    }
+    readonly state = getInitialState();
 
     componentDidMount = () => this.#mount();
     componentWillUnmount = () => {
         this.#mount.cancel();
         pb.abort.all(this);
     };
-    #isTabAvailable = (tab: Tab): boolean => isTabAvailable(tab, this.props.capabilities);
 
-    #mount = debounce(() => {
-        this.#syncTabs();
-        void this.#fetchData();
-    }, 150);
-    #syncTabs = () => {
-        const { location, pinnedTab } = this.props;
-        if (pinnedTab) return;
-        const maybeTabHash = location.hash.slice(1);
-        const tab = Object.values(Tab).find(x => x === maybeTabHash);
-        if (tab !== undefined && this.#isTabAvailable(tab)) {
-            this.#tabChange(tab);
-            return;
-        }
-        this.#tabChange(Tab.general);
-        // General is already active, so #tabChange leaves the URL alone and the rejected hash would outlive it.
-        if (maybeTabHash) window.history.replaceState(null, '', `#${Tab.general}`);
-    };
+    #mount = debounce(() => void this.#fetchData(), 150);
     #fetchData = async (): Promise<void> => {
         const { capabilities } = this.props;
-        const q = [
-            this.#generalFetch(),
-            this.#fetchSystemInfo(),
-            this.#displayFetch(),
-            this.#upgradesFeedCheck(),
-            this.#upgradesAutoFetch(),
-        ];
-        if (store.state.i18n) q.push(this.#languagesFetch());
+        const q = [this.#fetchSystemInfo(), this.#displayFetch(), this.#upgradesFeedCheck(), this.#upgradesAutoFetch()];
         if (soundConfigurable(capabilities)) q.push(this.#soundFetch());
         if (ledConfigurable(capabilities)) q.push(this.#ledFetch());
         await Promise.allSettled(q);
@@ -324,22 +254,11 @@ class View extends Component<Props, State> {
         const rereads = this.#metadataRereads;
         try {
             const { signal } = this.fetchSystemInfoAbort.replace();
-            const [{ timezone }, { timezones }, metadata] = await Promise.all([
-                pb.rpc.sys.getTimezone({}, { signal }),
-                pb.rpc.sys.getTimezoneList({}, { signal }),
-                pb.rpc.meta.getMetadata({}, { signal }),
-            ]);
+            const metadata = await pb.rpc.meta.getMetadata({}, { signal });
             const reread = this.#metadataRereads !== rereads;
             this.setState(s => ({
                 loadErrors: systemInfoAnswered(s.loadErrors, reread),
-                data: { ...s.data, timezones, metadata: reread ? s.data.metadata : metadata },
-                values: {
-                    ...s.values,
-                    timezone: getFieldStateDefault({
-                        value: timezone,
-                        errors: s.values.timezone.errors,
-                    }),
-                },
+                data: { ...s.data, metadata: reread ? s.data.metadata : metadata },
             }));
         } catch ($) {
             if (pb.abort.is($)) return;
@@ -382,105 +301,6 @@ class View extends Component<Props, State> {
         }
     };
 
-    get #txt() {
-        const { formatMessage } = this.props.intl;
-        return {
-            title: formatMessage({ defaultMessage: 'Settings' }),
-        };
-    }
-
-    get #tabs(): TabsProps<Tab>['tabs'] {
-        const { formatMessage } = this.props.intl;
-        const tabs: TabsProps<Tab>['tabs'] = [
-            {
-                key: Tab.general,
-                label: formatMessage({ defaultMessage: 'General' }),
-            },
-            {
-                key: Tab.display,
-                label: formatMessage({ defaultMessage: 'Display' }),
-            },
-            {
-                key: Tab.soundAndLight,
-                label: formatMessage({ defaultMessage: 'Sound & Light' }),
-            },
-            {
-                key: Tab.security,
-                label: formatMessage({ defaultMessage: 'Security' }),
-            },
-            {
-                key: Tab.updates,
-                label: formatMessage({ defaultMessage: 'Upgrades' }),
-            },
-        ];
-        return tabs.filter(x => this.#isTabAvailable(x.key));
-    }
-    #tabChange = (tab: Tab): void => {
-        if (this.state.activeTab === tab) return;
-        this.setState({ activeTab: tab });
-        window.history.replaceState(null, '', `#${tab}`);
-    };
-
-    //
-    // General
-    //
-
-    // The store's read ignores this signal.
-    // It only tells whether this call is still
-    // the page's latest, so its outcome is the page's to show.
-    private generalFetchAbort = pb.abort.get();
-    #generalFetch = async (): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-        const { signal } = this.generalFetchAbort.replace();
-        try {
-            const d = await store.readGeneralSettings();
-            if (signal.aborted) return;
-            this.setState(s => ({
-                data: { ...s.data, generalLoaded: true },
-                values: {
-                    ...s.values,
-                    timeFormat: getFieldStateDefault({
-                        value: d.timeFormat,
-                        errors: s.values.timeFormat.errors,
-                    }),
-                    dateFormat: getFieldStateDefault({
-                        value: d.dateFormat,
-                        errors: s.values.dateFormat.errors,
-                    }),
-                    numberFormat: getFieldStateDefault({
-                        value: d.numberFormat,
-                        errors: s.values.numberFormat.errors,
-                    }),
-                    // showSecondsStatusBar: getFieldStateDefault({
-                    //     value: d.showSecondsStatusBar,
-                    //     errors: s.values.showSecondsStatusBar.errors,
-                    // }),
-                    firstDayOfWeek: getFieldStateDefault({
-                        value: d.firstDayOfWeek,
-                        errors: s.values.firstDayOfWeek.errors,
-                    }),
-                    temperatureUnit: getFieldStateDefault({
-                        value: d.temperatureUnit,
-                        errors: s.values.temperatureUnit.errors,
-                    }),
-                    unitSystem: getFieldStateDefault({
-                        value: d.unitSystem,
-                        errors: s.values.unitSystem.errors,
-                    }),
-                    language: getFieldStateDefault({
-                        value: d.language,
-                        errors: s.values.language.errors,
-                    }),
-                },
-            }));
-        } catch ($) {
-            if (pb.abort.is($) || signal.aborted) return;
-
-            const fallback = formatMessage({ defaultMessage: 'Failed to load general settings!' });
-            toast.error(pb.collectAllErrorsAsFormattedList($, fallback));
-        }
-    };
-
     #setField = <Field extends keyof State['values']>(
         field: Field,
         value: ValueOrPatcher<State['values'][Field]>,
@@ -517,356 +337,6 @@ class View extends Component<Props, State> {
             extra,
         );
     }
-
-    private generalSetTimezoneAbort = pb.abort.get();
-    #generalSetTimezone = async (value: pb.Timezone): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-        const { timezone } = this.state.values;
-
-        // No sense in moving ahead if we don't yet know
-        // the current timezone or if it's already set.
-        if (timezone.value == null || value.id === timezone.value?.id) return;
-
-        try {
-            // Optimistic update & saving flag
-            await this.#setField('timezone', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            const { signal } = this.generalSetTimezoneAbort.replace();
-            await pb.rpc.sys.setTimezone({ id: value.id }, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'Timezone changed' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            const errors = pb.collectAllErrors(
-                $,
-                formatMessage({
-                    defaultMessage: 'Failed to save the timezone!',
-                    description:
-                        'Settings timezone field error when saving it fails, such as with the device unreachable',
-                }),
-            );
-            void this.#setFieldAttr('timezone', 'errors', errors);
-        } finally {
-            await this.#fetchSystemInfo();
-            void this.#setField('timezone', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    };
-
-    private generalSetTimeFormatAbort = pb.abort.get();
-    #generalSetTimeFormat = async (value: pb.TimeFormat): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('timeFormat', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            const { signal } = this.generalSetTimeFormatAbort.replace();
-            await pb.rpc.config.setTimeFormat({ timeFormat: value }, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'Time format changed' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            const fallback = formatMessage({ defaultMessage: 'Failed to save SecondsInStatusbar' });
-            const error = pb.collectAllErrorsAsFormattedList($, fallback);
-            void this.#setFieldAttr('timeFormat', 'errors', [error]);
-        } finally {
-            // An aborted or dropped save may still have landed on the device.
-            await this.#generalFetch();
-            void this.#setField('timeFormat', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    };
-
-    // private generalSetSecondsInStatusbarAbort = pb.abort.get();
-    // #generalSetSecondsInStatusbar = async (value: boolean): Promise<void> => {
-    //     const { formatMessage } = this.props.intl;
-    //
-    //     try {
-    //         // Optimistic update & saving flag
-    //         this.#generalSetField('showSecondsStatusBar', s => ({ ...s, value, isSaving: true }));
-    //
-    //         // Submit
-    //         const { signal } = this.generalSetSecondsInStatusbarAbort.replace();
-    //         await pb.rpc.config.showSecondsInStatusBar({ value }, { signal });
-    //
-    //         toast.success(formatMessage({ defaultMessage: 'Seconds in status bar changed' }));
-    //     } catch ($) {
-    //         if (pb.abort.is($)) return;
-    //
-    //         let message = pb.collectAllErrorsAsFormattedList($);
-    //         message ||= formatMessage({ defaultMessage: 'Failed to save SecondsInStatusbar' });
-    //         toast.error(message, 'general-set-seconds-in-statusbar');
-    //     } finally {
-    //         await this.#fetchSystemInfo();
-    //         this.#generalSetField('showSecondsStatusBar', s => getEmptyLeafState(s.value));
-    //     }
-    // };
-
-    private generalSetDateFormatAbort = pb.abort.get();
-    #generalSetDateFormat = async (value: pb.DateFormat): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('dateFormat', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            const { signal } = this.generalSetDateFormatAbort.replace();
-            await pb.rpc.config.setDateFormat({ dateFormat: value }, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'Date format changed' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            toast.error(
-                pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Failed to save DateFormat' })),
-            );
-        } finally {
-            // An aborted or dropped save may still have landed on the device.
-            await this.#generalFetch();
-            void this.#setField('dateFormat', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    };
-
-    private languagesFetchAbort = pb.abort.get();
-    #languagesFetch = async (): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-        try {
-            const { signal } = this.languagesFetchAbort.replace();
-            const { languages } = await pb.rpc.language.listLanguages({}, { signal });
-            this.setState(s => ({ data: { ...s.data, languages } }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            const fallback = formatMessage({
-                defaultMessage: 'Failed to load the languages',
-                description: 'Settings error toast when the device does not list the languages it offers',
-            });
-            toast.error(pb.collectAllErrorsAsFormattedList($, fallback));
-        }
-    };
-
-    private generalSetLanguageAbort = pb.abort.get();
-    #generalSetLanguage = async (value: string): Promise<void> => {
-        try {
-            void this.#setField('language', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            const { signal } = this.generalSetLanguageAbort.replace();
-            const spoken = await store.setLanguage(value, signal);
-            if (signal.aborted) return;
-            if (!spoken) {
-                toast.error(
-                    this.props.intl.formatMessage({
-                        defaultMessage: 'Language saved; reload the page to see it',
-                        description:
-                            'Settings error toast when the device saved the new language but the page could not load its translation; the page stays in its current language until reloaded',
-                    }),
-                    { duration: LANGUAGE_RELOAD_TOAST_SECONDS },
-                );
-                return;
-            }
-
-            // The store's, already in the language just chosen;
-            // the props' is still the previous one.
-            const { formatMessage } = store.intl();
-            toast.success(
-                formatMessage({
-                    defaultMessage: 'Language changed',
-                    description:
-                        'Settings toast after the device language is saved, worded in the language just chosen',
-                }),
-            );
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            const { formatMessage } = this.props.intl;
-            const fallback = formatMessage({
-                defaultMessage: 'Failed to save the language',
-                description: 'Settings error toast when saving the device language fails',
-            });
-            toast.error(pb.collectAllErrorsAsFormattedList($, fallback));
-        } finally {
-            await this.#generalFetch();
-            void this.#setField('language', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    };
-
-    private generalSetFirsWeekDayAbort = pb.abort.get();
-    #generalSetFirsWeekDay = async (value: pb.Weekday): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('firstDayOfWeek', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            const { signal } = this.generalSetFirsWeekDayAbort.replace();
-            await pb.rpc.config.setFirstDayOfWeek({ firstDayOfWeek: value }, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'First day of the week changed' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            toast.error(
-                pb.collectAllErrorsAsFormattedList(
-                    $,
-                    formatMessage({ defaultMessage: 'Failed to save firs week day' }),
-                ),
-            );
-        } finally {
-            // An aborted or dropped save may still have landed on the device.
-            await this.#generalFetch();
-            void this.#setField('firstDayOfWeek', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    };
-
-    private generalSetTemperatureUnitsAbort = pb.abort.get();
-    #generalSetTemperatureUnits = async (value: pb.TemperatureUnit): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('temperatureUnit', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            const { signal } = this.generalSetTemperatureUnitsAbort.replace();
-            await pb.rpc.config.setTemperatureUnit({ temperatureUnit: value }, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'Temperature units changed' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            const fallback = formatMessage({ defaultMessage: 'Failed to save TemperatureUnits' });
-            toast.error(pb.collectAllErrorsAsFormattedList($, fallback), { id: 'general-set-temperature-units' });
-        } finally {
-            await this.#generalFetch();
-            void this.#setField('temperatureUnit', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    };
-
-    private generalSetUnitSystemAbort = pb.abort.get();
-    #generalSetUnitSystem = async (value: pb.UnitSystem): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('unitSystem', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            const { signal } = this.generalSetUnitSystemAbort.replace();
-            await pb.rpc.config.setUnitSystem({ unitSystem: value }, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'Unit system changed' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            const fallback = formatMessage({ defaultMessage: 'Failed to save unit system' });
-            toast.error(pb.collectAllErrorsAsFormattedList($, fallback), { id: 'general-set-unit-system' });
-        } finally {
-            await this.#generalFetch();
-            void this.#setField('unitSystem', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    };
-
-    private generalSetNumberFormatAbort = pb.abort.get();
-    #generalSetNumberFormat = async (value: pb.NumberFormat): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('numberFormat', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            const { signal } = this.generalSetNumberFormatAbort.replace();
-            await pb.rpc.config.setNumberFormat({ numberFormat: value }, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'Number format changed' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            toast.error(
-                pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Failed to save NumberFormat' })),
-            );
-        } finally {
-            // An aborted or dropped save may still have landed on the device.
-            await this.#generalFetch();
-            void this.#setField('numberFormat', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    };
-
-    #generalFactoryReset = async (): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            await pb.rpc.sys.factoryReset({});
-            toast.success(formatMessage({ defaultMessage: 'Factory reset complete' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-            toast.error(pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Unknown error!' })));
-        }
-    };
-    #generalSystemReboot = async (): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            await pb.rpc.sys.reboot({});
-            toast.success(formatMessage({ defaultMessage: 'System reboot triggered' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            toast.error(pb.collectAllErrorsAsFormattedList($, formatMessage({ defaultMessage: 'Unknown error!' })));
-        }
-    };
-
-    #generalDownloadSupportArchive = (): void => {
-        downloadURL(URLS.api.supportArchive);
-    };
-
-    #generalRender = (): ReactNode => {
-        const {
-            data,
-            values: {
-                timeFormat,
-                dateFormat,
-                numberFormat,
-                firstDayOfWeek,
-                temperatureUnit,
-                unitSystem,
-                // showSecondsStatusBar,
-                timezone,
-                language,
-            },
-        } = this.state;
-
-        return (
-            <SectionGeneral
-                timeFormat={this.#getFieldStruct(timeFormat, this.#generalSetTimeFormat)}
-                // secondsInStatusbar={this.#generalGetFieldStruct(showSecondsStatusBar, this.#generalSetSecondsInStatusbar)}
-
-                // Regional
-                timezone={this.#getFieldStruct(timezone, this.#generalSetTimezone, { items: data.timezones })}
-                language={
-                    store.state.i18n
-                        ? this.#getFieldStruct(language, this.#generalSetLanguage, {
-                              items: data.languages,
-                              unavailable: data.generalLoaded && data.languages.length > 0 && language.value == null,
-                          })
-                        : null
-                }
-                dateFormat={this.#getFieldStruct(dateFormat, this.#generalSetDateFormat)}
-                firstWeekDay={this.#getFieldStruct(firstDayOfWeek, this.#generalSetFirsWeekDay)}
-                temperatureUnits={this.#getFieldStruct(temperatureUnit, this.#generalSetTemperatureUnits)}
-                unitSystem={this.#getFieldStruct(unitSystem, this.#generalSetUnitSystem)}
-                numberFormat={this.#getFieldStruct(numberFormat, this.#generalSetNumberFormat)}
-                // System actions
-                onFactoryReset={this.#generalFactoryReset}
-                onSystemReboot={this.#generalSystemReboot}
-                onDownloadSupportArchive={this.#generalDownloadSupportArchive}
-            />
-        );
-    };
 
     //
     // Display
@@ -1800,16 +1270,11 @@ class View extends Component<Props, State> {
     };
 
     render() {
-        const { activeTab, loadErrors } = this.state;
-        const { title } = this.#txt;
-        const errors = Object.values(loadErrors).flatMap(list => list ?? []);
+        const { tab } = this.props;
+        const errors = Object.values(this.state.loadErrors).flatMap(list => list ?? []);
 
         let content: ReactNode;
-        switch (activeTab) {
-            case Tab.general:
-                content = this.#generalRender();
-                break;
-
+        switch (tab) {
             case Tab.display:
                 content = this.#displayRender();
                 break;
@@ -1827,18 +1292,11 @@ class View extends Component<Props, State> {
                 break;
 
             default:
-                assertUnreachable(activeTab, 'settings: active tab');
+                assertUnreachable(tab, 'settings: tab');
         }
 
         return (
             <div className={css.root}>
-                {this.props.pinnedTab ? null : (
-                    <>
-                        <Helmet title={title} />
-                        <h1 className={css.title} children={title} />
-                        <Tabs tabs={this.#tabs} activeTab={activeTab} onChange={this.#tabChange} className={css.tabs} />
-                    </>
-                )}
                 <InlineNotificationsGroup
                     kind="error"
                     items={errors}
@@ -1852,12 +1310,9 @@ class View extends Component<Props, State> {
     }
 }
 
-export default function Settings({ tab }: { tab?: Tab }) {
+export default function Settings({ tab }: { tab: Tab }) {
     const intl = useIntl();
-    const location = useLocation();
     const hasPassword = useStore(x => x.state.sessionInfo.hasPassword);
     const capabilities = useStore(x => x.state.hardwareCapabilities);
-    return (
-        <View intl={intl} location={location} hasPassword={hasPassword} capabilities={capabilities} pinnedTab={tab} />
-    );
+    return <View intl={intl} hasPassword={hasPassword} capabilities={capabilities} tab={tab} />;
 }

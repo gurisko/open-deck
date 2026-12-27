@@ -25,11 +25,11 @@ import { type IntlShape, RawIntlProvider } from 'react-intl';
 import { HelmetProvider } from '@dr.pogodin/react-helmet';
 import { ConnectError, Code } from '@connectrpc/connect';
 
-import Settings from './Settings';
+import Settings, { type Tab } from './Settings';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import { store } from '@/store';
-import { deckCapabilities, deckSystemWire } from '@/lib/capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 import { Toaster, toast } from '@/lib/toast';
 import AppContext, { getAppContextDefault } from '@/context';
 import type { ServiceMocks } from '@/lib/proto';
@@ -57,7 +57,6 @@ let baselineInstanceId = 'instance-pre';
 let polledInstanceId = 'instance-pre';
 let instanceReads = 0;
 let metadataReads = 0;
-let timezoneReads = 0;
 let metadataFailsAfterFirstRead = false;
 // Reads after the first return `secondStamp` when set, after `secondReadDelay` ms.
 let secondStamp: string | null = null;
@@ -141,14 +140,6 @@ function installMocks(startUpgrade: StartUpgradeMock): void {
             return pb.create(pb.MetadataSchema, { version: '26.02', packagesVersion });
         },
     });
-    const prague = pb.create(pb.TimezoneSchema, { id: 'Europe/Prague', label: 'Prague', offset: '+02:00' });
-    registerMocks(pb.services.SystemService, {
-        getTimezone: () => {
-            timezoneReads += 1;
-            return { timezone: prague };
-        },
-        getTimezoneList: () => ({ timezones: [prague] }),
-    });
 }
 
 // `page: false` leaves the page but keeps this Toaster; a remounted one shows no toast.
@@ -158,7 +149,7 @@ function pageTree(hash: string, page = true, intl: IntlShape = intlFor({ tag: 'e
             <RawIntlProvider value={intl}>
                 <AppContext.Provider value={appContext}>
                     <MemoryRouter initialEntries={[`/${hash}`]}>
-                        {page && <Settings />}
+                        {page && <Settings tab={hash.slice(1) as Tab} />}
                         <Toaster />
                     </MemoryRouter>
                 </AppContext.Provider>
@@ -186,7 +177,6 @@ afterEach(() => {
     polledInstanceId = 'instance-pre';
     instanceReads = 0;
     metadataReads = 0;
-    timezoneReads = 0;
     metadataFailsAfterFirstRead = false;
     secondStamp = null;
     secondReadDelay = 0;
@@ -258,9 +248,7 @@ describe('Settings upgrade stream terminal classification (BDK-559)', () => {
 
         // The installed stamp changed on disk when the generation activated;
         // without a re-fetch the page would keep showing the old one.
-        // The timezone is not re-read: that would discard an unsaved edit.
         expect(metadataReads).toBeGreaterThanOrEqual(2);
-        expect(timezoneReads).toBe(1);
     });
 
     // Activating the generation changed the stamp on disk, not the firmware.
@@ -645,30 +633,6 @@ describe('Settings upgrade package changes (BDK-1091)', () => {
     });
 });
 
-// The tab strip marks the active tab only through a CSS-module class,
-// which jsdom renders empty, so an open General tab is told by its first field set instead.
-const TAB_LABELS = ['General', 'Display', 'Sound & Light', 'Security', 'Upgrades'];
-const tabLabels = (): string[] =>
-    screen
-        .getAllByRole('button')
-        .map(x => x.textContent ?? '')
-        .filter(x => TAB_LABELS.includes(x));
-const generalTabOpen = (): boolean => screen.queryByText('Time & Date') !== null;
-
-describe('Settings tabs', () => {
-    test('shows every tab and follows the hash', async () => {
-        rstest.useFakeTimers();
-        store.setHardwareCapabilities(deckCapabilities());
-
-        renderPage('#updates');
-        await advance(300);
-
-        expect(tabLabels()).toEqual(TAB_LABELS);
-        expect(generalTabOpen()).toBe(false);
-        expect(window.location.hash).toBe('#updates');
-    });
-});
-
 function installSoundLightMocks() {
     const getSoundVolumeSettings = rstest.fn(() =>
         pb.create(pb.SoundVolumeSettingsResponseSchema, {
@@ -712,7 +676,6 @@ describe('Settings Sound & Light gating (BDK-794)', () => {
         renderPage('#sound-and-light');
         await advance(300);
 
-        expect(tabLabels()).toContain('Sound & Light');
         expect(soundControlsShown()).toBe(true);
         expect(ledControlsShown()).toBe(false);
         expect(rpc.getLedSettings).not.toHaveBeenCalled();
@@ -726,27 +689,10 @@ describe('Settings Sound & Light gating (BDK-794)', () => {
         renderPage('#sound-and-light');
         await advance(300);
 
-        expect(tabLabels()).toContain('Sound & Light');
         expect(soundControlsShown()).toBe(false);
         expect(ledControlsShown()).toBe(true);
         expect(rpc.getSoundVolumeSettings).not.toHaveBeenCalled();
         expect(rpc.getBootSoundSettings).not.toHaveBeenCalled();
-    });
-
-    test('neither output drops the tab, falls back to General and asks for nothing', async () => {
-        rstest.useFakeTimers();
-        store.setHardwareCapabilities(deckCapabilities({ soundSupported: false, ledSupported: false }));
-        const rpc = installSoundLightMocks();
-
-        renderPage('#sound-and-light');
-        await advance(300);
-
-        expect(tabLabels()).toEqual(['General', 'Display', 'Security', 'Upgrades']);
-        expect(generalTabOpen()).toBe(true);
-        expect(window.location.hash).toBe('#general');
-        expect(rpc.getSoundVolumeSettings).not.toHaveBeenCalled();
-        expect(rpc.getBootSoundSettings).not.toHaveBeenCalled();
-        expect(rpc.getLedSettings).not.toHaveBeenCalled();
     });
 });
 
@@ -890,379 +836,6 @@ describe('Settings automatic updates (BDK-926)', () => {
     });
 });
 
-describe('Settings formatting preferences', () => {
-    afterEach(() => {
-        rstest.restoreAllMocks();
-    });
-
-    const current = pb.create(pb.GeneralSettingsDataResponseSchema, {
-        timeFormat: pb.TimeFormat.TIME_FORMAT_24_HOUR,
-        dateFormat: pb.DateFormat.DD_MM_YYYY_DOT,
-        numberFormat: pb.NumberFormat.SPACE_GROUP_COMMA_DECIMAL,
-        firstDayOfWeek: pb.Weekday.MONDAY,
-        language: 'en-US',
-    });
-
-    async function pick(open: null | string, option: string): Promise<void> {
-        renderPage('#general');
-        await advance(300);
-        if (open) {
-            fireEvent.click(screen.getByText(open));
-            await advance(0);
-        }
-        fireEvent.click(screen.getByText(option));
-        await advance(300);
-    }
-
-    test.each([
-        ['time', 'setTimeFormat', null, '12-hour', { timeFormat: pb.TimeFormat.TIME_FORMAT_12_HOUR }],
-        ['date', 'setDateFormat', 'DD.MM.YYYY', 'M/D/YYYY', { dateFormat: pb.DateFormat.M_D_YYYY_SLASH }],
-        [
-            'Follow date',
-            'setDateFormat',
-            'DD.MM.YYYY',
-            'Follow the language',
-            { dateFormat: pb.DateFormat.FOLLOW_LANGUAGE },
-        ],
-        [
-            'number',
-            'setNumberFormat',
-            '1 234 567,89',
-            '1,234,567.89',
-            { numberFormat: pb.NumberFormat.COMMA_GROUP_DOT_DECIMAL },
-        ],
-        [
-            'Follow number',
-            'setNumberFormat',
-            '1 234 567,89',
-            'Follow the language',
-            { numberFormat: pb.NumberFormat.FOLLOW_LANGUAGE },
-        ],
-        ['first day', 'setFirstDayOfWeek', 'Monday', 'Sunday', { firstDayOfWeek: pb.Weekday.SUNDAY }],
-    ] as const)('a %s preference is read once again after its save', async (_case, setter, open, option, saved) => {
-        rstest.useFakeTimers();
-        Object.assign(window, { SYSTEM: { ...deckSystemWire(), i18n: true } });
-        store.boot();
-        Reflect.deleteProperty(window, 'SYSTEM');
-        const order: string[] = [];
-        let held = current;
-        let sent: unknown = null;
-        registerMocks(pb.services.ConfigurationService, {
-            getGeneralSettingsData: () => {
-                order.push('read');
-                return held;
-            },
-            [setter]: ({ req }: { req: unknown }) => {
-                order.push('save');
-                sent = req;
-                held = pb.create(pb.GeneralSettingsDataResponseSchema, { ...current, ...saved });
-                return {};
-            },
-        });
-
-        await pick(open, option);
-
-        expect(sent).toMatchObject(saved);
-        expect(order.slice(order.indexOf('save'))).toEqual(['save', 'read']);
-        expect(store.formats).toEqual({
-            date: held.dateFormat,
-            time: held.timeFormat,
-            number: held.numberFormat,
-            firstDay: held.firstDayOfWeek,
-            language: held.language,
-        });
-    });
-
-    test('a read that fails after the page is left raises no toast on the next page', async () => {
-        rstest.useFakeTimers();
-        Object.assign(window, { SYSTEM: deckSystemWire() });
-        store.boot();
-        Reflect.deleteProperty(window, 'SYSTEM');
-        rstest.spyOn(console, 'warn').mockImplementation(() => {});
-        const read = rstest
-            .spyOn(pb.rpc.config, 'getGeneralSettingsData')
-            .mockImplementation(
-                () =>
-                    new Promise((_, reject) =>
-                        setTimeout(() => reject(new ConnectError('unreachable', Code.Unavailable)), 1_000),
-                    ),
-            );
-        const view = render(pageTree('#general'));
-        // Past the page's debounced mount,
-        // so the read is on its way when the page is left.
-        await advance(300);
-        expect(read, 'the page has started its read').toHaveBeenCalled();
-
-        view.rerender(pageTree('#general', false));
-        await advance(2_000);
-
-        expect(screen.queryByText(/unreachable/)).toBeNull();
-    });
-
-    test('a page left before it starts loading reads nothing', async () => {
-        rstest.useFakeTimers();
-        Object.assign(window, { SYSTEM: deckSystemWire() });
-        store.boot();
-        Reflect.deleteProperty(window, 'SYSTEM');
-        const read = rstest.spyOn(pb.rpc.config, 'getGeneralSettingsData').mockResolvedValue(current);
-        const view = render(pageTree('#general'));
-        await advance(50);
-
-        view.rerender(pageTree('#general', false));
-        await advance(1_000);
-
-        expect(read).not.toHaveBeenCalled();
-    });
-
-    test('two saves whose reads back both fail report the failure once', async () => {
-        rstest.useFakeTimers();
-        Object.assign(window, { SYSTEM: deckSystemWire() });
-        store.boot();
-        Reflect.deleteProperty(window, 'SYSTEM');
-        let reads = 0;
-        rstest.spyOn(pb.rpc.config, 'getGeneralSettingsData').mockImplementation((_req, opts) => {
-            reads += 1;
-            if (reads === 1) return Promise.resolve(current);
-            return new Promise((_, reject) => {
-                const timer = setTimeout(() => reject(new ConnectError('unreachable', Code.Unavailable)), 500);
-                opts?.signal?.addEventListener('abort', () => {
-                    clearTimeout(timer);
-                    reject(opts.signal?.reason);
-                });
-            });
-        });
-        registerMocks(pb.services.ConfigurationService, {
-            setDateFormat: () => ({}),
-            setNumberFormat: () => ({}),
-        });
-        renderPage('#general');
-        await advance(300);
-
-        // The second save's read back overtakes the first's while it is still on its way.
-        fireEvent.click(screen.getByText('DD.MM.YYYY'));
-        await advance(0);
-        fireEvent.click(screen.getByText('M/D/YYYY'));
-        await advance(100);
-        fireEvent.click(screen.getByText('1 234 567,89'));
-        await advance(0);
-        fireEvent.click(screen.getByText('1,234,567.89'));
-        await advance(2_000);
-
-        expect(reads, 'each save read the settings back').toBe(3);
-        expect(screen.getAllByText(/unreachable/)).toHaveLength(1);
-    });
-
-    test('leaving the page while a save is read back still updates the formats, as the store owns the read', async () => {
-        rstest.useFakeTimers();
-        Object.assign(window, { SYSTEM: deckSystemWire() });
-        store.boot();
-        Reflect.deleteProperty(window, 'SYSTEM');
-        let held = current;
-        registerMocks(pb.services.ConfigurationService, {
-            getGeneralSettingsData: ({ conf }) => {
-                // Only the read after the save is slow,
-                // so the page can be left while it is on its way.
-                if (held !== current) conf({ delay: 1_000 });
-                return held;
-            },
-            setDateFormat: () => {
-                held = pb.create(pb.GeneralSettingsDataResponseSchema, {
-                    ...current,
-                    dateFormat: pb.DateFormat.M_D_YYYY_SLASH,
-                });
-                return {};
-            },
-        });
-        const page = renderPage('#general');
-        await advance(300);
-        fireEvent.click(screen.getByText('DD.MM.YYYY'));
-        await advance(0);
-        fireEvent.click(screen.getByText('M/D/YYYY'));
-        await advance(100);
-
-        page.unmount();
-        await advance(2_000);
-
-        expect(store.formats.date).toBe(pb.DateFormat.M_D_YYYY_SLASH);
-    });
-
-    test('a save that fails still reads what the device holds into the formats', async () => {
-        rstest.useFakeTimers();
-        Object.assign(window, { SYSTEM: deckSystemWire() });
-        store.boot();
-        Reflect.deleteProperty(window, 'SYSTEM');
-        let held = current;
-        registerMocks(pb.services.ConfigurationService, {
-            getGeneralSettingsData: () => held,
-            setDateFormat: () => {
-                // The device took it, but the answer was lost on the way back.
-                held = pb.create(pb.GeneralSettingsDataResponseSchema, {
-                    ...current,
-                    dateFormat: pb.DateFormat.M_D_YYYY_SLASH,
-                });
-                throw new ConnectError('the link dropped', Code.Unavailable);
-            },
-        });
-
-        await pick('DD.MM.YYYY', 'M/D/YYYY');
-
-        expect(store.formats.date).toBe(pb.DateFormat.M_D_YYYY_SLASH);
-    });
-});
-
-describe('Settings language picker', () => {
-    afterEach(() => {
-        rstest.restoreAllMocks();
-        Object.assign(window, { SYSTEM: deckSystemWire() });
-        store.boot();
-        Reflect.deleteProperty(window, 'SYSTEM');
-    });
-
-    test('a language the device saved but the page could not load asks for a reload', async () => {
-        rstest.useFakeTimers();
-        Object.assign(window, { SYSTEM: { ...deckSystemWire(), i18n: true } });
-        store.boot();
-        registerMocks(pb.services.ConfigurationService, {
-            getGeneralSettingsData: () => pb.create(pb.GeneralSettingsDataResponseSchema, { language: 'en-GB' }),
-            setLanguage: () => ({}),
-        });
-        registerMocks(pb.services.LanguageService, {
-            listLanguages: () => ({
-                languages: [
-                    pb.create(pb.LanguageInfoSchema, { tag: 'en-GB', nativeName: 'English (UK)' }),
-                    pb.create(pb.LanguageInfoSchema, { tag: 'cs', nativeName: 'Čeština' }),
-                ],
-            }),
-            getWebCatalog: () => {
-                throw new ConnectError('mock: catalog unavailable', Code.Unavailable);
-            },
-        });
-        rstest.spyOn(console, 'warn').mockImplementation(() => {});
-
-        renderPage('#general');
-        await advance(300);
-        fireEvent.click(screen.getByText('English (UK)'));
-        await advance(0);
-        fireEvent.click(screen.getByText('Čeština'));
-        await advance(300);
-
-        expect(screen.queryByText('Language saved; reload the page to see it')).not.toBeNull();
-        expect(screen.queryByText('Language changed')).toBeNull();
-    });
-
-    test('a language saved here is read into the formats without a reload', async () => {
-        rstest.useFakeTimers();
-        Object.assign(window, { SYSTEM: { ...deckSystemWire(), i18n: true } });
-        store.boot();
-        let language = 'en-GB';
-        registerMocks(pb.services.ConfigurationService, {
-            getGeneralSettingsData: () => pb.create(pb.GeneralSettingsDataResponseSchema, { language }),
-            setLanguage: ({ req }) => {
-                language = req.language;
-                return {};
-            },
-        });
-        registerMocks(pb.services.LanguageService, {
-            listLanguages: () => ({
-                languages: [
-                    pb.create(pb.LanguageInfoSchema, { tag: 'en-GB', nativeName: 'English (UK)' }),
-                    pb.create(pb.LanguageInfoSchema, { tag: 'en-US', nativeName: 'English (US)' }),
-                ],
-            }),
-            getWebCatalog: () => ({ messages: {} }),
-        });
-
-        renderPage('#general');
-        await advance(300);
-        fireEvent.click(screen.getByText('English (UK)'));
-        await advance(0);
-        fireEvent.click(screen.getByText('English (US)'));
-        await advance(300);
-
-        expect(store.formats.language).toBe('en-US');
-    });
-
-    // The device leaves the language out once it no longer offers the one it is set to.
-    function readWithoutLanguage({ readDelay = 0, listFails = false } = {}) {
-        Object.assign(window, { SYSTEM: { ...deckSystemWire(), i18n: true } });
-        store.boot();
-        const setLanguage = rstest.fn((): never => {
-            throw new ConnectError('mock: not saved', Code.Unavailable);
-        });
-        registerMocks(pb.services.ConfigurationService, {
-            getGeneralSettingsData: ({ conf }) => {
-                conf({ delay: readDelay });
-                return pb.create(pb.GeneralSettingsDataResponseSchema, {});
-            },
-            setLanguage,
-        });
-        registerMocks(pb.services.LanguageService, {
-            listLanguages: () => {
-                if (listFails) throw new ConnectError('mock: no list', Code.Unavailable);
-                return {
-                    languages: [
-                        pb.create(pb.LanguageInfoSchema, { tag: 'en-GB', nativeName: 'English (UK)' }),
-                        pb.create(pb.LanguageInfoSchema, { tag: 'zh', nativeName: '简体中文' }),
-                    ],
-                };
-            },
-        });
-        return { setLanguage };
-    }
-
-    test('a language the device no longer offers shows as no longer available', async () => {
-        rstest.useFakeTimers();
-        readWithoutLanguage();
-
-        renderPage('#general');
-        await advance(300);
-
-        expect(screen.getByText('Language no longer available')).toBeTruthy();
-    });
-
-    test('a language not read yet does not show as no longer available', async () => {
-        rstest.useFakeTimers();
-        readWithoutLanguage({ readDelay: 1_000 });
-
-        renderPage('#general');
-        await advance(300);
-        fireEvent.click(screen.getByRole('combobox', { name: 'Language' }));
-        await advance(0);
-
-        expect(
-            screen.getAllByRole('option').map(x => x.textContent),
-            'the list has loaded',
-        ).toEqual(['English (UK)', '简体中文']);
-        expect(screen.queryByText('Language no longer available')).toBeNull();
-    });
-
-    test('a language list that failed to load does not call the language unavailable', async () => {
-        rstest.useFakeTimers();
-        readWithoutLanguage({ listFails: true });
-
-        renderPage('#general');
-        await advance(300);
-
-        expect(screen.getByRole('combobox', { name: 'Language' })).toBeTruthy();
-        expect(screen.queryByText('Language no longer available')).toBeNull();
-    });
-
-    test('a pick that fails to save leaves the language no longer available', async () => {
-        rstest.useFakeTimers();
-        const { setLanguage } = readWithoutLanguage();
-
-        renderPage('#general');
-        await advance(300);
-        fireEvent.click(screen.getByRole('combobox', { name: 'Language' }));
-        await advance(0);
-        fireEvent.click(screen.getByText('简体中文'));
-        await advance(300);
-
-        expect(setLanguage).toHaveBeenCalled();
-        expect(screen.getByText('Language no longer available')).toBeTruthy();
-    });
-});
-
 describe('Settings display', () => {
     test.each([
         [0, 'Never'],
@@ -1324,124 +897,6 @@ describe('Settings display', () => {
             expect(screen.queryAllByText('Failed to load display settings!')).toHaveLength(toasts);
         },
     );
-});
-
-describe('Settings system information', () => {
-    const prague = pb.create(pb.TimezoneSchema, { id: 'Europe/Prague', label: 'Prague', offset: '+02:00' });
-    const london = pb.create(pb.TimezoneSchema, { id: 'Europe/London', label: 'London', offset: '+01:00' });
-
-    // Fails the timezone read numbered `failingRead`, and hands back a count of the reads.
-    function answerTimezones(failingRead?: number): () => number {
-        let reads = 0;
-        registerMocks(pb.services.SystemService, {
-            getTimezone: () => {
-                reads += 1;
-                if (reads === failingRead) throw proto.lostConnection();
-                return { timezone: prague };
-            },
-            getTimezoneList: () => ({ timezones: [prague, london] }),
-            setTimezone: () => pb.create(pb.EmptySchema),
-        });
-        return () => reads;
-    }
-
-    async function pick(label: RegExp): Promise<void> {
-        fireEvent.click(screen.getByRole('combobox', { name: 'Timezone' }));
-        await advance(0);
-        fireEvent.click(screen.getByRole('option', { name: label }));
-        await advance(300);
-    }
-
-    test('a re-read that succeeds clears the failure of the one before', async () => {
-        rstest.useFakeTimers();
-        installMocks(() => (async function* () {})());
-        const reads = answerTimezones(2);
-        renderPage('#general');
-        await advance(300);
-
-        await pick(/London/);
-        expect(screen.getByText('Failed to load the system information!'), 'the first re-read failed').toBeTruthy();
-
-        await pick(/Prague/);
-        expect(reads()).toBe(3);
-        expect(screen.queryByText('Failed to load the system information!')).toBeNull();
-    });
-
-    // Settles a packages update, whose metadata re-read follows.
-    async function updatePackages(mockMore?: () => void): Promise<void> {
-        installMocks(() =>
-            (async function* () {
-                yield pkgPhase(pb.PackageUpgradePhase.ACTIVATING);
-                yield finished;
-            })(),
-        );
-        mockMore?.();
-        renderPage('#updates');
-        await advance(300);
-        fireEvent.click(startButton());
-        await advance(13_000);
-        expect(screen.getByText('Packages updated')).toBeTruthy();
-    }
-
-    async function openGeneral(): Promise<void> {
-        fireEvent.click(screen.getByRole('button', { name: 'General' }));
-        await advance(300);
-    }
-
-    test('a full re-read that succeeds clears a failed re-read of the installed versions', async () => {
-        rstest.useFakeTimers();
-        metadataFailsAfterFirstRead = true;
-        await updatePackages(() => answerTimezones());
-        expect(screen.getByText('mock: metadata unavailable'), 'the versions re-read failed').toBeTruthy();
-
-        metadataFailsAfterFirstRead = false;
-        await openGeneral();
-        await pick(/London/);
-
-        expect(screen.queryByText('mock: metadata unavailable')).toBeNull();
-    });
-
-    test('a full re-read that fails replaces a failed re-read of the installed versions', async () => {
-        rstest.useFakeTimers();
-        metadataFailsAfterFirstRead = true;
-        await updatePackages(() => answerTimezones(2));
-        expect(screen.getByText('mock: metadata unavailable'), 'the versions re-read failed').toBeTruthy();
-
-        metadataFailsAfterFirstRead = false;
-        await openGeneral();
-        await pick(/London/);
-
-        expect(screen.getByText('Failed to load the system information!')).toBeTruthy();
-        expect(screen.queryByText('mock: metadata unavailable')).toBeNull();
-    });
-
-    test('a full re-read retires a re-read of the installed versions still on its way', async () => {
-        rstest.useFakeTimers();
-        let reads = 0;
-        await updatePackages(() => {
-            answerTimezones();
-            // The re-read after the update is the second, and answers older versions only after the full read.
-            registerMocks(pb.services.MetadataService, {
-                getMetadata: ({ conf }) => {
-                    reads += 1;
-                    if (reads === 2) conf({ delay: 60_000 });
-                    const packagesVersion = reads === 2 ? '2026.09.18-old' : '2026.10.19-new';
-                    return pb.create(pb.MetadataSchema, { version: '26.02', packagesVersion });
-                },
-            });
-        });
-
-        expect(reads, 'the re-read is on its way').toBe(2);
-        await openGeneral();
-        await pick(/London/);
-        await advance(70_000);
-        fireEvent.click(screen.getByRole('button', { name: 'Upgrades' }));
-        await advance(300);
-
-        expect(reads, 'the full read asked for the metadata again').toBe(3);
-        expect(screen.getByText('2026.10.19-new')).toBeTruthy();
-        expect(screen.queryByText('2026.09.18-old')).toBeNull();
-    });
 });
 
 describe('Settings security', () => {

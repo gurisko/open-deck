@@ -66,6 +66,8 @@ describe('route tree', () => {
         ['/alarms', 'Alarms'],
         ['/alarms/new', 'New alarm'],
         ['/alarms/a1', 'Alarm'],
+        ['/settings/time', 'Time and language'],
+        ['/settings/device', 'Device'],
     ])('%s shows the page titled %s', async (path, title) => {
         await signIn();
 
@@ -75,14 +77,12 @@ describe('route tree', () => {
     });
 
     test.each([
-        ['/settings/time', 'legacy-settings-time'],
         ['/settings/display', 'legacy-settings-display'],
         ['/settings/sound', 'legacy-settings-sound'],
         ['/settings/network', 'legacy-network'],
         ['/settings/security', 'legacy-settings-security'],
         ['/settings/accounts', 'legacy-accounts'],
         ['/settings/updates', 'legacy-settings-updates'],
-        ['/settings/device', 'legacy-settings-device'],
     ])('%s keeps today’s page until its own is built', (path, id) => {
         expect(leafId(path)).toBe(id);
     });

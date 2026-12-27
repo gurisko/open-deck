@@ -47,6 +47,7 @@ export type ButtonProps = Omit<ButtonBaseProps, 'href' | 'target' | 'rel' | 'kin
     href?: AnchorHTMLAttributes<HTMLAnchorElement>['href'];
     target?: AnchorHTMLAttributes<HTMLAnchorElement>['target'];
     rel?: AnchorHTMLAttributes<HTMLAnchorElement>['rel'];
+    download?: AnchorHTMLAttributes<HTMLAnchorElement>['download'];
     // A page of this app, which the router opens.
     to?: string;
 

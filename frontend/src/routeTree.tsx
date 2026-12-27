@@ -20,7 +20,9 @@ import PageScenes from './pages/scenes/SceneList';
 import PageSceneNew from './pages/scenes/SceneNew';
 import PageScenePlacement from './pages/scenes/ScenePlacement';
 import { Tab } from './pages/workspace/Settings';
+import PageSettingsDevice from './pages/settings/SettingsDevice';
 import PageSettingsIndex from './pages/settings/SettingsIndex';
+import PageSettingsTime from './pages/settings/SettingsTime';
 import PageWidgetAdd from './pages/widgets/WidgetAdd';
 import PageWidget from './pages/widgets/WidgetDetail';
 import PageWidgetInstallFile from './pages/widgets/WidgetInstallFile';
@@ -62,11 +64,7 @@ export const routes: RouteObject[] = [
                     { path: 'alarms/:id', Component: PageAlarm },
 
                     { path: 'settings', Component: PageSettingsIndex },
-                    {
-                        id: 'legacy-settings-time',
-                        path: 'settings/time',
-                        element: <LegacySettings tab={Tab.general} title="settingsTime" />,
-                    },
+                    { path: 'settings/time', Component: PageSettingsTime },
                     {
                         id: 'legacy-settings-display',
                         path: 'settings/display',
@@ -89,12 +87,7 @@ export const routes: RouteObject[] = [
                         path: 'settings/updates',
                         element: <LegacySettings tab={Tab.updates} title="settingsUpdates" />,
                     },
-                    // Today's General tab also holds the restart, the reset and the support archive.
-                    {
-                        id: 'legacy-settings-device',
-                        path: 'settings/device',
-                        element: <LegacySettings tab={Tab.general} title="settingsDevice" />,
-                    },
+                    { path: 'settings/device', Component: PageSettingsDevice },
                 ],
             },
         ],
