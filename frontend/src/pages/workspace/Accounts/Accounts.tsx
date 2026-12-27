@@ -301,7 +301,6 @@ class View extends Component<Props, State> {
         const { confirm } = this.context;
 
         const title = formatMessage({ defaultMessage: 'Delete Account' });
-        const cancel = formatMessage({ defaultMessage: 'Cancel' });
         const connected = acc.connectedWidgets.length;
         // Deleting unbinds everywhere in one server-side step, so the dialog's job
         // is to say what that will affect rather than to send the operator away.
@@ -318,7 +317,6 @@ class View extends Component<Props, State> {
             size: 'sm',
             danger: true,
             title,
-            cancelLabel: cancel,
             confirmLabel: title,
             message:
                 connected > 0 ? (

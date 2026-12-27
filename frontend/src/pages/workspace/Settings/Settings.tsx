@@ -357,7 +357,6 @@ class View extends Component<Props, State> {
             confirmLabel: rebooting
                 ? formatMessage({ defaultMessage: 'Upgrade & reboot' })
                 : formatMessage({ defaultMessage: 'Upgrade' }),
-            cancelLabel: formatMessage({ defaultMessage: 'Cancel' }),
         });
         if (!confirmed) return;
 

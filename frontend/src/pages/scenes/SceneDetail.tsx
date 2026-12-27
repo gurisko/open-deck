@@ -184,10 +184,6 @@ function Scene({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
                 defaultMessage: 'Delete',
                 description: 'Button confirming that a scene is deleted',
             }),
-            cancelLabel: formatMessage({
-                defaultMessage: 'Keep',
-                description: 'Button keeping a scene, declining to delete it',
-            }),
         });
         if (!sure) return;
         setBusy('delete');

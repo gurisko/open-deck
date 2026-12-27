@@ -76,7 +76,6 @@ class View extends Component<Props, State> {
                         message: conf.message,
 
                         confirmLabel: conf.confirmLabel,
-                        cancelLabel: conf.cancelLabel,
                     });
                 }) as AppContextType['confirm'],
                 device: {
@@ -139,7 +138,10 @@ class View extends Component<Props, State> {
                 defaultMessage: 'Confirm',
                 description: 'Confirmation dialog button when the dialog names no action of its own',
             });
-        const labelCancel = firstEntry?.cancelLabel ?? formatMessage({ defaultMessage: 'Cancel' });
+        const labelCancel = formatMessage({
+            defaultMessage: 'Cancel',
+            description: 'Confirmation dialog button closing it without the action it asks about',
+        });
 
         const confirm = () => firstEntry?.confirm?.();
         const cancel = () => firstEntry?.cancel();

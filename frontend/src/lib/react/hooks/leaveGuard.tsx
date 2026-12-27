@@ -52,10 +52,6 @@ export function useLeaveGuard(dirty: boolean, onLeave?: () => void | Promise<voi
                     defaultMessage: 'Leave',
                     description: 'Button of the unsaved-changes dialog that leaves the page and drops the changes',
                 }),
-                cancelLabel: formatMessage({
-                    defaultMessage: 'Stay',
-                    description: 'Button of the unsaved-changes dialog that keeps the page and its changes open',
-                }),
                 danger: true,
             });
             asking.current = null;

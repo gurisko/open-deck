@@ -237,10 +237,6 @@ function AlarmForm({ loaded }: { loaded: Loaded }) {
                 defaultMessage: 'Delete',
                 description: 'Button confirming that an alarm is deleted',
             }),
-            cancelLabel: formatMessage({
-                defaultMessage: 'Keep',
-                description: 'Button keeping an alarm, declining to delete it',
-            }),
         });
         if (!sure) return;
         try {

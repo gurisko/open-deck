@@ -283,10 +283,6 @@ function Placement({ loaded }: { loaded: Loaded }) {
                 defaultMessage: 'Remove',
                 description: 'Button confirming that a widget is taken off a scene',
             }),
-            cancelLabel: formatMessage({
-                defaultMessage: 'Keep',
-                description: 'Button keeping a widget on a scene, declining to remove it',
-            }),
         });
         if (!sure) return;
         showOnDevice.cancel();

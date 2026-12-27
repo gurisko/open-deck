@@ -25,8 +25,8 @@ export interface ConfirmationDescriptor {
     title?: string;
     message: NonNullable<ReactNode>;
 
+    // The other button always reads Cancel, so every confirmation backs out the same way.
     confirmLabel?: string;
-    cancelLabel?: string;
 
     size?: 'xs' | 'sm' | 'lg';
     danger?: boolean;

@@ -17,11 +17,6 @@
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ şħǿǿẇ ŧħḗḗ ƈħȧȧƞɠḗḗ.]",
     "description": "Toast when the device refused to try out a setting before it is saved"
   },
-  "+Lr4R8MikM": {
-    "source": "Stay",
-    "translation": "[Şŧȧȧẏ]",
-    "description": "Button of the unsaved-changes dialog that keeps the page and its changes open"
-  },
   "+U6ozcnv4r": {
     "source": "Type",
     "translation": "[Ŧẏƥḗḗ]"
@@ -1032,11 +1027,6 @@
     "translation": "[ĪƤṽ4]",
     "description": "Label of the device's IPv4 address in the network status list"
   },
-  "J3ufRu9oEJ": {
-    "source": "Keep",
-    "translation": "[Ķḗḗḗḗƥ]",
-    "description": "Button keeping an alarm, declining to delete it"
-  },
   "J4nUWFbJg2": {
     "source": "The scene could not be deleted.",
     "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ḓḗḗŀḗḗŧḗḗḓ.]",
@@ -1133,11 +1123,6 @@
   "KrJB4VGD1A": {
     "source": "Checking for updates…",
     "translation": "[Ƈħḗḗƈķīƞɠ ƒǿǿř ŭŭƥḓȧȧŧḗḗş…]"
-  },
-  "KwKIKo2XCF": {
-    "source": "Keep",
-    "translation": "[Ķḗḗḗḗƥ]",
-    "description": "Button keeping a scene, declining to delete it"
   },
   "KyL8PqvJlA": {
     "source": "First day of the week",
@@ -1514,6 +1499,11 @@
     "source": "Network",
     "translation": "[Ƞḗḗŧẇǿǿřķ]",
     "description": "Title of the settings section for Wi-Fi and the network connection"
+  },
+  "Sh080cZPNJ": {
+    "source": "Cancel",
+    "translation": "[Ƈȧȧƞƈḗḗŀ]",
+    "description": "Confirmation dialog button closing it without the action it asks about"
   },
   "SrgzyZq0Oy": {
     "source": "Units",
@@ -2896,11 +2886,6 @@
     "translation": "[Ƥȧȧşşẇǿǿřḓ şḗḗŧ.]",
     "description": "Toast after a web password was set on a Deck that had none"
   },
-  "x3fbVYCHEP": {
-    "source": "Keep",
-    "translation": "[Ķḗḗḗḗƥ]",
-    "description": "Button keeping a widget on a scene, declining to remove it"
-  },
   "xGb4YfSMXf": {
     "source": "Expand row",
     "translation": "[Ḗẋƥȧȧƞḓ řǿǿẇ]"
@@ -2914,11 +2899,6 @@
     "source": "New scene",
     "translation": "[Ƞḗḗẇ şƈḗḗƞḗḗ]",
     "description": "Title of the page adding a scene, a screen of widgets, to the display"
-  },
-  "xlnOt+L4oJ": {
-    "source": "Cancel",
-    "translation": "[Ƈȧȧƞƈḗḗŀ]",
-    "description": "Button closing the confirmation before removing a widget, keeping it"
   },
   "xn0iThoKdA": {
     "source": "12-hour",

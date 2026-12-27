@@ -454,10 +454,6 @@ function RemoveSection({ widget }: { widget: pb.InstalledWidget }) {
                 defaultMessage: 'Remove',
                 description: 'Button confirming that a widget is removed from the Deck',
             }),
-            cancelLabel: formatMessage({
-                defaultMessage: 'Cancel',
-                description: 'Button closing the confirmation before removing a widget, keeping it',
-            }),
         });
         if (!confirmed) return;
 
