@@ -20,7 +20,6 @@
 
 import { useIntl } from 'react-intl';
 import type * as pb from '@/proto';
-import css from './CredentialTypeForm.scss';
 import { Markdown, ParamField, type FieldValue, InlineNotification, Section } from '@/components';
 
 export interface CredentialTypeFormProps {
@@ -65,7 +64,7 @@ export function CredentialTypeForm({ type, values, onChange, errors, hint }: Cre
 
     return (
         <Section title={formatMessage({ defaultMessage: 'Credentials' })}>
-            <Markdown className={css.description} source={type.description} />
+            <Markdown source={type.description} />
             <InlineNotification kind="info" lowContrast stretch hideCloseButton title={egress} />
             {type.fields.map(field => (
                 <ParamField
