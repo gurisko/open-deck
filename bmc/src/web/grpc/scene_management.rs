@@ -105,7 +105,7 @@ fn invalid_scene_id(intl: &Intl, input: &str) -> ConnectError {
     tracing::warn!("Invalid scene ID {input:?}");
     ConnectError::invalid_argument(format_message!(
         intl,
-        default_message: "Invalid scene ID!",
+        default_message: "This scene does not exist.",
         description: "Error for a request naming a scene by a malformed ID",
     ))
 }
@@ -114,7 +114,7 @@ fn invalid_widget_id(intl: &Intl, input: &str) -> ConnectError {
     tracing::warn!("Invalid widget ID {input:?}");
     ConnectError::invalid_argument(format_message!(
         intl,
-        default_message: "Invalid widget ID!",
+        default_message: "This widget does not exist.",
         description: "Error for a request naming a widget by a malformed ID",
     ))
 }
@@ -123,7 +123,7 @@ fn scene_not_found(intl: &Intl, id: impl Display) -> ConnectError {
     tracing::warn!("Scene {id} not found");
     ConnectError::not_found(format_message!(
         intl,
-        default_message: "Scene not found!",
+        default_message: "This scene no longer exists.",
         description: "Error when a scene no longer exists on the device",
     ))
 }
@@ -132,7 +132,7 @@ fn widget_not_found(intl: &Intl, id: impl Display) -> ConnectError {
     tracing::warn!("Widget {id} not found");
     ConnectError::not_found(format_message!(
         intl,
-        default_message: "Widget not found!",
+        default_message: "This widget no longer exists.",
         description: "Error when a widget no longer exists on the device",
     ))
 }
