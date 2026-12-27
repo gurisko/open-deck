@@ -169,6 +169,14 @@ export function dayPeriods(language: string): [string, string] {
     return [period(0), period(12)];
 }
 
+/** Whether `language` writes the half of the day before the hour, as Chinese writes 下午7:30. */
+export function dayPeriodLeads(language: string): boolean {
+    const parts = new Intl.DateTimeFormat(language, { hour: 'numeric', hourCycle: 'h12', timeZone: 'UTC' })
+        .formatToParts(Date.UTC(1970, 0, 1, 19))
+        .map(part => part.type);
+    return parts.indexOf('dayPeriod') < parts.indexOf('hour');
+}
+
 type GetTimestamp = (offset?: null | number, date?: Date | number) => number;
 export const getTimestampMs: GetTimestamp = (offset, time): number => {
     const d = time ? new Date(time).getTime() : Date.now();

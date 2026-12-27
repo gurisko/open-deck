@@ -1,7 +1,7 @@
 import { useIntl } from 'react-intl';
 import { Select, SelectItem } from '@carbon/react';
 
-import { dayPeriods, parseTimeOfDay, timeOfDayValue } from '@/lib/time';
+import { dayPeriodLeads, dayPeriods, parseTimeOfDay, timeOfDayValue } from '@/lib/time';
 import * as pb from '@/proto';
 import { CarbonFormField } from '../CarbonFormField';
 
@@ -37,10 +37,31 @@ export function TimeOfDayField({ id, labelText, value, onChange, format, languag
     const [am, pm] = dayPeriods(language);
 
     const set = (nextHour: number, nextMinute: number) => onChange(timeOfDayValue(nextHour, nextMinute));
+    const periodLeads = dayPeriodLeads(language);
+    const period = twelveHour ? (
+        <Select
+            id={`${id}-period`}
+            className={css.list}
+            size="lg"
+            hideLabel
+            invalid={!!invalidText}
+            labelText={formatMessage({
+                defaultMessage: 'AM or PM',
+                description:
+                    'Screen-reader name of the list picking the half of the day of a 12-hour time; its options read AM and PM',
+            })}
+            value={afternoon ? 'pm' : 'am'}
+            onChange={e => set((hour % 12) + (e.target.value === 'pm' ? 12 : 0), minute)}
+        >
+            <SelectItem value="am" text={am} />
+            <SelectItem value="pm" text={pm} />
+        </Select>
+    ) : null;
 
     return (
         <CarbonFormField group labelText={labelText} error={invalidText || null}>
             <div className={css.lists}>
+                {periodLeads ? period : null}
                 <Select
                     id={`${id}-hour`}
                     className={css.list}
@@ -74,25 +95,7 @@ export function TimeOfDayField({ id, labelText, value, onChange, format, languag
                     onChange={e => set(hour, Number(e.target.value))}
                     children={MINUTES.map(m => <SelectItem key={m} value={m} text={padded.format(m)} />)}
                 />
-                {twelveHour ? (
-                    <Select
-                        id={`${id}-period`}
-                        className={css.list}
-                        size="lg"
-                        hideLabel
-                        invalid={!!invalidText}
-                        labelText={formatMessage({
-                            defaultMessage: 'AM or PM',
-                            description:
-                                'Screen-reader name of the list picking the half of the day of a 12-hour time; its options read AM and PM',
-                        })}
-                        value={afternoon ? 'pm' : 'am'}
-                        onChange={e => set((hour % 12) + (e.target.value === 'pm' ? 12 : 0), minute)}
-                    >
-                        <SelectItem value="am" text={am} />
-                        <SelectItem value="pm" text={pm} />
-                    </Select>
-                ) : null}
+                {periodLeads ? null : period}
             </div>
         </CarbonFormField>
     );

@@ -7,7 +7,7 @@ import { TimeOfDayField } from './TimeOfDayField';
 
 afterEach(cleanup);
 
-function renderField(format: pb.TimeFormat, value = '19:30') {
+function renderField(format: pb.TimeFormat, value = '19:30', language = 'en-US') {
     const onChange = rstest.fn();
     render(
         <IntlProvider locale="en">
@@ -16,7 +16,7 @@ function renderField(format: pb.TimeFormat, value = '19:30') {
                 labelText="Time"
                 value={value}
                 format={format}
-                language="en-US"
+                language={language}
                 onChange={onChange}
             />
         </IntlProvider>,
@@ -126,4 +126,19 @@ test('a refused time describes the field', () => {
     );
 
     expect(screen.getByRole('group', { name: 'Time', description: 'Not a time!' })).toBeTruthy();
+});
+
+describe('the half of the day', () => {
+    const order = (language: string) =>
+        renderField(pb.TimeFormat.TIME_FORMAT_12_HOUR, '19:30', language)
+            .group.getAllByRole('combobox')
+            .map(list => list.getAttribute('aria-label') ?? list.id);
+
+    test('comes after the time in English', () => {
+        expect(order('en-US')).toEqual(['t-hour', 't-minute', 't-period']);
+    });
+
+    test('comes before the time in Chinese, as Chinese writes it', () => {
+        expect(order('zh')).toEqual(['t-period', 't-hour', 't-minute']);
+    });
 });
