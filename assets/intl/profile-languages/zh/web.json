@@ -479,6 +479,11 @@
     "source": "Boot sound disabled",
     "translation": "开机音效已关闭"
   },
+  "6dGmFHw26g": {
+    "source": "From the catalog",
+    "translation": "从目录安装",
+    "description": "Heading above the widgets the online catalog offers to install"
+  },
   "6k7YW7/BgE": {
     "source": "Snooze Limit",
     "translation": "贪睡次数上限"
@@ -597,6 +602,11 @@
     "translation": "跟随语言",
     "description": "Date format option: dates written as the device language writes them, instead of in a fixed layout such as DD.MM.YYYY"
   },
+  "A72ECfQdxU": {
+    "source": "The widget could not be installed.",
+    "translation": "无法安装该小组件。",
+    "description": "Notice under a catalog widget when installing it failed without saying why"
+  },
   "A97Uu0JdVs": {
     "source": "Packages updated",
     "translation": "软件包已更新"
@@ -650,6 +660,11 @@
     "source": "Edit Alarm",
     "translation": "编辑闹钟",
     "description": "Alarm dialog title while changing an existing alarm"
+  },
+  "BEWOtUHNZT": {
+    "source": "Install",
+    "translation": "安装",
+    "description": "Button installing a widget from the catalog"
   },
   "BG9UOWuEog": {
     "source": "Forever",
@@ -711,6 +726,11 @@
   "CcEB2qq85P": {
     "source": "Download system diagnostics and logs for troubleshooting.",
     "translation": "下载系统诊断信息和日志以排查问题。"
+  },
+  "CdTYZ0Y7fr": {
+    "source": "Every widget in the catalog is installed.",
+    "translation": "目录中的所有小组件均已安装。",
+    "description": "In place of the widget catalog when the Deck has all it offers"
   },
   "CjIxKgl2tD": {
     "source": "Widget updated!",
@@ -1074,6 +1094,11 @@
     "source": "Scene",
     "translation": "场景",
     "description": "Title of the page editing the layout of one scene, a screen of widgets"
+  },
+  "LEoIzvExRm": {
+    "source": "The catalog could not be loaded",
+    "translation": "无法加载目录",
+    "description": "Notice in place of the widget catalog when the device could not list it"
   },
   "LMNOdP7nhY": {
     "source": "Time, Date and Regional Settings",
@@ -1742,6 +1767,11 @@
     "source": "Failed to load scene cycling settings!",
     "translation": "加载场景轮播设置失败！"
   },
+  "dBiEczE6Fn": {
+    "source": "{name} is installed.",
+    "translation": "{name} 已安装。",
+    "description": "Toast after a widget from the catalog was installed"
+  },
   "dI4IXz/8W0": {
     "source": "Failed to save NumberFormat",
     "translation": "保存数字格式失败"
@@ -1764,6 +1794,11 @@
   "dbxs1yxF03": {
     "source": "Select snooze limit…",
     "translation": "选择贪睡次数上限…"
+  },
+  "dcgYwnVRh5": {
+    "source": "Install {name}",
+    "translation": "安装 {name}",
+    "description": "Screen-reader name of the Install button of a catalog widget; name is the widget’s"
   },
   "e+KIbbJVo0": {
     "source": "This Deck runs up to {max} widgets at once. Turn off or delete a scene to free a slot before adding another.",
@@ -2136,6 +2171,11 @@
     "translation": "拖放图片以添加到“{list}”",
     "description": "Drop zone adding pictures to a widget list setting; list is its name"
   },
+  "msROhm61Mt": {
+    "source": "Widget catalog",
+    "translation": "小组件目录",
+    "description": "Screen-reader name of the list of widgets the online catalog offers"
+  },
   "mtdIQYUcGI": {
     "source": "Widget added, but its settings could not be opened.",
     "translation": "小组件已添加，但无法打开其设置。"
@@ -2498,6 +2538,11 @@
   "tXea4KOYWN": {
     "source": "Password (optional)",
     "translation": "密码（可选）"
+  },
+  "tks01+Pc9+": {
+    "source": "Version {version}",
+    "translation": "版本 {version}",
+    "description": "Version of a widget the catalog offers; version is like 1.2.0"
   },
   "ttGw0cyk7z": {
     "source": "Version {version} comes with the next system update.",

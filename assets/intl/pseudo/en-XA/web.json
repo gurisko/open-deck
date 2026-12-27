@@ -479,6 +479,11 @@
     "source": "Boot sound disabled",
     "translation": "[Ɓǿǿǿǿŧ şǿǿŭŭƞḓ ḓīşȧȧƀŀḗḗḓ]"
   },
+  "6dGmFHw26g": {
+    "source": "From the catalog",
+    "translation": "[Ƒřǿǿḿ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ]",
+    "description": "Heading above the widgets the online catalog offers to install"
+  },
   "6k7YW7/BgE": {
     "source": "Snooze Limit",
     "translation": "[Şƞǿǿǿǿẑḗḗ Ŀīḿīŧ]"
@@ -597,6 +602,11 @@
     "translation": "[Ƒǿǿŀŀǿǿẇ ŧħḗḗ ŀȧȧƞɠŭŭȧȧɠḗḗ]",
     "description": "Date format option: dates written as the device language writes them, instead of in a fixed layout such as DD.MM.YYYY"
   },
+  "A72ECfQdxU": {
+    "source": "The widget could not be installed.",
+    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ īƞşŧȧȧŀŀḗḗḓ.]",
+    "description": "Notice under a catalog widget when installing it failed without saying why"
+  },
   "A97Uu0JdVs": {
     "source": "Packages updated",
     "translation": "[Ƥȧȧƈķȧȧɠḗḗş ŭŭƥḓȧȧŧḗḗḓ]"
@@ -650,6 +660,11 @@
     "source": "Edit Alarm",
     "translation": "[Ḗḓīŧ Ȧŀȧȧřḿ]",
     "description": "Alarm dialog title while changing an existing alarm"
+  },
+  "BEWOtUHNZT": {
+    "source": "Install",
+    "translation": "[Īƞşŧȧȧŀŀ]",
+    "description": "Button installing a widget from the catalog"
   },
   "BG9UOWuEog": {
     "source": "Forever",
@@ -711,6 +726,11 @@
   "CcEB2qq85P": {
     "source": "Download system diagnostics and logs for troubleshooting.",
     "translation": "[Ḓǿǿẇƞŀǿǿȧȧḓ şẏşŧḗḗḿ ḓīȧȧɠƞǿǿşŧīƈş ȧȧƞḓ ŀǿǿɠş ƒǿǿř ŧřǿǿŭŭƀŀḗḗşħǿǿǿǿŧīƞɠ.]"
+  },
+  "CdTYZ0Y7fr": {
+    "source": "Every widget in the catalog is installed.",
+    "translation": "[Ḗṽḗḗřẏ ẇīḓɠḗḗŧ īƞ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ īş īƞşŧȧȧŀŀḗḗḓ.]",
+    "description": "In place of the widget catalog when the Deck has all it offers"
   },
   "CjIxKgl2tD": {
     "source": "Widget updated!",
@@ -1074,6 +1094,11 @@
     "source": "Scene",
     "translation": "[Şƈḗḗƞḗḗ]",
     "description": "Title of the page editing the layout of one scene, a screen of widgets"
+  },
+  "LEoIzvExRm": {
+    "source": "The catalog could not be loaded",
+    "translation": "[Ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
+    "description": "Notice in place of the widget catalog when the device could not list it"
   },
   "LMNOdP7nhY": {
     "source": "Time, Date and Regional Settings",
@@ -1742,6 +1767,11 @@
     "source": "Failed to load scene cycling settings!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ şƈḗḗƞḗḗ ƈẏƈŀīƞɠ şḗḗŧŧīƞɠş!]"
   },
+  "dBiEczE6Fn": {
+    "source": "{name} is installed.",
+    "translation": "[{name} īş īƞşŧȧȧŀŀḗḗḓ.]",
+    "description": "Toast after a widget from the catalog was installed"
+  },
   "dI4IXz/8W0": {
     "source": "Failed to save NumberFormat",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ȠŭŭḿƀḗḗřƑǿǿřḿȧȧŧ]"
@@ -1764,6 +1794,11 @@
   "dbxs1yxF03": {
     "source": "Select snooze limit…",
     "translation": "[Şḗḗŀḗḗƈŧ şƞǿǿǿǿẑḗḗ ŀīḿīŧ…]"
+  },
+  "dcgYwnVRh5": {
+    "source": "Install {name}",
+    "translation": "[Īƞşŧȧȧŀŀ {name}]",
+    "description": "Screen-reader name of the Install button of a catalog widget; name is the widget’s"
   },
   "e+KIbbJVo0": {
     "source": "This Deck runs up to {max} widgets at once. Turn off or delete a scene to free a slot before adding another.",
@@ -2136,6 +2171,11 @@
     "translation": "[Ḓřȧȧɠ ȧȧƞḓ ḓřǿǿƥ ƥīƈŧŭŭřḗḗş ŧǿǿ ȧȧḓḓ ŧħḗḗḿ ŧǿǿ {list}]",
     "description": "Drop zone adding pictures to a widget list setting; list is its name"
   },
+  "msROhm61Mt": {
+    "source": "Widget catalog",
+    "translation": "[Ẇīḓɠḗḗŧ ƈȧȧŧȧȧŀǿǿɠ]",
+    "description": "Screen-reader name of the list of widgets the online catalog offers"
+  },
   "mtdIQYUcGI": {
     "source": "Widget added, but its settings could not be opened.",
     "translation": "[Ẇīḓɠḗḗŧ ȧȧḓḓḗḗḓ, ƀŭŭŧ īŧş şḗḗŧŧīƞɠş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ǿǿƥḗḗƞḗḗḓ.]"
@@ -2498,6 +2538,11 @@
   "tXea4KOYWN": {
     "source": "Password (optional)",
     "translation": "[Ƥȧȧşşẇǿǿřḓ (ǿǿƥŧīǿǿƞȧȧŀ)]"
+  },
+  "tks01+Pc9+": {
+    "source": "Version {version}",
+    "translation": "[Ṽḗḗřşīǿǿƞ {version}]",
+    "description": "Version of a widget the catalog offers; version is like 1.2.0"
   },
   "ttGw0cyk7z": {
     "source": "Version {version} comes with the next system update.",

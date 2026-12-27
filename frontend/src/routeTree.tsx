@@ -10,17 +10,11 @@ import PageInitSetup from './pages/init/InitSetup';
 import PageNotFound from './pages/404';
 import PageLogin from './pages/auth/Login';
 
-import {
-    PageAlarm,
-    PageAlarmNew,
-    PageHome,
-    PageSceneNew,
-    PageWidgetAdd,
-    PageWidgetInstance,
-} from './pages/placeholders';
+import { PageAlarm, PageAlarmNew, PageHome, PageSceneNew, PageWidgetInstance } from './pages/placeholders';
 import { LegacyAccounts, LegacyAlarms, LegacyNetwork, LegacyScene, LegacyScenes, LegacySettings } from './pages/legacy';
 import { Tab } from './pages/workspace/Settings';
 import PageSettingsIndex from './pages/settings/SettingsIndex';
+import PageWidgetAdd from './pages/widgets/WidgetAdd';
 import PageWidget from './pages/widgets/WidgetDetail';
 import PageWidgets from './pages/widgets/WidgetList';
 import { legacyRedirects } from './pages/redirects';
