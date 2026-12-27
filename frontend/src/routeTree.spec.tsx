@@ -84,6 +84,39 @@ describe('route tree', () => {
         expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
     });
 
+    // Every path of the UI before its rebuild, so old bookmarks and links still land.
+    test.each([
+        ['/display', 'Scenes'],
+        ['/display/s1', 'Scene'],
+        ['/network', 'Network'],
+        ['/accounts', 'Accounts'],
+        ['/settings#general', 'Time and units'],
+        ['/settings#display', 'Display'],
+        ['/settings#sound-and-light', 'Sound and light'],
+        ['/settings#security', 'Security'],
+        ['/settings#network', 'Network'],
+        ['/settings#accounts', 'Accounts'],
+        ['/settings#updates', 'Updates'],
+    ])('the old %s opens the page titled %s', async (path, title) => {
+        await signIn();
+
+        renderAt(path);
+
+        expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
+    });
+
+    test.each([
+        ['/login?next=%2Fwidgets%2Fclock%2Finstances%2Fw1', 'Widget settings'],
+        ['/login?next=%2Fdisplay%2Fs1', 'Scene'],
+        ['/login?next=%2Fsettings%23updates', 'Updates'],
+    ])('a login at %s returns to the page titled %s', async (path, title) => {
+        await signIn();
+
+        renderAt(path);
+
+        expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
+    });
+
     test.each(['/settings/bogus', '/widgets/clock/extra', '/nowhere'])('%s is not found', path => {
         expect(leafId(path)).toBe('not-found');
     });
