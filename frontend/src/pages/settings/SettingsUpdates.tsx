@@ -51,6 +51,10 @@ const movedVersions = (offer: pb.CheckForUpgradeResponse) =>
 
 const SYSTEM_PACKAGE = 'core';
 
+// The planner sends a removal without its category.
+const isWidgetChange = (change: pb.PackageChange) =>
+    change.category === 'widget' || (change.versionTo == null && change.category == null);
+
 type NameOf = (packageName: string) => string;
 
 /** Names packages as the Widgets page does, the core as the system, and anything unknown by its package name. */
@@ -570,7 +574,7 @@ function WidgetsSection({ check, nameOf, busy, onCheck, onRunning, onUpdated }: 
     useEffect(() => () => run.current?.abort(), []);
 
     const offer = check.kind === 'offer' ? check.offer : null;
-    const moved = offer ? movedVersions(offer).filter(x => x.category === 'widget') : [];
+    const moved = offer ? movedVersions(offer).filter(isWidgetChange) : [];
     const updated = moved.filter(x => x.versionTo != null);
     const removed = moved.length > updated.length;
     const held = offer?.packages?.widgetsNeedSystemUpdate ?? [];

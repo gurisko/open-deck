@@ -311,6 +311,27 @@ describe('the widget updates', () => {
         expect(await widgets().findByText('Moon phase')).toBeTruthy();
     });
 
+    // The planner leaves a removal without a category.
+    test('a removal without a category still shows, by the widget’s name', async () => {
+        setup({
+            offers: {
+                [pb.UpgradeScope.WIDGETS]: () =>
+                    pb.create(pb.CheckForUpgradeResponseSchema, {
+                        upgradeId: 'wid-4',
+                        packages: {
+                            changes: [pb.create(pb.PackageChangeSchema, { name: 'widget-old', versionFrom: '0.4.2' })],
+                        },
+                    }),
+            },
+        });
+        await screen.findByText('26.05');
+
+        click('Check for widget updates');
+
+        expect(await widgets().findByText('Old ticker')).toBeTruthy();
+        expect(widgets().getByText('A removed widget leaves the Deck and the scenes it was on.')).toBeTruthy();
+    });
+
     test('a removal says what it means and counts as no update', async () => {
         setup({
             offers: {
