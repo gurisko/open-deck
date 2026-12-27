@@ -25,6 +25,7 @@ import { SceneFacts } from '../scenes/SceneFacts';
 import { useSceneSwitch, useSceneWrites } from '../scenes/scenes';
 import { usePageTitles } from '../titles';
 import { WidgetPicture } from '../widgets/WidgetPicture';
+import { hasUpdate } from '../widgets/widgets';
 import { deviceClock, nextAlarm } from './nextAlarm';
 
 /** How often the page follows the Deck on to its next scene and moves the next alarm on with the clock. */
@@ -46,6 +47,8 @@ interface ScenesData {
     defaultDurationSec: number;
     widgets: Map<string, pb.InstalledWidget>;
     updates: pb.InstalledWidget[];
+    // Updates that install only after a system update.
+    held: pb.InstalledWidget[];
 }
 
 interface OnScreen {
@@ -79,7 +82,8 @@ async function loadScenes(signal: AbortSignal): Promise<ScenesData> {
         cycling: sceneCycling?.automaticCyclingEnabled ?? false,
         defaultDurationSec: sceneCycling?.automaticCyclingDefaultDurationSec ?? 0,
         widgets: new Map(widgets.filter(w => w.uid).map(w => [w.uid, w])),
-        updates: widgets.filter(w => w.availableVersion != null),
+        updates: widgets.filter(hasUpdate),
+        held: widgets.filter(w => w.availableVersion != null && w.needsSystemUpdate),
     };
 }
 
@@ -176,6 +180,7 @@ function Overview({ loaded, onRetry }: { loaded: Loaded; onRetry(): void }) {
             )}
             <Status
                 updates={data?.updates ?? []}
+                held={data?.held ?? []}
                 lacking={scenesPart ? lackingOnScreen(scenesPart) : undefined}
                 wifi={loaded.wifi}
                 onRetry={onRetry}
@@ -386,13 +391,14 @@ function nextScene(scenes: pb.Scene[], now: pb.Scene): undefined | pb.Scene {
 
 interface StatusProps {
     updates: pb.InstalledWidget[];
+    held: pb.InstalledWidget[];
     // The scene on screen, when it shows a widget that is not installed.
     lacking: undefined | pb.Scene;
     wifi: Loaded['wifi'];
     onRetry(): void;
 }
 
-function Status({ updates, lacking, wifi, onRetry }: StatusProps) {
+function Status({ updates, held, lacking, wifi, onRetry }: StatusProps) {
     const intl = useIntl();
     const { formatMessage } = intl;
     const rows: LinkListItem[] = [];
@@ -424,6 +430,21 @@ function Status({ updates, lacking, wifi, onRetry }: StatusProps) {
                 { count: updates.length },
             ),
             description: intl.formatList(updates.map(w => w.displayName)),
+            icon: Upgrade,
+        });
+    } else if (held.length) {
+        rows.push({
+            to: URLS.pages.settings.section('updates'),
+            label: formatMessage(
+                {
+                    defaultMessage:
+                        '{count, plural, one {{count} widget update waits for a system update} other {{count} widget updates wait for a system update}}',
+                    description:
+                        'Row on the home page leading to the updates page, when every widget with a newer version needs the Deck’s system updated first',
+                },
+                { count: held.length },
+            ),
+            description: intl.formatList(held.map(w => w.displayName)),
             icon: Upgrade,
         });
     }

@@ -24,6 +24,7 @@ import * as pb from '@/proto';
 import { useStore } from '@/store';
 import { usePageTitles } from '../titles';
 import { runWidgetUpdate, type UpdateProgress } from '../widgets/update';
+import { hasUpdate } from '../widgets/widgets';
 import { PackageChanges } from './PackageChanges';
 import { LoadedSettingsPage } from './SettingsPage';
 import { type RunView, runSystemUpgrade, UpgradeEndedEarly } from './systemUpgrade';
@@ -57,10 +58,22 @@ const isWidgetChange = (change: pb.PackageChange) =>
 
 type NameOf = (packageName: string) => string;
 
-/** Names packages as the Widgets page does, the core as the system, and anything unknown by its package name. */
-function usePackageNames(): NameOf {
+interface Packages {
+    nameOf: NameOf;
+    installed: pb.InstalledWidget[];
+    reload(): void;
+}
+
+/**
+ * The installed widgets, and a name for each package: as the Widgets page names it,
+ * the core as the system, and anything unknown by its package name.
+ */
+function usePackages(): Packages {
     const { formatMessage } = useIntl();
     const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map());
+    const [installed, setInstalled] = useState<pb.InstalledWidget[]>([]);
+    const [reads, setReads] = useState(0);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: each reload bumps `reads` to read the widgets anew
     useEffect(() => {
         const controller = new AbortController();
         const { signal } = controller;
@@ -79,17 +92,20 @@ function usePackageNames(): NameOf {
                 }
             }
             setNames(next);
+            if (results[1].status === 'fulfilled') setInstalled(results[1].value.widgets);
         });
         return () => controller.abort();
-    }, []);
+    }, [reads]);
     const system = formatMessage({
         defaultMessage: 'System',
         description: 'Name of the Deck’s core package in the list of what an update changes',
     });
-    return useCallback(
+    const nameOf = useCallback(
         (packageName: string) => (packageName === SYSTEM_PACKAGE ? system : (names.get(packageName) ?? packageName)),
         [names, system],
     );
+    const reload = useCallback(() => setReads(n => n + 1), []);
+    return { nameOf, installed, reload };
 }
 
 export default function SettingsUpdates() {
@@ -108,7 +124,8 @@ function Updates({ loaded }: { loaded: pb.Metadata }) {
     const [running, setRunning] = useState<null | Scope>(null);
     const checking = useRef<null | AbortController>(null);
     useEffect(() => () => checking.current?.abort(), []);
-    const nameOf = usePackageNames();
+    const packages = usePackages();
+    const { nameOf } = packages;
 
     // A check prepares the one upgrade the device holds, replacing the other scope's offer.
     const check = useCallback(
@@ -172,16 +189,21 @@ function Updates({ loaded }: { loaded: pb.Metadata }) {
                 onRunning={on => setRunning(on ? 'system' : null)}
                 onUpdated={() => {
                     void refreshMetadata();
+                    packages.reload();
                     void check('system');
                 }}
             />
             <WidgetsSection
                 check={checks.widgets}
                 nameOf={nameOf}
+                installed={packages.installed}
                 busy={running === 'system'}
                 onCheck={() => void check('widgets')}
                 onRunning={on => setRunning(on ? 'widgets' : null)}
-                onUpdated={() => void check('widgets')}
+                onUpdated={() => {
+                    packages.reload();
+                    void check('widgets');
+                }}
             />
             <AutomaticSection />
         </>
@@ -565,7 +587,15 @@ function RunOverlay({ view }: { view: RunView }) {
     );
 }
 
-function WidgetsSection({ check, nameOf, busy, onCheck, onRunning, onUpdated }: ScopeProps) {
+function WidgetsSection({
+    check,
+    nameOf,
+    installed,
+    busy,
+    onCheck,
+    onRunning,
+    onUpdated,
+}: ScopeProps & { installed: pb.InstalledWidget[] }) {
     const intl = useIntl();
     const { formatMessage } = intl;
     const [progress, setProgress] = useState<null | (UpdateProgress & { startTime: number })>(null);
@@ -665,6 +695,7 @@ function WidgetsSection({ check, nameOf, busy, onCheck, onRunning, onUpdated }: 
                     description: 'Notice when the widget catalog offers no newer version of any installed widget',
                 })}
             />
+            {check.kind === 'idle' && !progress ? <KnownWidgetUpdates installed={installed} nameOf={nameOf} /> : null}
             {offer && !progress ? (
                 <>
                     <InlineNotification
@@ -724,6 +755,75 @@ function WidgetsSection({ check, nameOf, busy, onCheck, onRunning, onUpdated }: 
                 />
             ) : null}
         </Section>
+    );
+}
+
+/** The widget updates the installed list already knows of, which a check would only prepare. */
+function KnownWidgetUpdates({ installed, nameOf }: { installed: pb.InstalledWidget[]; nameOf: NameOf }) {
+    const intl = useIntl();
+    const { formatMessage } = intl;
+    const ready = installed.filter(hasUpdate);
+    const held = installed.filter(w => w.availableVersion != null && w.needsSystemUpdate);
+    if (!ready.length && !held.length) return null;
+    return (
+        <>
+            {ready.length ? (
+                <>
+                    <InlineNotification
+                        kind="info"
+                        lowContrast
+                        stretch
+                        hideCloseButton
+                        title={formatMessage(
+                            {
+                                defaultMessage:
+                                    '{count, plural, =0 {A widget update is available.} one {{count} widget update is available.} other {{count} widget updates are available.}}',
+                                description: 'Notice of widget updates; count is how many widgets get a new version',
+                            },
+                            { count: ready.length },
+                        )}
+                        children={formatMessage({
+                            defaultMessage: 'Check for widget updates to install them.',
+                            description:
+                                'Under the widget updates already known on arriving at the updates page, before a check prepares them',
+                        })}
+                    />
+                    <PackageChanges
+                        label={formatMessage({
+                            defaultMessage: 'Widgets with an update',
+                            description:
+                                'Screen-reader name of the list of installed widgets with a newer version, before a check',
+                        })}
+                        changes={ready.map(widget =>
+                            pb.create(pb.PackageChangeSchema, {
+                                name: widget.packageName,
+                                versionFrom: widget.version,
+                                versionTo: widget.availableVersion,
+                                category: 'widget',
+                            }),
+                        )}
+                        nameOf={nameOf}
+                    />
+                </>
+            ) : null}
+            {held.length ? (
+                <p
+                    children={formatMessage(
+                        {
+                            defaultMessage: 'These need a system update first: {names}.',
+                            description:
+                                'Under the widget updates: widgets whose new version waits for a system update; names is a list of widget names',
+                        },
+                        {
+                            names: intl.formatList(
+                                held.map(w => nameOf(w.packageName)),
+                                { type: 'conjunction' },
+                            ),
+                        },
+                    )}
+                />
+            ) : null}
+        </>
     );
 }
 

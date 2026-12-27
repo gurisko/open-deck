@@ -62,10 +62,17 @@ interface Options {
     setAutomatic?: () => void;
     answer?: boolean;
     strict?: boolean;
+    installed?: Partial<Omit<pb.InstalledWidget, '$typeName' | '$unknown'>>[];
 }
 
 function setup(options: Options = {}) {
-    const device = { checked: [] as pb.UpgradeScope[], started: [] as string[], metadataReads: 0, automatic: false };
+    const device = {
+        checked: [] as pb.UpgradeScope[],
+        started: [] as string[],
+        metadataReads: 0,
+        automatic: false,
+        installed: options.installed,
+    };
     registerMocks(pb.services.MetadataService, {
         getMetadata: () => {
             device.metadataReads += 1;
@@ -88,7 +95,7 @@ function setup(options: Options = {}) {
         getAutoUpgrade: () => ({ enabled: options.automatic?.() ?? true }),
         listInstalledWidgets: () =>
             pb.create(pb.ListInstalledWidgetsResponseSchema, {
-                widgets: [
+                widgets: device.installed ?? [
                     { packageName: 'widget-ticker', displayName: 'Ticker' },
                     { packageName: 'widget-weather', displayName: 'Weather' },
                     { packageName: 'widget-old', displayName: 'Old ticker' },
@@ -279,6 +286,32 @@ describe('the system updates', () => {
 });
 
 describe('the widget updates', () => {
+    test('already known are listed on arrival, without a check', async () => {
+        const { device } = setup({
+            installed: [
+                { packageName: 'widget-ticker', displayName: 'Ticker', version: '0.1.0', availableVersion: '0.2.0' },
+                {
+                    packageName: 'widget-weather',
+                    displayName: 'Weather',
+                    version: '1.0.0',
+                    availableVersion: '2.0.0',
+                    needsSystemUpdate: true,
+                },
+                { packageName: 'widget-old', displayName: 'Old ticker', version: '1.0.0' },
+            ],
+        });
+
+        await screen.findByText('26.05');
+
+        const known = within(await widgets().findByRole('list', { name: 'Widgets with an update' }));
+        expect([
+            known.getAllByRole('listitem').map(item => item.textContent),
+            widgets().getByText('1 widget update is available.') != null,
+            widgets().getByText('These need a system update first: Weather.') != null,
+            device.checked,
+        ]).toEqual([['Ticker0.1.0 → 0.2.0'], true, true, []]);
+    });
+
     test('check the widgets alone, listing what moves and what waits for the system', async () => {
         const { device } = setup({ offers: { [pb.UpgradeScope.WIDGETS]: widgetsOffer } });
         await screen.findByText('26.05');
@@ -368,6 +401,31 @@ describe('the widget updates', () => {
 
         await waitFor(() => expect(success).toHaveBeenCalledWith('The widgets are updated.'));
         expect([device.started, device.checked.length]).toEqual([['wid-1'], 2]);
+    });
+
+    test('installed are no longer listed as known updates', async () => {
+        const success = rstest.spyOn(toast, 'success');
+        const ticker = { packageName: 'widget-ticker', displayName: 'Ticker', version: '0.1.0' };
+        const { device } = setup({
+            installed: [{ ...ticker, availableVersion: '0.2.0' }],
+            offers: { [pb.UpgradeScope.WIDGETS]: widgetsOffer },
+            startUpgrade: async function* () {
+                yield finished;
+            },
+        });
+        await screen.findByText('26.05');
+        await widgets().findByRole('list', { name: 'Widgets with an update' });
+        click('Check for widget updates');
+        await screen.findByRole('button', { name: 'Update the widgets' });
+        device.installed = [{ ...ticker, version: '0.2.0' }];
+        click('Update the widgets');
+        await waitFor(() => expect(success).toHaveBeenCalledWith('The widgets are updated.'));
+
+        // A system check returns the widgets to what the installed list knows.
+        click('Check for system updates');
+        await screen.findByText('The system is up to date.');
+
+        expect(widgets().queryByRole('list', { name: 'Widgets with an update' })).toBeNull();
     });
 
     // The device holds one prepared update, which a check of the other scope replaces.

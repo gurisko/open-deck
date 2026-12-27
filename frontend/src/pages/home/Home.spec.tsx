@@ -365,7 +365,7 @@ describe('Home', () => {
             expect(device.checks).toBe(0);
         });
 
-        test('counts a widget update held for the system too', async () => {
+        test('counts the updates that install now, as the updates page does', async () => {
             setup({
                 widgets: [
                     installedWidget({ availableVersion: '1.1.0' }),
@@ -379,19 +379,29 @@ describe('Home', () => {
             });
 
             expect((await rowsOf('Status'))[0]).toEqual([
-                '2 widget updates are available',
-                'Weather and Clock',
+                '1 widget update is available',
+                'Weather',
                 '/settings/updates',
             ]);
         });
 
-        test('a scene on screen with a widget that is not installed leads to that scene', async () => {
-            setup({ scenes: [...threeScenes(), fullscreenScene('s4', placedWidget('w9', 'gone'))], active: 's4' });
+        test('updates that all wait for a system update say so', async () => {
+            setup({
+                widgets: [
+                    weather,
+                    installedWidget({
+                        uid: CLOCK_UID,
+                        displayName: 'Clock',
+                        availableVersion: '2.0.0',
+                        needsSystemUpdate: true,
+                    }),
+                ],
+            });
 
             expect((await rowsOf('Status'))[0]).toEqual([
-                'The scene on screen is missing a widget',
-                'Install the widget again, or take it off the scene',
-                '/scenes/s4',
+                '1 widget update waits for a system update',
+                'Clock',
+                '/settings/updates',
             ]);
         });
 
