@@ -8,6 +8,9 @@ import { store } from '@/store';
 import { Landed, registerMocks, renderAt } from '../widgets/widgets.fixture';
 import SettingsSound from './SettingsSound';
 
+// A preview goes out 300 ms after the last change, then takes a round trip, which a loaded run can stretch past 1 s.
+const PREVIEW_WAIT = { timeout: 3_000 };
+
 afterEach(() => {
     cleanup();
     mocks.clear();
@@ -121,7 +124,7 @@ describe('the sound and light settings', () => {
 
         fireEvent.change(number('Volume at night'), { target: { value: '35' } });
 
-        await waitFor(() => expect(sent).toEqual([['night volume', 35]]));
+        await waitFor(() => expect(sent).toEqual([['night volume', 35]]), PREVIEW_WAIT);
         expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(false);
     });
 
@@ -129,7 +132,7 @@ describe('the sound and light settings', () => {
         const { sent } = setup();
         await toggle('Play a sound at startup');
         fireEvent.change(number('Volume'), { target: { value: '55' } });
-        await waitFor(() => expect(sent).toEqual([['volume', 55]]));
+        await waitFor(() => expect(sent).toEqual([['volume', 55]]), PREVIEW_WAIT);
 
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 

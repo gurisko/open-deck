@@ -108,7 +108,8 @@ test('a switch beside each alarm turns it off', async () => {
     fireEvent.click(toggle);
 
     await waitFor(() => expect(device.enabled).toMatchObject([{ id: 'a1', enabled: false }]));
-    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    // The switch follows the device's answer, a render after the call resolves.
+    await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('false'));
 });
 
 test('a switch the device refuses goes back and says why in the page’s words', async () => {
