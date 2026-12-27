@@ -370,6 +370,7 @@ function DateField(props: DateFieldProps) {
         >
             <DatePickerInput
                 id={id}
+                size="lg"
                 labelText={labelText}
                 hideLabel={hideLabel}
                 helperText={helperText}
@@ -431,6 +432,7 @@ function ScalarField(props: ScalarFieldProps) {
                 return (
                     <PasswordInput
                         id={id}
+                        size="lg"
                         labelText={labelText}
                         hideLabel={hideLabel}
                         helperText={helperText}
@@ -446,6 +448,7 @@ function ScalarField(props: ScalarFieldProps) {
             return (
                 <TextInput
                     id={id}
+                    size="lg"
                     labelText={labelText}
                     hideLabel={hideLabel}
                     helperText={helperText}
@@ -500,6 +503,7 @@ function ScalarField(props: ScalarFieldProps) {
             return (
                 <NumberInput
                     id={id}
+                    size="lg"
                     label={labelText}
                     hideLabel={hideLabel}
                     helperText={helperText}

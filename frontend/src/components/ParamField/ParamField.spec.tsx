@@ -215,6 +215,16 @@ describe('ParamField password format', () => {
     });
 });
 
+// The rebuilt forms draw every field large, 48 px tall with a 44 px reveal target.
+test.each([pb.StringFormat.UNSPECIFIED, pb.StringFormat.PASSWORD])(
+    'a string field of format %s is drawn large',
+    format => {
+        renderField(format);
+
+        expect(input()?.classList.contains('cds--text-input--lg')).toBe(true);
+    },
+);
+
 describe('ParamField toggle description', () => {
     const REQUIREMENT = 'Requires AxeOS v2.15.0 or newer.';
     const axeosToggle = pb.create(pb.ManifestParamDefinitionSchema, {
@@ -730,6 +740,21 @@ describe('ParamField units', () => {
             </IntlProvider>,
         );
         expect(getByLabelText(label)).toBeTruthy();
+    });
+
+    test('a number field is drawn large', () => {
+        const interval = pb.create(pb.ManifestParamDefinitionSchema, {
+            key: 'interval',
+            name: 'Interval',
+            kind: seconds,
+        });
+        const { getByLabelText } = render(
+            <IntlProvider locale="en">
+                <ParamField id="f" definition={interval} value="" onChange={() => {}} timezones={[]} />
+            </IntlProvider>,
+        );
+
+        expect(getByLabelText('Interval (s)').closest('.cds--number--lg')).not.toBeNull();
     });
 
     test("a list's rows carry its items' unit", () => {
