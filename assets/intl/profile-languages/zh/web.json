@@ -853,6 +853,11 @@
     "translation": "停止播放铃声",
     "description": "Screen-reader name of the button previewing an alarm sound, while the sound plays"
   },
+  "FPCWI7tyMk": {
+    "source": "Full screen: the widget fills the screen",
+    "translation": "全屏：小组件占满整个屏幕",
+    "description": "Choice on the page adding a scene: the scene shows only this widget, on the whole screen"
+  },
   "FTwmLtYDEC": {
     "source": "To {scene}, row {row}, column {column}",
     "translation": "添加到 {scene}，第 {row} 行第 {column} 列",
@@ -950,6 +955,11 @@
   "H5+7kJZSt4": {
     "source": "Wi-Fi connection: Unknown error!",
     "translation": "Wi-Fi 连接：未知错误！"
+  },
+  "HHJZ9gm04g": {
+    "source": "A scene with {widget} is added.",
+    "translation": "已添加包含 {widget} 的场景。",
+    "description": "Toast after a scene, a screen of widgets, was added; widget is its widget’s name"
   },
   "HLZ9CCz32R": {
     "source": "Credentials",
@@ -1095,6 +1105,11 @@
     "source": "Settings on {scene}",
     "translation": "{scene} 上的设置",
     "description": "Link to the settings a widget has on one scene; scene names it by its widgets, like “Clock · Weather”"
+  },
+  "KDT2NQ1J8z": {
+    "source": "Pick the widget the new scene shows. You can add more widgets beside it later.",
+    "translation": "选择新场景要显示的小组件。之后可以在它旁边添加更多小组件。",
+    "description": "At the top of the page adding a scene, a screen of widgets, above the widgets to pick"
   },
   "KS6WuePUU0": {
     "source": "LED notifications in night mode enabled",
@@ -1579,6 +1594,11 @@
     "translation": "不能大于 {max}",
     "description": "Error under a whole-number widget setting too high to send; max is a number"
   },
+  "UVqUglSbPu": {
+    "source": "Layout",
+    "translation": "布局",
+    "description": "Heading above the choice of how a new scene shows its widget"
+  },
   "Ug5uNARlnF": {
     "source": "Network configuration saved!",
     "translation": "网络配置已保存！"
@@ -1623,6 +1643,11 @@
   "W4YHJMVlCJ": {
     "source": "15 minutes",
     "translation": "15 分钟"
+  },
+  "W4z5dZPlYr": {
+    "source": "Layout",
+    "translation": "布局",
+    "description": "Screen-reader name of the choice of how a new scene shows its widget"
   },
   "W7FByj/i8r": {
     "source": "— Invalid —",
@@ -2154,6 +2179,11 @@
     "source": "Enter your current password and a new password to update your credentials.",
     "translation": "输入当前密码和新密码以更新您的登录凭据。"
   },
+  "jGtsRwu9jw": {
+    "source": "The scene could not be added.",
+    "translation": "无法添加场景。",
+    "description": "Notice when the device refused to add a scene, a screen of widgets"
+  },
   "jN1RBpuT7o": {
     "source": "Failed to save unit system",
     "translation": "保存单位制失败"
@@ -2544,6 +2574,11 @@
     "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} available items are selected",
     "translation": "已选择全部 {selected, plural, =1 {{selected} 个} other {{selected} 个}}可用项目"
   },
+  "qVrPoZr32p": {
+    "source": "Beside other widgets: start a grid you can add more to",
+    "translation": "与其他小组件并排：创建一个可继续添加小组件的网格",
+    "description": "Choice on the page adding a scene: the scene puts this widget in a grid of cells that more widgets can join"
+  },
   "qlTe+eC7Ec": {
     "source": "new",
     "translation": "新增"
@@ -2855,6 +2890,11 @@
   "wHoQlHHTQH": {
     "source": "Brightness Saved",
     "translation": "亮度已保存"
+  },
+  "wJ0xpnH0me": {
+    "source": "Add scene",
+    "translation": "添加场景",
+    "description": "Button adding the new scene, a screen of widgets, with the picked widget and layout"
   },
   "wL7VAE/fRX": {
     "source": "Actions",

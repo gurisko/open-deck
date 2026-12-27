@@ -853,6 +853,11 @@
     "translation": "[Şŧǿǿƥ ŧħḗḗ şǿǿŭŭƞḓ]",
     "description": "Screen-reader name of the button previewing an alarm sound, while the sound plays"
   },
+  "FPCWI7tyMk": {
+    "source": "Full screen: the widget fills the screen",
+    "translation": "[Ƒŭŭŀŀ şƈřḗḗḗḗƞ: ŧħḗḗ ẇīḓɠḗḗŧ ƒīŀŀş ŧħḗḗ şƈřḗḗḗḗƞ]",
+    "description": "Choice on the page adding a scene: the scene shows only this widget, on the whole screen"
+  },
   "FTwmLtYDEC": {
     "source": "To {scene}, row {row}, column {column}",
     "translation": "[Ŧǿǿ {scene}, řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
@@ -950,6 +955,11 @@
   "H5+7kJZSt4": {
     "source": "Wi-Fi connection: Unknown error!",
     "translation": "[Ẇī-Ƒī ƈǿǿƞƞḗḗƈŧīǿǿƞ: Ŭƞķƞǿǿẇƞ ḗḗřřǿǿř!]"
+  },
+  "HHJZ9gm04g": {
+    "source": "A scene with {widget} is added.",
+    "translation": "[Ȧ şƈḗḗƞḗḗ ẇīŧħ {widget} īş ȧȧḓḓḗḗḓ.]",
+    "description": "Toast after a scene, a screen of widgets, was added; widget is its widget’s name"
   },
   "HLZ9CCz32R": {
     "source": "Credentials",
@@ -1095,6 +1105,11 @@
     "source": "Settings on {scene}",
     "translation": "[Şḗḗŧŧīƞɠş ǿǿƞ {scene}]",
     "description": "Link to the settings a widget has on one scene; scene names it by its widgets, like “Clock · Weather”"
+  },
+  "KDT2NQ1J8z": {
+    "source": "Pick the widget the new scene shows. You can add more widgets beside it later.",
+    "translation": "[Ƥīƈķ ŧħḗḗ ẇīḓɠḗḗŧ ŧħḗḗ ƞḗḗẇ şƈḗḗƞḗḗ şħǿǿẇş. Ẏǿǿŭŭ ƈȧȧƞ ȧȧḓḓ ḿǿǿřḗḗ ẇīḓɠḗḗŧş ƀḗḗşīḓḗḗ īŧ ŀȧȧŧḗḗř.]",
+    "description": "At the top of the page adding a scene, a screen of widgets, above the widgets to pick"
   },
   "KS6WuePUU0": {
     "source": "LED notifications in night mode enabled",
@@ -1579,6 +1594,11 @@
     "translation": "[Ḿŭŭşŧ ƀḗḗ ȧȧŧ ḿǿǿşŧ {max}]",
     "description": "Error under a whole-number widget setting too high to send; max is a number"
   },
+  "UVqUglSbPu": {
+    "source": "Layout",
+    "translation": "[Ŀȧȧẏǿǿŭŭŧ]",
+    "description": "Heading above the choice of how a new scene shows its widget"
+  },
   "Ug5uNARlnF": {
     "source": "Network configuration saved!",
     "translation": "[Ƞḗḗŧẇǿǿřķ ƈǿǿƞƒīɠŭŭřȧȧŧīǿǿƞ şȧȧṽḗḗḓ!]"
@@ -1623,6 +1643,11 @@
   "W4YHJMVlCJ": {
     "source": "15 minutes",
     "translation": "[15 ḿīƞŭŭŧḗḗş]"
+  },
+  "W4z5dZPlYr": {
+    "source": "Layout",
+    "translation": "[Ŀȧȧẏǿǿŭŭŧ]",
+    "description": "Screen-reader name of the choice of how a new scene shows its widget"
   },
   "W7FByj/i8r": {
     "source": "— Invalid —",
@@ -2154,6 +2179,11 @@
     "source": "Enter your current password and a new password to update your credentials.",
     "translation": "[Ḗƞŧḗḗř ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ ȧȧƞḓ ȧȧ ƞḗḗẇ ƥȧȧşşẇǿǿřḓ ŧǿǿ ŭŭƥḓȧȧŧḗḗ ẏǿǿŭŭř ƈřḗḗḓḗḗƞŧīȧȧŀş.]"
   },
+  "jGtsRwu9jw": {
+    "source": "The scene could not be added.",
+    "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ȧȧḓḓḗḗḓ.]",
+    "description": "Notice when the device refused to add a scene, a screen of widgets"
+  },
   "jN1RBpuT7o": {
     "source": "Failed to save unit system",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŭŭƞīŧ şẏşŧḗḗḿ]"
@@ -2544,6 +2574,11 @@
     "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} available items are selected",
     "translation": "[Ȧŀŀ {selected, plural, =1 {{selected} īŧḗḗḿ} other {{selected} īŧḗḗḿş}} ȧȧṽȧȧīŀȧȧƀŀḗḗ īŧḗḗḿş ȧȧřḗḗ şḗḗŀḗḗƈŧḗḗḓ]"
   },
+  "qVrPoZr32p": {
+    "source": "Beside other widgets: start a grid you can add more to",
+    "translation": "[Ɓḗḗşīḓḗḗ ǿǿŧħḗḗř ẇīḓɠḗḗŧş: şŧȧȧřŧ ȧȧ ɠřīḓ ẏǿǿŭŭ ƈȧȧƞ ȧȧḓḓ ḿǿǿřḗḗ ŧǿǿ]",
+    "description": "Choice on the page adding a scene: the scene puts this widget in a grid of cells that more widgets can join"
+  },
   "qlTe+eC7Ec": {
     "source": "new",
     "translation": "[ƞḗḗẇ]"
@@ -2855,6 +2890,11 @@
   "wHoQlHHTQH": {
     "source": "Brightness Saved",
     "translation": "[Ɓřīɠħŧƞḗḗşş Şȧȧṽḗḗḓ]"
+  },
+  "wJ0xpnH0me": {
+    "source": "Add scene",
+    "translation": "[Ȧḓḓ şƈḗḗƞḗḗ]",
+    "description": "Button adding the new scene, a screen of widgets, with the picked widget and layout"
   },
   "wL7VAE/fRX": {
     "source": "Actions",

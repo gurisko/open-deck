@@ -6,11 +6,6 @@ export function PageHome() {
     return <Page title={usePageTitles().home} />;
 }
 
-export function PageSceneNew() {
-    const t = usePageTitles();
-    return <Page title={t.sceneNew} parent={{ to: URLS.pages.scenes.list, title: t.scenes }} />;
-}
-
 export function PageAlarmNew() {
     const t = usePageTitles();
     return <Page title={t.alarmNew} parent={{ to: URLS.pages.alarms.list, title: t.alarms }} />;

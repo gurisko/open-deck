@@ -155,14 +155,18 @@ export interface BoundRadioGroupProps<T extends string | number> extends iField<
     items: Array<OptionItem<T>>;
     decorator?: ReactNode;
     helperText?: ReactNode;
+    // Stacked, for labels too long to sit side by side.
+    orientation?: 'horizontal' | 'vertical';
 }
 export function BoundRadioGroup<T extends string | number>(props: BoundRadioGroupProps<T>) {
-    const { id, labelText, hideLabel, helperText, decorator, value, items, onChange, disabled, error } = props;
+    const { id, labelText, hideLabel, helperText, decorator, value, items, onChange, disabled, error, orientation } =
+        props;
 
     return (
         <RadioButtonGroup
             id={id}
             name={id}
+            orientation={orientation}
             // '' keeps the group controlled when nothing is selected:
             // an undefined valueSelected goes uncontrolled, and a clicked radio
             // would then outlive the switch to another widget.

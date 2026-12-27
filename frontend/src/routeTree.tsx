@@ -10,11 +10,12 @@ import PageInitSetup from './pages/init/InitSetup';
 import PageNotFound from './pages/404';
 import PageLogin from './pages/auth/Login';
 
-import { PageAlarm, PageAlarmNew, PageHome, PageSceneNew } from './pages/placeholders';
+import { PageAlarm, PageAlarmNew, PageHome } from './pages/placeholders';
 import { LegacyAccounts, LegacyAlarms, LegacyNetwork, LegacySettings } from './pages/legacy';
 import PageSceneAddWidget from './pages/scenes/SceneAddWidget';
 import PageScene from './pages/scenes/SceneDetail';
 import PageScenes from './pages/scenes/SceneList';
+import PageSceneNew from './pages/scenes/SceneNew';
 import PageScenePlacement from './pages/scenes/ScenePlacement';
 import { Tab } from './pages/workspace/Settings';
 import PageSettingsIndex from './pages/settings/SettingsIndex';

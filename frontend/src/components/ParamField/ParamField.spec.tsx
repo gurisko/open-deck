@@ -272,6 +272,20 @@ const checkedValues = () =>
         .filter(radio => radio.checked)
         .map(radio => radio.value);
 
+test('a vertical BoundRadioGroup stacks its radios', () => {
+    render(
+        <BoundRadioGroup<string>
+            id="mode"
+            labelText="Mode"
+            orientation="vertical"
+            items={[{ value: 'a', label: 'Option A' }]}
+            value="a"
+            onChange={() => {}}
+        />,
+    );
+    expect(document.body.querySelector('.cds--radio-button-group--vertical')).toBeTruthy();
+});
+
 describe('BoundRadioGroup selection follows the value prop', () => {
     test('a set value checks its radio', () => {
         render(radioGroup('a'));
