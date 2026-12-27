@@ -113,6 +113,17 @@ describe('the network settings', () => {
         await waitFor(() => expect(device.scans).toBe(2));
     });
 
+    // A long list would push it out of sight on a phone, and with it the sign that a scan runs.
+    test('offer the scan above the networks', async () => {
+        setup();
+        await screen.findByRole('link', { name: 'Home' });
+
+        const scan = screen.getByRole('button', { name: 'Scan again' });
+        const list = screen.getByRole('list', { name: 'Wi-Fi networks' });
+
+        expect(scan.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
     test('a scan that fails says why, and still lists the saved networks', async () => {
         setup({
             scanWifi: () => {

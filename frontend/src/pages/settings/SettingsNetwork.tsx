@@ -19,6 +19,8 @@ import { useStore } from '@/store';
 import { usePageTitles } from '../titles';
 import { LoadedSettingsPage } from './SettingsPage';
 
+import css from './SettingsNetwork.scss';
+
 interface Loaded {
     info: pb.NetworkInfoResponse;
     // `null` on a Deck without Wi-Fi.
@@ -107,7 +109,7 @@ function WifiSection({ current, saved }: { current: null | pb.WifiNetwork; saved
     const { formatMessage } = intl;
     const [scan, setScan] = useState<Scan>({ state: 'scanning' });
     const [scans, setScans] = useState(0);
-
+    // biome-ignore lint/correctness/useExhaustiveDependencies: each tap of Scan again bumps `scans` to run the scan anew
     useEffect(() => {
         const controller = new AbortController();
         setScan({ state: 'scanning' });
@@ -160,22 +162,7 @@ function WifiSection({ current, saved }: { current: null | pb.WifiNetwork; saved
     });
 
     return (
-        <Section
-            title={formatMessage({ defaultMessage: 'Wi-Fi' })}
-            actions={
-                <Button
-                    id="network-scan"
-                    kind="tertiary"
-                    icon={Renew}
-                    loading={scan.state === 'scanning'}
-                    onClick={() => setScans(n => n + 1)}
-                    children={formatMessage({
-                        defaultMessage: 'Scan again',
-                        description: 'Button looking again for the Wi-Fi networks in reach of the Deck',
-                    })}
-                />
-            }
-        >
+        <Section title={formatMessage({ defaultMessage: 'Wi-Fi' })}>
             {current ? (
                 <Facts
                     items={[
@@ -199,6 +186,19 @@ function WifiSection({ current, saved }: { current: null | pb.WifiNetwork; saved
             {scan.state === 'failed' ? (
                 <InlineNotification kind="error" lowContrast stretch hideCloseButton title={scan.reason} />
             ) : null}
+            <div className={css.scan}>
+                <Button
+                    id="network-scan"
+                    kind="tertiary"
+                    icon={Renew}
+                    loading={scan.state === 'scanning'}
+                    onClick={() => setScans(n => n + 1)}
+                    children={formatMessage({
+                        defaultMessage: 'Scan again',
+                        description: 'Button looking again for the Wi-Fi networks in reach of the Deck',
+                    })}
+                />
+            </div>
             <LinkList
                 label={formatMessage({
                     defaultMessage: 'Wi-Fi networks',
