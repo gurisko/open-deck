@@ -78,13 +78,15 @@ function JoinForm({ listed, ssid: named }: { listed: null | Values; ssid: string
             );
             guard.markSaved();
             toast.success(
-                formatMessage(
-                    {
-                        defaultMessage: 'The Deck joined {ssid}.',
-                        description: 'Toast once the Deck joined a Wi-Fi network; ssid is the network’s name',
-                    },
-                    { ssid },
-                ),
+                <>
+                    {formatMessage(
+                        {
+                            defaultMessage: 'The Deck joined {ssid}.',
+                            description: 'Toast once the Deck joined a Wi-Fi network; ssid is the network’s name',
+                        },
+                        { ssid },
+                    )}
+                </>,
             );
             void navigate(back);
         } catch ($) {
@@ -93,15 +95,17 @@ function JoinForm({ listed, ssid: named }: { listed: null | Values; ssid: string
                 guard.markSaved();
                 toast.show(
                     'warning',
-                    formatMessage(
-                        {
-                            defaultMessage:
-                                'The Deck may have switched to {ssid}. If this page stops responding, connect to {ssid} and open the Deck there.',
-                            description:
-                                'Notice after joining a Wi-Fi network got no answer from the Deck; ssid is the name of the network it was asked to join',
-                        },
-                        { ssid },
-                    ),
+                    <>
+                        {formatMessage(
+                            {
+                                defaultMessage:
+                                    'The Deck may have switched to {ssid}. If this page stops responding, connect to {ssid} and open the Deck there.',
+                                description:
+                                    'Notice after joining a Wi-Fi network got no answer from the Deck; ssid is the name of the network it was asked to join',
+                            },
+                            { ssid },
+                        )}
+                    </>,
                     { duration: Number.POSITIVE_INFINITY },
                 );
                 void navigate(back);

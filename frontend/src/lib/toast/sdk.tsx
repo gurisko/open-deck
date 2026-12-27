@@ -31,7 +31,8 @@ export interface ToastProps {
     id: ToastID;
     kind: 'success' | 'info' | 'warning' | 'error';
     title?: string;
-    message: string;
+    // A string is drawn as HTML, so text that came from the network goes in an element, which draws as text.
+    message: string | ReactElement;
 }
 
 export function Toaster(props: ToasterProps) {
@@ -75,7 +76,7 @@ function error(message: ToastProps['message'], extra?: Extra): ToastID {
 
 // A session check that never answers must not keep errors from the user.
 const HELD_ERRORS_MAX_MS = 10_000;
-let heldErrors: null | Array<{ message: string; extra: Extra }> = null;
+let heldErrors: null | Array<{ message: ToastProps['message']; extra: Extra }> = null;
 let heldErrorsLimit: undefined | ReturnType<typeof setTimeout>;
 /** Keep error toasts back until `releaseErrors` says whether they still apply, or `HELD_ERRORS_MAX_MS` pass. */
 function holdErrors(): void {

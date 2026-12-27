@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, rstest, test } from '@rstest/core';
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react/pure';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react/pure';
 import { Code, ConnectError } from '@connectrpc/connect';
+import { RawIntlProvider } from 'react-intl';
 
 import { URLS } from '@/constants';
 import { deferred } from '@/lib/async';
 import { deckCapabilities } from '@/lib/capabilities.fixture';
-import { toast } from '@/lib/toast';
+import { intlFor } from '@/lib/intl';
+import { Toaster } from '@/lib/toast';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import { store } from '@/store';
@@ -34,6 +36,7 @@ function setup(path: string, answer: (req: pb.SetWifiRequest) => unknown = () =>
         { path: '/settings/network/join', Component: SettingsNetworkJoin },
         { path: '*', Component: Landed },
     ]);
+    render(<RawIntlProvider value={intlFor({ tag: 'en' })} children={<Toaster />} />);
     return device;
 }
 
@@ -53,17 +56,23 @@ async function pickSecurity(name: string) {
 
 describe('joining a network the Deck found', () => {
     test('joins with the password, then shows the network settings', async () => {
-        const success = rstest.spyOn(toast, 'success');
         const device = setup(home);
         type('Password', 'hunter22');
 
         join();
 
         await screen.findByText('at /settings/network');
-        expect([device.joined, success.mock.calls]).toEqual([
-            [{ ssid: 'Home', encryptionType: pb.EncryptionType.WPA2, password: 'hunter22' }],
-            [['The Deck joined Home.']],
-        ]);
+        expect(await screen.findByText('The Deck joined Home.')).toBeTruthy();
+        expect(device.joined).toEqual([{ ssid: 'Home', encryptionType: pb.EncryptionType.WPA2, password: 'hunter22' }]);
+    });
+
+    // A nearby access point names itself, so its name must not draw as markup, such as a link.
+    test('a network named in markup is named as text', async () => {
+        setup(URLS.pages.settings.networkJoin({ ssid: '<b>x</b>', encryptionType: pb.EncryptionType.NONE }));
+
+        join();
+
+        expect(await screen.findByText('The Deck joined <b>x</b>.')).toBeTruthy();
     });
 
     test('names the network', () => {
@@ -117,7 +126,6 @@ describe('joining a network the Deck found', () => {
     });
 
     test('a join the Deck never answers says where it may have gone', async () => {
-        const show = rstest.spyOn(toast, 'show');
         setup(home, () => {
             throw new ConnectError('deadline exceeded', Code.DeadlineExceeded);
         });
@@ -126,11 +134,11 @@ describe('joining a network the Deck found', () => {
         join();
 
         await screen.findByText('at /settings/network');
-        expect(show).toHaveBeenCalledWith(
-            'warning',
-            'The Deck may have switched to Home. If this page stops responding, connect to Home and open the Deck there.',
-            { duration: Number.POSITIVE_INFINITY },
-        );
+        expect(
+            await screen.findByText(
+                'The Deck may have switched to Home. If this page stops responding, connect to Home and open the Deck there.',
+            ),
+        ).toBeTruthy();
     });
 });
 
