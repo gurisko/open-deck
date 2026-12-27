@@ -1059,11 +1059,6 @@
     "translation": "此闹钟已不存在",
     "description": "Notice on the page of an alarm that was deleted"
   },
-  "IGi5Ag8Rzw": {
-    "source": "See the alarms",
-    "translation": "查看闹钟",
-    "description": "Button on the home page, when every alarm is off, opening the alarms"
-  },
   "IOqHhap323": {
     "source": "The Deck is restarting…",
     "translation": "Deck 正在重启…",
@@ -1193,6 +1188,11 @@
   "KrJB4VGD1A": {
     "source": "Checking for updates…",
     "translation": "正在检查更新…"
+  },
+  "Kwv1uLoMr9": {
+    "source": "The home page could not be loaded",
+    "translation": "无法加载主页",
+    "description": "Notice on the home page when the device answered none of what the page asks it"
   },
   "KyL8PqvJlA": {
     "source": "First day of the week",
@@ -1988,11 +1988,6 @@
     "translation": "{count, plural, other {{count} 分钟}}",
     "description": "Screen auto-off delay of count minutes, abbreviated"
   },
-  "bIp2+HSC80": {
-    "source": "All scenes",
-    "translation": "所有场景",
-    "description": "Button under the scenes on the home page, opening the scenes page to order, add and cycle them"
-  },
   "bR+ASALbIN": {
     "source": "When",
     "translation": "时间",
@@ -2347,6 +2342,11 @@
   "ipb90Od6xP": {
     "source": "Password Repeat",
     "translation": "重复密码"
+  },
+  "irzOJ81ciZ": {
+    "source": "Widget updates cannot be checked",
+    "translation": "无法检查小组件更新",
+    "description": "Row on the home page leading to the updates page, when the Deck cannot reach the online widget catalog to learn of newer versions"
   },
   "itSH700r6H": {
     "source": "Add a widget",
@@ -2741,6 +2741,16 @@
     "translation": "开放，无需密码",
     "description": "In the list of Wi-Fi networks: a network anyone can join without a password"
   },
+  "pMUriPIJlL": {
+    "source": "See all scenes",
+    "translation": "查看所有场景",
+    "description": "Button under the scenes on the home page, opening the scenes page to order, add and cycle them"
+  },
+  "pQ0jB2aonK": {
+    "source": "The widget catalog cannot be reached",
+    "translation": "无法访问小组件目录",
+    "description": "Under “Widget updates cannot be checked” on the home page, saying why"
+  },
   "pWA0T22W3J": {
     "source": "Installed widgets",
     "translation": "已安装的小组件",
@@ -2888,6 +2898,11 @@
     "source": "Empty scene",
     "translation": "空场景",
     "description": "Name of a scene, a screen the Deck cycles through, that shows no widget yet"
+  },
+  "sK2JlxAn0h": {
+    "source": "Wi-Fi · Join a network",
+    "translation": "Wi-Fi · 加入网络",
+    "description": "Under “Not connected” on the home page, leading to the network settings to join one"
   },
   "saEtOOT5Ew": {
     "source": "{count, plural, one {{count} sec} other {{count} secs}}",
@@ -3203,6 +3218,11 @@
   "ySElrrqDXl": {
     "source": "Remove the file",
     "translation": "移除文件"
+  },
+  "ySMOdAZQDj": {
+    "source": "See all alarms",
+    "translation": "查看所有闹钟",
+    "description": "Button on the home page, when every alarm is off, opening the alarms"
   },
   "yZrHSfa5Tp": {
     "source": "Failed to skip Wi-Fi setup!",

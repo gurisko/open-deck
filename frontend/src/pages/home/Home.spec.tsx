@@ -61,6 +61,9 @@ interface Setup {
     timeFormat?: pb.TimeFormat;
     ssid?: null | string;
     wifiFails?: boolean;
+    scenesFail?: boolean;
+    alarmsFail?: boolean;
+    catalogReachable?: boolean;
 }
 
 function setup({
@@ -73,17 +76,22 @@ function setup({
     timeFormat = pb.TimeFormat.TIME_FORMAT_24_HOUR,
     ssid = 'Office',
     wifiFails = false,
+    scenesFail = false,
+    alarmsFail = false,
+    catalogReachable = true,
 }: Setup = {}) {
     const device = { updates: [] as pb.UpdateSceneRequest[], checks: 0, active, previewing };
     registerMocks(pb.services.SceneManagementService, {
-        getScenes: () =>
-            pb.create(pb.GetScenesResponseSchema, {
+        getScenes: () => {
+            if (scenesFail) throw proto.lostConnection();
+            return pb.create(pb.GetScenesResponseSchema, {
                 scenes,
                 activeSceneId: device.active ?? undefined,
                 previewing: device.previewing,
                 runningWidgetCount: 1,
                 maxRunningWidgetCount: 6,
-            }),
+            });
+        },
         getSceneCycling: () =>
             pb.create(pb.GetSceneCyclingResponseSchema, {
                 sceneCycling: { automaticCyclingEnabled: cycling, automaticCyclingDefaultDurationSec: 30 },
@@ -94,13 +102,18 @@ function setup({
         },
     });
     registerMocks(pb.services.UpgradeService, {
-        listInstalledWidgets: () => installedList(widgets),
+        listInstalledWidgets: () => installedList(widgets, catalogReachable),
         checkForUpgrade: () => {
             device.checks++;
             return pb.create(pb.CheckForUpgradeResponseSchema);
         },
     });
-    registerMocks(pb.services.AlarmService, { listAlarms: () => ({ alarms }) });
+    registerMocks(pb.services.AlarmService, {
+        listAlarms: () => {
+            if (alarmsFail) throw proto.lostConnection();
+            return { alarms };
+        },
+    });
     registerMocks(pb.services.ConfigurationService, {
         getGeneralSettingsData: () =>
             pb.create(pb.GeneralSettingsDataResponseSchema, { timeFormat, language: 'en-US' }),
@@ -267,7 +280,7 @@ describe('Home', () => {
         test('leads to all the scenes', async () => {
             setup();
 
-            expect((await region('Scenes')).getByRole('link', { name: 'All scenes' }).getAttribute('href')).toBe(
+            expect((await region('Scenes')).getByRole('link', { name: 'See all scenes' }).getAttribute('href')).toBe(
                 '/scenes',
             );
         });
@@ -321,7 +334,7 @@ describe('Home', () => {
 
             const section = await region('Next alarm');
             expect(section.getByText('No alarm is on')).toBeTruthy();
-            expect(section.getByRole('link', { name: 'See the alarms' }).getAttribute('href')).toBe('/alarms');
+            expect(section.getByRole('link', { name: 'See all alarms' }).getAttribute('href')).toBe('/alarms');
         });
 
         test('a Deck without alarms shows no alarm', async () => {
@@ -343,7 +356,7 @@ describe('Home', () => {
         test('says when the Deck is on no Wi-Fi network', async () => {
             setup({ ssid: null });
 
-            expect(await rowsOf('Status')).toEqual([['Not connected', 'Wi-Fi', '/settings/network']]);
+            expect(await rowsOf('Status')).toEqual([['Not connected', 'Wi-Fi · Join a network', '/settings/network']]);
         });
 
         test('names a network as text, never as markup', async () => {
@@ -411,11 +424,36 @@ describe('Home', () => {
             expect((await rowsOf('Status')).map(([label]) => label)).toEqual(['Office']);
         });
 
+        test('says when the widget catalog cannot be reached, so no update is not read as up to date', async () => {
+            setup({ catalogReachable: false });
+
+            expect((await rowsOf('Status'))[0]).toEqual([
+                'Widget updates cannot be checked',
+                'The widget catalog cannot be reached',
+                '/settings/updates',
+            ]);
+        });
+
         test('a Wi-Fi status that failed to load says so, and the rest still shows', async () => {
             setup({ wifiFails: true });
 
             expect((await region('Status')).getByText('The Wi-Fi status could not be loaded')).toBeTruthy();
             expect(await rowsOf('Now showing')).toHaveLength(2);
+        });
+    });
+
+    describe('a failed load', () => {
+        test('of the scenes says so under their heading', async () => {
+            setup({ scenesFail: true });
+
+            expect((await region('Scenes')).getByText('The scenes could not be loaded')).toBeTruthy();
+        });
+
+        test('of everything says so once', async () => {
+            setup({ scenesFail: true, alarmsFail: true, wifiFails: true });
+
+            expect(await screen.findByText('The home page could not be loaded')).toBeTruthy();
+            expect(screen.getAllByRole('button', { name: 'Retry' })).toHaveLength(1);
         });
     });
 });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Add, Alarm, Screen, Upgrade, WarningAlt, Wifi, WifiOff } from '@carbon/icons-react';
+import { Add, Alarm, CloudOffline, Screen, Upgrade, WarningAlt, Wifi, WifiOff } from '@carbon/icons-react';
 
 import {
     Button,
@@ -49,6 +49,7 @@ interface ScenesData {
     updates: pb.InstalledWidget[];
     // Updates that install only after a system update.
     held: pb.InstalledWidget[];
+    catalogReachable: boolean;
 }
 
 interface OnScreen {
@@ -69,7 +70,7 @@ interface Loaded {
 }
 
 async function loadScenes(signal: AbortSignal): Promise<ScenesData> {
-    const [{ scenes, activeSceneId, previewing }, { sceneCycling }, { widgets }] = await Promise.all([
+    const [{ scenes, activeSceneId, previewing }, { sceneCycling }, { widgets, catalogReachable }] = await Promise.all([
         pb.rpc.scenes.getScenes({}, { signal }),
         pb.rpc.scenes.getSceneCycling({}, { signal }),
         // Its available versions show the widget updates without an update check,
@@ -84,6 +85,7 @@ async function loadScenes(signal: AbortSignal): Promise<ScenesData> {
         widgets: new Map(widgets.filter(w => w.uid).map(w => [w.uid, w])),
         updates: widgets.filter(hasUpdate),
         held: widgets.filter(w => w.availableVersion != null && w.needsSystemUpdate),
+        catalogReachable,
     };
 }
 
@@ -126,6 +128,7 @@ export default function Home() {
 
 function Overview({ loaded, onRetry }: { loaded: Loaded; onRetry(): void }) {
     const { formatMessage } = useIntl();
+    const scenesTitle = useScenesTitle();
     const data = loaded.scenes.ok ? loaded.scenes.data : null;
     const turn = useSceneSwitch(useSceneWrites());
     // Reset during render rather than in an effect, so a switch flipped before an effect ran is kept.
@@ -164,23 +167,39 @@ function Overview({ loaded, onRetry }: { loaded: Loaded; onRetry(): void }) {
 
     const scenesPart = data && onScreen ? { ...data, scenes, onScreen } : null;
 
+    if (!loaded.scenes.ok && loaded.alarms?.ok !== true && loaded.wifi?.ok !== true) {
+        return (
+            <LoadError
+                title={formatMessage({
+                    defaultMessage: 'The home page could not be loaded',
+                    description: 'Notice on the home page when the device answered none of what the page asks it',
+                })}
+                error={loaded.scenes.error}
+                onRetry={onRetry}
+            />
+        );
+    }
+
     return (
         <>
             {scenesPart ? <NowShowing data={scenesPart} /> : null}
             {loaded.scenes.ok ? null : (
-                <LoadError
-                    title={formatMessage({
-                        defaultMessage: 'The scenes could not be loaded',
-                        description:
-                            'Notice in place of the scenes, screens the Deck cycles through, when the device did not list them',
-                    })}
-                    error={loaded.scenes.error}
-                    onRetry={onRetry}
-                />
+                <Section title={scenesTitle}>
+                    <LoadError
+                        title={formatMessage({
+                            defaultMessage: 'The scenes could not be loaded',
+                            description:
+                                'Notice in place of the scenes, screens the Deck cycles through, when the device did not list them',
+                        })}
+                        error={loaded.scenes.error}
+                        onRetry={onRetry}
+                    />
+                </Section>
             )}
             <Status
                 updates={data?.updates ?? []}
                 held={data?.held ?? []}
+                catalogReachable={data?.catalogReachable ?? true}
                 lacking={scenesPart ? lackingOnScreen(scenesPart) : undefined}
                 wifi={loaded.wifi}
                 onRetry={onRetry}
@@ -289,14 +308,17 @@ function NowShowing({ data }: { data: ScenesData }) {
     );
 }
 
-function SceneSwitches({ data, onShow }: { data: ScenesData; onShow(scene: pb.Scene, enabled: boolean): void }) {
-    const { formatMessage } = useIntl();
-    const { name, picture } = useSceneNaming(data);
-    const title = formatMessage({
+const useScenesTitle = () =>
+    useIntl().formatMessage({
         defaultMessage: 'Scenes',
         description:
             'Heading on the home page above the scenes, the screens the Deck cycles through, with their switches',
     });
+
+function SceneSwitches({ data, onShow }: { data: ScenesData; onShow(scene: pb.Scene, enabled: boolean): void }) {
+    const { formatMessage } = useIntl();
+    const { name, picture } = useSceneNaming(data);
+    const title = useScenesTitle();
 
     if (!data.scenes.length) {
         return (
@@ -336,7 +358,7 @@ function SceneSwitches({ data, onShow }: { data: ScenesData; onShow(scene: pb.Sc
                     kind="tertiary"
                     to={URLS.pages.scenes.list}
                     children={formatMessage({
-                        defaultMessage: 'All scenes',
+                        defaultMessage: 'See all scenes',
                         description:
                             'Button under the scenes on the home page, opening the scenes page to order, add and cycle them',
                     })}
@@ -392,13 +414,14 @@ function nextScene(scenes: pb.Scene[], now: pb.Scene): undefined | pb.Scene {
 interface StatusProps {
     updates: pb.InstalledWidget[];
     held: pb.InstalledWidget[];
+    catalogReachable: boolean;
     // The scene on screen, when it shows a widget that is not installed.
     lacking: undefined | pb.Scene;
     wifi: Loaded['wifi'];
     onRetry(): void;
 }
 
-function Status({ updates, held, lacking, wifi, onRetry }: StatusProps) {
+function Status({ updates, held, catalogReachable, lacking, wifi, onRetry }: StatusProps) {
     const intl = useIntl();
     const { formatMessage } = intl;
     const rows: LinkListItem[] = [];
@@ -447,6 +470,20 @@ function Status({ updates, held, lacking, wifi, onRetry }: StatusProps) {
             description: intl.formatList(held.map(w => w.displayName)),
             icon: Upgrade,
         });
+    } else if (!catalogReachable) {
+        rows.push({
+            to: URLS.pages.settings.section('updates'),
+            label: formatMessage({
+                defaultMessage: 'Widget updates cannot be checked',
+                description:
+                    'Row on the home page leading to the updates page, when the Deck cannot reach the online widget catalog to learn of newer versions',
+            }),
+            description: formatMessage({
+                defaultMessage: 'The widget catalog cannot be reached',
+                description: 'Under “Widget updates cannot be checked” on the home page, saying why',
+            }),
+            icon: CloudOffline,
+        });
     }
     if (wifi?.ok) {
         rows.push({
@@ -457,10 +494,16 @@ function Status({ updates, held, lacking, wifi, onRetry }: StatusProps) {
                     defaultMessage: 'Not connected',
                     description: 'Row on the home page, in place of the Wi-Fi network’s name, when the Deck is on none',
                 }),
-            description: formatMessage({
-                defaultMessage: 'Wi-Fi',
-                description: 'Under the Wi-Fi network’s name on the home page, saying what the name is of',
-            }),
+            description: wifi.data?.ssid
+                ? formatMessage({
+                      defaultMessage: 'Wi-Fi',
+                      description: 'Under the Wi-Fi network’s name on the home page, saying what the name is of',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Wi-Fi · Join a network',
+                      description:
+                          'Under “Not connected” on the home page, leading to the network settings to join one',
+                  }),
             icon: wifi.data?.ssid ? Wifi : WifiOff,
         });
     }
@@ -551,7 +594,7 @@ function NextAlarm({ part, at, onRetry }: { part: Part<AlarmsData>; at: Date; on
                                 kind="tertiary"
                                 to={URLS.pages.alarms.list}
                                 children={formatMessage({
-                                    defaultMessage: 'See the alarms',
+                                    defaultMessage: 'See all alarms',
                                     description: 'Button on the home page, when every alarm is off, opening the alarms',
                                 })}
                             />

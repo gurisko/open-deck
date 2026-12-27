@@ -1059,11 +1059,6 @@
     "translation": "[Ŧħīş ȧȧŀȧȧřḿ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş]",
     "description": "Notice on the page of an alarm that was deleted"
   },
-  "IGi5Ag8Rzw": {
-    "source": "See the alarms",
-    "translation": "[Şḗḗḗḗ ŧħḗḗ ȧȧŀȧȧřḿş]",
-    "description": "Button on the home page, when every alarm is off, opening the alarms"
-  },
   "IOqHhap323": {
     "source": "The Deck is restarting…",
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ īş řḗḗşŧȧȧřŧīƞɠ…]",
@@ -1193,6 +1188,11 @@
   "KrJB4VGD1A": {
     "source": "Checking for updates…",
     "translation": "[Ƈħḗḗƈķīƞɠ ƒǿǿř ŭŭƥḓȧȧŧḗḗş…]"
+  },
+  "Kwv1uLoMr9": {
+    "source": "The home page could not be loaded",
+    "translation": "[Ŧħḗḗ ħǿǿḿḗḗ ƥȧȧɠḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
+    "description": "Notice on the home page when the device answered none of what the page asks it"
   },
   "KyL8PqvJlA": {
     "source": "First day of the week",
@@ -1988,11 +1988,6 @@
     "translation": "[{count, plural, one {{count} ḿīƞ} other {{count} ḿīƞ}}]",
     "description": "Screen auto-off delay of count minutes, abbreviated"
   },
-  "bIp2+HSC80": {
-    "source": "All scenes",
-    "translation": "[Ȧŀŀ şƈḗḗƞḗḗş]",
-    "description": "Button under the scenes on the home page, opening the scenes page to order, add and cycle them"
-  },
   "bR+ASALbIN": {
     "source": "When",
     "translation": "[Ẇħḗḗƞ]",
@@ -2347,6 +2342,11 @@
   "ipb90Od6xP": {
     "source": "Password Repeat",
     "translation": "[Ƥȧȧşşẇǿǿřḓ Řḗḗƥḗḗȧȧŧ]"
+  },
+  "irzOJ81ciZ": {
+    "source": "Widget updates cannot be checked",
+    "translation": "[Ẇīḓɠḗḗŧ ŭŭƥḓȧȧŧḗḗş ƈȧȧƞƞǿǿŧ ƀḗḗ ƈħḗḗƈķḗḗḓ]",
+    "description": "Row on the home page leading to the updates page, when the Deck cannot reach the online widget catalog to learn of newer versions"
   },
   "itSH700r6H": {
     "source": "Add a widget",
@@ -2741,6 +2741,16 @@
     "translation": "[Ǿƥḗḗƞ, ƞǿǿ ƥȧȧşşẇǿǿřḓ]",
     "description": "In the list of Wi-Fi networks: a network anyone can join without a password"
   },
+  "pMUriPIJlL": {
+    "source": "See all scenes",
+    "translation": "[Şḗḗḗḗ ȧȧŀŀ şƈḗḗƞḗḗş]",
+    "description": "Button under the scenes on the home page, opening the scenes page to order, add and cycle them"
+  },
+  "pQ0jB2aonK": {
+    "source": "The widget catalog cannot be reached",
+    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈȧȧŧȧȧŀǿǿɠ ƈȧȧƞƞǿǿŧ ƀḗḗ řḗḗȧȧƈħḗḗḓ]",
+    "description": "Under “Widget updates cannot be checked” on the home page, saying why"
+  },
   "pWA0T22W3J": {
     "source": "Installed widgets",
     "translation": "[Īƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧş]",
@@ -2888,6 +2898,11 @@
     "source": "Empty scene",
     "translation": "[Ḗḿƥŧẏ şƈḗḗƞḗḗ]",
     "description": "Name of a scene, a screen the Deck cycles through, that shows no widget yet"
+  },
+  "sK2JlxAn0h": {
+    "source": "Wi-Fi · Join a network",
+    "translation": "[Ẇī-Ƒī · Ĵǿǿīƞ ȧȧ ƞḗḗŧẇǿǿřķ]",
+    "description": "Under “Not connected” on the home page, leading to the network settings to join one"
   },
   "saEtOOT5Ew": {
     "source": "{count, plural, one {{count} sec} other {{count} secs}}",
@@ -3203,6 +3218,11 @@
   "ySElrrqDXl": {
     "source": "Remove the file",
     "translation": "[Řḗḗḿǿǿṽḗḗ ŧħḗḗ ƒīŀḗḗ]"
+  },
+  "ySMOdAZQDj": {
+    "source": "See all alarms",
+    "translation": "[Şḗḗḗḗ ȧȧŀŀ ȧȧŀȧȧřḿş]",
+    "description": "Button on the home page, when every alarm is off, opening the alarms"
   },
   "yZrHSfa5Tp": {
     "source": "Failed to skip Wi-Fi setup!",
