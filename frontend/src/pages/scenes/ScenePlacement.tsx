@@ -12,7 +12,14 @@ import { URLS } from '@/constants';
 import AppContext from '@/context';
 import * as fn from '@/lib/display';
 import { useLeaveGuard, useLoad } from '@/lib/react/hooks';
-import { cellOfPosition, sceneLabel, sceneWidgets, uninstalledWidgetName, widgetSizeName } from '@/lib/scenes';
+import {
+    cellOfPosition,
+    placementLabel,
+    sceneLabel,
+    sceneWidgets,
+    uninstalledWidgetName,
+    widgetSizeName,
+} from '@/lib/scenes';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { useStore } from '@/store';
@@ -63,9 +70,11 @@ export default function ScenePlacement() {
     if (loaded.state === 'done' && loaded.data.kind === 'found') {
         return <Placement key={`${id}/${widgetId}`} loaded={loaded.data.data} />;
     }
+    // Without a page header, which would name the page before the widget's name is known.
+    if (loaded.state === 'loading') return <Loading active />;
+
     return (
         <Page title={t.scenePlacement} parent={{ to: URLS.pages.scenes.detail(id), title: t.scene }} narrow>
-            {loaded.state === 'loading' ? <Loading active /> : null}
             {loaded.state === 'failed' ? (
                 <LoadError
                     title={formatMessage({
@@ -308,14 +317,7 @@ function Placement({ loaded }: { loaded: Loaded }) {
     return (
         <Page
             title={name}
-            subtitle={formatMessage(
-                {
-                    defaultMessage: 'On {scene}',
-                    description:
-                        'Under a widget’s name on the page of its size and place: the scene it is on; scene names it by its widgets, like “Clock · Weather”',
-                },
-                { scene: sceneName },
-            )}
+            subtitle={placementLabel(scene, widget, uid => names.get(uid), formatMessage)}
             parent={{ to: URLS.pages.scenes.detail(scene.id), title: sceneName }}
             narrow
         >

@@ -113,6 +113,13 @@ test('offers the sizes that fit the space', async () => {
     expect(within(sizes).getAllByRole('radio')).toHaveLength(3);
 });
 
+test('names the widget and the space it goes to above its sizes', async () => {
+    setup();
+    renderAt(`/scenes/s2/add?row=2&column=4&widget=${WEATHER_UID}`, routes);
+    expect(await screen.findByText('Weather to Clock, row 2, column 4')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Size' })).toBeTruthy();
+});
+
 test('adds the widget at the picked size and opens the scene', async () => {
     const device = setup();
     renderAt(`/scenes/s2/add?row=2&column=4&widget=${WEATHER_UID}`, routes);

@@ -7,7 +7,7 @@ import { useNavigate, useParams } from 'react-router';
 import { Button, InlineNotification, Loading, LoadError, Page, SaveBar, Section } from '@/components';
 import { URLS } from '@/constants';
 import { useLeaveGuard, useLoad } from '@/lib/react/hooks';
-import { sceneLabel, sceneWidgets, widgetCell } from '@/lib/scenes';
+import { placementLabel, sceneWidgets } from '@/lib/scenes';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { settingsBlocked, useFormUploads, WidgetManifestForm } from './WidgetManifestForm/WidgetManifestForm';
@@ -257,34 +257,15 @@ function Editor({ instance, parent }: { instance: Ready; parent: { to: string; t
         );
     };
 
-    // The cell tells apart two of the same widget on one scene, which share the scene's name.
-    const placementSubtitle = () => {
-        const sceneName = sceneLabel(scene, id => instance.names.get(id), formatMessage);
-        const cell = widgetCell(scene, widget);
-        if (!cell) {
-            return formatMessage(
-                {
-                    defaultMessage: 'On {scene}',
-                    description:
-                        'Under a widget’s name on its settings page: the scene, filled by this widget alone, these settings are for; scene names it, like “Clock”',
-                },
-                { scene: sceneName },
-            );
-        }
-        return formatMessage(
-            {
-                defaultMessage: 'On {scene}, row {row}, column {column}',
-                description:
-                    'Under a widget’s name on its settings page: the scene these settings are for and where the widget sits on it; scene names it by its widgets, like “Clock · Weather”; row and column count from 1',
-            },
-            { scene: sceneName, ...cell },
-        );
-    };
-
     const blocked = settingsBlocked(manifest, form.errors, accounts, settings.bindings) || uploading;
 
     return (
-        <Page title={instance.name} subtitle={placementSubtitle()} parent={parent} narrow>
+        <Page
+            title={instance.name}
+            subtitle={placementLabel(scene, widget, id => instance.names.get(id), formatMessage)}
+            parent={parent}
+            narrow
+        >
             {previewLost ? (
                 <InlineNotification kind="warning" lowContrast stretch hideCloseButton title={previewLost} />
             ) : null}

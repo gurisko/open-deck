@@ -10,7 +10,7 @@ import { BoundRadioGroup } from '@/components/ParamField';
 import { URLS } from '@/constants';
 import * as fn from '@/lib/display';
 import { useLoad } from '@/lib/react/hooks';
-import { sceneLabel, sceneWidgets, widgetSizeName } from '@/lib/scenes';
+import { cellOfPosition, sceneLabel, sceneWidgets, widgetSizeName } from '@/lib/scenes';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { usePageTitles } from '../titles';
@@ -72,9 +72,10 @@ export default function SceneAddWidget() {
     const sceneLink = URLS.pages.scenes.detail(id);
 
     if (loaded.state !== 'done' || !loaded.data) {
+        // Without a page header, which would name the page to go back to before the scene's name is known.
+        if (loaded.state === 'loading') return <Loading active />;
         return (
             <Page title={t.sceneAdd} parent={{ to: sceneLink, title: t.scene }} narrow>
-                {loaded.state === 'loading' ? <Loading active /> : null}
                 {loaded.state === 'failed' ? (
                     <LoadError
                         title={formatMessage({
@@ -109,7 +110,7 @@ export default function SceneAddWidget() {
                       description:
                           'Under the title of the page adding a widget to a scene: which scene and where; scene names it by its widgets; row and column count from 1',
                   },
-                  { scene: sceneName, row: cell.row + 1, column: cell.col + 1 },
+                  { scene: sceneName, ...cellOfPosition(cell) },
               )
             : undefined,
         parent: { to: sceneLink, title: sceneName },
@@ -118,8 +119,16 @@ export default function SceneAddWidget() {
 
     const manifest = uid ? available.find(m => m.uid === uid) : undefined;
     if (cell && manifest && fitting(manifest.supportedSizes).length) {
+        const subtitle = formatMessage(
+            {
+                defaultMessage: '{widget} to {scene}, row {row}, column {column}',
+                description:
+                    'Under the title of the page adding a widget to a scene, once the widget is picked: the widget, then which scene and where; scene names it by its widgets; row and column count from 1',
+            },
+            { widget: names.get(manifest.uid) ?? manifest.name, scene: sceneName, ...cellOfPosition(cell) },
+        );
         return (
-            <Page {...header}>
+            <Page {...header} subtitle={subtitle}>
                 <PickSize scene={scene} cell={cell} manifest={manifest} sizes={fitting(manifest.supportedSizes)} />
             </Page>
         );
@@ -211,7 +220,10 @@ function PickSize({ scene, cell, manifest, sizes }: PickSizeProps) {
 
     return (
         <Section
-            title={manifest.name}
+            title={formatMessage({
+                defaultMessage: 'Size',
+                description: 'Heading above the choice of how many cells a widget being added to a scene takes',
+            })}
             actions={
                 <Button
                     id="scene-add-widget"
@@ -230,6 +242,7 @@ function PickSize({ scene, cell, manifest, sizes }: PickSizeProps) {
                     defaultMessage: 'Size',
                     description: 'Label of the choice of how many cells a widget being added to a scene takes',
                 })}
+                hideLabel
                 items={sizes.map(value => ({ value, label: widgetSizeName(value, formatMessage) }))}
                 value={size}
                 onChange={value => setSize(value as fn.Size)}

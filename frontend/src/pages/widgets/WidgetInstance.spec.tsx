@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, test } from '@rstest/core';
+import { afterEach, describe, expect, rstest, test } from '@rstest/core';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react/pure';
 import { Code, ConnectError } from '@connectrpc/connect';
 
+import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import { paramDef } from '@/lib/display/test-helpers';
@@ -20,6 +21,7 @@ import {
 } from './widgets.fixture';
 
 afterEach(() => {
+    rstest.restoreAllMocks();
     cleanup();
     mocks.clear();
 });
@@ -190,8 +192,10 @@ describe('WidgetInstance', () => {
         const { confirm, device, router } = setup();
         await changeCount('8', device);
 
+        const saved = rstest.spyOn(toast, 'success');
         fireEvent.click(button('Save'));
-        await waitFor(() => expect(button('Save').disabled).toBe(true));
+        // The button is disabled while saving too, so only the toast says the save is done.
+        await waitFor(() => expect(saved).toHaveBeenCalled());
         fireEvent.click(backLink());
 
         await screen.findByText(`at /widgets/${WEATHER_UID}`);

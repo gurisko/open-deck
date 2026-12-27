@@ -29,7 +29,7 @@ afterEach(() => {
 });
 
 const clock = installedWidget({ packageName: 'widget-clock', uid: CLOCK_UID, displayName: 'Clock' });
-const weather = installedWidget();
+const weather = installedWidget({ icon: '/icons/weather.png' });
 
 function sized(widget: pb.Widget, size: pb.WidgetSize): pb.Widget {
     return pb.create(pb.WidgetSchema, { ...widget, size });
@@ -150,6 +150,14 @@ describe('a scene of widgets side by side', () => {
         expect(links.map(a => a.getAttribute('href'))).toEqual(['/scenes/s2/widgets/w1', '/scenes/s2/widgets/w2']);
     });
 
+    test('shows each widget’s picture in the list', async () => {
+        setup({ scene });
+        renderAt('/scenes/s2', routes);
+        const list = await screen.findByRole('list', { name: 'Widgets on this scene' });
+        const row = within(list).getByRole('link', { name: 'Weather' });
+        expect(row.querySelector('img')?.getAttribute('src')).toBe('/icons/weather.png');
+    });
+
     test('draws the grid in the shape of the screen', async () => {
         setup({ scene });
         renderAt('/scenes/s2', routes);
@@ -225,6 +233,13 @@ test('keeps the scene on the device screen while open', async () => {
     renderAt('/scenes/s1', routes);
     await screen.findByRole('heading', { level: 1, name: 'Clock' });
     expect(device.previews).toBe(1);
+});
+
+test('names no page to go back to until the scene is known', async () => {
+    setup({ scene: fullscreenScene('s1', placedWidget('w1', CLOCK_UID)) });
+    renderAt('/scenes/s1', routes);
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Clock' })).toBeTruthy();
 });
 
 test('says when the scene no longer exists', async () => {

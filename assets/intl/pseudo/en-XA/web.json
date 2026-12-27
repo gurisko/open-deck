@@ -222,6 +222,11 @@
     "source": "Select a Wi-Fi Network…",
     "translation": "[Şḗḗŀḗḗƈŧ ȧȧ Ẇī-Ƒī Ƞḗḗŧẇǿǿřķ…]"
   },
+  "1Xon6yzrRo": {
+    "source": "Size",
+    "translation": "[Şīẑḗḗ]",
+    "description": "Heading above the choice of how many cells a widget being added to a scene takes"
+  },
   "1aH4BWz5x/": {
     "source": "Braiins Deck is restarting…",
     "translation": "[Ɓřȧȧīīƞş Ḓḗḗƈķ īş řḗḗşŧȧȧřŧīƞɠ…]"
@@ -489,6 +494,11 @@
   "753yX5necH": {
     "source": "Label",
     "translation": "[Ŀȧȧƀḗḗŀ]"
+  },
+  "7f1KzpIiBH": {
+    "source": "{widget} to {scene}, row {row}, column {column}",
+    "translation": "[{widget} ŧǿǿ {scene}, řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
+    "description": "Under the title of the page adding a widget to a scene, once the widget is picked: the widget, then which scene and where; scene names it by its widgets; row and column count from 1"
   },
   "7nUCu9PCvd": {
     "source": "Timezone",
@@ -2868,11 +2878,6 @@
     "source": "Add a widget",
     "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ]",
     "description": "Title of the page that installs a widget from the catalog or from a file"
-  },
-  "wDebjb74iM": {
-    "source": "On {scene}",
-    "translation": "[Ǿƞ {scene}]",
-    "description": "Under a widget’s name on the page of its size and place: the scene it is on; scene names it by its widgets, like “Clock · Weather”"
   },
   "wEQDC6Wv3/": {
     "source": "Edit",

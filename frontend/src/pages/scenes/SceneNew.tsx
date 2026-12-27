@@ -86,13 +86,16 @@ export default function SceneNew() {
     return (
         <Page title={t.sceneNew} parent={parent} narrow>
             <CapacityWarning {...running} />
-            <p
-                children={formatMessage({
-                    defaultMessage: 'Pick the widget the new scene shows. You can add more widgets beside it later.',
-                    description:
-                        'At the top of the page adding a scene, a screen of widgets, above the widgets to pick',
-                })}
-            />
+            <Section>
+                <p
+                    children={formatMessage({
+                        defaultMessage:
+                            'Pick the widget the new scene shows. You can add more widgets beside it later.',
+                        description:
+                            'At the top of the page adding a scene, a screen of widgets, above the widgets to pick',
+                    })}
+                />
+            </Section>
             <WidgetPicker
                 installed={available.filter(m => layoutsOf(m.supportedSizes).length)}
                 hrefFor={URLS.pages.scenes.newWith}

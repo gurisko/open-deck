@@ -75,9 +75,11 @@ export default function SceneDetail() {
     if (loaded.state === 'done' && loaded.data.kind === 'found') {
         return <Scene key={id} loaded={loaded.data.data} onStale={loaded.reload} />;
     }
+    // Without a page header, which would name the page before the scene's name is known.
+    if (loaded.state === 'loading') return <Loading active />;
+
     return (
         <Page title={t.scene} parent={parent} narrow>
-            {loaded.state === 'loading' ? <Loading active /> : null}
             {loaded.state === 'failed' ? (
                 <LoadError
                     title={formatMessage({
@@ -220,7 +222,13 @@ function Scene({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
                 <InlineNotification kind="warning" lowContrast stretch hideCloseButton title={preview.lost} />
             ) : null}
             {scene.kind.case === 'combined' ? (
-                <Layout scene={scene} running={loaded.running} widgetName={widgetName} sceneName={name} />
+                <Layout
+                    scene={scene}
+                    running={loaded.running}
+                    widgetName={widgetName}
+                    iconOf={uid => installed.get(uid)?.icon}
+                    sceneName={name}
+                />
             ) : (
                 <FullScreen scene={scene} installed={installed} />
             )}
@@ -242,7 +250,7 @@ function Scene({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
                         />
                         <Button
                             id="scene-delete"
-                            kind="danger"
+                            kind="danger--tertiary"
                             icon={TrashCan}
                             loading={busy === 'delete'}
                             disabled={busy !== null}
@@ -298,9 +306,10 @@ interface LayoutProps {
     running: Running;
     sceneName: string;
     widgetName(uid: string): string | undefined;
+    iconOf(uid: string): string | undefined;
 }
 
-function Layout({ scene, running, sceneName, widgetName }: LayoutProps) {
+function Layout({ scene, running, sceneName, widgetName, iconOf }: LayoutProps) {
     const { formatMessage } = useIntl();
     const display = useStore(x => x.state.hardwareCapabilities.display);
     const full = atCapacity(running);
@@ -387,6 +396,7 @@ function Layout({ scene, running, sceneName, widgetName }: LayoutProps) {
                             return {
                                 to: URLS.pages.widgets.instance(widget.config?.widgetUid ?? '', widget.id),
                                 label: nameOf(widget),
+                                media: <WidgetPicture src={iconOf(widget.config?.widgetUid ?? '')} size="row" />,
                                 description: formatMessage(
                                     {
                                         defaultMessage: '{size}, row {row}, column {column}',

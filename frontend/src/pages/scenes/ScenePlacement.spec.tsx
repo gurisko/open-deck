@@ -128,6 +128,19 @@ test('removes the widget from the scene', async () => {
     expect(device.removed).toMatchObject([{ id: 'w2', sceneId: 's2' }]);
 });
 
+test('says which placement on the scene it is', async () => {
+    setup();
+    open();
+    expect(await screen.findByText('On Clock · Weather, row 1, column 3')).toBeTruthy();
+});
+
+test('names no page to go back to until the widget is known', async () => {
+    setup();
+    open();
+    expect(screen.queryByRole('link', { name: /^Back to/ })).toBeNull();
+    expect(await screen.findByRole('link', { name: 'Back to Clock · Weather' })).toBeTruthy();
+});
+
 test('says when the widget is no longer on the scene', async () => {
     setup();
     renderAt('/scenes/s2/widgets/gone', routes);

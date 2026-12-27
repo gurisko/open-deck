@@ -222,6 +222,11 @@
     "source": "Select a Wi-Fi Network…",
     "translation": "选择 Wi-Fi 网络…"
   },
+  "1Xon6yzrRo": {
+    "source": "Size",
+    "translation": "尺寸",
+    "description": "Heading above the choice of how many cells a widget being added to a scene takes"
+  },
   "1aH4BWz5x/": {
     "source": "Braiins Deck is restarting…",
     "translation": "Braiins Deck 正在重启…"
@@ -489,6 +494,11 @@
   "753yX5necH": {
     "source": "Label",
     "translation": "标签"
+  },
+  "7f1KzpIiBH": {
+    "source": "{widget} to {scene}, row {row}, column {column}",
+    "translation": "将 {widget} 添加到 {scene}，第 {row} 行第 {column} 列",
+    "description": "Under the title of the page adding a widget to a scene, once the widget is picked: the widget, then which scene and where; scene names it by its widgets; row and column count from 1"
   },
   "7nUCu9PCvd": {
     "source": "Timezone",
@@ -2868,11 +2878,6 @@
     "source": "Add a widget",
     "translation": "添加小组件",
     "description": "Title of the page that installs a widget from the catalog or from a file"
-  },
-  "wDebjb74iM": {
-    "source": "On {scene}",
-    "translation": "位于 {scene}",
-    "description": "Under a widget’s name on the page of its size and place: the scene it is on; scene names it by its widgets, like “Clock · Weather”"
   },
   "wEQDC6Wv3/": {
     "source": "Edit",

@@ -91,3 +91,35 @@ export function widgetSizeName(size: pb.WidgetSize, formatMessage: IntlShape['fo
             return assertUnreachable(size, 'widget size');
     }
 }
+
+/**
+ * Which placement of a widget a page is about: the scene, and where on it.
+ * The cell tells apart two of the same widget on one scene, which share the scene's name.
+ */
+export function placementLabel(
+    scene: pb.Scene,
+    widget: pb.Widget,
+    widgetName: (uid: string) => string | undefined,
+    formatMessage: IntlShape['formatMessage'],
+): string {
+    const sceneName = sceneLabel(scene, widgetName, formatMessage);
+    const cell = widgetCell(scene, widget);
+    if (!cell) {
+        return formatMessage(
+            {
+                defaultMessage: 'On {scene}',
+                description:
+                    'Under a widget’s name on its settings page: the scene, filled by this widget alone, these settings are for; scene names it, like “Clock”',
+            },
+            { scene: sceneName },
+        );
+    }
+    return formatMessage(
+        {
+            defaultMessage: 'On {scene}, row {row}, column {column}',
+            description:
+                'Under a widget’s name on its settings page: the scene these settings are for and where the widget sits on it; scene names it by its widgets, like “Clock · Weather”; row and column count from 1',
+        },
+        { scene: sceneName, ...cell },
+    );
+}
