@@ -1,11 +1,5 @@
 @use 'styles/carbon' as *;
 
-.content {
-    display: flex;
-    flex-direction: column;
-    gap: mini-units(2);
-}
-
 .line {
     display: block;
 }

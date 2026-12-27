@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router';
 import { DocumentImport, Download } from '@carbon/icons-react';
 
-import { Button, InlineNotification, Loading, LoadError, Page } from '@/components';
+import { Button, InlineNotification, Loading, LoadError, Page, Section } from '@/components';
 import { URLS } from '@/constants';
 import { useLoad } from '@/lib/react/hooks';
 import { toast } from '@/lib/toast';
@@ -22,48 +22,34 @@ export default function WidgetAdd() {
 
     return (
         <Page title={t.widgetAdd} parent={{ to: URLS.pages.widgets.list, title: t.widgets }} narrow>
-            <div className={css.root}>
-                <section className={css.section}>
-                    <h2
-                        className={css.heading}
-                        children={formatMessage({
-                            defaultMessage: 'From the catalog',
-                            description: 'Heading above the widgets the online catalog offers to install',
+            <Section
+                title={formatMessage({
+                    defaultMessage: 'From the catalog',
+                    description: 'Heading above the widgets the online catalog offers to install',
+                })}
+            >
+                {catalog.state === 'loading' ? <Loading active /> : null}
+                {catalog.state === 'failed' ? (
+                    <LoadError
+                        title={formatMessage({
+                            defaultMessage: 'The catalog could not be loaded',
+                            description: 'Notice in place of the widget catalog when the device could not list it',
                         })}
+                        error={catalog.error}
+                        onRetry={catalog.reload}
                     />
-                    {catalog.state === 'loading' ? <Loading active /> : null}
-                    {catalog.state === 'failed' ? (
-                        <LoadError
-                            title={formatMessage({
-                                defaultMessage: 'The catalog could not be loaded',
-                                description: 'Notice in place of the widget catalog when the device could not list it',
-                            })}
-                            error={catalog.error}
-                            onRetry={catalog.reload}
-                        />
-                    ) : null}
-                    {catalog.state === 'done' ? <Catalog widgets={catalog.data.widgets} /> : null}
-                </section>
-                <section className={css.section}>
-                    <h2
-                        className={css.heading}
-                        children={formatMessage({
-                            defaultMessage: 'From a file',
-                            description: 'Heading above the way to install a widget package from a file',
-                        })}
-                    />
-                    <p
-                        className={css.text}
-                        children={formatMessage({
-                            defaultMessage:
-                                'Install a widget someone gave you as a package file. Braiins Forge does not check these packages.',
-                            description: 'Explains installing a widget from a file, above the button that starts it',
-                        })}
-                    />
+                ) : null}
+                {catalog.state === 'done' ? <Catalog widgets={catalog.data.widgets} /> : null}
+            </Section>
+            <Section
+                title={formatMessage({
+                    defaultMessage: 'From a file',
+                    description: 'Heading above the way to install a widget package from a file',
+                })}
+                actions={
                     <Button
                         id="widget-add-file"
                         kind="secondary"
-                        className={css.action}
                         icon={DocumentImport}
                         to={URLS.pages.widgets.addFile}
                         children={formatMessage({
@@ -71,8 +57,16 @@ export default function WidgetAdd() {
                             description: 'Button opening the page that installs a widget package from a file',
                         })}
                     />
-                </section>
-            </div>
+                }
+            >
+                <p
+                    children={formatMessage({
+                        defaultMessage:
+                            'Install a widget someone gave you as a package file. Braiins Forge does not check these packages.',
+                        description: 'Explains installing a widget from a file, above the button that starts it',
+                    })}
+                />
+            </Section>
         </Page>
     );
 }

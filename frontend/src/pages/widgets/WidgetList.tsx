@@ -44,7 +44,7 @@ export default function WidgetList() {
                 />
             ) : null}
             {installed.state === 'done' ? (
-                <div className={css.content}>
+                <>
                     {installed.data.catalogReachable ? null : (
                         <InlineNotification
                             kind="info"
@@ -76,7 +76,7 @@ export default function WidgetList() {
                             description: <WidgetSummary widget={widget} />,
                         }))}
                     />
-                </div>
+                </>
             ) : null}
         </Page>
     );

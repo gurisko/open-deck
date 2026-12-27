@@ -1,21 +1,5 @@
 @use 'styles/carbon' as *;
 
-.root {
-    display: flex;
-    flex-direction: column;
-    gap: mini-units(4);
-}
-
-.section {
-    display: flex;
-    flex-direction: column;
-    gap: mini-units(1.5);
-}
-
-.heading {
-    composes: heading-02 from 'styles/carbon/typography.scss';
-}
-
 .text {
     composes: body-long-01 from 'styles/carbon/typography.scss';
 }

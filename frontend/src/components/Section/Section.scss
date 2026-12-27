@@ -4,7 +4,11 @@
     composes: body-long-01 from 'styles/carbon/typography.scss';
     display: flex;
     flex-direction: column;
-    gap: mini-units(2);
+    gap: mini-units(1.5);
+}
+
+.heading {
+    composes: heading-02 from 'styles/carbon/typography.scss';
 }
 
 .actions {

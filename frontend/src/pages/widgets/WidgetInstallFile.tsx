@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { Button, FileUploader, InlineNotification, Link, Page } from '@/components';
+import { Button, FileUploader, InlineNotification, Link, Page, Section } from '@/components';
 import { URLS } from '@/constants';
 import { unloadGuard } from '@/lib/dom';
 import { store } from '@/store';
 import { usePageTitles } from '../titles';
 import { installedPackageMessage, uploadWidgetPackage } from './widgetPackage';
-
-import css from './WidgetInstallFile.scss';
 
 type Install =
     | { kind: 'idle' }
@@ -72,7 +70,42 @@ export default function WidgetInstallFile() {
 
     return (
         <Page title={t.widgetInstallFile} parent={{ to: URLS.pages.widgets.add, title: t.widgetAdd }} narrow>
-            <div className={css.root}>
+            <Section
+                actions={
+                    <>
+                        <Button
+                            id="widget-package-install"
+                            kind="danger"
+                            disabled={!file}
+                            loading={
+                                installing &&
+                                formatMessage({
+                                    defaultMessage: 'Installing…',
+                                    description: 'Status of a widget package file being uploaded and installed',
+                                })
+                            }
+                            onClick={() => file && void start(file)}
+                            children={formatMessage({
+                                defaultMessage: 'Accept the risk and install',
+                                description:
+                                    'Button uploading the chosen widget package file, after the warning about its risk',
+                            })}
+                        />
+                        {install.kind === 'installed' ? (
+                            <Button
+                                id="widget-package-list"
+                                kind="secondary"
+                                to={URLS.pages.widgets.list}
+                                children={formatMessage({
+                                    defaultMessage: 'Installed widgets',
+                                    description:
+                                        'Button after a widget package file was installed, opening the installed widgets',
+                                })}
+                            />
+                        ) : null}
+                    </>
+                }
+            >
                 <InlineNotification
                     kind="warning"
                     lowContrast
@@ -103,39 +136,7 @@ export default function WidgetInstallFile() {
                 {install.kind === 'installed' ? (
                     <InlineNotification kind="success" lowContrast stretch hideCloseButton title={install.message} />
                 ) : null}
-                <div className={css.actions}>
-                    <Button
-                        id="widget-package-install"
-                        kind="danger"
-                        disabled={!file}
-                        loading={
-                            installing &&
-                            formatMessage({
-                                defaultMessage: 'Installing…',
-                                description: 'Status of a widget package file being uploaded and installed',
-                            })
-                        }
-                        onClick={() => file && void start(file)}
-                        children={formatMessage({
-                            defaultMessage: 'Accept the risk and install',
-                            description:
-                                'Button uploading the chosen widget package file, after the warning about its risk',
-                        })}
-                    />
-                    {install.kind === 'installed' ? (
-                        <Button
-                            id="widget-package-list"
-                            kind="secondary"
-                            to={URLS.pages.widgets.list}
-                            children={formatMessage({
-                                defaultMessage: 'Installed widgets',
-                                description:
-                                    'Button after a widget package file was installed, opening the installed widgets',
-                            })}
-                        />
-                    ) : null}
-                </div>
-            </div>
+            </Section>
         </Page>
     );
 }

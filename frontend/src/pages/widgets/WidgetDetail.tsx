@@ -1,11 +1,11 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { escape } from 'es-toolkit';
 import invariant from 'invariant';
-import { useIntl } from 'react-intl';
+import { type IntlShape, useIntl } from 'react-intl';
 import { useNavigate, useParams } from 'react-router';
 import { TrashCan, Upgrade } from '@carbon/icons-react';
 
-import { Button, InlineNotification, LinkList, Loading, LoadError, Page } from '@/components';
+import { Button, InlineNotification, LinkList, Loading, LoadError, Page, Section } from '@/components';
 import { URLS } from '@/constants';
 import AppContext from '@/context';
 import { unloadGuard } from '@/lib/dom';
@@ -74,27 +74,25 @@ export default function WidgetDetail() {
     const { widget, scenes, description } = detail.data;
     return (
         <Page title={widget.displayName} parent={parent} narrow>
-            <div className={css.root}>
-                <div className={css.summary}>
-                    {widget.icon ? <img src={widget.icon} alt="" className={css.icon} /> : null}
-                    <div className={css.facts}>
-                        <span
-                            children={formatMessage(
-                                {
-                                    defaultMessage: 'Version {version}',
-                                    description: 'Installed version of a widget, on its page; version is like 1.2.0',
-                                },
-                                { version: widget.version },
-                            )}
-                        />
-                        <WidgetStatus widget={widget} />
-                    </div>
+            <div className={css.summary}>
+                {widget.icon ? <img src={widget.icon} alt="" className={css.icon} /> : null}
+                <div className={css.facts}>
+                    <span
+                        children={formatMessage(
+                            {
+                                defaultMessage: 'Version {version}',
+                                description: 'Installed version of a widget, on its page; version is like 1.2.0',
+                            },
+                            { version: widget.version },
+                        )}
+                    />
+                    <WidgetStatus widget={widget} />
                 </div>
-                {description ? <p className={css.description} children={description} /> : null}
-                <UpdateSection widget={widget} onUpdated={detail.reload} />
-                {widget.uid ? <Placements widget={widget} scenes={scenes} /> : null}
-                {widget.removable ? <RemoveSection widget={widget} /> : null}
             </div>
+            {description ? <p className={css.description} children={description} /> : null}
+            <UpdateSection widget={widget} onUpdated={detail.reload} />
+            {widget.uid ? <Placements widget={widget} scenes={scenes} /> : null}
+            {widget.removable ? <RemoveSection widget={widget} /> : null}
         </Page>
     );
 }
@@ -102,7 +100,7 @@ export default function WidgetDetail() {
 function NotInstalled() {
     const { formatMessage } = useIntl();
     return (
-        <div className={css.root}>
+        <>
             <InlineNotification
                 kind="info"
                 lowContrast
@@ -135,7 +133,7 @@ function NotInstalled() {
                     },
                 ]}
             />
-        </div>
+        </>
     );
 }
 
@@ -185,15 +183,18 @@ function UpdateSection({ widget, onUpdated }: { widget: pb.InstalledWidget; onUp
         }
     };
 
+    const offer =
+        version != null && state.kind !== 'running'
+            ? updateOffer(widget, version, formatMessage, () => void start(version))
+            : null;
     return (
-        <section className={css.section}>
-            <h2
-                className={css.heading}
-                children={formatMessage({
-                    defaultMessage: 'Update',
-                    description: 'Heading on a widget’s page above its update',
-                })}
-            />
+        <Section
+            title={formatMessage({
+                defaultMessage: 'Update',
+                description: 'Heading on a widget’s page above its update',
+            })}
+            actions={offer?.action}
+        >
             {state.kind === 'running' ? (
                 <UpgradeStepper
                     shape="package"
@@ -236,31 +237,41 @@ function UpdateSection({ widget, onUpdated }: { widget: pb.InstalledWidget; onUp
             {state.kind === 'failed' ? (
                 <InlineNotification kind="error" lowContrast stretch hideCloseButton children={state.reason} />
             ) : null}
-            {version != null && state.kind !== 'running' ? (
-                <UpdateOffer widget={widget} version={version} onStart={() => void start(version)} />
-            ) : null}
-        </section>
+            {offer?.reason ? <p children={offer.reason} /> : null}
+        </Section>
     );
 }
 
-function UpdateOffer({ widget, version, onStart }: { widget: pb.InstalledWidget; version: string; onStart(): void }) {
-    const { formatMessage } = useIntl();
+interface UpdateOffer {
+    // Why the widget cannot update from here, when it cannot.
+    reason?: string;
+    action: ReactNode;
+}
+
+function updateOffer(
+    widget: pb.InstalledWidget,
+    version: string,
+    formatMessage: IntlShape['formatMessage'],
+    onStart: () => void,
+): UpdateOffer {
     if (hasUpdate(widget) && !widget.builtin) {
-        return (
-            <Button
-                id="widget-update"
-                className={css.action}
-                icon={Upgrade}
-                onClick={onStart}
-                children={formatMessage(
-                    {
-                        defaultMessage: 'Update to {version}',
-                        description: 'Button on a widget’s page installing its newer version; version is like 1.2.0',
-                    },
-                    { version },
-                )}
-            />
-        );
+        return {
+            action: (
+                <Button
+                    id="widget-update"
+                    icon={Upgrade}
+                    onClick={onStart}
+                    children={formatMessage(
+                        {
+                            defaultMessage: 'Update to {version}',
+                            description:
+                                'Button on a widget’s page installing its newer version; version is like 1.2.0',
+                        },
+                        { version },
+                    )}
+                />
+            ),
+        };
     }
     const reason = widget.builtin
         ? formatMessage(
@@ -278,12 +289,11 @@ function UpdateOffer({ widget, version, onStart }: { widget: pb.InstalledWidget;
               },
               { version },
           );
-    return (
-        <div className={css.offer}>
-            <p children={reason} />
+    return {
+        reason,
+        action: (
             <Button
                 id="widget-system-updates"
-                className={css.action}
                 kind="secondary"
                 to={URLS.pages.settings.section('updates')}
                 children={formatMessage({
@@ -291,8 +301,8 @@ function UpdateOffer({ widget, version, onStart }: { widget: pb.InstalledWidget;
                     description: 'Button on a widget’s page opening the settings section for system updates',
                 })}
             />
-        </div>
-    );
+        ),
+    };
 }
 
 interface Placement {
@@ -323,15 +333,12 @@ function Placements({ widget, scenes }: { widget: pb.InstalledWidget; scenes: pb
     const name = widget.displayName;
 
     return (
-        <section className={css.section}>
-            <h2
-                className={css.heading}
-                children={formatMessage({
-                    defaultMessage: 'Scenes',
-                    description:
-                        'Heading on a widget’s page above the scenes, screens the Deck cycles through, showing it',
-                })}
-            />
+        <Section
+            title={formatMessage({
+                defaultMessage: 'Scenes',
+                description: 'Heading on a widget’s page above the scenes, screens the Deck cycles through, showing it',
+            })}
+        >
             {placements.length ? (
                 <LinkList
                     label={formatMessage(
@@ -377,7 +384,7 @@ function Placements({ widget, scenes }: { widget: pb.InstalledWidget; scenes: pb
                     )}
                 />
             )}
-        </section>
+        </Section>
     );
 }
 
@@ -477,20 +484,23 @@ function RemoveSection({ widget }: { widget: pb.InstalledWidget }) {
     };
 
     return (
-        <section className={css.section}>
+        <Section
+            actions={
+                <Button
+                    id="widget-remove"
+                    kind="danger--tertiary"
+                    icon={TrashCan}
+                    loading={removing}
+                    onClick={() => void remove()}
+                    children={formatMessage({
+                        defaultMessage: 'Remove',
+                        description:
+                            'Button at the end of a widget’s page removing it from the Deck, after a confirmation',
+                    })}
+                />
+            }
+        >
             {reason ? <InlineNotification kind="error" lowContrast stretch hideCloseButton children={reason} /> : null}
-            <Button
-                id="widget-remove"
-                className={css.action}
-                kind="danger--tertiary"
-                icon={TrashCan}
-                loading={removing}
-                onClick={() => void remove()}
-                children={formatMessage({
-                    defaultMessage: 'Remove',
-                    description: 'Button at the end of a widget’s page removing it from the Deck, after a confirmation',
-                })}
-            />
-        </section>
+        </Section>
     );
 }

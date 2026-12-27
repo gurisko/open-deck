@@ -54,6 +54,7 @@ export * from './PasswordInput';
 export * from './PortalContext';
 export * from './Progressbar';
 export * from './ProgressStep';
+export * from './Section';
 export * from './Slider';
 export * from './Sortable';
 export * from './Tabs';

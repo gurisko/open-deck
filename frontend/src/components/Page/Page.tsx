@@ -15,7 +15,7 @@ export function Page({ children, narrow, ...header }: PageProps) {
     return (
         <div className={cn(css.root, narrow && css.narrow)}>
             <PageHeader {...header} />
-            {children}
+            <div className={css.content} children={children} />
         </div>
     );
 }
