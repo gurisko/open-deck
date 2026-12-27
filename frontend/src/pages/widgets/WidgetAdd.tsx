@@ -11,6 +11,8 @@ import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { usePageTitles } from '../titles';
 
+import { WidgetPicture } from './WidgetPicture';
+
 import css from './WidgetAdd.scss';
 
 const loadCatalog = (signal: AbortSignal) => pb.rpc.upgrade.getInstallableWidgets({}, { signal });
@@ -131,7 +133,7 @@ function Catalog({ widgets }: { widgets: pb.InstallableWidget[] }) {
             {widgets.map(widget => (
                 <li key={widget.packageName} className={css.entry}>
                     <div className={css.header}>
-                        {widget.icon ? <img src={widget.icon} alt="" className={css.icon} /> : null}
+                        <WidgetPicture src={widget.icon} size="large" />
                         <div className={css.names}>
                             <span className={css.name} children={widget.displayName} />
                             {widget.subname ? <span className={css.meta} children={widget.subname} /> : null}

@@ -1,5 +1,5 @@
 import { useIntl } from 'react-intl';
-import { Add, Application } from '@carbon/icons-react';
+import { Add } from '@carbon/icons-react';
 
 import { Button, InlineNotification, LinkList, Loading, LoadError, Page } from '@/components';
 import { URLS } from '@/constants';
@@ -7,6 +7,7 @@ import { useLoad } from '@/lib/react/hooks';
 import * as pb from '@/proto';
 import { usePageTitles } from '../titles';
 import { widgetKey } from './widgets';
+import { WidgetPicture } from './WidgetPicture';
 import { WidgetStatus } from './WidgetStatus';
 
 import css from './WidgetList.scss';
@@ -71,8 +72,7 @@ export default function WidgetList() {
                         items={installed.data.widgets.map(widget => ({
                             to: URLS.pages.widgets.detail(widgetKey(widget)),
                             label: widget.displayName,
-                            image: widget.icon,
-                            icon: Application,
+                            media: <WidgetPicture src={widget.icon} size="row" />,
                             description: <WidgetSummary widget={widget} />,
                         }))}
                     />

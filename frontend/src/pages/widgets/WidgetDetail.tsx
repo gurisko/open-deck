@@ -17,6 +17,7 @@ import { UpgradeStepper } from '@/pages/workspace/Settings/components/SectionUpg
 import { usePageTitles } from '../titles';
 import { type UpdateProgress, updateWidget } from './update';
 import { hasUpdate } from './widgets';
+import { WidgetPicture } from './WidgetPicture';
 import { WidgetStatus } from './WidgetStatus';
 
 import css from './WidgetDetail.scss';
@@ -75,7 +76,7 @@ export default function WidgetDetail() {
     return (
         <Page title={widget.displayName} parent={parent} narrow>
             <div className={css.summary}>
-                {widget.icon ? <img src={widget.icon} alt="" className={css.icon} /> : null}
+                <WidgetPicture src={widget.icon} size="large" />
                 <div className={css.facts}>
                     <span
                         children={formatMessage(

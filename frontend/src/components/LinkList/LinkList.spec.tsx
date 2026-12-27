@@ -37,13 +37,15 @@ describe('LinkList', () => {
         expect(description?.textContent).toBe('Two set');
     });
 
-    test('a row may lead with a picture, which screen readers skip', () => {
-        const link = renderList([{ to: '/widgets/clock', label: 'Clock', image: '/widgets/clock/icon' }]).getByRole(
-            'link',
-        );
+    test('a row may lead with a picture of its own in place of an icon', () => {
+        const link = renderList([
+            { to: '/widgets/clock', label: 'Clock', icon: Alarm, media: <img src="/widgets/clock/icon" alt="" /> },
+        ]).getByRole('link');
 
-        const image = link.querySelector('img');
-        expect([image?.getAttribute('src'), image?.getAttribute('alt')]).toEqual(['/widgets/clock/icon', '']);
+        expect([link.querySelector('img')?.getAttribute('src'), link.querySelectorAll('svg').length]).toEqual([
+            '/widgets/clock/icon',
+            1,
+        ]);
     });
 
     test('a row may carry a second link beside it, not inside it', () => {

@@ -33,17 +33,12 @@
     }
 }
 
-.media {
+// Padded to the 32 px a row's picture takes, so labels line up either way.
+.icon {
     flex: none;
-    width: mini-units(4);
-    height: mini-units(4);
-    color: $icon-secondary;
-    object-fit: contain;
-}
-
-// An icon keeps its drawn size in the picture's box, so labels line up either way.
-svg.media {
+    box-sizing: content-box;
     padding: mini-units(0.5);
+    color: $icon-secondary;
 }
 
 .text {

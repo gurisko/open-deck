@@ -6,15 +6,8 @@
     gap: mini-units(2);
 }
 
-.icon {
-    flex: none;
-    width: mini-units(6);
-    height: mini-units(6);
-    object-fit: contain;
-}
-
 .facts {
-    composes: body-short-01 from 'styles/carbon/typography.scss';
+    composes: helper-text-01 from 'styles/carbon/typography.scss';
     display: flex;
     flex-direction: column;
     gap: mini-units(0.5);
