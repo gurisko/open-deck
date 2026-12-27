@@ -114,6 +114,19 @@ describe('SceneList', () => {
         ]);
     });
 
+    test('scenes of the same name are told apart by their place, switches included', async () => {
+        setup({
+            scenes: [
+                fullscreenScene('s1', placedWidget('w1', CLOCK_UID)),
+                fullscreenScene('s2', placedWidget('w2', CLOCK_UID)),
+            ],
+        });
+
+        const links = (await rows()).map(row => within(row).getByRole('link').getAttribute('aria-label'));
+        expect(links).toEqual(['Scene 1: Clock', 'Scene 2: Clock']);
+        expect(screen.getByRole('switch', { name: 'Show Scene 2: Clock' })).toBeTruthy();
+    });
+
     test('says how long each scene stays on screen', async () => {
         const [own, byDefault] = twoScenes();
         setup({ scenes: [{ ...own, cycleDurationSec: 90 }, byDefault] });

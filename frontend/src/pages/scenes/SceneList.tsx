@@ -22,7 +22,7 @@ import {
 } from '@/components';
 import { URLS } from '@/constants';
 import { useLoad } from '@/lib/react/hooks';
-import { sceneLabel } from '@/lib/scenes';
+import { sceneLabels } from '@/lib/scenes';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { usePageTitles } from '../titles';
@@ -94,7 +94,8 @@ function Scenes({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
     useEffect(() => setScenes(loaded.scenes), [loaded.scenes]);
     const write = useSceneWrites();
     const turn = useSceneSwitch(write);
-    const name = (scene: pb.Scene) => sceneLabel(scene, uid => loaded.names.get(uid), formatMessage);
+    const labels = sceneLabels(scenes, uid => loaded.names.get(uid), formatMessage);
+    const name = (scene: pb.Scene) => labels.get(scene.id) ?? '';
     const night = scenes.find(s => s.enabled);
 
     const move = async (id: string, into: number) => {

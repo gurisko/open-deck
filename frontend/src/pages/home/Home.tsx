@@ -17,7 +17,7 @@ import {
 import { URLS } from '@/constants';
 import { alarmsAvailable, wifiConfigurable } from '@/lib/capabilities';
 import { useLoad } from '@/lib/react/hooks';
-import { sceneLabel, sceneWidgets } from '@/lib/scenes';
+import { sceneLabels, sceneWidgets } from '@/lib/scenes';
 import { timeOfDayLabel } from '@/lib/time';
 import * as pb from '@/proto';
 import { store, useStore } from '@/store';
@@ -183,8 +183,9 @@ function Overview({ loaded, onRetry }: { loaded: Loaded; onRetry(): void }) {
 /** What to call a scene, and its first widget's picture to draw beside it. */
 function useSceneNaming(data: ScenesData) {
     const { formatMessage } = useIntl();
+    const labels = sceneLabels(data.scenes, uid => data.widgets.get(uid)?.displayName, formatMessage);
     return {
-        name: (scene: pb.Scene) => sceneLabel(scene, uid => data.widgets.get(uid)?.displayName, formatMessage),
+        name: (scene: pb.Scene) => labels.get(scene.id) ?? '',
         picture: (scene: pb.Scene) => {
             const uid = sceneWidgets(scene)[0]?.config?.widgetUid ?? '';
             return <WidgetPicture src={data.widgets.get(uid)?.icon} size="row" />;

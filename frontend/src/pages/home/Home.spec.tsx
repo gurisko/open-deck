@@ -215,6 +215,24 @@ describe('Home', () => {
             );
         });
 
+        test('scenes of the same name are told apart by their place, switches included', async () => {
+            setup({
+                scenes: [
+                    fullscreenScene('s1', placedWidget('w1', CLOCK_UID)),
+                    combinedScene('s2', [
+                        placedWidget('w2', CLOCK_UID),
+                        placedWidget('w3', CLOCK_UID, { row: 0, col: 1 }),
+                    ]),
+                    fullscreenScene('s3', placedWidget('w4', CLOCK_UID)),
+                ],
+                active: 's2',
+            });
+
+            const section = await region('Scenes');
+            const names = ['Show Scene 1: Clock', 'Show 2 × Clock', 'Show Scene 3: Clock'];
+            expect(names.map(name => section.queryByRole('switch', { name }) !== null)).toEqual([true, true, true]);
+        });
+
         test('leads to all the scenes', async () => {
             setup();
 

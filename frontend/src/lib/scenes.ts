@@ -30,16 +30,60 @@ export function sceneLabel(
     widgetName: (uid: string) => string | undefined,
     formatMessage: IntlShape['formatMessage'],
 ): string {
-    const names = sceneWidgets(scene).map(
-        widget => widgetName(widget.config?.widgetUid ?? '') ?? uninstalledWidgetName(formatMessage),
-    );
-    if (!names.length) {
+    const counts = new Map<string, number>();
+    for (const widget of sceneWidgets(scene)) {
+        const name = widgetName(widget.config?.widgetUid ?? '') ?? uninstalledWidgetName(formatMessage);
+        counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+    if (!counts.size) {
         return formatMessage({
             defaultMessage: 'Empty scene',
             description: 'Name of a scene, a screen the Deck cycles through, that shows no widget yet',
         });
     }
-    return names.join(' · ');
+    return [...counts]
+        .map(([widget, count]) =>
+            count === 1
+                ? widget
+                : formatMessage(
+                      {
+                          defaultMessage: '{count} × {widget}',
+                          description:
+                              'Part of a scene’s name for a widget it shows more than once; count is how many times, widget is its name, like “2 × Clock”',
+                      },
+                      { count, widget },
+                  ),
+        )
+        .join(' · ');
+}
+
+/**
+ * Each of `scenes`' labels by its id, as `sceneLabel` writes it,
+ * those sharing a label told apart by their place in the order.
+ */
+export function sceneLabels(
+    scenes: pb.Scene[],
+    widgetName: (uid: string) => string | undefined,
+    formatMessage: IntlShape['formatMessage'],
+): Map<string, string> {
+    const labels = scenes.map(scene => sceneLabel(scene, widgetName, formatMessage));
+    return new Map(
+        scenes.map((scene, index) => {
+            const label = labels[index];
+            if (labels.indexOf(label) === labels.lastIndexOf(label)) return [scene.id, label];
+            return [
+                scene.id,
+                formatMessage(
+                    {
+                        defaultMessage: 'Scene {position}: {scene}',
+                        description:
+                            'Name of a scene that shares its name with another; position is its place in the order the Deck shows them, from 1, scene its name by its widgets',
+                    },
+                    { position: index + 1, scene: label },
+                ),
+            ];
+        }),
+    );
 }
 
 /** What to call a placed widget whose package is not installed, so its own name is unknown. */

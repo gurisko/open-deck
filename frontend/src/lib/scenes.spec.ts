@@ -2,7 +2,7 @@ import { describe, expect, test } from '@rstest/core';
 
 import { intlFor } from '@/lib/intl';
 import * as pb from '@/proto';
-import { cellOfPosition, sceneLabel, widgetCell } from './scenes';
+import { cellOfPosition, sceneLabel, sceneLabels, widgetCell } from './scenes';
 
 const { formatMessage } = intlFor({ tag: 'en' });
 const NAMES = new Map([
@@ -24,9 +24,15 @@ describe('sceneLabel', () => {
     });
 
     test('a combined scene names its widgets row by row, left to right', () => {
+        const scene = combined([widget('weather', 1, 0), widget('clock', 0, 2), widget('gone', 0, 1)]);
+
+        expect(sceneLabel(scene, name, formatMessage)).toBe('Uninstalled widget · Clock · Weather');
+    });
+
+    test('a widget shown more than once is named once, with how many', () => {
         const scene = combined([widget('weather', 1, 0), widget('clock', 0, 2), widget('weather', 0, 1)]);
 
-        expect(sceneLabel(scene, name, formatMessage)).toBe('Weather · Clock · Weather');
+        expect(sceneLabel(scene, name, formatMessage)).toBe('2 × Weather · Clock');
     });
 
     test('a widget that is not installed is still counted', () => {
@@ -37,6 +43,30 @@ describe('sceneLabel', () => {
 
     test('a scene without widgets says it is empty', () => {
         expect(sceneLabel(combined([]), name, formatMessage)).toBe('Empty scene');
+    });
+});
+
+describe('sceneLabels', () => {
+    const scene = (id: string, uid: string) =>
+        pb.create(pb.SceneSchema, { id, kind: { case: 'fullscreen', value: { widget: widget(uid) } } });
+
+    test('names each scene by its widgets', () => {
+        const labels = sceneLabels([scene('a', 'clock'), scene('b', 'weather')], name, formatMessage);
+
+        expect([...labels]).toEqual([
+            ['a', 'Clock'],
+            ['b', 'Weather'],
+        ]);
+    });
+
+    test('scenes of the same name are told apart by their place in the order', () => {
+        const labels = sceneLabels([scene('a', 'gone'), scene('b', 'clock'), scene('c', 'other')], name, formatMessage);
+
+        expect([...labels]).toEqual([
+            ['a', 'Scene 1: Uninstalled widget'],
+            ['b', 'Clock'],
+            ['c', 'Scene 3: Uninstalled widget'],
+        ]);
     });
 });
 

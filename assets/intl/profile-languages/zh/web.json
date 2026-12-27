@@ -1325,6 +1325,11 @@
     "translation": "无法将小组件恢复到原来的位置。",
     "description": "Toast when leaving a widget’s size and place unsaved failed to restore them on the device"
   },
+  "Nr0uVYWn8E": {
+    "source": "Scene {position}: {scene}",
+    "translation": "场景 {position}：{scene}",
+    "description": "Name of a scene that shares its name with another; position is its place in the order the Deck shows them, from 1, scene its name by its widgets"
+  },
   "NtPOyyp9qb": {
     "source": "Other network",
     "translation": "其他网络",
@@ -2386,6 +2391,11 @@
     "source": "Cycling",
     "translation": "轮播",
     "description": "Heading above the settings for how the Deck moves from one scene to the next on its own"
+  },
+  "kXw2pYHa/9": {
+    "source": "{count} × {widget}",
+    "translation": "{count} × {widget}",
+    "description": "Part of a scene’s name for a widget it shows more than once; count is how many times, widget is its name, like “2 × Clock”"
   },
   "kZ1x0Ebz3M": {
     "source": "See the scene",
