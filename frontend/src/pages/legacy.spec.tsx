@@ -12,7 +12,7 @@ import { LegacySettings } from './legacy';
 
 // Today's Settings page takes its tab once, when it mounts.
 rstest.mock('./workspace/Settings', () => ({
-    Tab: { display: 'display', security: 'security' },
+    Tab: { updates: 'updates', security: 'security' },
     isTabAvailable: () => true,
     default: ({ tab }: { tab: string }) => {
         const [shown] = useState(tab);
@@ -31,15 +31,15 @@ describe('LegacySettings', () => {
         const router = createMemoryRouter(
             [
                 {
-                    path: '/settings/display',
-                    element: <LegacySettings tab={'display' as never} title="settingsDisplay" />,
+                    path: '/settings/updates',
+                    element: <LegacySettings tab={'updates' as never} title="settingsUpdates" />,
                 },
                 {
                     path: '/settings/security',
                     element: <LegacySettings tab={'security' as never} title="settingsSecurity" />,
                 },
             ],
-            { initialEntries: ['/settings/display'] },
+            { initialEntries: ['/settings/updates'] },
         );
         render(
             <HelmetProvider>
@@ -48,7 +48,7 @@ describe('LegacySettings', () => {
                 </RawIntlProvider>
             </HelmetProvider>,
         );
-        expect(screen.getByText('showing display')).toBeTruthy();
+        expect(screen.getByText('showing updates')).toBeTruthy();
 
         await act(() => router.navigate('/settings/security'));
 

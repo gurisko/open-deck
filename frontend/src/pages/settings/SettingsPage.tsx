@@ -64,7 +64,8 @@ export function ChoiceField<T>({ id, labelText, items, value, itemToString, onCh
             id={id}
             size="lg"
             titleText={labelText}
-            label=""
+            // Carbon takes a selected 0 for none, and shows this in its place.
+            label={itemToString(value)}
             items={[...items]}
             selectedItem={value}
             itemToString={item => (item == null ? '' : itemToString(item))}

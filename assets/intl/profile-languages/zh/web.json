@@ -53,10 +53,6 @@
     "translation": "移除",
     "description": "Button at the end of a widget’s page removing it from the Deck, after a confirmation"
   },
-  "/8eVbWgyJF": {
-    "source": "Night mode brightness saved",
-    "translation": "夜间模式亮度已保存"
-  },
   "/9nk8Wab4P": {
     "source": "Device Setup",
     "translation": "设备设置向导"
@@ -88,6 +84,11 @@
     "source": "This widget is not installed",
     "translation": "未安装此小组件",
     "description": "Notice on the page of a widget the Deck does not have, such as one just removed"
+  },
+  "/eQ/JwSSCp": {
+    "source": "Turn the screen off after",
+    "translation": "屏幕关闭等待时间",
+    "description": "Label of the choice of how long the screen stays on untouched in night mode"
   },
   "/tFR7jETV9": {
     "source": "Scenes",
@@ -253,10 +254,6 @@
     "source": "The device didn't answer in time.",
     "translation": "设备未能及时响应。"
   },
-  "2jVWOHc9qn": {
-    "source": "Screen Brightness",
-    "translation": "屏幕亮度"
-  },
   "2kBrtfEhBU": {
     "source": "Passwords must match!",
     "translation": "两次输入的密码必须一致！"
@@ -331,10 +328,6 @@
     "source": "No matching account",
     "translation": "没有匹配的账户"
   },
-  "4Oks/z3gRz": {
-    "source": "Failed to save screen auto-off timeout!",
-    "translation": "保存自动熄屏时间失败！"
-  },
   "4WJYOi4l+7": {
     "source": "{total, plural, =1 {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}",
     "translation": "{total, plural, =1 {正在上传图片…} other {正在上传图片：已完成 {done} 张，共 {total} 张}}",
@@ -374,10 +367,6 @@
   "5NNCMEOsZn": {
     "source": "This account isn’t used in any display widgets. You can safely delete {name} now.",
     "translation": "此账户未被任何显示小组件使用。现在可以放心删除 {name}。"
-  },
-  "5OzDRN7DaT": {
-    "source": "Enable Night Mode",
-    "translation": "启用夜间模式"
   },
   "5cipD5cqBi": {
     "source": "Remove {name}?",
@@ -506,10 +495,6 @@
     "source": "Metric (km, kg)",
     "translation": "公制（km、kg）"
   },
-  "9SAv6hjlSC": {
-    "source": "Screen Auto-Off",
-    "translation": "自动熄屏"
-  },
   "9U4hUqRFI3": {
     "source": "Please wait for the device to restart.",
     "translation": "请等待设备重启。"
@@ -517,10 +502,6 @@
   "9VTzdj7tS7": {
     "source": "System Timezone",
     "translation": "系统时区"
-  },
-  "9Xi1jY8vEk": {
-    "source": "Automatically switch to red light theme after dark to preserve night vision.",
-    "translation": "天黑后自动切换为红光主题，保护夜间视力。"
   },
   "9Z7oFmvqgc": {
     "source": "Select a picture",
@@ -1150,10 +1131,6 @@
     "translation": "版本 {version} 需要更新的系统。请先更新系统。",
     "description": "On a widget’s page when its newer version needs a system update; version is like 1.2.0"
   },
-  "LmZmQy1UMy": {
-    "source": "Failed to save the Night Mode!",
-    "translation": "保存夜间模式失败！"
-  },
   "Lo38iy8/VE": {
     "source": "Device Password",
     "translation": "设备密码"
@@ -1267,6 +1244,11 @@
     "translation": "更新未完成。",
     "description": "Notice on a widget’s page when its update failed without saying why"
   },
+  "O1NUJiStZz": {
+    "source": "In night mode, the screen turns off when left untouched. Touch it to wake it.",
+    "translation": "夜间模式下，屏幕无人触摸时会关闭。触摸即可唤醒。",
+    "description": "Hint under the choice of how long the screen stays on untouched in night mode"
+  },
   "O6TzPNzw67": {
     "source": "Verifying packages",
     "translation": "正在校验软件包"
@@ -1294,6 +1276,11 @@
     "translation": "删除 {time} 的闹钟？",
     "description": "Title of the confirmation before deleting an alarm; time is its time, such as 7:00 AM or 07:00"
   },
+  "OTXo8d5Hfv": {
+    "source": "Night mode cannot start and end at the same time.",
+    "translation": "夜间模式的开始和结束时间不能相同。",
+    "description": "Error under the time night mode ends, when it is the time it starts"
+  },
   "OUIFSP71gj": {
     "source": "Automatic Updates",
     "translation": "自动更新"
@@ -1307,10 +1294,6 @@
     "source": "Leave",
     "translation": "离开",
     "description": "Button of the unsaved-changes dialog that leaves the page and drops the changes"
-  },
-  "Ol7jyfc/aV": {
-    "source": "Failed to save the brightness!",
-    "translation": "保存亮度失败！"
   },
   "Oly+qTRQkb": {
     "source": "SSID (network name)",
@@ -1486,13 +1469,14 @@
     "translation": "点按小组件可更改其设置，点按空白处可添加小组件。",
     "description": "Above the grid of a scene’s widgets"
   },
+  "S0SLLYP28P": {
+    "source": "Starts at",
+    "translation": "开始时间",
+    "description": "Label of the time night mode turns on every day"
+  },
   "SC8+tLYfi3": {
     "source": "Password for {ssid}",
     "translation": "{ssid} 的密码"
-  },
-  "SDajU6uhn5": {
-    "source": "Night mode time interval saved",
-    "translation": "夜间模式时间段已保存"
   },
   "SZLdVGoJ+S": {
     "source": "Upload the widget as a .nar archive of its package. See the <a>bmc-main repository</a> for instructions.",
@@ -1614,10 +1598,6 @@
     "translation": "在 Deck 能再次访问目录之前，不显示更新。",
     "description": "Notice above the installed widgets, after saying the online widget catalog cannot be reached"
   },
-  "VPtfWY4Ix4": {
-    "source": "Brightness",
-    "translation": "亮度"
-  },
   "VgRqDfT2QO": {
     "source": "Copied!",
     "translation": "已复制！",
@@ -1703,6 +1683,11 @@
     "source": "LED notifications in night mode disabled",
     "translation": "已关闭夜间模式 LED 通知"
   },
+  "XwBn3bs8ig": {
+    "source": "Use night mode",
+    "translation": "使用夜间模式",
+    "description": "Switch turning night mode on for the night hours set below it"
+  },
   "Y9Ta6qhBMO": {
     "source": "Update to {version}",
     "translation": "更新到 {version}",
@@ -1734,6 +1719,11 @@
   "YtxGgOZEIf": {
     "source": "Connecting…",
     "translation": "正在连接…"
+  },
+  "Z3fruVV8wa": {
+    "source": "Brightness",
+    "translation": "亮度",
+    "description": "Heading above the brightness of the Deck’s screen"
   },
   "Z689ggbKfs": {
     "source": "Options",
@@ -1780,6 +1770,11 @@
   "a0eWVoPXF7": {
     "source": "WPA / WPA2",
     "translation": "WPA / WPA2"
+  },
+  "a3rOSv/YGR": {
+    "source": "Ends at",
+    "translation": "结束时间",
+    "description": "Label of the time night mode turns off every day"
   },
   "a95D58Z4wc": {
     "source": "The Deck could not be reset.",
@@ -1862,10 +1857,6 @@
     "translation": "全屏",
     "description": "Under a widget’s settings link: the widget fills its scene alone"
   },
-  "cfZgTMi4zO": {
-    "source": "Failed to save the night mode time interval!",
-    "translation": "保存夜间模式时间段失败！"
-  },
   "cnX85PQqDF": {
     "source": "Failed to save LED notifications setting!",
     "translation": "保存 LED 通知设置失败！"
@@ -1887,6 +1878,11 @@
   "d20WLcNS8q": {
     "source": "Automatic updates enabled",
     "translation": "自动更新已启用"
+  },
+  "d4gjM7c1kU": {
+    "source": "Dims the screen and turns it red for the night, to keep your eyes used to the dark.",
+    "translation": "夜间调暗屏幕并转为红色，让眼睛保持对黑暗的适应。",
+    "description": "Text explaining night mode, above its switch"
   },
   "dAtrb1s//C": {
     "source": "{widget} settings, row {row}, column {column}",
@@ -1917,6 +1913,11 @@
     "source": "reorderable item",
     "translation": "可排序项",
     "description": "Screen-reader role read after a reorderable list item's name, in place of 'button'"
+  },
+  "dYiipCEzlU": {
+    "source": "Screen brightness",
+    "translation": "屏幕亮度",
+    "description": "Label of the slider setting how bright the Deck’s screen is"
   },
   "dcgYwnVRh5": {
     "source": "Install {name}",
@@ -1997,14 +1998,6 @@
     "translation": "闹钟",
     "description": "Main navigation link to the alarms"
   },
-  "fK3IL8V9tc": {
-    "source": "Start and end time cannot be the same!",
-    "translation": "开始时间和结束时间不能相同！"
-  },
-  "fL4CRF11la": {
-    "source": "Night Mode",
-    "translation": "夜间模式"
-  },
   "fN1xj1dGam": {
     "source": "Failed to save boot sound setting!",
     "translation": "保存开机音效设置失败！"
@@ -2017,10 +2010,6 @@
   "fV5Xr4T7bz": {
     "source": "Configure essential settings like time, network, and access to prepare your clock for use.",
     "translation": "配置时间、网络和访问等基本设置，让您的时钟做好使用准备。"
-  },
-  "fVO6CYenwq": {
-    "source": "Time must be in HH:MM format!",
-    "translation": "时间必须为 HH:MM 格式！"
   },
   "fa30EPR6lp": {
     "source": "Follow the language",
@@ -2064,10 +2053,6 @@
   "gEYUSsamWk": {
     "source": "Imperial (mi, lb)",
     "translation": "英制（mi、lb）"
-  },
-  "gJUhDBplXf": {
-    "source": "Turn off the screen after a period of inactivity during night mode. Touch to wake.",
-    "translation": "夜间模式期间，一段时间无操作后关闭屏幕。触摸即可唤醒。"
   },
   "gX9oNwzmRE": {
     "source": "Failed to save the account!",
@@ -2237,6 +2222,11 @@
     "source": "Toggle changelog for {name}",
     "translation": "展开或收起 {name} 的更新日志"
   },
+  "k60qUbv2Uo": {
+    "source": "Brightness at night",
+    "translation": "夜间亮度",
+    "description": "Label of the slider setting how bright the screen is in night mode"
+  },
   "kGyxuq/Uj2": {
     "source": "All days",
     "translation": "每天"
@@ -2266,10 +2256,6 @@
     "translation": "创建密码失败！",
     "description": "Create Password dialog error when creating it fails, such as with the device unreachable"
   },
-  "kgDclasOl9": {
-    "source": "Night Mode Saved",
-    "translation": "夜间模式已保存"
-  },
   "kh02zFm20N": {
     "source": "Repeat on",
     "translation": "重复",
@@ -2279,10 +2265,6 @@
     "source": "Never",
     "translation": "从不",
     "description": "Screen auto-off choice that keeps the screen on through night mode"
-  },
-  "kkKi1pmaD3": {
-    "source": "Screen auto-off timeout saved",
-    "translation": "自动熄屏时间已保存"
   },
   "klMbtIhsCF": {
     "source": "It is only ever sent to {hosts}.",
@@ -2363,6 +2345,11 @@
     "source": "Delete {account}",
     "translation": "删除“{account}”"
   },
+  "mcCrdQy2Jb": {
+    "source": "Night mode",
+    "translation": "夜间模式",
+    "description": "Heading above the settings of night mode, a dim red screen for the night hours"
+  },
   "mdfZwaYPyX": {
     "source": "Drag and drop pictures to add them to {list}",
     "translation": "拖放图片以添加到“{list}”",
@@ -2382,10 +2369,6 @@
     "source": "Off",
     "translation": "关",
     "description": "State shown beside a switch that is turned off"
-  },
-  "n2LnG7mrhM": {
-    "source": "Night Mode Brightness",
-    "translation": "夜间模式亮度"
   },
   "n46h+flCrI": {
     "source": "Hide password",
@@ -2696,10 +2679,6 @@
     "translation": "加载已安装版本失败！",
     "description": "Settings page error when the system and packages versions cannot be re-read after a packages update, such as with the device unreachable"
   },
-  "t24w8RMlYf": {
-    "source": "Failed to save the night mode brightness!",
-    "translation": "保存夜间模式亮度失败！"
-  },
   "t8G+tzXZ7M": {
     "source": "Installed widgets",
     "translation": "已安装的小组件",
@@ -2779,10 +2758,6 @@
     "source": "{item} dropped outside the list, back at position {position} of {count}.",
     "translation": "{item} 放在了列表外，已回到第 {position} 位（共 {count} 项）。"
   },
-  "v27vrZkq1S": {
-    "source": "Night Mode Time Interval",
-    "translation": "夜间模式时间段"
-  },
   "v7HEIykx2T": {
     "source": "Home",
     "translation": "首页",
@@ -2852,10 +2827,6 @@
     "source": "Invalid file type",
     "translation": "文件类型无效"
   },
-  "wHoQlHHTQH": {
-    "source": "Brightness Saved",
-    "translation": "亮度已保存"
-  },
   "wHzvM0R5LO": {
     "source": "Minute",
     "translation": "分钟",
@@ -2874,10 +2845,6 @@
   "wVsPjYtMjP": {
     "source": "It may be sent to any host.",
     "translation": "它可能会发送到任何主机。"
-  },
-  "wX0ZJlx3oe": {
-    "source": "Time interval must be set!",
-    "translation": "必须设置时间段！"
   },
   "wYDeg3htz5": {
     "source": "AM or PM",
@@ -3068,10 +3035,6 @@
     "source": "Scenes showing {name}",
     "translation": "显示 {name} 的场景",
     "description": "Screen-reader name of the list of scenes showing a widget; name is the widget’s"
-  },
-  "zeOegLHTsi": {
-    "source": "Failed to load display settings!",
-    "translation": "加载显示设置失败！"
   },
   "zyOk39NBXP": {
     "source": "Restart the Deck?",

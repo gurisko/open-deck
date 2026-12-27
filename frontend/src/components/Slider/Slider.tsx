@@ -24,6 +24,9 @@ import { useIntl } from 'react-intl';
 // biome-ignore lint/style/noRestrictedImports: the component this wraps
 import { Slider as Upstream } from '@carbon/react';
 import { assertUnreachable } from '@/lib/ts';
+import cn from 'clsx';
+
+import css from './Slider.scss';
 
 export type SliderProps = ComponentProps<typeof Upstream>;
 type TranslateWithId = NonNullable<SliderProps['translateWithId']>;
@@ -48,5 +51,5 @@ export function Slider(props: SliderProps) {
         }
     };
 
-    return <Upstream translateWithId={translateWithId} {...props} />;
+    return <Upstream translateWithId={translateWithId} {...props} className={cn(css.root, props.className)} />;
 }

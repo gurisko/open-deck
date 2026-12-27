@@ -1,0 +1,12 @@
+@use 'styles/carbon' as *;
+
+// Carbon draws the slider and its number field 40 px tall, under the 44 px a finger needs.
+.root {
+    :global(.cds--slider-container) {
+        min-block-size: mini-units(6);
+    }
+
+    :global(.cds--slider-text-input) {
+        block-size: mini-units(6);
+    }
+}

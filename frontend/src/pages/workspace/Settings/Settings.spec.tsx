@@ -836,69 +836,6 @@ describe('Settings automatic updates (BDK-926)', () => {
     });
 });
 
-describe('Settings display', () => {
-    test.each([
-        [0, 'Never'],
-        [30, '30 secs'],
-        [300, '5 min'],
-    ])('a screen auto-off of %i seconds goes through the catalog', async (seconds, english) => {
-        rstest.useFakeTimers();
-        store.setHardwareCapabilities(deckCapabilities());
-        registerMocks(pb.services.ConfigurationService, {
-            getDisplaySettings: () =>
-                pb.create(pb.DisplaySettingsResponseSchema, {
-                    nightmodeEnabled: true,
-                    nightmodeScreenOffTimeoutSecs: seconds,
-                }),
-        });
-        renderPage('#display', pseudoIntl);
-        await advance(300);
-
-        const timeout = document.querySelector<HTMLElement>('[id$="night-screen-off-timeout"]');
-        expect(timeout, 'the screen auto-off choice is rendered').not.toBeNull();
-        expect(timeout?.textContent).not.toContain(english);
-    });
-
-    test('a read that loses the device reports it in the catalog wording', async () => {
-        rstest.useFakeTimers();
-        store.setHardwareCapabilities(deckCapabilities());
-        registerMocks(pb.services.ConfigurationService, {
-            getDisplaySettings: () => {
-                throw proto.lostConnection();
-            },
-        });
-        renderPage('#display');
-        await advance(300);
-
-        expect(screen.getByText('Failed to load display settings!')).toBeTruthy();
-        expect(screen.queryByText(/Failed to fetch/)).toBeNull();
-    });
-
-    test.each([
-        ['lost', 'drops', 0, false],
-        ['still valid', 'shows', 1, true],
-    ])(
-        'a read the device refuses, its session %s, %s the failure toast',
-        async (_session, _outcome, toasts, stillValid) => {
-            rstest.useFakeTimers();
-            store.setHardwareCapabilities(deckCapabilities());
-            registerMocks(pb.services.ConfigurationService, {
-                getDisplaySettings: () => {
-                    throw new ConnectError('no session', Code.Unauthenticated);
-                },
-            });
-            const recheckSession = rstest
-                .spyOn(store, 'recheckSession')
-                .mockImplementation(async () => toast.releaseErrors(stillValid));
-            renderPage('#display');
-            await advance(300);
-
-            expect(recheckSession).toHaveBeenCalledTimes(1);
-            expect(screen.queryAllByText('Failed to load display settings!')).toHaveLength(toasts);
-        },
-    );
-});
-
 describe('Settings security', () => {
     test('a failed password read is read again on retry', async () => {
         rstest.useFakeTimers();

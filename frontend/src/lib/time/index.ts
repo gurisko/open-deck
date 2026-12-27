@@ -25,7 +25,6 @@ import { escapeRegExp, isPlainObject } from 'es-toolkit';
 import { timeFormat } from 'd3-time-format';
 
 export * from './tz';
-export * from './validateTime';
 
 const DATE_LAYOUTS: Record<Exclude<DateFormat, DateFormat.FOLLOW_LANGUAGE>, string> = {
     [DateFormat.UNSPECIFIED]: '%d.%m.%Y',

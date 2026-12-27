@@ -53,10 +53,6 @@
     "translation": "[Řḗḗḿǿǿṽḗḗ]",
     "description": "Button at the end of a widget’s page removing it from the Deck, after a confirmation"
   },
-  "/8eVbWgyJF": {
-    "source": "Night mode brightness saved",
-    "translation": "[Ƞīɠħŧ ḿǿǿḓḗḗ ƀřīɠħŧƞḗḗşş şȧȧṽḗḗḓ]"
-  },
   "/9nk8Wab4P": {
     "source": "Device Setup",
     "translation": "[Ḓḗḗṽīƈḗḗ Şḗḗŧŭŭƥ]"
@@ -88,6 +84,11 @@
     "source": "This widget is not installed",
     "translation": "[Ŧħīş ẇīḓɠḗḗŧ īş ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ]",
     "description": "Notice on the page of a widget the Deck does not have, such as one just removed"
+  },
+  "/eQ/JwSSCp": {
+    "source": "Turn the screen off after",
+    "translation": "[Ŧŭŭřƞ ŧħḗḗ şƈřḗḗḗḗƞ ǿǿƒƒ ȧȧƒŧḗḗř]",
+    "description": "Label of the choice of how long the screen stays on untouched in night mode"
   },
   "/tFR7jETV9": {
     "source": "Scenes",
@@ -253,10 +254,6 @@
     "source": "The device didn't answer in time.",
     "translation": "[Ŧħḗḗ ḓḗḗṽīƈḗḗ ḓīḓƞ'ŧ ȧȧƞşẇḗḗř īƞ ŧīḿḗḗ.]"
   },
-  "2jVWOHc9qn": {
-    "source": "Screen Brightness",
-    "translation": "[Şƈřḗḗḗḗƞ Ɓřīɠħŧƞḗḗşş]"
-  },
   "2kBrtfEhBU": {
     "source": "Passwords must match!",
     "translation": "[Ƥȧȧşşẇǿǿřḓş ḿŭŭşŧ ḿȧȧŧƈħ!]"
@@ -331,10 +328,6 @@
     "source": "No matching account",
     "translation": "[Ƞǿǿ ḿȧȧŧƈħīƞɠ ȧȧƈƈǿǿŭŭƞŧ]"
   },
-  "4Oks/z3gRz": {
-    "source": "Failed to save screen auto-off timeout!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ şƈřḗḗḗḗƞ ȧȧŭŭŧǿǿ-ǿǿƒƒ ŧīḿḗḗǿǿŭŭŧ!]"
-  },
   "4WJYOi4l+7": {
     "source": "{total, plural, =1 {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}",
     "translation": "[{total, plural, =1 {Ŭƥŀǿǿȧȧḓīƞɠ ŧħḗḗ ƥīƈŧŭŭřḗḗ…} other {Ŭƥŀǿǿȧȧḓīƞɠ ƥīƈŧŭŭřḗḗş: {done} ǿǿƒ {total} ḓǿǿƞḗḗ}}]",
@@ -374,10 +367,6 @@
   "5NNCMEOsZn": {
     "source": "This account isn’t used in any display widgets. You can safely delete {name} now.",
     "translation": "[Ŧħīş ȧȧƈƈǿǿŭŭƞŧ īşƞ’ŧ ŭŭşḗḗḓ īƞ ȧȧƞẏ ḓīşƥŀȧȧẏ ẇīḓɠḗḗŧş. Ẏǿǿŭŭ ƈȧȧƞ şȧȧƒḗḗŀẏ ḓḗḗŀḗḗŧḗḗ {name} ƞǿǿẇ.]"
-  },
-  "5OzDRN7DaT": {
-    "source": "Enable Night Mode",
-    "translation": "[Ḗƞȧȧƀŀḗḗ Ƞīɠħŧ Ḿǿǿḓḗḗ]"
   },
   "5cipD5cqBi": {
     "source": "Remove {name}?",
@@ -506,10 +495,6 @@
     "source": "Metric (km, kg)",
     "translation": "[Ḿḗḗŧřīƈ (ķḿ, ķɠ)]"
   },
-  "9SAv6hjlSC": {
-    "source": "Screen Auto-Off",
-    "translation": "[Şƈřḗḗḗḗƞ Ȧŭŭŧǿǿ-Ǿƒƒ]"
-  },
   "9U4hUqRFI3": {
     "source": "Please wait for the device to restart.",
     "translation": "[Ƥŀḗḗȧȧşḗḗ ẇȧȧīŧ ƒǿǿř ŧħḗḗ ḓḗḗṽīƈḗḗ ŧǿǿ řḗḗşŧȧȧřŧ.]"
@@ -517,10 +502,6 @@
   "9VTzdj7tS7": {
     "source": "System Timezone",
     "translation": "[Şẏşŧḗḗḿ Ŧīḿḗḗẑǿǿƞḗḗ]"
-  },
-  "9Xi1jY8vEk": {
-    "source": "Automatically switch to red light theme after dark to preserve night vision.",
-    "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈȧȧŀŀẏ şẇīŧƈħ ŧǿǿ řḗḗḓ ŀīɠħŧ ŧħḗḗḿḗḗ ȧȧƒŧḗḗř ḓȧȧřķ ŧǿǿ ƥřḗḗşḗḗřṽḗḗ ƞīɠħŧ ṽīşīǿǿƞ.]"
   },
   "9Z7oFmvqgc": {
     "source": "Select a picture",
@@ -1150,10 +1131,6 @@
     "translation": "[Ṽḗḗřşīǿǿƞ {version} ƞḗḗḗḗḓş ȧȧ ƞḗḗẇḗḗř şẏşŧḗḗḿ. Ŭƥḓȧȧŧḗḗ ŧħḗḗ şẏşŧḗḗḿ ƒīřşŧ.]",
     "description": "On a widget’s page when its newer version needs a system update; version is like 1.2.0"
   },
-  "LmZmQy1UMy": {
-    "source": "Failed to save the Night Mode!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ Ƞīɠħŧ Ḿǿǿḓḗḗ!]"
-  },
   "Lo38iy8/VE": {
     "source": "Device Password",
     "translation": "[Ḓḗḗṽīƈḗḗ Ƥȧȧşşẇǿǿřḓ]"
@@ -1267,6 +1244,11 @@
     "translation": "[Ŧħḗḗ ŭŭƥḓȧȧŧḗḗ ḓīḓ ƞǿǿŧ ƒīƞīşħ.]",
     "description": "Notice on a widget’s page when its update failed without saying why"
   },
+  "O1NUJiStZz": {
+    "source": "In night mode, the screen turns off when left untouched. Touch it to wake it.",
+    "translation": "[Īƞ ƞīɠħŧ ḿǿǿḓḗḗ, ŧħḗḗ şƈřḗḗḗḗƞ ŧŭŭřƞş ǿǿƒƒ ẇħḗḗƞ ŀḗḗƒŧ ŭŭƞŧǿǿŭŭƈħḗḗḓ. Ŧǿǿŭŭƈħ īŧ ŧǿǿ ẇȧȧķḗḗ īŧ.]",
+    "description": "Hint under the choice of how long the screen stays on untouched in night mode"
+  },
   "O6TzPNzw67": {
     "source": "Verifying packages",
     "translation": "[Ṽḗḗřīƒẏīƞɠ ƥȧȧƈķȧȧɠḗḗş]"
@@ -1294,6 +1276,11 @@
     "translation": "[Ḓḗḗŀḗḗŧḗḗ ŧħḗḗ ȧȧŀȧȧřḿ ȧȧŧ {time}?]",
     "description": "Title of the confirmation before deleting an alarm; time is its time, such as 7:00 AM or 07:00"
   },
+  "OTXo8d5Hfv": {
+    "source": "Night mode cannot start and end at the same time.",
+    "translation": "[Ƞīɠħŧ ḿǿǿḓḗḗ ƈȧȧƞƞǿǿŧ şŧȧȧřŧ ȧȧƞḓ ḗḗƞḓ ȧȧŧ ŧħḗḗ şȧȧḿḗḗ ŧīḿḗḗ.]",
+    "description": "Error under the time night mode ends, when it is the time it starts"
+  },
   "OUIFSP71gj": {
     "source": "Automatic Updates",
     "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈ Ŭƥḓȧȧŧḗḗş]"
@@ -1307,10 +1294,6 @@
     "source": "Leave",
     "translation": "[Ŀḗḗȧȧṽḗḗ]",
     "description": "Button of the unsaved-changes dialog that leaves the page and drops the changes"
-  },
-  "Ol7jyfc/aV": {
-    "source": "Failed to save the brightness!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ƀřīɠħŧƞḗḗşş!]"
   },
   "Oly+qTRQkb": {
     "source": "SSID (network name)",
@@ -1486,13 +1469,14 @@
     "translation": "[Ŧȧȧƥ ȧȧ ẇīḓɠḗḗŧ ŧǿǿ ƈħȧȧƞɠḗḗ īŧş şḗḗŧŧīƞɠş, ǿǿř ȧȧ ƒřḗḗḗḗ şƥȧȧƈḗḗ ŧǿǿ ȧȧḓḓ ǿǿƞḗḗ.]",
     "description": "Above the grid of a scene’s widgets"
   },
+  "S0SLLYP28P": {
+    "source": "Starts at",
+    "translation": "[Şŧȧȧřŧş ȧȧŧ]",
+    "description": "Label of the time night mode turns on every day"
+  },
   "SC8+tLYfi3": {
     "source": "Password for {ssid}",
     "translation": "[Ƥȧȧşşẇǿǿřḓ ƒǿǿř {ssid}]"
-  },
-  "SDajU6uhn5": {
-    "source": "Night mode time interval saved",
-    "translation": "[Ƞīɠħŧ ḿǿǿḓḗḗ ŧīḿḗḗ īƞŧḗḗřṽȧȧŀ şȧȧṽḗḗḓ]"
   },
   "SZLdVGoJ+S": {
     "source": "Upload the widget as a .nar archive of its package. See the <a>bmc-main repository</a> for instructions.",
@@ -1614,10 +1598,6 @@
     "translation": "[Ŭƥḓȧȧŧḗḗş ȧȧřḗḗ ƞǿǿŧ şħǿǿẇƞ ŭŭƞŧīŀ ŧħḗḗ Ḓḗḗƈķ ƈȧȧƞ řḗḗȧȧƈħ īŧ ȧȧɠȧȧīƞ.]",
     "description": "Notice above the installed widgets, after saying the online widget catalog cannot be reached"
   },
-  "VPtfWY4Ix4": {
-    "source": "Brightness",
-    "translation": "[Ɓřīɠħŧƞḗḗşş]"
-  },
   "VgRqDfT2QO": {
     "source": "Copied!",
     "translation": "[Ƈǿǿƥīḗḗḓ!]",
@@ -1703,6 +1683,11 @@
     "source": "LED notifications in night mode disabled",
     "translation": "[ĿḖḒ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş īƞ ƞīɠħŧ ḿǿǿḓḗḗ ḓīşȧȧƀŀḗḗḓ]"
   },
+  "XwBn3bs8ig": {
+    "source": "Use night mode",
+    "translation": "[Ŭşḗḗ ƞīɠħŧ ḿǿǿḓḗḗ]",
+    "description": "Switch turning night mode on for the night hours set below it"
+  },
   "Y9Ta6qhBMO": {
     "source": "Update to {version}",
     "translation": "[Ŭƥḓȧȧŧḗḗ ŧǿǿ {version}]",
@@ -1734,6 +1719,11 @@
   "YtxGgOZEIf": {
     "source": "Connecting…",
     "translation": "[Ƈǿǿƞƞḗḗƈŧīƞɠ…]"
+  },
+  "Z3fruVV8wa": {
+    "source": "Brightness",
+    "translation": "[Ɓřīɠħŧƞḗḗşş]",
+    "description": "Heading above the brightness of the Deck’s screen"
   },
   "Z689ggbKfs": {
     "source": "Options",
@@ -1780,6 +1770,11 @@
   "a0eWVoPXF7": {
     "source": "WPA / WPA2",
     "translation": "[ẆƤȦ / ẆƤȦ2]"
+  },
+  "a3rOSv/YGR": {
+    "source": "Ends at",
+    "translation": "[Ḗƞḓş ȧȧŧ]",
+    "description": "Label of the time night mode turns off every day"
   },
   "a95D58Z4wc": {
     "source": "The Deck could not be reset.",
@@ -1862,10 +1857,6 @@
     "translation": "[Ƒŭŭŀŀ şƈřḗḗḗḗƞ]",
     "description": "Under a widget’s settings link: the widget fills its scene alone"
   },
-  "cfZgTMi4zO": {
-    "source": "Failed to save the night mode time interval!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ƞīɠħŧ ḿǿǿḓḗḗ ŧīḿḗḗ īƞŧḗḗřṽȧȧŀ!]"
-  },
   "cnX85PQqDF": {
     "source": "Failed to save LED notifications setting!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ĿḖḒ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş şḗḗŧŧīƞɠ!]"
@@ -1887,6 +1878,11 @@
   "d20WLcNS8q": {
     "source": "Automatic updates enabled",
     "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş ḗḗƞȧȧƀŀḗḗḓ]"
+  },
+  "d4gjM7c1kU": {
+    "source": "Dims the screen and turns it red for the night, to keep your eyes used to the dark.",
+    "translation": "[Ḓīḿş ŧħḗḗ şƈřḗḗḗḗƞ ȧȧƞḓ ŧŭŭřƞş īŧ řḗḗḓ ƒǿǿř ŧħḗḗ ƞīɠħŧ, ŧǿǿ ķḗḗḗḗƥ ẏǿǿŭŭř ḗḗẏḗḗş ŭŭşḗḗḓ ŧǿǿ ŧħḗḗ ḓȧȧřķ.]",
+    "description": "Text explaining night mode, above its switch"
   },
   "dAtrb1s//C": {
     "source": "{widget} settings, row {row}, column {column}",
@@ -1917,6 +1913,11 @@
     "source": "reorderable item",
     "translation": "[řḗḗǿǿřḓḗḗřȧȧƀŀḗḗ īŧḗḗḿ]",
     "description": "Screen-reader role read after a reorderable list item's name, in place of 'button'"
+  },
+  "dYiipCEzlU": {
+    "source": "Screen brightness",
+    "translation": "[Şƈřḗḗḗḗƞ ƀřīɠħŧƞḗḗşş]",
+    "description": "Label of the slider setting how bright the Deck’s screen is"
   },
   "dcgYwnVRh5": {
     "source": "Install {name}",
@@ -1997,14 +1998,6 @@
     "translation": "[Ȧŀȧȧřḿş]",
     "description": "Main navigation link to the alarms"
   },
-  "fK3IL8V9tc": {
-    "source": "Start and end time cannot be the same!",
-    "translation": "[Şŧȧȧřŧ ȧȧƞḓ ḗḗƞḓ ŧīḿḗḗ ƈȧȧƞƞǿǿŧ ƀḗḗ ŧħḗḗ şȧȧḿḗḗ!]"
-  },
-  "fL4CRF11la": {
-    "source": "Night Mode",
-    "translation": "[Ƞīɠħŧ Ḿǿǿḓḗḗ]"
-  },
   "fN1xj1dGam": {
     "source": "Failed to save boot sound setting!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ƀǿǿǿǿŧ şǿǿŭŭƞḓ şḗḗŧŧīƞɠ!]"
@@ -2017,10 +2010,6 @@
   "fV5Xr4T7bz": {
     "source": "Configure essential settings like time, network, and access to prepare your clock for use.",
     "translation": "[Ƈǿǿƞƒīɠŭŭřḗḗ ḗḗşşḗḗƞŧīȧȧŀ şḗḗŧŧīƞɠş ŀīķḗḗ ŧīḿḗḗ, ƞḗḗŧẇǿǿřķ, ȧȧƞḓ ȧȧƈƈḗḗşş ŧǿǿ ƥřḗḗƥȧȧřḗḗ ẏǿǿŭŭř ƈŀǿǿƈķ ƒǿǿř ŭŭşḗḗ.]"
-  },
-  "fVO6CYenwq": {
-    "source": "Time must be in HH:MM format!",
-    "translation": "[Ŧīḿḗḗ ḿŭŭşŧ ƀḗḗ īƞ ĦĦ:ḾḾ ƒǿǿřḿȧȧŧ!]"
   },
   "fa30EPR6lp": {
     "source": "Follow the language",
@@ -2064,10 +2053,6 @@
   "gEYUSsamWk": {
     "source": "Imperial (mi, lb)",
     "translation": "[Īḿƥḗḗřīȧȧŀ (ḿī, ŀƀ)]"
-  },
-  "gJUhDBplXf": {
-    "source": "Turn off the screen after a period of inactivity during night mode. Touch to wake.",
-    "translation": "[Ŧŭŭřƞ ǿǿƒƒ ŧħḗḗ şƈřḗḗḗḗƞ ȧȧƒŧḗḗř ȧȧ ƥḗḗřīǿǿḓ ǿǿƒ īƞȧȧƈŧīṽīŧẏ ḓŭŭřīƞɠ ƞīɠħŧ ḿǿǿḓḗḗ. Ŧǿǿŭŭƈħ ŧǿǿ ẇȧȧķḗḗ.]"
   },
   "gX9oNwzmRE": {
     "source": "Failed to save the account!",
@@ -2237,6 +2222,11 @@
     "source": "Toggle changelog for {name}",
     "translation": "[Ŧǿǿɠɠŀḗḗ ƈħȧȧƞɠḗḗŀǿǿɠ ƒǿǿř {name}]"
   },
+  "k60qUbv2Uo": {
+    "source": "Brightness at night",
+    "translation": "[Ɓřīɠħŧƞḗḗşş ȧȧŧ ƞīɠħŧ]",
+    "description": "Label of the slider setting how bright the screen is in night mode"
+  },
   "kGyxuq/Uj2": {
     "source": "All days",
     "translation": "[Ȧŀŀ ḓȧȧẏş]"
@@ -2266,10 +2256,6 @@
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ƈřḗḗȧȧŧḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ!]",
     "description": "Create Password dialog error when creating it fails, such as with the device unreachable"
   },
-  "kgDclasOl9": {
-    "source": "Night Mode Saved",
-    "translation": "[Ƞīɠħŧ Ḿǿǿḓḗḗ Şȧȧṽḗḗḓ]"
-  },
   "kh02zFm20N": {
     "source": "Repeat on",
     "translation": "[Řḗḗƥḗḗȧȧŧ ǿǿƞ]",
@@ -2279,10 +2265,6 @@
     "source": "Never",
     "translation": "[Ƞḗḗṽḗḗř]",
     "description": "Screen auto-off choice that keeps the screen on through night mode"
-  },
-  "kkKi1pmaD3": {
-    "source": "Screen auto-off timeout saved",
-    "translation": "[Şƈřḗḗḗḗƞ ȧȧŭŭŧǿǿ-ǿǿƒƒ ŧīḿḗḗǿǿŭŭŧ şȧȧṽḗḗḓ]"
   },
   "klMbtIhsCF": {
     "source": "It is only ever sent to {hosts}.",
@@ -2363,6 +2345,11 @@
     "source": "Delete {account}",
     "translation": "[Ḓḗḗŀḗḗŧḗḗ {account}]"
   },
+  "mcCrdQy2Jb": {
+    "source": "Night mode",
+    "translation": "[Ƞīɠħŧ ḿǿǿḓḗḗ]",
+    "description": "Heading above the settings of night mode, a dim red screen for the night hours"
+  },
   "mdfZwaYPyX": {
     "source": "Drag and drop pictures to add them to {list}",
     "translation": "[Ḓřȧȧɠ ȧȧƞḓ ḓřǿǿƥ ƥīƈŧŭŭřḗḗş ŧǿǿ ȧȧḓḓ ŧħḗḗḿ ŧǿǿ {list}]",
@@ -2382,10 +2369,6 @@
     "source": "Off",
     "translation": "[Ǿƒƒ]",
     "description": "State shown beside a switch that is turned off"
-  },
-  "n2LnG7mrhM": {
-    "source": "Night Mode Brightness",
-    "translation": "[Ƞīɠħŧ Ḿǿǿḓḗḗ Ɓřīɠħŧƞḗḗşş]"
   },
   "n46h+flCrI": {
     "source": "Hide password",
@@ -2696,10 +2679,6 @@
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ŧħḗḗ īƞşŧȧȧŀŀḗḗḓ ṽḗḗřşīǿǿƞş!]",
     "description": "Settings page error when the system and packages versions cannot be re-read after a packages update, such as with the device unreachable"
   },
-  "t24w8RMlYf": {
-    "source": "Failed to save the night mode brightness!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ƞīɠħŧ ḿǿǿḓḗḗ ƀřīɠħŧƞḗḗşş!]"
-  },
   "t8G+tzXZ7M": {
     "source": "Installed widgets",
     "translation": "[Īƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧş]",
@@ -2779,10 +2758,6 @@
     "source": "{item} dropped outside the list, back at position {position} of {count}.",
     "translation": "[{item} ḓřǿǿƥƥḗḗḓ ǿǿŭŭŧşīḓḗḗ ŧħḗḗ ŀīşŧ, ƀȧȧƈķ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
   },
-  "v27vrZkq1S": {
-    "source": "Night Mode Time Interval",
-    "translation": "[Ƞīɠħŧ Ḿǿǿḓḗḗ Ŧīḿḗḗ Īƞŧḗḗřṽȧȧŀ]"
-  },
   "v7HEIykx2T": {
     "source": "Home",
     "translation": "[Ħǿǿḿḗḗ]",
@@ -2852,10 +2827,6 @@
     "source": "Invalid file type",
     "translation": "[Īƞṽȧȧŀīḓ ƒīŀḗḗ ŧẏƥḗḗ]"
   },
-  "wHoQlHHTQH": {
-    "source": "Brightness Saved",
-    "translation": "[Ɓřīɠħŧƞḗḗşş Şȧȧṽḗḗḓ]"
-  },
   "wHzvM0R5LO": {
     "source": "Minute",
     "translation": "[Ḿīƞŭŭŧḗḗ]",
@@ -2874,10 +2845,6 @@
   "wVsPjYtMjP": {
     "source": "It may be sent to any host.",
     "translation": "[Īŧ ḿȧȧẏ ƀḗḗ şḗḗƞŧ ŧǿǿ ȧȧƞẏ ħǿǿşŧ.]"
-  },
-  "wX0ZJlx3oe": {
-    "source": "Time interval must be set!",
-    "translation": "[Ŧīḿḗḗ īƞŧḗḗřṽȧȧŀ ḿŭŭşŧ ƀḗḗ şḗḗŧ!]"
   },
   "wYDeg3htz5": {
     "source": "AM or PM",
@@ -3068,10 +3035,6 @@
     "source": "Scenes showing {name}",
     "translation": "[Şƈḗḗƞḗḗş şħǿǿẇīƞɠ {name}]",
     "description": "Screen-reader name of the list of scenes showing a widget; name is the widget’s"
-  },
-  "zeOegLHTsi": {
-    "source": "Failed to load display settings!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ḓīşƥŀȧȧẏ şḗḗŧŧīƞɠş!]"
   },
   "zyOk39NBXP": {
     "source": "Restart the Deck?",

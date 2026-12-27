@@ -20,7 +20,7 @@
 // the grant above.
 
 import { Component } from 'react';
-import { debounce, isEqual } from 'es-toolkit';
+import { debounce } from 'es-toolkit';
 import { type IntlShape, useIntl } from 'react-intl';
 import { Code, ConnectError } from '@connectrpc/connect';
 
@@ -29,7 +29,7 @@ import { setState } from '@/lib/react';
 import type { iField } from '@/lib/form';
 import { toast } from '@/lib/toast';
 import { assertUnreachable } from '@/lib/ts';
-import { getTimestamp, validateTime24 } from '@/lib/time';
+import { getTimestamp } from '@/lib/time';
 import { unloadGuard } from '@/lib/dom';
 import { delay } from '@/lib/async';
 
@@ -41,13 +41,7 @@ import { store, useStore } from '@/store';
 import AppContext, { type AppContextType } from '@/context';
 
 // Components
-import {
-    SectionSecurity,
-    SectionUpgrade,
-    SectionDisplay,
-    SectionSoundAndLight,
-    type UpgradeFromFeedStatus,
-} from './components';
+import { SectionSecurity, SectionUpgrade, SectionSoundAndLight, type UpgradeFromFeedStatus } from './components';
 import type { UpgradeShape, UpgradeStepperProps } from './components/SectionUpgrade/UpgradeStepper';
 import { InlineNotificationsGroup } from '@/components';
 
@@ -62,7 +56,6 @@ interface Props {
 }
 
 export enum Tab {
-    display = 'display',
     soundAndLight = 'sound-and-light',
     security = 'security',
     updates = 'updates',
@@ -122,7 +115,6 @@ interface State {
     data: {
         metadata: null | pb.Metadata;
         upgradeInfo: null | pb.CheckForUpgradeResponse;
-        displayNightmodeIntervalBackendValue: null | pb.TimeInterval;
     };
 
     // Strictly just the FieldState objects to allow us
@@ -135,13 +127,6 @@ interface State {
         enableLedNotifications: FieldState<boolean>;
         enableLedNotificationsNightmode: FieldState<boolean>;
 
-        // Display
-        displayBrightness: FieldState<pb.BrightnessInfo>;
-        displayNightmodeEnabled: FieldState<boolean>;
-        displayNightmodeBrightness: FieldState<pb.BrightnessInfo>;
-        displayNightmodeInterval: FieldState<pb.TimeInterval>;
-        displayNightmodeScreenOffTimeout: FieldState<number>;
-
         // Upgrades
         autoUpgrade: FieldState<boolean>;
     };
@@ -149,11 +134,6 @@ interface State {
     upgradeFromFeedStatus: UpgradeFromFeedStatus;
     upgradeFromFeedErrors: Maybe<string[]>;
 }
-const defaultNightmodeInterval = pb.create(pb.TimeIntervalSchema, {
-    from: '22:00',
-    to: '07:00',
-});
-
 // The system info read covers the metadata too, so its answer
 // replaces both errors, unless a metadata re-read started after it
 function systemInfoAnswered(
@@ -170,7 +150,6 @@ const getInitialState = (): State => ({
     data: {
         metadata: null,
         upgradeInfo: null,
-        displayNightmodeIntervalBackendValue: null,
     },
     values: {
         // Sound & Light
@@ -180,13 +159,6 @@ const getInitialState = (): State => ({
         enableLedNotifications: getFieldStateDefault(),
         enableLedNotificationsNightmode: getFieldStateDefault(),
 
-        // Display
-        displayBrightness: getFieldStateDefault(),
-        displayNightmodeEnabled: getFieldStateDefault(),
-        displayNightmodeBrightness: getFieldStateDefault(),
-        displayNightmodeInterval: getFieldStateDefault(),
-        displayNightmodeScreenOffTimeout: getFieldStateDefault(),
-
         // Upgrades
         autoUpgrade: getFieldStateDefault(),
     } satisfies Record<string, FieldState<any>>,
@@ -194,8 +166,6 @@ const getInitialState = (): State => ({
     upgradeFromFeedStatus: { kind: 'idle', upgradeInfo: null },
     upgradeFromFeedErrors: [],
 });
-
-const noop = (): void => {};
 
 // Exhaustive so a new proto phase forces a terminal/not-terminal decision here,
 // rather than silently mis-classifying the "stream closed = success" path.
@@ -241,7 +211,7 @@ class View extends Component<Props, State> {
     #mount = debounce(() => void this.#fetchData(), 150);
     #fetchData = async (): Promise<void> => {
         const { capabilities } = this.props;
-        const q = [this.#fetchSystemInfo(), this.#displayFetch(), this.#upgradesFeedCheck(), this.#upgradesAutoFetch()];
+        const q = [this.#fetchSystemInfo(), this.#upgradesFeedCheck(), this.#upgradesAutoFetch()];
         if (soundConfigurable(capabilities)) q.push(this.#soundFetch());
         if (ledConfigurable(capabilities)) q.push(this.#ledFetch());
         await Promise.allSettled(q);
@@ -312,16 +282,6 @@ class View extends Component<Props, State> {
             },
         }));
     };
-    #setFieldAttr = <Field extends keyof State['values'], Attr extends keyof FieldState<any>>(
-        field: Field,
-        attr: Attr,
-        value: ValueOrPatcher<State['values'][Field][Attr]>,
-    ): Promise<void> => {
-        return this.#setField(field, fld => ({
-            ...fld,
-            [attr]: typeof value === 'function' ? value(fld[attr]) : value,
-        }));
-    };
     #getFieldStruct<Value, Extra extends Rec = Rec>(
         state: FieldState<Value>,
         changeHandler: (value: Value) => void,
@@ -337,297 +297,6 @@ class View extends Component<Props, State> {
             extra,
         );
     }
-
-    //
-    // Display
-    //
-
-    private displayFetchAbort = pb.abort.get();
-    #displayFetch = async (): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            const { signal } = this.displayFetchAbort.replace();
-            const d = await pb.rpc.config.getDisplaySettings({}, { signal });
-
-            this.setState(s => ({
-                data: {
-                    ...s.data,
-                    displayNightmodeIntervalBackendValue: d.nightmodeInterval ?? null,
-                } satisfies State['data'],
-                values: {
-                    ...s.values,
-                    displayBrightness: getFieldStateDefault({
-                        value: d.brightness,
-                        errors: s.values.displayBrightness.errors,
-                    }),
-                    displayNightmodeEnabled: getFieldStateDefault({
-                        value: d.nightmodeEnabled,
-                        errors: s.values.displayNightmodeEnabled.errors,
-                    }),
-                    displayNightmodeBrightness: getFieldStateDefault({
-                        value: d.brightnessNightmode,
-                        errors: s.values.displayNightmodeBrightness.errors,
-                    }),
-                    displayNightmodeInterval: getFieldStateDefault({
-                        value: d.nightmodeInterval,
-                        errors: s.values.displayNightmodeInterval.errors,
-                    }),
-                    displayNightmodeScreenOffTimeout: getFieldStateDefault({
-                        value: d.nightmodeScreenOffTimeoutSecs ?? 0,
-                        errors: s.values.displayNightmodeScreenOffTimeout?.errors,
-                    }),
-                } satisfies State['values'],
-            }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-            // Parsed only to re-check a refused session;
-            // the error's own text is untranslated.
-            pb.parseError($);
-            toast.error(formatMessage({ defaultMessage: 'Failed to load display settings!' }));
-        }
-    };
-
-    private displaySetBrightnessAbort = pb.abort.get();
-    #displaySetBrightness = debounce(async (value: Maybe<pb.BrightnessInfo>): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-        const { displayBrightness } = this.state.values;
-
-        if (value == null || value.value === displayBrightness.value?.value) return;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('displayBrightness', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            const { signal } = this.displaySetBrightnessAbort.replace();
-            await pb.rpc.config.setBrightness({ value: value.value }, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'Brightness Saved' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            const errors = pb.collectAllErrors($, formatMessage({ defaultMessage: 'Failed to save the brightness!' }));
-            void this.#setField('displayBrightness', s => getFieldStateDefault({ value: s.value, errors }));
-        } finally {
-            await this.#displayFetch();
-            void this.#setField('displayBrightness', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    }, 600);
-
-    private displaySetNightmodeEnabledAbort = pb.abort.get();
-    #displaySetNightmodeEnabled = async (newEnabled: Maybe<boolean>): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-        const { displayNightmodeEnabled, displayNightmodeInterval } = this.state.values;
-
-        // Сurrent state snapshot
-        const currentEnabled: null | boolean = displayNightmodeEnabled.value ?? null;
-        const currentInterval: null | pb.TimeInterval = displayNightmodeInterval.value;
-        const hasInterval: boolean = currentInterval != null;
-
-        // Ignore redundant updates
-        if (newEnabled == null || newEnabled === currentEnabled) return;
-
-        try {
-            // Optimistic update & saving flag
-            await this.#setField('displayNightmodeEnabled', s => ({
-                ...s,
-                value: newEnabled,
-                isSaving: true,
-                errors: [],
-            }));
-
-            // Persist changes
-            const { signal } = this.displaySetNightmodeEnabledAbort.replace();
-            const reqOpts = { signal };
-
-            // Case 1: Disable nightmode or reuse existing interval (only update enabled flag)
-            if (newEnabled === false || hasInterval) {
-                await pb.rpc.config.setNightmodeEnabled({ value: newEnabled }, reqOpts);
-            }
-
-            // Case 2: First-time enable without interval
-            // (enable nightmode AND initialize default interval)
-            else {
-                await Promise.all([
-                    pb.rpc.config.setNightmodeEnabled({ value: newEnabled }, reqOpts),
-                    pb.rpc.config.setNightmodeInterval(defaultNightmodeInterval, reqOpts),
-                ]);
-            }
-
-            toast.success(formatMessage({ defaultMessage: 'Night Mode Saved' }));
-        } catch ($) {
-            // Error handling
-            if (pb.abort.is($)) return;
-            const errors = pb.collectAllErrors($, formatMessage({ defaultMessage: 'Failed to save the Night Mode!' }));
-            void this.#setFieldAttr('displayNightmodeEnabled', 'errors', errors);
-        } finally {
-            await this.#displayFetch();
-            void this.#setField('displayNightmodeEnabled', s =>
-                getFieldStateDefault({ value: s.value, errors: s.errors }),
-            );
-        }
-    };
-
-    private displaySetNightmodeBrightnessAbort = pb.abort.get();
-    #displaySetNightmodeBrightness = debounce(async (value: Maybe<pb.BrightnessInfo>): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        // Ignore redundant updates
-        const { displayNightmodeBrightness } = this.state.values;
-        const currentValue: null | number = displayNightmodeBrightness.value?.value ?? null;
-        if (value == null || value.value === currentValue) return;
-
-        try {
-            // Optimistic update & saving flag
-            await this.#setField('displayNightmodeBrightness', s => ({
-                ...s,
-                value,
-                isSaving: true,
-                errors: [],
-            }));
-
-            // Persist changes
-            const { signal } = this.displaySetNightmodeBrightnessAbort.replace();
-            await pb.rpc.config.setBrightnessNightmode({ value: value.value }, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'Night mode brightness saved' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            const errors = pb.collectAllErrors(
-                $,
-                formatMessage({ defaultMessage: 'Failed to save the night mode brightness!' }),
-            );
-            void this.#setFieldAttr('displayNightmodeBrightness', 'errors', errors);
-        } finally {
-            await this.#displayFetch();
-            void this.#setField('displayNightmodeBrightness', s =>
-                getFieldStateDefault({ value: s.value, errors: s.errors }),
-            );
-        }
-    }, 600);
-
-    private displaySetNightmodeIntervalAbort = pb.abort.get();
-    #displaySetNightmodeInterval = (value: pb.TimeInterval): void => {
-        void this.#setFieldAttr('displayNightmodeInterval', 'value', value);
-    };
-    #displaySubmitNightmodeInterval = debounce(async (): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        const value = this.state.values.displayNightmodeInterval.value;
-        const validationErrors: string[] = [];
-
-        // Validate time interval
-        if (!value?.from || !value?.to)
-            validationErrors.push(formatMessage({ defaultMessage: 'Time interval must be set!' }));
-        else if (value.from === value.to)
-            validationErrors.push(formatMessage({ defaultMessage: 'Start and end time cannot be the same!' }));
-        else if (!validateTime24(value.from) || !validateTime24(value.to))
-            validationErrors.push(formatMessage({ defaultMessage: 'Time must be in HH:MM format!' }));
-
-        // Abort if we have errors
-        if (validationErrors.length > 0)
-            return this.#setFieldAttr('displayNightmodeInterval', 'errors', validationErrors);
-
-        try {
-            // Optimistic update & saving flag
-            await this.#setField('displayNightmodeInterval', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Persist changes
-            const { signal } = this.displaySetNightmodeIntervalAbort.replace();
-            await pb.rpc.config.setNightmodeInterval(value as pb.TimeInterval, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'Night mode time interval saved' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            const errors = pb.collectAllErrors(
-                $,
-                formatMessage({ defaultMessage: 'Failed to save the night mode time interval!' }),
-            );
-            void this.#setFieldAttr('displayNightmodeInterval', 'errors', errors);
-        } finally {
-            await this.#displayFetch();
-            void this.#setField('displayNightmodeInterval', s =>
-                getFieldStateDefault({ value: s.value, errors: s.errors }),
-            );
-        }
-    }, 800);
-
-    private displaySetScreenOffTimeoutAbort = pb.abort.get();
-    #displaySetScreenOffTimeout = async (value: number): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            await this.#setField('displayNightmodeScreenOffTimeout', s => ({ ...s, value, isSaving: true }));
-
-            const { signal } = this.displaySetScreenOffTimeoutAbort.replace();
-            await pb.rpc.config.setNightmodeScreenOffTimeout({ value }, { signal });
-
-            toast.success(formatMessage({ defaultMessage: 'Screen auto-off timeout saved' }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            const errors = pb.collectAllErrors(
-                $,
-                formatMessage({ defaultMessage: 'Failed to save screen auto-off timeout!' }),
-            );
-            void this.#setFieldAttr('displayNightmodeScreenOffTimeout', 'errors', errors);
-        } finally {
-            await this.#displayFetch();
-            void this.#setField('displayNightmodeScreenOffTimeout', s =>
-                getFieldStateDefault({ value: s.value, errors: s.errors }),
-            );
-        }
-    };
-
-    #displayRender = (): ReactNode => {
-        const {
-            data: { displayNightmodeIntervalBackendValue },
-            values: {
-                displayBrightness,
-                displayNightmodeBrightness,
-                displayNightmodeEnabled,
-                displayNightmodeInterval,
-                displayNightmodeScreenOffTimeout,
-            },
-        } = this.state;
-
-        return (
-            <SectionDisplay
-                brightness={this.#getFieldStruct(displayBrightness, this.#displaySetBrightness)}
-                // Night
-                nightEnabled={this.#getFieldStruct(displayNightmodeEnabled, this.#displaySetNightmodeEnabled)}
-                nightBrightness={this.#getFieldStruct(displayNightmodeBrightness, this.#displaySetNightmodeBrightness)}
-                nightInterval={this.#getFieldStruct(displayNightmodeInterval, this.#displaySetNightmodeInterval, {
-                    hasChanged: !isEqual(displayNightmodeIntervalBackendValue, displayNightmodeInterval.value),
-                    onConfirm: this.#displaySubmitNightmodeInterval,
-                })}
-                nightScreenOffTimeout={this.#getFieldStruct(
-                    displayNightmodeScreenOffTimeout,
-                    this.#displaySetScreenOffTimeout,
-                )}
-                nightNotify={{
-                    value: true,
-                    disabled: true,
-                    onChange: noop,
-                }}
-                // Location
-                nightUseLocation={{
-                    value: true,
-                    disabled: true,
-                    onChange: noop,
-                }}
-                nightLocation={{
-                    value: 'Prague, Czechia',
-                    disabled: true,
-                    onChange: noop,
-                }}
-                onLocationDetect={noop}
-            />
-        );
-    };
 
     //
     // Sound & Light
@@ -1275,10 +944,6 @@ class View extends Component<Props, State> {
 
         let content: ReactNode;
         switch (tab) {
-            case Tab.display:
-                content = this.#displayRender();
-                break;
-
             case Tab.soundAndLight:
                 content = this.#soundLightRender();
                 break;

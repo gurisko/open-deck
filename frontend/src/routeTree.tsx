@@ -21,6 +21,7 @@ import PageSceneNew from './pages/scenes/SceneNew';
 import PageScenePlacement from './pages/scenes/ScenePlacement';
 import { Tab } from './pages/workspace/Settings';
 import PageSettingsDevice from './pages/settings/SettingsDevice';
+import PageSettingsDisplay from './pages/settings/SettingsDisplay';
 import PageSettingsIndex from './pages/settings/SettingsIndex';
 import PageSettingsTime from './pages/settings/SettingsTime';
 import PageWidgetAdd from './pages/widgets/WidgetAdd';
@@ -65,11 +66,7 @@ export const routes: RouteObject[] = [
 
                     { path: 'settings', Component: PageSettingsIndex },
                     { path: 'settings/time', Component: PageSettingsTime },
-                    {
-                        id: 'legacy-settings-display',
-                        path: 'settings/display',
-                        element: <LegacySettings tab={Tab.display} title="settingsDisplay" />,
-                    },
+                    { path: 'settings/display', Component: PageSettingsDisplay },
                     {
                         id: 'legacy-settings-sound',
                         path: 'settings/sound',

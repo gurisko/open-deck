@@ -19,7 +19,6 @@
 // the grant above.
 
 export * from './FormPasswordChange';
-export * from './SectionDisplay';
 export * from './SectionSecurity';
 export * from './SectionSoundAndLight';
 export * from './SectionUpgrade';
