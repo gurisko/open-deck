@@ -243,16 +243,27 @@ function NowShowing({ data }: { data: ScenesData }) {
         );
     }
 
+    const onScreenNote = formatMessage({
+        defaultMessage: 'On screen now',
+        description: 'On the home page, under the scene the Deck shows at the moment; a scene is a screen of widgets',
+    });
+    const previewNote = data.cycling
+        ? formatMessage({
+              defaultMessage: 'Previewing · the scenes cycle again once the preview closes',
+              description:
+                  'On the home page, under the scene on screen while someone edits it with a live preview, which holds it on screen and stops the scenes taking turns',
+          })
+        : formatMessage({
+              defaultMessage: 'Previewing',
+              description:
+                  'On the home page, under the scene on screen while someone edits it with a live preview, the scenes not taking turns anyway',
+          });
     const rows: LinkListItem[] = [
         {
             to: URLS.pages.scenes.detail(now.id),
             label: name(now),
             media: picture(now),
-            description: formatMessage({
-                defaultMessage: 'On screen now',
-                description:
-                    'On the home page, under the scene the Deck shows at the moment; a scene is a screen of widgets',
-            }),
+            description: previewing ? previewNote : onScreenNote,
         },
     ];
     if (next) {

@@ -484,6 +484,11 @@
     "translation": "[Ȧḓḓ ȧȧ şƈḗḗƞḗḗ]",
     "description": "Button on the home page, while there are no scenes, opening the page that adds one"
   },
+  "7xir5uwHGl": {
+    "source": "Previewing",
+    "translation": "[Ƥřḗḗṽīḗḗẇīƞɠ]",
+    "description": "On the home page, under the scene on screen while someone edits it with a live preview, the scenes not taking turns anyway"
+  },
   "86EdXutAEQ": {
     "source": "Show {scene}",
     "translation": "[Şħǿǿẇ {scene}]",
@@ -1986,6 +1991,11 @@
   "bgf7JdBM45": {
     "source": "The device did not describe itself",
     "translation": "[Ŧħḗḗ ḓḗḗṽīƈḗḗ ḓīḓ ƞǿǿŧ ḓḗḗşƈřīƀḗḗ īŧşḗḗŀƒ]"
+  },
+  "boq3aLqnup": {
+    "source": "Previewing · the scenes cycle again once the preview closes",
+    "translation": "[Ƥřḗḗṽīḗḗẇīƞɠ · ŧħḗḗ şƈḗḗƞḗḗş ƈẏƈŀḗḗ ȧȧɠȧȧīƞ ǿǿƞƈḗḗ ŧħḗḗ ƥřḗḗṽīḗḗẇ ƈŀǿǿşḗḗş]",
+    "description": "On the home page, under the scene on screen while someone edits it with a live preview, which holds it on screen and stops the scenes taking turns"
   },
   "c/JOVbnR1E": {
     "source": "The installed versions could not be loaded.",

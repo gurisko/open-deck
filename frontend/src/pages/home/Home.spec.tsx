@@ -150,10 +150,18 @@ describe('Home', () => {
             expect(await rowsOf('Now showing')).toEqual([['Weather · Clock', 'On screen now', '/scenes/s2']]);
         });
 
-        test('names no next scene while a preview holds the screen', async () => {
+        test('says a preview holds the screen, and why no scene is next', async () => {
             setup({ previewing: true });
 
-            expect(await rowsOf('Now showing')).toEqual([['Weather · Clock', 'On screen now', '/scenes/s2']]);
+            expect(await rowsOf('Now showing')).toEqual([
+                ['Weather · Clock', 'Previewing · the scenes cycle again once the preview closes', '/scenes/s2'],
+            ]);
+        });
+
+        test('says a preview holds the screen even while the scenes do not cycle', async () => {
+            setup({ previewing: true, cycling: false });
+
+            expect(await rowsOf('Now showing')).toEqual([['Weather · Clock', 'Previewing', '/scenes/s2']]);
         });
 
         test('follows the Deck on to the next scene while the page stays open', async () => {

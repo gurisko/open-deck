@@ -484,6 +484,11 @@
     "translation": "添加场景",
     "description": "Button on the home page, while there are no scenes, opening the page that adds one"
   },
+  "7xir5uwHGl": {
+    "source": "Previewing",
+    "translation": "正在预览",
+    "description": "On the home page, under the scene on screen while someone edits it with a live preview, the scenes not taking turns anyway"
+  },
   "86EdXutAEQ": {
     "source": "Show {scene}",
     "translation": "显示 {scene}",
@@ -1986,6 +1991,11 @@
   "bgf7JdBM45": {
     "source": "The device did not describe itself",
     "translation": "设备未提供自身信息"
+  },
+  "boq3aLqnup": {
+    "source": "Previewing · the scenes cycle again once the preview closes",
+    "translation": "正在预览 · 预览关闭后场景将恢复轮播",
+    "description": "On the home page, under the scene on screen while someone edits it with a live preview, which holds it on screen and stops the scenes taking turns"
   },
   "c/JOVbnR1E": {
     "source": "The installed versions could not be loaded.",
