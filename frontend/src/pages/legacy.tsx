@@ -5,23 +5,11 @@ import { URLS } from '@/constants';
 import { useStore } from '@/store';
 import PageAccounts from './workspace/Accounts';
 import PageAlarms from './workspace/Alarms';
-import PageDisplayCombined from './workspace/Display/DisplayCombined';
 import PageNetwork from './workspace/Network';
 import PageSettings, { isTabAvailable, Tab } from './workspace/Settings';
 import { type PageTitles, usePageTitles } from './titles';
 
 // Today's pages, mounted under the new paths so that none goes missing.
-
-export function LegacyScene() {
-    const t = usePageTitles();
-    return (
-        <Page
-            title={t.scene}
-            parent={{ to: URLS.pages.scenes.list, title: t.scenes }}
-            children={<PageDisplayCombined />}
-        />
-    );
-}
 
 export function LegacyAlarms() {
     return <Page title={usePageTitles().alarms} children={<PageAlarms />} />;

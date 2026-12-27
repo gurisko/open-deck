@@ -9,6 +9,8 @@ import css from './LinkList.scss';
 
 export interface LinkListItem {
     to: string;
+    // Tells apart rows that lead to the same page.
+    id?: string;
     label: string;
     description?: ReactNode;
     icon?: CarbonIconType;
@@ -31,7 +33,7 @@ export function LinkList({ label, items, className }: LinkListProps) {
     return (
         <ul className={cn(css.root, className)} aria-label={label}>
             {items.map(item => (
-                <li key={item.to} className={css.item}>
+                <li key={item.id ?? item.to} className={css.item}>
                     <Row {...item} />
                     {item.secondary ? (
                         <Link to={item.secondary.to} className={css.secondary} children={item.secondary.label} />
@@ -42,7 +44,7 @@ export function LinkList({ label, items, className }: LinkListProps) {
     );
 }
 
-function Row({ to, label, description, icon: Icon, media, external }: LinkListItem) {
+function Row({ to, label, description, icon: Icon, media, external }: Omit<LinkListItem, 'id'>) {
     const descriptionId = useId();
     const a11y = { 'aria-label': label, 'aria-describedby': description ? descriptionId : undefined };
     const content = (

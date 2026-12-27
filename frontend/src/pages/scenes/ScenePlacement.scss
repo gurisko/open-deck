@@ -1,0 +1,36 @@
+@use 'styles/carbon' as *;
+@use '@carbon/react/scss/utilities/focus-outline' as *;
+
+.other,
+.self {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    padding: mini-units(0.5);
+    overflow: hidden;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.other {
+    color: $text-secondary;
+}
+
+.target {
+    flex: 1;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &:hover {
+        background-color: $layer-hover;
+    }
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}

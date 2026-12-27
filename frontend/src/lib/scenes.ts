@@ -1,6 +1,6 @@
 import type { IntlShape } from 'react-intl';
 
-import type * as pb from '@/proto';
+import * as pb from '@/proto';
 import { assertUnreachable } from '@/lib/ts';
 
 const readingOrder = (a: pb.Widget, b: pb.Widget): number =>
@@ -31,12 +31,7 @@ export function sceneLabel(
     formatMessage: IntlShape['formatMessage'],
 ): string {
     const names = sceneWidgets(scene).map(
-        widget =>
-            widgetName(widget.config?.widgetUid ?? '') ??
-            formatMessage({
-                defaultMessage: 'Uninstalled widget',
-                description: 'Stands for a widget that is not installed, in a scene named after the widgets it shows',
-            }),
+        widget => widgetName(widget.config?.widgetUid ?? '') ?? uninstalledWidgetName(formatMessage),
     );
     if (!names.length) {
         return formatMessage({
@@ -47,8 +42,45 @@ export function sceneLabel(
     return names.join(' · ');
 }
 
+/** What to call a placed widget whose package is not installed, so its own name is unknown. */
+export function uninstalledWidgetName(formatMessage: IntlShape['formatMessage']): string {
+    return formatMessage({
+        defaultMessage: 'Uninstalled widget',
+        description: 'Stands for a widget that is not installed, in a scene named after the widgets it shows',
+    });
+}
+
 /** Where `widget` sits among the others on `scene`, counted from 1; `null` when it fills the scene alone. */
 export function widgetCell(scene: pb.Scene, widget: pb.Widget): null | { row: number; column: number } {
     if (scene.kind.case !== 'combined') return null;
     return { row: (widget.position?.row ?? 0) + 1, column: (widget.position?.col ?? 0) + 1 };
+}
+
+/** What a widget of `size` is called where its size is picked or shown. */
+export function widgetSizeName(size: pb.WidgetSize, formatMessage: IntlShape['formatMessage']): string {
+    switch (size) {
+        case pb.WidgetSize.SMALL:
+            return formatMessage({
+                defaultMessage: 'Small',
+                description: 'Size of a widget on a scene: one cell of the grid',
+            });
+        case pb.WidgetSize.MEDIUM:
+            return formatMessage({
+                defaultMessage: 'Medium',
+                description: 'Size of a widget on a scene: two cells side by side',
+            });
+        case pb.WidgetSize.LARGE:
+            return formatMessage({
+                defaultMessage: 'Large',
+                description: 'Size of a widget on a scene: two by two cells',
+            });
+        case pb.WidgetSize.FULL:
+        case pb.WidgetSize.UNSPECIFIED:
+            return formatMessage({
+                defaultMessage: 'Full screen',
+                description: 'Size of a widget that fills the whole screen alone',
+            });
+        default:
+            return assertUnreachable(size, 'widget size');
+    }
 }

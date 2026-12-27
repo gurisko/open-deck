@@ -1,0 +1,34 @@
+@use 'styles/carbon' as *;
+@use '@carbon/react/scss/utilities/focus-outline' as *;
+
+// Each fills its cell, so the whole cell is the tap target.
+.widget,
+.add {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    padding: mini-units(0.5);
+    color: $text-primary;
+    text-decoration: none;
+
+    &:hover {
+        background-color: $layer-accent-hover;
+    }
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}
+
+.add {
+    color: $icon-secondary;
+}
+
+.name {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+    overflow: hidden;
+    text-align: center;
+    overflow-wrap: anywhere;
+}

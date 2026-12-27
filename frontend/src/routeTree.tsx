@@ -11,8 +11,11 @@ import PageNotFound from './pages/404';
 import PageLogin from './pages/auth/Login';
 
 import { PageAlarm, PageAlarmNew, PageHome, PageSceneNew } from './pages/placeholders';
-import { LegacyAccounts, LegacyAlarms, LegacyNetwork, LegacyScene, LegacySettings } from './pages/legacy';
+import { LegacyAccounts, LegacyAlarms, LegacyNetwork, LegacySettings } from './pages/legacy';
+import PageSceneAddWidget from './pages/scenes/SceneAddWidget';
+import PageScene from './pages/scenes/SceneDetail';
 import PageScenes from './pages/scenes/SceneList';
+import PageScenePlacement from './pages/scenes/ScenePlacement';
 import { Tab } from './pages/workspace/Settings';
 import PageSettingsIndex from './pages/settings/SettingsIndex';
 import PageWidgetAdd from './pages/widgets/WidgetAdd';
@@ -47,7 +50,9 @@ export const routes: RouteObject[] = [
 
                     { path: 'scenes', Component: PageScenes },
                     { path: 'scenes/new', Component: PageSceneNew },
-                    { id: 'legacy-scene', path: 'scenes/:id', Component: LegacyScene },
+                    { path: 'scenes/:id', Component: PageScene },
+                    { path: 'scenes/:id/add', Component: PageSceneAddWidget },
+                    { path: 'scenes/:id/widgets/:widgetId', Component: PageScenePlacement },
 
                     { id: 'legacy-alarms', path: 'alarms', Component: LegacyAlarms },
                     { path: 'alarms/new', Component: PageAlarmNew },

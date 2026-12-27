@@ -25,8 +25,6 @@ import { Code, ConnectError } from '@connectrpc/connect';
 import type { IntlShape } from 'react-intl';
 
 import * as pb from '@/proto';
-import type { Capabilities } from '@/lib/system';
-import { URLS } from '@/constants';
 import { assertUnreachable, ownValue } from '@/lib/ts';
 import { uploads } from '@/lib/uploads';
 import {
@@ -710,12 +708,4 @@ export function getValidWidgetSizes(pool: C.Located[], slot: Pick<C.Located, 'id
     });
 
     return res;
-}
-
-export function combinedSceneAvailable(caps: Capabilities): boolean {
-    return caps.combinedScenesSupported;
-}
-
-export function combinedEditorRedirectTarget(caps: Capabilities): null | string {
-    return caps.combinedScenesSupported ? null : URLS.pages.scenes.list;
 }

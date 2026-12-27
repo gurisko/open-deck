@@ -3,6 +3,11 @@
     "source": "5 minutes",
     "translation": "[5 ḿīƞŭŭŧḗḗş]"
   },
+  "+0QvRJL4bW": {
+    "source": "{size}, row {row}, column {column}",
+    "translation": "[{size}, řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
+    "description": "Under a widget in the list of a scene’s widgets: its size, like “Small”, and where it sits; row and column count from 1"
+  },
   "+Fq+uiG9o4": {
     "source": "Failed to enable automatic updates!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ḗḗƞȧȧƀŀḗḗ ȧȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş!]"
@@ -25,10 +30,6 @@
     "translation": "[Ƞǿǿ şƈḗḗƞḗḗş ẏḗḗŧ]",
     "description": "Shown in place of the scenes, screens the Deck cycles through, when there are none"
   },
-  "+rza1dO42W": {
-    "source": "Failed to add widget!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ȧȧḓḓ ẇīḓɠḗḗŧ!]"
-  },
   "+vVZ/G11Zg": {
     "source": "Connect",
     "translation": "[Ƈǿǿƞƞḗḗƈŧ]"
@@ -36,6 +37,11 @@
   "+xzXEbUQHs": {
     "source": "Upgrades",
     "translation": "[Ŭƥɠřȧȧḓḗḗş]"
+  },
+  "+yCeDFSuLZ": {
+    "source": "See all scenes",
+    "translation": "[Şḗḗḗḗ ȧȧŀŀ şƈḗḗƞḗḗş]",
+    "description": "Link under the notice that a scene no longer exists, to the list of scenes"
   },
   "+yM5CCcNxI": {
     "source": "Restarting…",
@@ -48,6 +54,11 @@
   "/0AXxSDrrR": {
     "source": "Drag and Drop your File Here",
     "translation": "[Ḓřȧȧɠ ȧȧƞḓ Ḓřǿǿƥ ẏǿǿŭŭř Ƒīŀḗḗ Ħḗḗřḗḗ]"
+  },
+  "/1t8eF5B0S": {
+    "source": "This widget is no longer on the scene",
+    "translation": "[Ŧħīş ẇīḓɠḗḗŧ īş ƞǿǿ ŀǿǿƞɠḗḗř ǿǿƞ ŧħḗḗ şƈḗḗƞḗḗ]",
+    "description": "Notice on the size and place page of a widget that was taken off its scene"
   },
   "/6Xjqafp9/": {
     "source": "Remove",
@@ -89,19 +100,10 @@
     "translation": "[{count, plural, one {Ǿƞḗḗ ƒīŀḗḗ ẇȧȧş} other {{count} ƒīŀḗḗş ẇḗḗřḗḗ}} ƞǿǿŧ ȧȧḓḓḗḗḓ ŧǿǿ ŧħḗḗ ḓḗḗṽīƈḗḗ. {count, plural, one {Īŧş řǿǿẇ şȧȧẏş} other {Ŧħḗḗīř řǿǿẇş şȧȧẏ}} ẇħẏ.]",
     "description": "Notice under the drop zone of a widget picture list, as rows whose file was not added may be out of view: pictures the web app or the device refused or that failed to upload, and files of other types; count is how many"
   },
-  "/VnDMl81rh": {
-    "source": "Other",
-    "translation": "[Ǿŧħḗḗř]"
-  },
   "/YJ2MpzBGe": {
     "source": "This widget is not installed",
     "translation": "[Ŧħīş ẇīḓɠḗḗŧ īş ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ]",
     "description": "Notice on the page of a widget the Deck does not have, such as one just removed"
-  },
-  "/p/SkEUoHw": {
-    "source": "Picked up {widget}.",
-    "translation": "[Ƥīƈķḗḗḓ ŭŭƥ {widget}.]",
-    "description": "Screen-reader announcement on starting to drag a widget in the scene editor"
   },
   "/tFR7jETV9": {
     "source": "Scenes",
@@ -113,6 +115,11 @@
     "translation": "[Ŧŭŭřƞḗḗḓ ǿǿƒƒ]",
     "description": "Under a widget’s settings link: its scene is left out of the cycle"
   },
+  "05coCsOgcE": {
+    "source": "Change its settings",
+    "translation": "[Ƈħȧȧƞɠḗḗ īŧş şḗḗŧŧīƞɠş]",
+    "description": "Under the widget of a scene: the row opens the widget’s settings"
+  },
   "0AXMjjEUXt": {
     "source": "24-hour",
     "translation": "[24-ħǿǿŭŭř]"
@@ -120,10 +127,6 @@
   "0O2C6Wx1sx": {
     "source": "WEP Shared",
     "translation": "[ẆḖƤ Şħȧȧřḗḗḓ]"
-  },
-  "0VQ/N07D8f": {
-    "source": "Invalid state, cannot move widget without combined scene!",
-    "translation": "[Īƞṽȧȧŀīḓ şŧȧȧŧḗḗ, ƈȧȧƞƞǿǿŧ ḿǿǿṽḗḗ ẇīḓɠḗḗŧ ẇīŧħǿǿŭŭŧ ƈǿǿḿƀīƞḗḗḓ şƈḗḗƞḗḗ!]"
   },
   "0VmMVcnpJl": {
     "source": "Failed to save the alarm!",
@@ -133,10 +136,6 @@
   "0YiaLrW4UW": {
     "source": "Sound",
     "translation": "[Şǿǿŭŭƞḓ]"
-  },
-  "0ah2udCSKF": {
-    "source": "Space",
-    "translation": "[Şƥȧȧƈḗḗ]"
   },
   "0c0UUaaHDa": {
     "source": "Widget",
@@ -168,6 +167,11 @@
   "0otzmrvQrQ": {
     "source": "3 snoozes",
     "translation": "[3 şƞǿǿǿǿẑḗḗş]"
+  },
+  "0qXz5+/Zf+": {
+    "source": "Widget",
+    "translation": "[Ẇīḓɠḗḗŧ]",
+    "description": "Heading above the one widget a full-screen scene shows"
   },
   "0ryU3jfyKM": {
     "source": "No space left on the device for pictures.",
@@ -257,10 +261,20 @@
     "source": "Wed",
     "translation": "[Ẇḗḗḓ]"
   },
+  "2R7su6qWRt": {
+    "source": "Widgets on this scene",
+    "translation": "[Ẇīḓɠḗḗŧş ǿǿƞ ŧħīş şƈḗḗƞḗḗ]",
+    "description": "Screen-reader name of the list of the widgets a scene shows"
+  },
   "2W0VyqHD5n": {
     "source": "Must be a number",
     "translation": "[Ḿŭŭşŧ ƀḗḗ ȧȧ ƞŭŭḿƀḗḗř]",
     "description": "Error under a numeric widget setting holding something other than a number"
+  },
+  "2WHfZA3y6i": {
+    "source": "The Deck could not show the widget there.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ şħǿǿẇ ŧħḗḗ ẇīḓɠḗḗŧ ŧħḗḗřḗḗ.]",
+    "description": "Notice when the device refused to preview a widget at a new size or place"
   },
   "2YcWO70nn6": {
     "source": "The device didn't answer in time.",
@@ -288,10 +302,6 @@
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿɠ īƞ!]",
     "description": "Login form error when logging in fails, such as with the device unreachable"
   },
-  "3/x9lBGo11": {
-    "source": "Add New Widget",
-    "translation": "[Ȧḓḓ Ƞḗḗẇ Ẇīḓɠḗḗŧ]"
-  },
   "38Me3kUFe1": {
     "source": "Date format changed",
     "translation": "[Ḓȧȧŧḗḗ ƒǿǿřḿȧȧŧ ƈħȧȧƞɠḗḗḓ]"
@@ -307,6 +317,11 @@
   "3WkdVPzexe": {
     "source": "Account Name",
     "translation": "[Ȧƈƈǿǿŭŭƞŧ Ƞȧȧḿḗḗ]"
+  },
+  "3hBowZ0M5R": {
+    "source": "Default ({duration})",
+    "translation": "[Ḓḗḗƒȧȧŭŭŀŧ ({duration})]",
+    "description": "Choice of time on screen: the time every scene without its own gets; duration is like “30 seconds”"
   },
   "3ojzO1+QQ0": {
     "source": "Account deletion failed!",
@@ -335,6 +350,11 @@
   "4GbFNA1bYh": {
     "source": "Confirm New Password",
     "translation": "[Ƈǿǿƞƒīřḿ Ƞḗḗẇ Ƥȧȧşşẇǿǿřḓ]"
+  },
+  "4IwamQV+9U": {
+    "source": "Remove",
+    "translation": "[Řḗḗḿǿǿṽḗḗ]",
+    "description": "Button confirming that a widget is taken off a scene"
   },
   "4JvgK9Z98L": {
     "source": "{total, plural, one {Preparing the picture…} other {Preparing picture {current} of {total}…}}",
@@ -398,10 +418,6 @@
     "source": "This account isn’t used in any display widgets. You can safely delete {name} now.",
     "translation": "[Ŧħīş ȧȧƈƈǿǿŭŭƞŧ īşƞ’ŧ ŭŭşḗḗḓ īƞ ȧȧƞẏ ḓīşƥŀȧȧẏ ẇīḓɠḗḗŧş. Ẏǿǿŭŭ ƈȧȧƞ şȧȧƒḗḗŀẏ ḓḗḗŀḗḗŧḗḗ {name} ƞǿǿẇ.]"
   },
-  "5OteMImbhA": {
-    "source": "Knowledge",
-    "translation": "[Ķƞǿǿẇŀḗḗḓɠḗḗ]"
-  },
   "5OzDRN7DaT": {
     "source": "Enable Night Mode",
     "translation": "[Ḗƞȧȧƀŀḗḗ Ƞīɠħŧ Ḿǿǿḓḗḗ]"
@@ -448,10 +464,6 @@
   "6RFmTPnch5": {
     "source": "Your system and packages are up to date",
     "translation": "[Ẏǿǿŭŭř şẏşŧḗḗḿ ȧȧƞḓ ƥȧȧƈķȧȧɠḗḗş ȧȧřḗḗ ŭŭƥ ŧǿǿ ḓȧȧŧḗḗ]"
-  },
-  "6U8Js1j4xh": {
-    "source": "Failed to load credential types!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ƈřḗḗḓḗḗƞŧīȧȧŀ ŧẏƥḗḗş!]"
   },
   "6ZE7d2DVYF": {
     "source": "Boot sound disabled",
@@ -517,13 +529,14 @@
     "translation": "[Ŀȧȧƞɠŭŭȧȧɠḗḗ]",
     "description": "Accessible name of the settings' language dropdown, read out by screen readers"
   },
+  "8RGJoLxN9R": {
+    "source": "Size",
+    "translation": "[Şīẑḗḗ]",
+    "description": "Screen-reader name of the choice of how many cells a widget takes on a scene"
+  },
   "8gpgar5ojS": {
     "source": "12-Hour",
     "translation": "[12-Ħǿǿŭŭř]"
-  },
-  "8lf7Gok71M": {
-    "source": "Running widgets: {running} / {maximum}",
-    "translation": "[Řŭŭƞƞīƞɠ ẇīḓɠḗḗŧş: {running} / {maximum}]"
   },
   "8oS68aEAj9": {
     "source": "Password",
@@ -534,6 +547,11 @@
     "source": "Main",
     "translation": "[Ḿȧȧīƞ]",
     "description": "Screen-reader name of the app navigation, the links to Home, Widgets, Alarms and Settings"
+  },
+  "91qPuq86va": {
+    "source": "The widget could not be loaded",
+    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
+    "description": "Notice in place of the size and place of a widget on a scene when the device did not answer"
   },
   "9BBNEzxnNi": {
     "source": "Metric (km, kg)",
@@ -589,6 +607,16 @@
   "A97Uu0JdVs": {
     "source": "Packages updated",
     "translation": "[Ƥȧȧƈķȧȧɠḗḗş ŭŭƥḓȧȧŧḗḗḓ]"
+  },
+  "A9Z6XZtqPl": {
+    "source": "Size",
+    "translation": "[Şīẑḗḗ]",
+    "description": "Heading above the choice of how many cells a widget takes on a scene"
+  },
+  "AI85aLCzPd": {
+    "source": "This scene no longer exists",
+    "translation": "[Ŧħīş şƈḗḗƞḗḗ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş]",
+    "description": "Notice on the page of a scene, a screen of widgets, that was deleted"
   },
   "AOpaouJV7E": {
     "source": "WPA2",
@@ -708,17 +736,9 @@
     "translation": "[Ḗṽḗḗřẏ ẇīḓɠḗḗŧ īƞ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ īş īƞşŧȧȧŀŀḗḗḓ.]",
     "description": "In place of the widget catalog when the Deck has all it offers"
   },
-  "CjIxKgl2tD": {
-    "source": "Widget updated!",
-    "translation": "[Ẇīḓɠḗḗŧ ŭŭƥḓȧȧŧḗḗḓ!]"
-  },
   "CmlT0+QJd9": {
     "source": "Whats new in this Upgrade?",
     "translation": "[Ẇħȧȧŧş ƞḗḗẇ īƞ ŧħīş Ŭƥɠřȧȧḓḗḗ?]"
-  },
-  "Coy6SHGifn": {
-    "source": "Calendar",
-    "translation": "[Ƈȧȧŀḗḗƞḓȧȧř]"
   },
   "Cs6TWMDMUO": {
     "source": "WPA2 / WPA3",
@@ -733,10 +753,20 @@
     "source": "Settings",
     "translation": "[Şḗḗŧŧīƞɠş]"
   },
+  "D9ORNscDh+": {
+    "source": "Small",
+    "translation": "[Şḿȧȧŀŀ]",
+    "description": "Size of a widget on a scene: one cell of the grid"
+  },
   "DGrsrUn+wh": {
     "source": "Let’s get your device up and running. You’ll walk through a few quick setup steps to configure network and access settings.",
     "translation": "[Ŀḗḗŧ’ş ɠḗḗŧ ẏǿǿŭŭř ḓḗḗṽīƈḗḗ ŭŭƥ ȧȧƞḓ řŭŭƞƞīƞɠ. Ẏǿǿŭŭ’ŀŀ ẇȧȧŀķ ŧħřǿǿŭŭɠħ ȧȧ ƒḗḗẇ ɋŭŭīƈķ şḗḗŧŭŭƥ şŧḗḗƥş ŧǿǿ ƈǿǿƞƒīɠŭŭřḗḗ ƞḗḗŧẇǿǿřķ ȧȧƞḓ ȧȧƈƈḗḗşş şḗḗŧŧīƞɠş.]",
     "description": "Introduction under the title of the setup welcome page"
+  },
+  "DHst/rcGvD": {
+    "source": "Its settings on this scene are lost. The widget stays installed.",
+    "translation": "[Īŧş şḗḗŧŧīƞɠş ǿǿƞ ŧħīş şƈḗḗƞḗḗ ȧȧřḗḗ ŀǿǿşŧ. Ŧħḗḗ ẇīḓɠḗḗŧ şŧȧȧẏş īƞşŧȧȧŀŀḗḗḓ.]",
+    "description": "Confirmation before taking a widget off a scene"
   },
   "DN7wMSWUFB": {
     "source": "Close",
@@ -781,6 +811,11 @@
     "translation": "[Ƈǿǿƥẏ ŧǿǿ ƈŀīƥƀǿǿȧȧřḓ]",
     "description": "Tooltip and screen-reader name of a button copying a value"
   },
+  "EiR1CVM/OB": {
+    "source": "Large",
+    "translation": "[Ŀȧȧřɠḗḗ]",
+    "description": "Size of a widget on a scene: two by two cells"
+  },
   "Ev6SEFBkdw": {
     "source": "New Password",
     "translation": "[Ƞḗḗẇ Ƥȧȧşşẇǿǿřḓ]"
@@ -798,6 +833,11 @@
     "translation": "[Ƥȧȧƈķȧȧɠḗḗ ŭŭƥḓȧȧŧḗḗ ȧȧṽȧȧīŀȧȧƀŀḗḗ]",
     "description": "Settings upgrade notice title when an update rebuilds packages without changing any package version"
   },
+  "F8LYd6w13V": {
+    "source": "{widget} is added to the scene.",
+    "translation": "[{widget} īş ȧȧḓḓḗḗḓ ŧǿǿ ŧħḗḗ şƈḗḗƞḗḗ.]",
+    "description": "Toast after a widget was added to a scene; widget is its name"
+  },
   "F9XTmEMptv": {
     "source": "Version {version}",
     "translation": "[Ṽḗḗřşīǿǿƞ {version}]",
@@ -806,10 +846,6 @@
   "FC0AP4JIua": {
     "source": "Thu",
     "translation": "[Ŧħŭŭ]"
-  },
-  "FDWa/3tu5m": {
-    "source": "Failed to delete scene with an unknown error!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ḓḗḗŀḗḗŧḗḗ şƈḗḗƞḗḗ ẇīŧħ ȧȧƞ ŭŭƞķƞǿǿẇƞ ḗḗřřǿǿř!]"
   },
   "FFZ6+pC8NU": {
     "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} on this page are selected. <a>Select all {available, plural, =1 {{available} item} other {{available} items}}</a>",
@@ -825,13 +861,19 @@
     "translation": "[Şŧǿǿƥ ŧħḗḗ şǿǿŭŭƞḓ]",
     "description": "Screen-reader name of the button previewing an alarm sound, while the sound plays"
   },
+  "FTwmLtYDEC": {
+    "source": "To {scene}, row {row}, column {column}",
+    "translation": "[Ŧǿǿ {scene}, řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
+    "description": "Under the title of the page adding a widget to a scene: which scene and where; scene names it by its widgets; row and column count from 1"
+  },
+  "FdfTuh016I": {
+    "source": "A copy of {scene} is added.",
+    "translation": "[Ȧ ƈǿǿƥẏ ǿǿƒ {scene} īş ȧȧḓḓḗḗḓ.]",
+    "description": "Toast after a scene, a screen of widgets, was duplicated; scene names it by its widgets"
+  },
   "Fg65lXT4B2": {
     "source": "Move cancelled, {item} is back at position {position} of {count}.",
     "translation": "[Ḿǿǿṽḗḗ ƈȧȧƞƈḗḗŀŀḗḗḓ, {item} īş ƀȧȧƈķ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
-  },
-  "Fm3M+yFIbr": {
-    "source": "Finance",
-    "translation": "[Ƒīƞȧȧƞƈḗḗ]"
   },
   "Fmss5ESODN": {
     "source": "{count, plural, one {One picture} other {{count} pictures}} could not be read. Pick {count, plural, one {it} other {them}} again.",
@@ -967,11 +1009,6 @@
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ŧħḗḗ şẏşŧḗḗḿ īƞƒǿǿřḿȧȧŧīǿǿƞ!]",
     "description": "Settings page error when the timezone and the installed versions cannot be read, such as with the device unreachable"
   },
-  "IFhoj6YIQD": {
-    "source": "movable widget",
-    "translation": "[ḿǿǿṽȧȧƀŀḗḗ ẇīḓɠḗḗŧ]",
-    "description": "Screen-reader role read after a widget's move handle in the scene editor, in place of 'button'"
-  },
   "IQ2bByOQX+": {
     "source": "Remove",
     "translation": "[Řḗḗḿǿǿṽḗḗ]",
@@ -1004,6 +1041,11 @@
     "source": "IPv4",
     "translation": "[ĪƤṽ4]",
     "description": "Label of the device's IPv4 address in the network status list"
+  },
+  "J4nUWFbJg2": {
+    "source": "The scene could not be deleted.",
+    "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ḓḗḗŀḗḗŧḗḗḓ.]",
+    "description": "Toast when the device refused to delete a scene, a screen of widgets"
   },
   "J5q4+a01tY": {
     "source": "Must be at least {min}",
@@ -1096,6 +1138,11 @@
     "source": "Checking for updates…",
     "translation": "[Ƈħḗḗƈķīƞɠ ƒǿǿř ŭŭƥḓȧȧŧḗḗş…]"
   },
+  "KwKIKo2XCF": {
+    "source": "Keep",
+    "translation": "[Ķḗḗḗḗƥ]",
+    "description": "Button keeping a scene, declining to delete it"
+  },
   "L107l7t11v": {
     "source": "Your session ended. Sign in and add the picture again.",
     "translation": "[Ẏǿǿŭŭř şḗḗşşīǿǿƞ ḗḗƞḓḗḗḓ. Şīɠƞ īƞ ȧȧƞḓ ȧȧḓḓ ŧħḗḗ ƥīƈŧŭŭřḗḗ ȧȧɠȧȧīƞ.]",
@@ -1161,6 +1208,16 @@
     "translation": "[Ḿǿǿṽḗḗ ŭŭƥ]",
     "description": "Menu item moving a scene one place earlier in the order the Deck shows them"
   },
+  "M39Wws02MK": {
+    "source": "Move {widget} to row {row}, column {column}",
+    "translation": "[Ḿǿǿṽḗḗ {widget} ŧǿǿ řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
+    "description": "Screen-reader name of a free space in a scene’s grid that the widget being placed fits; row and column count from 1"
+  },
+  "MAgw0xw9Sh": {
+    "source": "The widget could not be added.",
+    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ȧȧḓḓḗḗḓ.]",
+    "description": "Notice when the device refused to add a widget to a scene"
+  },
   "MbbKwsYmId": {
     "source": "Scenes",
     "translation": "[Şƈḗḗƞḗḗş]",
@@ -1170,10 +1227,20 @@
     "source": "Failed to load sound settings!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ şǿǿŭŭƞḓ şḗḗŧŧīƞɠş!]"
   },
+  "MeoLFyXCiu": {
+    "source": "Install it from the catalog first",
+    "translation": "[Īƞşŧȧȧŀŀ īŧ ƒřǿǿḿ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ ƒīřşŧ]",
+    "description": "Under a widget offered for a scene that is not installed; the row opens the catalog"
+  },
   "Mm+gISwo5A": {
     "source": "{count, plural, =0 {Not on any scene} one {On {count} scene} other {On {count} scenes}}",
     "translation": "[{count, plural, =0 {Ƞǿǿŧ ǿǿƞ ȧȧƞẏ şƈḗḗƞḗḗ} one {Ǿƞ {count} şƈḗḗƞḗḗ} other {Ǿƞ {count} şƈḗḗƞḗḗş}}]",
     "description": "How many scenes, screens the Deck cycles through, show a widget; in the list of widgets"
+  },
+  "MolAMD19Md": {
+    "source": "Layout of {scene}",
+    "translation": "[Ŀȧȧẏǿǿŭŭŧ ǿǿƒ {scene}]",
+    "description": "Screen-reader name of the grid of a scene’s widgets; scene names it by its widgets"
   },
   "MrqSNAsdbX": {
     "source": "Widget packages installed from a file are not checked by Braiins Forge. A malicious package can take over this device and anything it can reach on your network. Install only packages from a source you trust.",
@@ -1192,6 +1259,11 @@
     "source": "Failed to load general settings!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ɠḗḗƞḗḗřȧȧŀ şḗḗŧŧīƞɠş!]"
   },
+  "NJX7q/xPt0": {
+    "source": "Size",
+    "translation": "[Şīẑḗḗ]",
+    "description": "Label of the choice of how many cells a widget being added to a scene takes"
+  },
   "NLj70mm7Oj": {
     "source": "Delete Alarm",
     "translation": "[Ḓḗḗŀḗḗŧḗḗ Ȧŀȧȧřḿ]"
@@ -1205,10 +1277,10 @@
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ ɠǿǿ ƀȧȧƈķ ŧǿǿ ŧħḗḗ şȧȧṽḗḗḓ şḗḗŧŧīƞɠş.]",
     "description": "Toast after leaving a widget’s settings unsaved, when the device kept the previewed change"
   },
-  "NqihMEPE7t": {
-    "source": "{widget} could not go there and is back in place.",
-    "translation": "[{widget} ƈǿǿŭŭŀḓ ƞǿǿŧ ɠǿǿ ŧħḗḗřḗḗ ȧȧƞḓ īş ƀȧȧƈķ īƞ ƥŀȧȧƈḗḗ.]",
-    "description": "Screen-reader announcement on dropping a widget where it does not fit"
+  "NoT7bI3O/9": {
+    "source": "The widget could not be put back where it was.",
+    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƥŭŭŧ ƀȧȧƈķ ẇħḗḗřḗḗ īŧ ẇȧȧş.]",
+    "description": "Toast when leaving a widget’s size and place unsaved failed to restore them on the device"
   },
   "NuJ+vlDJ2V": {
     "source": "LED Notification Lights",
@@ -1228,13 +1300,14 @@
     "translation": "[Ŧħḗḗ ŭŭƥḓȧȧŧḗḗ ḓīḓ ƞǿǿŧ ƒīƞīşħ.]",
     "description": "Notice on a widget’s page when its update failed without saying why"
   },
-  "O2sqh9Nj5X": {
-    "source": "Weather",
-    "translation": "[Ẇḗḗȧȧŧħḗḗř]"
-  },
   "O6TzPNzw67": {
     "source": "Verifying packages",
     "translation": "[Ṽḗḗřīƒẏīƞɠ ƥȧȧƈķȧȧɠḗḗş]"
+  },
+  "O8hJeLxV3D": {
+    "source": "The widget could not be removed.",
+    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ řḗḗḿǿǿṽḗḗḓ.]",
+    "description": "Notice when the device refused to take a widget off a scene"
   },
   "O9g87Ua4Q5": {
     "source": "Failed to check for upgrade!",
@@ -1253,19 +1326,15 @@
     "source": "Automatic Updates",
     "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈ Ŭƥḓȧȧŧḗḗş]"
   },
+  "OWiDFdLS76": {
+    "source": "The time on screen could not be changed.",
+    "translation": "[Ŧħḗḗ ŧīḿḗḗ ǿǿƞ şƈřḗḗḗḗƞ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƈħȧȧƞɠḗḗḓ.]",
+    "description": "Toast when the device refused a new time on screen for a scene"
+  },
   "OYlKfELB7c": {
     "source": "Leave",
     "translation": "[Ŀḗḗȧȧṽḗḗ]",
     "description": "Button of the unsaved-changes dialog that leaves the page and drops the changes"
-  },
-  "ObjU4OMvI8": {
-    "source": "Mining",
-    "translation": "[Ḿīƞīƞɠ]"
-  },
-  "OdQvXEZRcU": {
-    "source": "Drag this handle to move the widget to another slot.",
-    "translation": "[Ḓřȧȧɠ ŧħīş ħȧȧƞḓŀḗḗ ŧǿǿ ḿǿǿṽḗḗ ŧħḗḗ ẇīḓɠḗḗŧ ŧǿǿ ȧȧƞǿǿŧħḗḗř şŀǿǿŧ.]",
-    "description": "Screen-reader instructions read on reaching a widget's move handle in the scene editor"
   },
   "Ol7jyfc/aV": {
     "source": "Failed to save the brightness!",
@@ -1278,10 +1347,6 @@
   "OnVBfY2Jqm": {
     "source": "Manage your API credentials and service accounts.",
     "translation": "[Ḿȧȧƞȧȧɠḗḗ ẏǿǿŭŭř ȦƤĪ ƈřḗḗḓḗḗƞŧīȧȧŀş ȧȧƞḓ şḗḗřṽīƈḗḗ ȧȧƈƈǿǿŭŭƞŧş.]"
-  },
-  "Or+NmhSRMY": {
-    "source": "Failed to load scene!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ şƈḗḗƞḗḗ!]"
   },
   "Os/StIOY+6": {
     "source": "Start the upgrade?",
@@ -1296,10 +1361,20 @@
     "translation": "[Īƞƒǿǿřḿȧȧŧīǿǿƞ]",
     "description": "Screen-reader name of an informational notification's icon"
   },
+  "P/zYZyY4rw": {
+    "source": "The Deck stops showing it. Its widgets stay installed.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ şŧǿǿƥş şħǿǿẇīƞɠ īŧ. Īŧş ẇīḓɠḗḗŧş şŧȧȧẏ īƞşŧȧȧŀŀḗḗḓ.]",
+    "description": "Confirmation before deleting a scene, a screen of widgets"
+  },
   "P0vGCvFiET": {
     "source": "Success",
     "translation": "[Şŭŭƈƈḗḗşş]",
     "description": "Screen-reader name of a success notification's icon"
+  },
+  "P4oBU+95pc": {
+    "source": "Add a widget at row {row}, column {column}",
+    "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ ȧȧŧ řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
+    "description": "Screen-reader name of a free space in the grid of a scene; row and column count from 1"
   },
   "P6PLpip+L0": {
     "source": "Join",
@@ -1323,11 +1398,6 @@
     "source": "Failed to remove the password!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ řḗḗḿǿǿṽḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ!]",
     "description": "Remove Password dialog error when the removal fails, such as with the device unreachable"
-  },
-  "PxzAu9yIoV": {
-    "source": "Add Widget",
-    "translation": "[Ȧḓḓ Ẇīḓɠḗḗŧ]",
-    "description": "Screen-reader name of the button on a free slot in the scene editor"
   },
   "Py189GY9df": {
     "source": "Security",
@@ -1369,10 +1439,20 @@
     "source": "Unknown widget ({id})",
     "translation": "[Ŭƞķƞǿǿẇƞ ẇīḓɠḗḗŧ ({id})]"
   },
+  "QTAa4eCoP0": {
+    "source": "Show this scene for",
+    "translation": "[Şħǿǿẇ ŧħīş şƈḗḗƞḗḗ ƒǿǿř]",
+    "description": "Label of the choice of how long the Deck shows this scene before moving to the next"
+  },
   "QXJ73NUIsV": {
     "source": "Settings saved.",
     "translation": "[Şḗḗŧŧīƞɠş şȧȧṽḗḗḓ.]",
     "description": "Toast after a widget’s settings on one scene were saved"
+  },
+  "QgOO7jy7IS": {
+    "source": "Size and place",
+    "translation": "[Şīẑḗḗ ȧȧƞḓ ƥŀȧȧƈḗḗ]",
+    "description": "Link beside a widget in the list of a scene’s widgets, to change its size and where it sits, or remove it"
   },
   "QiKKFzEENt": {
     "source": "Change Password",
@@ -1417,10 +1497,10 @@
     "source": "Enable sound during splash screen animation played at every startup of the Deck.",
     "translation": "[Ḗƞȧȧƀŀḗḗ şǿǿŭŭƞḓ ḓŭŭřīƞɠ şƥŀȧȧşħ şƈřḗḗḗḗƞ ȧȧƞīḿȧȧŧīǿǿƞ ƥŀȧȧẏḗḗḓ ȧȧŧ ḗḗṽḗḗřẏ şŧȧȧřŧŭŭƥ ǿǿƒ ŧħḗḗ Ḓḗḗƈķ.]"
   },
-  "S1zhHLd3YW": {
-    "source": "Move cancelled, {widget} is back in place.",
-    "translation": "[Ḿǿǿṽḗḗ ƈȧȧƞƈḗḗŀŀḗḗḓ, {widget} īş ƀȧȧƈķ īƞ ƥŀȧȧƈḗḗ.]",
-    "description": "Screen-reader announcement on cancelling a widget drag"
+  "RzKhRFLAUT": {
+    "source": "Tap a widget to change its settings, or a free space to add one.",
+    "translation": "[Ŧȧȧƥ ȧȧ ẇīḓɠḗḗŧ ŧǿǿ ƈħȧȧƞɠḗḗ īŧş şḗḗŧŧīƞɠş, ǿǿř ȧȧ ƒřḗḗḗḗ şƥȧȧƈḗḗ ŧǿǿ ȧȧḓḓ ǿǿƞḗḗ.]",
+    "description": "Above the grid of a scene’s widgets"
   },
   "SC8+tLYfi3": {
     "source": "Password for {ssid}",
@@ -1458,6 +1538,11 @@
     "translation": "[Şħǿǿẇ ƥȧȧşşẇǿǿřḓ]",
     "description": "Tooltip and screen-reader name of the button revealing a password field's text"
   },
+  "SzL1fFVzGX": {
+    "source": "Add to scene",
+    "translation": "[Ȧḓḓ ŧǿǿ şƈḗḗƞḗḗ]",
+    "description": "Button adding the picked widget, at the picked size, to a scene"
+  },
   "T3PyV2kDFi": {
     "source": "Other…",
     "translation": "[Ǿŧħḗḗř…]",
@@ -1476,6 +1561,11 @@
     "translation": "[Ŧīḿḗḗ ȧȧƞḓ ŀȧȧƞɠŭŭȧȧɠḗḗ]",
     "description": "Title of the settings section for the time zone, the language and the date and time formats"
   },
+  "TKIysQFYC7": {
+    "source": "Full screen",
+    "translation": "[Ƒŭŭŀŀ şƈřḗḗḗḗƞ]",
+    "description": "Size of a widget that fills the whole screen alone"
+  },
   "TPpMRtpNY5": {
     "source": "Night mode",
     "translation": "[Ƞīɠħŧ ḿǿǿḓḗḗ]",
@@ -1486,10 +1576,10 @@
     "translation": "[Ƥīƈŧŭŭřḗḗ]",
     "description": "Prompt in the empty box of a widget picture in a list row"
   },
-  "TegfEqa1ff": {
-    "source": "Edit {widget}",
-    "translation": "[Ḗḓīŧ {widget}]",
-    "description": "Name and tooltip of a widget's settings button in the scene editor, widget is the widget's name with its variant when it has one"
+  "TkGKrfGL5K": {
+    "source": "The scene could not be loaded",
+    "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
+    "description": "Notice in place of a scene, a screen of widgets, when the device did not answer for it"
   },
   "TmZeuhw9Dy": {
     "source": "The settings could not be saved.",
@@ -1499,11 +1589,6 @@
   "TwyMauNL3r": {
     "source": "Account",
     "translation": "[Ȧƈƈǿǿŭŭƞŧ]"
-  },
-  "U8zyoPTDWu": {
-    "source": "Move {widget}",
-    "translation": "[Ḿǿǿṽḗḗ {widget}]",
-    "description": "Name and tooltip of a widget's move handle in the scene editor, widget is the widget's name with its variant when it has one"
   },
   "UILcXulI13": {
     "source": "Unit system changed",
@@ -1518,9 +1603,10 @@
     "source": "Network configuration saved!",
     "translation": "[Ƞḗḗŧẇǿǿřķ ƈǿǿƞƒīɠŭŭřȧȧŧīǿǿƞ şȧȧṽḗḗḓ!]"
   },
-  "UpN2gsF1KK": {
-    "source": "Drag and drop widgets to organize your screen layout. You'll see a live preview on your device as you make changes. Changes are saved automatically.",
-    "translation": "[Ḓřȧȧɠ ȧȧƞḓ ḓřǿǿƥ ẇīḓɠḗḗŧş ŧǿǿ ǿǿřɠȧȧƞīẑḗḗ ẏǿǿŭŭř şƈřḗḗḗḗƞ ŀȧȧẏǿǿŭŭŧ. Ẏǿǿŭŭ'ŀŀ şḗḗḗḗ ȧȧ ŀīṽḗḗ ƥřḗḗṽīḗḗẇ ǿǿƞ ẏǿǿŭŭř ḓḗḗṽīƈḗḗ ȧȧş ẏǿǿŭŭ ḿȧȧķḗḗ ƈħȧȧƞɠḗḗş. Ƈħȧȧƞɠḗḗş ȧȧřḗḗ şȧȧṽḗḗḓ ȧȧŭŭŧǿǿḿȧȧŧīƈȧȧŀŀẏ.]"
+  "UortSeA91e": {
+    "source": "Layout",
+    "translation": "[Ŀȧȧẏǿǿŭŭŧ]",
+    "description": "Heading above the grid of widgets a scene shows, drawn in the shape of the screen"
   },
   "UsGnlP2nyR": {
     "source": "Reorder {scene}",
@@ -1531,9 +1617,10 @@
     "source": "Find and join a Wi-Fi network",
     "translation": "[Ƒīƞḓ ȧȧƞḓ ĵǿǿīƞ ȧȧ Ẇī-Ƒī ƞḗḗŧẇǿǿřķ]"
   },
-  "V3RA+WWpRe": {
-    "source": "Unknown widget type — no matching manifest installed.",
-    "translation": "[Ŭƞķƞǿǿẇƞ ẇīḓɠḗḗŧ ŧẏƥḗḗ — ƞǿǿ ḿȧȧŧƈħīƞɠ ḿȧȧƞīƒḗḗşŧ īƞşŧȧȧŀŀḗḗḓ.]"
+  "VACpUiuKf/": {
+    "source": "Installed",
+    "translation": "[Īƞşŧȧȧŀŀḗḗḓ]",
+    "description": "Heading above the installed widgets offered for a scene"
   },
   "VHRaTiWI3U": {
     "source": "Updates are not shown until the Deck can reach it again.",
@@ -1587,9 +1674,19 @@
     "source": "Failed to load initial values!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ īƞīŧīȧȧŀ ṽȧȧŀŭŭḗḗş!]"
   },
+  "XWtuNLclfP": {
+    "source": "Duplicate scene",
+    "translation": "[Ḓŭŭƥŀīƈȧȧŧḗḗ şƈḗḗƞḗḗ]",
+    "description": "Button adding a copy of a scene, a screen of widgets, after it"
+  },
   "XWu7Z5IYJY": {
     "source": "Latest system version:",
     "translation": "[Ŀȧȧŧḗḗşŧ şẏşŧḗḗḿ ṽḗḗřşīǿǿƞ:]"
+  },
+  "XeFOm1MkR8": {
+    "source": "Widget on this scene",
+    "translation": "[Ẇīḓɠḗḗŧ ǿǿƞ ŧħīş şƈḗḗƞḗḗ]",
+    "description": "Screen-reader name of the list holding the one widget a full-screen scene shows"
   },
   "XnONhSrUSV": {
     "source": "Skip (use Ethernet)",
@@ -1599,10 +1696,6 @@
   "XqQbkDMjPz": {
     "source": "Account deleted",
     "translation": "[Ȧƈƈǿǿŭŭƞŧ ḓḗḗŀḗḗŧḗḗḓ]"
-  },
-  "XsWGveVWP1": {
-    "source": "Delete Scene",
-    "translation": "[Ḓḗḗŀḗḗŧḗḗ Şƈḗḗƞḗḗ]"
   },
   "XvZXZgXX6o": {
     "source": "LED notifications in night mode disabled",
@@ -1663,6 +1756,11 @@
     "source": "On",
     "translation": "[Ǿƞ]"
   },
+  "ZjG0yTHHlv": {
+    "source": "Add a widget",
+    "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ]",
+    "description": "Title of the page adding a widget to a free space on a scene, a screen of widgets"
+  },
   "ZsBpx/GnAD": {
     "source": "Skip to main content",
     "translation": "[Şķīƥ ŧǿǿ ḿȧȧīƞ ƈǿǿƞŧḗḗƞŧ]",
@@ -1719,6 +1817,11 @@
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ŧħḗḗ ƞḗḗŧẇǿǿřķ ƈǿǿƞƒīɠŭŭřȧȧŧīǿǿƞ!]",
     "description": "Network page error when its settings cannot be read, such as with the device unreachable"
   },
+  "bSMZ/S/9HI": {
+    "source": "The scene is deleted.",
+    "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ īş ḓḗḗŀḗḗŧḗḗḓ.]",
+    "description": "Toast after a scene, a screen of widgets, was deleted"
+  },
   "bbcNCXdzeQ": {
     "source": "Upgrading the system",
     "translation": "[Ŭƥɠřȧȧḓīƞɠ ŧħḗḗ şẏşŧḗḗḿ]"
@@ -1751,10 +1854,6 @@
   "cLG1C/r6oY": {
     "source": "On, {duration}, {limit}",
     "translation": "[Ǿƞ, {duration}, {limit}]"
-  },
-  "cLoYgmcbyy": {
-    "source": "Failed to update widget!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŭŭƥḓȧȧŧḗḗ ẇīḓɠḗḗŧ!]"
   },
   "cRXygcdMIR": {
     "source": "Full screen",
@@ -1790,6 +1889,11 @@
   "d20WLcNS8q": {
     "source": "Automatic updates enabled",
     "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş ḗḗƞȧȧƀŀḗḗḓ]"
+  },
+  "dAtrb1s//C": {
+    "source": "{widget} settings, row {row}, column {column}",
+    "translation": "[{widget} şḗḗŧŧīƞɠş, řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
+    "description": "Screen-reader name of a widget in the grid of a scene, opening its settings; row and column count from 1"
   },
   "dBiEczE6Fn": {
     "source": "{name} is installed.",
@@ -1978,6 +2082,11 @@
     "source": "The Braiins Deck will reboot to finish, and be unavailable for a few minutes.",
     "translation": "[Ŧħḗḗ Ɓřȧȧīīƞş Ḓḗḗƈķ ẇīŀŀ řḗḗƀǿǿǿǿŧ ŧǿǿ ƒīƞīşħ, ȧȧƞḓ ƀḗḗ ŭŭƞȧȧṽȧȧīŀȧȧƀŀḗḗ ƒǿǿř ȧȧ ƒḗḗẇ ḿīƞŭŭŧḗḗş.]"
   },
+  "hAWgfMl4q7": {
+    "source": "That space is not on the scene",
+    "translation": "[Ŧħȧȧŧ şƥȧȧƈḗḗ īş ƞǿǿŧ ǿǿƞ ŧħḗḗ şƈḗḗƞḗḗ]",
+    "description": "Notice on the page adding a widget to a scene when its address names no free space"
+  },
   "hDDA1JhyK5": {
     "source": "Takes a {type} account — pick another, or clear it.",
     "translation": "[Ŧȧȧķḗḗş ȧȧ {type} ȧȧƈƈǿǿŭŭƞŧ — ƥīƈķ ȧȧƞǿǿŧħḗḗř, ǿǿř ƈŀḗḗȧȧř īŧ.]"
@@ -1996,9 +2105,10 @@
     "translation": "[Ǿƞ şƈřḗḗḗḗƞ ƒǿǿř {duration}]",
     "description": "In the list of scenes: how long the Deck shows this scene before the next; duration is like “30 seconds” or “1 minute, 30 seconds”"
   },
-  "hNjc6nt/8q": {
-    "source": "Scene deleted!",
-    "translation": "[Şƈḗḗƞḗḗ ḓḗḗŀḗḗŧḗḗḓ!]"
+  "hPT09dyBBX": {
+    "source": "Not installed yet",
+    "translation": "[Ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ ẏḗḗŧ]",
+    "description": "Heading above catalog widgets offered for a scene that must be installed first"
   },
   "hXaVrxcpeH": {
     "source": "The picture could not be uploaded. Try again.",
@@ -2012,10 +2122,6 @@
   "hhvAMDdsdB": {
     "source": "Failed to save the sound volume in night mode!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ şǿǿŭŭƞḓ ṽǿǿŀŭŭḿḗḗ īƞ ƞīɠħŧ ḿǿǿḓḗḗ!]"
-  },
-  "hmZ3BzBbwt": {
-    "source": "Media",
-    "translation": "[Ḿḗḗḓīȧȧ]"
   },
   "ho+kbzcz/c": {
     "source": "<b>Note</b>: Check your device screen to see live preview",
@@ -2036,9 +2142,10 @@
     "translation": "[Ȧƈƈǿǿŭŭƞŧş]",
     "description": "Title of the settings section for the online accounts widgets sign in with"
   },
-  "iNtUkuk4tv": {
-    "source": "Unknown scene!",
-    "translation": "[Ŭƞķƞǿǿẇƞ şƈḗḗƞḗḗ!]"
+  "iA7fgJeAP4": {
+    "source": "Size and place",
+    "translation": "[Şīẑḗḗ ȧȧƞḓ ƥŀȧȧƈḗḗ]",
+    "description": "Title of the page changing how big a widget is on a scene and where it sits"
   },
   "ij24tjgCOV": {
     "source": "Password is already set!",
@@ -2066,10 +2173,6 @@
   "j8vTk/IsNn": {
     "source": "Enter your current password and a new password to update your credentials.",
     "translation": "[Ḗƞŧḗḗř ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ ȧȧƞḓ ȧȧ ƞḗḗẇ ƥȧȧşşẇǿǿřḓ ŧǿǿ ŭŭƥḓȧȧŧḗḗ ẏǿǿŭŭř ƈřḗḗḓḗḗƞŧīȧȧŀş.]"
-  },
-  "jE808XpltQ": {
-    "source": "Utility",
-    "translation": "[Ŭŧīŀīŧẏ]"
   },
   "jN1RBpuT7o": {
     "source": "Failed to save unit system",
@@ -2104,10 +2207,6 @@
     "translation": "[Ŀȧȧƞɠŭŭȧȧɠḗḗ]",
     "description": "Settings field label; picks the language of the device and its web UI"
   },
-  "jmd2a35up4": {
-    "source": "Are you sure you want to delete this scene?",
-    "translation": "[Ȧřḗḗ ẏǿǿŭŭ şŭŭřḗḗ ẏǿǿŭŭ ẇȧȧƞŧ ŧǿǿ ḓḗḗŀḗḗŧḗḗ ŧħīş şƈḗḗƞḗḗ?]"
-  },
   "jtxiwX6IYP": {
     "source": "Language no longer available",
     "translation": "[Ŀȧȧƞɠŭŭȧȧɠḗḗ ƞǿǿ ŀǿǿƞɠḗḗř ȧȧṽȧȧīŀȧȧƀŀḗḗ]",
@@ -2129,10 +2228,20 @@
     "source": "All days",
     "translation": "[Ȧŀŀ ḓȧȧẏş]"
   },
+  "kITgHx91Ra": {
+    "source": "The scene could not be duplicated.",
+    "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ḓŭŭƥŀīƈȧȧŧḗḗḓ.]",
+    "description": "Toast when the device refused to duplicate a scene, a screen of widgets"
+  },
   "kLa6EP+YMf": {
     "source": "Cycling",
     "translation": "[Ƈẏƈŀīƞɠ]",
     "description": "Heading above the settings for how the Deck moves from one scene to the next on its own"
+  },
+  "kZ1x0Ebz3M": {
+    "source": "See the scene",
+    "translation": "[Şḗḗḗḗ ŧħḗḗ şƈḗḗƞḗḗ]",
+    "description": "Link under the notice that a widget is no longer on a scene, to that scene"
   },
   "kaGZGE+DfW": {
     "source": "Open",
@@ -2164,6 +2273,11 @@
   "krT6JyvdFH": {
     "source": "Failed to play the sound!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ƥŀȧȧẏ ŧħḗḗ şǿǿŭŭƞḓ!]"
+  },
+  "kuokHD5pDW": {
+    "source": "Delete",
+    "translation": "[Ḓḗḗŀḗḗŧḗḗ]",
+    "description": "Button confirming that a scene is deleted"
   },
   "l87iylhrfN": {
     "source": "All widget slots are in use",
@@ -2238,10 +2352,6 @@
     "source": "Widget catalog",
     "translation": "[Ẇīḓɠḗḗŧ ƈȧȧŧȧȧŀǿǿɠ]",
     "description": "Screen-reader name of the list of widgets the online catalog offers"
-  },
-  "mtdIQYUcGI": {
-    "source": "Widget added, but its settings could not be opened.",
-    "translation": "[Ẇīḓɠḗḗŧ ȧȧḓḓḗḗḓ, ƀŭŭŧ īŧş şḗḗŧŧīƞɠş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ǿǿƥḗḗƞḗḗḓ.]"
   },
   "mu8xcWo2Ew": {
     "source": "Let’s make sure your alarm wakes you just right – not too loud, not too chill.",
@@ -2345,6 +2455,11 @@
     "translation": "[Īƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧş]",
     "description": "Button after a widget package file was installed, opening the installed widgets"
   },
+  "oKTqC2lU7Z": {
+    "source": "The size and place could not be saved.",
+    "translation": "[Ŧħḗḗ şīẑḗḗ ȧȧƞḓ ƥŀȧȧƈḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şȧȧṽḗḗḓ.]",
+    "description": "Notice when the device refused a widget’s new size and place on a scene"
+  },
   "oKuLmWIZjG": {
     "source": "Failed to save the timezone!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ŧīḿḗḗẑǿǿƞḗḗ!]",
@@ -2364,9 +2479,19 @@
     "translation": "[Ƞīɠħŧ ḿǿǿḓḗḗ şḗḗŧŧīƞɠş]",
     "description": "Button on the scenes page opening the display settings, where night mode is set up"
   },
+  "oaNETznNJZ": {
+    "source": "Widgets to install",
+    "translation": "[Ẇīḓɠḗḗŧş ŧǿǿ īƞşŧȧȧŀŀ]",
+    "description": "Screen-reader name of the catalog widgets that must be installed before a scene can show them"
+  },
   "olRvTFoZAp": {
     "source": "Password must be at least 6 characters long",
     "translation": "[Ƥȧȧşşẇǿǿřḓ ḿŭŭşŧ ƀḗḗ ȧȧŧ ŀḗḗȧȧşŧ 6 ƈħȧȧřȧȧƈŧḗḗřş ŀǿǿƞɠ]"
+  },
+  "opR3n3rFCv": {
+    "source": "The widgets could not be loaded",
+    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
+    "description": "Notice in place of the widgets to add to a scene when the device did not answer"
   },
   "ovDuWcoNAA": {
     "source": "5 snoozes",
@@ -2376,10 +2501,10 @@
     "source": "Medium",
     "translation": "[Ḿḗḗḓīŭŭḿ]"
   },
-  "p5raJU0put": {
-    "source": "Remove {widget}",
-    "translation": "[Řḗḗḿǿǿṽḗḗ {widget}]",
-    "description": "Name and tooltip of a widget's remove button in the scene editor, widget is the widget's name with its variant when it has one"
+  "p6bHsvhC0J": {
+    "source": "Remove from scene",
+    "translation": "[Řḗḗḿǿǿṽḗḗ ƒřǿǿḿ şƈḗḗƞḗḗ]",
+    "description": "Button taking a widget off a scene, after a confirmation"
   },
   "p7VmgosJJM": {
     "source": "Time format changed",
@@ -2395,6 +2520,11 @@
     "translation": "[Ƥřḗḗƥȧȧřīƞɠ ŧħḗḗ ƥīƈŧŭŭřḗḗ…]",
     "description": "Status of a widget picture setting while a picked picture is read and resized"
   },
+  "pWA0T22W3J": {
+    "source": "Installed widgets",
+    "translation": "[Īƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧş]",
+    "description": "Screen-reader name of the installed widgets offered for a scene"
+  },
   "pXjKUB8Zer": {
     "source": "Unknown error!",
     "translation": "[Ŭƞķƞǿǿẇƞ ḗḗřřǿǿř!]"
@@ -2404,37 +2534,22 @@
     "translation": "[Řḗḗƥŀȧȧƈḗḗ {field}]",
     "description": "Accessible name of a set widget picture in a list row, which picks another; field is the setting name"
   },
-  "pojGrj/L/O": {
-    "source": "Failed to revert widget!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ řḗḗṽḗḗřŧ ẇīḓɠḗḗŧ!]"
-  },
   "pqVMeByDIl": {
     "source": "Failed to load automatic updates setting!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ȧȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş şḗḗŧŧīƞɠ!]"
   },
-  "pu+LcqsJhh": {
-    "source": "Display preview connection lost!",
-    "translation": "[Ḓīşƥŀȧȧẏ ƥřḗḗṽīḗḗẇ ƈǿǿƞƞḗḗƈŧīǿǿƞ ŀǿǿşŧ!]"
+  "q+vgUg4yfu": {
+    "source": "Medium",
+    "translation": "[Ḿḗḗḓīŭŭḿ]",
+    "description": "Size of a widget on a scene: two cells side by side"
   },
   "q1E3nnQ04k": {
     "source": "Warning: This will delete all your custom configurations and display widgets.",
     "translation": "[Ẇȧȧřƞīƞɠ: Ŧħīş ẇīŀŀ ḓḗḗŀḗḗŧḗḗ ȧȧŀŀ ẏǿǿŭŭř ƈŭŭşŧǿǿḿ ƈǿǿƞƒīɠŭŭřȧȧŧīǿǿƞş ȧȧƞḓ ḓīşƥŀȧȧẏ ẇīḓɠḗḗŧş.]"
   },
-  "q3L+O2lMwX": {
-    "source": "Invalid state, widget seems not to fit!",
-    "translation": "[Īƞṽȧȧŀīḓ şŧȧȧŧḗḗ, ẇīḓɠḗḗŧ şḗḗḗḗḿş ƞǿǿŧ ŧǿǿ ƒīŧ!]"
-  },
   "qAhUUOIWbF": {
     "source": "Thursday",
     "translation": "[Ŧħŭŭřşḓȧȧẏ]"
-  },
-  "qCyPKfisKN": {
-    "source": "Clock",
-    "translation": "[Ƈŀǿǿƈķ]"
-  },
-  "qEuXjx1B4z": {
-    "source": "Sports",
-    "translation": "[Şƥǿǿřŧş]"
   },
   "qFlSSB49+c": {
     "source": "No account bound",
@@ -2496,6 +2611,11 @@
     "translation": "[Ħǿǿḿḗḗ]",
     "description": "Main navigation link to the home page, which shows what the Deck displays now"
   },
+  "rcYvk1Pi9L": {
+    "source": "Place",
+    "translation": "[Ƥŀȧȧƈḗḗ]",
+    "description": "Heading above the grid where a widget’s place on a scene is picked"
+  },
   "rclAAmG7Gz": {
     "source": "Number Format",
     "translation": "[Ƞŭŭḿƀḗḗř Ƒǿǿřḿȧȧŧ]"
@@ -2503,14 +2623,6 @@
   "re9SasmZF8": {
     "source": "Password is not set!",
     "translation": "[Ƥȧȧşşẇǿǿřḓ īş ƞǿǿŧ şḗḗŧ!]"
-  },
-  "rnA57TlMWt": {
-    "source": "Invalid state, widget data not found!",
-    "translation": "[Īƞṽȧȧŀīḓ şŧȧȧŧḗḗ, ẇīḓɠḗḗŧ ḓȧȧŧȧȧ ƞǿǿŧ ƒǿǿŭŭƞḓ!]"
-  },
-  "rosBxTUr2A": {
-    "source": "No widgets are installed.",
-    "translation": "[Ƞǿǿ ẇīḓɠḗḗŧş ȧȧřḗḗ īƞşŧȧȧŀŀḗḗḓ.]"
   },
   "rtKsfVHhjU": {
     "source": "The upgrade ended unexpectedly.",
@@ -2558,6 +2670,11 @@
     "source": "Add to {list}",
     "translation": "[Ȧḓḓ ŧǿǿ {list}]"
   },
+  "sbAGXA+MZg": {
+    "source": "Remove {widget} from this scene?",
+    "translation": "[Řḗḗḿǿǿṽḗḗ {widget} ƒřǿǿḿ ŧħīş şƈḗḗƞḗḗ?]",
+    "description": "Title of the confirmation before taking a widget off a scene; widget is its name"
+  },
   "sfHd6SMRtm": {
     "source": "Install it to change its settings here.",
     "translation": "[Īƞşŧȧȧŀŀ īŧ ŧǿǿ ƈħȧȧƞɠḗḗ īŧş şḗḗŧŧīƞɠş ħḗḗřḗḗ.]",
@@ -2595,15 +2712,15 @@
     "source": "Failed to toggle alarm!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŧǿǿɠɠŀḗḗ ȧȧŀȧȧřḿ!]"
   },
+  "tISM1BUO85": {
+    "source": "Size and place saved.",
+    "translation": "[Şīẑḗḗ ȧȧƞḓ ƥŀȧȧƈḗḗ şȧȧṽḗḗḓ.]",
+    "description": "Toast after a widget’s new size and place on a scene were saved"
+  },
   "tJTtUVvPUu": {
     "source": "Log out",
     "translation": "[Ŀǿǿɠ ǿǿŭŭŧ]",
     "description": "Button below the settings sections ending the web session"
-  },
-  "tN+OD5TZik": {
-    "source": "{name} {subname}",
-    "translation": "[{name} {subname}]",
-    "description": "A widget's name followed by its variant, naming its buttons in the scene editor, such as Miner Info Geek"
   },
   "tTm3SyMJyP": {
     "source": "Confirm Changes",
@@ -2623,6 +2740,11 @@
     "source": "Password (optional)",
     "translation": "[Ƥȧȧşşẇǿǿřḓ (ǿǿƥŧīǿǿƞȧȧŀ)]"
   },
+  "tg9T3u7EzO": {
+    "source": "Time on screen",
+    "translation": "[Ŧīḿḗḗ ǿǿƞ şƈřḗḗḗḗƞ]",
+    "description": "Heading above how long the Deck shows this scene before the next"
+  },
   "tks01+Pc9+": {
     "source": "Version {version}",
     "translation": "[Ṽḗḗřşīǿǿƞ {version}]",
@@ -2632,6 +2754,11 @@
     "source": "Cancel",
     "translation": "[Ƈȧȧƞƈḗḗŀ]",
     "description": "Button at the bottom of an edit page leaving it without saving the changes"
+  },
+  "tpWk+4YWLu": {
+    "source": "Delete scene",
+    "translation": "[Ḓḗḗŀḗḗŧḗḗ şƈḗḗƞḗḗ]",
+    "description": "Button deleting a scene, a screen of widgets, after a confirmation"
   },
   "ttGw0cyk7z": {
     "source": "Version {version} comes with the next system update.",
@@ -2650,6 +2777,11 @@
     "source": "Deleting {name} will unbind it from <b>{count, plural, one {{count} widget} other {{count} widgets}}</b>, which will stop using it.",
     "translation": "[Ḓḗḗŀḗḗŧīƞɠ {name} ẇīŀŀ ŭŭƞƀīƞḓ īŧ ƒřǿǿḿ <b>{count, plural, one {{count} ẇīḓɠḗḗŧ} other {{count} ẇīḓɠḗḗŧş}}</b>, ẇħīƈħ ẇīŀŀ şŧǿǿƥ ŭŭşīƞɠ īŧ.]"
   },
+  "uCXPkFeqne": {
+    "source": "Tap a free space to move the widget there.",
+    "translation": "[Ŧȧȧƥ ȧȧ ƒřḗḗḗḗ şƥȧȧƈḗḗ ŧǿǿ ḿǿǿṽḗḗ ŧħḗḗ ẇīḓɠḗḗŧ ŧħḗḗřḗḗ.]",
+    "description": "Above the grid where a widget’s place on a scene is picked"
+  },
   "uPDgthpqmr": {
     "source": "Hostname",
     "translation": "[Ħǿǿşŧƞȧȧḿḗḗ]"
@@ -2657,6 +2789,11 @@
   "ug01MkZy2v": {
     "source": "Time",
     "translation": "[Ŧīḿḗḗ]"
+  },
+  "utThtj5shp": {
+    "source": "Delete {scene}?",
+    "translation": "[Ḓḗḗŀḗḗŧḗḗ {scene}?]",
+    "description": "Title of the confirmation before deleting a scene; scene names it by its widgets"
   },
   "v+ng25gutv": {
     "source": "{item} dropped outside the list, back at position {position} of {count}.",
@@ -2674,10 +2811,6 @@
   "vBScEAvc3M": {
     "source": "Building packages",
     "translation": "[Ɓŭŭīŀḓīƞɠ ƥȧȧƈķȧȧɠḗḗş]"
-  },
-  "vKXxSljc6J": {
-    "source": "Failed to remove widget!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ řḗḗḿǿǿṽḗḗ ẇīḓɠḗḗŧ!]"
   },
   "vPiBv5LEV9": {
     "source": "Where to go instead",
@@ -2715,10 +2848,20 @@
     "source": "Your device is being set up, the setup continues here shortly.",
     "translation": "[Ẏǿǿŭŭř ḓḗḗṽīƈḗḗ īş ƀḗḗīƞɠ şḗḗŧ ŭŭƥ, ŧħḗḗ şḗḗŧŭŭƥ ƈǿǿƞŧīƞŭŭḗḗş ħḗḗřḗḗ şħǿǿřŧŀẏ.]"
   },
+  "vvVR6lL3Pc": {
+    "source": "No installed widget fits here",
+    "translation": "[Ƞǿǿ īƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧ ƒīŧş ħḗḗřḗḗ]",
+    "description": "Shown in place of the installed widgets offered for a scene when none fits"
+  },
   "w6v24pOQSU": {
     "source": "Add a widget",
     "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ]",
     "description": "Title of the page that installs a widget from the catalog or from a file"
+  },
+  "wDebjb74iM": {
+    "source": "On {scene}",
+    "translation": "[Ǿƞ {scene}]",
+    "description": "Under a widget’s name on the page of its size and place: the scene it is on; scene names it by its widgets, like “Clock · Weather”"
   },
   "wEQDC6Wv3/": {
     "source": "Edit",
@@ -2732,10 +2875,6 @@
   "wG2x/1KAk3": {
     "source": "Invalid file type",
     "translation": "[Īƞṽȧȧŀīḓ ƒīŀḗḗ ŧẏƥḗḗ]"
-  },
-  "wH++OeQZY7": {
-    "source": "Invalid state, cannot edit widget without combined scene!",
-    "translation": "[Īƞṽȧȧŀīḓ şŧȧȧŧḗḗ, ƈȧȧƞƞǿǿŧ ḗḗḓīŧ ẇīḓɠḗḗŧ ẇīŧħǿǿŭŭŧ ƈǿǿḿƀīƞḗḗḓ şƈḗḗƞḗḗ!]"
   },
   "wHoQlHHTQH": {
     "source": "Brightness Saved",
@@ -2807,6 +2946,11 @@
     "translation": "[Īŧ īş ǿǿƞŀẏ ḗḗṽḗḗř şḗḗƞŧ ŧǿǿ ŧħḗḗ ȧȧḓḓřḗḗşş ẏǿǿŭŭ ḗḗƞŧḗḗř īƞ {field}.]",
     "description": "Account form notice on where a credential may be sent; field is the name of the form field holding the service address, such as Address"
   },
+  "x3fbVYCHEP": {
+    "source": "Keep",
+    "translation": "[Ķḗḗḗḗƥ]",
+    "description": "Button keeping a widget on a scene, declining to remove it"
+  },
   "xGb4YfSMXf": {
     "source": "Expand row",
     "translation": "[Ḗẋƥȧȧƞḓ řǿǿẇ]"
@@ -2833,11 +2977,6 @@
   "xn0iThoKdA": {
     "source": "12-hour",
     "translation": "[12-ħǿǿŭŭř]"
-  },
-  "xyQQ3l0dEP": {
-    "source": "{widget} moved.",
-    "translation": "[{widget} ḿǿǿṽḗḗḓ.]",
-    "description": "Screen-reader announcement on dropping a widget into a free slot"
   },
   "xzSwWXzv/8": {
     "source": "Sound Volume",
@@ -2895,6 +3034,11 @@
     "translation": "[Ŭƞīƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧ]",
     "description": "Stands for a widget that is not installed, in a scene named after the widgets it shows"
   },
+  "z1oFPcJ9pB": {
+    "source": "Widgets",
+    "translation": "[Ẇīḓɠḗḗŧş]",
+    "description": "Heading above the list of the widgets a scene shows"
+  },
   "z327f5gKGl": {
     "source": "The app may restart to finish the upgrade.",
     "translation": "[Ŧħḗḗ ȧȧƥƥ ḿȧȧẏ řḗḗşŧȧȧřŧ ŧǿǿ ƒīƞīşħ ŧħḗḗ ŭŭƥɠřȧȧḓḗḗ.]"
@@ -2903,10 +3047,6 @@
     "source": "The widget could not be loaded",
     "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
     "description": "Notice in place of a widget’s page when the device did not answer for it"
-  },
-  "z8M0Ad2Ss3": {
-    "source": "This widget has no size that fits this cell.",
-    "translation": "[Ŧħīş ẇīḓɠḗḗŧ ħȧȧş ƞǿǿ şīẑḗḗ ŧħȧȧŧ ƒīŧş ŧħīş ƈḗḗŀŀ.]"
   },
   "zGpUqV5W/y": {
     "source": "The device did not come back online after the upgrade. It may still be restarting — reload the page to check.",

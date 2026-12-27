@@ -14,6 +14,7 @@ import { ownValue } from '@/lib/ts';
 import * as pb from '@/proto';
 import * as fn from '@/lib/display';
 import { WidgetManifestForm } from '@/pages/workspace/Display/components/FormWidgetManifest';
+import { useScenePreview } from '../scenes/preview';
 import { usePageTitles } from '../titles';
 import { useWidgetSettings } from './widgetSettings';
 
@@ -239,34 +240,6 @@ function NotInstalled({ listing, onInstalled }: { listing?: pb.InstallableWidget
     );
 }
 
-/** Keeps the widget's scene on the device screen while the page is open; says so when the device stops. */
-function useScenePreview(sceneId: string): null | string {
-    const intl = useIntl();
-    const [lost, setLost] = useState<null | string>(null);
-    useEffect(() => {
-        const controller = new AbortController();
-        void (async () => {
-            try {
-                for await (const _ of pb.rpc.scenes.previewScene({ value: sceneId }, { signal: controller.signal })) {
-                    setLost(null);
-                }
-            } catch ($) {
-                if (pb.abort.is($)) return;
-                setLost(
-                    fn.runningWidgetLimitErrorMessage(intl, $) ??
-                        intl.formatMessage({
-                            defaultMessage: 'The Deck stopped showing the preview. Saving still works.',
-                            description:
-                                'Notice on a widget’s settings page when the device screen no longer shows the scene being edited',
-                        }),
-                );
-            }
-        })();
-        return () => controller.abort();
-    }, [sceneId, intl]);
-    return lost;
-}
-
 /** A form's pictures: the uploads it waits on, kept from being dropped while it shows them. */
 function useFormUploads(manifest: pb.WidgetManifest, params: fn.FormifiedParams): boolean {
     useUploadsVersion();
@@ -295,7 +268,7 @@ function Editor({ instance, parent }: { instance: Ready; parent: { to: string; t
     const settings = useWidgetSettings({ sceneId: scene.id, widget, manifest, accounts });
     const { form } = settings;
     useLeaveGuard(form.dirty, settings.rollback);
-    const previewLost = useScenePreview(scene.id);
+    const previewLost = useScenePreview(scene.id).lost;
     const uploading = useFormUploads(manifest, form.params);
 
     const save = async () => {

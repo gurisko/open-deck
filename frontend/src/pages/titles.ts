@@ -36,6 +36,14 @@ export function pageTitles(formatMessage: IntlShape['formatMessage']) {
             defaultMessage: 'Scene',
             description: 'Title of the page editing the layout of one scene, a screen of widgets',
         }),
+        sceneAdd: formatMessage({
+            defaultMessage: 'Add a widget',
+            description: 'Title of the page adding a widget to a free space on a scene, a screen of widgets',
+        }),
+        scenePlacement: formatMessage({
+            defaultMessage: 'Size and place',
+            description: 'Title of the page changing how big a widget is on a scene and where it sits',
+        }),
         sceneNew: formatMessage({
             defaultMessage: 'New scene',
             description: 'Title of the page adding a scene, a screen of widgets, to the display',

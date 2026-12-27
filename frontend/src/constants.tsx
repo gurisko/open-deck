@@ -41,7 +41,17 @@ export const URLS = {
         scenes: {
             list: '/scenes',
             new: '/scenes/new',
+            newWith: (uid: string) => `/scenes/new?${new URLSearchParams({ widget: uid })}`,
             detail: (id: string) => `/scenes/${encodeURIComponent(id)}`,
+            // `cell` counts from 1, as the page shows it.
+            add: (id: string, cell: { row: number; column: number }, uid?: string) =>
+                `/scenes/${encodeURIComponent(id)}/add?${new URLSearchParams({
+                    row: String(cell.row),
+                    column: String(cell.column),
+                    ...(uid ? { widget: uid } : {}),
+                })}`,
+            placement: (id: string, widgetId: string) =>
+                `/scenes/${encodeURIComponent(id)}/widgets/${encodeURIComponent(widgetId)}`,
         },
         alarms: {
             list: '/alarms',
