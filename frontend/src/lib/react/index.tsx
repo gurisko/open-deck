@@ -24,7 +24,6 @@ export { HelmetProvider, Helmet } from '@dr.pogodin/react-helmet';
 
 export * from './hooks';
 export * from './props';
-export * from './render';
 export * from './icon';
 
 /**
@@ -41,17 +40,9 @@ export function setState<State>(
     return new Promise(resolve => self.setState(state as State, resolve));
 }
 
-export function stopEventPropagation(e: SyntheticEvent | Event) {
-    e.stopPropagation();
-}
 export function blockEvent(e: SyntheticEvent | Event) {
     e.preventDefault();
     e.stopPropagation();
-}
-
-export function resizeInput(e: HTMLInputElement, extraSpace?: number) {
-    const size = e.value.length + (extraSpace ?? 0);
-    e.style.width = `${size}ch`;
 }
 
 /**

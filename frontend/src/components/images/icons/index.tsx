@@ -19,9 +19,5 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import { carbonizeSvgIcon } from '@/lib/react';
-
 export * from './WifiSignalStrength';
 export * from './Accounts';
-
-export const WidgetCombined = carbonizeSvgIcon(require('./widget-combined.svg'), 'WidgetCombined');

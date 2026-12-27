@@ -24,8 +24,6 @@ import { DateFormat, TimeFormat } from '@/proto/gen/web/shared_pb';
 import { escapeRegExp, isPlainObject } from 'es-toolkit';
 import { timeFormat } from 'd3-time-format';
 
-export * from './tz';
-
 const DATE_LAYOUTS: Record<Exclude<DateFormat, DateFormat.FOLLOW_LANGUAGE>, string> = {
     [DateFormat.UNSPECIFIED]: '%d.%m.%Y',
     [DateFormat.DD_MM_YYYY_DOT]: '%d.%m.%Y',
@@ -181,9 +179,6 @@ export const getTimestamp: GetTimestamp = (offset, time): number => {
     const o = (offset ?? 0) * 1e3; // Convert offset to milliseconds
     return Math.floor(getTimestampMs(o, time) / 1e3);
 };
-
-/** Js Date object from unix timestamp (seconds) */
-export const toDate = (value: Timestamp | Date): Date => (value instanceof Date ? value : new Date(value * 1e3));
 
 /** Unix timestamp (seconds) from (potentially) js Date object */
 export function toTimestamp<T extends Date | Timestamp | bigint | PbTimestamp>(x: T | Date): Timestamp {

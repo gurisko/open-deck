@@ -52,8 +52,8 @@ The runner is `@rstest/core` (Vitest-compatible API), **not Vitest**. Run with `
   `NODE_ENV !== 'development'` (true under rstest) and returns the mocker's plain object as the message.
   `ServiceMocks<S>` from `@/lib/proto` types a partial mock set.
 - To render a page-level component, wrap it in `<HelmetProvider><IntlProvider locale="en"><MemoryRouter>`.
-- jsdom gotchas, handled in the config/setup: jsdom has no `ResizeObserver` (needed by `useSize`) — a no-op stub is
-  registered via `setupFiles`; and `@swc/plugin-formatjs` runs **without** `ast: true` so
+- jsdom gotchas, handled in the config/setup: jsdom has no `ResizeObserver` (needed by Carbon's `ButtonSet`) — a no-op
+  stub is registered via `setupFiles`; and `@swc/plugin-formatjs` runs **without** `ast: true` so
   `formatMessage({ defaultMessage })` resolves to a string under a message-less `IntlProvider` (ast:true emits ICU AST
   objects that break rendering a raw `defaultMessage`).
 

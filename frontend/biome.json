@@ -55,9 +55,7 @@
                                 "message": "`@/components` has its own component by this name; import that one, or say in a `biome-ignore` why Carbon's is wanted here.",
                                 "importNames": [
                                     "Button",
-                                    "Checkbox",
                                     "ComboBox",
-                                    "CopyButton",
                                     "Dropdown",
                                     "FileUploader",
                                     "InlineLoading",

@@ -171,15 +171,3 @@ const C = {
 } as const;
 
 export default C;
-
-export const social = {
-    facebook: '#2d88ff',
-    instagram: '#cd2f94',
-    linkedin: '#0a66c2',
-    telegram: '#32afed',
-    twitter: '#58E5F9',
-    weechat: '#2cbb00',
-    youtube: '#f00',
-};
-
-export { default as Color } from 'color';

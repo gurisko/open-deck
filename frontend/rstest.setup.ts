@@ -39,8 +39,8 @@ afterEach(() => {
     toast.releaseErrors(false);
 });
 
-// jsdom has no ResizeObserver (no layout engine). `useSize` only needs the
-// constructor to exist, not to report sizes — a no-op stub is enough.
+// jsdom has no ResizeObserver (no layout engine).
+// Carbon's ButtonSet only needs the constructor to exist, not to report sizes, so a no-op stub is enough.
 
 class NoopResizeObserver implements ResizeObserver {
     observe(_target: Element, _options?: ResizeObserverOptions): void {}

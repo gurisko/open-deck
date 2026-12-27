@@ -94,7 +94,7 @@ function getConfig(extra: Pick<HtmlProps, 'additionalTags' | 'additionalAttrs'>)
     };
 }
 
-export function cleanupHtml(input: Maybe<string>, config?: Config): string {
+function cleanupHtml(input: Maybe<string>, config?: Config): string {
     return input == null ? '' : DOMPurify.sanitize(input, config);
 }
 

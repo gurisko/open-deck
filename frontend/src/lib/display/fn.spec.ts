@@ -25,12 +25,10 @@ import * as pb from '@/proto';
 import * as C from './const';
 import {
     mapOccupiedSlots,
-    injectPlaceholdersToUnoccupiedSlots,
     fitsRightDown,
     fitsRightAbove,
     fitsLeftDown,
     fitsLeftAbove,
-    explodeWidgetIntoAtoms,
     getValidDropSlots,
     defaultFormifiedValue,
     widgetParamsToFormifiedState,
@@ -45,7 +43,6 @@ import {
     unplacedErrors,
     withLocalErrors,
     clearSlotError,
-    clearGlobalErrors,
     revalidateField as revalidateFieldIn,
     type ParamsFormErrors,
     credentialBindingsValid,
@@ -148,25 +145,6 @@ describe('mapOccupiedSlots', () => {
 
         test('test full', () => {
             expect(mapOccupiedSlots(testFullInp)).toEqual(testFullOut);
-        });
-    });
-});
-
-describe('injectPlaceholdersToUnoccupiedSlots', () => {
-    describe('injects placeholders to unoccupied slots', () => {
-        test('test 1', () => {
-            const out = injectPlaceholdersToUnoccupiedSlots(testOneInp);
-            expect(mapOccupiedSlots(out)).toEqual(testFullOut);
-        });
-
-        test('test 2', () => {
-            const out = injectPlaceholdersToUnoccupiedSlots(testTwoInp);
-            expect(mapOccupiedSlots(out)).toEqual(testFullOut);
-        });
-
-        test('test full', () => {
-            const out = injectPlaceholdersToUnoccupiedSlots(testFullInp);
-            expect(mapOccupiedSlots(out)).toEqual(testFullOut);
         });
     });
 });
@@ -498,77 +476,6 @@ describe('Direction fitting functions', () => {
             // │ □ ✗ □ □ │ ← trying to place from here
             // └─────────┘
             expect(fitsLeftAbove(testMap, C.pos(1, 1), pb.WidgetSize.LARGE)).toBe(null);
-        });
-    });
-});
-
-describe('explodeWidgetIntoAtoms', () => {
-    describe('explodes widgets into small placeholder atoms', () => {
-        test('SMALL widget produces single placeholder', () => {
-            const widget: C.Located = { id: 'x', position: C.pos(1, 2), size: pb.WidgetSize.SMALL };
-            const result = explodeWidgetIntoAtoms(widget);
-
-            expect(result).toEqual([C.placeholder(1, 2)]);
-        });
-
-        test('MEDIUM widget produces 2 horizontal placeholders', () => {
-            const widget: C.Located = { id: 'x', position: C.pos(0, 1), size: pb.WidgetSize.MEDIUM };
-            const result = explodeWidgetIntoAtoms(widget);
-
-            expect(result).toEqual([C.placeholder(0, 1), C.placeholder(0, 2)]);
-        });
-
-        test('LARGE widget produces 4 placeholders in 2x2 grid', () => {
-            const widget: C.Located = { id: 'x', position: C.pos(0, 0), size: pb.WidgetSize.LARGE };
-            const result = explodeWidgetIntoAtoms(widget);
-
-            expect(result).toEqual([
-                C.placeholder(0, 0),
-                C.placeholder(0, 1),
-                C.placeholder(1, 0),
-                C.placeholder(1, 1),
-            ]);
-        });
-
-        test('FULL widget produces 8 placeholders in 2x4 grid', () => {
-            const widget: C.Located = { id: 'x', position: C.pos(0, 0), size: pb.WidgetSize.FULL };
-            const result = explodeWidgetIntoAtoms(widget);
-
-            expect(result).toEqual([
-                C.placeholder(0, 0),
-                C.placeholder(0, 1),
-                C.placeholder(0, 2),
-                C.placeholder(0, 3),
-                C.placeholder(1, 0),
-                C.placeholder(1, 1),
-                C.placeholder(1, 2),
-                C.placeholder(1, 3),
-            ]);
-        });
-
-        test('works with different positions', () => {
-            const widget: C.Located = { id: 'x', position: C.pos(1, 2), size: pb.WidgetSize.LARGE };
-            const result = explodeWidgetIntoAtoms(widget);
-
-            expect(result).toEqual([
-                C.placeholder(1, 2),
-                C.placeholder(1, 3),
-                C.placeholder(2, 2),
-                C.placeholder(2, 3),
-            ]);
-        });
-    });
-
-    describe('handles edge cases', () => {
-        test('throws error for UNSPECIFIED size', () => {
-            const widget: C.Located = { id: 'x', position: C.pos(0, 0), size: pb.WidgetSize.UNSPECIFIED };
-            expect(() => explodeWidgetIntoAtoms(widget)).toThrow('invalid size');
-        });
-        test('requires position to be defined', () => {
-            const widget = { position: null, size: pb.WidgetSize.SMALL };
-
-            // @ts-expect-error: Intentional error to be caught: C.position is required
-            expect(() => explodeWidgetIntoAtoms(widget)).toThrow('position is required');
         });
     });
 });
@@ -1441,17 +1348,6 @@ describe('params form errors', () => {
             const local = formErrors({ fields: { count: ['Must be a number'] } });
             const previous = formErrors({ fields: { retired: ['Unknown setting!'] } });
             expect(unplacedErrors(withLocalErrors(local, previous), manifest)).toEqual(['Unknown setting!']);
-        });
-
-        test('a new size clears the violations on the request and keeps the fields', () => {
-            const form = formErrors({
-                status: 'Invalid params',
-                global: ['Unsupported size'],
-                fields: { count: ['Must be a number'] },
-            });
-            const cleared = clearGlobalErrors(form);
-            expect(cleared?.status).toBeUndefined();
-            expect(cleared).toEqual({ global: [], fields: { count: ['Must be a number'] } });
         });
 
         test("rebinding a slot clears that slot's violation and the status", () => {

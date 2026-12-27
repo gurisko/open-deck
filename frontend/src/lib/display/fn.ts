@@ -39,7 +39,7 @@ import {
 import { itemKind, parseFormifiedValue, type ParseFailure } from '@/components/ParamField/parse';
 
 import * as C from './const';
-import type { WidgetOrPlaceholder, WidgetsOccupandyMap, WidgetsWithPlaceholders } from './const';
+import type { WidgetsOccupandyMap } from './const';
 
 export function runningWidgetLimitErrorMessage(intl: IntlShape, error: unknown): null | string {
     if (ConnectError.from(error).code !== Code.ResourceExhausted) return null;
@@ -65,12 +65,7 @@ export function explainTimeout(intl: IntlShape, error: unknown): unknown {
     return new ConnectError(message, Code.DeadlineExceeded);
 }
 
-/**
- * To allow the user to:
- *  - add new widgets where there are none
- *  - move existing widget to an empty space
- * we have inject placeholders into the widgets array.
- */
+/** Which cells of the scene grid the widgets cover. */
 export function mapOccupiedSlots<T extends C.Located>(input: T[]): WidgetsOccupandyMap {
     const res = cloneDeep(C.EMPTY_WIDGETS_OCCUPANDY_MAP) as WidgetsOccupandyMap;
 
@@ -112,30 +107,6 @@ export function mapOccupiedSlots<T extends C.Located>(input: T[]): WidgetsOccupa
     });
 
     return res;
-}
-
-export function injectPlaceholdersToUnoccupiedSlots(input: pb.Widget[]): WidgetsWithPlaceholders {
-    const res: WidgetsWithPlaceholders = [...input];
-
-    const map = mapOccupiedSlots(input);
-    map.forEach((row: boolean[], rowInd: number) => {
-        row.forEach((occupied: boolean, colInd: number) => {
-            if (occupied) return;
-            res.push(C.placeholder(rowInd, colInd));
-        });
-    });
-
-    return res;
-}
-
-/**
- * Placeholder are just our local presentational utility that backend does not care about.
- * This means that we have to get rid of them before sending widgets to the backend.
- */
-export function removePlaceholders(input: WidgetsWithPlaceholders): pb.Widget[] {
-    return input.filter((x: WidgetOrPlaceholder): x is pb.Widget => {
-        return !('placeholder' in x) || x.placeholder === false;
-    });
 }
 
 export function fitsRightDown(map: WidgetsOccupandyMap, position: pb.WidgetPosition, size: C.Size): C.MaybePosition {
@@ -251,55 +222,6 @@ export function getWidgetInsertionSlot(pool: C.Located[], widget: C.Located): nu
     //  ↙ left-down
     //  ↖ left-up
     return fitsAround(map, pos, size);
-}
-
-/**
- * Take a widget of given position and size
- * and produce a list of placeholder widgets
- * of SMALL size that cover the same area.
- */
-export function explodeWidgetIntoAtoms({ position, size }: C.Located): C.WidgetPlaceholder[] {
-    invariant(position, 'position is required');
-    const { row, col } = position;
-
-    switch (size) {
-        case pb.WidgetSize.UNSPECIFIED:
-            throw new Error('invalid size');
-
-        // 1×1
-        case pb.WidgetSize.SMALL:
-            return [C.placeholder(row, col)];
-
-        // 1×2
-        case pb.WidgetSize.MEDIUM:
-            return [C.placeholder(row, col), C.placeholder(row, col + 1)];
-
-        // 2×2
-        case pb.WidgetSize.LARGE:
-            return [
-                // Top
-                C.placeholder(row, col),
-                C.placeholder(row, col + 1),
-                // Bottom
-                C.placeholder(row + 1, col),
-                C.placeholder(row + 1, col + 1),
-            ];
-
-        // 2×4
-        case pb.WidgetSize.FULL:
-            return [
-                // Top
-                C.placeholder(row, col),
-                C.placeholder(row, col + 1),
-                C.placeholder(row, col + 2),
-                C.placeholder(row, col + 3),
-                // Bottom
-                C.placeholder(row + 1, col),
-                C.placeholder(row + 1, col + 1),
-                C.placeholder(row + 1, col + 2),
-                C.placeholder(row + 1, col + 3),
-            ];
-    }
 }
 
 /**
@@ -431,15 +353,6 @@ export function withLocalErrors(local: ParamsFormErrors, previous: null | Params
         items: { ...previous?.items, ...faults(local.items) },
         credentials: previous?.credentials,
     };
-}
-
-/**
- * After a new size, what the device said beyond the fields is stale,
- * such as its refusal of the old size.
- * The next write reports afresh.
- */
-export function clearGlobalErrors(errors: null | ParamsFormErrors): null | ParamsFormErrors {
-    return errors && { ...errors, status: undefined, global: [] };
 }
 
 /** Rebinding a slot answers its violation, as editing a field answers that field's. */

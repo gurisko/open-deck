@@ -80,7 +80,5 @@ export const URLS = {
     external: {
         academy: 'https://academy.braiins.com/',
         bmcMainRepository: 'https://github.com/BraiinsForge/bmc-main',
-        pool: { accessProfiles: 'https://pool.braiins.com/settings/access' },
-        widgetsDirectory: 'https://braiins.com/hardware/braiins-deck-widgets',
     },
 } as const;

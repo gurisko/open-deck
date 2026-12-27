@@ -20,7 +20,7 @@
 // the grant above.
 
 import type { Meta } from '@storybook/react';
-import { WidgetCombined, WifiSignalStrength } from './index';
+import { WifiSignalStrength } from './index';
 
 export default {
     title: 'components/Icons',
@@ -46,9 +46,6 @@ export function Icons() {
                 <WifiSignalStrength size={64} state="low" />
                 <WifiSignalStrength size={64} state="offline" />
                 <WifiSignalStrength size={64} state="scanning" />
-            </Row>
-            <Row>
-                <WidgetCombined size={64} />
             </Row>
         </Column>
     );

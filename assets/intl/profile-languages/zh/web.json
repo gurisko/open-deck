@@ -508,10 +508,6 @@
     "translation": "添加小组件",
     "description": "Link on the page of a widget that is not installed, to the widget catalog"
   },
-  "8GOiJst7oC": {
-    "source": "Combined Scene",
-    "translation": "组合场景"
-  },
   "8KdPmeHGkx": {
     "source": "We couldn't find the page or file you're looking for.",
     "translation": "找不到您要访问的页面或文件。"
@@ -815,11 +811,6 @@
     "source": "Snooze",
     "translation": "贪睡",
     "description": "Heading above whether and how an alarm can be snoozed, put off for a few minutes"
-  },
-  "EXPh3I0MA0": {
-    "source": "Copy to clipboard",
-    "translation": "复制到剪贴板",
-    "description": "Tooltip and screen-reader name of a button copying a value"
   },
   "EiR1CVM/OB": {
     "source": "Large",
@@ -1757,11 +1748,6 @@
     "source": "The Deck restarts to finish, and is unavailable for a few minutes.",
     "translation": "Deck 将重启以完成更新，几分钟内无法使用。",
     "description": "Confirmation before a system update that restarts the Deck"
-  },
-  "VgRqDfT2QO": {
-    "source": "Copied!",
-    "translation": "已复制！",
-    "description": "Tooltip shown briefly after a value was copied to the clipboard"
   },
   "VhwHEFfJG3": {
     "source": "{count, plural, one {{count} widget update waits for a system update} other {{count} widget updates wait for a system update}}",

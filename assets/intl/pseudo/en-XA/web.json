@@ -508,10 +508,6 @@
     "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ]",
     "description": "Link on the page of a widget that is not installed, to the widget catalog"
   },
-  "8GOiJst7oC": {
-    "source": "Combined Scene",
-    "translation": "[Ƈǿǿḿƀīƞḗḗḓ Şƈḗḗƞḗḗ]"
-  },
   "8KdPmeHGkx": {
     "source": "We couldn't find the page or file you're looking for.",
     "translation": "[Ẇḗḗ ƈǿǿŭŭŀḓƞ'ŧ ƒīƞḓ ŧħḗḗ ƥȧȧɠḗḗ ǿǿř ƒīŀḗḗ ẏǿǿŭŭ'řḗḗ ŀǿǿǿǿķīƞɠ ƒǿǿř.]"
@@ -815,11 +811,6 @@
     "source": "Snooze",
     "translation": "[Şƞǿǿǿǿẑḗḗ]",
     "description": "Heading above whether and how an alarm can be snoozed, put off for a few minutes"
-  },
-  "EXPh3I0MA0": {
-    "source": "Copy to clipboard",
-    "translation": "[Ƈǿǿƥẏ ŧǿǿ ƈŀīƥƀǿǿȧȧřḓ]",
-    "description": "Tooltip and screen-reader name of a button copying a value"
   },
   "EiR1CVM/OB": {
     "source": "Large",
@@ -1757,11 +1748,6 @@
     "source": "The Deck restarts to finish, and is unavailable for a few minutes.",
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ řḗḗşŧȧȧřŧş ŧǿǿ ƒīƞīşħ, ȧȧƞḓ īş ŭŭƞȧȧṽȧȧīŀȧȧƀŀḗḗ ƒǿǿř ȧȧ ƒḗḗẇ ḿīƞŭŭŧḗḗş.]",
     "description": "Confirmation before a system update that restarts the Deck"
-  },
-  "VgRqDfT2QO": {
-    "source": "Copied!",
-    "translation": "[Ƈǿǿƥīḗḗḓ!]",
-    "description": "Tooltip shown briefly after a value was copied to the clipboard"
   },
   "VhwHEFfJG3": {
     "source": "{count, plural, one {{count} widget update waits for a system update} other {{count} widget updates wait for a system update}}",

@@ -27,7 +27,6 @@ import { Button as BaseComponent } from '@carbon/react';
 import { InlineLoading } from '../InlineLoading';
 import type { ButtonBaseProps } from '@carbon/react/es/components/Button/Button';
 import { ARIA } from '@/components/constants';
-import { Tooltip, type TooltipProps } from '@/components/Tooltip';
 
 // Styles
 import cn from 'clsx';
@@ -147,11 +146,3 @@ function ButtonComponent(props: ButtonProps & { innerRef: Ref<HTMLButtonElement>
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>((p, r) => {
     return <ButtonComponent {...p} innerRef={r} />;
 });
-
-export interface ButtonWithTooltipProps extends Omit<ButtonProps, 'tooltipPosition' | 'tooltipAlignment' | 'title'> {
-    tooltipProps: Omit<TooltipProps, 'render'>;
-}
-export function ButtonWithTooltip(props: ButtonWithTooltipProps) {
-    const { tooltipProps, ...rest } = props;
-    return <Tooltip {...tooltipProps} render={ref => <Button {...rest} ref={ref} title="" />} />;
-}

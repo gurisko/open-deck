@@ -18,17 +18,8 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import { type ComponentType, type DependencyList, type FormHTMLAttributes, type Ref, useMemo } from 'react';
+import { type DependencyList, type FormHTMLAttributes, type Ref, useMemo } from 'react';
 import { blockEvent } from '@/lib/react';
-
-export type iForm<SubmitData = void> = {
-    saving?: boolean;
-    disabled?: boolean;
-
-    onSubmit: SubmitData extends void ? () => void : (data: SubmitData) => void;
-    submitDisabled?: boolean;
-    error?: null | string;
-};
 
 export type iField<T, ErrorType = string | ReactElement, ExtraProps extends Rec = Rec> = ExtraProps & {
     value: null | T;
@@ -36,26 +27,6 @@ export type iField<T, ErrorType = string | ReactElement, ExtraProps extends Rec 
     onChange?(value: T): void;
     disabled?: boolean;
 };
-
-export interface iFieldEnumOption<T> {
-    value: T;
-    label: string;
-    icon?: ComponentType<{ className?: string }>;
-    preview?: string;
-}
-export interface iFieldEnum<T> extends iField<T> {
-    options: Array<iFieldEnumOption<T>>;
-}
-export interface iFieldNumber<T extends number> extends iField<T> {
-    min?: T;
-    max?: T;
-    step?: T;
-}
-
-export function isDisabled(form: Partial<iForm>, field?: iField<any>): boolean {
-    if (field?.disabled === true) return true;
-    return !!form.saving || !!form.disabled;
-}
 
 export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
     $ref?: Ref<HTMLFormElement>;
