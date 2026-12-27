@@ -3,7 +3,8 @@
 
 .root {
     display: flex;
-    align-items: center;
+    // Top-aligned, so a subtitle adds height below the title rather than lifting it.
+    align-items: flex-start;
     gap: mini-units(1);
     min-height: mini-units(7);
     margin-block-end: mini-units(2);
@@ -16,6 +17,7 @@
     justify-content: center;
     width: mini-units(6);
     height: mini-units(6);
+    margin-block-start: mini-units(0.5);
     margin-inline-start: mini-units(-1.5);
     color: $text-primary;
 
@@ -30,6 +32,9 @@
 
 .title {
     composes: heading-04 from 'styles/carbon/typography.scss';
+    display: flex;
+    align-items: center;
+    min-height: mini-units(7);
     overflow-wrap: anywhere;
 }
 
@@ -37,11 +42,13 @@
     display: flex;
     flex: none;
     gap: mini-units(1);
+    margin-block-start: mini-units(0.5);
     margin-inline-start: auto;
 }
 
 .subtitle {
     composes: body-short-01 from 'styles/carbon/typography.scss';
+    margin-block-start: mini-units(-1);
     color: $text-secondary;
     overflow-wrap: anywhere;
 }

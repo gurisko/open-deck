@@ -3,7 +3,7 @@
 
 .root {
     position: sticky;
-    inset-block-end: calc(#{$layout-nav-height} + env(safe-area-inset-bottom));
+    inset-block-end: calc(#{$layout-nav-height} + #{$layout-nav-border-width} + env(safe-area-inset-bottom));
     z-index: z('footer');
     display: flex;
     gap: mini-units(1);

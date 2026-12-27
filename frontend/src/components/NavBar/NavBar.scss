@@ -10,7 +10,7 @@
     padding-block-end: env(safe-area-inset-bottom);
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     background-color: $layer-01;
-    border-block-start: 1px solid $border-subtle;
+    border-block-start: $layout-nav-border-width solid $border-subtle;
 
     @include layout-rail {
         inset-block: 0;
@@ -18,7 +18,7 @@
         width: $layout-menubar-collapsed-width;
         padding: mini-units(3) 0;
         border-block-start: none;
-        border-inline-end: 1px solid $border-subtle;
+        border-inline-end: $layout-nav-border-width solid $border-subtle;
     }
 }
 

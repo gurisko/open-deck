@@ -7,6 +7,12 @@
     gap: mini-units(1.5);
 }
 
+// Carbon's reset sizes every `p` itself, which inheritance from the section would lose to.
+.root > p {
+    font: inherit;
+    letter-spacing: inherit;
+}
+
 .heading {
     composes: heading-02 from 'styles/carbon/typography.scss';
 }
