@@ -20,12 +20,13 @@
 // the grant above.
 
 @use 'styles/carbon' as *;
+@use 'styles/var/design' as *;
 
 .form {
     composes: inline vertical from 'styles/layout.scss';
     text-align: start;
     inline-size: 100%;
-    gap: mini-units(3);
+    gap: $layout-field-gap;
 }
 
 .configHelp {

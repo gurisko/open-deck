@@ -109,3 +109,21 @@ test('takes any minute of the hour', () => {
 
     expect(onChange).toHaveBeenCalledWith('07:59');
 });
+
+test('a refused time describes the field', () => {
+    render(
+        <IntlProvider locale="en">
+            <TimeOfDayField
+                id="t"
+                labelText="Time"
+                value="07:00"
+                format={pb.TimeFormat.TIME_FORMAT_24_HOUR}
+                language="en-US"
+                invalidText="Not a time!"
+                onChange={() => undefined}
+            />
+        </IntlProvider>,
+    );
+
+    expect(screen.getByRole('group', { name: 'Time', description: 'Not a time!' })).toBeTruthy();
+});

@@ -1,32 +1,12 @@
 @use 'styles/carbon' as *;
 
-.root {
-    display: flex;
-    flex-direction: column;
-    gap: mini-units(1);
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-.legend {
-    composes: label-01 from 'styles/carbon/typography.scss';
-    margin-block-end: mini-units(1);
-    color: $text-secondary;
-}
-
 .lists {
     display: flex;
+    align-self: stretch;
     gap: mini-units(1);
 }
 
 .list {
     flex: 1 1 0;
     min-inline-size: 0;
-}
-
-.error {
-    composes: helper-text-01 from 'styles/carbon/typography.scss';
-    color: $text-error;
 }

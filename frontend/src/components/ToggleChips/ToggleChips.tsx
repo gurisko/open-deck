@@ -1,3 +1,5 @@
+import { CarbonFormField } from '../CarbonFormField';
+
 import css from './ToggleChips.scss';
 
 export interface ToggleChip<T extends string | number> {
@@ -23,8 +25,7 @@ export function ToggleChips<T extends string | number>({ legendText, items, valu
     };
 
     return (
-        <fieldset className={css.root}>
-            <legend className={css.legend} children={legendText} />
+        <CarbonFormField group labelText={legendText}>
             <div className={css.chips}>
                 {items.map(item => (
                     <button
@@ -38,6 +39,6 @@ export function ToggleChips<T extends string | number>({ legendText, items, valu
                     />
                 ))}
             </div>
-        </fieldset>
+        </CarbonFormField>
     );
 }

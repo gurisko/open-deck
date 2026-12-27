@@ -3,6 +3,7 @@ import { Select, SelectItem } from '@carbon/react';
 
 import { dayPeriods, parseTimeOfDay, timeOfDayValue } from '@/lib/time';
 import * as pb from '@/proto';
+import { CarbonFormField } from '../CarbonFormField';
 
 import css from './TimeOfDayField.scss';
 
@@ -34,13 +35,11 @@ export function TimeOfDayField({ id, labelText, value, onChange, format, languag
     const padded = new Intl.NumberFormat(language, { minimumIntegerDigits: 2 });
     const plain = new Intl.NumberFormat(language);
     const [am, pm] = dayPeriods(language);
-    const errorId = `${id}-error`;
 
     const set = (nextHour: number, nextMinute: number) => onChange(timeOfDayValue(nextHour, nextMinute));
 
     return (
-        <fieldset className={css.root} aria-describedby={invalidText ? errorId : undefined}>
-            <legend className={css.legend} children={labelText} />
+        <CarbonFormField group labelText={labelText} error={invalidText || null}>
             <div className={css.lists}>
                 <Select
                     id={`${id}-hour`}
@@ -95,7 +94,6 @@ export function TimeOfDayField({ id, labelText, value, onChange, format, languag
                     </Select>
                 ) : null}
             </div>
-            {invalidText ? <div id={errorId} className={css.error} children={invalidText} /> : null}
-        </fieldset>
+        </CarbonFormField>
     );
 }

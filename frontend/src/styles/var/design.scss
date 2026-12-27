@@ -18,9 +18,14 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
+@use 'styles/carbon' as *;
+
 $layout-statusbar-height: 25px;
 $layout-nav-height: 56px;
 $layout-nav-border-width: 1px;
+
+// Between a form's fields, and between a section's heading and blocks.
+$layout-field-gap: mini-units(2);
 
 $layout-menubar-collapsed-width: 85px;
 $layout-menubar-expanded-width: 300px;
