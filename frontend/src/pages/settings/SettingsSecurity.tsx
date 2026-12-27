@@ -1,16 +1,15 @@
 import { useContext, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { useNavigate } from 'react-router';
 import { TrashCan } from '@carbon/icons-react';
 
-import { Button, InlineNotification, InlineNotificationsGroup, PasswordInput, SaveBar, Section } from '@/components';
-import { URLS } from '@/constants';
+import { Button, InlineNotification, PasswordInput, Section } from '@/components';
 import AppContext from '@/context';
 import { useLeaveGuard } from '@/lib/react/hooks';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { store, useStore } from '@/store';
 import { usePageTitles } from '../titles';
+import { SettingsForm } from './form';
 import { SettingsPage } from './SettingsPage';
 
 interface Values {
@@ -57,7 +56,6 @@ export default function SettingsSecurity() {
 
 function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
     const { formatMessage } = useIntl();
-    const navigate = useNavigate();
     const { confirm } = useContext(AppContext);
     const [values, setValues] = useState(EMPTY);
     const [errors, setErrors] = useState(NO_ERRORS);
@@ -210,7 +208,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
     );
 
     return (
-        <>
+        <SettingsForm form={{ dirty, saving, refusal: errors.global, save }}>
             <Section
                 title={
                     hasPassword
@@ -265,11 +263,6 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
                     'new-password',
                 )}
             </Section>
-            <InlineNotificationsGroup
-                items={errors.global.map(title => ({ title, lowContrast: true }))}
-                kind="error"
-                stretch
-            />
             {hasPassword ? (
                 <Section
                     actions={
@@ -294,12 +287,6 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
                     }
                 />
             ) : null}
-            <SaveBar
-                onSave={() => void save()}
-                onCancel={() => void navigate(URLS.pages.settings.index)}
-                saveDisabled={!dirty}
-                saving={saving}
-            />
-        </>
+        </SettingsForm>
     );
 }

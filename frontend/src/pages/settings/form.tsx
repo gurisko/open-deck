@@ -146,15 +146,18 @@ export function useSettingsForm<V extends object>(
     };
 }
 
-export interface SettingsFormProps<V> {
-    form: SettingsFormState<V>;
+/** What the Save bar needs of a form, which a page keeping its own state can give too. */
+export type SettingsFormBar = Pick<SettingsFormState<unknown>, 'dirty' | 'saving' | 'refusal' | 'save'>;
+
+export interface SettingsFormProps {
+    form: SettingsFormBar;
     children: ReactNode;
     // A value the page itself refuses, shown under its field.
     invalid?: boolean;
 }
 
 /** A settings page's fields, then why the device refused them, then the Save bar. */
-export function SettingsForm<V>({ form, children, invalid }: SettingsFormProps<V>) {
+export function SettingsForm({ form, children, invalid }: SettingsFormProps) {
     const navigate = useNavigate();
     return (
         <>

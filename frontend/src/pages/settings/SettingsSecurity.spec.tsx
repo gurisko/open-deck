@@ -123,6 +123,20 @@ describe('the security settings of a Deck with a password', () => {
         expect(screen.getByLabelText('Current password').getAttribute('aria-invalid')).toBe('true');
     });
 
+    test('a refusal naming no field shows after every section, above the Save bar', async () => {
+        const { device } = await setup(true);
+        device.refuse = proto.lostConnection();
+
+        type('Current password', 'old');
+        type('New password', 'new');
+        type('Repeat the new password', 'new');
+        save();
+
+        const notice = await screen.findByRole('alert');
+        const removal = screen.getByRole('button', { name: 'Remove the password' });
+        expect(removal.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
     test('remove the password once the current one is entered and it is confirmed', async () => {
         const { device, confirm } = await setup(true);
 
