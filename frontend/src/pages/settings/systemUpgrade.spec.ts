@@ -28,7 +28,10 @@ const firmwareOffer = pb.create(pb.CheckForUpgradeResponseSchema, {
     firmware: { version: '26.07' },
 });
 
-const timings = { pollMs: 1, restartTimeoutMs: 60, packageReconcileMs: 30 };
+// Long enough that a restart a test expects lands inside it however loaded the run;
+// a test that waits a window out shortens it.
+const timings = { pollMs: 1, restartTimeoutMs: 5_000, packageReconcileMs: 5_000 };
+const ELAPSED_MS = 30;
 
 /** A device whose server instance changes after `restartAfter` reads, never when `null`. */
 function device(stream: () => AsyncGenerator<Progress>, restartAfter: null | number = null) {
@@ -45,10 +48,14 @@ function device(stream: () => AsyncGenerator<Progress>, restartAfter: null | num
     });
 }
 
-function run(offer: pb.CheckForUpgradeResponse, signal = new AbortController().signal) {
+function run(
+    offer: pb.CheckForUpgradeResponse,
+    signal = new AbortController().signal,
+    windows: Partial<typeof timings> = {},
+) {
     const views: RunView[] = [];
     const reload = rstest.fn();
-    const outcome = runSystemUpgrade(offer, signal, view => views.push(view), { ...timings, reload });
+    const outcome = runSystemUpgrade(offer, signal, view => views.push(view), { ...timings, ...windows, reload });
     return { views, reload, outcome };
 }
 
@@ -71,7 +78,7 @@ describe('a system upgrade', () => {
             yield finished;
         });
 
-        const { views, reload, outcome } = run(packageOffer);
+        const { views, reload, outcome } = run(packageOffer, undefined, { packageReconcileMs: ELAPSED_MS });
 
         expect([await outcome, reload.mock.calls.length]).toEqual(['packages-updated', 0]);
         expect(views.at(-1)).toMatchObject({ kind: 'upgrading', progress: { finalizing: true } });
@@ -114,7 +121,7 @@ describe('a system upgrade', () => {
             yield fwPhase(pb.FirmwareUpgradePhase.APPLYING);
         });
 
-        const { outcome } = run(firmwareOffer);
+        const { outcome } = run(firmwareOffer, undefined, { restartTimeoutMs: ELAPSED_MS });
 
         expect(await outcome).toBe('did-not-return');
     });
