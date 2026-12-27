@@ -46,7 +46,8 @@ pub use file::{
 };
 
 pub use validate::{
-    Bound, MissingValues, UnreadableValue, Violation, ViolationKind, validate_values,
+    Bound, MissingValues, UnreadableValue, Violation, ViolationKind, lacks_required_value,
+    validate_values,
 };
 #[cfg(feature = "test-support")]
 pub use validate::{BoundDiscriminants, UnreadableValueDiscriminants, ViolationKindDiscriminants};
