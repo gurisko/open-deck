@@ -11,6 +11,7 @@ import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { useStore } from '@/store';
 import { usePageTitles } from '../titles';
+import { pageAfterAdding } from './afterAdd';
 import { CapacityWarning } from './CapacityWarning';
 import { atCapacity, type Running, SIZES_BESIDE_OTHERS, useSceneWrites } from './scenes';
 import { WidgetPicker } from './WidgetPicker';
@@ -160,7 +161,7 @@ function PickLayout({ manifest, name, layouts, full }: PickLayoutProps) {
                     { widget: name },
                 ),
             );
-            void navigate(URLS.pages.scenes.detail(sceneId), { replace: true });
+            void navigate(await pageAfterAdding(sceneId), { replace: true });
         } catch ($) {
             setAdding(false);
             setRefusal(

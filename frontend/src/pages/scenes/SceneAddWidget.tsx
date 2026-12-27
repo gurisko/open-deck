@@ -13,6 +13,7 @@ import { cellOfPosition, sceneLabel, sceneWidgets, widgetSizeName } from '@/lib/
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { usePageTitles } from '../titles';
+import { pageAfterAdding } from './afterAdd';
 import { SceneMissing } from './SceneDetail';
 import { SIZES_BESIDE_OTHERS, useSceneWrites } from './scenes';
 import { WidgetPicker } from './WidgetPicker';
@@ -191,7 +192,7 @@ function PickSize({ scene, cell, manifest, name, sizes }: PickSizeProps) {
         setRefusal(null);
         const position = fn.getWidgetInsertionSlot(sceneWidgets(scene), { id: '', size, position: cell }) ?? cell;
         try {
-            await write(options =>
+            const { value: widgetId } = await write(options =>
                 pb.rpc.scenes.addWidget(
                     {
                         sceneId: scene.id,
@@ -211,7 +212,7 @@ function PickSize({ scene, cell, manifest, name, sizes }: PickSizeProps) {
                     { widget: name },
                 ),
             );
-            void navigate(URLS.pages.scenes.detail(scene.id), { replace: true });
+            void navigate(await pageAfterAdding(scene.id, widgetId), { replace: true });
         } catch ($) {
             setAdding(false);
             setRefusal(

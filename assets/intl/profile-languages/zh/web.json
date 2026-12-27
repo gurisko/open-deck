@@ -2662,6 +2662,11 @@
     "translation": "无法登录。",
     "description": "Login form error when logging in fails, such as with the device unreachable"
   },
+  "nKzSu6hugI": {
+    "source": "That widget is no longer on the Deck.",
+    "translation": "该小组件已不在 Deck 上。",
+    "description": "Notice after a phone scanned the QR code the Deck showed for a widget that needed a setting, when no scene shows that widget any more"
+  },
   "nRcPOLhC3o": {
     "source": "Accounts not loaded",
     "translation": "账户未加载"
@@ -3324,6 +3329,11 @@
     "source": "Reset to factory settings",
     "translation": "恢复出厂设置",
     "description": "Button resetting the Deck to its factory settings, after a confirmation"
+  },
+  "zUwQqUb/yX": {
+    "source": "The widget could not be found",
+    "translation": "找不到该小组件",
+    "description": "Notice after a phone scanned the QR code the Deck showed for a widget that needed a setting, when the device did not answer"
   },
   "zbqAmKfC/1": {
     "source": "Your changes will be lost.",

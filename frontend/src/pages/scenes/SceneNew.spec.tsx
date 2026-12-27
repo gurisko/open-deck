@@ -8,9 +8,12 @@ import { mocks } from '@/proto/transport';
 import { store } from '@/store';
 import {
     CLOCK_UID,
+    combinedScene,
+    fullscreenScene,
     installedList,
     installedWidget,
     Landed,
+    placedWidget,
     registerMocks,
     renderAt,
     WEATHER_UID,
@@ -31,9 +34,11 @@ const manifest = (uid: string, name: string, supportedSizes: pb.WidgetSize[], su
 interface Setup {
     refuseWidget?: Error;
     running?: number;
+    // Whether the widget the new scene shows waits for a setting.
+    needsSetup?: boolean;
 }
 
-function setup({ refuseWidget, running = 1 }: Setup = {}) {
+function setup({ refuseWidget, running = 1, needsSetup = false }: Setup = {}) {
     const device = {
         fullscreen: [] as pb.AddFullscreenSceneRequest[],
         combined: 0,
@@ -84,6 +89,18 @@ function setup({ refuseWidget, running = 1 }: Setup = {}) {
             device.removed.push(req.value);
             return {};
         },
+        getScene: ({ req }) => {
+            const widget = pb.create(pb.WidgetSchema, {
+                ...placedWidget(req.value === 'new-full' ? 'w-full' : 'w1', WEATHER_UID),
+                needsSetup,
+            });
+            return {
+                scene:
+                    req.value === 'new-full' ? fullscreenScene(req.value, widget) : combinedScene(req.value, [widget]),
+                runningWidgetCount: running,
+                maxRunningWidgetCount: 6,
+            };
+        },
     });
     return device;
 }
@@ -92,6 +109,7 @@ const routes = [
     { path: '/scenes/new', Component: SceneNew },
     { path: '/scenes/:id', Component: Landed },
     { path: '/widgets/add', Component: Landed },
+    { path: '/widgets/:uid/instances/:widgetId', Component: Landed },
 ];
 
 test('offers the installed widgets, each leading on to its layout', async () => {
@@ -165,4 +183,19 @@ test('cannot add at the running-widget limit', async () => {
     setup({ running: 6 });
     renderAt(`/scenes/new?widget=${WEATHER_UID}`, routes);
     expect((await screen.findByRole('button', { name: 'Add scene' })).hasAttribute('disabled')).toBe(true);
+});
+
+test('opens the settings of a widget that waits for one, once its scene is added', async () => {
+    setup({ needsSetup: true });
+    renderAt(`/scenes/new?widget=${WEATHER_UID}`, routes);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add scene' }));
+    expect(await screen.findByText(`at /widgets/${WEATHER_UID}/instances/w-full`)).toBeTruthy();
+});
+
+test('opens the settings of a widget that waits for one, once it is added beside others', async () => {
+    setup({ needsSetup: true });
+    renderAt(`/scenes/new?widget=${WEATHER_UID}`, routes);
+    fireEvent.click(await screen.findByRole('radio', { name: /^Beside other widgets/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add scene' }));
+    expect(await screen.findByText(`at /widgets/${WEATHER_UID}/instances/w1`)).toBeTruthy();
 });

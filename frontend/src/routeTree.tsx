@@ -34,6 +34,7 @@ import PageWidget from './pages/widgets/WidgetDetail';
 import PageWidgetInstallFile from './pages/widgets/WidgetInstallFile';
 import PageWidgetInstance from './pages/widgets/WidgetInstance';
 import PageWidgets from './pages/widgets/WidgetList';
+import { setupLinkRoute } from './pages/widgets/WidgetSetupLink';
 import { legacyRedirects } from './pages/redirects';
 
 export const routes: RouteObject[] = [
@@ -58,6 +59,7 @@ export const routes: RouteObject[] = [
                     { path: 'widgets/add/file', Component: PageWidgetInstallFile },
                     { path: 'widgets/:uid', Component: PageWidget },
                     { path: 'widgets/:uid/instances/:widgetId', Component: PageWidgetInstance },
+                    setupLinkRoute,
 
                     { path: 'scenes', Component: PageScenes },
                     { path: 'scenes/new', Component: PageSceneNew },
