@@ -16,7 +16,7 @@
         inset-block: 0;
         inset-inline-end: auto;
         width: $layout-menubar-collapsed-width;
-        padding: mini-units(2) 0;
+        padding: mini-units(3) 0;
         border-block-start: none;
         border-inline-end: 1px solid $border-subtle;
     }
@@ -55,10 +55,10 @@
 
     &[aria-current] {
         color: $text-primary;
-        box-shadow: inset 0 2px 0 $interactive;
+        box-shadow: inset 0 $spacing-01 0 $interactive;
 
         @include layout-rail {
-            box-shadow: inset 2px 0 0 $interactive;
+            box-shadow: inset $spacing-01 0 0 $interactive;
         }
     }
 }

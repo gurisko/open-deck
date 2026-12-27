@@ -19,7 +19,7 @@
 // the grant above.
 
 $layout-statusbar-height: 25px;
-$layout-nav-height: 55px;
+$layout-nav-height: 56px;
 
 $layout-menubar-collapsed-width: 85px;
 $layout-menubar-expanded-width: 300px;
@@ -39,7 +39,7 @@ $layout-menubar-expanded-width-mobile: 260px;
 // Narrow content width is then full one without 2 columns on each side (2 * (70 + 30))
 
 $layout-centered-content-width: 1170px;
-$layout-centered-content-width-narrow: 1170px;
+$layout-centered-content-width-narrow: 770px;
 
 // We want to have these to be the same width:
 //  - "exit workspace button"

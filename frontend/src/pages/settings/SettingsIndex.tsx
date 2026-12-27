@@ -40,7 +40,7 @@ export default function SettingsIndex() {
     if (legacyTab) return <Navigate to={URLS.pages.settings.section(legacyTab)} replace />;
 
     return (
-        <Page title={t.settings}>
+        <Page title={t.settings} narrow>
             <LinkList
                 label={formatMessage({
                     defaultMessage: 'Settings sections',

@@ -2,4 +2,9 @@
 
 .root {
     max-width: $layout-centered-content-width;
+    margin-inline: auto;
+}
+
+.narrow {
+    max-width: $layout-centered-content-width-narrow;
 }
