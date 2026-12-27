@@ -63,6 +63,7 @@ describe('route tree', () => {
         ['/scenes/s1', 'Scene'],
         ['/scenes/s1/add?row=1&column=1', 'Add a widget'],
         ['/scenes/s1/widgets/w1', 'Size and place'],
+        ['/alarms', 'Alarms'],
         ['/alarms/new', 'New alarm'],
         ['/alarms/a1', 'Alarm'],
     ])('%s shows the page titled %s', async (path, title) => {
@@ -74,7 +75,6 @@ describe('route tree', () => {
     });
 
     test.each([
-        ['/alarms', 'legacy-alarms'],
         ['/settings/time', 'legacy-settings-time'],
         ['/settings/display', 'legacy-settings-display'],
         ['/settings/sound', 'legacy-settings-sound'],

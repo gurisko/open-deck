@@ -21,10 +21,6 @@
     "source": "Type",
     "translation": "[Ŧẏƥḗḗ]"
   },
-  "+iflmHcgdG": {
-    "source": "Are you sure you want to delete this alarm?",
-    "translation": "[Ȧřḗḗ ẏǿǿŭŭ şŭŭřḗḗ ẏǿǿŭŭ ẇȧȧƞŧ ŧǿǿ ḓḗḗŀḗḗŧḗḗ ŧħīş ȧȧŀȧȧřḿ?]"
-  },
   "+rH3S9XRCM": {
     "source": "No scenes yet",
     "translation": "[Ƞǿǿ şƈḗḗƞḗḗş ẏḗḗŧ]",
@@ -60,10 +56,6 @@
     "source": "Remove",
     "translation": "[Řḗḗḿǿǿṽḗḗ]",
     "description": "Button at the end of a widget’s page removing it from the Deck, after a confirmation"
-  },
-  "/6iExgDC34": {
-    "source": "Invalid time format",
-    "translation": "[Īƞṽȧȧŀīḓ ŧīḿḗḗ ƒǿǿřḿȧȧŧ]"
   },
   "/8eVbWgyJF": {
     "source": "Night mode brightness saved",
@@ -124,15 +116,6 @@
     "source": "WEP Shared",
     "translation": "[ẆḖƤ Şħȧȧřḗḗḓ]"
   },
-  "0VmMVcnpJl": {
-    "source": "Failed to save the alarm!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ȧȧŀȧȧřḿ!]",
-    "description": "Alarm dialog error when saving a new or edited alarm fails, such as with the device unreachable"
-  },
-  "0YiaLrW4UW": {
-    "source": "Sound",
-    "translation": "[Şǿǿŭŭƞḓ]"
-  },
   "0c0UUaaHDa": {
     "source": "Widget",
     "translation": "[Ẇīḓɠḗḗŧ]",
@@ -155,10 +138,6 @@
     "source": "Full screen",
     "translation": "[Ƒŭŭŀŀ şƈřḗḗḗḗƞ]",
     "description": "In the list of scenes: this scene shows one widget on the whole screen"
-  },
-  "0mIjkY4pgU": {
-    "source": "Alarm Sound",
-    "translation": "[Ȧŀȧȧřḿ Şǿǿŭŭƞḓ]"
   },
   "0otzmrvQrQ": {
     "source": "3 snoozes",
@@ -401,11 +380,6 @@
     "source": "Factory reset",
     "translation": "[Ƒȧȧƈŧǿǿřẏ řḗḗşḗḗŧ]"
   },
-  "55vq0z8iCU": {
-    "source": "AM or PM",
-    "translation": "[ȦḾ ǿǿř ƤḾ]",
-    "description": "Screen-reader name of the select picking the half of the day for a 12-hour alarm time; its options read AM and PM"
-  },
   "56Ld4uAyYb": {
     "source": "Change the password used to access device settings.",
     "translation": "[Ƈħȧȧƞɠḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ ŭŭşḗḗḓ ŧǿǿ ȧȧƈƈḗḗşş ḓḗḗṽīƈḗḗ şḗḗŧŧīƞɠş.]"
@@ -480,10 +454,6 @@
     "translation": "[Ƒřǿǿḿ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ]",
     "description": "Heading above the widgets the online catalog offers to install"
   },
-  "6k7YW7/BgE": {
-    "source": "Snooze Limit",
-    "translation": "[Şƞǿǿǿǿẑḗḗ Ŀīḿīŧ]"
-  },
   "6pFt8xDblI": {
     "source": "Timezone changed",
     "translation": "[Ŧīḿḗḗẑǿǿƞḗḗ ƈħȧȧƞɠḗḗḓ]"
@@ -491,14 +461,6 @@
   "6zRFuL43iT": {
     "source": "No {type} account exists yet — <a>add one in Accounts</a>.",
     "translation": "[Ƞǿǿ {type} ȧȧƈƈǿǿŭŭƞŧ ḗḗẋīşŧş ẏḗḗŧ — <a>ȧȧḓḓ ǿǿƞḗḗ īƞ Ȧƈƈǿǿŭŭƞŧş</a>.]"
-  },
-  "70xp2mezFn": {
-    "source": "Invalid state, can't create alarm when create dialog is not open!",
-    "translation": "[Īƞṽȧȧŀīḓ şŧȧȧŧḗḗ, ƈȧȧƞ'ŧ ƈřḗḗȧȧŧḗḗ ȧȧŀȧȧřḿ ẇħḗḗƞ ƈřḗḗȧȧŧḗḗ ḓīȧȧŀǿǿɠ īş ƞǿǿŧ ǿǿƥḗḗƞ!]"
-  },
-  "753yX5necH": {
-    "source": "Label",
-    "translation": "[Ŀȧȧƀḗḗŀ]"
   },
   "7f1KzpIiBH": {
     "source": "{widget} to {scene}, row {row}, column {column}",
@@ -548,6 +510,11 @@
   "8gpgar5ojS": {
     "source": "12-Hour",
     "translation": "[12-Ħǿǿŭŭř]"
+  },
+  "8haQBZgVek": {
+    "source": "The alarms could not be loaded",
+    "translation": "[Ŧħḗḗ ȧȧŀȧȧřḿş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
+    "description": "Notice in place of the alarms when the device did not list them"
   },
   "8oS68aEAj9": {
     "source": "Password",
@@ -601,10 +568,6 @@
     "source": "Use LED lights for notifications and alerts during Night Mode.",
     "translation": "[Ŭşḗḗ ĿḖḒ ŀīɠħŧş ƒǿǿř ƞǿǿŧīƒīƈȧȧŧīǿǿƞş ȧȧƞḓ ȧȧŀḗḗřŧş ḓŭŭřīƞɠ Ƞīɠħŧ Ḿǿǿḓḗḗ.]"
   },
-  "9qc7BXrqrf": {
-    "source": "Snooze",
-    "translation": "[Şƞǿǿǿǿẑḗḗ]"
-  },
   "9xQNV2zIGD": {
     "source": "It will not ring again.",
     "translation": "[Īŧ ẇīŀŀ ƞǿǿŧ řīƞɠ ȧȧɠȧȧīƞ.]",
@@ -637,10 +600,6 @@
   "AOpaouJV7E": {
     "source": "WPA2",
     "translation": "[ẆƤȦ2]"
-  },
-  "APcOSiy5Je": {
-    "source": "Snooze Duration",
-    "translation": "[Şƞǿǿǿǿẑḗḗ Ḓŭŭřȧȧŧīǿǿƞ]"
   },
   "AVh4O0dT1M": {
     "source": "Alarm deleted.",
@@ -680,11 +639,6 @@
     "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ řḗḗḿǿǿṽḗḗḓ.]",
     "description": "Notice on a widget’s page when removing it failed without saying why"
   },
-  "B1FrXaF8TO": {
-    "source": "Edit Alarm",
-    "translation": "[Ḗḓīŧ Ȧŀȧȧřḿ]",
-    "description": "Alarm dialog title while changing an existing alarm"
-  },
   "BEWOtUHNZT": {
     "source": "Install",
     "translation": "[Īƞşŧȧȧŀŀ]",
@@ -715,10 +669,6 @@
     "source": "Find it in the catalog",
     "translation": "[Ƒīƞḓ īŧ īƞ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ]",
     "description": "Button on the settings page of a placed widget the Deck lacks and the catalog does not list, opening the catalog"
-  },
-  "Bpaoa6Zflc": {
-    "source": "Failed to delete alarm!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ḓḗḗŀḗḗŧḗḗ ȧȧŀȧȧřḿ!]"
   },
   "Bqjjnk5PS7": {
     "source": "Alarm saved.",
@@ -851,6 +801,11 @@
   "Ev6SEFBkdw": {
     "source": "New Password",
     "translation": "[Ƞḗḗẇ Ƥȧȧşşẇǿǿřḓ]"
+  },
+  "Ey6LBKDITM": {
+    "source": "Add an alarm",
+    "translation": "[Ȧḓḓ ȧȧƞ ȧȧŀȧȧřḿ]",
+    "description": "Button at the top of the alarms, opening the page that adds one"
   },
   "F/Yedquj8Z": {
     "source": "To remove your password, please enter your current password.",
@@ -1054,10 +1009,6 @@
     "translation": "[Ŀȧȧƞɠŭŭȧȧɠḗḗ şȧȧṽḗḗḓ; řḗḗŀǿǿȧȧḓ ŧħḗḗ ƥȧȧɠḗḗ ŧǿǿ şḗḗḗḗ īŧ]",
     "description": "Settings error toast when the device saved the new language but the page could not load its translation; the page stays in its current language until reloaded"
   },
-  "I+NzfLjj7o": {
-    "source": "Alarm Name (optional)",
-    "translation": "[Ȧŀȧȧřḿ Ƞȧȧḿḗḗ (ǿǿƥŧīǿǿƞȧȧŀ)]"
-  },
   "I+WcJK3NkS": {
     "source": "This alarm no longer exists",
     "translation": "[Ŧħīş ȧȧŀȧȧřḿ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş]",
@@ -1167,10 +1118,6 @@
     "source": "Fahrenheit",
     "translation": "[Ƒȧȧħřḗḗƞħḗḗīŧ]"
   },
-  "K3r6DQW7h+": {
-    "source": "Delete",
-    "translation": "[Ḓḗḗŀḗḗŧḗḗ]"
-  },
   "K7qas7b/k0": {
     "source": "Move down",
     "translation": "[Ḿǿǿṽḗḗ ḓǿǿẇƞ]",
@@ -1259,11 +1206,6 @@
     "source": "Device Password",
     "translation": "[Ḓḗḗṽīƈḗḗ Ƥȧȧşşẇǿǿřḓ]"
   },
-  "LrDX/iojle": {
-    "source": "Add New Alarm",
-    "translation": "[Ȧḓḓ Ƞḗḗẇ Ȧŀȧȧřḿ]",
-    "description": "Alarm dialog title while creating an alarm"
-  },
   "Lt4OBpG8iT": {
     "source": "Download size:",
     "translation": "[Ḓǿǿẇƞŀǿǿȧȧḓ şīẑḗḗ:]"
@@ -1277,6 +1219,11 @@
     "source": "Move up",
     "translation": "[Ḿǿǿṽḗḗ ŭŭƥ]",
     "description": "Menu item moving a scene one place earlier in the order the Deck shows them"
+  },
+  "M34E9HEDll": {
+    "source": "Alarms",
+    "translation": "[Ȧŀȧȧřḿş]",
+    "description": "Screen-reader name of the list of alarms"
   },
   "M39Wws02MK": {
     "source": "Move {widget} to row {row}, column {column}",
@@ -1338,14 +1285,6 @@
     "source": "Size",
     "translation": "[Şīẑḗḗ]",
     "description": "Label of the choice of how many cells a widget being added to a scene takes"
-  },
-  "NLj70mm7Oj": {
-    "source": "Delete Alarm",
-    "translation": "[Ḓḗḗŀḗḗŧḗḗ Ȧŀȧȧřḿ]"
-  },
-  "NOryR7jM7l": {
-    "source": "Alarm has been successfully toggled.",
-    "translation": "[Ȧŀȧȧřḿ ħȧȧş ƀḗḗḗḗƞ şŭŭƈƈḗḗşşƒŭŭŀŀẏ ŧǿǿɠɠŀḗḗḓ.]"
   },
   "NcrUbfyM7s": {
     "source": "The Deck could not go back to the saved settings.",
@@ -1483,10 +1422,6 @@
     "source": "Security",
     "translation": "[Şḗḗƈŭŭřīŧẏ]"
   },
-  "PzevgpbqT7": {
-    "source": "Alarm has been deleted.",
-    "translation": "[Ȧŀȧȧřḿ ħȧȧş ƀḗḗḗḗƞ ḓḗḗŀḗḗŧḗḗḓ.]"
-  },
   "Q09BJpoEzn": {
     "source": "{name} {version} can now be added to a scene.",
     "translation": "[{name} {version} ƈȧȧƞ ƞǿǿẇ ƀḗḗ ȧȧḓḓḗḗḓ ŧǿǿ ȧȧ şƈḗḗƞḗḗ.]",
@@ -1590,18 +1525,10 @@
     "source": "Night mode time interval saved",
     "translation": "[Ƞīɠħŧ ḿǿǿḓḗḗ ŧīḿḗḗ īƞŧḗḗřṽȧȧŀ şȧȧṽḗḗḓ]"
   },
-  "SP7AGQeYkz": {
-    "source": "Create your first alarm to get started",
-    "translation": "[Ƈřḗḗȧȧŧḗḗ ẏǿǿŭŭř ƒīřşŧ ȧȧŀȧȧřḿ ŧǿǿ ɠḗḗŧ şŧȧȧřŧḗḗḓ]"
-  },
   "SZLdVGoJ+S": {
     "source": "Upload the widget as a .nar archive of its package. See the <a>bmc-main repository</a> for instructions.",
     "translation": "[Ŭƥŀǿǿȧȧḓ ŧħḗḗ ẇīḓɠḗḗŧ ȧȧş ȧȧ .ƞȧȧř ȧȧřƈħīṽḗḗ ǿǿƒ īŧş ƥȧȧƈķȧȧɠḗḗ. Şḗḗḗḗ ŧħḗḗ <a>ƀḿƈ-ḿȧȧīƞ řḗḗƥǿǿşīŧǿǿřẏ</a> ƒǿǿř īƞşŧřŭŭƈŧīǿǿƞş.]",
     "description": "Above the upload of a widget package file; the tag is a link to the source repository and may move"
-  },
-  "Sadv9ep2vs": {
-    "source": "No Alarms Yet",
-    "translation": "[Ƞǿǿ Ȧŀȧȧřḿş Ẏḗḗŧ]"
   },
   "Se4PiqwghW": {
     "source": "Network",
@@ -1742,6 +1669,11 @@
   "W7FByj/i8r": {
     "source": "— Invalid —",
     "translation": "[— Īƞṽȧȧŀīḓ —]"
+  },
+  "WEkBpJEsGS": {
+    "source": "The alarm could not be turned on or off.",
+    "translation": "[Ŧħḗḗ ȧȧŀȧȧřḿ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŧŭŭřƞḗḗḓ ǿǿƞ ǿǿř ǿǿƒƒ.]",
+    "description": "Toast when the device refused to turn an alarm on or off, or did not answer"
   },
   "WHoa7XNKrL": {
     "source": "Refresh",
@@ -1887,18 +1819,10 @@
     "source": "Time Format",
     "translation": "[Ŧīḿḗḗ Ƒǿǿřḿȧȧŧ]"
   },
-  "aY+gjepQSQ": {
-    "source": "Times alarm can be snoozed before dismissal",
-    "translation": "[Ŧīḿḗḗş ȧȧŀȧȧřḿ ƈȧȧƞ ƀḗḗ şƞǿǿǿǿẑḗḗḓ ƀḗḗƒǿǿřḗḗ ḓīşḿīşşȧȧŀ]"
-  },
   "aZSoK+Zk3w": {
     "source": "The scenes could not be loaded",
     "translation": "[Ŧħḗḗ şƈḗḗƞḗḗş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
     "description": "Notice in place of the scenes, screens the Deck cycles through, when the device did not list them"
-  },
-  "amAEbRkrtN": {
-    "source": "Add New Alarm",
-    "translation": "[Ȧḓḓ Ƞḗḗẇ Ȧŀȧȧřḿ]"
   },
   "aqXhTQcpOY": {
     "source": "The alarm could not be loaded",
@@ -1917,10 +1841,6 @@
     "source": "{count, plural, one {{count} min} other {{count} min}}",
     "translation": "[{count, plural, one {{count} ḿīƞ} other {{count} ḿīƞ}}]",
     "description": "Screen auto-off delay of count minutes, abbreviated"
-  },
-  "b3QB1rD4Oj": {
-    "source": "Select a sound…",
-    "translation": "[Şḗḗŀḗḗƈŧ ȧȧ şǿǿŭŭƞḓ…]"
   },
   "bOR15kI/0W": {
     "source": "Failed to load the network configuration!",
@@ -1949,10 +1869,6 @@
     "source": "Enable LED Notifications in Night Mode",
     "translation": "[Ḗƞȧȧƀŀḗḗ ĿḖḒ Ƞǿǿŧīƒīƈȧȧŧīǿǿƞş īƞ Ƞīɠħŧ Ḿǿǿḓḗḗ]"
   },
-  "c+hShrz7Cs": {
-    "source": "Alarm has been updated",
-    "translation": "[Ȧŀȧȧřḿ ħȧȧş ƀḗḗḗḗƞ ŭŭƥḓȧȧŧḗḗḓ]"
-  },
   "c8uKl6Uqjw": {
     "source": "Wi-Fi",
     "translation": "[Ẇī-Ƒī]"
@@ -1966,18 +1882,10 @@
     "source": "Temperature",
     "translation": "[Ŧḗḗḿƥḗḗřȧȧŧŭŭřḗḗ]"
   },
-  "cLG1C/r6oY": {
-    "source": "On, {duration}, {limit}",
-    "translation": "[Ǿƞ, {duration}, {limit}]"
-  },
   "cRXygcdMIR": {
     "source": "Full screen",
     "translation": "[Ƒŭŭŀŀ şƈřḗḗḗḗƞ]",
     "description": "Under a widget’s settings link: the widget fills its scene alone"
-  },
-  "cek5PsWl65": {
-    "source": "Failed to load data for alarms!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ḓȧȧŧȧȧ ƒǿǿř ȧȧŀȧȧřḿş!]"
   },
   "cfZgTMi4zO": {
     "source": "Failed to save the night mode time interval!",
@@ -2038,10 +1946,6 @@
     "source": "reorderable item",
     "translation": "[řḗḗǿǿřḓḗḗřȧȧƀŀḗḗ īŧḗḗḿ]",
     "description": "Screen-reader role read after a reorderable list item's name, in place of 'button'"
-  },
-  "dbxs1yxF03": {
-    "source": "Select snooze limit…",
-    "translation": "[Şḗḗŀḗḗƈŧ şƞǿǿǿǿẑḗḗ ŀīḿīŧ…]"
   },
   "dcgYwnVRh5": {
     "source": "Install {name}",
@@ -2410,10 +2314,6 @@
     "source": "It is only ever sent to {hosts}.",
     "translation": "[Īŧ īş ǿǿƞŀẏ ḗḗṽḗḗř şḗḗƞŧ ŧǿǿ {hosts}.]"
   },
-  "krT6JyvdFH": {
-    "source": "Failed to play the sound!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ƥŀȧȧẏ ŧħḗḗ şǿǿŭŭƞḓ!]"
-  },
   "kuokHD5pDW": {
     "source": "Delete",
     "translation": "[Ḓḗḗŀḗḗŧḗḗ]",
@@ -2493,10 +2393,6 @@
     "translation": "[Ẇīḓɠḗḗŧ ƈȧȧŧȧȧŀǿǿɠ]",
     "description": "Screen-reader name of the list of widgets the online catalog offers"
   },
-  "mu8xcWo2Ew": {
-    "source": "Let’s make sure your alarm wakes you just right – not too loud, not too chill.",
-    "translation": "[Ŀḗḗŧ’ş ḿȧȧķḗḗ şŭŭřḗḗ ẏǿǿŭŭř ȧȧŀȧȧřḿ ẇȧȧķḗḗş ẏǿǿŭŭ ĵŭŭşŧ řīɠħŧ – ƞǿǿŧ ŧǿǿǿǿ ŀǿǿŭŭḓ, ƞǿǿŧ ŧǿǿǿǿ ƈħīŀŀ.]"
-  },
   "muMcgs9/sw": {
     "source": "Complete",
     "translation": "[Ƈǿǿḿƥŀḗḗŧḗḗ]",
@@ -2539,11 +2435,6 @@
     "translation": "[Şḗḗŀḗḗƈŧ ƥīƈŧŭŭřḗḗş ƒǿǿř {list}]",
     "description": "Accessible name of the button adding pictures to a widget list setting; list is its name"
   },
-  "nb7Nct5RTu": {
-    "source": "Add New Alarm",
-    "translation": "[Ȧḓḓ Ƞḗḗẇ Ȧŀȧȧřḿ]",
-    "description": "Alarm dialog button that creates the alarm"
-  },
   "ncAd8nV6P/": {
     "source": "This widget is no longer on that scene",
     "translation": "[Ŧħīş ẇīḓɠḗḗŧ īş ƞǿǿ ŀǿǿƞɠḗḗř ǿǿƞ ŧħȧȧŧ şƈḗḗƞḗḗ]",
@@ -2561,6 +2452,11 @@
     "source": "Must be a whole number",
     "translation": "[Ḿŭŭşŧ ƀḗḗ ȧȧ ẇħǿǿŀḗḗ ƞŭŭḿƀḗḗř]",
     "description": "Error under a whole-number widget setting holding a fraction"
+  },
+  "nkqboA3Cs4": {
+    "source": "No alarms yet",
+    "translation": "[Ƞǿǿ ȧȧŀȧȧřḿş ẏḗḗŧ]",
+    "description": "Shown in place of the alarms when there are none"
   },
   "nqdh9D59uZ": {
     "source": "Update",
@@ -2696,10 +2592,6 @@
     "source": "No account bound",
     "translation": "[Ƞǿǿ ȧȧƈƈǿǿŭŭƞŧ ƀǿǿŭŭƞḓ]"
   },
-  "qJIygmfSym": {
-    "source": "Alarm has been added",
-    "translation": "[Ȧŀȧȧřḿ ħȧȧş ƀḗḗḗḗƞ ȧȧḓḓḗḗḓ]"
-  },
   "qNKhnWPs9a": {
     "source": "The picture has too many pixels.",
     "translation": "[Ŧħḗḗ ƥīƈŧŭŭřḗḗ ħȧȧş ŧǿǿǿǿ ḿȧȧƞẏ ƥīẋḗḗŀş.]",
@@ -2735,10 +2627,6 @@
     "source": "Delete",
     "translation": "[Ḓḗḗŀḗḗŧḗḗ]",
     "description": "Button confirming that an alarm is deleted"
-  },
-  "rCZGMBufoH": {
-    "source": "Select snooze duration…",
-    "translation": "[Şḗḗŀḗḗƈŧ şƞǿǿǿǿẑḗḗ ḓŭŭřȧȧŧīǿǿƞ…]"
   },
   "rELDbByu8U": {
     "source": "Refresh",
@@ -2859,10 +2747,6 @@
     "translation": "[Īƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧş]",
     "description": "Link on the page of a widget that is not installed, to the installed ones"
   },
-  "tHi5lfQuKw": {
-    "source": "Failed to toggle alarm!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŧǿǿɠɠŀḗḗ ȧȧŀȧȧřḿ!]"
-  },
   "tISM1BUO85": {
     "source": "Size and place saved.",
     "translation": "[Şīẑḗḗ ȧȧƞḓ ƥŀȧȧƈḗḗ şȧȧṽḗḗḓ.]",
@@ -2878,19 +2762,9 @@
     "translation": "[Ŧħḗḗ ȧȧŀȧȧřḿ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şȧȧṽḗḗḓ.]",
     "description": "Notice when the device refused a new or changed alarm, or did not answer"
   },
-  "tTm3SyMJyP": {
-    "source": "Confirm Changes",
-    "translation": "[Ƈǿǿƞƒīřḿ Ƈħȧȧƞɠḗḗş]",
-    "description": "Alarm dialog button that saves the changes to an existing alarm"
-  },
   "tW6rkQ3J7V": {
     "source": "{item} dropped at position {position} of {count}.",
     "translation": "[{item} ḓřǿǿƥƥḗḗḓ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
-  },
-  "tXOm5unmvT": {
-    "source": "Delete Alarm",
-    "translation": "[Ḓḗḗŀḗḗŧḗḗ Ȧŀȧȧřḿ]",
-    "description": "Alarm dialog button that deletes the alarm being changed"
   },
   "tXea4KOYWN": {
     "source": "Password (optional)",
@@ -2921,10 +2795,6 @@
     "translation": "[Ṽḗḗřşīǿǿƞ {version} ƈǿǿḿḗḗş ẇīŧħ ŧħḗḗ ƞḗḗẋŧ şẏşŧḗḗḿ ŭŭƥḓȧȧŧḗḗ.]",
     "description": "On the page of a built-in widget, which only a system update updates; version is like 1.2.0"
   },
-  "tw5j2+ZRIB": {
-    "source": "Repeat",
-    "translation": "[Řḗḗƥḗḗȧȧŧ]"
-  },
   "tzMNF3jWoU": {
     "source": "Status",
     "translation": "[Şŧȧȧŧŭŭş]"
@@ -2941,10 +2811,6 @@
   "uPDgthpqmr": {
     "source": "Hostname",
     "translation": "[Ħǿǿşŧƞȧȧḿḗḗ]"
-  },
-  "ug01MkZy2v": {
-    "source": "Time",
-    "translation": "[Ŧīḿḗḗ]"
   },
   "utThtj5shp": {
     "source": "Delete {scene}?",
@@ -2996,10 +2862,6 @@
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ ḿȧȧẏ ħȧȧṽḗḗ şẇīŧƈħḗḗḓ ŧǿǿ {ssid}. Īƒ ŧħīş ƥȧȧɠḗḗ şŧǿǿƥş řḗḗşƥǿǿƞḓīƞɠ, ƈǿǿƞƞḗḗƈŧ ŧǿǿ {ssid} ȧȧƞḓ ǿǿƥḗḗƞ ŧħḗḗ Ḓḗḗƈķ ŧħḗḗřḗḗ.]",
     "description": "Notice after joining a Wi-Fi network got no answer from the Deck; ssid is the name of the network it was asked to join"
   },
-  "vtaxH+XeV2": {
-    "source": "Failed to play the sound {name}",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ƥŀȧȧẏ ŧħḗḗ şǿǿŭŭƞḓ {name}]"
-  },
   "vuLI07G2N7": {
     "source": "Your device is being set up, the setup continues here shortly.",
     "translation": "[Ẏǿǿŭŭř ḓḗḗṽīƈḗḗ īş ƀḗḗīƞɠ şḗḗŧ ŭŭƥ, ŧħḗḗ şḗḗŧŭŭƥ ƈǿǿƞŧīƞŭŭḗḗş ħḗḗřḗḗ şħǿǿřŧŀẏ.]"
@@ -3040,10 +2902,6 @@
     "source": "Add scene",
     "translation": "[Ȧḓḓ şƈḗḗƞḗḗ]",
     "description": "Button adding the new scene, a screen of widgets, with the picked widget and layout"
-  },
-  "wL7VAE/fRX": {
-    "source": "Actions",
-    "translation": "[Ȧƈŧīǿǿƞş]"
   },
   "wST7ZubzX/": {
     "source": "The widget catalog cannot be reached",
@@ -3143,6 +3001,11 @@
   "xn0iThoKdA": {
     "source": "12-hour",
     "translation": "[12-ħǿǿŭŭř]"
+  },
+  "xuQwZ/1V3K": {
+    "source": "Once",
+    "translation": "[Ǿƞƈḗḗ]",
+    "description": "In the list of alarms: this alarm repeats on no day and rings only once"
   },
   "xvd/SVQ4RJ": {
     "source": "The sound could not be played.",

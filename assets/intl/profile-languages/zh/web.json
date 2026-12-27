@@ -21,10 +21,6 @@
     "source": "Type",
     "translation": "类型"
   },
-  "+iflmHcgdG": {
-    "source": "Are you sure you want to delete this alarm?",
-    "translation": "确定要删除此闹钟吗？"
-  },
   "+rH3S9XRCM": {
     "source": "No scenes yet",
     "translation": "还没有场景",
@@ -60,10 +56,6 @@
     "source": "Remove",
     "translation": "移除",
     "description": "Button at the end of a widget’s page removing it from the Deck, after a confirmation"
-  },
-  "/6iExgDC34": {
-    "source": "Invalid time format",
-    "translation": "时间格式无效"
   },
   "/8eVbWgyJF": {
     "source": "Night mode brightness saved",
@@ -124,15 +116,6 @@
     "source": "WEP Shared",
     "translation": "WEP 共享"
   },
-  "0VmMVcnpJl": {
-    "source": "Failed to save the alarm!",
-    "translation": "保存闹钟失败！",
-    "description": "Alarm dialog error when saving a new or edited alarm fails, such as with the device unreachable"
-  },
-  "0YiaLrW4UW": {
-    "source": "Sound",
-    "translation": "声音"
-  },
   "0c0UUaaHDa": {
     "source": "Widget",
     "translation": "小组件",
@@ -155,10 +138,6 @@
     "source": "Full screen",
     "translation": "全屏",
     "description": "In the list of scenes: this scene shows one widget on the whole screen"
-  },
-  "0mIjkY4pgU": {
-    "source": "Alarm Sound",
-    "translation": "闹钟铃声"
   },
   "0otzmrvQrQ": {
     "source": "3 snoozes",
@@ -401,11 +380,6 @@
     "source": "Factory reset",
     "translation": "恢复出厂设置"
   },
-  "55vq0z8iCU": {
-    "source": "AM or PM",
-    "translation": "AM 或 PM",
-    "description": "Screen-reader name of the select picking the half of the day for a 12-hour alarm time; its options read AM and PM"
-  },
   "56Ld4uAyYb": {
     "source": "Change the password used to access device settings.",
     "translation": "更改用于访问设备设置的密码。"
@@ -480,10 +454,6 @@
     "translation": "从目录安装",
     "description": "Heading above the widgets the online catalog offers to install"
   },
-  "6k7YW7/BgE": {
-    "source": "Snooze Limit",
-    "translation": "贪睡次数上限"
-  },
   "6pFt8xDblI": {
     "source": "Timezone changed",
     "translation": "时区已更改"
@@ -491,14 +461,6 @@
   "6zRFuL43iT": {
     "source": "No {type} account exists yet — <a>add one in Accounts</a>.",
     "translation": "尚无 {type} 账户 — <a>前往“账户”添加一个</a>。"
-  },
-  "70xp2mezFn": {
-    "source": "Invalid state, can't create alarm when create dialog is not open!",
-    "translation": "状态无效：创建对话框未打开，无法创建闹钟！"
-  },
-  "753yX5necH": {
-    "source": "Label",
-    "translation": "标签"
   },
   "7f1KzpIiBH": {
     "source": "{widget} to {scene}, row {row}, column {column}",
@@ -548,6 +510,11 @@
   "8gpgar5ojS": {
     "source": "12-Hour",
     "translation": "12 小时制"
+  },
+  "8haQBZgVek": {
+    "source": "The alarms could not be loaded",
+    "translation": "无法加载闹钟",
+    "description": "Notice in place of the alarms when the device did not list them"
   },
   "8oS68aEAj9": {
     "source": "Password",
@@ -601,10 +568,6 @@
     "source": "Use LED lights for notifications and alerts during Night Mode.",
     "translation": "夜间模式期间使用 LED 灯提示通知和警报。"
   },
-  "9qc7BXrqrf": {
-    "source": "Snooze",
-    "translation": "贪睡"
-  },
   "9xQNV2zIGD": {
     "source": "It will not ring again.",
     "translation": "它将不再响铃。",
@@ -637,10 +600,6 @@
   "AOpaouJV7E": {
     "source": "WPA2",
     "translation": "WPA2"
-  },
-  "APcOSiy5Je": {
-    "source": "Snooze Duration",
-    "translation": "贪睡时长"
   },
   "AVh4O0dT1M": {
     "source": "Alarm deleted.",
@@ -680,11 +639,6 @@
     "translation": "无法移除该小组件。",
     "description": "Notice on a widget’s page when removing it failed without saying why"
   },
-  "B1FrXaF8TO": {
-    "source": "Edit Alarm",
-    "translation": "编辑闹钟",
-    "description": "Alarm dialog title while changing an existing alarm"
-  },
   "BEWOtUHNZT": {
     "source": "Install",
     "translation": "安装",
@@ -715,10 +669,6 @@
     "source": "Find it in the catalog",
     "translation": "在目录中查找",
     "description": "Button on the settings page of a placed widget the Deck lacks and the catalog does not list, opening the catalog"
-  },
-  "Bpaoa6Zflc": {
-    "source": "Failed to delete alarm!",
-    "translation": "删除闹钟失败！"
   },
   "Bqjjnk5PS7": {
     "source": "Alarm saved.",
@@ -851,6 +801,11 @@
   "Ev6SEFBkdw": {
     "source": "New Password",
     "translation": "新密码"
+  },
+  "Ey6LBKDITM": {
+    "source": "Add an alarm",
+    "translation": "添加闹钟",
+    "description": "Button at the top of the alarms, opening the page that adds one"
   },
   "F/Yedquj8Z": {
     "source": "To remove your password, please enter your current password.",
@@ -1054,10 +1009,6 @@
     "translation": "语言已保存；请重新加载页面以查看",
     "description": "Settings error toast when the device saved the new language but the page could not load its translation; the page stays in its current language until reloaded"
   },
-  "I+NzfLjj7o": {
-    "source": "Alarm Name (optional)",
-    "translation": "闹钟名称（可选）"
-  },
   "I+WcJK3NkS": {
     "source": "This alarm no longer exists",
     "translation": "此闹钟已不存在",
@@ -1167,10 +1118,6 @@
     "source": "Fahrenheit",
     "translation": "华氏度"
   },
-  "K3r6DQW7h+": {
-    "source": "Delete",
-    "translation": "删除"
-  },
   "K7qas7b/k0": {
     "source": "Move down",
     "translation": "下移",
@@ -1259,11 +1206,6 @@
     "source": "Device Password",
     "translation": "设备密码"
   },
-  "LrDX/iojle": {
-    "source": "Add New Alarm",
-    "translation": "添加新闹钟",
-    "description": "Alarm dialog title while creating an alarm"
-  },
   "Lt4OBpG8iT": {
     "source": "Download size:",
     "translation": "下载大小："
@@ -1277,6 +1219,11 @@
     "source": "Move up",
     "translation": "上移",
     "description": "Menu item moving a scene one place earlier in the order the Deck shows them"
+  },
+  "M34E9HEDll": {
+    "source": "Alarms",
+    "translation": "闹钟",
+    "description": "Screen-reader name of the list of alarms"
   },
   "M39Wws02MK": {
     "source": "Move {widget} to row {row}, column {column}",
@@ -1338,14 +1285,6 @@
     "source": "Size",
     "translation": "尺寸",
     "description": "Label of the choice of how many cells a widget being added to a scene takes"
-  },
-  "NLj70mm7Oj": {
-    "source": "Delete Alarm",
-    "translation": "删除闹钟"
-  },
-  "NOryR7jM7l": {
-    "source": "Alarm has been successfully toggled.",
-    "translation": "闹钟状态已切换。"
   },
   "NcrUbfyM7s": {
     "source": "The Deck could not go back to the saved settings.",
@@ -1483,10 +1422,6 @@
     "source": "Security",
     "translation": "安全"
   },
-  "PzevgpbqT7": {
-    "source": "Alarm has been deleted.",
-    "translation": "闹钟已删除。"
-  },
   "Q09BJpoEzn": {
     "source": "{name} {version} can now be added to a scene.",
     "translation": "现在可以将 {name} {version} 添加到场景中。",
@@ -1590,18 +1525,10 @@
     "source": "Night mode time interval saved",
     "translation": "夜间模式时间段已保存"
   },
-  "SP7AGQeYkz": {
-    "source": "Create your first alarm to get started",
-    "translation": "创建您的第一个闹钟以开始使用"
-  },
   "SZLdVGoJ+S": {
     "source": "Upload the widget as a .nar archive of its package. See the <a>bmc-main repository</a> for instructions.",
     "translation": "请以小组件软件包的 .nar 归档上传小组件。操作说明请参阅 <a>bmc-main 仓库</a>。",
     "description": "Above the upload of a widget package file; the tag is a link to the source repository and may move"
-  },
-  "Sadv9ep2vs": {
-    "source": "No Alarms Yet",
-    "translation": "尚无闹钟"
   },
   "Se4PiqwghW": {
     "source": "Network",
@@ -1742,6 +1669,11 @@
   "W7FByj/i8r": {
     "source": "— Invalid —",
     "translation": "— 无效 —"
+  },
+  "WEkBpJEsGS": {
+    "source": "The alarm could not be turned on or off.",
+    "translation": "无法开启或关闭闹钟。",
+    "description": "Toast when the device refused to turn an alarm on or off, or did not answer"
   },
   "WHoa7XNKrL": {
     "source": "Refresh",
@@ -1887,18 +1819,10 @@
     "source": "Time Format",
     "translation": "时间格式"
   },
-  "aY+gjepQSQ": {
-    "source": "Times alarm can be snoozed before dismissal",
-    "translation": "闹钟在关闭前可贪睡的次数"
-  },
   "aZSoK+Zk3w": {
     "source": "The scenes could not be loaded",
     "translation": "无法加载场景",
     "description": "Notice in place of the scenes, screens the Deck cycles through, when the device did not list them"
-  },
-  "amAEbRkrtN": {
-    "source": "Add New Alarm",
-    "translation": "添加新闹钟"
   },
   "aqXhTQcpOY": {
     "source": "The alarm could not be loaded",
@@ -1917,10 +1841,6 @@
     "source": "{count, plural, one {{count} min} other {{count} min}}",
     "translation": "{count, plural, other {{count} 分钟}}",
     "description": "Screen auto-off delay of count minutes, abbreviated"
-  },
-  "b3QB1rD4Oj": {
-    "source": "Select a sound…",
-    "translation": "选择铃声…"
   },
   "bOR15kI/0W": {
     "source": "Failed to load the network configuration!",
@@ -1949,10 +1869,6 @@
     "source": "Enable LED Notifications in Night Mode",
     "translation": "在夜间模式中启用 LED 通知"
   },
-  "c+hShrz7Cs": {
-    "source": "Alarm has been updated",
-    "translation": "闹钟已更新"
-  },
   "c8uKl6Uqjw": {
     "source": "Wi-Fi",
     "translation": "Wi-Fi"
@@ -1966,18 +1882,10 @@
     "source": "Temperature",
     "translation": "温度"
   },
-  "cLG1C/r6oY": {
-    "source": "On, {duration}, {limit}",
-    "translation": "开，{duration}，{limit}"
-  },
   "cRXygcdMIR": {
     "source": "Full screen",
     "translation": "全屏",
     "description": "Under a widget’s settings link: the widget fills its scene alone"
-  },
-  "cek5PsWl65": {
-    "source": "Failed to load data for alarms!",
-    "translation": "加载闹钟数据失败！"
   },
   "cfZgTMi4zO": {
     "source": "Failed to save the night mode time interval!",
@@ -2038,10 +1946,6 @@
     "source": "reorderable item",
     "translation": "可排序项",
     "description": "Screen-reader role read after a reorderable list item's name, in place of 'button'"
-  },
-  "dbxs1yxF03": {
-    "source": "Select snooze limit…",
-    "translation": "选择贪睡次数上限…"
   },
   "dcgYwnVRh5": {
     "source": "Install {name}",
@@ -2410,10 +2314,6 @@
     "source": "It is only ever sent to {hosts}.",
     "translation": "它只会发送到 {hosts}。"
   },
-  "krT6JyvdFH": {
-    "source": "Failed to play the sound!",
-    "translation": "播放铃声失败！"
-  },
   "kuokHD5pDW": {
     "source": "Delete",
     "translation": "删除",
@@ -2493,10 +2393,6 @@
     "translation": "小组件目录",
     "description": "Screen-reader name of the list of widgets the online catalog offers"
   },
-  "mu8xcWo2Ew": {
-    "source": "Let’s make sure your alarm wakes you just right – not too loud, not too chill.",
-    "translation": "让闹钟以恰到好处的方式唤醒您 – 不太吵，也不太轻。"
-  },
   "muMcgs9/sw": {
     "source": "Complete",
     "translation": "已完成",
@@ -2539,11 +2435,6 @@
     "translation": "为“{list}”选择图片",
     "description": "Accessible name of the button adding pictures to a widget list setting; list is its name"
   },
-  "nb7Nct5RTu": {
-    "source": "Add New Alarm",
-    "translation": "添加新闹钟",
-    "description": "Alarm dialog button that creates the alarm"
-  },
   "ncAd8nV6P/": {
     "source": "This widget is no longer on that scene",
     "translation": "此小组件已不在该场景中",
@@ -2561,6 +2452,11 @@
     "source": "Must be a whole number",
     "translation": "必须是整数",
     "description": "Error under a whole-number widget setting holding a fraction"
+  },
+  "nkqboA3Cs4": {
+    "source": "No alarms yet",
+    "translation": "还没有闹钟",
+    "description": "Shown in place of the alarms when there are none"
   },
   "nqdh9D59uZ": {
     "source": "Update",
@@ -2696,10 +2592,6 @@
     "source": "No account bound",
     "translation": "未绑定账户"
   },
-  "qJIygmfSym": {
-    "source": "Alarm has been added",
-    "translation": "闹钟已添加"
-  },
   "qNKhnWPs9a": {
     "source": "The picture has too many pixels.",
     "translation": "图片像素过多。",
@@ -2735,10 +2627,6 @@
     "source": "Delete",
     "translation": "删除",
     "description": "Button confirming that an alarm is deleted"
-  },
-  "rCZGMBufoH": {
-    "source": "Select snooze duration…",
-    "translation": "选择贪睡时长…"
   },
   "rELDbByu8U": {
     "source": "Refresh",
@@ -2859,10 +2747,6 @@
     "translation": "已安装的小组件",
     "description": "Link on the page of a widget that is not installed, to the installed ones"
   },
-  "tHi5lfQuKw": {
-    "source": "Failed to toggle alarm!",
-    "translation": "切换闹钟状态失败！"
-  },
   "tISM1BUO85": {
     "source": "Size and place saved.",
     "translation": "尺寸和位置已保存。",
@@ -2878,19 +2762,9 @@
     "translation": "无法保存闹钟。",
     "description": "Notice when the device refused a new or changed alarm, or did not answer"
   },
-  "tTm3SyMJyP": {
-    "source": "Confirm Changes",
-    "translation": "确认更改",
-    "description": "Alarm dialog button that saves the changes to an existing alarm"
-  },
   "tW6rkQ3J7V": {
     "source": "{item} dropped at position {position} of {count}.",
     "translation": "{item} 已放在第 {position} 位（共 {count} 项）。"
-  },
-  "tXOm5unmvT": {
-    "source": "Delete Alarm",
-    "translation": "删除闹钟",
-    "description": "Alarm dialog button that deletes the alarm being changed"
   },
   "tXea4KOYWN": {
     "source": "Password (optional)",
@@ -2921,10 +2795,6 @@
     "translation": "版本 {version} 将随下一次系统更新提供。",
     "description": "On the page of a built-in widget, which only a system update updates; version is like 1.2.0"
   },
-  "tw5j2+ZRIB": {
-    "source": "Repeat",
-    "translation": "重复"
-  },
   "tzMNF3jWoU": {
     "source": "Status",
     "translation": "状态"
@@ -2941,10 +2811,6 @@
   "uPDgthpqmr": {
     "source": "Hostname",
     "translation": "主机名"
-  },
-  "ug01MkZy2v": {
-    "source": "Time",
-    "translation": "时间"
   },
   "utThtj5shp": {
     "source": "Delete {scene}?",
@@ -2996,10 +2862,6 @@
     "translation": "Deck 可能已切换到 {ssid}。如果此页面不再响应，请连接到 {ssid}，然后在该网络中打开 Deck。",
     "description": "Notice after joining a Wi-Fi network got no answer from the Deck; ssid is the name of the network it was asked to join"
   },
-  "vtaxH+XeV2": {
-    "source": "Failed to play the sound {name}",
-    "translation": "播放铃声 {name} 失败"
-  },
   "vuLI07G2N7": {
     "source": "Your device is being set up, the setup continues here shortly.",
     "translation": "设备正在设置中，稍后将在此继续。"
@@ -3040,10 +2902,6 @@
     "source": "Add scene",
     "translation": "添加场景",
     "description": "Button adding the new scene, a screen of widgets, with the picked widget and layout"
-  },
-  "wL7VAE/fRX": {
-    "source": "Actions",
-    "translation": "操作"
   },
   "wST7ZubzX/": {
     "source": "The widget catalog cannot be reached",
@@ -3143,6 +3001,11 @@
   "xn0iThoKdA": {
     "source": "12-hour",
     "translation": "12 小时制"
+  },
+  "xuQwZ/1V3K": {
+    "source": "Once",
+    "translation": "仅一次",
+    "description": "In the list of alarms: this alarm repeats on no day and rings only once"
   },
   "xvd/SVQ4RJ": {
     "source": "The sound could not be played.",

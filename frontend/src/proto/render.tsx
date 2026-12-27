@@ -167,19 +167,6 @@ export function weekdayListToString(intl: IntlShape, x: Maybe<pb.Weekday[]>, fir
         .join(', ');
 }
 
-export function alarmSnoozeOptionsToString(intl: IntlShape, snoozeOptions: Maybe<pb.SnoozeOptionsWrapper>) {
-    const { formatMessage } = intl;
-    return snoozeOptions?.kind?.case === 'snooze'
-        ? formatMessage(
-              { defaultMessage: 'On, {duration}, {limit}' },
-              {
-                  duration: alarmSnoozeDurationToString(intl, snoozeOptions.kind.value.duration),
-                  limit: alarmSnoozeLimitToString(intl, snoozeOptions.kind.value.limit),
-              },
-          )
-        : formatMessage({ defaultMessage: 'Off' });
-}
-
 export const alarmSnoozeLimitOptions: Array<Exclude<pb.SnoozeLimit, 0>> = [
     pb.SnoozeLimit.SNOOZE_LIMIT_FOREVER,
     pb.SnoozeLimit.SNOOZE_LIMIT_3,

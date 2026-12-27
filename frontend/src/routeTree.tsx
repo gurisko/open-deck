@@ -12,7 +12,8 @@ import PageLogin from './pages/auth/Login';
 
 import { PageHome } from './pages/placeholders';
 import PageAlarm from './pages/alarms/AlarmEdit';
-import { LegacyAccounts, LegacyAlarms, LegacyNetwork, LegacySettings } from './pages/legacy';
+import PageAlarms from './pages/alarms/AlarmList';
+import { LegacyAccounts, LegacyNetwork, LegacySettings } from './pages/legacy';
 import PageSceneAddWidget from './pages/scenes/SceneAddWidget';
 import PageScene from './pages/scenes/SceneDetail';
 import PageScenes from './pages/scenes/SceneList';
@@ -56,7 +57,7 @@ export const routes: RouteObject[] = [
                     { path: 'scenes/:id/add', Component: PageSceneAddWidget },
                     { path: 'scenes/:id/widgets/:widgetId', Component: PageScenePlacement },
 
-                    { id: 'legacy-alarms', path: 'alarms', Component: LegacyAlarms },
+                    { path: 'alarms', Component: PageAlarms },
                     { path: 'alarms/new', Component: PageAlarm },
                     { path: 'alarms/:id', Component: PageAlarm },
 

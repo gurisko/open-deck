@@ -4,16 +4,11 @@ import { Page } from '@/components';
 import { URLS } from '@/constants';
 import { useStore } from '@/store';
 import PageAccounts from './workspace/Accounts';
-import PageAlarms from './workspace/Alarms';
 import PageNetwork from './workspace/Network';
 import PageSettings, { isTabAvailable, Tab } from './workspace/Settings';
 import { type PageTitles, usePageTitles } from './titles';
 
 // Today's pages, mounted under the new paths so that none goes missing.
-
-export function LegacyAlarms() {
-    return <Page title={usePageTitles().alarms} children={<PageAlarms />} />;
-}
 
 export function LegacyNetwork() {
     const t = usePageTitles();
