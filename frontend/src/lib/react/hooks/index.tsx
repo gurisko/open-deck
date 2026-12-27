@@ -18,7 +18,6 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-export * from './autoSelect';
-export * from './focus';
-export * from './size';
+export * from './leaveGuard';
+export * from './load';
 export * from './touch';

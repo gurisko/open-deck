@@ -1,0 +1,12 @@
+@use 'styles/carbon' as *;
+
+.sound {
+    display: flex;
+    align-items: flex-start;
+    gap: mini-units(1);
+}
+
+.soundList {
+    flex: 1;
+    min-inline-size: 0;
+}

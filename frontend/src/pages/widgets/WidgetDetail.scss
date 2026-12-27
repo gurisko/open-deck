@@ -1,0 +1,19 @@
+@use 'styles/carbon' as *;
+
+.summary {
+    display: flex;
+    align-items: center;
+    gap: mini-units(2);
+}
+
+.facts {
+    composes: helper-text-01 from 'styles/carbon/typography.scss';
+    display: flex;
+    flex-direction: column;
+    gap: mini-units(0.5);
+    color: $text-secondary;
+}
+
+.description {
+    composes: body-long-01 from 'styles/carbon/typography.scss';
+}

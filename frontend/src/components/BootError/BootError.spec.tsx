@@ -42,7 +42,7 @@ describe('BootError', () => {
     test("a lost connection shows the title without the browser's text", () => {
         renderBootError(proto.lostConnection());
 
-        expect(screen.getByText('The device did not describe itself')).toBeTruthy();
+        expect(screen.getByText('The Deck did not describe itself')).toBeTruthy();
         expect(screen.queryByText(/Failed to fetch/)).toBeNull();
     });
 

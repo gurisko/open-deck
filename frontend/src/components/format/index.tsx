@@ -19,9 +19,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-export * from './Generic';
 export * from './Datetime';
 export * from './Html';
 export * from './Markdown';
 export * from './Percentage';
-export * from './SiUnit';

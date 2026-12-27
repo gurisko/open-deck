@@ -18,8 +18,10 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
+export type SettingsSection = 'time' | 'display' | 'sound' | 'network' | 'security' | 'accounts' | 'updates' | 'device';
+
 export const URLS = {
-    defaultScreen: '/display',
+    home: '/',
 
     auth: {
         login: '/login',
@@ -28,17 +30,45 @@ export const URLS = {
     pages: {
         initSetup: '/init_setup',
 
-        display: {
-            list: '/display',
-            combined: {
-                path: '/display/:id',
-                getHref: (id: string) => `/display/${id}`,
-            },
+        widgets: {
+            list: '/widgets',
+            add: '/widgets/add',
+            addFile: '/widgets/add/file',
+            detail: (uid: string) => `/widgets/${encodeURIComponent(uid)}`,
+            instance: (uid: string, widgetId: string) =>
+                `/widgets/${encodeURIComponent(uid)}/instances/${encodeURIComponent(widgetId)}`,
         },
-        settings: '/settings',
-        alarms: '/alarms',
-        network: '/network',
-        accounts: '/accounts',
+        scenes: {
+            list: '/scenes',
+            new: '/scenes/new',
+            newWith: (uid: string) => `/scenes/new?${new URLSearchParams({ widget: uid })}`,
+            detail: (id: string) => `/scenes/${encodeURIComponent(id)}`,
+            // `cell` counts from 1, as the page shows it.
+            add: (id: string, cell: { row: number; column: number }, uid?: string) =>
+                `/scenes/${encodeURIComponent(id)}/add?${new URLSearchParams({
+                    row: String(cell.row),
+                    column: String(cell.column),
+                    ...(uid ? { widget: uid } : {}),
+                })}`,
+            placement: (id: string, widgetId: string) =>
+                `/scenes/${encodeURIComponent(id)}/widgets/${encodeURIComponent(widgetId)}`,
+        },
+        alarms: {
+            list: '/alarms',
+            new: '/alarms/new',
+            detail: (id: string) => `/alarms/${encodeURIComponent(id)}`,
+        },
+        settings: {
+            index: '/settings',
+            section: (section: SettingsSection) => `/settings/${section}`,
+            accountNew: '/settings/accounts/new',
+            account: (id: string) => `/settings/accounts/${encodeURIComponent(id)}`,
+            // A network the Deck found, else one joined by its name.
+            networkJoin: (network?: { ssid: string; encryptionType: number }) =>
+                network
+                    ? `/settings/network/join?${new URLSearchParams({ ssid: network.ssid, security: String(network.encryptionType) })}`
+                    : '/settings/network/join',
+        },
     },
 
     api: {
@@ -50,7 +80,5 @@ export const URLS = {
     external: {
         academy: 'https://academy.braiins.com/',
         bmcMainRepository: 'https://github.com/BraiinsForge/bmc-main',
-        pool: { accessProfiles: 'https://pool.braiins.com/settings/access' },
-        widgetsDirectory: 'https://braiins.com/hardware/braiins-deck-widgets',
     },
 } as const;

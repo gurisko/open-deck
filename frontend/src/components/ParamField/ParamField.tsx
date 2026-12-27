@@ -102,6 +102,7 @@ export function BoundComboBox<T extends string | number>(props: BoundComboBoxPro
         return (
             <Select
                 id={id}
+                size="lg"
                 labelText={labelText}
                 hideLabel={hideLabel}
                 helperText={helperText}
@@ -126,6 +127,7 @@ export function BoundComboBox<T extends string | number>(props: BoundComboBoxPro
             // parent entity and it should be nullified by the new one.
             key={`${id}-${value}`}
             autoAlign
+            size="lg"
             className={css.comboBox}
             onChange={x => {
                 const v = x.selectedItem?.value;
@@ -153,20 +155,26 @@ export interface BoundRadioGroupProps<T extends string | number> extends iField<
     items: Array<OptionItem<T>>;
     decorator?: ReactNode;
     helperText?: ReactNode;
+    // Stacked, for labels too long to sit side by side.
+    orientation?: 'horizontal' | 'vertical';
 }
 export function BoundRadioGroup<T extends string | number>(props: BoundRadioGroupProps<T>) {
-    const { id, labelText, hideLabel, helperText, decorator, value, items, onChange, disabled, error } = props;
+    const { id, labelText, hideLabel, helperText, decorator, value, items, onChange, disabled, error, orientation } =
+        props;
 
     return (
         <RadioButtonGroup
             id={id}
             name={id}
+            orientation={orientation}
             // '' keeps the group controlled when nothing is selected:
             // an undefined valueSelected goes uncontrolled, and a clicked radio
             // would then outlive the switch to another widget.
             valueSelected={value ?? ''}
             legendText={hideLabel ? <span className="cds--visually-hidden" children={labelText} /> : labelText}
-            children={items.map(x => <RadioButton key={x.value} value={x.value} labelText={x.label} />)}
+            children={items.map(x => (
+                <RadioButton key={x.value} value={x.value} labelText={x.label} className={css.radio} />
+            ))}
             onChange={v => onChange?.(v as T)}
             invalid={!!error}
             invalidText={error}
@@ -362,6 +370,7 @@ function DateField(props: DateFieldProps) {
         >
             <DatePickerInput
                 id={id}
+                size="lg"
                 labelText={labelText}
                 hideLabel={hideLabel}
                 helperText={helperText}
@@ -423,12 +432,22 @@ function ScalarField(props: ScalarFieldProps) {
                 return (
                     <PasswordInput
                         id={id}
+                        size="lg"
                         labelText={labelText}
                         hideLabel={hideLabel}
                         helperText={helperText}
                         invalid={!!error}
                         invalidText={error}
                         tooltipPosition="left"
+                        showPasswordLabel={formatMessage({
+                            defaultMessage: 'Show the text',
+                            description:
+                                'Tooltip and screen-reader name of the button revealing a secret field, such as a token or a password',
+                        })}
+                        hidePasswordLabel={formatMessage({
+                            defaultMessage: 'Hide the text',
+                            description: 'Tooltip and screen-reader name of the button masking a secret field again',
+                        })}
                         placeholder={placeholder}
                         value={asString(value)}
                         onChange={e => onChange(e.target.value)}
@@ -438,6 +457,7 @@ function ScalarField(props: ScalarFieldProps) {
             return (
                 <TextInput
                     id={id}
+                    size="lg"
                     labelText={labelText}
                     hideLabel={hideLabel}
                     helperText={helperText}
@@ -492,6 +512,7 @@ function ScalarField(props: ScalarFieldProps) {
             return (
                 <NumberInput
                     id={id}
+                    size="lg"
                     label={labelText}
                     hideLabel={hideLabel}
                     helperText={helperText}
@@ -524,7 +545,7 @@ function ScalarField(props: ScalarFieldProps) {
 
         case 'paramTimezone': {
             const tzItems: Array<OptionItem<string>> = [
-                ...(isOptional ? [{ value: '', label: formatMessage({ defaultMessage: 'System Timezone' }) }] : []),
+                ...(isOptional ? [{ value: '', label: formatMessage({ defaultMessage: 'System time zone' }) }] : []),
                 ...timezones.map(tz => ({ value: tz.id, label: `${tz.offset} ${tz.label}` })),
             ];
             return (

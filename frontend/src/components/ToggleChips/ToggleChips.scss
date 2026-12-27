@@ -1,0 +1,41 @@
+@use 'styles/carbon' as *;
+@use '@carbon/react/scss/utilities/focus-outline' as *;
+
+.chips {
+    display: flex;
+    align-self: stretch;
+    flex-wrap: wrap;
+    gap: mini-units(0.5);
+}
+
+.chip {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+    flex: 1 0 mini-units(5.5);
+    // Fills a phone's row without stretching across a desktop's.
+    max-inline-size: mini-units(8);
+    min-block-size: mini-units(5.5);
+    padding-inline: mini-units(0.5);
+    color: $text-primary;
+    background-color: $field-01;
+    border: 1px solid $border-strong;
+    border-radius: mini-units(3);
+    cursor: pointer;
+
+    &:hover {
+        background-color: $field-hover;
+    }
+
+    &[aria-pressed='true'] {
+        color: $text-on-color;
+        background-color: $button-primary;
+        border-color: $button-primary;
+
+        &:hover {
+            background-color: $button-primary-hover;
+        }
+    }
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}

@@ -32,7 +32,7 @@ import { store } from '@/store';
 import { URLS } from '@/constants';
 import type { ServiceMocks } from '@/lib/proto';
 import { timezones } from '@/mocks';
-import { deckSystemWire } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckSystemWire } from '@/lib/capabilities.fixture';
 
 // `mocks.service` wants every method typed;
 // at runtime it only registers what we pass.
@@ -97,8 +97,8 @@ describe('InitSetup', () => {
         const load = rstest.spyOn(store, 'loadFormats').mockResolvedValue();
         renderPage();
 
-        await screen.findByText('Time, Date and Regional Settings');
-        fireEvent.click(screen.getByRole('button', { name: 'Save and Continue' }));
+        await screen.findByText('Time, date and regional settings');
+        fireEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
 
         await waitFor(() => expect(load).toHaveBeenCalledTimes(1));
     });
@@ -119,8 +119,8 @@ describe('InitSetup', () => {
             </HelmetProvider>,
         );
 
-        await screen.findByText('Time, Date and Regional Settings');
-        fireEvent.click(screen.getByRole('button', { name: 'Save and Continue' }));
+        await screen.findByText('Time, date and regional settings');
+        fireEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
 
         expect(await screen.findByText('Login page')).toBeTruthy();
     });
@@ -137,7 +137,7 @@ describe('InitSetup', () => {
 
         fireEvent.click(await screen.findByText('DD.MM.YYYY'));
         fireEvent.click(await screen.findByText('Follow the language'));
-        fireEvent.click(screen.getByRole('button', { name: 'Save and Continue' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
 
         await waitFor(() => expect(received).toBeDefined());
         expect(received?.dateFormat).toBe(pb.DateFormat.FOLLOW_LANGUAGE);
@@ -155,7 +155,7 @@ describe('InitSetup', () => {
 
         fireEvent.click(await screen.findByText('1 234 567,89'));
         fireEvent.click(await screen.findByText('Follow the language'));
-        fireEvent.click(screen.getByRole('button', { name: 'Save and Continue' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
 
         await waitFor(() => expect(received).toBeDefined());
         expect(received?.numberFormat).toBe(pb.NumberFormat.FOLLOW_LANGUAGE);
@@ -197,11 +197,11 @@ describe('InitSetup', () => {
         renderPage();
 
         const retry = await screen.findByRole('button', { name: 'Retry' });
-        expect(screen.queryByText('Time, Date and Regional Settings')).toBeNull();
+        expect(screen.queryByText('Time, date and regional settings')).toBeNull();
 
         fireEvent.click(retry);
 
-        await screen.findByText('Time, Date and Regional Settings');
+        await screen.findByText('Time, date and regional settings');
         expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
     });
 });

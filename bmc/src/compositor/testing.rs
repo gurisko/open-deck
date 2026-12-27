@@ -111,9 +111,18 @@ pub(crate) struct RecordingCompositor {
     pub(crate) install_prompts: Mutex<Vec<InstallPrompt>>,
     scene_messages: Mutex<Vec<SceneMessage>>,
     scene_management: Mutex<Option<tokio::sync::mpsc::UnboundedSender<SceneManagementCommand>>>,
+    active_scene: Mutex<Option<ActiveScene>>,
 }
 
 impl RecordingCompositor {
+    /// Puts `scene` on the display, as the next `active_scene_watch` sees it.
+    pub(crate) fn show_scene(&self, scene: Option<ActiveScene>) {
+        *self
+            .active_scene
+            .lock()
+            .expect("BUG: recording compositor lock must not be poisoned") = scene;
+    }
+
     pub(crate) fn alarm_messages(&self) -> Vec<AlarmMessage> {
         self.alarm_messages
             .lock()
@@ -779,7 +788,12 @@ impl Compositor for RecordingCompositor {
     }
 
     fn active_scene_watch(&self) -> tokio::sync::watch::Receiver<Option<ActiveScene>> {
-        let (_tx, rx) = tokio::sync::watch::channel(None);
+        let shown = self
+            .active_scene
+            .lock()
+            .expect("BUG: recording compositor lock must not be poisoned")
+            .clone();
+        let (_tx, rx) = tokio::sync::watch::channel(shown);
         rx
     }
 

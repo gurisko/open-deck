@@ -63,14 +63,14 @@ export function Setup(props: SetupProps) {
                     disabled={submitDisabled}
                     loading={submitting}
                     onClick={onSubmit}
-                    children={formatMessage({ defaultMessage: 'Save and Continue' })}
+                    children={formatMessage({ defaultMessage: 'Save and continue' })}
                 />,
             ]}
             className={css.layout}
         >
             <SetupProgress step="device" />
 
-            <h1 className={css.title} children={formatMessage({ defaultMessage: 'Device Setup' })} />
+            <h1 className={css.title} children={formatMessage({ defaultMessage: 'Deck setup' })} />
             <p
                 className={css.note}
                 children={formatMessage({

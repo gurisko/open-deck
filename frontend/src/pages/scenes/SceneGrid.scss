@@ -1,0 +1,72 @@
+@use 'styles/carbon' as *;
+@use '@carbon/react/scss/utilities/focus-outline' as *;
+
+.root {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: mini-units(0.5);
+    inline-size: 100%;
+    padding: mini-units(0.5);
+    background-color: $background;
+    border: 1px solid $border-subtle;
+}
+
+.cell {
+    display: flex;
+    min-inline-size: 0;
+    min-block-size: 0;
+    background-color: $layer-accent;
+}
+
+.free {
+    background-color: transparent;
+    outline: 1px dashed $border-strong;
+    outline-offset: -1px;
+}
+
+.highlighted {
+    outline: mini-units(0.25) solid $interactive;
+    outline-offset: calc(-1 * #{mini-units(0.25)});
+}
+
+.content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    padding: mini-units(0.5);
+    color: $icon-secondary;
+}
+
+.action {
+    background: none;
+    border: 0;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+        background-color: $layer-accent-hover;
+    }
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}
+
+.name {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+    display: -webkit-box;
+    overflow: hidden;
+    color: $text-primary;
+    text-align: center;
+    // Breaks a word only where it may be hyphenated, and cuts a name too long for the cell short.
+    hyphens: auto;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.muted .name {
+    color: $text-secondary;
+}

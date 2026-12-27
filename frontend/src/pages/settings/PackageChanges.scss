@@ -1,0 +1,59 @@
+// Copyright (C) 2026  Braiins Forge s.r.o.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+// Braiins Systems s.r.o. and Braiins Forge s.r.o. each reserve the right
+// to grant any party a license to this program, or any part thereof,
+// under any terms, and such a grant shall be considered distinct from
+// the grant above.
+
+@use 'styles/carbon' as *;
+
+.root {
+    display: flex;
+    flex-direction: column;
+    background-color: $layer-01;
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    gap: mini-units(0.5);
+    padding: mini-units(1.5) mini-units(2);
+    border-block-end: 1px solid $border-subtle;
+}
+
+.name {
+    composes: heading-01 from 'styles/carbon/typography.scss';
+    overflow-wrap: anywhere;
+}
+
+.versions {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+    color: $text-secondary;
+}
+
+// An install or a removal, which reads as an operation rather than a version.
+.operation {
+    font-style: italic;
+}
+
+.changelog {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+
+    ul {
+        padding-inline-start: mini-units(2);
+        list-style: disc;
+    }
+}

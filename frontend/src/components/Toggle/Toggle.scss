@@ -1,0 +1,17 @@
+@use 'styles/carbon' as *;
+
+// Carbon draws a hidden label beside the switch as its state text; with the name for screen readers only,
+// the switch stands alone, its label box kept tap-sized.
+.labelHidden {
+    :global(.cds--toggle__text) {
+        display: none;
+    }
+
+    :global(.cds--toggle__label) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: mini-units(5.5);
+        min-inline-size: mini-units(5.5);
+    }
+}

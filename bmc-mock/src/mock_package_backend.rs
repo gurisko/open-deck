@@ -37,10 +37,10 @@ use bmc_nix::upgrade::{UpgradePhase, UpgradeProgress};
 use bmc_shared_utils::include_png;
 use bmc_upgrade::offers::PackageOffer;
 use bmc_upgrade::packages::{
-    ApplyError, EstimateMode, InstallablePackage, InstalledWidget, PackageBackend, PackageGcError,
-    PackageGcOutcome, PackageGcRequest, PackageProbe, PackageProbeError, PackagesPreview,
-    SavedUpload, StagingArea, SystemPackageChange, WidgetInstallError, WidgetInstallOutcome,
-    installable_packages_from,
+    ApplyError, BUILTIN_PACKAGES, EstimateMode, InstallablePackage, InstalledWidget,
+    PackageBackend, PackageGcError, PackageGcOutcome, PackageGcRequest, PackageProbe,
+    PackageProbeError, PackagesPreview, SavedUpload, StagingArea, SystemPackageChange,
+    WidgetInstallError, WidgetInstallOutcome, installable_packages_from,
 };
 use bmc_upgrade::widget_package::{
     UploadPreview, WASM_PROTOCOL_MAJOR, WidgetPackage, WidgetUpload,
@@ -154,9 +154,15 @@ impl MockPackageBackend {
         // The tree walk is unordered; sorting keeps the profile equal across probes when two
         // directories map to one package name.
         widgets.sort();
-        let widgets = widgets
-            .into_iter()
-            .map(|(name, version)| installed(name, version, InstalledBy::User));
+        // A Deck's firmware carries the built-in widgets; the owner installs the rest.
+        let widgets = widgets.into_iter().map(|(name, version)| {
+            let installed_by = if BUILTIN_PACKAGES.contains(&name.as_str()) {
+                InstalledBy::System
+            } else {
+                InstalledBy::User
+            };
+            installed(name, version, installed_by)
+        });
         let system = static_preview(EstimateMode::Skip)
             .changes
             .into_iter()
@@ -1216,6 +1222,28 @@ mod tests {
         assert_ne!(
             weather.version, "1.2.0",
             "the static preview's version must not shadow the installed widget"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_installed_profile_has_the_system_install_the_built_in_widgets() {
+        let dir = tempfile::tempdir().expect("BUG: tempdir");
+        let widgets = write_widget_tree(dir.path(), &["clock", "weather"]);
+        let path = write_scenario(dir.path(), r#"{"packages": "available"}"#);
+        let backend = MockPackageBackend::new(path, UpgradePacing::Instant, notifier())
+            .with_widgets_path(Some(widgets));
+
+        let manifest = backend
+            .read_manifest()
+            .await
+            .expect("BUG: the mock profile reads");
+
+        assert_eq!(
+            (
+                &manifest.packages["widget-clock"].installed_by,
+                &manifest.packages["widget-weather"].installed_by
+            ),
+            (&InstalledBy::System, &InstalledBy::User)
         );
     }
 

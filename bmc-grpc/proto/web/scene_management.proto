@@ -53,6 +53,11 @@ message GetScenesResponse {
   uint32 running_widget_count = 2;
   // Device-wide cap on running widgets, including widgets admitted for preview.
   uint32 max_running_widget_count = 3;
+  // The scene on the display now, a previewed one included.
+  // Absent while the display shows no scene.
+  optional string active_scene_id = 4;
+  // The active scene is a preview, shown alone: the scenes do not cycle while it lasts.
+  bool previewing = 5;
 }
 
 message AddFullscreenSceneRequest {
@@ -137,6 +142,10 @@ message UpdateWidgetRequest {
   // Absent keeps the stored bindings, so a caller that rebuilds this request
   // from a cached widget cannot unbind an account it never knew about.
   CredentialBindings credential_bindings = 6;
+  // Only tries the settings out while the scene's `PreviewScene` stream is open:
+  // the device puts back the settings it held before when that stream closes,
+  // unless a write without this flag saved the widget since.
+  bool preview = 7;
 }
 
 message RemoveWidgetRequest {

@@ -588,6 +588,32 @@ async fn a_widget_the_registry_lacks_goes_by_its_package_name() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn only_a_widget_the_device_would_remove_is_listed_as_removable() {
+    let deck = Deck::with(Arc::new(RecordingBackend {
+        removable: vec!["widget-weather".to_owned()],
+        ..Default::default()
+    }))
+    .await;
+
+    let mut removable: Vec<(String, bool)> = deck
+        .listed()
+        .await
+        .into_iter()
+        .map(|widget| (widget.package_name, widget.removable))
+        .collect();
+    removable.sort();
+    assert_eq!(
+        removable,
+        [
+            ("widget-clock".to_owned(), false),
+            ("widget-news".to_owned(), false),
+            ("widget-weather".to_owned(), true)
+        ]
+    );
+    deck.shut_down().await;
+}
+
+#[tokio::test(start_paused = true)]
 async fn a_widget_with_an_icon_points_at_the_icon_route() {
     let deck = weather_deck().await;
 

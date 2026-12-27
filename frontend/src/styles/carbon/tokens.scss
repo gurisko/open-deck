@@ -286,13 +286,6 @@ $light: map.merge(
     --scrollbar-fg: #{$braiins-gray-40};
     --scrollbar-bg-hover: #{$braiins-gray-20};
     --scrollbar-fg-hover: #{$braiins-gray-50};
-    --table-header-bg-color: #{$braiins-gray-20};
-    --table-header-text-color: #{$braiins-gray-100};
-    --shell-border-color: #{$braiins-gray-20};
-    --inverse-select-ui: #1f1f1f;
-    --inverse-text-01: #{$braiins-gray-30};
-    --date-pager-bg: #{$braiins-gray-30};
-    --header-dropdown-disabled: #{$braiins-gray-40};
 }
 
 @mixin _custom-vars-dark() {
@@ -302,13 +295,6 @@ $light: map.merge(
     --scrollbar-fg: #{$braiins-gray-60};
     --scrollbar-bg-hover: #{$braiins-gray-80};
     --scrollbar-fg-hover: #{$braiins-gray-50};
-    --table-header-bg-color: #000;
-    --table-header-text-color: #fff;
-    --shell-border-color: #{$braiins-gray-70};
-    --inverse-select-ui: #{$braiins-gray-40};
-    --inverse-text-01: #000;
-    --date-pager-bg: #{$braiins-gray-80};
-    --header-dropdown-disabled: #{$braiins-gray-60};
 }
 
 // https://github.com/carbon-design-system/carbon/issues/11157

@@ -3,61 +3,68 @@
     "source": "5 minutes",
     "translation": "5 分钟"
   },
-  "+Fq+uiG9o4": {
-    "source": "Failed to enable automatic updates!",
-    "translation": "启用自动更新失败！"
+  "+/I6ENGMbs": {
+    "source": "Enter a network name.",
+    "translation": "请输入网络名称。",
+    "description": "Error under the Wi-Fi network name field left empty"
   },
-  "+Ie90xdrnE": {
-    "source": "Failed to add scene!",
-    "translation": "添加场景失败！"
+  "+0QvRJL4bW": {
+    "source": "{size}, row {row}, column {column}",
+    "translation": "{size}，第 {row} 行第 {column} 列",
+    "description": "Under a widget in the list of a scene’s widgets: its size, like “Small”, and where it sits; row and column count from 1"
+  },
+  "+3xOsSsDHe": {
+    "source": "Automatic updates are on.",
+    "translation": "自动更新已开启。",
+    "description": "Toast once automatic system updates were turned on"
+  },
+  "+628ytwfdu": {
+    "source": "No accounts yet",
+    "translation": "还没有账户",
+    "description": "Shown in place of the accounts when there are none"
+  },
+  "+HCIPI6+/L": {
+    "source": "The Deck could not show the change.",
+    "translation": "Deck 无法显示此更改。",
+    "description": "Toast when the device refused to try out a setting before it is saved"
   },
   "+U6ozcnv4r": {
     "source": "Type",
     "translation": "类型"
   },
-  "+iflmHcgdG": {
-    "source": "Are you sure you want to delete this alarm?",
-    "translation": "确定要删除此闹钟吗？"
+  "+VWWq42jq3": {
+    "source": "Current password",
+    "translation": "当前密码",
+    "description": "Label of the field for the web password in use"
   },
-  "+rza1dO42W": {
-    "source": "Failed to add widget!",
-    "translation": "添加小组件失败！"
+  "+rH3S9XRCM": {
+    "source": "No scenes yet",
+    "translation": "还没有场景",
+    "description": "Shown in place of the scenes, screens the Deck cycles through, when there are none"
   },
-  "+vVZ/G11Zg": {
-    "source": "Connect",
-    "translation": "连接"
+  "+yCeDFSuLZ": {
+    "source": "See all scenes",
+    "translation": "查看所有场景",
+    "description": "Link under the notice that a scene no longer exists, to the list of scenes"
   },
-  "+xzXEbUQHs": {
-    "source": "Upgrades",
-    "translation": "升级"
+  "+yIILNGqKd": {
+    "source": "Unit system",
+    "translation": "单位制"
   },
-  "+yM5CCcNxI": {
-    "source": "Restarting…",
-    "translation": "正在重启…"
+  "/1t8eF5B0S": {
+    "source": "This widget is no longer on the scene",
+    "translation": "该小组件已不在此场景中",
+    "description": "Notice on the size and place page of a widget that was taken off its scene"
   },
-  "/06iwcQHPz": {
-    "source": "Large",
-    "translation": "大"
+  "/23ctkaDTI": {
+    "source": "Delete the account {name}?",
+    "translation": "删除账户 {name}？",
+    "description": "Title of the confirmation before deleting an account; name is the account’s name"
   },
-  "/0AXxSDrrR": {
-    "source": "Drag and Drop your File Here",
-    "translation": "将文件拖放到此处"
-  },
-  "/6iExgDC34": {
-    "source": "Invalid time format",
-    "translation": "时间格式无效"
-  },
-  "/8eVbWgyJF": {
-    "source": "Night mode brightness saved",
-    "translation": "夜间模式亮度已保存"
-  },
-  "/9nk8Wab4P": {
-    "source": "Device Setup",
-    "translation": "设备设置向导"
-  },
-  "/BsylLdsrR": {
-    "source": "{count, plural, one {+{count} Older Update} other {+{count} Older Updates}}",
-    "translation": "{count, plural, one {+{count} 个更早的更新} other {+{count} 个更早的更新}}"
+  "/6Xjqafp9/": {
+    "source": "Remove",
+    "translation": "移除",
+    "description": "Button at the end of a widget’s page removing it from the Deck, after a confirmation"
   },
   "/FpZ534I3+": {
     "source": "Invalid",
@@ -68,138 +75,168 @@
     "source": "Could not list the widgets using this account.",
     "translation": "无法列出使用此账户的小组件。"
   },
-  "/NNUSl1Bgf": {
-    "source": "{count, plural, one {One file was} other {{count} files were}} not added to the device. {count, plural, one {Its row says} other {Their rows say}} why.",
-    "translation": "{count, plural, other {有 {count} 个文件}}未添加到设备。原因请见其所在行。",
-    "description": "Notice under the drop zone of a widget picture list, as rows whose file was not added may be out of view: pictures the web app or the device refused or that failed to upload, and files of other types; count is how many"
+  "/JlUfe4MpB": {
+    "source": "{name} is already up to date.",
+    "translation": "{name} 已是最新版本。",
+    "description": "Notice on a widget’s page when the device found no update to install"
   },
-  "/P26rKYjCj": {
-    "source": "Failed to remove scene!",
-    "translation": "移除场景失败！"
+  "/YJ2MpzBGe": {
+    "source": "This widget is not installed",
+    "translation": "未安装此小组件",
+    "description": "Notice on the page of a widget the Deck does not have, such as one just removed"
   },
-  "/RqouoHUXX": {
-    "source": "{name} {version} was reinstalled.",
-    "translation": "已重新安装 {name} {version}。"
+  "/Yjsq/ujLP": {
+    "source": "Delete the scene {scene}?",
+    "translation": "删除场景 {scene}？",
+    "description": "Title of the confirmation before deleting a scene; scene names it by its widgets"
   },
-  "/VnDMl81rh": {
-    "source": "Other",
-    "translation": "其他"
+  "/eQ/JwSSCp": {
+    "source": "Turn the screen off after",
+    "translation": "屏幕关闭等待时间",
+    "description": "Label of the choice of how long the screen stays on untouched in night mode"
   },
-  "/hZOvEruoS": {
-    "source": "Display Widgets",
-    "translation": "显示小组件"
+  "/j0Rmr1ddB": {
+    "source": "Repeat the password",
+    "translation": "重复密码"
   },
-  "/hv08Ikekx": {
-    "source": "{name} {version} was already installed.",
-    "translation": "{name} {version} 此前已安装。"
+  "/lSG41Uq+n": {
+    "source": "Check for widget updates",
+    "translation": "检查小组件更新",
+    "description": "Button asking the widget catalog whether newer versions of the installed widgets exist"
   },
-  "/p/SkEUoHw": {
-    "source": "Picked up {widget}.",
-    "translation": "已拿起 {widget}。",
-    "description": "Screen-reader announcement on starting to drag a widget in the scene editor"
+  "/tFR7jETV9": {
+    "source": "Scenes",
+    "translation": "场景",
+    "description": "Title of the page listing the scenes the Deck cycles through; a scene is one screen of widgets"
+  },
+  "/u/WDO9tOo": {
+    "source": "Add an alarm",
+    "translation": "添加闹钟",
+    "description": "Button on the home page, while there are no alarms, opening the page that adds one"
+  },
+  "05FbkoJMD8": {
+    "source": "Turned off",
+    "translation": "已关闭",
+    "description": "Under a widget’s settings link: its scene is left out of the cycle"
+  },
+  "05coCsOgcE": {
+    "source": "Change its settings",
+    "translation": "更改其设置",
+    "description": "Under the widget of a scene: the row opens the widget’s settings"
   },
   "0AXMjjEUXt": {
     "source": "24-hour",
     "translation": "24 小时制"
   },
-  "0O2C6Wx1sx": {
-    "source": "WEP Shared",
-    "translation": "WEP 共享"
-  },
-  "0VQ/N07D8f": {
-    "source": "Invalid state, cannot move widget without combined scene!",
-    "translation": "状态无效：没有组合场景，无法移动小组件！"
-  },
-  "0VmMVcnpJl": {
-    "source": "Failed to save the alarm!",
-    "translation": "保存闹钟失败！",
-    "description": "Alarm dialog error when saving a new or edited alarm fails, such as with the device unreachable"
-  },
-  "0YiaLrW4UW": {
-    "source": "Sound",
-    "translation": "声音"
-  },
-  "0ah2udCSKF": {
-    "source": "Space",
-    "translation": "空格"
-  },
-  "0c4/C8Va7J": {
-    "source": "No Connected Accounts Yet.",
-    "translation": "尚未连接任何账户。"
+  "0c0UUaaHDa": {
+    "source": "Widget",
+    "translation": "小组件",
+    "description": "Title of the page about one installed widget, until it shows the widget’s name"
   },
   "0e5rlupkqG": {
     "source": "To pick up an item, press Space or Enter. Move it with the arrow keys, then press Space or Enter to drop it in its new position, or Escape to cancel.",
     "translation": "按空格键或回车键拿起此项。用方向键移动，再按空格键或回车键放到新位置，或按 Esc 键取消。",
     "description": "Screen-reader instructions read on reaching an item of a reorderable list"
   },
-  "0h/lPMeYkq": {
-    "source": "Upgrade",
-    "translation": "升级"
+  "0iloRmCLeZ": {
+    "source": "Full screen",
+    "translation": "全屏",
+    "description": "In the list of scenes: this scene shows one widget on the whole screen"
   },
-  "0mIjkY4pgU": {
-    "source": "Alarm Sound",
-    "translation": "闹钟铃声"
+  "0nkekaThVb": {
+    "source": "The account could not be saved.",
+    "translation": "无法保存该账户。",
+    "description": "Notice when the device refused a new or changed account, or did not answer"
   },
   "0otzmrvQrQ": {
     "source": "3 snoozes",
     "translation": "贪睡 3 次"
   },
-  "0ryU3jfyKM": {
-    "source": "No space left on the device for pictures.",
-    "translation": "设备上已没有存放图片的空间。",
-    "description": "Error under a widget picture refused because the picture storage is full"
+  "0qXz5+/Zf+": {
+    "source": "Widget",
+    "translation": "小组件",
+    "description": "Heading above the one widget a full-screen scene shows"
   },
   "0sOHRSE46E": {
     "source": "Fade",
     "translation": "淡入淡出"
   },
-  "0tc/9YxCIn": {
-    "source": "Upgrade & reboot",
-    "translation": "升级并重启"
+  "0wrI7GJ9ow": {
+    "source": "Enter the password.",
+    "translation": "请输入密码。",
+    "description": "Error under the Wi-Fi password field left empty"
+  },
+  "14+5TInHxN": {
+    "source": "System updates",
+    "translation": "系统更新",
+    "description": "Button on a widget’s page opening the settings section for system updates"
+  },
+  "19sCVX3+6e": {
+    "source": "Settings",
+    "translation": "设置",
+    "description": "Title of the page listing the sections of the device settings"
   },
   "1Aday2s3it": {
     "source": "Sun",
     "translation": "周日"
   },
-  "1Fwe4lt9St": {
-    "source": "Add New Account",
-    "translation": "添加新账户"
+  "1EiXl0OIQv": {
+    "source": "{name} is installed.",
+    "translation": "{name} 已安装。",
+    "description": "Toast after a widget a scene shows, but the Deck lacked, was installed from the catalog"
   },
-  "1MZGBfDJ6f": {
-    "source": "Boot Sound",
-    "translation": "开机音效"
+  "1LvF+fSpxR": {
+    "source": "Security",
+    "translation": "安全",
+    "description": "Title of the settings section for the web password"
+  },
+  "1NOhc2SXo/": {
+    "source": "Install only packages you trust",
+    "translation": "仅安装您信任的软件包",
+    "description": "Warning above the upload of a widget package file, which nobody has checked"
   },
   "1OK0Tyma4D": {
     "source": "Downloading firmware",
     "translation": "正在下载固件"
   },
-  "1WwMZP3Z2/": {
-    "source": "Select a Wi-Fi Network…",
-    "translation": "选择 Wi-Fi 网络…"
+  "1OgA2GsLY3": {
+    "source": "Packages build",
+    "translation": "软件包构建版本",
+    "description": "Label of the full build id of the packages the Deck’s system runs"
   },
-  "1aH4BWz5x/": {
-    "source": "Braiins Deck is restarting…",
-    "translation": "Braiins Deck 正在重启…"
+  "1TRLqkv5Cr": {
+    "source": "{widget} (not installed)",
+    "translation": "{widget}（未安装）",
+    "description": "Name of a widget a scene shows but the Deck does not have; widget is its name in the catalog, like “Weather”"
   },
-  "1eJ3yKy9wd": {
-    "source": "Install a Third-Party Widget",
-    "translation": "安装第三方小组件"
+  "1UQXQNxj3O": {
+    "source": "Repeat the new password",
+    "translation": "再次输入新密码",
+    "description": "Label of the field repeating the new web password, to catch a typo"
   },
-  "1iEPTMDqmi": {
-    "source": "General",
-    "translation": "常规"
+  "1Xon6yzrRo": {
+    "source": "Size",
+    "translation": "尺寸",
+    "description": "Heading above the choice of how many cells a widget being added to a scene takes"
   },
-  "1r9uaKTER1": {
-    "source": "Clone {scene}",
-    "translation": "复制“{scene}”"
+  "1iCdMnLOTr": {
+    "source": "With other widgets, in row {row}, column {column}",
+    "translation": "与其他小组件同屏，位于第 {row} 行第 {column} 列",
+    "description": "Under a widget’s settings link: its scene shows other widgets beside it, and where this one sits; row and column count from 1"
   },
-  "1z9Wn8gnFk": {
-    "source": "Download Support Archive",
-    "translation": "下载支持存档"
+  "1pSl642LrW": {
+    "source": "The alarm could not be deleted.",
+    "translation": "无法删除闹钟。",
+    "description": "Notice when the device refused to delete an alarm, or did not answer"
   },
   "2/2yg+qAwp": {
     "source": "Add",
     "translation": "添加"
+  },
+  "2AnrRWFxn9": {
+    "source": "Install from a file",
+    "translation": "从文件安装",
+    "description": "Title of the page that installs a widget from a package file"
   },
   "2K+1WmoUbx": {
     "source": "The picture could not be read. Pick it again.",
@@ -210,79 +247,58 @@
     "source": "Wed",
     "translation": "周三"
   },
-  "2Rb7NuJWUu": {
-    "source": "Enable Screen Cycling",
-    "translation": "启用屏幕轮播"
+  "2R7su6qWRt": {
+    "source": "Widgets on this scene",
+    "translation": "此场景中的小组件",
+    "description": "Screen-reader name of the list of the widgets a scene shows"
   },
   "2W0VyqHD5n": {
     "source": "Must be a number",
     "translation": "必须是数字",
     "description": "Error under a numeric widget setting holding something other than a number"
   },
-  "2YcWO70nn6": {
-    "source": "The device didn't answer in time.",
-    "translation": "设备未能及时响应。"
+  "2WHfZA3y6i": {
+    "source": "The Deck could not show the widget there.",
+    "translation": "Deck 无法在该位置显示小组件。",
+    "description": "Notice when the device refused to preview a widget at a new size or place"
   },
-  "2e/mPZwi27": {
-    "source": "Failed to move widget!",
-    "translation": "移动小组件失败！"
+  "2Y+1xPAZRp": {
+    "source": "Leave a field empty to keep what is saved in it.",
+    "translation": "字段留空即保留已保存的内容。",
+    "description": "Under the secret fields of a saved account, which the device never shows again"
   },
-  "2jVWOHc9qn": {
-    "source": "Screen Brightness",
-    "translation": "屏幕亮度"
+  "2lOHvFK6WQ": {
+    "source": "Installing…",
+    "translation": "正在安装…",
+    "description": "Status of a widget package file being uploaded and installed"
   },
-  "2kBrtfEhBU": {
-    "source": "Passwords must match!",
-    "translation": "两次输入的密码必须一致！"
+  "2lWBggXrdq": {
+    "source": "On screen now",
+    "translation": "正在显示",
+    "description": "On the home page, under the scene the Deck shows at the moment; a scene is a screen of widgets"
   },
   "2m+pAldxBC": {
     "source": "Finishing up…",
     "translation": "即将完成…"
   },
-  "2sHD9gTCpN": {
-    "source": "Failed to log in!",
-    "translation": "登录失败！",
-    "description": "Login form error when logging in fails, such as with the device unreachable"
-  },
-  "3/x9lBGo11": {
-    "source": "Add New Widget",
-    "translation": "添加新小组件"
-  },
-  "38Me3kUFe1": {
-    "source": "Date format changed",
-    "translation": "日期格式已更改"
+  "2oYLXhHhFl": {
+    "source": "Units",
+    "translation": "单位",
+    "description": "Heading above the settings of the number format and the units, on a Deck offering no languages"
   },
   "3Hv4FbI9Kl": {
     "source": "Sat",
     "translation": "周六"
   },
-  "3S2fPSV+r5": {
-    "source": "First day of the week changed",
-    "translation": "每周首日已更改"
+  "3LvbhvGVLh": {
+    "source": "Factory reset",
+    "translation": "恢复出厂设置",
+    "description": "Heading above the button resetting the Deck to its factory settings"
   },
-  "3WkdVPzexe": {
-    "source": "Account Name",
-    "translation": "账户名称"
-  },
-  "3XWwCpGTuD": {
-    "source": "The widget package was installed.",
-    "translation": "小组件软件包已安装。"
-  },
-  "3ojzO1+QQ0": {
-    "source": "Account deletion failed!",
-    "translation": "删除账户失败！"
-  },
-  "3qWhLpVmMJ": {
-    "source": "Widget moved!",
-    "translation": "小组件已移动！"
-  },
-  "40TKTxkJcZ": {
-    "source": "Save and Continue",
-    "translation": "保存并继续"
-  },
-  "44r4J4aTog": {
-    "source": "Failed to save firs week day",
-    "translation": "保存每周首日失败"
+  "3hBowZ0M5R": {
+    "source": "Default ({duration})",
+    "translation": "默认（{duration}）",
+    "description": "Choice of time on screen: the time every scene without its own gets; duration is like “30 seconds”"
   },
   "450Fty8ldn": {
     "source": "None",
@@ -292,294 +308,356 @@
     "source": "Cancel",
     "translation": "取消"
   },
-  "4ADCb5CROg": {
-    "source": "Other…",
-    "translation": "其他…"
+  "49l611itw7": {
+    "source": "Initial setup",
+    "translation": "初始设置",
+    "description": "Second step of the progress at the top of the setup pages: setting up the device"
   },
-  "4GbFNA1bYh": {
-    "source": "Confirm New Password",
-    "translation": "确认新密码"
+  "4IwamQV+9U": {
+    "source": "Remove",
+    "translation": "移除",
+    "description": "Button confirming that a widget is taken off a scene"
   },
   "4JvgK9Z98L": {
     "source": "{total, plural, one {Preparing the picture…} other {Preparing picture {current} of {total}…}}",
     "translation": "{total, plural, =1 {正在准备图片…} other {正在准备第 {current} 张图片（共 {total} 张）…}}",
     "description": "Status under the drop zone of a widget picture list while dropped pictures are read and resized; current is the one being read, total how many fit the list"
   },
+  "4KUTEUwK+e": {
+    "source": "The accounts could not be loaded",
+    "translation": "无法加载账户",
+    "description": "Notice in place of the accounts when the device did not list them"
+  },
   "4NpzK+fv33": {
     "source": "No matching account",
     "translation": "没有匹配的账户"
-  },
-  "4Oks/z3gRz": {
-    "source": "Failed to save screen auto-off timeout!",
-    "translation": "保存自动熄屏时间失败！"
-  },
-  "4VPIXtykhw": {
-    "source": "Alarms",
-    "translation": "闹钟"
   },
   "4WJYOi4l+7": {
     "source": "{total, plural, =1 {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}",
     "translation": "{total, plural, =1 {正在上传图片…} other {正在上传图片：已完成 {done} 张，共 {total} 张}}",
     "description": "Status under the drop zone of a widget picture list while its pictures upload, as the rows uploading may be out of view; done is how many the device has stored, total how many are uploading or stored"
   },
-  "4fa8lmNc5i": {
-    "source": "Scene has no widget configured.",
-    "translation": "此场景尚未配置小组件。"
+  "4YJ4pUps0P": {
+    "source": "{count, plural, one {{count} removal} other {{count} removals}}",
+    "translation": "{count, plural, other {{count} 项移除}}",
+    "description": "Part of the notice of what a widget update brings: how many widgets it removes"
   },
-  "4g30pbZpx7": {
-    "source": "Hide Older Updates",
-    "translation": "隐藏更早的更新"
+  "4glU7ac+Zf": {
+    "source": "Install from a file",
+    "translation": "从文件安装",
+    "description": "Button opening the page that installs a widget package from a file"
+  },
+  "4iAFLBsfPo": {
+    "source": "Remove the password",
+    "translation": "移除密码",
+    "description": "Button removing the web password, after a confirmation"
+  },
+  "4m7dfxCmln": {
+    "source": "Name",
+    "translation": "名称",
+    "description": "Label of the field for an account’s name, which tells it apart in lists"
   },
   "4onmuJxEo0": {
     "source": "Enter Wi-Fi details manually",
     "translation": "手动输入 Wi-Fi 信息"
   },
-  "4pJVaSn3tl": {
-    "source": "Select row",
-    "translation": "选择行"
+  "52+X673W7f": {
+    "source": "Whether the Deck updates itself is unknown.",
+    "translation": "无法确定 Deck 是否会自动更新。",
+    "description": "In place of the automatic updates switch when the device did not say its state"
   },
-  "55k4TtPFCa": {
-    "source": "Factory reset",
-    "translation": "恢复出厂设置"
+  "55/qqOX2fm": {
+    "source": "Light up for notifications",
+    "translation": "有通知时亮灯",
+    "description": "Switch: the Deck’s LED lights up for notifications and alarms"
   },
-  "55vq0z8iCU": {
-    "source": "AM or PM",
-    "translation": "AM 或 PM",
-    "description": "Screen-reader name of the select picking the half of the day for a 12-hour alarm time; its options read AM and PM"
-  },
-  "56Ld4uAyYb": {
-    "source": "Change the password used to access device settings.",
-    "translation": "更改用于访问设备设置的密码。"
+  "5D6ha1wEuf": {
+    "source": "Add a scene",
+    "translation": "添加场景",
+    "description": "Button at the top of the scenes, screens the Deck cycles through, opening the page that adds one"
   },
   "5KTpvlibuM": {
     "source": "Language saved; reload the page to see it",
     "translation": "语言已保存；请重新加载页面以查看",
     "description": "Setup error when the device saved the new language but the page could not load its translation; the page stays in its current language until reloaded"
   },
-  "5MHgr85l1L": {
-    "source": "Failed to clone the widget!",
-    "translation": "克隆小组件失败！"
+  "5Qv1t8dn8N": {
+    "source": "{count, plural, =0 {Not used by any widget} one {Used by {count} widget} other {Used by {count} widgets}}",
+    "translation": "{count, plural, =0 {未被任何小组件使用} other {被 {count} 个小组件使用}}",
+    "description": "In the list of accounts: how many widgets sign in with an account"
   },
-  "5NNCMEOsZn": {
-    "source": "This account isn’t used in any display widgets. You can safely delete {name} now.",
-    "translation": "此账户未被任何显示小组件使用。现在可以放心删除 {name}。"
+  "5cipD5cqBi": {
+    "source": "Remove {name}?",
+    "translation": "移除 {name}？",
+    "description": "Title of the confirmation before removing a widget"
   },
-  "5OteMImbhA": {
-    "source": "Knowledge",
-    "translation": "知识"
+  "5fGlKTjkj5": {
+    "source": "Date format",
+    "translation": "日期格式",
+    "description": "Label of the settings field picking how dates are written, such as DD.MM.YYYY"
   },
-  "5OzDRN7DaT": {
-    "source": "Enable Night Mode",
-    "translation": "启用夜间模式"
-  },
-  "5nQKjImifb": {
-    "source": "Failed to load LED settings!",
-    "translation": "加载 LED 设置失败！"
-  },
-  "5o1fLY9oqK": {
-    "source": "Night Mode - First widget stays displayed during the night mode, when the rotation is disabled.",
-    "translation": "夜间模式 - 关闭轮播后，夜间模式期间将一直显示第一个小组件。"
-  },
-  "5q3qC0sC3r": {
-    "source": "Download",
-    "translation": "下载"
+  "5q/rHWiqMl": {
+    "source": "Back to {page}",
+    "translation": "返回{page}",
+    "description": "Screen-reader name of the arrow link at the top of a page leading up a level; page is the title of the page it leads to, such as Widgets"
   },
   "5sg7KCrrLg": {
     "source": "Password",
     "translation": "密码"
   },
-  "5smd8ZaF0D": {
-    "source": "Remove Password",
-    "translation": "移除密码"
-  },
   "62nsdyMyIO": {
     "source": "Retry",
     "translation": "重试"
   },
-  "64NAinTqss": {
-    "source": "Display",
-    "translation": "显示"
+  "6OLnU7d6ky": {
+    "source": "Installed widgets",
+    "translation": "已安装的小组件",
+    "description": "Screen-reader name of the list of the widgets installed on the Deck"
   },
-  "6BrZqItPa/": {
-    "source": "Edit Combined Scene",
-    "translation": "编辑组合场景"
+  "6WSBy5QT29": {
+    "source": "Automatic updates",
+    "translation": "自动更新",
+    "description": "Heading above the switch installing system updates without being asked"
   },
-  "6RFmTPnch5": {
-    "source": "Your system and packages are up to date",
-    "translation": "您的系统和软件包已是最新版本"
+  "6XIbll75ba": {
+    "source": "{count, plural, one {{count} widget update is available} other {{count} widget updates are available}}",
+    "translation": "{count, plural, other {有 {count} 个小组件更新可用}}",
+    "description": "Row on the home page leading to the updates page, saying how many widgets have a newer version"
   },
-  "6U8Js1j4xh": {
-    "source": "Failed to load credential types!",
-    "translation": "加载凭据类型失败！"
+  "6YMluaSCPR": {
+    "source": "These need a system update first: {names}.",
+    "translation": "以下小组件需要先更新系统：{names}。",
+    "description": "Under the widget updates: widgets whose new version waits for a system update; names is a list of widget names"
   },
-  "6ZE7d2DVYF": {
-    "source": "Boot sound disabled",
-    "translation": "开机音效已关闭"
+  "6dGmFHw26g": {
+    "source": "From the catalog",
+    "translation": "从目录安装",
+    "description": "Heading above the widgets the online catalog offers to install"
   },
-  "6k7YW7/BgE": {
-    "source": "Snooze Limit",
-    "translation": "贪睡次数上限"
+  "6oiTy22i8H": {
+    "source": "What’s new",
+    "translation": "新功能",
+    "description": "Opens the changelog of one package in the list of an update’s changes"
   },
-  "6pFt8xDblI": {
-    "source": "Timezone changed",
-    "translation": "时区已更改"
+  "6rjBFsew5L": {
+    "source": "Turn a scene on to show it on the Deck.",
+    "translation": "开启一个场景，即可在 Deck 上显示。",
+    "description": "On the home page, under “No scene is on”"
   },
   "6zRFuL43iT": {
     "source": "No {type} account exists yet — <a>add one in Accounts</a>.",
     "translation": "尚无 {type} 账户 — <a>前往“账户”添加一个</a>。"
   },
-  "70xp2mezFn": {
-    "source": "Invalid state, can't create alarm when create dialog is not open!",
-    "translation": "状态无效：创建对话框未打开，无法创建闹钟！"
+  "7UcYjAlnEf": {
+    "source": "Language and units",
+    "translation": "语言和单位",
+    "description": "Heading above the settings of the language, the number format and the units"
   },
-  "753yX5necH": {
-    "source": "Label",
-    "translation": "标签"
+  "7WCGIjgt6F": {
+    "source": "The password could not be saved.",
+    "translation": "无法保存密码。",
+    "description": "Notice when the device refused a new password, or did not answer"
+  },
+  "7XD71b+lik": {
+    "source": "Enter a password.",
+    "translation": "请输入密码。",
+    "description": "Error under an empty password field"
+  },
+  "7f1KzpIiBH": {
+    "source": "{widget} to {scene}, row {row}, column {column}",
+    "translation": "将 {widget} 添加到 {scene}，第 {row} 行第 {column} 列",
+    "description": "Under the title of the page adding a widget to a scene, once the widget is picked: the widget, then which scene and where; scene names it by its widgets; row and column count from 1"
   },
   "7nUCu9PCvd": {
     "source": "Timezone",
     "translation": "时区"
   },
-  "89U3XmXMGH": {
-    "source": "Sound & Light",
-    "translation": "声音与灯光"
+  "7qBmXlaEEe": {
+    "source": "Volume at night",
+    "translation": "夜间音量",
+    "description": "Label of the slider setting how loud the Deck plays sounds in night mode"
+  },
+  "7uJgyeTGup": {
+    "source": "Add a scene",
+    "translation": "添加场景",
+    "description": "Button on the home page, while there are no scenes, opening the page that adds one"
+  },
+  "7xir5uwHGl": {
+    "source": "Previewing",
+    "translation": "正在预览",
+    "description": "On the home page, under the scene on screen while someone edits it with a live preview, the scenes not taking turns anyway"
+  },
+  "86EdXutAEQ": {
+    "source": "Show {scene}",
+    "translation": "显示 {scene}",
+    "description": "Screen-reader name of the switch turning a scene on or off in the list of scenes; scene names it by its widgets"
+  },
+  "8AZf3Zxx+R": {
+    "source": "Restart",
+    "translation": "重启",
+    "description": "Button confirming that the Deck restarts"
   },
   "8B04tJq/Lm": {
     "source": "WPA",
     "translation": "WPA"
   },
-  "8GCvb689bL": {
-    "source": "Delete {scene}",
-    "translation": "删除“{scene}”"
+  "8GHPbUEnwl": {
+    "source": "Add a widget",
+    "translation": "添加小组件",
+    "description": "Link on the page of a widget that is not installed, to the widget catalog"
   },
-  "8GOiJst7oC": {
-    "source": "Combined Scene",
-    "translation": "组合场景"
+  "8RGJoLxN9R": {
+    "source": "Size",
+    "translation": "尺寸",
+    "description": "Screen-reader name of the choice of how many cells a widget takes on a scene"
   },
-  "8KdPmeHGkx": {
-    "source": "We couldn't find the page or file you're looking for.",
-    "translation": "找不到您要访问的页面或文件。"
-  },
-  "8MuWc71SAN": {
-    "source": "Language",
-    "translation": "语言",
-    "description": "Accessible name of the settings' language dropdown, read out by screen readers"
-  },
-  "8gpgar5ojS": {
-    "source": "12-Hour",
-    "translation": "12 小时制"
-  },
-  "8lf7Gok71M": {
-    "source": "Running widgets: {running} / {maximum}",
-    "translation": "运行中的小组件：{running} / {maximum}"
+  "8haQBZgVek": {
+    "source": "The alarms could not be loaded",
+    "translation": "无法加载闹钟",
+    "description": "Notice in place of the alarms when the device did not list them"
   },
   "8oS68aEAj9": {
     "source": "Password",
     "translation": "密码",
     "description": "Login page, the label of the device's web password field"
   },
+  "9/RY9uvOdd": {
+    "source": "Main",
+    "translation": "主导航",
+    "description": "Screen-reader name of the app navigation, the links to Home, Widgets, Alarms and Settings"
+  },
+  "91qPuq86va": {
+    "source": "The widget could not be loaded",
+    "translation": "无法加载小组件",
+    "description": "Notice in place of the size and place of a widget on a scene when the device did not answer"
+  },
   "9BBNEzxnNi": {
     "source": "Metric (km, kg)",
     "translation": "公制（km、kg）"
   },
-  "9SAv6hjlSC": {
-    "source": "Screen Auto-Off",
-    "translation": "自动熄屏"
+  "9KJWjjqBcW": {
+    "source": "Next",
+    "translation": "下一个",
+    "description": "On the home page, under the scene the Deck moves on to after the one on screen now"
   },
-  "9U4hUqRFI3": {
-    "source": "Please wait for the device to restart.",
-    "translation": "请等待设备重启。"
+  "9Nx5liLK6v": {
+    "source": "Widgets",
+    "translation": "小组件",
+    "description": "Heading above the updates of the widgets the owner installed"
   },
-  "9U7nURYOdU": {
-    "source": "Reboot",
-    "translation": "重启"
+  "9SDgH+Ia4d": {
+    "source": "Install the widget again, or take it off the scene",
+    "translation": "重新安装该小组件，或将其从场景中移除",
+    "description": "Under “The scene on screen is missing a widget” on the home page, saying how to fix it"
   },
-  "9VTzdj7tS7": {
-    "source": "System Timezone",
-    "translation": "系统时区"
-  },
-  "9Xi1jY8vEk": {
-    "source": "Automatically switch to red light theme after dark to preserve night vision.",
-    "translation": "天黑后自动切换为红光主题，保护夜间视力。"
+  "9WQXVRseDN": {
+    "source": "Follow the instructions on the Deck’s screen to continue.",
+    "translation": "请按照 Deck 屏幕上的说明继续操作。"
   },
   "9Z7oFmvqgc": {
     "source": "Select a picture",
     "translation": "选择图片",
     "description": "Button opening the file picker for a widget picture"
   },
-  "9a3FKhxIG0": {
-    "source": "Failed to save the sound volume!",
-    "translation": "保存音量失败！"
+  "9pAA9OkjxX": {
+    "source": "System build",
+    "translation": "系统构建版本",
+    "description": "Label of the full build id of the Deck’s firmware"
   },
-  "9aTc/6lwDs": {
-    "source": "Use LED lights for notifications and alerts during Night Mode.",
-    "translation": "夜间模式期间使用 LED 灯提示通知和警报。"
+  "9pn7wpqSRH": {
+    "source": "Remove the password?",
+    "translation": "要移除密码吗？",
+    "description": "Title of the confirmation before removing the web password"
   },
-  "9qc7BXrqrf": {
-    "source": "Snooze",
-    "translation": "贪睡"
+  "9xQNV2zIGD": {
+    "source": "It will not ring again.",
+    "translation": "它将不再响铃。",
+    "description": "Confirmation before deleting an alarm"
   },
   "A5ESCmd9Mr": {
     "source": "Follow the language",
     "translation": "跟随语言",
     "description": "Date format option: dates written as the device language writes them, instead of in a fixed layout such as DD.MM.YYYY"
   },
-  "A97Uu0JdVs": {
-    "source": "Packages updated",
-    "translation": "软件包已更新"
+  "A72ECfQdxU": {
+    "source": "The widget could not be installed.",
+    "translation": "无法安装该小组件。",
+    "description": "Notice under a catalog widget when installing it failed without saying why"
   },
-  "ALTo8Sekfo": {
-    "source": "Widget Package Installed",
-    "translation": "小组件软件包已安装"
+  "A9Z6XZtqPl": {
+    "source": "Size",
+    "translation": "尺寸",
+    "description": "Heading above the choice of how many cells a widget takes on a scene"
+  },
+  "AHPRCzUCAc": {
+    "source": "Stop the sound",
+    "translation": "停止播放铃声",
+    "description": "Name of the button previewing an alarm sound, while the sound plays"
+  },
+  "AI85aLCzPd": {
+    "source": "This scene no longer exists",
+    "translation": "该场景已不存在",
+    "description": "Notice on the page of a scene, a screen of widgets, that was deleted"
   },
   "AOpaouJV7E": {
     "source": "WPA2",
     "translation": "WPA2"
   },
-  "APcOSiy5Je": {
-    "source": "Snooze Duration",
-    "translation": "贪睡时长"
+  "ASC3i2w5vi": {
+    "source": "Change the password",
+    "translation": "更改密码",
+    "description": "Heading above the fields changing the web password"
+  },
+  "AVh4O0dT1M": {
+    "source": "Alarm deleted.",
+    "translation": "闹钟已删除。",
+    "description": "Toast after an alarm was deleted"
   },
   "AYXyukWL5P": {
     "source": "Downloading",
     "translation": "正在下载"
   },
-  "AhQdiCzbWT": {
-    "source": "If you forget this password, you'll need to reset the device to regain access.",
-    "translation": "如果忘记此密码，您需要重置设备才能重新获得访问权限。"
-  },
   "AmRwcWcZAS": {
     "source": "Allowed destinations (optional)",
     "translation": "允许的目标地址（可选）"
   },
-  "AniU1R459l": {
-    "source": "Upgrade the System",
-    "translation": "升级系统"
+  "AoNBAup/d3": {
+    "source": "The settings could not be saved.",
+    "translation": "无法保存设置。",
+    "description": "Notice when the device refused a settings change, or did not answer"
   },
-  "AxkJv1TcEW": {
-    "source": "Failed to upgrade the system!",
-    "translation": "系统升级失败！"
+  "Aq6R+jTOZi": {
+    "source": "Account",
+    "translation": "账户",
+    "description": "Title of the page editing one online account, until it shows the account’s name"
+  },
+  "AqOoinyaPn": {
+    "source": "Enter the current password to remove it.",
+    "translation": "请输入当前密码以将其移除。",
+    "description": "Error under the current password when removing the password without it"
   },
   "AyGauyc55S": {
     "source": "Login",
     "translation": "登录"
   },
-  "AzAl/plMkU": {
-    "source": "Failed to save SecondsInStatusbar",
-    "translation": "保存状态栏秒数显示设置失败"
+  "B+kZlf0Put": {
+    "source": "The widget could not be removed.",
+    "translation": "无法移除该小组件。",
+    "description": "Notice on a widget’s page when removing it failed without saying why"
   },
-  "B1FrXaF8TO": {
-    "source": "Edit Alarm",
-    "translation": "编辑闹钟",
-    "description": "Alarm dialog title while changing an existing alarm"
+  "BDitSlC8p4": {
+    "source": "Wi-Fi networks",
+    "translation": "Wi-Fi 网络",
+    "description": "Screen-reader name of the list of Wi-Fi networks the Deck can join"
+  },
+  "BEWOtUHNZT": {
+    "source": "Install",
+    "translation": "安装",
+    "description": "Button installing a widget from the catalog"
   },
   "BG9UOWuEog": {
     "source": "Forever",
     "translation": "永久"
-  },
-  "BPnT3TVya+": {
-    "source": "Small",
-    "translation": "小"
   },
   "BRdveaWxa+": {
     "source": "{item} is outside the list.",
@@ -593,79 +671,82 @@
     "source": "WPA3",
     "translation": "WPA3"
   },
-  "BgR9+SyEUH": {
-    "source": "Play the sound",
-    "translation": "播放铃声",
-    "description": "Screen-reader name of the button previewing an alarm sound"
+  "Bqjjnk5PS7": {
+    "source": "Alarm saved.",
+    "translation": "闹钟已保存。",
+    "description": "Toast after a new or changed alarm was saved on the device"
   },
-  "Bpaoa6Zflc": {
-    "source": "Failed to delete alarm!",
-    "translation": "删除闹钟失败！"
-  },
-  "Bt4GHVbIbC": {
-    "source": "Edit {account}",
-    "translation": "编辑“{account}”"
+  "Bw7iV5cFWJ": {
+    "source": "Widgets the update changes",
+    "translation": "此更新涉及的小组件",
+    "description": "Screen-reader name of the list of widgets an update changes"
   },
   "C4ENlvYIEr": {
     "source": "Tue",
     "translation": "周二"
   },
-  "C81/uGekIK": {
-    "source": "Logout",
-    "translation": "退出登录"
+  "CI0bKFndZ+": {
+    "source": "Light up in night mode too",
+    "translation": "夜间模式下也亮灯",
+    "description": "Switch: the Deck’s LED lights up for notifications also during night mode"
   },
-  "CA24+j3ogx": {
-    "source": "System reboot triggered",
-    "translation": "已触发系统重启"
-  },
-  "CBgx6wbEkO": {
-    "source": "Number format changed",
-    "translation": "数字格式已更改"
-  },
-  "CDT3TuAZaA": {
-    "source": "Account \"{name}\" saved",
-    "translation": "账户“{name}”已保存"
+  "CIbmmIrUWL": {
+    "source": "Without a password, anyone on your network can change the Deck’s settings.",
+    "translation": "如果没有密码，您网络中的任何人都可以更改 Deck 的设置。",
+    "description": "Text above the fields setting a web password on a Deck that has none"
   },
   "CNaG5SBORy": {
     "source": "10 minutes",
     "translation": "10 分钟"
   },
-  "CaZ2W20Icy": {
-    "source": "Failed to delete widget!",
-    "translation": "删除小组件失败！"
+  "CPN1F4jrQ7": {
+    "source": "Hide the text",
+    "translation": "隐藏内容",
+    "description": "Tooltip and screen-reader name of the button masking a secret field again"
   },
-  "CcEB2qq85P": {
-    "source": "Download system diagnostics and logs for troubleshooting.",
-    "translation": "下载系统诊断信息和日志以排查问题。"
+  "CX5ZhjNPua": {
+    "source": "Password removed.",
+    "translation": "密码已移除。",
+    "description": "Toast after the web password was removed"
   },
-  "CjIxKgl2tD": {
-    "source": "Widget updated!",
-    "translation": "小组件已更新！"
-  },
-  "CmlT0+QJd9": {
-    "source": "Whats new in this Upgrade?",
-    "translation": "此次升级有哪些新内容？"
-  },
-  "Coy6SHGifn": {
-    "source": "Calendar",
-    "translation": "日历"
+  "CdTYZ0Y7fr": {
+    "source": "Every widget in the catalog is installed.",
+    "translation": "目录中的所有小组件均已安装。",
+    "description": "In place of the widget catalog when the Deck has all it offers"
   },
   "Cs6TWMDMUO": {
     "source": "WPA2 / WPA3",
     "translation": "WPA2 / WPA3"
   },
-  "D34tusvKSb": {
-    "source": "Screen Cycling",
-    "translation": "屏幕轮播"
+  "CxkIuAVF3W": {
+    "source": "Pick a sound",
+    "translation": "选择铃声",
+    "description": "Shown in the choice of an alarm’s sound while none is picked"
   },
-  "D3idYvSLF9": {
-    "source": "Settings",
-    "translation": "设置"
+  "D+SHFcLKps": {
+    "source": "Scenes",
+    "translation": "场景",
+    "description": "Heading on a widget’s page above the scenes, screens the Deck cycles through, showing it"
   },
-  "DGrsrUn+wh": {
-    "source": "Let’s get your device up and running. You’ll walk through a few quick setup steps to configure network and access settings.",
-    "translation": "让我们开始设置您的设备。只需几个简单步骤，即可完成网络和访问设置。",
-    "description": "Introduction under the title of the setup welcome page"
+  "D/4JqWrCsP": {
+    "source": "To remove the password, enter it as the current password above.",
+    "translation": "要移除密码，请在上方的当前密码中输入它。",
+    "description": "Text above the button removing the web password"
+  },
+  "D9ORNscDh+": {
+    "source": "Small",
+    "translation": "小",
+    "description": "Size of a widget on a scene: one cell of the grid"
+  },
+  "DD77nM3mkR": {
+    "source": "Restart the Deck",
+    "translation": "重启 Deck",
+    "description": "Button restarting the Deck, after a confirmation"
+  },
+  "DHst/rcGvD": {
+    "source": "Its settings on this scene are lost. The widget stays installed.",
+    "translation": "它在此场景中的设置将丢失。小组件仍保持安装。",
+    "description": "Confirmation before taking a widget off a scene"
   },
   "DN7wMSWUFB": {
     "source": "Close",
@@ -677,69 +758,168 @@
     "translation": "失败",
     "description": "Screen-reader name of the mark replacing a busy spinner when it failed"
   },
-  "DY1jOLKpiw": {
-    "source": "New firmware version available",
-    "translation": "有新的固件版本可用"
+  "DobehFRd1k": {
+    "source": "The system could not be updated.",
+    "translation": "无法更新系统。",
+    "description": "Notice when a system update failed without a reason of its own"
   },
-  "DuOxNPp/me": {
-    "source": "{count, plural, one {{count} package update available} other {{count} package updates available}}",
-    "translation": "{count, plural, one {有 {count} 个软件包更新可用} other {有 {count} 个软件包更新可用}}"
+  "DyBcvf1AJ0": {
+    "source": "The widget package could not be installed.",
+    "translation": "无法安装该小组件软件包。",
+    "description": "Notice when installing a widget package file failed without the device saying why"
   },
   "E3X5QnrwOh": {
     "source": "On",
     "translation": "开",
     "description": "State shown beside a switch that is turned on"
   },
-  "EGe5tCAxZi": {
-    "source": "{name} was upgraded from {previous} to {version}.",
-    "translation": "{name} 已从 {previous} 升级到 {version}。"
+  "EEHxefJTgT": {
+    "source": "The Deck’s app may restart to finish.",
+    "translation": "Deck 的应用可能会重启以完成更新。",
+    "description": "Confirmation before a system update that may restart the Deck’s app"
   },
-  "EXPh3I0MA0": {
-    "source": "Copy to clipboard",
-    "translation": "复制到剪贴板",
-    "description": "Tooltip and screen-reader name of a button copying a value"
+  "EEaDcsZDZq": {
+    "source": "On {scene}",
+    "translation": "位于 {scene}",
+    "description": "Under a widget’s name on its settings page: the scene, filled by this widget alone, these settings are for; scene names it, like “Clock”"
   },
-  "Ev6SEFBkdw": {
-    "source": "New Password",
-    "translation": "新密码"
+  "EO1hMAz+L0": {
+    "source": "{count, plural, one {One file was} other {{count} files were}} not added: the Deck shows only JPEG and PNG pictures.",
+    "translation": "{count, plural, other {有 {count} 个文件}}未添加：Deck 仅显示 JPEG 和 PNG 图片。",
+    "description": "Notice under the drop zone of a widget picture list after a drop with files of other types and no free row to mark them; count is how many"
   },
-  "F/Yedquj8Z": {
-    "source": "To remove your password, please enter your current password.",
-    "translation": "要移除密码，请输入当前密码。"
+  "EUETTWKwpw": {
+    "source": "Widgets side by side",
+    "translation": "多个小组件并排",
+    "description": "In the list of scenes: this scene shows several widgets in a grid"
   },
-  "F5407kPK6u": {
-    "source": "Sound Volume in Night Mode",
-    "translation": "夜间模式音量"
+  "EVJzQeQXbm": {
+    "source": "Snooze",
+    "translation": "贪睡",
+    "description": "Heading above whether and how an alarm can be snoozed, put off for a few minutes"
   },
-  "F7akc/J70u": {
-    "source": "Package update available",
-    "translation": "有软件包更新可用",
-    "description": "Settings upgrade notice title when an update rebuilds packages without changing any package version"
+  "EYY1msTTho": {
+    "source": "Go to the home page",
+    "translation": "前往首页",
+    "description": "Button on the page shown for an unknown address, leading to the home page"
+  },
+  "EiR1CVM/OB": {
+    "source": "Large",
+    "translation": "大",
+    "description": "Size of a widget on a scene: two by two cells"
+  },
+  "ElA/KTf968": {
+    "source": "Set a password",
+    "translation": "设置密码",
+    "description": "Heading above the fields setting a web password on a Deck that has none"
+  },
+  "EldhnbC5m0": {
+    "source": "Automatic updates could not be turned on.",
+    "translation": "无法开启自动更新。",
+    "description": "Toast when turning on automatic system updates failed without a reason of its own"
+  },
+  "EpN2XLl/sx": {
+    "source": "Keep editing",
+    "translation": "继续编辑",
+    "description": "Button of the unsaved-changes dialog that stays on the page with the changes"
+  },
+  "Es2e4wa3xD": {
+    "source": "The Deck joined {ssid}.",
+    "translation": "Deck 已加入 {ssid}。",
+    "description": "Toast once the Deck joined a Wi-Fi network; ssid is the network’s name"
+  },
+  "EtcX5pWelD": {
+    "source": "{widget} is not installed",
+    "translation": "{widget} 未安装",
+    "description": "Notice on a scene showing a widget the Deck does not have; widget is its name in the catalog, like “Weather”"
+  },
+  "Ewzvx+Gy9O": {
+    "source": "We couldn’t find the page or file you’re looking for.",
+    "translation": "找不到您要访问的页面或文件。",
+    "description": "Text on the page shown for an address the app has no page at"
+  },
+  "ExOdDOhWFN": {
+    "source": "The password could not be removed.",
+    "translation": "无法移除密码。",
+    "description": "Notice when the device refused to remove the web password, or did not answer"
+  },
+  "Ey6LBKDITM": {
+    "source": "Add an alarm",
+    "translation": "添加闹钟",
+    "description": "Button at the top of the alarms, opening the page that adds one"
+  },
+  "F64ShfQhix": {
+    "source": "Build details",
+    "translation": "构建详情",
+    "description": "Opens the full build ids of the Deck’s system, below its version"
+  },
+  "F8LYd6w13V": {
+    "source": "{widget} is added to the scene.",
+    "translation": "已将 {widget} 添加到场景。",
+    "description": "Toast after a widget was added to a scene; widget is its name"
+  },
+  "F9XTmEMptv": {
+    "source": "Version {version}",
+    "translation": "版本 {version}",
+    "description": "Installed version of a widget, in the list of widgets; version is like 1.2.0"
+  },
+  "FB+lvP5f4F": {
+    "source": "This page comes back once the app has restarted.",
+    "translation": "应用重启完成后，此页面将恢复。",
+    "description": "Under the heading while a system update restarts the Deck’s app"
   },
   "FC0AP4JIua": {
     "source": "Thu",
     "translation": "周四"
   },
-  "FDWa/3tu5m": {
-    "source": "Failed to delete scene with an unknown error!",
-    "translation": "删除场景失败，原因未知！"
+  "FG9Ph/cyee": {
+    "source": "Move {scene}",
+    "translation": "移动“{scene}”",
+    "description": "Screen-reader name of the menu button with Move up and Move down for a scene; scene names it by its widgets"
   },
-  "FFZ6+pC8NU": {
-    "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} on this page are selected. <a>Select all {available, plural, =1 {{available} item} other {{available} items}}</a>",
-    "translation": "已选择本页全部 {selected, plural, =1 {{selected} 个} other {{selected} 个}}项目。<a>选择全部 {available, plural, =1 {{available} 个} other {{available} 个}}项目</a>"
+  "FK9zoAB3s5": {
+    "source": "Wi-Fi",
+    "translation": "Wi-Fi",
+    "description": "Under the Wi-Fi network’s name on the home page, saying what the name is of"
   },
-  "FIBQBOJH84": {
-    "source": "Stop the sound",
-    "translation": "停止播放铃声",
-    "description": "Screen-reader name of the button previewing an alarm sound, while the sound plays"
+  "FKORFRs6zy": {
+    "source": "Sound",
+    "translation": "铃声",
+    "description": "Screen-reader name of the choice of the sound an alarm rings with"
+  },
+  "FOKn1N/nn7": {
+    "source": "The Wi-Fi status could not be loaded",
+    "translation": "无法加载 Wi-Fi 状态",
+    "description": "Notice on the home page when the device did not say which Wi-Fi network it is on"
+  },
+  "FPCWI7tyMk": {
+    "source": "Full screen: the widget fills the screen",
+    "translation": "全屏：小组件占满整个屏幕",
+    "description": "Choice on the page adding a scene: the scene shows only this widget, on the whole screen"
+  },
+  "FTwmLtYDEC": {
+    "source": "To {scene}, row {row}, column {column}",
+    "translation": "添加到 {scene}，第 {row} 行第 {column} 列",
+    "description": "Under the title of the page adding a widget to a scene: which scene and where; scene names it by its widgets; row and column count from 1"
+  },
+  "FYvJnNetU6": {
+    "source": "Anyone who opens this web app is asked for the password.",
+    "translation": "任何人打开此网页应用时都需要输入密码。",
+    "description": "Text above the fields changing the web password"
+  },
+  "FdfTuh016I": {
+    "source": "A copy of {scene} is added.",
+    "translation": "已添加 {scene} 的副本。",
+    "description": "Toast after a scene, a screen of widgets, was duplicated; scene names it by its widgets"
+  },
+  "FfeMSkB/Qh": {
+    "source": "Connected to",
+    "translation": "已连接到",
+    "description": "Label of the Wi-Fi network the Deck is on"
   },
   "Fg65lXT4B2": {
     "source": "Move cancelled, {item} is back at position {position} of {count}.",
     "translation": "已取消移动，{item} 回到第 {position} 位（共 {count} 项）。"
-  },
-  "Fm3M+yFIbr": {
-    "source": "Finance",
-    "translation": "金融"
   },
   "Fmss5ESODN": {
     "source": "{count, plural, one {One picture} other {{count} pictures}} could not be read. Pick {count, plural, one {it} other {them}} again.",
@@ -751,73 +931,115 @@
     "translation": "数值“{correctedValue}”已调整为最接近的允许值。",
     "description": "Alert under a slider's number field after it moved a typed value into its range; correctedValue is the value typed, such as 150"
   },
+  "FpLz+dlPDA": {
+    "source": "The Deck could not join the network.",
+    "translation": "Deck 无法加入该网络。",
+    "description": "Notice when joining a Wi-Fi network failed without a reason of its own"
+  },
+  "FrBFJduD4u": {
+    "source": "Time",
+    "translation": "时间",
+    "description": "Label of the time an alarm rings at"
+  },
+  "FtDD2r9qd3": {
+    "source": "Optional",
+    "translation": "可选",
+    "description": "Placeholder in the empty field for an alarm’s name, which may stay empty"
+  },
+  "FuIvFnNdCp": {
+    "source": "It comes off every scene that shows it and is deleted from the Deck.",
+    "translation": "它将从所有显示它的场景中移除，并从 Deck 中删除。",
+    "description": "Confirmation before removing a widget, after its title names the widget"
+  },
+  "FuTAghMI7M": {
+    "source": "Allow snoozing",
+    "translation": "允许贪睡",
+    "description": "Switch: a ringing alarm can be put off for a few minutes"
+  },
   "FusirkyRx+": {
     "source": "Alarm at {time}",
     "translation": "{time} 的闹钟",
     "description": "Screen-reader name of an alarm's on/off switch in the alarm list; time is the alarm's time, such as 10:15 PM"
   },
-  "GJwREVlv5b": {
-    "source": "Failed to load accounts!",
-    "translation": "加载账户失败！"
+  "FzFz++0N9h": {
+    "source": "Settings saved.",
+    "translation": "设置已保存。",
+    "description": "Toast after the changes on a page of the device settings were saved"
+  },
+  "G5O4ZCSO6Z": {
+    "source": "Turned off",
+    "translation": "已关闭",
+    "description": "In the list of scenes: the Deck skips this scene"
+  },
+  "GFy2m1X51h": {
+    "source": "Widgets",
+    "translation": "小组件",
+    "description": "Title of the page listing the widgets installed on the Deck"
+  },
+  "GLQ+dAfGI5": {
+    "source": "Leave without saving?",
+    "translation": "不保存就离开？",
+    "description": "Title of the dialog asking before leaving a page with unsaved changes"
+  },
+  "GMv9ytZ7nC": {
+    "source": "<b>Note</b>: the Deck’s screen shows a live preview",
+    "translation": "<b>注意</b>：Deck 的屏幕会显示实时预览"
   },
   "GQvqkI1lyL": {
     "source": "Weekdays",
     "translation": "工作日"
   },
-  "GYoIyTRzA5": {
-    "source": "Configure Widget",
-    "translation": "配置小组件"
+  "GZzbTxAnln": {
+    "source": "Cycle through the scenes",
+    "translation": "轮流显示各个场景",
+    "description": "Switch: the Deck moves to the next scene on its own after a while"
   },
-  "GbD/jtYw9J": {
-    "source": "Reset to Defaults",
-    "translation": "恢复默认设置"
+  "Gdm1VJVQty": {
+    "source": "{name} {version} was reinstalled.",
+    "translation": "已重新安装 {name} {version}。",
+    "description": "Notice after a rebuilt widget package file of the installed version was installed"
   },
   "Ge9e7TvlRp": {
     "source": "Remove {row}",
     "translation": "移除“{row}”"
+  },
+  "Gg0fj2qsKv": {
+    "source": "At night the Deck stops cycling and shows the first scene that is on: {scene}. Move another scene to the top to show that one instead.",
+    "translation": "夜间 Deck 会停止轮播，显示第一个已开启的场景：{scene}。将其他场景移到最前即可改为显示该场景。",
+    "description": "On the scenes page: what night mode shows; scene names the first scene turned on by its widgets, like “Clock · Weather”"
   },
   "GlUWMLx9+V": {
     "source": "Notifications",
     "translation": "通知",
     "description": "Screen-reader name of the corner region where the app's brief notifications appear"
   },
-  "GnnH9SIN7A": {
-    "source": "Combined scene has been successfully added.",
-    "translation": "组合场景已添加。",
-    "description": "Toast message after adding a new, still empty combined scene to the display"
-  },
-  "GretYfMDAh": {
-    "source": "Current Password",
-    "translation": "当前密码"
-  },
   "GsqHDUDjZP": {
     "source": "Close",
     "translation": "收起",
     "description": "Screen-reader name of a dropdown's arrow button while its list is open"
   },
-  "H5+7kJZSt4": {
-    "source": "Wi-Fi connection: Unknown error!",
-    "translation": "Wi-Fi 连接：未知错误！"
+  "HHJZ9gm04g": {
+    "source": "A scene with {widget} is added.",
+    "translation": "已添加包含 {widget} 的场景。",
+    "description": "Toast after a scene, a screen of widgets, was added; widget is its widget’s name"
   },
   "HLZ9CCz32R": {
     "source": "Credentials",
     "translation": "凭据"
   },
-  "HRnS4bKmua": {
-    "source": "Reload {scene}",
-    "translation": "重新加载“{scene}”"
+  "HMUPpNth/G": {
+    "source": "Your Deck is being set up, the setup continues here shortly.",
+    "translation": "Deck 正在设置中，稍后将在此继续。"
   },
-  "HVe69RMKpZ": {
-    "source": "The device did not answer in time. The install may still finish; check the widget list in a moment.",
-    "translation": "设备未及时响应。安装可能仍会完成，请稍后查看小组件列表。"
+  "HQMSq3MJjs": {
+    "source": "Join a network",
+    "translation": "加入网络",
+    "description": "Title of the page joining the Deck to a Wi-Fi network"
   },
-  "HW39/g3o6g": {
-    "source": "Failed to save TemperatureUnits",
-    "translation": "保存温度单位失败"
-  },
-  "HcMCsgsQYb": {
-    "source": "Scanning for networks…",
-    "translation": "正在扫描网络…"
+  "HTVrcJBfg9": {
+    "source": "Remove",
+    "translation": "移除",
+    "description": "Button confirming that the web password is removed"
   },
   "HfjuVieGvU": {
     "source": "{row}, {field}",
@@ -827,205 +1049,299 @@
     "source": "Verifying firmware",
     "translation": "正在校验固件"
   },
-  "Hik1D1+qcq": {
-    "source": "Enable Boot Sound",
-    "translation": "启用开机音效"
-  },
-  "HpqIzCxBjE": {
-    "source": "Failed to save DateFormat",
-    "translation": "保存日期格式失败"
+  "HuXbQ7EsuZ": {
+    "source": "Find it in the catalog",
+    "translation": "在目录中查找",
+    "description": "Button opening the catalog, for a widget a scene shows but the Deck lacks and the catalog does not list"
   },
   "HwloAb5Dhs": {
     "source": "Language saved; reload the page to see it",
     "translation": "语言已保存；请重新加载页面以查看",
     "description": "Settings error toast when the device saved the new language but the page could not load its translation; the page stays in its current language until reloaded"
   },
-  "I+NzfLjj7o": {
-    "source": "Alarm Name (optional)",
-    "translation": "闹钟名称（可选）"
+  "I+WcJK3NkS": {
+    "source": "This alarm no longer exists",
+    "translation": "此闹钟已不存在",
+    "description": "Notice on the page of an alarm that was deleted"
   },
-  "I3JhPSOAlX": {
-    "source": "Network",
-    "translation": "网络"
+  "IOqHhap323": {
+    "source": "The Deck is restarting…",
+    "translation": "Deck 正在重启…",
+    "description": "Heading over the screen shown while a system update restarts the Deck"
   },
-  "IE3COGMPae": {
-    "source": "Failed to load the system information!",
-    "translation": "加载系统信息失败！",
-    "description": "Settings page error when the timezone and the installed versions cannot be read, such as with the device unreachable"
+  "IP19FvKziW": {
+    "source": "Widgets with an update",
+    "translation": "有更新的小组件",
+    "description": "Screen-reader name of the list of installed widgets with a newer version, before a check"
   },
-  "IFhoj6YIQD": {
-    "source": "movable widget",
-    "translation": "可移动的小组件",
-    "description": "Screen-reader role read after a widget's move handle in the scene editor, in place of 'button'"
+  "IQ2bByOQX+": {
+    "source": "Remove",
+    "translation": "移除",
+    "description": "Button confirming that a widget is removed from the Deck"
   },
-  "IQlKPF5j+y": {
-    "source": "Select a File",
-    "translation": "选择文件"
+  "IWQH1sXvo4": {
+    "source": "The scene could not be moved.",
+    "translation": "无法移动该场景。",
+    "description": "Toast when the device refused to move a scene, a screen of widgets, in the order"
   },
-  "IqlxFbmoO5": {
-    "source": "Reset to Factory Defaults",
-    "translation": "恢复出厂设置"
+  "IY/mR1MZtp": {
+    "source": "The Deck is unavailable for about a minute while it restarts.",
+    "translation": "Deck 重启时约有一分钟无法使用。",
+    "description": "Text above the button restarting the Deck"
   },
-  "Ittha3AVPT": {
-    "source": "Not a picture the device can show. Use a JPEG or PNG.",
-    "translation": "设备无法显示此图片。请使用 JPEG 或 PNG。",
-    "description": "Error under a widget picture the device or the browser could not read"
+  "Ie/hdM904y": {
+    "source": "Sound",
+    "translation": "铃声",
+    "description": "Heading above the choice of the sound an alarm rings with"
   },
-  "J1+QqdhpYK": {
-    "source": "IPv4",
-    "translation": "IPv4",
-    "description": "Label of the device's IPv4 address in the network status list"
+  "IiY6pDuiyb": {
+    "source": "This widget is not installed",
+    "translation": "未安装此小组件",
+    "description": "Notice on the settings page of a widget a scene still shows but the Deck no longer has"
   },
-  "J1aHyWGu76": {
-    "source": "Widget cycling: {status}",
-    "translation": "小组件轮播：{status}"
+  "J4nUWFbJg2": {
+    "source": "The scene could not be deleted.",
+    "translation": "无法删除该场景。",
+    "description": "Toast when the device refused to delete a scene, a screen of widgets"
   },
   "J5q4+a01tY": {
     "source": "Must be at least {min}",
     "translation": "不能小于 {min}",
     "description": "Error under a whole-number widget setting too low to send; min is a number"
   },
-  "JCebdsA/Mm": {
-    "source": "One per line: host / \"*.example.com\" wildcard / CIDR range.{br}Leave empty to allow any destination.",
-    "translation": "每行一项：主机 / “*.example.com” 通配符 / CIDR 网段。{br}留空则允许任何目标地址。"
+  "JZWV7ay0yw": {
+    "source": "The widgets could not be loaded",
+    "translation": "无法加载小组件",
+    "description": "Notice in place of the installed widgets when the device did not list them"
   },
-  "JM1RKrlz+4": {
-    "source": "{selected, plural, =1 {{selected} item} other {{selected} items}} selected",
-    "translation": "已选择 {selected, plural, =1 {{selected} 项} other {{selected} 项}}"
+  "JaFxWGACk9": {
+    "source": "Version {version}",
+    "translation": "版本 {version}",
+    "description": "Installed version of a widget, on its page; version is like 1.2.0"
   },
-  "JXdbo8Vnlw": {
-    "source": "Done",
-    "translation": "完成"
-  },
-  "Jbgu7fFUrf": {
-    "source": "Upgrade info not available!",
-    "translation": "升级信息不可用！"
+  "JgPRk/qd+E": {
+    "source": "Play a sound at startup",
+    "translation": "启动时播放声音",
+    "description": "Switch: the Deck plays a sound with its startup animation"
   },
   "JpuxyvnBVd": {
     "source": "{label} (required)",
     "translation": "{label}（必填）"
   },
-  "JysiHXF5Ew": {
-    "source": "First Day of the Week",
-    "translation": "每周首日"
-  },
-  "Jz8GKSuiax": {
-    "source": "Use LED lights for notifications and alerts.",
-    "translation": "使用 LED 灯提示通知和警报。"
-  },
-  "K0zjRZQeqc": {
-    "source": "Automatically install firmware updates when available.",
-    "translation": "有可用的固件更新时自动安装。"
+  "K+ZVWmibyQ": {
+    "source": "Volume",
+    "translation": "音量",
+    "description": "Label of the slider setting how loud the Deck plays alarms and sounds"
   },
   "K2DDr1Ji/l": {
     "source": "Fahrenheit",
     "translation": "华氏度"
   },
-  "K3r6DQW7h+": {
-    "source": "Delete",
-    "translation": "删除"
+  "K6yI/Xs1I+": {
+    "source": "The Deck did not answer in time. The install may still finish; check the widget list in a moment.",
+    "translation": "Deck 未及时响应。安装可能仍会完成，请稍后查看小组件列表。",
+    "description": "Notice when the device did not answer a widget package upload in time"
   },
-  "KFgd4bAFhh": {
-    "source": "This widget has no parameters to configure",
-    "translation": "此小组件没有可配置的参数"
+  "K7AAUos4FN": {
+    "source": "New account",
+    "translation": "新建账户",
+    "description": "Title of the page adding an online account that widgets sign in with"
   },
-  "KS6WuePUU0": {
-    "source": "LED notifications in night mode enabled",
-    "translation": "已启用夜间模式 LED 通知"
+  "K7qas7b/k0": {
+    "source": "Move down",
+    "translation": "下移",
+    "description": "Menu item moving a scene one place later in the order the Deck shows them"
   },
-  "KkcVdK23kV": {
-    "source": "Failed to set Wi-Fi!",
-    "translation": "设置 Wi-Fi 失败！",
-    "description": "Setup error when the device did not take the chosen Wi-Fi network"
+  "K7v24/AXNa": {
+    "source": "The Deck is restarting.",
+    "translation": "Deck 正在重启。",
+    "description": "Toast after the Deck was asked to restart"
   },
-  "Knv5mnobZb": {
-    "source": "Please follow up instructions on the device screen to continue.",
-    "translation": "请按照设备屏幕上的说明继续操作。"
+  "KABlSHylMk": {
+    "source": "Settings on {scene}",
+    "translation": "{scene} 上的设置",
+    "description": "Link to the settings a widget has on one scene; scene names it by its widgets, like “Clock · Weather”"
+  },
+  "KDT2NQ1J8z": {
+    "source": "Pick the widget the new scene shows. You can add more widgets beside it later.",
+    "translation": "选择新场景要显示的小组件。之后可以在它旁边添加更多小组件。",
+    "description": "At the top of the page adding a scene, a screen of widgets, above the widgets to pick"
+  },
+  "KEBL7T6qwM": {
+    "source": "A widget on this scene is not installed",
+    "translation": "此场景中有一个小组件未安装",
+    "description": "Notice on a scene showing a widget the Deck does not have, which the catalog does not name"
+  },
+  "KeUFGDQuQY": {
+    "source": "It is unavailable until it has started again, which takes about a minute.",
+    "translation": "重新启动完成前 Deck 无法使用，大约需要一分钟。",
+    "description": "Confirmation before restarting the Deck"
+  },
+  "KiEWzzZklv": {
+    "source": "Widget settings",
+    "translation": "小组件设置",
+    "description": "Title of the page editing the settings of one widget placed on the display"
   },
   "KrJB4VGD1A": {
     "source": "Checking for updates…",
     "translation": "正在检查更新…"
+  },
+  "Kwv1uLoMr9": {
+    "source": "The home page could not be loaded",
+    "translation": "无法加载主页",
+    "description": "Notice on the home page when the device answered none of what the page asks it"
+  },
+  "KyL8PqvJlA": {
+    "source": "First day of the week",
+    "translation": "每周的第一天",
+    "description": "Label of the settings field picking the day calendars and alarms start the week on"
   },
   "L107l7t11v": {
     "source": "Your session ended. Sign in and add the picture again.",
     "translation": "您的会话已结束。请登录后重新添加图片。",
     "description": "Error under a widget picture whose upload was refused for an expired login"
   },
-  "LMNOdP7nhY": {
-    "source": "Time, Date and Regional Settings",
-    "translation": "时间、日期与区域设置"
+  "L45xEo8ePw": {
+    "source": "Scene",
+    "translation": "场景",
+    "description": "Title of the page editing the layout of one scene, a screen of widgets"
+  },
+  "L6ipCNGlvK": {
+    "source": "Tomorrow",
+    "translation": "明天",
+    "description": "On the home page, under the next alarm’s time: it rings tomorrow"
+  },
+  "LEoIzvExRm": {
+    "source": "The catalog could not be loaded",
+    "translation": "无法加载目录",
+    "description": "Notice in place of the widget catalog when the device could not list it"
+  },
+  "LGMnY8nEA0": {
+    "source": "Wi-Fi settings",
+    "translation": "Wi-Fi 设置",
+    "description": "First step of the progress at the top of the setup pages: connecting to Wi-Fi"
+  },
+  "LHU0Ogkcmw": {
+    "source": "System",
+    "translation": "系统",
+    "description": "Heading above the Deck’s system version and its updates"
   },
   "LPxYNwTIK9": {
     "source": "Verifying",
     "translation": "正在校验"
   },
-  "LZIf5hfxFU": {
-    "source": "Failed to change the password!",
-    "translation": "更改密码失败！",
-    "description": "Change Password dialog error when the change fails, such as with the device unreachable"
+  "LYrUOfxzg/": {
+    "source": "{name} is updated to {version}.",
+    "translation": "{name} 已更新到 {version}。",
+    "description": "Notice on a widget’s page once its update finished; version is like 1.2.0"
   },
-  "LmZmQy1UMy": {
-    "source": "Failed to save the Night Mode!",
-    "translation": "保存夜间模式失败！"
-  },
-  "Lo38iy8/VE": {
-    "source": "Device Password",
-    "translation": "设备密码"
-  },
-  "LrDX/iojle": {
-    "source": "Add New Alarm",
-    "translation": "添加新闹钟",
-    "description": "Alarm dialog title while creating an alarm"
-  },
-  "Lt4OBpG8iT": {
-    "source": "Download size:",
-    "translation": "下载大小："
+  "LiDX2F5Iq+": {
+    "source": "Version {version} needs a newer system. Update the system first.",
+    "translation": "版本 {version} 需要更新的系统。请先更新系统。",
+    "description": "On a widget’s page when its newer version needs a system update; version is like 1.2.0"
   },
   "M+0Y1EeCXb": {
     "source": "Confirm",
     "translation": "确认",
     "description": "Confirmation dialog button when the dialog names no action of its own"
   },
-  "MdbO645xRR": {
-    "source": "Failed to load sound settings!",
-    "translation": "加载声音设置失败！"
+  "M/kfVMkhNC": {
+    "source": "Move up",
+    "translation": "上移",
+    "description": "Menu item moving a scene one place earlier in the order the Deck shows them"
   },
-  "Mirphk5bbO": {
-    "source": "Network Configuration",
-    "translation": "网络配置"
+  "M34E9HEDll": {
+    "source": "Alarms",
+    "translation": "闹钟",
+    "description": "Screen-reader name of the list of alarms"
   },
-  "Mz/gsaLDvA": {
-    "source": "Page Not Found",
-    "translation": "页面未找到"
+  "M39Wws02MK": {
+    "source": "Move {widget} to row {row}, column {column}",
+    "translation": "将 {widget} 移到第 {row} 行第 {column} 列",
+    "description": "Screen-reader name of a free space in a scene’s grid that the widget being placed fits; row and column count from 1"
   },
-  "N03g5tFdW6": {
-    "source": "Install Widget",
-    "translation": "安装小组件"
+  "MAgw0xw9Sh": {
+    "source": "The widget could not be added.",
+    "translation": "无法添加小组件。",
+    "description": "Notice when the device refused to add a widget to a scene"
+  },
+  "MSngbCe8B2": {
+    "source": "Snooze limit",
+    "translation": "贪睡次数上限",
+    "description": "Label of the choice of how many times an alarm can be snoozed"
+  },
+  "MbbKwsYmId": {
+    "source": "Scenes",
+    "translation": "场景",
+    "description": "Screen-reader name of the list of scenes, the screens the Deck cycles through"
+  },
+  "McRlhkdfTl": {
+    "source": "If you forget this password, you'll need to reset the Deck to regain access.",
+    "translation": "如果忘记此密码，您需要重置 Deck 才能重新获得访问权限。"
+  },
+  "MeoLFyXCiu": {
+    "source": "Install it from the catalog first",
+    "translation": "请先从目录中安装",
+    "description": "Under a widget offered for a scene that is not installed; the row opens the catalog"
+  },
+  "MgNTTBjR8Y": {
+    "source": "Time and units",
+    "translation": "时间和单位",
+    "description": "Title of the settings section for the time zone, the date and time formats and the units, on a Deck offering no languages"
+  },
+  "Mm+gISwo5A": {
+    "source": "{count, plural, =0 {Not on any scene} one {On {count} scene} other {On {count} scenes}}",
+    "translation": "{count, plural, =0 {未用于任何场景} other {用于 {count} 个场景}}",
+    "description": "How many scenes, screens the Deck cycles through, show a widget; in the list of widgets"
+  },
+  "MolAMD19Md": {
+    "source": "Layout of {scene}",
+    "translation": "{scene} 的布局",
+    "description": "Screen-reader name of the grid of a scene’s widgets; scene names it by its widgets"
   },
   "N2IrpMDHDB": {
     "source": "Confirm",
     "translation": "确认"
   },
-  "NCOaGdiOid": {
-    "source": "Failed to load general settings!",
-    "translation": "加载常规设置失败！"
+  "N7RrF11hlF": {
+    "source": "Packages the update changes",
+    "translation": "此更新涉及的软件包",
+    "description": "Screen-reader name of the list of packages a system update changes"
   },
-  "NLj70mm7Oj": {
-    "source": "Delete Alarm",
-    "translation": "删除闹钟"
+  "NGJVFJR1o4": {
+    "source": "A file of the Deck’s logs and diagnostics, for troubleshooting.",
+    "translation": "包含 Deck 日志和诊断信息的文件，用于排查问题。",
+    "description": "Text above the button downloading the support archive"
   },
-  "NOryR7jM7l": {
-    "source": "Alarm has been successfully toggled.",
-    "translation": "闹钟状态已切换。"
+  "NJX7q/xPt0": {
+    "source": "Size",
+    "translation": "尺寸",
+    "description": "Label of the choice of how many cells a widget being added to a scene takes"
   },
-  "NqihMEPE7t": {
-    "source": "{widget} could not go there and is back in place.",
-    "translation": "{widget} 无法放到该位置，已回到原处。",
-    "description": "Screen-reader announcement on dropping a widget where it does not fit"
+  "NWssGIJ6og": {
+    "source": "The Deck could not scan for Wi-Fi networks.",
+    "translation": "Deck 无法扫描 Wi-Fi 网络。",
+    "description": "Notice when a Wi-Fi scan failed without a reason of its own"
   },
-  "NuJ+vlDJ2V": {
-    "source": "LED Notification Lights",
-    "translation": "LED 通知灯"
+  "NcrUbfyM7s": {
+    "source": "The Deck could not go back to the saved settings.",
+    "translation": "Deck 无法恢复到已保存的设置。",
+    "description": "Toast after leaving a widget’s settings unsaved, when the device kept the previewed change"
+  },
+  "NoT7bI3O/9": {
+    "source": "The widget could not be put back where it was.",
+    "translation": "无法将小组件恢复到原来的位置。",
+    "description": "Toast when leaving a widget’s size and place unsaved failed to restore them on the device"
+  },
+  "Nr0uVYWn8E": {
+    "source": "Scene {position}: {scene}",
+    "translation": "场景 {position}：{scene}",
+    "description": "Name of a scene that shares its name with another; position is its place in the order the Deck shows them, from 1, scene its name by its widgets"
+  },
+  "NtPOyyp9qb": {
+    "source": "Other network",
+    "translation": "其他网络",
+    "description": "Last row of the Wi-Fi networks, joining one by typing its name, such as a hidden network"
   },
   "NxoPuwTtM4": {
     "source": "Downloading packages",
@@ -1036,59 +1352,67 @@
     "translation": "将图片拖放到此处",
     "description": "Drop zone of a widget picture setting, set or not"
   },
-  "O2sqh9Nj5X": {
-    "source": "Weather",
-    "translation": "天气"
+  "O08gjV/9G3": {
+    "source": "The update did not finish.",
+    "translation": "更新未完成。",
+    "description": "Notice on a widget’s page when its update failed without saying why"
+  },
+  "O1NUJiStZz": {
+    "source": "In night mode, the screen turns off when left untouched. Touch it to wake it.",
+    "translation": "夜间模式下，屏幕无人触摸时会关闭。触摸即可唤醒。",
+    "description": "Hint under the choice of how long the screen stays on untouched in night mode"
   },
   "O6TzPNzw67": {
     "source": "Verifying packages",
     "translation": "正在校验软件包"
   },
-  "O9g87Ua4Q5": {
-    "source": "Failed to check for upgrade!",
-    "translation": "检查升级失败！",
-    "description": "Settings, Upgrades tab, in place of the upgrade offer when checking for one fails, such as with the device unreachable"
+  "O8Z6K4CZnZ": {
+    "source": "Could not skip the Wi-Fi setup.",
+    "translation": "无法跳过 Wi-Fi 设置。",
+    "description": "Setup error when the device refused to continue on Ethernet without Wi-Fi"
+  },
+  "O8hJeLxV3D": {
+    "source": "The widget could not be removed.",
+    "translation": "无法移除小组件。",
+    "description": "Notice when the device refused to take a widget off a scene"
+  },
+  "OEUhQUkdFh": {
+    "source": "Could not save the setup.",
+    "translation": "无法保存设置。",
+    "description": "Initial setup form error when saving the setup fails, such as with the device unreachable"
   },
   "OLVyHLE2VH": {
     "source": "WEP",
     "translation": "WEP"
   },
-  "OOIqa+VSgl": {
-    "source": "Wi-Fi scan: Unknown error!",
-    "translation": "Wi-Fi 扫描：未知错误！"
+  "OLq76Elw8V": {
+    "source": "A system update is available.",
+    "translation": "有可用的系统更新。",
+    "description": "Notice of a system update that names no release"
   },
-  "OUIFSP71gj": {
-    "source": "Automatic Updates",
-    "translation": "自动更新"
+  "OOT7nfF6TT": {
+    "source": "Delete the alarm at {time}?",
+    "translation": "删除 {time} 的闹钟？",
+    "description": "Title of the confirmation before deleting an alarm; time is its time, such as 7:00 AM or 07:00"
   },
-  "ObjU4OMvI8": {
-    "source": "Mining",
-    "translation": "挖矿"
+  "OTXo8d5Hfv": {
+    "source": "Night mode cannot start and end at the same time.",
+    "translation": "夜间模式的开始和结束时间不能相同。",
+    "description": "Error under the time night mode ends, when it is the time it starts"
   },
-  "OdQvXEZRcU": {
-    "source": "Drag this handle to move the widget to another slot.",
-    "translation": "拖动此手柄可将小组件移到其他位置。",
-    "description": "Screen-reader instructions read on reaching a widget's move handle in the scene editor"
+  "OWiDFdLS76": {
+    "source": "The time on screen could not be changed.",
+    "translation": "无法更改显示时长。",
+    "description": "Toast when the device refused a new time on screen for a scene"
   },
-  "Ol7jyfc/aV": {
-    "source": "Failed to save the brightness!",
-    "translation": "保存亮度失败！"
+  "OYlKfELB7c": {
+    "source": "Leave",
+    "translation": "离开",
+    "description": "Button of the unsaved-changes dialog that leaves the page and drops the changes"
   },
   "Oly+qTRQkb": {
     "source": "SSID (network name)",
     "translation": "SSID（网络名称）"
-  },
-  "OnVBfY2Jqm": {
-    "source": "Manage your API credentials and service accounts.",
-    "translation": "管理您的 API 凭据和服务账户。"
-  },
-  "Or+NmhSRMY": {
-    "source": "Failed to load scene!",
-    "translation": "加载场景失败！"
-  },
-  "Os/StIOY+6": {
-    "source": "Start the upgrade?",
-    "translation": "开始升级？"
   },
   "OvzONl52rs": {
     "source": "Off",
@@ -1099,14 +1423,20 @@
     "translation": "信息",
     "description": "Screen-reader name of an informational notification's icon"
   },
+  "P/zYZyY4rw": {
+    "source": "The Deck stops showing it. Its widgets stay installed.",
+    "translation": "Deck 将不再显示它。其中的小组件仍保持安装。",
+    "description": "Confirmation before deleting a scene, a screen of widgets"
+  },
   "P0vGCvFiET": {
     "source": "Success",
     "translation": "成功",
     "description": "Screen-reader name of a success notification's icon"
   },
-  "P6PLpip+L0": {
-    "source": "Join",
-    "translation": "加入"
+  "P4oBU+95pc": {
+    "source": "Add a widget at row {row}, column {column}",
+    "translation": "在第 {row} 行第 {column} 列添加小组件",
+    "description": "Screen-reader name of a free space in the grid of a scene; row and column count from 1"
   },
   "PCdDffUCiE": {
     "source": "Select Wi-Fi you want to connect",
@@ -1118,120 +1448,201 @@
     "translation": "图片过大。",
     "description": "Error under a widget picture over the upload size limit"
   },
-  "PcBtrgfx1Z": {
-    "source": "Upload the widget as a .nar archive of its package. See the <a>bmc-main repository</a> for instructions.",
-    "translation": "请以小组件软件包的 .nar 归档上传小组件。操作说明请参阅 <a>bmc-main 仓库</a>。"
+  "PP/rjpG96W": {
+    "source": "Support archive",
+    "translation": "支持存档",
+    "description": "Heading above the download of the Deck’s logs and diagnostics for troubleshooting"
   },
-  "PeYyCLgn2e": {
-    "source": "Failed to save LED notifications night mode setting!",
-    "translation": "保存夜间模式 LED 通知设置失败！"
+  "PP4IZL0PPA": {
+    "source": "Page not found",
+    "translation": "页面未找到",
+    "description": "Title of the page shown for an address the app has no page at"
   },
-  "PuXuYdLA7I": {
-    "source": "Failed to remove the password!",
-    "translation": "移除密码失败！",
-    "description": "Remove Password dialog error when the removal fails, such as with the device unreachable"
-  },
-  "PxzAu9yIoV": {
-    "source": "Add Widget",
-    "translation": "添加小组件",
-    "description": "Screen-reader name of the button on a free slot in the scene editor"
+  "PSy6gPLeHW": {
+    "source": "Network name (SSID)",
+    "translation": "网络名称（SSID）",
+    "description": "Label of the field for the name of a Wi-Fi network to join"
   },
   "Py189GY9df": {
     "source": "Security",
     "translation": "安全"
   },
-  "PzevgpbqT7": {
-    "source": "Alarm has been deleted.",
-    "translation": "闹钟已删除。"
+  "Q09BJpoEzn": {
+    "source": "{name} {version} can now be added to a scene.",
+    "translation": "现在可以将 {name} {version} 添加到场景中。",
+    "description": "Notice after a widget package file was installed; version is like 1.2.0"
   },
-  "Q0V8x685mi": {
-    "source": "Initial Setup",
-    "translation": "初始设置",
-    "description": "Second step of the progress at the top of the setup pages: setting up the device"
+  "Q27zGCzUkH": {
+    "source": "Widget packages installed from a file are not checked by Braiins Forge. A malicious package can take over the Deck and anything it can reach on your network. Install only packages from a source you trust.",
+    "translation": "从文件安装的小组件软件包未经 Braiins Forge 检查。恶意软件包可能控制 Deck，以及它在您网络中能访问的一切。请只安装来自可信来源的软件包。",
+    "description": "Warning above the upload of a widget package file"
   },
-  "Q4tXfw4c63": {
-    "source": "Passwords have to match!",
-    "translation": "两次输入的密码必须一致！"
+  "Q2QGNDQjky": {
+    "source": "Updating the system",
+    "translation": "正在更新系统",
+    "description": "Heading over the progress of a running system update"
   },
   "Q6ICnmpaJn": {
     "source": "{done} downloaded",
     "translation": "已下载 {done}"
+  },
+  "Q9TB7DWB2d": {
+    "source": "Update the system",
+    "translation": "更新系统",
+    "description": "Button starting the system update that was found, after a confirmation"
   },
   "QEJHc01q07": {
     "source": "Clear selected items",
     "translation": "清除所有选择",
     "description": "Screen-reader name of the button emptying a multi-choice dropdown's choices"
   },
-  "QMUuIJvBmO": {
-    "source": "Unknown widget ({id})",
-    "translation": "未知小组件（{id}）"
+  "QEhi5cdlgQ": {
+    "source": "Alarms",
+    "translation": "闹钟",
+    "description": "Title of the page listing the alarms"
   },
-  "QiKKFzEENt": {
-    "source": "Change Password",
-    "translation": "更改密码"
+  "QTAa4eCoP0": {
+    "source": "Show this scene for",
+    "translation": "此场景的显示时长",
+    "description": "Label of the choice of how long the Deck shows this scene before moving to the next"
   },
-  "QlsDcroITH": {
-    "source": "Action",
-    "translation": "操作"
+  "QXJ73NUIsV": {
+    "source": "Settings saved.",
+    "translation": "设置已保存。",
+    "description": "Toast after a widget’s settings on one scene were saved"
+  },
+  "QgOO7jy7IS": {
+    "source": "Size and place",
+    "translation": "尺寸和位置",
+    "description": "Link beside a widget in the list of a scene’s widgets, to change its size and where it sits, or remove it"
+  },
+  "QmweC2dhA9": {
+    "source": "A removed widget leaves the Deck and the scenes it was on.",
+    "translation": "被移除的小组件将从 Deck 及其所在的场景中消失。",
+    "description": "Under the widget updates when one of them removes a widget, which the list marks as removed"
   },
   "QrihTZnk0x": {
     "source": "Friday",
     "translation": "星期五"
   },
-  "QyXIfLqwDE": {
-    "source": "Failed to update widget duration! Please try again!",
-    "translation": "更新小组件显示时长失败！请重试！"
+  "R5cqalPITk": {
+    "source": "The settings could not be loaded",
+    "translation": "无法加载设置",
+    "description": "Notice in place of a page of the device settings when the device did not answer"
   },
-  "R2OqnWvv5S": {
-    "source": "Delete Account",
-    "translation": "删除账户"
+  "R71nvngvT7": {
+    "source": "The Deck stopped showing the preview. Saving still works.",
+    "translation": "Deck 已停止显示预览。仍可保存。",
+    "description": "Notice on a widget’s settings page when the device screen no longer shows the scene being edited"
   },
-  "R9A/SYzgqu": {
-    "source": "Default Display Duration",
-    "translation": "默认显示时长"
+  "RCS82VWfSu": {
+    "source": "The Deck was reset to factory settings.",
+    "translation": "Deck 已恢复出厂设置。",
+    "description": "Toast after a factory reset of the Deck"
+  },
+  "RDDT7ucHp7": {
+    "source": "Alarm",
+    "translation": "闹钟",
+    "description": "Title of the page editing one alarm"
   },
   "RI2CsW84g7": {
     "source": "Weekends",
     "translation": "周末"
   },
-  "Ro7cbvfVzK": {
-    "source": "Do you really want to reboot the device?",
-    "translation": "确定要重启设备吗？"
+  "RiKlmF4261": {
+    "source": "The Deck did not come back after the update. It may still be restarting; reload the page to check.",
+    "translation": "更新后 Deck 没有恢复连接。它可能仍在重启；请重新加载页面查看。",
+    "description": "Notice when the Deck stayed unreachable for minutes after a system update restarted it"
+  },
+  "RmN0xBQxuW": {
+    "source": "Account saved.",
+    "translation": "账户已保存。",
+    "description": "Toast after a new or changed account was saved on the device"
+  },
+  "Rnn7/0SW4v": {
+    "source": "The system is up to date.",
+    "translation": "系统已是最新版本。",
+    "description": "Notice when the update server offers no newer system"
+  },
+  "RqvGJs+0u1": {
+    "source": "Download the support archive",
+    "translation": "下载支持存档",
+    "description": "Button downloading a file of the Deck’s logs and diagnostics"
   },
   "RqyuSBzv0V": {
     "source": "Clear selected item",
     "translation": "清除选择",
     "description": "Screen-reader name of the button emptying a dropdown's choice"
   },
-  "RspokqfaHp": {
-    "source": "Enable sound during splash screen animation played at every startup of the Deck.",
-    "translation": "Deck 每次启动播放开机动画时启用音效。"
+  "RsptWH4Jof": {
+    "source": "System",
+    "translation": "系统",
+    "description": "Name of the Deck’s core package in the list of what an update changes"
   },
-  "S1zhHLd3YW": {
-    "source": "Move cancelled, {widget} is back in place.",
-    "translation": "已取消移动，{widget} 已回到原处。",
-    "description": "Screen-reader announcement on cancelling a widget drag"
+  "RzKhRFLAUT": {
+    "source": "Tap a widget to change its settings, or a free space to add one.",
+    "translation": "点按小组件可更改其设置，点按空白处可添加小组件。",
+    "description": "Above the grid of a scene’s widgets"
   },
-  "SC8+tLYfi3": {
-    "source": "Password for {ssid}",
-    "translation": "{ssid} 的密码"
+  "S0SLLYP28P": {
+    "source": "Starts at",
+    "translation": "开始时间",
+    "description": "Label of the time night mode turns on every day"
   },
-  "SDajU6uhn5": {
-    "source": "Night mode time interval saved",
-    "translation": "夜间模式时间段已保存"
+  "S5VVP8yTJm": {
+    "source": "The Deck could not check for updates.",
+    "translation": "Deck 无法检查更新。",
+    "description": "Notice when checking for system or widget updates failed"
   },
-  "SP7AGQeYkz": {
-    "source": "Create your first alarm to get started",
-    "translation": "创建您的第一个闹钟以开始使用"
+  "SCjTuskLyW": {
+    "source": "Delete",
+    "translation": "删除",
+    "description": "Button confirming that an account is deleted"
   },
-  "Sadv9ep2vs": {
-    "source": "No Alarms Yet",
-    "translation": "尚无闹钟"
+  "SVBmlejTz9": {
+    "source": "Notification light",
+    "translation": "通知灯",
+    "description": "Heading above the settings of the Deck’s LED, which lights up for notifications"
+  },
+  "SZLdVGoJ+S": {
+    "source": "Upload the widget as a .nar archive of its package. See the <a>bmc-main repository</a> for instructions.",
+    "translation": "请以小组件软件包的 .nar 归档上传小组件。操作说明请参阅 <a>bmc-main 仓库</a>。",
+    "description": "Above the upload of a widget package file; the tag is a link to the source repository and may move"
+  },
+  "Se4PiqwghW": {
+    "source": "Network",
+    "translation": "网络",
+    "description": "Title of the settings section for Wi-Fi and the network connection"
+  },
+  "Sh080cZPNJ": {
+    "source": "Cancel",
+    "translation": "取消",
+    "description": "Confirmation dialog button closing it without the action it asks about"
+  },
+  "SiVSn18q0G": {
+    "source": "MAC address",
+    "translation": "MAC 地址",
+    "description": "Label of the Deck’s hardware address on the network settings page"
+  },
+  "Sx4XkDRP82": {
+    "source": "Documentation",
+    "translation": "文档",
+    "description": "Link below the settings sections to the Deck documentation, which opens in a new tab"
   },
   "SxNT+AqC/C": {
     "source": "Show password",
     "translation": "显示密码",
     "description": "Tooltip and screen-reader name of the button revealing a password field's text"
+  },
+  "SzL1fFVzGX": {
+    "source": "Add to scene",
+    "translation": "添加到场景",
+    "description": "Button adding the picked widget, at the picked size, to a scene"
+  },
+  "T/9LKyf4pG": {
+    "source": "{count, plural, one {{count} widget update} other {{count} widget updates}}",
+    "translation": "{count, plural, other {{count} 个小组件更新}}",
+    "description": "Part of the notice of what a widget update brings: how many widgets get a new version"
   },
   "T3PyV2kDFi": {
     "source": "Other…",
@@ -1242,82 +1653,145 @@
     "source": "Mon",
     "translation": "周一"
   },
+  "T9PYlGN4tN": {
+    "source": "Number format",
+    "translation": "数字格式"
+  },
   "TFnbe20MHH": {
     "source": "{name} ({unit})",
     "translation": "{name}（{unit}）"
+  },
+  "TK68uSkEdE": {
+    "source": "Time and language",
+    "translation": "时间与语言",
+    "description": "Title of the settings section for the time zone, the language and the date and time formats"
+  },
+  "TKIysQFYC7": {
+    "source": "Full screen",
+    "translation": "全屏",
+    "description": "Size of a widget that fills the whole screen alone"
+  },
+  "TLttDe0MZ7": {
+    "source": "Only a developer can turn them off again.",
+    "translation": "只有开发者才能再次关闭自动更新。",
+    "description": "Under the automatic updates switch when it is on, which this page cannot undo"
+  },
+  "TPpMRtpNY5": {
+    "source": "Night mode",
+    "translation": "夜间模式",
+    "description": "Heading above what the Deck shows during night mode, its dimmed red night-time look"
   },
   "Te+AgCSR0y": {
     "source": "Picture",
     "translation": "图片",
     "description": "Prompt in the empty box of a widget picture in a list row"
   },
-  "TegfEqa1ff": {
-    "source": "Edit {widget}",
-    "translation": "编辑“{widget}”",
-    "description": "Name and tooltip of a widget's settings button in the scene editor, widget is the widget's name with its variant when it has one"
-  },
-  "TwyMauNL3r": {
+  "TjBncNtQhP": {
     "source": "Account",
-    "translation": "账户"
+    "translation": "账户",
+    "description": "Heading above an account’s type and name"
   },
-  "U8zyoPTDWu": {
-    "source": "Move {widget}",
-    "translation": "移动“{widget}”",
-    "description": "Name and tooltip of a widget's move handle in the scene editor, widget is the widget's name with its variant when it has one"
+  "TkGKrfGL5K": {
+    "source": "The scene could not be loaded",
+    "translation": "无法加载该场景",
+    "description": "Notice in place of a scene, a screen of widgets, when the device did not answer for it"
   },
-  "UILcXulI13": {
-    "source": "Unit system changed",
-    "translation": "单位制已更改"
+  "TmVz4zE5HG": {
+    "source": "The widgets you installed update apart from the system.",
+    "translation": "你安装的小组件独立于系统进行更新。",
+    "description": "Text above the check for widget updates"
+  },
+  "TmZeuhw9Dy": {
+    "source": "The settings could not be saved.",
+    "translation": "无法保存设置。",
+    "description": "Notice on a widget’s settings page when saving failed without saying why"
+  },
+  "UH6+xMS4eO": {
+    "source": "The account could not be loaded",
+    "translation": "无法加载该账户",
+    "description": "Notice in place of an account’s settings when the device did not answer"
+  },
+  "UKL3tO3xj1": {
+    "source": "Accounts",
+    "translation": "账户",
+    "description": "Screen-reader name of the list of accounts"
+  },
+  "UPddD74TAO": {
+    "source": "Label",
+    "translation": "标签",
+    "description": "Heading above an alarm’s optional name of the owner’s choice"
   },
   "US+AafvTJd": {
     "source": "Must be at most {max}",
     "translation": "不能大于 {max}",
     "description": "Error under a whole-number widget setting too high to send; max is a number"
   },
-  "UTWdjErGLJ": {
-    "source": "Configure the content displayed on your Deck. Enable, order, and set durations for each widget to control what’s shown.",
-    "translation": "配置 Deck 上显示的内容。启用、排序并设置每个小组件的显示时长，以控制显示内容。"
+  "UVqUglSbPu": {
+    "source": "Layout",
+    "translation": "布局",
+    "description": "Heading above the choice of how a new scene shows its widget"
   },
-  "Ug5uNARlnF": {
-    "source": "Network configuration saved!",
-    "translation": "网络配置已保存！"
+  "UortSeA91e": {
+    "source": "Layout",
+    "translation": "布局",
+    "description": "Heading above the grid of widgets a scene shows, drawn in the shape of the screen"
   },
-  "UpN2gsF1KK": {
-    "source": "Drag and drop widgets to organize your screen layout. You'll see a live preview on your device as you make changes. Changes are saved automatically.",
-    "translation": "拖放小组件来安排屏幕布局。更改时可在设备上实时预览。更改会自动保存。"
+  "UqQpqyS6Ww": {
+    "source": "Version",
+    "translation": "版本",
+    "description": "Label of the release of the system the Deck runs, such as 26.07"
   },
-  "UqjScD3V9N": {
-    "source": "Duration (s)",
-    "translation": "时长（秒）"
+  "UsGnlP2nyR": {
+    "source": "Reorder {scene}",
+    "translation": "调整 {scene} 的顺序",
+    "description": "Screen-reader name of the drag handle of a scene in the list of scenes; scene names it by its widgets"
   },
-  "V1+/awQkXv": {
-    "source": "Find and join a Wi-Fi network",
-    "translation": "查找并加入 Wi-Fi 网络"
+  "UtNen6VYfF": {
+    "source": "Join {ssid}",
+    "translation": "加入 {ssid}",
+    "description": "Title of the page joining the Deck to a Wi-Fi network it found"
   },
-  "V3RA+WWpRe": {
-    "source": "Unknown widget type — no matching manifest installed.",
-    "translation": "未知小组件类型 — 未安装匹配的清单。"
+  "VACpUiuKf/": {
+    "source": "Installed",
+    "translation": "已安装",
+    "description": "Heading above the installed widgets offered for a scene"
   },
-  "VPtfWY4Ix4": {
-    "source": "Brightness",
-    "translation": "亮度"
+  "VHRaTiWI3U": {
+    "source": "Updates are not shown until the Deck can reach it again.",
+    "translation": "在 Deck 能再次访问目录之前，不显示更新。",
+    "description": "Notice above the installed widgets, after saying the online widget catalog cannot be reached"
   },
-  "VgRqDfT2QO": {
-    "source": "Copied!",
-    "translation": "已复制！",
-    "description": "Tooltip shown briefly after a value was copied to the clipboard"
+  "VPgL7yjdF1": {
+    "source": "The Deck restarts to finish, and is unavailable for a few minutes.",
+    "translation": "Deck 将重启以完成更新，几分钟内无法使用。",
+    "description": "Confirmation before a system update that restarts the Deck"
   },
-  "Vuh1Db/8tr": {
-    "source": "24-Hour",
-    "translation": "24 小时制"
+  "VhwHEFfJG3": {
+    "source": "{count, plural, one {{count} widget update waits for a system update} other {{count} widget updates wait for a system update}}",
+    "translation": "{count, plural, other {有 {count} 个小组件更新需等待系统更新}}",
+    "description": "Row on the home page leading to the updates page, when every widget with a newer version needs the Deck’s system updated first"
   },
   "W4YHJMVlCJ": {
     "source": "15 minutes",
     "translation": "15 分钟"
   },
+  "W4z5dZPlYr": {
+    "source": "Layout",
+    "translation": "布局",
+    "description": "Screen-reader name of the choice of how a new scene shows its widget"
+  },
   "W7FByj/i8r": {
     "source": "— Invalid —",
     "translation": "— 无效 —"
+  },
+  "W9mcKwLfRI": {
+    "source": "Select a file",
+    "translation": "选择文件"
+  },
+  "WEkBpJEsGS": {
+    "source": "The alarm could not be turned on or off.",
+    "translation": "无法开启或关闭闹钟。",
+    "description": "Toast when the device refused to turn an alarm on or off, or did not answer"
   },
   "WHoa7XNKrL": {
     "source": "Refresh",
@@ -1328,55 +1802,68 @@
     "source": "Saturday",
     "translation": "星期六"
   },
-  "WZBZ4Ay6rr": {
-    "source": "Failed to add manifest widget!",
-    "translation": "添加清单小组件失败！"
-  },
   "WbZTz4Hgt1": {
     "source": "Bind a {label} for this widget to work.",
     "translation": "绑定一个{label}，此小组件才能工作。"
   },
-  "Wca/V/Lj9c": {
-    "source": "Date Format",
-    "translation": "日期格式"
+  "Wir5ZOt64t": {
+    "source": "Allowed destinations",
+    "translation": "允许的目标",
+    "description": "Heading above the list of servers an account’s secret may be sent to"
   },
   "WnDXmlb4J0": {
     "source": "Select Wi-Fi",
     "translation": "选择 Wi-Fi",
     "description": "Title of the setup step listing the Wi-Fi networks around the device"
   },
-  "XGOpYiYCX+": {
-    "source": "Failed to load initial values!",
-    "translation": "加载初始值失败！"
+  "WpXGAegcS4": {
+    "source": "The Deck’s app is restarting…",
+    "translation": "Deck 的应用正在重启…",
+    "description": "Heading over the screen shown while a system update restarts the Deck’s app"
   },
-  "XWu7Z5IYJY": {
-    "source": "Latest system version:",
-    "translation": "最新系统版本："
+  "XWUi5SECKj": {
+    "source": "Delete alarm",
+    "translation": "删除闹钟",
+    "description": "Button deleting an alarm, after a confirmation"
+  },
+  "XWtuNLclfP": {
+    "source": "Duplicate scene",
+    "translation": "复制场景",
+    "description": "Button adding a copy of a scene, a screen of widgets, after it"
+  },
+  "XZjSiSodli": {
+    "source": "Now showing",
+    "translation": "正在显示",
+    "description": "Heading on the home page above the scene the Deck shows at the moment and the one after it"
+  },
+  "XeFOm1MkR8": {
+    "source": "Widget on this scene",
+    "translation": "此场景中的小组件",
+    "description": "Screen-reader name of the list holding the one widget a full-screen scene shows"
   },
   "XnONhSrUSV": {
     "source": "Skip (use Ethernet)",
     "translation": "跳过（使用以太网）",
     "description": "Link under the Wi-Fi list to continue the setup on a cable instead"
   },
-  "XqQbkDMjPz": {
-    "source": "Account deleted",
-    "translation": "账户已删除"
+  "XpDuyYsNMr": {
+    "source": "Join",
+    "translation": "加入",
+    "description": "Button at the bottom of the page joining the Deck to a Wi-Fi network"
   },
-  "XsWGveVWP1": {
-    "source": "Delete Scene",
-    "translation": "删除场景"
+  "XwBn3bs8ig": {
+    "source": "Use night mode",
+    "translation": "使用夜间模式",
+    "description": "Switch turning night mode on for the night hours set below it"
   },
-  "XvZXZgXX6o": {
-    "source": "LED notifications in night mode disabled",
-    "translation": "已关闭夜间模式 LED 通知"
+  "Y9Ta6qhBMO": {
+    "source": "Update to {version}",
+    "translation": "更新到 {version}",
+    "description": "Button on a widget’s page installing its newer version; version is like 1.2.0"
   },
   "YAgYL60fLm": {
     "source": "Tuesday",
     "translation": "星期二"
-  },
-  "YEeUZJzlqw": {
-    "source": "Failed to install the widget package!",
-    "translation": "安装小组件软件包失败！"
   },
   "YKWofizr24": {
     "source": "Picked up {item}, position {position} of {count}.",
@@ -1387,36 +1874,49 @@
     "translation": "警告",
     "description": "Screen-reader name of a warning notification's icon"
   },
-  "YeB6C1r2TZ": {
-    "source": "Transition Effect",
-    "translation": "过渡效果"
+  "YcyCd2Kcu2": {
+    "source": "Needs a system update",
+    "translation": "需要先更新系统",
+    "description": "Tag on a widget whose newer version installs only after the Deck’s system is updated"
   },
   "YtA9GokL8g": {
     "source": "Current",
     "translation": "当前",
     "description": "Screen-reader state read after a progress step's label: the step is the one in progress"
   },
-  "YtxGgOZEIf": {
-    "source": "Connecting…",
-    "translation": "正在连接…"
+  "Z3fruVV8wa": {
+    "source": "Brightness",
+    "translation": "亮度",
+    "description": "Heading above the brightness of the Deck’s screen"
+  },
+  "Z5wZIvB3jk": {
+    "source": "Date format",
+    "translation": "日期格式"
   },
   "Z689ggbKfs": {
     "source": "Options",
     "translation": "更多操作",
     "description": "Tooltip and screen-reader name of an icon button opening a menu of more actions"
   },
-  "ZGZEMNAA8T": {
-    "source": "{name} {version} can now be added to a scene.",
-    "translation": "现在可以将 {name} {version} 添加到场景中。"
+  "ZHo8wTee5b": {
+    "source": "Delete account",
+    "translation": "删除账户",
+    "description": "Button deleting an account, after a confirmation"
   },
-  "ZK1d6fQ6/I": {
-    "source": "SSID",
-    "translation": "SSID"
+  "ZRqjOOh+aQ": {
+    "source": "Check for widget updates to install them.",
+    "translation": "检查小组件更新即可安装。",
+    "description": "Under the widget updates already known on arriving at the updates page, before a check prepares them"
   },
-  "ZQ5t8RgU1d": {
-    "source": "Failed to save the network configuration!",
-    "translation": "保存网络配置失败！",
-    "description": "Network page error when saving its settings fails, such as with the device unreachable"
+  "ZXFWKSlpDD": {
+    "source": "System {version} is available.",
+    "translation": "系统 {version} 现已可用。",
+    "description": "Notice of a system update; version is its release, such as 26.07"
+  },
+  "ZYq0Kw/ik4": {
+    "source": "Welcome to your new {product}",
+    "translation": "欢迎使用您的新 {product}",
+    "description": "Title of the setup welcome page; product is the device name, such as Braiins Deck"
   },
   "ZeyseXFIms": {
     "source": "Decrement number",
@@ -1426,6 +1926,16 @@
   "Zh+5A6yahu": {
     "source": "On",
     "translation": "开"
+  },
+  "ZjG0yTHHlv": {
+    "source": "Add a widget",
+    "translation": "添加小组件",
+    "description": "Title of the page adding a widget to a free space on a scene, a screen of widgets"
+  },
+  "ZpdNl1mcLK": {
+    "source": "Label",
+    "translation": "标签",
+    "description": "Screen-reader name of the field for an alarm’s optional name"
   },
   "ZsBpx/GnAD": {
     "source": "Skip to main content",
@@ -1440,91 +1950,114 @@
     "source": "WPA / WPA2",
     "translation": "WPA / WPA2"
   },
+  "a3rOSv/YGR": {
+    "source": "Ends at",
+    "translation": "结束时间",
+    "description": "Label of the time night mode turns off every day"
+  },
+  "a85N9wMdWF": {
+    "source": "The passwords have to match.",
+    "translation": "两次输入的密码必须一致。"
+  },
+  "a95D58Z4wc": {
+    "source": "The Deck could not be reset.",
+    "translation": "无法重置 Deck。",
+    "description": "Toast when the Deck refused a factory reset, or did not answer"
+  },
+  "aFGjd6ahST": {
+    "source": "Let’s get your Deck up and running. You’ll walk through a few quick setup steps to configure network and access settings.",
+    "translation": "让我们开始设置您的 Deck。只需几个简单步骤，即可完成网络和访问设置。",
+    "description": "Introduction under the title of the setup welcome page"
+  },
   "aP+kh2b2GB": {
     "source": "{elapsed}s elapsed",
     "translation": "已用时 {elapsed} 秒"
   },
-  "aSAPwRymvY": {
-    "source": "Time Format",
-    "translation": "时间格式"
+  "aQjAfBCgNT": {
+    "source": "Check for system updates",
+    "translation": "检查系统更新",
+    "description": "Button asking the update server whether a newer system exists"
   },
-  "aY+gjepQSQ": {
-    "source": "Times alarm can be snoozed before dismissal",
-    "translation": "闹钟在关闭前可贪睡的次数"
+  "aZSoK+Zk3w": {
+    "source": "The scenes could not be loaded",
+    "translation": "无法加载场景",
+    "description": "Notice in place of the scenes, screens the Deck cycles through, when the device did not list them"
   },
-  "amAEbRkrtN": {
-    "source": "Add New Alarm",
-    "translation": "添加新闹钟"
+  "aqXhTQcpOY": {
+    "source": "The alarm could not be loaded",
+    "translation": "无法加载闹钟",
+    "description": "Notice in place of an alarm’s settings when the device did not answer"
   },
   "azMsfMtNvt": {
     "source": "Monday",
     "translation": "星期一"
-  },
-  "b0jvOiDjyn": {
-    "source": "You are up to date",
-    "translation": "已是最新版本"
   },
   "b1Si4zKup2": {
     "source": "{count, plural, one {{count} min} other {{count} min}}",
     "translation": "{count, plural, other {{count} 分钟}}",
     "description": "Screen auto-off delay of count minutes, abbreviated"
   },
-  "b3QB1rD4Oj": {
-    "source": "Select a sound…",
-    "translation": "选择铃声…"
+  "bR+ASALbIN": {
+    "source": "When",
+    "translation": "时间",
+    "description": "Heading above an alarm’s time and the days it repeats on"
   },
-  "bOR15kI/0W": {
-    "source": "Failed to load the network configuration!",
-    "translation": "加载网络配置失败！",
-    "description": "Network page error when its settings cannot be read, such as with the device unreachable"
+  "bSMZ/S/9HI": {
+    "source": "The scene is deleted.",
+    "translation": "场景已删除。",
+    "description": "Toast after a scene, a screen of widgets, was deleted"
   },
-  "bRjypXFEXV": {
-    "source": "Full Screen",
-    "translation": "全屏"
+  "biQ4hr9sks": {
+    "source": "The widget could not be installed.",
+    "translation": "无法安装该小组件。",
+    "description": "Notice when installing a widget a scene shows, but the Deck lacks, failed without saying why"
   },
-  "bbcNCXdzeQ": {
-    "source": "Upgrading the system",
-    "translation": "正在升级系统"
+  "boq3aLqnup": {
+    "source": "Previewing · the scenes cycle again once the preview closes",
+    "translation": "正在预览 · 预览关闭后场景将恢复轮播",
+    "description": "On the home page, under the scene on screen while someone edits it with a live preview, which holds it on screen and stops the scenes taking turns"
   },
-  "bgf7JdBM45": {
-    "source": "The device did not describe itself",
-    "translation": "设备未提供自身信息"
+  "c/JOVbnR1E": {
+    "source": "The installed versions could not be loaded.",
+    "translation": "无法加载已安装的版本。",
+    "description": "Settings page error when the system and packages versions cannot be re-read after a packages update, such as with the device unreachable"
   },
-  "binyphTCPZ": {
-    "source": "Enable LED Notifications in Night Mode",
-    "translation": "在夜间模式中启用 LED 通知"
+  "c6zKjahjL0": {
+    "source": "The widgets are updated.",
+    "translation": "小组件已更新。",
+    "description": "Toast once a widget update finished"
   },
-  "c+hShrz7Cs": {
-    "source": "Alarm has been updated",
-    "translation": "闹钟已更新"
+  "c7pTMNaGFg": {
+    "source": "Drag and drop your file here",
+    "translation": "将文件拖放到此处"
   },
   "c8uKl6Uqjw": {
     "source": "Wi-Fi",
     "translation": "Wi-Fi"
   },
+  "c91E92H/6j": {
+    "source": "Sound and light",
+    "translation": "声音与灯光",
+    "description": "Title of the settings section for the volume and the LED"
+  },
   "cG0Q8MnYSg": {
     "source": "Temperature",
     "translation": "温度"
   },
-  "cLG1C/r6oY": {
-    "source": "On, {duration}, {limit}",
-    "translation": "开，{duration}，{limit}"
+  "cRXygcdMIR": {
+    "source": "Full screen",
+    "translation": "全屏",
+    "description": "Under a widget’s settings link: the widget fills its scene alone"
   },
-  "cLoYgmcbyy": {
-    "source": "Failed to update widget!",
-    "translation": "更新小组件失败！"
+  "cWOrswM8I8": {
+    "source": "The widgets are up to date.",
+    "translation": "小组件均已是最新版本。",
+    "description": "Notice when the widget catalog offers no newer version of any installed widget"
   },
-  "cek5PsWl65": {
-    "source": "Failed to load data for alarms!",
-    "translation": "加载闹钟数据失败！"
-  },
-  "cfZgTMi4zO": {
-    "source": "Failed to save the night mode time interval!",
-    "translation": "保存夜间模式时间段失败！"
-  },
-  "cnX85PQqDF": {
-    "source": "Failed to save LED notifications setting!",
-    "translation": "保存 LED 通知设置失败！"
+  "cncn/l8GP5": {
+    "source": "The widget’s settings could not be loaded",
+    "translation": "无法加载该小组件的设置",
+    "description": "Notice in place of a placed widget’s settings when the device did not answer"
   },
   "cogITTSIcl": {
     "source": "Previous month",
@@ -1535,198 +2068,272 @@
     "source": "Back",
     "translation": "返回"
   },
-  "d/Gpx21dxG": {
-    "source": "Widget cloned!",
-    "translation": "小组件已克隆！"
+  "czVf0rRFgT": {
+    "source": "The Deck did not answer in time.",
+    "translation": "Deck 未能及时响应。"
   },
-  "d20WLcNS8q": {
-    "source": "Automatic updates enabled",
-    "translation": "自动更新已启用"
+  "d4gjM7c1kU": {
+    "source": "Dims the screen and turns it red for the night, to keep your eyes used to the dark.",
+    "translation": "夜间调暗屏幕并转为红色，让眼睛保持对黑暗的适应。",
+    "description": "Text explaining night mode, above its switch"
   },
-  "d3r+1u7D/1": {
-    "source": "Failed to load scene cycling settings!",
-    "translation": "加载场景轮播设置失败！"
+  "dAtrb1s//C": {
+    "source": "{widget} settings, row {row}, column {column}",
+    "translation": "{widget} 设置，第 {row} 行第 {column} 列",
+    "description": "Screen-reader name of a widget in the grid of a scene, opening its settings; row and column count from 1"
   },
-  "dI4IXz/8W0": {
-    "source": "Failed to save NumberFormat",
-    "translation": "保存数字格式失败"
+  "dBiEczE6Fn": {
+    "source": "{name} is installed.",
+    "translation": "{name} 已安装。",
+    "description": "Toast after a widget from the catalog was installed"
+  },
+  "dMGfPpNvSx": {
+    "source": "Display",
+    "translation": "显示",
+    "description": "Title of the settings section for the screen: brightness, night mode and the like"
   },
   "dOWDNQKFJ+": {
     "source": "N/A",
     "translation": "无",
     "description": "Placeholder where a value is missing or cannot be named, such as a network without a name or an unknown option"
   },
+  "dS5l2KkmSu": {
+    "source": "Save",
+    "translation": "保存",
+    "description": "Button at the bottom of an edit page saving its changes"
+  },
   "dSRpV8rmJu": {
     "source": "reorderable item",
     "translation": "可排序项",
     "description": "Screen-reader role read after a reorderable list item's name, in place of 'button'"
   },
-  "dbxs1yxF03": {
-    "source": "Select snooze limit…",
-    "translation": "选择贪睡次数上限…"
+  "dYiipCEzlU": {
+    "source": "Screen brightness",
+    "translation": "屏幕亮度",
+    "description": "Label of the slider setting how bright the Deck’s screen is"
+  },
+  "dcgYwnVRh5": {
+    "source": "Install {name}",
+    "translation": "安装 {name}",
+    "description": "Screen-reader name of the Install button of a catalog widget; name is the widget’s"
+  },
+  "dorwi9P+w/": {
+    "source": "Measurement system",
+    "translation": "度量单位制",
+    "description": "Label of the settings field picking metric or imperial units of length and weight"
+  },
+  "dpe2O3YogS": {
+    "source": "Open {scene}",
+    "translation": "打开 {scene}",
+    "description": "Link beside a widget’s settings on a scene, opening that scene’s layout; scene names it by its widgets, like “Clock · Weather”"
+  },
+  "dtIRat0Fv7": {
+    "source": "Install a widget someone gave you as a package file. Braiins Forge does not check these packages.",
+    "translation": "安装他人以软件包文件形式提供的小组件。Braiins Forge 不会检查这些软件包。",
+    "description": "Explains installing a widget from a file, above the button that starts it"
+  },
+  "dud+UgdKR7": {
+    "source": "Your settings and scenes are deleted. This cannot be undone.",
+    "translation": "您的设置和场景将被删除，且无法撤销。",
+    "description": "Confirmation before a factory reset of the Deck"
   },
   "e+KIbbJVo0": {
     "source": "This Deck runs up to {max} widgets at once. Turn off or delete a scene to free a slot before adding another.",
     "translation": "此 Deck 最多同时运行 {max} 个小组件。请先关闭或删除一个场景以腾出位置，再添加新的。"
   },
-  "e1A6/LD3Kt": {
-    "source": "Missing value!",
-    "translation": "此项为必填项！",
-    "description": "Error under a required form field left empty"
+  "e20jyIC1ua": {
+    "source": "Time format",
+    "translation": "时间格式"
   },
   "eFJcjhyc8z": {
     "source": "Select pictures",
     "translation": "选择图片",
     "description": "Button opening the file picker for several widget pictures"
   },
-  "eK57EzWaF5": {
-    "source": "Sound volume in night mode saved",
-    "translation": "夜间模式音量已保存"
-  },
   "eKNt87qXcV": {
     "source": "Failed to change the language",
     "translation": "更改语言失败",
     "description": "Setup error, shown alone without its cause, when the device did not save the language picked in the setup header"
   },
+  "eOCJfId5Aj": {
+    "source": "{count, plural, =0 {A widget update is available.} one {{count} widget update is available.} other {{count} widget updates are available.}}",
+    "translation": "{count, plural, =0 {有可用的小组件更新。} other {有 {count} 个小组件更新可用。}}",
+    "description": "Notice of widget updates; count is how many widgets get a new version"
+  },
   "eOJyfZiR7Q": {
     "source": "— None —",
     "translation": "— 无 —"
-  },
-  "ePaAfAmzJ2": {
-    "source": "Your system version:",
-    "translation": "您的系统版本："
   },
   "eT72PiBklG": {
     "source": "Increment number",
     "translation": "增大数值",
     "description": "Screen-reader name of the button raising a number field's value by one step"
   },
+  "eZJH+734Cy": {
+    "source": "{count, plural, one {{count} new widget} other {{count} new widgets}}",
+    "translation": "{count, plural, other {{count} 个新小组件}}",
+    "description": "Part of the notice of what a widget update brings: how many widgets it adds"
+  },
   "es7ci2x2yE": {
     "source": "30 minutes",
     "translation": "30 分钟"
+  },
+  "ewyjEOjD0K": {
+    "source": "Could not load the current settings.",
+    "translation": "无法加载当前设置。"
   },
   "f8BVkPiX/X": {
     "source": "Time elapsed: {time}",
     "translation": "已用时：{time}"
   },
-  "fBk8Jlutx3": {
-    "source": "Display widget has been successfully added.",
-    "translation": "显示小组件已添加。"
+  "f9j8dYqkIR": {
+    "source": "Time",
+    "translation": "时间",
+    "description": "Heading above the settings of the time zone and how times and dates are written"
   },
   "fEgeY9SDtN": {
     "source": "Next month",
     "translation": "下个月",
     "description": "Date picker button that shows the following month"
   },
-  "fK3IL8V9tc": {
-    "source": "Start and end time cannot be the same!",
-    "translation": "开始时间和结束时间不能相同！"
+  "fEkRS1imsW": {
+    "source": "Alarms",
+    "translation": "闹钟",
+    "description": "Main navigation link to the alarms"
   },
-  "fKD/v9nEKb": {
-    "source": "Failed to update widget state!",
-    "translation": "更新小组件状态失败！"
+  "fHaBY/aG3Q": {
+    "source": "New password",
+    "translation": "新密码",
+    "description": "Label of the field for the new web password"
   },
-  "fL4CRF11la": {
-    "source": "Night Mode",
-    "translation": "夜间模式"
-  },
-  "fN1xj1dGam": {
-    "source": "Failed to save boot sound setting!",
-    "translation": "保存开机音效设置失败！"
-  },
-  "fNH+GNUv5F": {
-    "source": "Display Widget Added",
-    "translation": "已添加显示小组件"
+  "fP8L9UmpF3": {
+    "source": "Time format",
+    "translation": "时间格式",
+    "description": "Label of the settings field picking a 12-hour or a 24-hour clock"
   },
   "fV5Xr4T7bz": {
     "source": "Configure essential settings like time, network, and access to prepare your clock for use.",
     "translation": "配置时间、网络和访问等基本设置，让您的时钟做好使用准备。"
-  },
-  "fVO6CYenwq": {
-    "source": "Time must be in HH:MM format!",
-    "translation": "时间必须为 HH:MM 格式！"
   },
   "fa30EPR6lp": {
     "source": "Follow the language",
     "translation": "跟随语言",
     "description": "Number format option: numbers written as the device language writes them, instead of in a fixed format such as 1,234,567.89"
   },
-  "fs2vLGEYKg": {
-    "source": "Sound volume saved",
-    "translation": "音量已保存"
+  "fbApFFCxFx": {
+    "source": "The Deck did not describe itself",
+    "translation": "Deck 未提供自身信息"
   },
-  "g1WnkhGz7l": {
-    "source": "Do you really want to reset the device to factory settings?",
-    "translation": "确定要将设备恢复出厂设置吗？"
+  "fh6j1fgv46": {
+    "source": "Number format",
+    "translation": "数字格式",
+    "description": "Label of the settings field picking how numbers are written, such as 1,234.5"
+  },
+  "fvuudZUtxB": {
+    "source": "Status",
+    "translation": "状态",
+    "description": "Heading on the home page above the Wi-Fi network, any updates waiting and any trouble with the scene on screen"
+  },
+  "fxfhEjm6DB": {
+    "source": "Settings",
+    "translation": "设置",
+    "description": "Main navigation link to the device settings"
+  },
+  "g/xX2ZXQy0": {
+    "source": "On {scene}, row {row}, column {column}",
+    "translation": "位于 {scene}，第 {row} 行第 {column} 列",
+    "description": "Under a widget’s name on its settings page: the scene these settings are for and where the widget sits on it; scene names it by its widgets, like “Clock · Weather”; row and column count from 1"
   },
   "g4qENiEakQ": {
     "source": "Hostname",
     "translation": "主机名",
     "description": "Label of the device's hostname in the network status list"
   },
+  "g6YxSDduIo": {
+    "source": "The cycling could not be changed.",
+    "translation": "无法更改轮播设置。",
+    "description": "Toast when the device refused a change to how it cycles through the scenes"
+  },
   "gEYUSsamWk": {
     "source": "Imperial (mi, lb)",
     "translation": "英制（mi、lb）"
   },
-  "gJUhDBplXf": {
-    "source": "Turn off the screen after a period of inactivity during night mode. Touch to wake.",
-    "translation": "夜间模式期间，一段时间无操作后关闭屏幕。触摸即可唤醒。"
+  "gFNX5no5qy": {
+    "source": "Ready to install: {changes}.",
+    "translation": "可安装：{changes}。",
+    "description": "Notice of what a widget update brings; changes is a list like “1 widget update and 1 new widget”"
   },
-  "gX9oNwzmRE": {
-    "source": "Failed to save the account!",
-    "translation": "保存账户失败！",
-    "description": "Account dialog error when saving a new or edited account fails, such as with the device unreachable"
+  "ggQKAwoxwV": {
+    "source": "This account no longer exists",
+    "translation": "该账户已不存在",
+    "description": "Notice on the page of an account that was deleted"
   },
-  "gnJyZ1YE4o": {
-    "source": "No “Display widget” yet",
-    "translation": "尚无“显示小组件”"
+  "ghVdz2hSPg": {
+    "source": "One per line: a host, a wildcard such as *.example.com, or a CIDR range. Leave it empty to allow any destination.",
+    "translation": "每行一个：主机名、通配符（如 *.example.com）或 CIDR 网段。留空则允许任何目标。",
+    "description": "Hint under the list of servers an account’s secret may be sent to"
+  },
+  "gkRO2OP3PB": {
+    "source": "The system is updated.",
+    "translation": "系统已更新。",
+    "description": "Toast once a system update finished without restarting the Deck"
   },
   "gr0jN/QAEr": {
     "source": "Choose an item",
     "translation": "选择一项",
     "description": "Screen-reader name of a searchable dropdown that shows no label of its own"
   },
-  "gvpP3D9o8i": {
-    "source": "The Braiins Deck will reboot to finish, and be unavailable for a few minutes.",
-    "translation": "Braiins Deck 将重启以完成升级，其间几分钟内无法使用。"
+  "gt02SIefBb": {
+    "source": "Retry",
+    "translation": "重试",
+    "description": "Button in a notice that a page could not load its content, loading it again"
+  },
+  "hAWgfMl4q7": {
+    "source": "That space is not on the scene",
+    "translation": "场景中没有该位置",
+    "description": "Notice on the page adding a widget to a scene when its address names no free space"
   },
   "hDDA1JhyK5": {
     "source": "Takes a {type} account — pick another, or clear it.",
     "translation": "需要 {type} 账户 — 请另选一个，或清除。"
   },
-  "hDwitQYh9L": {
-    "source": "MAC Address",
-    "translation": "MAC 地址",
-    "description": "Label of the device's hardware address in the network status list"
-  },
   "hFYE2MSlqH": {
     "source": "Fri",
     "translation": "周五"
   },
-  "hNjc6nt/8q": {
-    "source": "Scene deleted!",
-    "translation": "场景已删除！"
+  "hG6RUq5g36": {
+    "source": "On screen for {duration}",
+    "translation": "显示 {duration}",
+    "description": "In the list of scenes: how long the Deck shows this scene before the next; duration is like “30 seconds” or “1 minute, 30 seconds”"
+  },
+  "hPT09dyBBX": {
+    "source": "Not installed yet",
+    "translation": "尚未安装",
+    "description": "Heading above catalog widgets offered for a scene that must be installed first"
+  },
+  "hRQCzA0g3t": {
+    "source": "See all scenes",
+    "translation": "查看所有场景",
+    "description": "Link under the notice that a widget is no longer on its scene, to the list of scenes"
   },
   "hXaVrxcpeH": {
     "source": "The picture could not be uploaded. Try again.",
     "translation": "无法上传该图片。请重试。",
     "description": "Error under a widget picture whose upload failed for no reason the user can fix"
   },
-  "hYTNfCKVsr": {
-    "source": "Encryption Type",
-    "translation": "加密类型"
+  "hhWDIeECob": {
+    "source": "System time zone",
+    "translation": "系统时区"
   },
-  "hhvAMDdsdB": {
-    "source": "Failed to save the sound volume in night mode!",
-    "translation": "保存夜间模式音量失败！"
+  "hlsrjNh18Y": {
+    "source": "Snooze length",
+    "translation": "贪睡时长",
+    "description": "Label of the choice of how long one snooze puts an alarm off"
   },
-  "hmZ3BzBbwt": {
-    "source": "Media",
-    "translation": "媒体"
-  },
-  "ho+kbzcz/c": {
-    "source": "<b>Note</b>: Check your device screen to see live preview",
-    "translation": "<b>注意</b>：请查看设备屏幕以获取实时预览"
+  "hos7M1KlXX": {
+    "source": "With no day picked, the alarm rings once.",
+    "translation": "未选择任何一天时，闹钟只响一次。",
+    "description": "Hint under the days of the week an alarm repeats on"
   },
   "hvJuIcY71L": {
     "source": "Your browser hides the picture from this page. Allow this site to read canvas data, then add the picture again.",
@@ -1738,145 +2345,220 @@
     "translation": "完成",
     "description": "Screen-reader name of the check mark replacing a busy spinner once it's done"
   },
-  "iNtUkuk4tv": {
-    "source": "Unknown scene!",
-    "translation": "未知场景！"
+  "i4wMEJWs/w": {
+    "source": "Accounts",
+    "translation": "账户",
+    "description": "Title of the settings section for the online accounts widgets sign in with"
   },
-  "ij24tjgCOV": {
-    "source": "Password is already set!",
-    "translation": "密码已设置！"
+  "iA7fgJeAP4": {
+    "source": "Size and place",
+    "translation": "尺寸和位置",
+    "description": "Title of the page changing how big a widget is on a scene and where it sits"
   },
-  "ipb90Od6xP": {
-    "source": "Password Repeat",
-    "translation": "重复密码"
+  "iAfUzETzX6": {
+    "source": "{count, plural, one {{count} earlier release} other {{count} earlier releases}}",
+    "translation": "{count, plural, other {{count} 个早期版本}}",
+    "description": "Opens the notes of the releases before the offered system update"
   },
-  "isGKnzG5uL": {
-    "source": "Documentation",
-    "translation": "文档"
+  "iIW/3ACvcG": {
+    "source": "Hour",
+    "translation": "小时",
+    "description": "Screen-reader name of the list picking the hour of a time, such as an alarm’s"
   },
-  "j4oJRYW99S": {
-    "source": "Failed to check whether a password is set!",
-    "translation": "检查是否已设置密码失败！",
-    "description": "Settings, Device Password field, under its description and in place of its buttons when the device does not say whether a password is set"
+  "iPQbOsyppO": {
+    "source": "No alarm is on",
+    "translation": "没有开启的闹钟",
+    "description": "On the home page, in place of the next alarm, when every alarm is off"
   },
-  "j8vTk/IsNn": {
-    "source": "Enter your current password and a new password to update your credentials.",
-    "translation": "输入当前密码和新密码以更新您的登录凭据。"
+  "iSkBPPj7d9": {
+    "source": "The automatic updates setting could not be loaded.",
+    "translation": "无法加载自动更新设置。",
+    "description": "Toast when the Deck did not say whether it installs system updates itself"
   },
-  "jE808XpltQ": {
-    "source": "Utility",
-    "translation": "实用工具"
+  "irzOJ81ciZ": {
+    "source": "Widget updates cannot be checked",
+    "translation": "无法检查小组件更新",
+    "description": "Row on the home page leading to the updates page, when the Deck cannot reach the online widget catalog to learn of newer versions"
   },
-  "jN1RBpuT7o": {
-    "source": "Failed to save unit system",
-    "translation": "保存单位制失败"
+  "itSH700r6H": {
+    "source": "Add a widget",
+    "translation": "添加小组件",
+    "description": "Button at the top of the installed widgets, opening the catalog to install another"
+  },
+  "j+pbFftuWC": {
+    "source": "Device",
+    "translation": "设备",
+    "description": "Title of the settings section to restart or reset the Deck and download a support archive"
+  },
+  "jBF2s9SZ+G": {
+    "source": "The account could not be deleted.",
+    "translation": "无法删除该账户。",
+    "description": "Notice when the device refused to delete an account, or did not answer"
+  },
+  "jGtsRwu9jw": {
+    "source": "The scene could not be added.",
+    "translation": "无法添加场景。",
+    "description": "Notice when the device refused to add a scene, a screen of widgets"
+  },
+  "jWvE8FkQcd": {
+    "source": "Widgets that show your data from an online service sign in with an account.",
+    "translation": "显示在线服务数据的小组件需要通过账户登录。",
+    "description": "Under the notice that there are no accounts yet, saying what one is for"
   },
   "jY7bwPAEDm": {
     "source": "Error",
     "translation": "错误",
     "description": "Screen-reader name of an error notification's icon"
   },
-  "jdhiiiFvmK": {
-    "source": "Language changed",
-    "translation": "语言已更改",
-    "description": "Settings toast after the device language is saved, worded in the language just chosen"
-  },
-  "jm/spnRSn+": {
-    "source": "Reset",
-    "translation": "重置"
+  "jgSIhAwdGq": {
+    "source": "At night the Deck stops cycling and shows the first scene that is on.",
+    "translation": "夜间 Deck 会停止轮播，显示第一个已开启的场景。",
+    "description": "On the scenes page, while no scene is turned on: what night mode shows"
   },
   "jm3rkcpJd6": {
     "source": "Language",
     "translation": "语言",
     "description": "Settings field label; picks the language of the device and its web UI"
   },
-  "jmd2a35up4": {
-    "source": "Are you sure you want to delete this scene?",
-    "translation": "确定要删除此场景吗？"
-  },
-  "jpR2/SnyTG": {
-    "source": "Close menu",
-    "translation": "收起菜单",
-    "description": "Screen-reader name of the header button hiding the side navigation"
-  },
   "jtxiwX6IYP": {
     "source": "Language no longer available",
     "translation": "语言已不可用",
     "description": "Placeholder in a closed language dropdown, beside a warning icon, once the device no longer offers the language it is set to, such as after its language pack was removed. In the setup header only the icon shows, and the text is read out by screen readers and shown as a tooltip"
   },
-  "jvo0vs3nF0": {
-    "source": "Save",
-    "translation": "保存"
+  "k5AB4b9+4F": {
+    "source": "The Deck did not say whether it has a password",
+    "translation": "Deck 未告知是否设置了密码",
+    "description": "Notice in place of the password settings when the device did not answer"
   },
-  "k0/uvWEOGb": {
-    "source": "Boot sound enabled",
-    "translation": "开机音效已启用"
-  },
-  "k4qGTkAl2p": {
-    "source": "Toggle changelog for {name}",
-    "translation": "展开或收起 {name} 的更新日志"
+  "k60qUbv2Uo": {
+    "source": "Brightness at night",
+    "translation": "夜间亮度",
+    "description": "Label of the slider setting how bright the screen is in night mode"
   },
   "kGyxuq/Uj2": {
     "source": "All days",
     "translation": "每天"
+  },
+  "kITgHx91Ra": {
+    "source": "The scene could not be duplicated.",
+    "translation": "无法复制该场景。",
+    "description": "Toast when the device refused to duplicate a scene, a screen of widgets"
+  },
+  "kLa6EP+YMf": {
+    "source": "Cycling",
+    "translation": "轮播",
+    "description": "Heading above the settings for how the Deck moves from one scene to the next on its own"
+  },
+  "kQL8Y/WcfL": {
+    "source": "Enter a value.",
+    "translation": "请输入一个值。",
+    "description": "Error under a required form field left empty"
+  },
+  "kXw2pYHa/9": {
+    "source": "{count} × {widget}",
+    "translation": "{count} × {widget}",
+    "description": "Part of a scene’s name for a widget it shows more than once; count is how many times, widget is its name, like “2 × Clock”"
+  },
+  "kZ1x0Ebz3M": {
+    "source": "See the scene",
+    "translation": "查看场景",
+    "description": "Link under the notice that a widget is no longer on a scene, to that scene"
   },
   "kaGZGE+DfW": {
     "source": "Open",
     "translation": "展开",
     "description": "Screen-reader name of a dropdown's arrow button while its list is closed"
   },
-  "keYFlBD/wY": {
-    "source": "Failed to create the password!",
-    "translation": "创建密码失败！",
-    "description": "Create Password dialog error when creating it fails, such as with the device unreachable"
+  "kdgONA8GVC": {
+    "source": "Deck setup",
+    "translation": "Deck 设置向导"
   },
-  "kgDclasOl9": {
-    "source": "Night Mode Saved",
-    "translation": "夜间模式已保存"
+  "kh02zFm20N": {
+    "source": "Repeat on",
+    "translation": "重复",
+    "description": "Label of the days of the week an alarm rings on, each a button turned on or off"
   },
   "kjt6fn4iWd": {
     "source": "Never",
     "translation": "从不",
     "description": "Screen auto-off choice that keeps the screen on through night mode"
   },
-  "kkKi1pmaD3": {
-    "source": "Screen auto-off timeout saved",
-    "translation": "自动熄屏时间已保存"
-  },
   "klMbtIhsCF": {
     "source": "It is only ever sent to {hosts}.",
     "translation": "它只会发送到 {hosts}。"
   },
-  "krT6JyvdFH": {
-    "source": "Failed to play the sound!",
-    "translation": "播放铃声失败！"
+  "kuokHD5pDW": {
+    "source": "Delete",
+    "translation": "删除",
+    "description": "Button confirming that a scene is deleted"
+  },
+  "kuuMcbR8vh": {
+    "source": "Reset the Deck to factory settings?",
+    "translation": "要将 Deck 恢复出厂设置吗？",
+    "description": "Title of the confirmation before a factory reset of the Deck"
   },
   "l87iylhrfN": {
     "source": "All widget slots are in use",
     "translation": "所有小组件位置均已占用"
-  },
-  "lEMUo8XFPi": {
-    "source": "Regional Settings",
-    "translation": "区域设置"
   },
   "lGsHijHnq1": {
     "source": "Incomplete",
     "translation": "未完成",
     "description": "Screen-reader state read after a progress step's label: the step is still to come"
   },
+  "lQRsfS7b6/": {
+    "source": "The Deck could not be restarted.",
+    "translation": "无法重启 Deck。",
+    "description": "Toast when the Deck refused to restart, or did not answer"
+  },
+  "lUeEMmB7Xa": {
+    "source": "IP address",
+    "translation": "IP 地址",
+    "description": "Label of the Deck’s IPv4 address on the network settings page"
+  },
+  "ldYlwQTug1": {
+    "source": "Scenes",
+    "translation": "场景",
+    "description": "Heading on the home page above the scenes, the screens the Deck cycles through, with their switches"
+  },
   "liPjwOaORe": {
     "source": "Continue",
     "translation": "继续",
     "description": "Button on the setup welcome page, opening the Wi-Fi step"
   },
+  "lq5ivGU8wl": {
+    "source": "Built in",
+    "translation": "内置",
+    "description": "Tag on a widget installed with the system, which cannot be removed"
+  },
+  "lstm4tkmbR": {
+    "source": "Install it to show it here, or remove it from the scene.",
+    "translation": "安装后即可在此显示，或将其从场景中移除。",
+    "description": "Under the notice that a widget on a scene is not installed"
+  },
   "lxblglMBAV": {
     "source": "Wednesday",
     "translation": "星期三"
+  },
+  "lxwBaemyjg": {
+    "source": "Accept the risk and install",
+    "translation": "接受风险并安装",
+    "description": "Button uploading the chosen widget package file, after the warning about its risk"
   },
   "m4EgT8lZ9J": {
     "source": "{count, plural, one {One picture was} other {{count} pictures were}} not added: {list} holds at most {max}.",
     "translation": "{count, plural, other {有 {count} 张图片}}未添加：“{list}”最多容纳 {max} 张。",
     "description": "Notice under the drop zone of a widget picture list after a drop beyond its limit; count is how many were left out, list its name, max the limit"
+  },
+  "m4Qh5Enu6k": {
+    "source": "Settings sections",
+    "translation": "设置分区",
+    "description": "Screen-reader name of the list of links to each section of the settings"
+  },
+  "m9HTMt/AQW": {
+    "source": "Update the system?",
+    "translation": "更新系统？",
+    "description": "Title of the confirmation before a system update starts"
   },
   "mAkYaQQoNL": {
     "source": "{item} moved to position {position} of {count}.",
@@ -1896,22 +2578,25 @@
     "translation": "为“{field}”选择图片",
     "description": "Accessible name of the button choosing a widget picture; field is the setting name"
   },
-  "mTRdyHDEbW": {
-    "source": "Delete {account}",
-    "translation": "删除“{account}”"
+  "mWRLKX5O1G": {
+    "source": "Add an account",
+    "translation": "添加账户",
+    "description": "Button at the top of the accounts, opening the page that adds one"
+  },
+  "mcCrdQy2Jb": {
+    "source": "Night mode",
+    "translation": "夜间模式",
+    "description": "Heading above the settings of night mode, a dim red screen for the night hours"
   },
   "mdfZwaYPyX": {
     "source": "Drag and drop pictures to add them to {list}",
     "translation": "拖放图片以添加到“{list}”",
     "description": "Drop zone adding pictures to a widget list setting; list is its name"
   },
-  "mtdIQYUcGI": {
-    "source": "Widget added, but its settings could not be opened.",
-    "translation": "小组件已添加，但无法打开其设置。"
-  },
-  "mu8xcWo2Ew": {
-    "source": "Let’s make sure your alarm wakes you just right – not too loud, not too chill.",
-    "translation": "让闹钟以恰到好处的方式唤醒您 – 不太吵，也不太轻。"
+  "msROhm61Mt": {
+    "source": "Widget catalog",
+    "translation": "小组件目录",
+    "description": "Screen-reader name of the list of widgets the online catalog offers"
   },
   "muMcgs9/sw": {
     "source": "Complete",
@@ -1923,23 +2608,34 @@
     "translation": "关",
     "description": "State shown beside a switch that is turned off"
   },
-  "n2LnG7mrhM": {
-    "source": "Night Mode Brightness",
-    "translation": "夜间模式亮度"
-  },
   "n46h+flCrI": {
     "source": "Hide password",
     "translation": "隐藏密码",
     "description": "Tooltip and screen-reader name of the button masking a password field's text again"
   },
+  "n7BoLDWdG4": {
+    "source": "Time zone",
+    "translation": "时区",
+    "description": "Label of the settings field picking the device’s time zone"
+  },
+  "nBT/yh7la4": {
+    "source": "Restart",
+    "translation": "重启",
+    "description": "Heading above the button restarting the Deck"
+  },
+  "nE1j61KYbt": {
+    "source": "Time on each scene",
+    "translation": "每个场景的显示时长",
+    "description": "Label of the choice of how long the Deck shows a scene that has no time of its own before the next"
+  },
   "nFzA0isnPs": {
     "source": "Applying",
     "translation": "正在应用"
   },
-  "nGX/+mOBx0": {
-    "source": "Wi-Fi Settings",
-    "translation": "Wi-Fi 设置",
-    "description": "First step of the progress at the top of the setup pages: connecting to Wi-Fi"
+  "nJioml3hja": {
+    "source": "Could not log in.",
+    "translation": "无法登录。",
+    "description": "Login form error when logging in fails, such as with the device unreachable"
   },
   "nRcPOLhC3o": {
     "source": "Accounts not loaded",
@@ -1950,154 +2646,227 @@
     "translation": "为“{list}”选择图片",
     "description": "Accessible name of the button adding pictures to a widget list setting; list is its name"
   },
-  "nb7Nct5RTu": {
-    "source": "Add New Alarm",
-    "translation": "添加新闹钟",
-    "description": "Alarm dialog button that creates the alarm"
+  "nYGQMRlF71": {
+    "source": "The passwords do not match.",
+    "translation": "两次输入的密码不一致。",
+    "description": "Error under the repeated new password when it differs from the new password"
+  },
+  "ncAd8nV6P/": {
+    "source": "This widget is no longer on that scene",
+    "translation": "此小组件已不在该场景中",
+    "description": "Notice on the settings page of a placed widget whose scene, a screen of widgets, no longer shows it"
   },
   "ncad+6OuMM": {
     "source": "Slide",
     "translation": "滑动"
   },
-  "nd8oP8M80r": {
-    "source": "Temperature units changed",
-    "translation": "温度单位已更改"
-  },
-  "neGa+mSx96": {
-    "source": "System Settings",
-    "translation": "系统设置"
+  "ni4sv3bkh8": {
+    "source": "No space left on the Deck for pictures.",
+    "translation": "Deck 上已没有存放图片的空间。",
+    "description": "Error under a widget picture refused because the picture storage is full"
   },
   "nkMxhWPmk+": {
     "source": "Must be a whole number",
     "translation": "必须是整数",
     "description": "Error under a whole-number widget setting holding a fraction"
   },
-  "nnTDy2H+X0": {
-    "source": "Move {scene}",
-    "translation": "移动“{scene}”"
+  "nkqboA3Cs4": {
+    "source": "No alarms yet",
+    "translation": "还没有闹钟",
+    "description": "Shown in place of the alarms when there are none"
   },
-  "o4UE9ZNe3H": {
-    "source": "System Actions",
-    "translation": "系统操作"
+  "nqdh9D59uZ": {
+    "source": "Update",
+    "translation": "更新",
+    "description": "Heading on a widget’s page above its update"
   },
-  "o8xuT90FkD": {
-    "source": "Factory reset complete",
-    "translation": "恢复出厂设置完成"
+  "nvDxIUyS6T": {
+    "source": "New alarm",
+    "translation": "新建闹钟",
+    "description": "Title of the page adding an alarm"
   },
-  "oCKCbh+nRO": {
-    "source": "Failed to save the device setup!",
-    "translation": "保存初始设置失败！",
-    "description": "Initial setup form error when saving the setup fails, such as with the device unreachable"
+  "nvnJVAYach": {
+    "source": "Install system updates automatically",
+    "translation": "自动安装系统更新",
+    "description": "Switch: the Deck installs system updates as they come out"
   },
-  "oKuLmWIZjG": {
-    "source": "Failed to save the timezone!",
-    "translation": "保存时区失败！",
-    "description": "Settings timezone field error when saving it fails, such as with the device unreachable"
+  "o4uNzPcLUs": {
+    "source": "{name} was removed.",
+    "translation": "{name} 已移除。",
+    "description": "Toast after a widget was removed from the Deck"
+  },
+  "o8iaahOp1R": {
+    "source": "Scan again",
+    "translation": "重新扫描",
+    "description": "Button looking again for the Wi-Fi networks in reach of the Deck"
+  },
+  "oKR7Lyqslh": {
+    "source": "Installed widgets",
+    "translation": "已安装的小组件",
+    "description": "Button after a widget package file was installed, opening the installed widgets"
+  },
+  "oKTqC2lU7Z": {
+    "source": "The size and place could not be saved.",
+    "translation": "无法保存尺寸和位置。",
+    "description": "Notice when the device refused a widget’s new size and place on a scene"
+  },
+  "oObIemGyF9": {
+    "source": "Download size",
+    "translation": "下载大小",
+    "description": "Label of how much a system update downloads"
   },
   "oS/naeSX/F": {
     "source": "Building",
     "translation": "正在构建"
   },
+  "oTEDuc7h0v": {
+    "source": "Encryption type",
+    "translation": "加密类型"
+  },
+  "oUN6sdF5vw": {
+    "source": "Update the widgets",
+    "translation": "更新小组件",
+    "description": "Button installing the widget updates that were found"
+  },
+  "oW5p0BpJ+y": {
+    "source": "The scene could not be turned on or off.",
+    "translation": "无法开启或关闭该场景。",
+    "description": "Toast when the device refused to turn a scene, a screen of widgets, on or off"
+  },
+  "oXV/za579j": {
+    "source": "Night mode settings",
+    "translation": "夜间模式设置",
+    "description": "Button on the scenes page opening the display settings, where night mode is set up"
+  },
+  "oaNETznNJZ": {
+    "source": "Widgets to install",
+    "translation": "待安装的小组件",
+    "description": "Screen-reader name of the catalog widgets that must be installed before a scene can show them"
+  },
   "olRvTFoZAp": {
     "source": "Password must be at least 6 characters long",
     "translation": "密码长度至少为 6 个字符"
+  },
+  "opR3n3rFCv": {
+    "source": "The widgets could not be loaded",
+    "translation": "无法加载小组件",
+    "description": "Notice in place of the widgets to add to a scene when the device did not answer"
   },
   "ovDuWcoNAA": {
     "source": "5 snoozes",
     "translation": "贪睡 5 次"
   },
-  "ovJ26CKo4Q": {
-    "source": "Medium",
-    "translation": "中"
+  "ovPeHGMUw+": {
+    "source": "Next alarm",
+    "translation": "下一个闹钟",
+    "description": "Heading on the home page above the alarm that rings first"
   },
-  "p5raJU0put": {
-    "source": "Remove {widget}",
-    "translation": "移除“{widget}”",
-    "description": "Name and tooltip of a widget's remove button in the scene editor, widget is the widget's name with its variant when it has one"
+  "p36oCAlAxc": {
+    "source": "Deletes your settings and scenes, and starts the Deck as new.",
+    "translation": "删除您的设置和场景，让 Deck 像新设备一样启动。",
+    "description": "Text above the button resetting the Deck to its factory settings"
   },
-  "p7VmgosJJM": {
-    "source": "Time format changed",
-    "translation": "时间格式已更改"
+  "p6bHsvhC0J": {
+    "source": "Remove from scene",
+    "translation": "从场景中移除",
+    "description": "Button taking a widget off a scene, after a confirmation"
   },
-  "p8p49fQ/4q": {
-    "source": "Widget deleted!",
-    "translation": "小组件已删除！"
+  "pEahC34OA8": {
+    "source": "{name} {version} was already installed.",
+    "translation": "{name} {version} 此前已安装。",
+    "description": "Notice after a widget package file that was already installed was uploaded again"
   },
   "pEoLA1p1RA": {
     "source": "Preparing the picture…",
     "translation": "正在准备图片…",
     "description": "Status of a widget picture setting while a picked picture is read and resized"
   },
-  "pXjKUB8Zer": {
-    "source": "Unknown error!",
-    "translation": "未知错误！"
+  "pLapQCeM4R": {
+    "source": "Open, no password",
+    "translation": "开放，无需密码",
+    "description": "In the list of Wi-Fi networks: a network anyone can join without a password"
+  },
+  "pMUriPIJlL": {
+    "source": "See all scenes",
+    "translation": "查看所有场景",
+    "description": "Button under the scenes on the home page, opening the scenes page to order, add and cycle them"
+  },
+  "pQ0jB2aonK": {
+    "source": "The widget catalog cannot be reached",
+    "translation": "无法访问小组件目录",
+    "description": "Under “Widget updates cannot be checked” on the home page, saying why"
+  },
+  "pWA0T22W3J": {
+    "source": "Installed widgets",
+    "translation": "已安装的小组件",
+    "description": "Screen-reader name of the installed widgets offered for a scene"
+  },
+  "paVwIOjjkF": {
+    "source": "Today",
+    "translation": "今天",
+    "description": "On the home page, under the next alarm’s time: it rings later today"
   },
   "pnZh/1F/Xe": {
     "source": "Replace {field}",
     "translation": "替换“{field}”",
     "description": "Accessible name of a set widget picture in a list row, which picks another; field is the setting name"
   },
-  "pojGrj/L/O": {
-    "source": "Failed to revert widget!",
-    "translation": "还原小组件失败！"
+  "q+vgUg4yfu": {
+    "source": "Medium",
+    "translation": "中",
+    "description": "Size of a widget on a scene: two cells side by side"
   },
-  "pqVMeByDIl": {
-    "source": "Failed to load automatic updates setting!",
-    "translation": "加载自动更新设置失败！"
+  "q/HTfEbZJD": {
+    "source": "Sound",
+    "translation": "声音",
+    "description": "Heading above the Deck’s volume and its startup sound"
   },
-  "pu+LcqsJhh": {
-    "source": "Display preview connection lost!",
-    "translation": "显示预览连接已断开！"
+  "q2Fy1S8CGU": {
+    "source": "{name} was updated from {previous} to {version}.",
+    "translation": "{name} 已从 {previous} 更新到 {version}。",
+    "description": "Notice after a widget package file replaced an older version; previous and version are like 1.2.0"
   },
-  "q+Q148Vao1": {
-    "source": "Widget cycling settings updated!",
-    "translation": "小组件轮播设置已更新！"
-  },
-  "q1E3nnQ04k": {
-    "source": "Warning: This will delete all your custom configurations and display widgets.",
-    "translation": "警告：这将删除您的所有自定义配置和显示小组件。"
-  },
-  "q3L+O2lMwX": {
-    "source": "Invalid state, widget seems not to fit!",
-    "translation": "状态无效：小组件似乎放不下！"
+  "q6Vkb3UW7S": {
+    "source": "See all alarms",
+    "translation": "查看所有闹钟",
+    "description": "Link under the notice that an alarm no longer exists, to the list of alarms"
   },
   "qAhUUOIWbF": {
     "source": "Thursday",
     "translation": "星期四"
   },
-  "qCyPKfisKN": {
-    "source": "Clock",
-    "translation": "时钟"
-  },
-  "qEuXjx1B4z": {
-    "source": "Sports",
-    "translation": "体育"
-  },
   "qFlSSB49+c": {
     "source": "No account bound",
     "translation": "未绑定账户"
-  },
-  "qFurhxSzn+": {
-    "source": "Open menu",
-    "translation": "展开菜单",
-    "description": "Screen-reader name of the header button showing the side navigation"
-  },
-  "qJIygmfSym": {
-    "source": "Alarm has been added",
-    "translation": "闹钟已添加"
   },
   "qNKhnWPs9a": {
     "source": "The picture has too many pixels.",
     "translation": "图片像素过多。",
     "description": "Error under a widget picture over the pixel limit the display can decode"
   },
-  "qTmm9R1dAe": {
-    "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} available items are selected",
-    "translation": "已选择全部 {selected, plural, =1 {{selected} 个} other {{selected} 个}}可用项目"
+  "qVrPoZr32p": {
+    "source": "Beside other widgets: start a grid you can add more to",
+    "translation": "与其他小组件并排：创建一个可继续添加小组件的网格",
+    "description": "Choice on the page adding a scene: the scene puts this widget in a grid of cells that more widgets can join"
+  },
+  "qW91nEMa9s": {
+    "source": "No scene is on",
+    "translation": "没有开启的场景",
+    "description": "On the home page, in place of the scene on screen, when every scene is turned off"
   },
   "qlTe+eC7Ec": {
     "source": "new",
     "translation": "新增"
+  },
+  "qmHg+RPWon": {
+    "source": "Install {name}",
+    "translation": "安装 {name}",
+    "description": "Button installing from the catalog a widget a scene shows but the Deck lacks; name is the widget’s"
+  },
+  "qnZ0BA/tOX": {
+    "source": "{name} is not on any scene yet.",
+    "translation": "{name} 尚未用于任何场景。",
+    "description": "On a widget’s page when no scene, a screen the Deck cycles through, shows it"
   },
   "qqlyYMNHnF": {
     "source": "Running widget limit reached.",
@@ -2107,67 +2876,75 @@
     "source": "removed",
     "translation": "已移除"
   },
-  "rCZGMBufoH": {
-    "source": "Select snooze duration…",
-    "translation": "选择贪睡时长…"
+  "r3BhqHsrUC": {
+    "source": "Delete",
+    "translation": "删除",
+    "description": "Button confirming that an alarm is deleted"
   },
-  "rELDbByu8U": {
-    "source": "Refresh",
-    "translation": "刷新"
+  "rP4aeQ2YWo": {
+    "source": "Update and restart",
+    "translation": "更新并重启",
+    "description": "Button starting a system update that restarts the Deck"
   },
-  "rWD3607/k1": {
-    "source": "Go to Homepage",
-    "translation": "前往首页"
+  "rTTsRAO35+": {
+    "source": "A widget is not installed",
+    "translation": "有小组件未安装",
+    "description": "Tag on a scene in the list of scenes when it shows a widget the Deck no longer has, which leaves a gap on screen"
   },
-  "rXTgTqrJXy": {
-    "source": "Time & Date",
-    "translation": "时间与日期"
+  "rX0m/1g3rX": {
+    "source": "{count, plural, one {{count} widget signs in with it and stops} other {{count} widgets sign in with it and stop}} showing your data until given another account.",
+    "translation": "{count, plural, other {有 {count} 个小组件使用它登录，}}在为其指定其他账户之前，它们将不再显示你的数据。",
+    "description": "Confirmation before deleting an account that widgets sign in with, above a list of their names"
   },
-  "rclAAmG7Gz": {
-    "source": "Number Format",
-    "translation": "数字格式"
+  "rXX3fo4YwP": {
+    "source": "Transition",
+    "translation": "切换效果",
+    "description": "Label of the choice of how one scene gives way to the next, such as Slide or Fade"
   },
-  "re9SasmZF8": {
-    "source": "Password is not set!",
-    "translation": "尚未设置密码！"
+  "rYEO9BPeIV": {
+    "source": "Home",
+    "translation": "首页",
+    "description": "Main navigation link to the home page, which shows what the Deck displays now"
   },
-  "ris6V67rM0": {
-    "source": "Connected Accounts",
-    "translation": "已连接的账户"
+  "rcYvk1Pi9L": {
+    "source": "Place",
+    "translation": "位置",
+    "description": "Heading above the grid where a widget’s place on a scene is picked"
   },
-  "rnA57TlMWt": {
-    "source": "Invalid state, widget data not found!",
-    "translation": "状态无效：未找到小组件数据！"
-  },
-  "rosBxTUr2A": {
-    "source": "No widgets are installed.",
-    "translation": "未安装任何小组件。"
-  },
-  "rtKsfVHhjU": {
-    "source": "The upgrade ended unexpectedly.",
-    "translation": "升级意外终止。"
+  "rmrAb3UCy1": {
+    "source": "Update",
+    "translation": "更新",
+    "description": "Button starting a system update"
   },
   "rwamZV1tuP": {
     "source": "Close notification",
     "translation": "关闭通知",
     "description": "Screen-reader name of a notification's close button"
   },
-  "ryTgV7LZN3": {
-    "source": "Welcome to Your New {product}!",
-    "translation": "欢迎使用您的新 {product}！",
-    "description": "Title of the setup welcome page; product is the device name, such as Braiins Deck"
+  "rygi2WC4vS": {
+    "source": "Widgets",
+    "translation": "小组件",
+    "description": "Main navigation link to the widgets installed on the Deck"
   },
-  "s30llJGEgl": {
-    "source": "Failed to update widget cycling settings!",
-    "translation": "更新小组件轮播设置失败！"
+  "s72prmCvLa": {
+    "source": "See all accounts",
+    "translation": "查看所有账户",
+    "description": "Link under the notice that an account no longer exists, to the list of accounts"
   },
-  "sMAAlNmCJt": {
-    "source": "Add New",
-    "translation": "新增"
+  "s8zNCCZbj7": {
+    "source": "{count, plural, one {One file was} other {{count} files were}} not added to the Deck. {count, plural, one {Its row says} other {Their rows say}} why.",
+    "translation": "{count, plural, other {有 {count} 个文件}}未添加到 Deck。原因请见其所在行。",
+    "description": "Notice under the drop zone of a widget picture list, as rows whose file was not added may be out of view: pictures the web app or the device refused or that failed to upload, and files of other types; count is how many"
   },
-  "sVCrGAa2dh": {
-    "source": "Reboot Device",
-    "translation": "重启设备"
+  "sJsRw2FBZ9": {
+    "source": "Empty scene",
+    "translation": "空场景",
+    "description": "Name of a scene, a screen the Deck cycles through, that shows no widget yet"
+  },
+  "sK2JlxAn0h": {
+    "source": "Wi-Fi · Join a network",
+    "translation": "Wi-Fi · 加入网络",
+    "description": "Under “Not connected” on the home page, leading to the network settings to join one"
   },
   "saEtOOT5Ew": {
     "source": "{count, plural, one {{count} sec} other {{count} secs}}",
@@ -2182,17 +2959,15 @@
     "source": "Add to {list}",
     "translation": "添加到“{list}”"
   },
-  "sjSEXT1XSi": {
-    "source": "Side navigation",
-    "translation": "侧边导航"
+  "sbAGXA+MZg": {
+    "source": "Remove {widget} from this scene?",
+    "translation": "要从此场景中移除 {widget} 吗？",
+    "description": "Title of the confirmation before taking a widget off a scene; widget is its name"
   },
-  "ssL153Y+fz": {
-    "source": "Enable LED Notifications",
-    "translation": "启用 LED 通知"
-  },
-  "sv/rpClw+A": {
-    "source": "Widget packages installed from a file are not checked by Braiins Forge. A malicious package can take over this device and anything it can reach on your network. Install only packages from a source you trust.",
-    "translation": "从文件安装的小组件软件包未经 Braiins Forge 检查。恶意软件包可能控制此设备，以及它在您网络中能访问的一切。请只安装来自可信来源的软件包。"
+  "sfHd6SMRtm": {
+    "source": "Install it to change its settings here.",
+    "translation": "安装后即可在此更改其设置。",
+    "description": "Under the notice that a placed widget is not installed"
   },
   "syQeS1noc3": {
     "source": "Language",
@@ -2204,282 +2979,340 @@
     "translation": "移除“{field}”",
     "description": "Button clearing a widget picture; field is the setting name"
   },
-  "sznkAB7uJT": {
-    "source": "Failed to load the installed versions!",
-    "translation": "加载已安装版本失败！",
-    "description": "Settings page error when the system and packages versions cannot be re-read after a packages update, such as with the device unreachable"
+  "t8G+tzXZ7M": {
+    "source": "Installed widgets",
+    "translation": "已安装的小组件",
+    "description": "Link on the page of a widget that is not installed, to the installed ones"
   },
-  "t24w8RMlYf": {
-    "source": "Failed to save the night mode brightness!",
-    "translation": "保存夜间模式亮度失败！"
+  "tISM1BUO85": {
+    "source": "Size and place saved.",
+    "translation": "尺寸和位置已保存。",
+    "description": "Toast after a widget’s new size and place on a scene were saved"
   },
-  "tC2qpKg7rE": {
-    "source": "Braiins DECK",
-    "translation": "Braiins DECK"
+  "tJTtUVvPUu": {
+    "source": "Log out",
+    "translation": "退出登录",
+    "description": "Button below the settings sections ending the web session"
   },
-  "tHi5lfQuKw": {
-    "source": "Failed to toggle alarm!",
-    "translation": "切换闹钟状态失败！"
+  "tLRnURMdKi": {
+    "source": "The alarm could not be saved.",
+    "translation": "无法保存闹钟。",
+    "description": "Notice when the device refused a new or changed alarm, or did not answer"
   },
-  "tN+OD5TZik": {
-    "source": "{name} {subname}",
-    "translation": "{name}（{subname}）",
-    "description": "A widget's name followed by its variant, naming its buttons in the scene editor, such as Miner Info Geek"
-  },
-  "tTm3SyMJyP": {
-    "source": "Confirm Changes",
-    "translation": "确认更改",
-    "description": "Alarm dialog button that saves the changes to an existing alarm"
+  "tRH9xFgEXU": {
+    "source": "The Deck is on no Wi-Fi network.",
+    "translation": "Deck 未连接任何 Wi-Fi 网络。",
+    "description": "On the network settings page, in place of the Wi-Fi network the Deck is on"
   },
   "tW6rkQ3J7V": {
     "source": "{item} dropped at position {position} of {count}.",
     "translation": "{item} 已放在第 {position} 位（共 {count} 项）。"
   },
-  "tXOm5unmvT": {
-    "source": "Delete Alarm",
-    "translation": "删除闹钟",
-    "description": "Alarm dialog button that deletes the alarm being changed"
-  },
   "tXea4KOYWN": {
     "source": "Password (optional)",
     "translation": "密码（可选）"
   },
-  "tw5j2+ZRIB": {
-    "source": "Repeat",
-    "translation": "重复"
+  "tg9T3u7EzO": {
+    "source": "Time on screen",
+    "translation": "显示时长",
+    "description": "Heading above how long the Deck shows this scene before the next"
   },
-  "tzMNF3jWoU": {
+  "tks01+Pc9+": {
+    "source": "Version {version}",
+    "translation": "版本 {version}",
+    "description": "Version of a widget the catalog offers; version is like 1.2.0"
+  },
+  "to/Yx0on+u": {
+    "source": "Cancel",
+    "translation": "取消",
+    "description": "Button at the bottom of an edit page leaving it without saving the changes"
+  },
+  "tpWk+4YWLu": {
+    "source": "Delete scene",
+    "translation": "删除场景",
+    "description": "Button deleting a scene, a screen of widgets, after a confirmation"
+  },
+  "ttGw0cyk7z": {
+    "source": "Version {version} comes with the next system update.",
+    "translation": "版本 {version} 将随下一次系统更新提供。",
+    "description": "On the page of a built-in widget, which only a system update updates; version is like 1.2.0"
+  },
+  "uCXPkFeqne": {
+    "source": "Tap a free space to move the widget there.",
+    "translation": "点按空白处可将小组件移到那里。",
+    "description": "Above the grid where a widget’s place on a scene is picked"
+  },
+  "uH5QycMb/F": {
     "source": "Status",
-    "translation": "状态"
+    "translation": "状态",
+    "description": "Heading above the Deck’s address and name on the network"
   },
-  "u2EPPJoCNT": {
-    "source": "Deleting {name} will unbind it from <b>{count, plural, one {{count} widget} other {{count} widgets}}</b>, which will stop using it.",
-    "translation": "删除 {name} 会将其与 <b>{count, plural, one {{count} 个小组件} other {{count} 个小组件}}</b>解除绑定，这些小组件将不再使用它。"
-  },
-  "uPDgthpqmr": {
-    "source": "Hostname",
-    "translation": "主机名"
-  },
-  "uYDYVRXelb": {
-    "source": "Widget duration updated!",
-    "translation": "小组件显示时长已更新！"
-  },
-  "ug01MkZy2v": {
-    "source": "Time",
-    "translation": "时间"
-  },
-  "uhx3NcomO0": {
-    "source": "Accept the Risk and Install",
-    "translation": "接受风险并安装"
+  "ugZfFnPgkb": {
+    "source": "Account deleted.",
+    "translation": "账户已删除。",
+    "description": "Toast after an account was deleted"
   },
   "v+ng25gutv": {
     "source": "{item} dropped outside the list, back at position {position} of {count}.",
     "translation": "{item} 放在了列表外，已回到第 {position} 位（共 {count} 项）。"
   },
-  "v27vrZkq1S": {
-    "source": "Night Mode Time Interval",
-    "translation": "夜间模式时间段"
+  "v5dZn4HhUL": {
+    "source": "The scene on screen is missing a widget",
+    "translation": "屏幕上的场景缺少一个小组件",
+    "description": "Row on the home page when the scene the Deck shows has a widget that is no longer installed, leading to that scene"
   },
-  "v5J239jcRm": {
-    "source": "Edit {scene}",
-    "translation": "编辑“{scene}”"
+  "v7HEIykx2T": {
+    "source": "Home",
+    "translation": "首页",
+    "description": "Title of the web home page, which shows what the Deck displays now"
   },
   "vBScEAvc3M": {
     "source": "Building packages",
     "translation": "正在构建软件包"
   },
-  "vKXxSljc6J": {
-    "source": "Failed to remove widget!",
-    "translation": "移除小组件失败！"
+  "vM8QaA5l0o": {
+    "source": "No widget signs in with it.",
+    "translation": "没有小组件使用它登录。",
+    "description": "Confirmation before deleting an account that no widget uses"
   },
-  "vR7ekU1U49": {
-    "source": "Required field!",
-    "translation": "必填字段！"
+  "vOKPKY5IZn": {
+    "source": "Time, date and regional settings",
+    "translation": "时间、日期与区域设置"
   },
-  "va3qnMlzeB": {
-    "source": "Unit System",
-    "translation": "单位制"
+  "vPiBv5LEV9": {
+    "source": "Where to go instead",
+    "translation": "可前往的页面",
+    "description": "Screen-reader name of the links shown on the page of a widget that is not installed"
+  },
+  "vQ+PiH6uX7": {
+    "source": "Reset",
+    "translation": "重置",
+    "description": "Button confirming a factory reset of the Deck"
+  },
+  "vRMADmyN0g": {
+    "source": "Not a picture the Deck can show. Use a JPEG or PNG.",
+    "translation": "Deck 无法显示此图片。请使用 JPEG 或 PNG。",
+    "description": "Error under a widget picture the device or the browser could not read"
+  },
+  "vg2/aw0+V1": {
+    "source": "Update available: {version}",
+    "translation": "有可用更新：{version}",
+    "description": "Tag on a widget with a newer version to install; version is like 1.2.0"
   },
   "vpl+jrbad4": {
     "source": "The Deck may have switched to {ssid}. If this page stops responding, connect to {ssid} and open the Deck there.",
     "translation": "Deck 可能已切换到 {ssid}。如果此页面不再响应，请连接到 {ssid}，然后在该网络中打开 Deck。",
     "description": "Notice after joining a Wi-Fi network got no answer from the Deck; ssid is the name of the network it was asked to join"
   },
-  "vtaxH+XeV2": {
-    "source": "Failed to play the sound {name}",
-    "translation": "播放铃声 {name} 失败"
+  "vpuGA/qbZV": {
+    "source": "Password changed.",
+    "translation": "密码已更改。",
+    "description": "Toast after the web password was changed"
   },
-  "vuLI07G2N7": {
-    "source": "Your device is being set up, the setup continues here shortly.",
-    "translation": "设备正在设置中，稍后将在此继续。"
+  "vvVR6lL3Pc": {
+    "source": "No installed widget fits here",
+    "translation": "没有适合此处的已安装小组件",
+    "description": "Shown in place of the installed widgets offered for a scene when none fits"
   },
-  "wEQDC6Wv3/": {
-    "source": "Edit",
-    "translation": "编辑"
+  "w068uxHpuh": {
+    "source": "This page comes back once the Deck has restarted.",
+    "translation": "Deck 重启完成后，此页面将恢复。",
+    "description": "Under the heading while a system update restarts the Deck"
   },
-  "wFVdqrUIs8": {
-    "source": "Failed to load Wi-Fi networks!",
-    "translation": "加载 Wi-Fi 网络失败！",
-    "description": "Setup error when the device could not list the Wi-Fi networks around it"
+  "w6v24pOQSU": {
+    "source": "Add a widget",
+    "translation": "添加小组件",
+    "description": "Title of the page that installs a widget from the catalog or from a file"
+  },
+  "wB5FGk5Q7r": {
+    "source": "Show the text",
+    "translation": "显示内容",
+    "description": "Tooltip and screen-reader name of the button revealing a secret field, such as a token or a password"
   },
   "wG2x/1KAk3": {
     "source": "Invalid file type",
     "translation": "文件类型无效"
   },
-  "wH++OeQZY7": {
-    "source": "Invalid state, cannot edit widget without combined scene!",
-    "translation": "状态无效：没有组合场景，无法编辑小组件！"
+  "wHzvM0R5LO": {
+    "source": "Minute",
+    "translation": "分钟",
+    "description": "Screen-reader name of the list picking the minutes of a time, such as an alarm’s"
   },
-  "wHoQlHHTQH": {
-    "source": "Brightness Saved",
-    "translation": "亮度已保存"
+  "wJ0xpnH0me": {
+    "source": "Add scene",
+    "translation": "添加场景",
+    "description": "Button adding the new scene, a screen of widgets, with the picked widget and layout"
   },
-  "wL7VAE/fRX": {
-    "source": "Actions",
-    "translation": "操作"
+  "wNiJdHjdpG": {
+    "source": "Could not load the Wi-Fi networks.",
+    "translation": "无法加载 Wi-Fi 网络。",
+    "description": "Setup error when the device could not list the Wi-Fi networks around it"
+  },
+  "wST7ZubzX/": {
+    "source": "The widget catalog cannot be reached",
+    "translation": "无法访问小组件目录",
+    "description": "Notice above the installed widgets when the Deck cannot reach the online catalog"
   },
   "wVsPjYtMjP": {
     "source": "It may be sent to any host.",
     "translation": "它可能会发送到任何主机。"
   },
-  "wX0ZJlx3oe": {
-    "source": "Time interval must be set!",
-    "translation": "必须设置时间段！"
+  "wYDeg3htz5": {
+    "source": "AM or PM",
+    "translation": "上午或下午",
+    "description": "Screen-reader name of the list picking the half of the day of a 12-hour time; its options read AM and PM"
   },
-  "weaOVzJWum": {
-    "source": "{count, plural, one {One file was} other {{count} files were}} not added: the device shows only JPEG and PNG pictures.",
-    "translation": "{count, plural, other {有 {count} 个文件}}未添加：设备仅显示 JPEG 和 PNG 图片。",
-    "description": "Notice under the drop zone of a widget picture list after a drop with files of other types and no free row to mark them; count is how many"
+  "wgINuQCkY4": {
+    "source": "WEP shared",
+    "translation": "WEP 共享"
   },
-  "whj3AtXd2e": {
-    "source": "Download & Upgrade",
-    "translation": "下载并升级"
+  "whLy7K189s": {
+    "source": "Play the sound",
+    "translation": "播放铃声",
+    "description": "Name of the button previewing an alarm sound"
   },
-  "wittYyIpaf": {
-    "source": "Created At",
-    "translation": "创建时间"
-  },
-  "wjB0LJJ6k2": {
-    "source": "Edit Account",
-    "translation": "编辑账户"
-  },
-  "wnqVvgY0Xz": {
-    "source": "LED notifications disabled",
-    "translation": "已关闭 LED 通知"
+  "wommK6PS2Q": {
+    "source": "Not connected",
+    "translation": "未连接",
+    "description": "Row on the home page, in place of the Wi-Fi network’s name, when the Deck is on none"
   },
   "wrRU+iSfP9": {
     "source": "Loading",
     "translation": "正在加载",
     "description": "Screen-reader name of a busy spinner"
   },
-  "wtdY6GA76K": {
-    "source": "Please wait for the app to restart.",
-    "translation": "请等待应用重启。"
-  },
-  "wz3ar7+Agy": {
-    "source": "Failed to load the languages",
-    "translation": "加载语言列表失败",
-    "description": "Settings error toast when the device does not list the languages it offers"
+  "wxf9K9JGYR": {
+    "source": "Temperature",
+    "translation": "温度",
+    "description": "Label of the settings field picking Celsius or Fahrenheit"
   },
   "wzxIwY6j0B": {
     "source": "Move {row}",
     "translation": "移动“{row}”"
-  },
-  "x+67sPei+f": {
-    "source": "Back to Scenes List",
-    "translation": "返回场景列表"
   },
   "x23UIheriP": {
     "source": "It is only ever sent to the address you enter in {field}.",
     "translation": "它只会发送到您在 {field} 中输入的地址。",
     "description": "Account form notice on where a credential may be sent; field is the name of the form field holding the service address, such as Address"
   },
-  "xGb4YfSMXf": {
-    "source": "Expand row",
-    "translation": "展开行"
+  "x2pQ9CC9Zg": {
+    "source": "Password set.",
+    "translation": "密码已设置。",
+    "description": "Toast after a web password was set on a Deck that had none"
   },
-  "xQ6aNcwuOd": {
-    "source": "Create Password",
-    "translation": "创建密码"
+  "xIPSZPQWq+": {
+    "source": "Anyone on your network can then change the Deck’s settings.",
+    "translation": "之后，您网络中的任何人都可以更改 Deck 的设置。",
+    "description": "Confirmation before removing the web password"
   },
-  "xcbt8/90d+": {
-    "source": "Failed to save the language",
-    "translation": "保存语言失败",
-    "description": "Settings error toast when saving the device language fails"
+  "xOcGMErMGk": {
+    "source": "New scene",
+    "translation": "新建场景",
+    "description": "Title of the page adding a scene, a screen of widgets, to the display"
+  },
+  "xirB1Yncpr": {
+    "source": "{before} · {after}",
+    "translation": "{before} · {after}",
+    "description": "Separator between facts shown on one line about one thing, such as “Weekdays · Wake up · Bells” under an alarm, or the widget names of a scene, “Clock · Weather”; before may itself hold several facts already joined"
   },
   "xn0iThoKdA": {
     "source": "12-hour",
     "translation": "12 小时制"
   },
-  "xyQQ3l0dEP": {
-    "source": "{widget} moved.",
-    "translation": "{widget} 已移动。",
-    "description": "Screen-reader announcement on dropping a widget into a free slot"
+  "xuQwZ/1V3K": {
+    "source": "Once",
+    "translation": "仅一次",
+    "description": "In the list of alarms: this alarm repeats on no day and rings only once"
   },
-  "xzSwWXzv/8": {
-    "source": "Sound Volume",
-    "translation": "音量"
+  "xvd/SVQ4RJ": {
+    "source": "The sound could not be played.",
+    "translation": "无法播放铃声。",
+    "description": "Toast when the device did not play the alarm sound picked to hear it"
   },
   "y/PhoM9SbF": {
     "source": "Celsius",
     "translation": "摄氏度"
   },
-  "y867VsgbzT": {
-    "source": "Volume",
-    "translation": "音量"
-  },
   "y87+TNTw0B": {
     "source": "Activating",
     "translation": "正在激活"
   },
-  "yGW47+VBZ+": {
-    "source": "Check for a new version",
-    "translation": "检查新版本"
+  "y9qRmtKPIA": {
+    "source": "The widget package was installed.",
+    "translation": "小组件软件包已安装。",
+    "description": "Notice after a widget package file was installed, when the device did not say which widget"
   },
-  "yLMog6i2hb": {
-    "source": "Latest packages version:",
-    "translation": "最新软件包版本："
+  "yJv2LZGgxN": {
+    "source": "Updates",
+    "translation": "更新",
+    "description": "Title of the settings section for firmware and widget updates"
   },
-  "yOLkqNvsFh": {
-    "source": "Combined Scene Added",
-    "translation": "已添加组合场景",
-    "description": "Toast title after adding a new, still empty combined scene to the display"
-  },
-  "yR5aTqCnaJ": {
-    "source": "Your packages version:",
-    "translation": "您的软件包版本："
+  "yN0J8Ulg3u": {
+    "source": "This network is open and needs no password.",
+    "translation": "此网络是开放的，无需密码。",
+    "description": "On the page joining a Wi-Fi network that anyone can join"
   },
   "ySElrrqDXl": {
     "source": "Remove the file",
     "translation": "移除文件"
   },
-  "yZrHSfa5Tp": {
-    "source": "Failed to skip Wi-Fi setup!",
-    "translation": "跳过 Wi-Fi 设置失败！",
-    "description": "Setup error when the device refused to continue on Ethernet without Wi-Fi"
+  "ySMOdAZQDj": {
+    "source": "See all alarms",
+    "translation": "查看所有闹钟",
+    "description": "Button on the home page, when every alarm is off, opening the alarms"
   },
-  "yb+ZynwpTp": {
-    "source": "LED notifications enabled",
-    "translation": "已启用 LED 通知"
+  "ycokncpLNA": {
+    "source": "Uninstalled widget",
+    "translation": "未安装的小组件",
+    "description": "Stands for a widget that is not installed, in a scene named after the widgets it shows"
   },
-  "z327f5gKGl": {
-    "source": "The app may restart to finish the upgrade.",
-    "translation": "应用可能会重启以完成升级。"
+  "yijPgLG0t4": {
+    "source": "Could not set up Wi-Fi.",
+    "translation": "无法设置 Wi-Fi。",
+    "description": "Setup error when the device did not take the chosen Wi-Fi network"
   },
-  "z8M0Ad2Ss3": {
-    "source": "This widget has no size that fits this cell.",
-    "translation": "此小组件没有适合该单元格的尺寸。"
+  "z1oFPcJ9pB": {
+    "source": "Widgets",
+    "translation": "小组件",
+    "description": "Heading above the list of the widgets a scene shows"
   },
-  "zGpUqV5W/y": {
-    "source": "The device did not come back online after the upgrade. It may still be restarting — reload the page to check.",
-    "translation": "升级后设备未重新上线。它可能仍在重启 — 请重新加载页面以确认。"
+  "z3CtgdbEGN": {
+    "source": "The widget could not be loaded",
+    "translation": "无法加载该小组件",
+    "description": "Notice in place of a widget’s page when the device did not answer for it"
   },
-  "zeOegLHTsi": {
-    "source": "Failed to load display settings!",
-    "translation": "加载显示设置失败！"
+  "zF7vIBOIM9": {
+    "source": "Save and continue",
+    "translation": "保存并继续"
   },
-  "zgw2I8nSaM": {
-    "source": "Installing…",
-    "translation": "正在安装…"
+  "zToGr6Xh4T": {
+    "source": "Reset to factory settings",
+    "translation": "恢复出厂设置",
+    "description": "Button resetting the Deck to its factory settings, after a confirmation"
+  },
+  "zbqAmKfC/1": {
+    "source": "Your changes will be lost.",
+    "translation": "您的更改将会丢失。",
+    "description": "Text of the dialog asking before leaving a page with unsaved changes"
+  },
+  "zcQASKgmiS": {
+    "source": "From a file",
+    "translation": "从文件安装",
+    "description": "Heading above the way to install a widget package from a file"
+  },
+  "zdwI8oJb0I": {
+    "source": "Scenes showing {name}",
+    "translation": "显示 {name} 的场景",
+    "description": "Screen-reader name of the list of scenes showing a widget; name is the widget’s"
+  },
+  "zgn24NOQfo": {
+    "source": "The update stopped before it finished.",
+    "translation": "更新在完成前停止了。",
+    "description": "Notice when a system update’s progress ended without saying it finished"
+  },
+  "zyOk39NBXP": {
+    "source": "Restart the Deck?",
+    "translation": "要重启 Deck 吗？",
+    "description": "Title of the confirmation before restarting the Deck"
   }
 }

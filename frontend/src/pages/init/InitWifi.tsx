@@ -92,7 +92,7 @@ class View extends Component<Props, State> {
             this.#fail(
                 $,
                 this.props.intl.formatMessage({
-                    defaultMessage: 'Failed to load Wi-Fi networks!',
+                    defaultMessage: 'Could not load the Wi-Fi networks.',
                     description: 'Setup error when the device could not list the Wi-Fi networks around it',
                 }),
             );
@@ -126,7 +126,7 @@ class View extends Component<Props, State> {
             this.#fail(
                 $,
                 this.props.intl.formatMessage({
-                    defaultMessage: 'Failed to set Wi-Fi!',
+                    defaultMessage: 'Could not set up Wi-Fi.',
                     description: 'Setup error when the device did not take the chosen Wi-Fi network',
                 }),
             );
@@ -142,7 +142,7 @@ class View extends Component<Props, State> {
             this.#fail(
                 $,
                 this.props.intl.formatMessage({
-                    defaultMessage: 'Failed to skip Wi-Fi setup!',
+                    defaultMessage: 'Could not skip the Wi-Fi setup.',
                     description: 'Setup error when the device refused to continue on Ethernet without Wi-Fi',
                 }),
             );

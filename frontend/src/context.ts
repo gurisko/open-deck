@@ -26,6 +26,7 @@ export interface ConfirmationDescriptor {
     message: NonNullable<ReactNode>;
 
     confirmLabel?: string;
+    // Cancel by default, so every action backs out the same way; a dialog whose page has its own Cancel says otherwise.
     cancelLabel?: string;
 
     size?: 'xs' | 'sm' | 'lg';

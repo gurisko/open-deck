@@ -1,0 +1,17 @@
+@use 'styles/carbon' as *;
+
+.root {
+    flex: none;
+    color: $icon-secondary;
+    object-fit: contain;
+}
+
+.row {
+    width: mini-units(4);
+    height: mini-units(4);
+}
+
+.large {
+    width: mini-units(6);
+    height: mini-units(6);
+}

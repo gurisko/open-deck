@@ -4,6 +4,11 @@
     "translation": "验证当前密码失败！",
     "description": "Error when the device could not compare the current password while changing or removing it, so it may well be right"
   },
+  "+B7XUF8r26": {
+    "source": "This scene does not exist.",
+    "translation": "此场景不存在。",
+    "description": "Error for a request naming a scene by a malformed ID"
+  },
   "+SR1j9Py5N": {
     "source": "Starting setup Wi-Fi...",
     "translation": "正在启动设置 Wi-Fi…",
@@ -624,6 +629,11 @@
     "translation": "暂无闹钟",
     "description": "Settings › Alarms, the title in the middle of the page when the Deck has no alarms"
   },
+  "ET/2VMIFH5": {
+    "source": "This scene no longer exists.",
+    "translation": "此场景已不存在。",
+    "description": "Error when a scene no longer exists on the device"
+  },
   "EUUzbYRCy6": {
     "source": "Must be a timezone",
     "translation": "必须是时区",
@@ -874,6 +884,11 @@
     "translation": "小组件软件包被拒绝：“{path}”不是 WASM 模块。",
     "description": "Error on an uploaded widget package whose program is of the wrong kind; path is its path in the package; WASM is a technology name"
   },
+  "Jnbqow63Es": {
+    "source": "This widget no longer exists.",
+    "translation": "此小组件已不存在。",
+    "description": "Error when a widget no longer exists on the device"
+  },
   "Jp2f7q3H8S": {
     "source": "This widget is not yet updated for the installed system.",
     "translation": "此小组件尚未针对当前安装的系统更新。",
@@ -968,11 +983,6 @@
     "source": "Couldn't store the change. Try again.",
     "translation": "无法存储更改，请重试。",
     "description": "Asked before an alarm is deleted, in place of the question's explanation after deleting failed because the Deck could not store the change"
-  },
-  "N2MV6RUHdn": {
-    "source": "Scene not found!",
-    "translation": "未找到场景！",
-    "description": "Error when a scene no longer exists on the device"
   },
   "N2SWYpiACP": {
     "source": "Must be an object",
@@ -1423,11 +1433,6 @@
     "source": "Line {line}: brackets can only open an IPv6 literal.",
     "translation": "第 {line} 行：方括号只能用于开头的 IPv6 地址。",
     "description": "Error under an account's allowed hosts list; line is the entry's line number, a literal is an address written out in full"
-  },
-  "YiRzWk65sa": {
-    "source": "Widget not found!",
-    "translation": "未找到小组件！",
-    "description": "Error when a widget no longer exists on the device"
   },
   "Z+u4emuLEZ": {
     "source": "This is only available while the device is being set up.",
@@ -2154,11 +2159,6 @@
     "translation": "正在校验软件包",
     "description": "Upgrade overlay title while the downloaded packages are checked"
   },
-  "pQ5VQ3c/uI": {
-    "source": "Invalid widget ID!",
-    "translation": "小组件 ID 无效！",
-    "description": "Error for a request naming a widget by a malformed ID"
-  },
   "pQLGOoIQLO": {
     "source": "The alarm name must be at most {max} bytes long.",
     "translation": "闹钟名称不能超过 {max} 字节。",
@@ -2464,11 +2464,6 @@
     "translation": "无法检查升级：无法读取软件包清单。",
     "description": "Error when checking for an upgrade and the description of a package cannot be read"
   },
-  "x4mevTHQAW": {
-    "source": "Invalid scene ID!",
-    "translation": "场景 ID 无效！",
-    "description": "Error for a request naming a scene by a malformed ID"
-  },
   "x9J9zK7kyz": {
     "source": "The install was not allowed on the device.",
     "translation": "此次安装未在设备上获得允许。",
@@ -2518,6 +2513,11 @@
     "source": "Setup is on: close Settings to continue",
     "translation": "Wi-Fi 设置进行中：关闭“设置”即可继续",
     "description": "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup already runs on the device's own screen, behind Settings"
+  },
+  "xoyxfgsoKu": {
+    "source": "This widget does not exist.",
+    "translation": "此小组件不存在。",
+    "description": "Error for a request naming a widget by a malformed ID"
   },
   "xuufSH6v9I": {
     "source": "The setup then opens in its web browser",

@@ -20,7 +20,7 @@
 
 import { describe, expect, test } from '@rstest/core';
 
-import { deckSystemWire } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckSystemWire } from '@/lib/capabilities.fixture';
 import { parseSystem } from './system';
 
 const bmc100 = deckSystemWire();

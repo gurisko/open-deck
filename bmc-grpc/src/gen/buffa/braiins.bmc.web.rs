@@ -13511,6 +13511,15 @@ pub struct GetScenesResponse {
     ///
     /// Field 3: `max_running_widget_count`
     pub max_running_widget_count: u32,
+    /// The scene on the display now, a previewed one included.
+    /// Absent while the display shows no scene.
+    ///
+    /// Field 4: `active_scene_id`
+    pub active_scene_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The active scene is a preview, shown alone: the scenes do not cycle while it lasts.
+    ///
+    /// Field 5: `previewing`
+    pub previewing: bool,
 }
 impl ::core::fmt::Debug for GetScenesResponse {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
@@ -13518,6 +13527,8 @@ impl ::core::fmt::Debug for GetScenesResponse {
             .field("scenes", &self.scenes)
             .field("running_widget_count", &self.running_widget_count)
             .field("max_running_widget_count", &self.max_running_widget_count)
+            .field("active_scene_id", &self.active_scene_id)
+            .field("previewing", &self.previewing)
             .finish()
     }
 }
@@ -13527,6 +13538,18 @@ impl GetScenesResponse {
     ///
     /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
     pub const TYPE_URL: &'static str = "type.googleapis.com/braiins.bmc.web.GetScenesResponse";
+}
+impl GetScenesResponse {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::active_scene_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_active_scene_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.active_scene_id = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(GetScenesResponse);
 impl ::buffa::MessageName for GetScenesResponse {
@@ -13568,6 +13591,12 @@ impl ::buffa::Message for GetScenesResponse {
                     + ::buffa::types::uint32_encoded_len(self.max_running_widget_count)
                         as u64;
         }
+        if let Some(ref v) = self.active_scene_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if self.previewing {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         ::buffa::saturate_size(size)
     }
     fn write_to(
@@ -13590,6 +13619,12 @@ impl ::buffa::Message for GetScenesResponse {
         }
         if self.max_running_widget_count != 0u32 {
             ::buffa::types::put_uint32_field(3u32, self.max_running_widget_count, buf);
+        }
+        if let Some(ref v) = self.active_scene_id {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if self.previewing {
+            ::buffa::types::put_bool_field(5u32, self.previewing, buf);
         }
     }
     fn merge_field(
@@ -13629,6 +13664,25 @@ impl ::buffa::Message for GetScenesResponse {
                 )?;
                 self.max_running_widget_count = ::buffa::types::decode_uint32(buf)?;
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .active_scene_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.previewing = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, buf, ctx.depth())?;
             }
@@ -13639,6 +13693,8 @@ impl ::buffa::Message for GetScenesResponse {
         self.scenes.clear();
         self.running_widget_count = 0u32;
         self.max_running_widget_count = 0u32;
+        self.active_scene_id = ::core::option::Option::None;
+        self.previewing = false;
     }
 }
 #[derive(Clone, PartialEq, Default)]
@@ -14821,6 +14877,12 @@ pub struct UpdateWidgetRequest {
         CredentialBindings,
         ::buffa::Inline<CredentialBindings>,
     >,
+    /// Only tries the settings out while the scene's `PreviewScene` stream is open:
+    /// the device puts back the settings it held before when that stream closes,
+    /// unless a write without this flag saved the widget since.
+    ///
+    /// Field 7: `preview`
+    pub preview: bool,
 }
 impl ::core::fmt::Debug for UpdateWidgetRequest {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
@@ -14831,6 +14893,7 @@ impl ::core::fmt::Debug for UpdateWidgetRequest {
             .field("size", &self.size)
             .field("params", &self.params)
             .field("credential_bindings", &self.credential_bindings)
+            .field("preview", &self.preview)
             .finish()
     }
 }
@@ -14897,6 +14960,9 @@ impl ::buffa::Message for UpdateWidgetRequest {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if self.preview {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         ::buffa::saturate_size(size)
     }
     fn write_to(
@@ -14941,6 +15007,9 @@ impl ::buffa::Message for UpdateWidgetRequest {
                 buf,
             );
             self.credential_bindings.write_to(__cache, buf);
+        }
+        if self.preview {
+            ::buffa::types::put_bool_field(7u32, self.preview, buf);
         }
     }
     fn merge_field(
@@ -15008,6 +15077,13 @@ impl ::buffa::Message for UpdateWidgetRequest {
                     ctx,
                 )?;
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.preview = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, buf, ctx.depth())?;
             }
@@ -15021,6 +15097,7 @@ impl ::buffa::Message for UpdateWidgetRequest {
         self.size = ::buffa::EnumValue::from(0);
         self.params = ::buffa::MessageField::none();
         self.credential_bindings = ::buffa::MessageField::none();
+        self.preview = false;
     }
 }
 #[derive(Clone, PartialEq, Default)]
@@ -18756,6 +18833,10 @@ pub struct InstalledWidget {
     ///
     /// Field 9: `used_in_scenes`
     pub used_in_scenes: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
+    /// RemoveWidgetPackage would accept this package: a widget the user installed, not a built-in.
+    ///
+    /// Field 10: `removable`
+    pub removable: bool,
 }
 impl ::core::fmt::Debug for InstalledWidget {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
@@ -18769,6 +18850,7 @@ impl ::core::fmt::Debug for InstalledWidget {
             .field("builtin", &self.builtin)
             .field("needs_system_update", &self.needs_system_update)
             .field("used_in_scenes", &self.used_in_scenes)
+            .field("removable", &self.removable)
             .finish()
     }
 }
@@ -18848,6 +18930,9 @@ impl ::buffa::Message for InstalledWidget {
         for v in &self.used_in_scenes {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.removable {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         ::buffa::saturate_size(size)
     }
     fn write_to(
@@ -18883,6 +18968,9 @@ impl ::buffa::Message for InstalledWidget {
         }
         for v in &self.used_in_scenes {
             ::buffa::types::put_string_field(9u32, v, buf);
+        }
+        if self.removable {
+            ::buffa::types::put_bool_field(10u32, self.removable, buf);
         }
     }
     fn merge_field(
@@ -18971,6 +19059,13 @@ impl ::buffa::Message for InstalledWidget {
                 )?;
                 self.used_in_scenes.push(__elem);
             }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.removable = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, buf, ctx.depth())?;
             }
@@ -18987,6 +19082,7 @@ impl ::buffa::Message for InstalledWidget {
         self.builtin = false;
         self.needs_system_update = false;
         self.used_in_scenes.clear();
+        self.removable = false;
     }
 }
 #[derive(Clone, PartialEq, Default)]
@@ -45558,6 +45654,15 @@ pub mod __buffa {
             ///
             /// Field 3: `max_running_widget_count`
             pub max_running_widget_count: u32,
+            /// The scene on the display now, a previewed one included.
+            /// Absent while the display shows no scene.
+            ///
+            /// Field 4: `active_scene_id`
+            pub active_scene_id: ::core::option::Option<&'a str>,
+            /// The active scene is a preview, shown alone: the scenes do not cycle while it lasts.
+            ///
+            /// Field 5: `previewing`
+            pub previewing: bool,
         }
         impl<'a> ::buffa::MessageView<'a> for GetScenesResponseView<'a> {
             type Owned = super::super::GetScenesResponse;
@@ -45613,6 +45718,22 @@ pub mod __buffa {
                             &mut cur,
                         )?;
                     }
+                    4u32 => {
+                        ::buffa::encoding::check_wire_type(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )?;
+                        view.active_scene_id = Some(
+                            ::buffa::types::borrow_str(&mut cur)?,
+                        );
+                    }
+                    5u32 => {
+                        ::buffa::encoding::check_wire_type(
+                            tag,
+                            ::buffa::encoding::WireType::Varint,
+                        )?;
+                        view.previewing = ::buffa::types::decode_bool(&mut cur)?;
+                    }
                     1u32 => {
                         ::buffa::encoding::check_wire_type(
                             tag,
@@ -45666,6 +45787,8 @@ pub mod __buffa {
                         .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
                     running_widget_count: self.running_widget_count,
                     max_running_widget_count: self.max_running_widget_count,
+                    active_scene_id: self.active_scene_id.map(|s| s.to_string()),
+                    previewing: self.previewing,
                     ..::core::default::Default::default()
                 })
             }
@@ -45698,6 +45821,12 @@ pub mod __buffa {
                                 self.max_running_widget_count,
                             ) as u64;
                 }
+                if let Some(ref v) = self.active_scene_id {
+                    size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+                }
+                if self.previewing {
+                    size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+                }
                 ::buffa::saturate_size(size)
             }
             #[allow(clippy::needless_borrow)]
@@ -45729,6 +45858,12 @@ pub mod __buffa {
                         self.max_running_widget_count,
                         buf,
                     );
+                }
+                if let Some(ref v) = self.active_scene_id {
+                    ::buffa::types::put_string_field(4u32, v, buf);
+                }
+                if self.previewing {
+                    ::buffa::types::put_bool_field(5u32, self.previewing, buf);
                 }
             }
         }
@@ -45846,6 +45981,21 @@ pub mod __buffa {
             #[must_use]
             pub fn max_running_widget_count(&self) -> u32 {
                 self.0.reborrow().max_running_widget_count
+            }
+            /// The scene on the display now, a previewed one included.
+            /// Absent while the display shows no scene.
+            ///
+            /// Field 4: `active_scene_id`
+            #[must_use]
+            pub fn active_scene_id(&self) -> ::core::option::Option<&'_ str> {
+                self.0.reborrow().active_scene_id
+            }
+            /// The active scene is a preview, shown alone: the scenes do not cycle while it lasts.
+            ///
+            /// Field 5: `previewing`
+            #[must_use]
+            pub fn previewing(&self) -> bool {
+                self.0.reborrow().previewing
             }
         }
         impl ::core::convert::From<::buffa::OwnedView<GetScenesResponseView<'static>>>
@@ -48670,6 +48820,12 @@ pub mod __buffa {
             pub credential_bindings: ::buffa::MessageFieldView<
                 super::super::__buffa::view::CredentialBindingsView<'a>,
             >,
+            /// Only tries the settings out while the scene's `PreviewScene` stream is open:
+            /// the device puts back the settings it held before when that stream closes,
+            /// unless a write without this flag saved the widget since.
+            ///
+            /// Field 7: `preview`
+            pub preview: bool,
         }
         impl<'a> ::buffa::MessageView<'a> for UpdateWidgetRequestView<'a> {
             type Owned = super::super::UpdateWidgetRequest;
@@ -48805,6 +48961,13 @@ pub mod __buffa {
                             }
                         }
                     }
+                    7u32 => {
+                        ::buffa::encoding::check_wire_type(
+                            tag,
+                            ::buffa::encoding::WireType::Varint,
+                        )?;
+                        view.preview = ::buffa::types::decode_bool(&mut cur)?;
+                    }
                     _ => {
                         ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                     }
@@ -48861,6 +49024,7 @@ pub mod __buffa {
                         }
                         None => ::buffa::MessageField::none(),
                     },
+                    preview: self.preview,
                     ..::core::default::Default::default()
                 })
             }
@@ -48909,6 +49073,9 @@ pub mod __buffa {
                         += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                             + inner_size as u64;
                 }
+                if self.preview {
+                    size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+                }
                 ::buffa::saturate_size(size)
             }
             #[allow(clippy::needless_borrow)]
@@ -48954,6 +49121,9 @@ pub mod __buffa {
                         buf,
                     );
                     self.credential_bindings.write_to(__cache, buf);
+                }
+                if self.preview {
+                    ::buffa::types::put_bool_field(7u32, self.preview, buf);
                 }
             }
         }
@@ -49097,6 +49267,15 @@ pub mod __buffa {
                 super::super::__buffa::view::CredentialBindingsView<'_>,
             > {
                 &self.0.reborrow().credential_bindings
+            }
+            /// Only tries the settings out while the scene's `PreviewScene` stream is open:
+            /// the device puts back the settings it held before when that stream closes,
+            /// unless a write without this flag saved the widget since.
+            ///
+            /// Field 7: `preview`
+            #[must_use]
+            pub fn preview(&self) -> bool {
+                self.0.reborrow().preview
             }
         }
         impl ::core::convert::From<::buffa::OwnedView<UpdateWidgetRequestView<'static>>>
@@ -56289,6 +56468,10 @@ pub mod __buffa {
             ///
             /// Field 9: `used_in_scenes`
             pub used_in_scenes: ::buffa::RepeatedView<'a, &'a str>,
+            /// RemoveWidgetPackage would accept this package: a widget the user installed, not a built-in.
+            ///
+            /// Field 10: `removable`
+            pub removable: bool,
         }
         impl<'a> ::buffa::MessageView<'a> for InstalledWidgetView<'a> {
             type Owned = super::super::InstalledWidget;
@@ -56386,6 +56569,13 @@ pub mod __buffa {
                             &mut cur,
                         )?;
                     }
+                    10u32 => {
+                        ::buffa::encoding::check_wire_type(
+                            tag,
+                            ::buffa::encoding::WireType::Varint,
+                        )?;
+                        view.removable = ::buffa::types::decode_bool(&mut cur)?;
+                    }
                     9u32 => {
                         ::buffa::encoding::check_wire_type(
                             tag,
@@ -56436,6 +56626,7 @@ pub mod __buffa {
                         .iter()
                         .map(|s| s.to_string())
                         .collect(),
+                    removable: self.removable,
                     ..::core::default::Default::default()
                 })
             }
@@ -56481,6 +56672,9 @@ pub mod __buffa {
                 for v in &self.used_in_scenes {
                     size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
                 }
+                if self.removable {
+                    size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+                }
                 ::buffa::saturate_size(size)
             }
             #[allow(clippy::needless_borrow)]
@@ -56517,6 +56711,9 @@ pub mod __buffa {
                 }
                 for v in &self.used_in_scenes {
                     ::buffa::types::put_string_field(9u32, v, buf);
+                }
+                if self.removable {
+                    ::buffa::types::put_bool_field(10u32, self.removable, buf);
                 }
             }
         }
@@ -56666,6 +56863,13 @@ pub mod __buffa {
             #[must_use]
             pub fn used_in_scenes(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
                 &self.0.reborrow().used_in_scenes
+            }
+            /// RemoveWidgetPackage would accept this package: a widget the user installed, not a built-in.
+            ///
+            /// Field 10: `removable`
+            #[must_use]
+            pub fn removable(&self) -> bool {
+                self.0.reborrow().removable
             }
         }
         impl ::core::convert::From<::buffa::OwnedView<InstalledWidgetView<'static>>>

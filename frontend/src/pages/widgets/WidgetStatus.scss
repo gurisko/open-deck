@@ -1,0 +1,11 @@
+@use 'styles/carbon' as *;
+
+.root {
+    display: flex;
+    flex-wrap: wrap;
+    gap: mini-units(0.5);
+}
+
+.tag {
+    margin: 0;
+}

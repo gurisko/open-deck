@@ -1,0 +1,12 @@
+@use 'styles/carbon' as *;
+
+.lists {
+    display: flex;
+    align-self: stretch;
+    gap: mini-units(1);
+}
+
+.list {
+    flex: 1 1 0;
+    min-inline-size: 0;
+}

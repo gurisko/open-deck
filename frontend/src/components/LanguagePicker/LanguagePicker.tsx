@@ -50,13 +50,12 @@ export function LanguagePicker({ id, field }: LanguagePickerProps) {
     return (
         <Dropdown<null | pb.LanguageInfo>
             id={id}
-            size="md"
+            size="lg"
             label={unavailable ? <LanguageUnavailable /> : ''}
             titleText={formatMessage({
                 defaultMessage: 'Language',
-                description: "Accessible name of the settings' language dropdown, read out by screen readers",
+                description: 'Settings field label; picks the language of the device and its web UI',
             })}
-            hideLabel
             items={Array.from(items)}
             selectedItem={items.find(x => x.tag === value) ?? null}
             onChange={change}

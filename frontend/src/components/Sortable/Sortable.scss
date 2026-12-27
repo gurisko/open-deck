@@ -22,7 +22,7 @@
 
 .root {
     composes: vertical from 'styles/layout.scss';
-    gap: 4px;
+    gap: mini-units(0.5);
 }
 
 .overlay {

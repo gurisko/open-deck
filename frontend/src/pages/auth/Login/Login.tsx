@@ -81,7 +81,7 @@ class View extends Component<Props, State> {
         } catch ($) {
             if (pb.abort.is($)) return;
             const fallback = this.props.intl.formatMessage({
-                defaultMessage: 'Failed to log in!',
+                defaultMessage: 'Could not log in.',
                 description: 'Login form error when logging in fails, such as with the device unreachable',
             });
             this.setState({ errors: pb.parseFormErrors<Data>($, { knownFields: ['password'], fallback }) });

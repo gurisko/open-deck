@@ -1,0 +1,25 @@
+@use 'styles/carbon' as *;
+@use 'styles/var/design' as *;
+
+.root {
+    composes: body-long-01 from 'styles/carbon/typography.scss';
+    display: flex;
+    flex-direction: column;
+    gap: $layout-field-gap;
+}
+
+// Carbon's reset sizes every `p` itself, which inheritance from the section would lose to.
+.root > p {
+    font: inherit;
+    letter-spacing: inherit;
+}
+
+.heading {
+    composes: heading-02 from 'styles/carbon/typography.scss';
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: mini-units(1);
+}

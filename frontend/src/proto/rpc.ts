@@ -19,7 +19,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import { getClient } from './transport';
+import { getClient, getKeepaliveClient } from './transport';
 
 import {
     AccountManagementService,
@@ -53,9 +53,21 @@ export const rpc = {
     scenes: getClient(SceneManagementService),
 };
 
+/**
+ * The writes a page sends as it is hidden or closed, which outlive it.
+ * The browser caps such requests at 64 KiB of body between them, so they suit small writes only.
+ */
+export const keepaliveRpc = {
+    config: getKeepaliveClient(ConfigurationService),
+    scenes: getKeepaliveClient(SceneManagementService),
+};
+
+export type PreviewRpc = typeof keepaliveRpc;
+
 // Export services
 export const services = {
     AccountManagementService,
+    AlarmService,
     AuthenticationService,
     ConfigurationService,
     CredentialManagementService,

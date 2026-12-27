@@ -118,7 +118,7 @@ export function PictureListHeader(props: PictureListHeaderProps) {
                     title={formatMessage(
                         {
                             defaultMessage:
-                                '{count, plural, one {One file was} other {{count} files were}} not added to the device. {count, plural, one {Its row says} other {Their rows say}} why.',
+                                '{count, plural, one {One file was} other {{count} files were}} not added to the Deck. {count, plural, one {Its row says} other {Their rows say}} why.',
                             description:
                                 'Notice under the drop zone of a widget picture list, as rows whose file was not added may be out of view: pictures the web app or the device refused or that failed to upload, and files of other types; count is how many',
                         },
@@ -150,7 +150,7 @@ export function PictureListHeader(props: PictureListHeaderProps) {
                     title={formatMessage(
                         {
                             defaultMessage:
-                                '{count, plural, one {One file was} other {{count} files were}} not added: the device shows only JPEG and PNG pictures.',
+                                '{count, plural, one {One file was} other {{count} files were}} not added: the Deck shows only JPEG and PNG pictures.',
                             description:
                                 'Notice under the drop zone of a widget picture list after a drop with files of other types and no free row to mark them; count is how many',
                         },

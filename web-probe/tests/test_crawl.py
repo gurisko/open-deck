@@ -24,19 +24,19 @@ from web_probe.browser import crawl
 
 # A UI shaped like the device's: a shell linking every page, one page linking deeper.
 LINKS = {
-    "/": ["/settings", "/display", "/alarms", "/login"],
-    "/display": ["/display/1", "/display/2", "/"],
+    "/": ["/settings", "/scenes", "/alarms", "/login"],
+    "/scenes": ["/scenes/1", "/scenes/2", "/"],
     "/settings": ["/", "/settings"],
     "/alarms": ["/"],
-    "/display/1": ["/display"],
-    "/display/2": ["/display"],
+    "/scenes/1": ["/scenes"],
+    "/scenes/2": ["/scenes"],
 }
 
 
 def test_every_reachable_page_comes_once_nearest_first_in_sorted_order() -> None:
     walked = list(crawl("/", LINKS.__getitem__, skip={"/login"}))
 
-    assert walked == ["/", "/alarms", "/display", "/settings", "/display/1", "/display/2"]
+    assert walked == ["/", "/alarms", "/scenes", "/settings", "/scenes/1", "/scenes/2"]
 
 
 def test_a_skipped_page_is_neither_yielded_nor_asked_about() -> None:
@@ -46,11 +46,11 @@ def test_a_skipped_page_is_neither_yielded_nor_asked_about() -> None:
         asked.append(path)
         return LINKS[path]
 
-    walked = list(crawl("/", links, skip={"/login", "/display"}))
+    walked = list(crawl("/", links, skip={"/login", "/scenes"}))
 
-    assert "/display" not in walked
-    assert "/display" not in asked
-    assert "/display/1" not in walked, "nothing else links to it"
+    assert "/scenes" not in walked
+    assert "/scenes" not in asked
+    assert "/scenes/1" not in walked, "nothing else links to it"
 
 
 def test_a_page_is_open_while_its_path_is_yielded() -> None:

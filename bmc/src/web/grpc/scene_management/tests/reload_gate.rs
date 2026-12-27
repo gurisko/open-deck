@@ -36,6 +36,7 @@ async fn update_widget_is_unavailable_once_a_gate_held_the_scenes_past_the_bound
     let (_temp, fixture) = fixture().await;
     let _gate = fixture.coordinator.hold_scene_edits().await;
     let request = web::UpdateWidgetRequest {
+        preview: false,
         scene_id: fixture.scene_id.to_string(),
         id: scene::WidgetId::generate().to_string(),
         position: web::WidgetPosition::default().into(),

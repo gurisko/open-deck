@@ -59,7 +59,7 @@ export function Welcome(props: WelcomeProps) {
                 className={css.title}
                 children={formatMessage(
                     {
-                        defaultMessage: 'Welcome to Your New {product}!',
+                        defaultMessage: 'Welcome to your new {product}',
                         description:
                             'Title of the setup welcome page; product is the device name, such as Braiins Deck',
                     },
@@ -70,7 +70,7 @@ export function Welcome(props: WelcomeProps) {
                 className={css.text}
                 children={formatMessage({
                     defaultMessage:
-                        'Let’s get your device up and running. You’ll walk through a few quick setup steps to configure network and access settings.',
+                        'Let’s get your Deck up and running. You’ll walk through a few quick setup steps to configure network and access settings.',
                     description: 'Introduction under the title of the setup welcome page',
                 })}
             />

@@ -22,6 +22,9 @@ import { useIntl } from 'react-intl';
 
 // biome-ignore lint/style/noRestrictedImports: the component this wraps
 import { Toggle as Upstream, type ToggleProps } from '@carbon/react';
+import cn from 'clsx';
+
+import css from './Toggle.scss';
 
 export function Toggle(props: ToggleProps) {
     const { formatMessage } = useIntl();
@@ -36,6 +39,7 @@ export function Toggle(props: ToggleProps) {
                 description: 'State shown beside a switch that is turned on',
             })}
             {...props}
+            className={cn(props.hideLabel && css.labelHidden, props.className)}
         />
     );
 }

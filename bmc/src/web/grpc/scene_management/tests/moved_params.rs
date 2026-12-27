@@ -51,6 +51,7 @@ async fn a_move_without_params_keeps_params_the_manifest_refuses() {
     update_widget(
         &fixture.service,
         web::UpdateWidgetRequest {
+            preview: false,
             position: web::WidgetPosition { row: 1, col: 2 }.into(),
             params: None.into(),
             credential_bindings: None.into(),

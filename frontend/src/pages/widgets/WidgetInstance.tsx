@@ -1,0 +1,229 @@
+import { useCallback } from 'react';
+import invariant from 'invariant';
+import { useIntl } from 'react-intl';
+import { Link, useNavigate, useParams } from 'react-router';
+
+import { InlineNotification, Loading, LoadError, Page, SaveBar } from '@/components';
+import { URLS } from '@/constants';
+import { useLeaveGuard, useLoad } from '@/lib/react/hooks';
+import { placementLabel, sceneWidgets } from '@/lib/scenes';
+import { toast } from '@/lib/toast';
+import * as pb from '@/proto';
+import { settingsBlocked, useFormUploads, WidgetManifestForm } from './WidgetManifestForm/WidgetManifestForm';
+import { useScenePreview } from '../scenes/preview';
+import { usePageTitles } from '../titles';
+import { MissingWidget } from './MissingWidget';
+import { useWidgetSettings } from './widgetSettings';
+
+interface Ready {
+    kind: 'ready';
+    name: string;
+    // Every installed widget's name by its uid, for naming the scene.
+    names: Map<string, string>;
+    scene: pb.Scene;
+    widget: pb.Widget;
+    manifest: pb.WidgetManifest;
+    accounts: null | pb.Account[];
+    credentialTypes: pb.CredentialTypeLookup;
+    timezones: pb.Timezone[];
+}
+
+type Instance =
+    | Ready
+    // No scene has this widget at this place any more.
+    | { kind: 'missing' }
+    | { kind: 'not-installed'; listing?: pb.InstallableWidget };
+
+async function loadInstance(uid: string, widgetId: string, signal: AbortSignal): Promise<Instance> {
+    const [{ widgets }, { scenes }] = await Promise.all([
+        pb.rpc.upgrade.listInstalledWidgets({}, { signal }),
+        pb.rpc.scenes.getScenes({}, { signal }),
+    ]);
+    const scene = scenes.find(s => sceneWidgets(s).some(w => w.id === widgetId && w.config?.widgetUid === uid));
+    const widget = scene && sceneWidgets(scene).find(w => w.id === widgetId);
+    if (!scene || !widget) return { kind: 'missing' };
+
+    const installed = widgets.find(w => w.uid === uid);
+    if (!installed) {
+        // Only for the Install button: without the catalog the page still says what is wrong.
+        const listing = await pb.rpc.upgrade
+            .getInstallableWidgets({}, { signal })
+            .then(r => r.widgets.find(w => w.uid === uid))
+            .catch(() => undefined);
+        return { kind: 'not-installed', listing };
+    }
+
+    const manifest = await pb.rpc.scenes.getWidgetManifest({ value: uid }, { signal });
+    const takesAccounts = manifest.credentials.length > 0;
+    // Each is a nicety the form copes without: no time zones to pick, accounts it says are not loaded.
+    const [accounts, credentialTypes, timezones] = await Promise.all([
+        takesAccounts
+            ? pb.rpc.accounts
+                  .getAllAccounts({}, { signal })
+                  .then(r => r.accounts)
+                  .catch(() => null)
+            : [],
+        takesAccounts
+            ? pb.rpc.credentials
+                  .getCredentialTypes({}, { signal })
+                  .then(r => new Map(r.credentialTypes.map(t => [t.id, t])))
+                  .catch(() => new Map())
+            : new Map(),
+        pb.rpc.sys
+            .getTimezoneList({}, { signal })
+            .then(r => r.timezones)
+            .catch(() => []),
+    ]);
+    const names = new Map(widgets.filter(w => w.uid).map(w => [w.uid, w.displayName]));
+    return {
+        kind: 'ready',
+        name: installed.displayName,
+        names,
+        scene,
+        widget,
+        manifest,
+        accounts,
+        credentialTypes,
+        timezones,
+    };
+}
+
+export default function WidgetInstance() {
+    const { formatMessage } = useIntl();
+    const t = usePageTitles();
+    const { uid, widgetId } = useParams();
+    invariant(uid && widgetId, 'BUG: the widget instance route has a uid and a widget id');
+    const load = useCallback((signal: AbortSignal) => loadInstance(uid, widgetId, signal), [uid, widgetId]);
+    const instance = useLoad(load);
+
+    if (instance.state === 'done' && instance.data.kind === 'ready') {
+        const ready = instance.data;
+        return (
+            <Editor
+                key={`${ready.scene.id}/${ready.widget.id}`}
+                instance={ready}
+                parent={{ to: URLS.pages.widgets.detail(uid), title: ready.name }}
+            />
+        );
+    }
+
+    // Without a page header, which would name a page to go back to before the widget's name is known.
+    if (instance.state === 'loading') return <Loading active />;
+
+    const listing =
+        instance.state === 'done' && instance.data.kind === 'not-installed' ? instance.data.listing : undefined;
+    return (
+        <Page
+            title={listing?.displayName ?? t.widgetInstance}
+            parent={{ to: URLS.pages.widgets.detail(uid), title: t.widget }}
+            narrow
+        >
+            {instance.state === 'failed' ? (
+                <LoadError
+                    title={formatMessage({
+                        defaultMessage: 'The widget’s settings could not be loaded',
+                        description: 'Notice in place of a placed widget’s settings when the device did not answer',
+                    })}
+                    error={instance.error}
+                    onRetry={instance.reload}
+                />
+            ) : null}
+            {instance.state === 'done' && instance.data.kind === 'missing' ? (
+                <InlineNotification
+                    kind="info"
+                    lowContrast
+                    stretch
+                    hideCloseButton
+                    title={formatMessage({
+                        defaultMessage: 'This widget is no longer on that scene',
+                        description:
+                            'Notice on the settings page of a placed widget whose scene, a screen of widgets, no longer shows it',
+                    })}
+                    children={
+                        <Link
+                            to={URLS.pages.scenes.list}
+                            children={formatMessage({
+                                defaultMessage: 'See all scenes',
+                                description:
+                                    'Link under the notice that a widget is no longer on its scene, to the list of scenes',
+                            })}
+                        />
+                    }
+                />
+            ) : null}
+            {instance.state === 'done' && instance.data.kind === 'not-installed' ? (
+                <MissingWidget
+                    id="widget-instance"
+                    kind="info"
+                    listing={listing}
+                    title={formatMessage({
+                        defaultMessage: 'This widget is not installed',
+                        description:
+                            'Notice on the settings page of a widget a scene still shows but the Deck no longer has',
+                    })}
+                    text={formatMessage({
+                        defaultMessage: 'Install it to change its settings here.',
+                        description: 'Under the notice that a placed widget is not installed',
+                    })}
+                    onInstalled={instance.reload}
+                />
+            ) : null}
+        </Page>
+    );
+}
+
+function Editor({ instance, parent }: { instance: Ready; parent: { to: string; title: string } }) {
+    const { formatMessage } = useIntl();
+    const navigate = useNavigate();
+    const { scene, widget, manifest, accounts } = instance;
+    const settings = useWidgetSettings({ sceneId: scene.id, widget, manifest, accounts });
+    const { form } = settings;
+    useLeaveGuard(form.dirty, settings.rollback, settings.away);
+    const previewLost = useScenePreview(scene.id).lost;
+    const uploading = useFormUploads(manifest, form.params);
+
+    const save = async () => {
+        if (!(await settings.save())) return;
+        toast.success(
+            formatMessage({
+                defaultMessage: 'Settings saved.',
+                description: 'Toast after a widget’s settings on one scene were saved',
+            }),
+        );
+    };
+
+    const blocked = settingsBlocked(manifest, form.errors, accounts, settings.bindings) || uploading;
+
+    return (
+        <Page
+            title={instance.name}
+            subtitle={placementLabel(scene, widget, id => instance.names.get(id), formatMessage)}
+            parent={parent}
+            narrow
+        >
+            {previewLost ? (
+                <InlineNotification kind="warning" lowContrast stretch hideCloseButton title={previewLost} />
+            ) : null}
+            <WidgetManifestForm
+                manifest={manifest}
+                params={form.params}
+                errors={form.errors}
+                onParamChange={settings.changeParam}
+                timezones={instance.timezones}
+                accounts={accounts}
+                credentialTypes={instance.credentialTypes}
+                credentialBindings={settings.bindings}
+                onCredentialBindingChange={settings.changeBinding}
+            />
+            {form.refusal ? (
+                <InlineNotification kind="error" lowContrast stretch hideCloseButton children={form.refusal} />
+            ) : null}
+            <SaveBar
+                onSave={() => void save()}
+                onCancel={() => void navigate(parent.to)}
+                saveDisabled={!form.dirty || blocked}
+                saving={settings.saving}
+            />
+        </Page>
+    );
+}

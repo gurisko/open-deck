@@ -18,7 +18,7 @@
 # under any terms, and such a grant shall be considered distinct from
 # the grant above.
 
-"""Walk the device's web UI: log in, switch language, shoot every page and tab it leads to."""
+"""Walk the device's web UI: log in, switch language, shoot every page it leads to."""
 
 import sys
 from contextlib import nullcontext
@@ -33,15 +33,12 @@ from tyro.conf import Positional
 from web_probe.browser import BrowsersMissing, Probe, Unreachable, open_probe, read_failure
 from web_probe.device import (
     LOGIN_PATH,
-    EditorUnreached,
     Interrupted,
     LanguageStuck,
     LanguageUnknown,
     LoginRefused,
     LoginStalled,
-    ReasonMissing,
-    SceneLeft,
-    TabsMissing,
+    PagesMissing,
     log_in,
     offered_languages,
     shoot_login,
@@ -59,16 +56,16 @@ def walk(
     language: str | None = None,
     out: Path = SHOTS,
 ) -> int:
-    """Log in, switch language if asked, and shoot every page and tab the UI leads to, whole.
+    """Log in, switch language if asked, and shoot every page the UI leads to, whole.
 
     The language is the device's own setting, so a switched one is switched back after.
-    To reach the combined-scene editor, the walk creates a scene on the device and deletes it after.
+    The walk only opens pages, so it changes nothing else on the device.
 
     Args:
         origin: where the web UI answers, such as `http://localhost:6070`
         password: the device's web password, `root` on the mock
         language: a tag the device offers, such as `en-XA`, or left out for the device's own
-        out: where the shots go, one PNG per page or tab
+        out: where the shots go, one PNG per page
     """
     with open_probe(origin) as probe:
         last_shot: Path | None = None
@@ -99,10 +96,7 @@ def walk(
             LoginRefused,
             LoginStalled,
             LanguageUnknown,
-            EditorUnreached,
-            ReasonMissing,
-            SceneLeft,
-            TabsMissing,
+            PagesMissing,
         ) as error:
             _report_failure(probe, error, last_shot)
             return 1

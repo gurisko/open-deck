@@ -20,12 +20,13 @@
 
 import { forwardRef, type Ref, type AnchorHTMLAttributes, type ComponentType, type SyntheticEvent } from 'react';
 
+import { Link } from 'react-router';
+
 // biome-ignore lint/style/noRestrictedImports: the component this wraps
 import { Button as BaseComponent } from '@carbon/react';
 import { InlineLoading } from '../InlineLoading';
 import type { ButtonBaseProps } from '@carbon/react/es/components/Button/Button';
 import { ARIA } from '@/components/constants';
-import { Tooltip, type TooltipProps } from '@/components/Tooltip';
 
 // Styles
 import cn from 'clsx';
@@ -45,6 +46,9 @@ export type ButtonProps = Omit<ButtonBaseProps, 'href' | 'target' | 'rel' | 'kin
     href?: AnchorHTMLAttributes<HTMLAnchorElement>['href'];
     target?: AnchorHTMLAttributes<HTMLAnchorElement>['target'];
     rel?: AnchorHTMLAttributes<HTMLAnchorElement>['rel'];
+    download?: AnchorHTMLAttributes<HTMLAnchorElement>['download'];
+    // A page of this app, which the router opens.
+    to?: string;
 
     loading?: null | boolean | string;
 };
@@ -62,6 +66,7 @@ function ButtonComponent(props: ButtonProps & { innerRef: Ref<HTMLButtonElement>
         kind = 'primary',
         tooltipPosition,
         tooltipAlignment,
+        to,
         // Pipe the rest through
         ...rest
     } = props;
@@ -101,6 +106,7 @@ function ButtonComponent(props: ButtonProps & { innerRef: Ref<HTMLButtonElement>
         });
     }
 
+    if (to != null) Object.assign(targetProps, { as: Link, to });
     if (onClick) Object.assign(targetProps, ARIA.button(onClick, blurOnClick));
     if (!targetProps.iconDescription) targetProps.iconDescription = '';
     if (loading) {
@@ -140,11 +146,3 @@ function ButtonComponent(props: ButtonProps & { innerRef: Ref<HTMLButtonElement>
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>((p, r) => {
     return <ButtonComponent {...p} innerRef={r} />;
 });
-
-export interface ButtonWithTooltipProps extends Omit<ButtonProps, 'tooltipPosition' | 'tooltipAlignment' | 'title'> {
-    tooltipProps: Omit<TooltipProps, 'render'>;
-}
-export function ButtonWithTooltip(props: ButtonWithTooltipProps) {
-    const { tooltipProps, ...rest } = props;
-    return <Tooltip {...tooltipProps} render={ref => <Button {...rest} ref={ref} title="" />} />;
-}

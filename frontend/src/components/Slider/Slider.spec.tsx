@@ -42,4 +42,18 @@ describe('<Slider />', () => {
             'The value “150” was corrected to the nearest allowed value.',
         );
     });
+
+    test('Enter in an emptied number field leaves the slider valid', () => {
+        render(
+            <IntlProvider locale="en">
+                <Slider id="volume" labelText="Volume" min={0} max={100} value={50} />
+            </IntlProvider>,
+        );
+
+        const field = screen.getByRole('spinbutton');
+        fireEvent.change(field, { target: { value: '' } });
+        fireEvent.keyDown(field, { key: 'Enter' });
+
+        expect(field.getAttribute('aria-invalid')).not.toBe('true');
+    });
 });

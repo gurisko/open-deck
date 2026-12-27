@@ -29,7 +29,7 @@ import { deferred } from '@/lib/async';
 import type { PreparedImage } from '@/lib/image';
 import { uploads } from '@/lib/uploads';
 import { store } from '@/store';
-import { deckCapabilities } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 import { ParamField } from './ParamField';
 import { type FieldValue, listItem } from './value';
 
@@ -252,7 +252,7 @@ describe('a list of pictures', () => {
 
         expect({
             rows: latestRows,
-            notice: screen.queryByText('2 files were not added: the device shows only JPEG and PNG pictures.'),
+            notice: screen.queryByText('2 files were not added: the Deck shows only JPEG and PNG pictures.'),
             overflow: screen.queryByText(/not added: Photos holds at most/),
         }).toEqual({ rows: [hashOf(1), hashOf(2)], notice: expect.anything(), overflow: null });
     });
@@ -335,7 +335,7 @@ describe('a list of pictures', () => {
             FakeXhr.sent[1].respond(507, JSON.stringify({ reason: 'no_space' }));
             await settled();
 
-            expect(screen.getByText('2 files were not added to the device. Their rows say why.')).toBeTruthy();
+            expect(screen.getByText('2 files were not added to the Deck. Their rows say why.')).toBeTruthy();
         });
 
         test('the line does not interrupt a screen reader, as it changes with every stored picture', async () => {
@@ -367,7 +367,7 @@ describe('a list of pictures', () => {
 
         const [first, second] = [...rows()];
         expect(first.textContent).not.toContain('No space left');
-        expect(second.textContent).toContain('No space left on the device for pictures.');
+        expect(second.textContent).toContain('No space left on the Deck for pictures.');
     });
 
     test('a file the browser cannot read is counted, and the others in the drop still become rows', async () => {

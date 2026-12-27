@@ -19,7 +19,7 @@
 // the grant above.
 
 import { describe, expect, test } from '@rstest/core';
-import { deckCapabilities } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 import {
     alarmsAvailable,
     ethernetConfigurable,

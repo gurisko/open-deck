@@ -24,53 +24,6 @@ import { DateFormat, TimeFormat } from '@/proto/gen/web/shared_pb';
 import { escapeRegExp, isPlainObject } from 'es-toolkit';
 import { timeFormat } from 'd3-time-format';
 
-export * from './tz';
-export * from './validateTime';
-
-/**
- * Convert a 24h time string ("HH:MM") to 12h format ("h:MM AM/PM").
- * Returns the input unchanged if it doesn't match "HH:MM".
- */
-export function time24to12(time24: string): string {
-    const match = time24.match(/^(\d{1,2}):(\d{2})$/);
-    if (!match) return time24;
-
-    const h = Number(match[1]);
-    const m = match[2];
-    const period = h >= 12 ? 'PM' : 'AM';
-    const hour12 = h % 12 || 12;
-    return `${hour12}:${m} ${period}`;
-}
-
-/**
- * Convert a 12h time string ("h:MM AM/PM") to 24h format ("HH:MM").
- * Returns the input unchanged if it doesn't match 12h format.
- */
-export function time12to24(time12: string): string {
-    const match = time12.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-    if (!match) return time12;
-
-    let hour = Number(match[1]);
-    const min = match[2];
-    const period = match[3].toUpperCase();
-
-    if (period === 'PM' && hour !== 12) hour += 12;
-    if (period === 'AM' && hour === 12) hour = 0;
-
-    return `${String(hour).padStart(2, '0')}:${min}`;
-}
-
-/** Format an alarm time string ("HH:MM") according to the given time format setting. */
-export function formatAlarmTime(time24: string, format: TimeFormat): string {
-    return format === TimeFormat.TIME_FORMAT_12_HOUR ? time24to12(time24) : time24;
-}
-
-/** Parse a user-entered alarm time string back to 24h "HH:MM" for the backend. */
-export function parseAlarmTime(input: string, format: TimeFormat): string {
-    return format === TimeFormat.TIME_FORMAT_12_HOUR ? time12to24(input) : input;
-}
-
-// The layouts the device writes its dates in (`DateFormat` in `bmc-shared/time`), in `d3-time-format`'s notation.
 const DATE_LAYOUTS: Record<Exclude<DateFormat, DateFormat.FOLLOW_LANGUAGE>, string> = {
     [DateFormat.UNSPECIFIED]: '%d.%m.%Y',
     [DateFormat.DD_MM_YYYY_DOT]: '%d.%m.%Y',
@@ -189,6 +142,41 @@ export function timeOfDay(
     return new Intl.DateTimeFormat(language, { ...time, timeZone: tzname || 'UTC' }).format(toTimestamp(value) * 1e3);
 }
 
+/** The device's `HH:MM`, a time of day; `null` for anything else. */
+export function parseTimeOfDay(value: string): null | { hour: number; minute: number } {
+    const match = value.match(/^(\d{1,2}):(\d{2})$/);
+    if (!match) return null;
+    const hour = Number(match[1]);
+    const minute = Number(match[2]);
+    return hour < 24 && minute < 60 ? { hour, minute } : null;
+}
+
+export function timeOfDayValue(hour: number, minute: number): string {
+    return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+/** The device's `HH:MM` as `timeOfDay` writes it, or as it came when it is not a time. */
+export function timeOfDayLabel(value: string, language: string, format: TimeFormat): string {
+    const time = parseTimeOfDay(value);
+    return time ? timeOfDay(Date.UTC(1970, 0, 1, time.hour, time.minute) / 1e3, language, format) : value;
+}
+
+/** What `language` calls the morning and the afternoon half of a 12-hour day. */
+export function dayPeriods(language: string): [string, string] {
+    const format = new Intl.DateTimeFormat(language, { hour: 'numeric', hourCycle: 'h12', timeZone: 'UTC' });
+    const period = (hour: number) =>
+        format.formatToParts(Date.UTC(1970, 0, 1, hour)).find(part => part.type === 'dayPeriod')?.value ?? '';
+    return [period(0), period(12)];
+}
+
+/** Whether `language` writes the half of the day before the hour, as Chinese writes 下午7:30. */
+export function dayPeriodLeads(language: string): boolean {
+    const parts = new Intl.DateTimeFormat(language, { hour: 'numeric', hourCycle: 'h12', timeZone: 'UTC' })
+        .formatToParts(Date.UTC(1970, 0, 1, 19))
+        .map(part => part.type);
+    return parts.indexOf('dayPeriod') < parts.indexOf('hour');
+}
+
 type GetTimestamp = (offset?: null | number, date?: Date | number) => number;
 export const getTimestampMs: GetTimestamp = (offset, time): number => {
     const d = time ? new Date(time).getTime() : Date.now();
@@ -199,9 +187,6 @@ export const getTimestamp: GetTimestamp = (offset, time): number => {
     const o = (offset ?? 0) * 1e3; // Convert offset to milliseconds
     return Math.floor(getTimestampMs(o, time) / 1e3);
 };
-
-/** Js Date object from unix timestamp (seconds) */
-export const toDate = (value: Timestamp | Date): Date => (value instanceof Date ? value : new Date(value * 1e3));
 
 /** Unix timestamp (seconds) from (potentially) js Date object */
 export function toTimestamp<T extends Date | Timestamp | bigint | PbTimestamp>(x: T | Date): Timestamp {

@@ -1,0 +1,35 @@
+@use 'styles/carbon' as *;
+@use '@carbon/react/scss/utilities/focus-outline' as *;
+@use 'styles/var/transition';
+
+.summary {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+    display: flex;
+    align-items: center;
+    gap: mini-units(1);
+    min-block-size: mini-units(5.5);
+    color: $link-primary;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}
+
+.chevron {
+    flex-shrink: 0;
+    transition: transform 150ms transition.$ease-in-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.root[open] > .summary .chevron {
+    transform: rotate(180deg);
+}

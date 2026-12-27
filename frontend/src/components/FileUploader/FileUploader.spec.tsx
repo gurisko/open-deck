@@ -125,7 +125,7 @@ describe('FileUploader', () => {
         renderUploader();
         const open = rstest.spyOn(element(`${ID}-input`), 'click');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Select a File' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Select a file' }));
 
         expect(open).toHaveBeenCalledTimes(1);
     });

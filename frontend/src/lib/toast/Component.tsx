@@ -18,13 +18,12 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import { Fragment, useCallback } from 'react';
+import { useCallback } from 'react';
 import { useIntl } from 'react-intl';
 import { toast, type ToastProps } from './sdk';
 
 // Components
 // Not the `@/components` barrel: it reaches `@/store`, which needs `@/proto`, which imports this toast
-import { Html } from '@/components/format/Html';
 import { notificationLabels } from '@/components/InlineNotification/words';
 import { ToastNotification } from '@carbon/react';
 
@@ -46,7 +45,7 @@ export function Toast(props: ToastProps) {
             key={id}
             kind={kind}
             title={title}
-            children={<Fragment>{typeof message === 'string' ? <Html children={message} /> : message}</Fragment>}
+            children={message}
             onClose={dismiss}
         />
     );

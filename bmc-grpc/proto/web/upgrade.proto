@@ -137,6 +137,8 @@ message InstalledWidget {
   bool needs_system_update = 8;
   // Display names of the scenes the widget is on.
   repeated string used_in_scenes = 9;
+  // RemoveWidgetPackage would accept this package: a widget the user installed, not a built-in.
+  bool removable = 10;
 }
 
 message ListInstalledWidgetsResponse {

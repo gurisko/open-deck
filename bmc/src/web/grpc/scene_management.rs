@@ -105,7 +105,7 @@ fn invalid_scene_id(intl: &Intl, input: &str) -> ConnectError {
     tracing::warn!("Invalid scene ID {input:?}");
     ConnectError::invalid_argument(format_message!(
         intl,
-        default_message: "Invalid scene ID!",
+        default_message: "This scene does not exist.",
         description: "Error for a request naming a scene by a malformed ID",
     ))
 }
@@ -114,7 +114,7 @@ fn invalid_widget_id(intl: &Intl, input: &str) -> ConnectError {
     tracing::warn!("Invalid widget ID {input:?}");
     ConnectError::invalid_argument(format_message!(
         intl,
-        default_message: "Invalid widget ID!",
+        default_message: "This widget does not exist.",
         description: "Error for a request naming a widget by a malformed ID",
     ))
 }
@@ -123,7 +123,7 @@ fn scene_not_found(intl: &Intl, id: impl Display) -> ConnectError {
     tracing::warn!("Scene {id} not found");
     ConnectError::not_found(format_message!(
         intl,
-        default_message: "Scene not found!",
+        default_message: "This scene no longer exists.",
         description: "Error when a scene no longer exists on the device",
     ))
 }
@@ -132,7 +132,7 @@ fn widget_not_found(intl: &Intl, id: impl Display) -> ConnectError {
     tracing::warn!("Widget {id} not found");
     ConnectError::not_found(format_message!(
         intl,
-        default_message: "Widget not found!",
+        default_message: "This widget no longer exists.",
         description: "Error when a widget no longer exists on the device",
     ))
 }
@@ -417,6 +417,7 @@ struct ParsedUpdateWidgetShape {
     params: Option<web::FieldValues>,
     /// `None` keeps the stored bindings rather than clearing them.
     credential_bindings: Option<web::CredentialBindings>,
+    preview: bool,
 }
 
 fn parse_update_widget_shape(
@@ -445,6 +446,7 @@ fn parse_update_widget_shape(
                 placement,
                 params: req.params.into_option(),
                 credential_bindings: req.credential_bindings.into_option(),
+                preview: req.preview,
             })
         }
         _ => Err(unchecked_field(intl)),
@@ -994,15 +996,25 @@ fn scene_to_proto(scene: &scene::Scene, accounts: &IndexMap<AccountId, Account>)
 }
 
 /// Holds a scene preview open with the LEDs lit white; dropping it, as the preview stream does
-/// when the client goes away, restores the LEDs, then lets the preview go.
+/// when the client goes away, restores the LEDs and the widget settings tried out but not saved,
+/// then lets the preview go.
 struct PreviewGuard {
-    _hold: PreviewHold,
+    hold: Option<PreviewHold>,
+    scenes: Arc<SceneController>,
+    scene_id: scene::SceneId,
     led_coordinator: LedCoordinatorHandle,
 }
 
 impl Drop for PreviewGuard {
     fn drop(&mut self) {
         self.led_coordinator.publish(Layer::Preview, None);
+        let hold = self.hold.take();
+        let scenes = Arc::clone(&self.scenes);
+        let scene_id = self.scene_id;
+        tokio::spawn(async move {
+            scenes.undo_widget_previews(scene_id).await;
+            drop(hold);
+        });
     }
 }
 
@@ -1071,6 +1083,8 @@ impl GrpcSceneManagementService for SceneManagementService {
         _ctx: RequestContext,
         _request: ServiceRequest<'_, Empty>,
     ) -> ServiceResult<web::GetScenesResponse> {
+        let active_scene_id = self.scenes.active_scene().map(|id| id.to_string());
+        let previewing = self.scenes.previewing().await;
         let response = self
             .scenes
             .read_scenes(|scenes, accounts, running| {
@@ -1083,6 +1097,8 @@ impl GrpcSceneManagementService for SceneManagementService {
                         .collect(),
                     running_widget_count,
                     max_running_widget_count,
+                    active_scene_id,
+                    previewing,
                 }
             })
             .await;
@@ -1229,9 +1245,10 @@ impl GrpcSceneManagementService for SceneManagementService {
         let intl = intl(&ctx);
         let id =
             Uuid::parse_str(request.value).map_err(|_| invalid_scene_id(&intl, request.value))?;
+        let scene_id = scene::SceneId::from(id);
         let hold = self
             .scenes
-            .begin_preview(scene::SceneId::from(id))
+            .begin_preview(scene_id)
             .await
             .map_err(|error| scene_status(&intl, error))?;
         self.led_coordinator.publish(
@@ -1243,7 +1260,9 @@ impl GrpcSceneManagementService for SceneManagementService {
             }),
         );
         let guard = PreviewGuard {
-            _hold: hold,
+            hold: Some(hold),
+            scenes: Arc::clone(&self.scenes),
+            scene_id,
             led_coordinator: self.led_coordinator.clone(),
         };
 
@@ -1381,13 +1400,15 @@ impl GrpcSceneManagementService for SceneManagementService {
         let scenes = Arc::clone(&self.scenes);
         // A task of its own, so a client that goes away halfway does not leave the widget half moved.
         let updated = tokio::spawn(async move {
-            scenes
-                .update_widget(
-                    scene::SceneId::from(parsed.scene_id),
-                    scene::WidgetId::from(parsed.widget_id),
-                    edit,
-                )
-                .await
+            let scene_id = scene::SceneId::from(parsed.scene_id);
+            let widget_id = scene::WidgetId::from(parsed.widget_id);
+            if parsed.preview {
+                scenes
+                    .preview_widget_update(scene_id, widget_id, edit)
+                    .await
+            } else {
+                scenes.update_widget(scene_id, widget_id, edit).await
+            }
         })
         .await
         .map_err(|error| internal_error(&intl, &format!("widget update task failed: {error}")))?;
@@ -1416,7 +1437,7 @@ mod tests {
     use bmc_widget_manifest::CredentialKey;
     use tokio::sync::RwLock;
 
-    use crate::compositor::WidgetInstanceKey;
+    use crate::compositor::{ActiveScene, WidgetInstanceKey};
     use crate::config::ConfigHandle;
     use crate::scene_controller::{credential_bindings, widget_params};
     use crate::secret_store::SecretStoreHandle;
@@ -4606,6 +4627,7 @@ mod tests {
         widget_id: scene::WidgetId,
     ) -> web::UpdateWidgetRequest {
         web::UpdateWidgetRequest {
+            preview: false,
             scene_id: fixture.scene_id.to_string(),
             id: widget_id.to_string(),
             position: web::WidgetPosition::default().into(),
@@ -4622,6 +4644,7 @@ mod tests {
         binding: Option<&AccountId>,
     ) -> web::UpdateWidgetRequest {
         web::UpdateWidgetRequest {
+            preview: false,
             scene_id: fixture.scene_id.to_string(),
             id: widget_id.to_string(),
             position: web::WidgetPosition::default().into(),
@@ -4731,6 +4754,121 @@ mod tests {
             );
             tokio::task::yield_now().await;
         }
+    }
+
+    async fn stored_label(fixture: &PreviewLifecycleFixture, widget_id: scene::WidgetId) -> String {
+        let config = fixture.config.read().await;
+        let widget = config
+            .scenes()
+            .get(&fixture.scene_id)
+            .and_then(|scene| scene.widgets.get(&widget_id))
+            .expect("BUG: fixture widget must stay on its scene");
+        match widget.params.get("label") {
+            Some(bmc_widget_manifest::ParamValue::String(label)) => label.clone(),
+            other => panic!("BUG: fixture label must be a string, got {other:?}"),
+        }
+    }
+
+    fn label_write(
+        fixture: &PreviewLifecycleFixture,
+        widget_id: scene::WidgetId,
+        label: &str,
+        preview: bool,
+    ) -> web::UpdateWidgetRequest {
+        web::UpdateWidgetRequest {
+            preview,
+            ..hot_update_request(fixture, widget_id, label, None)
+        }
+    }
+
+    #[tokio::test]
+    async fn closing_the_preview_puts_back_a_previewed_widget_setting() {
+        let fixture = preview_lifecycle_fixture(true, true).await;
+        let widget_id = start_fixture_widget(&fixture).await;
+        let stream = start_preview(&fixture).await;
+
+        update_widget(
+            &fixture.service,
+            label_write(&fixture, widget_id, "new", true),
+        )
+        .await
+        .expect("the preview write must succeed");
+        assert_eq!(stored_label(&fixture, widget_id).await, "new");
+        drop(stream);
+        wait_for_preview_clear(&fixture.service).await;
+
+        assert_eq!(stored_label(&fixture, widget_id).await, "old");
+        fixture.coordinator.shutdown_widget_manager().await;
+    }
+
+    #[tokio::test]
+    async fn a_save_after_a_preview_outlasts_the_preview() {
+        let fixture = preview_lifecycle_fixture(true, true).await;
+        let widget_id = start_fixture_widget(&fixture).await;
+        let stream = start_preview(&fixture).await;
+
+        update_widget(
+            &fixture.service,
+            label_write(&fixture, widget_id, "new", true),
+        )
+        .await
+        .expect("the preview write must succeed");
+        update_widget(
+            &fixture.service,
+            label_write(&fixture, widget_id, "saved", false),
+        )
+        .await
+        .expect("the save must succeed");
+        drop(stream);
+        wait_for_preview_clear(&fixture.service).await;
+
+        assert_eq!(stored_label(&fixture, widget_id).await, "saved");
+        fixture.coordinator.shutdown_widget_manager().await;
+    }
+
+    #[tokio::test]
+    async fn moving_a_widget_does_not_keep_its_previewed_settings() {
+        let fixture = preview_lifecycle_fixture(true, true).await;
+        let widget_id = start_fixture_widget(&fixture).await;
+        let stream = start_preview(&fixture).await;
+
+        update_widget(
+            &fixture.service,
+            label_write(&fixture, widget_id, "new", true),
+        )
+        .await
+        .expect("the preview write must succeed");
+        let placement_only = web::UpdateWidgetRequest {
+            params: ::buffa::MessageField::none(),
+            credential_bindings: ::buffa::MessageField::none(),
+            ..label_write(&fixture, widget_id, "unused", false)
+        };
+        update_widget(&fixture.service, placement_only)
+            .await
+            .expect("the move must succeed");
+        drop(stream);
+        wait_for_preview_clear(&fixture.service).await;
+
+        assert_eq!(stored_label(&fixture, widget_id).await, "old");
+        fixture.coordinator.shutdown_widget_manager().await;
+    }
+
+    #[tokio::test]
+    async fn a_preview_write_with_no_preview_open_is_kept() {
+        let fixture = preview_lifecycle_fixture(true, true).await;
+        let widget_id = start_fixture_widget(&fixture).await;
+
+        update_widget(
+            &fixture.service,
+            label_write(&fixture, widget_id, "new", true),
+        )
+        .await
+        .expect("the write must succeed");
+        drop(start_preview(&fixture).await);
+        wait_for_preview_clear(&fixture.service).await;
+
+        assert_eq!(stored_label(&fixture, widget_id).await, "new");
+        fixture.coordinator.shutdown_widget_manager().await;
     }
 
     #[tokio::test]
@@ -5446,6 +5584,60 @@ mod tests {
 
         drop(stream);
         wait_for_preview_clear(&fixture.service).await;
+        fixture.coordinator.shutdown_widget_manager().await;
+    }
+
+    #[tokio::test]
+    async fn scene_list_names_the_scene_on_the_display() {
+        let fixture = preview_lifecycle_fixture(true, false).await;
+        fixture.compositor.show_scene(Some(ActiveScene {
+            scene_id: fixture.scene_id,
+            widget_ids: Vec::new(),
+        }));
+
+        let response = get_scenes(&fixture.service)
+            .await
+            .expect("BUG: get scenes must succeed")
+            .body;
+
+        assert_eq!(response.active_scene_id, Some(fixture.scene_id.to_string()));
+        fixture.coordinator.shutdown_widget_manager().await;
+    }
+
+    #[tokio::test]
+    async fn scene_list_says_while_a_preview_holds_the_display() {
+        let fixture = preview_lifecycle_fixture(false, true).await;
+        let stream = start_preview(&fixture).await;
+
+        let response = get_scenes(&fixture.service)
+            .await
+            .expect("BUG: get scenes must succeed")
+            .body;
+
+        assert!(response.previewing, "a held preview stops the cycling");
+        drop(stream);
+        wait_for_preview_clear(&fixture.service).await;
+        let response = get_scenes(&fixture.service)
+            .await
+            .expect("BUG: get scenes must succeed")
+            .body;
+        assert!(
+            !response.previewing,
+            "the cycling resumes once the preview ends"
+        );
+        fixture.coordinator.shutdown_widget_manager().await;
+    }
+
+    #[tokio::test]
+    async fn scene_list_names_no_scene_while_the_display_shows_none() {
+        let fixture = preview_lifecycle_fixture(true, false).await;
+
+        let response = get_scenes(&fixture.service)
+            .await
+            .expect("BUG: get scenes must succeed")
+            .body;
+
+        assert_eq!(response.active_scene_id, None);
         fixture.coordinator.shutdown_widget_manager().await;
     }
 

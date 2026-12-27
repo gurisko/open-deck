@@ -73,7 +73,7 @@ export function wifiEncryptionTypeToString(intl: IntlShape, x?: null | pb.Encryp
             return formatMessage({ defaultMessage: 'WEP' });
 
         case pb.EncryptionType.WEP_SHARED:
-            return formatMessage({ defaultMessage: 'WEP Shared' });
+            return formatMessage({ defaultMessage: 'WEP shared' });
 
         case pb.EncryptionType.WPA:
             return formatMessage({ defaultMessage: 'WPA' });
@@ -116,8 +116,8 @@ export function weekdaysFrom(first: pb.Weekday): Array<Exclude<pb.Weekday, 0>> {
     const start = Math.max(0, (weekdayOptionsAll as pb.Weekday[]).indexOf(first));
     return [...weekdayOptionsAll.slice(start), ...weekdayOptionsAll.slice(0, start)];
 }
-export function weekdayToString(intl: IntlShape, x?: Maybe<pb.Weekday>, long?: boolean): null;
 export function weekdayToString(intl: IntlShape, x: Exclude<pb.Weekday, 0>, long?: boolean): string;
+export function weekdayToString(intl: IntlShape, x?: Maybe<pb.Weekday>, long?: boolean): null;
 export function weekdayToString(intl: IntlShape, x?: null | pb.Weekday, long?: boolean) {
     const { formatMessage } = intl;
 
@@ -165,19 +165,6 @@ export function weekdayListToString(intl: IntlShape, x: Maybe<pb.Weekday[]>, fir
         .filter(x => unique.includes(x))
         .map(x => weekdayToString(intl, x))
         .join(', ');
-}
-
-export function alarmSnoozeOptionsToString(intl: IntlShape, snoozeOptions: Maybe<pb.SnoozeOptionsWrapper>) {
-    const { formatMessage } = intl;
-    return snoozeOptions?.kind?.case === 'snooze'
-        ? formatMessage(
-              { defaultMessage: 'On, {duration}, {limit}' },
-              {
-                  duration: alarmSnoozeDurationToString(intl, snoozeOptions.kind.value.duration),
-                  limit: alarmSnoozeLimitToString(intl, snoozeOptions.kind.value.limit),
-              },
-          )
-        : formatMessage({ defaultMessage: 'Off' });
 }
 
 export const alarmSnoozeLimitOptions: Array<Exclude<pb.SnoozeLimit, 0>> = [
@@ -432,83 +419,5 @@ export function numberFormatLabel(intl: IntlShape, x: Maybe<pb.NumberFormat>): n
     }
 }
 
-// ── Manifest-driven scene / widget helpers ────────────────────────────
-//
-// Since every widget is identified by a manifest UID, titles and
-// descriptions come from the manifest registry.  Callers pass a lookup
-// (typically a Map<string, WidgetManifest>) so we can resolve UIDs
-// synchronously per render.
-
-export type ManifestLookup = Map<string, pb.WidgetManifest>;
-
 /** Credential types keyed by id, so resolving a slot's type costs nothing per render. */
 export type CredentialTypeLookup = Map<pb.CredentialType['id'], pb.CredentialType>;
-
-/** Display title for a widget — prefers the manifest's human-readable name. */
-export function widgetTitle(widget: Maybe<pb.Widget>, manifests: Maybe<ManifestLookup>): null | string {
-    if (!widget) return null;
-    return manifests?.get(widget.config?.widgetUid ?? '')?.name || null;
-}
-
-/** Short description of a widget — uses the manifest's description text. */
-export function widgetDescription(widget: Maybe<pb.Widget>, manifests: Maybe<ManifestLookup>): null | string {
-    if (!widget) return null;
-    return manifests?.get(widget.config?.widgetUid ?? '')?.description || null;
-}
-
-/** Title for a scene — names the fullscreen widget, or a fixed label for combined scenes. */
-export function sceneTitle(intl: IntlShape, scene: Maybe<pb.Scene>, manifests: Maybe<ManifestLookup>): null | string {
-    if (!scene) return null;
-    const { case: sceneKindCase } = scene.kind;
-    switch (sceneKindCase) {
-        case undefined:
-            return null;
-        case 'combined':
-            return intl.formatMessage({ defaultMessage: 'Combined Scene' });
-        case 'fullscreen':
-            return widgetTitle(scene.kind.value.widget, manifests);
-        default:
-            assertUnreachable(sceneKindCase, 'scene kind');
-    }
-}
-
-/** Description of a scene — widget list for combined, single description for fullscreen. */
-export function sceneDescription(scene: Maybe<pb.Scene>, manifests: Maybe<ManifestLookup>): null | string {
-    if (!scene) return null;
-    const { case: sceneKindCase } = scene.kind;
-    switch (sceneKindCase) {
-        case undefined:
-            return null;
-        case 'combined':
-            return scene.kind.value.widgets
-                .map(w => widgetTitle(w, manifests))
-                .filter((x): x is string => !!x)
-                .join(', ');
-        case 'fullscreen':
-            return widgetDescription(scene.kind.value.widget, manifests);
-        default:
-            assertUnreachable(sceneKindCase, 'scene kind');
-    }
-}
-
-// ── Optimistic clone placeholder ──────────────────────────────────────
-//
-// Cloning a scene inserts a placeholder row immediately for snappy feedback,
-// before the debounced reload swaps in the real backend scene.
-//
-// The placeholder needs a unique id (so it gets a distinct React key
-// — no key collision, no doubling on repeated clicks, clean reconcile on reload)
-// that is also recognizable, so the UI can disable controls that act by id
-// while the row is not yet a real backend scene.
-
-export const OPTIMISTIC_SCENE_ID_PREFIX = '__bmc-optimistic-clone__:';
-
-/** Build a unique placeholder scene id from a monotonic sequence value. */
-export function optimisticSceneId(seq: number): string {
-    return `${OPTIMISTIC_SCENE_ID_PREFIX}${seq}`;
-}
-
-/** True for placeholder rows inserted by an in-flight clone (not yet on the backend). */
-export function isOptimisticSceneId(id: string): boolean {
-    return id.startsWith(OPTIMISTIC_SCENE_ID_PREFIX);
-}

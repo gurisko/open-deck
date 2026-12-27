@@ -27,7 +27,7 @@ import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import type { ServiceMocks } from '@/lib/proto';
 import { proto } from '@/mocks/proto';
-import { deckCapabilities } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 import InitWifi from './InitWifi';
 
 function scanFailsWith(error: ConnectError): void {
@@ -58,7 +58,7 @@ describe('InitWifi', () => {
         scanFailsWith(proto.lostConnection());
         openTheWifiStep();
 
-        expect(await screen.findByText('Failed to load Wi-Fi networks!')).toBeTruthy();
+        expect(await screen.findByText('Could not load the Wi-Fi networks.')).toBeTruthy();
         expect(screen.queryByText('Failed to fetch')).toBeNull();
     });
 

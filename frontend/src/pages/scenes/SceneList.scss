@@ -1,0 +1,31 @@
+@use 'styles/carbon' as *;
+@use '@carbon/react/scss/utilities/focus-outline' as *;
+
+// The rows' own borders divide them, as in every other list.
+.list {
+    gap: 0;
+}
+
+.row {
+    align-items: center;
+}
+
+.dragging {
+    opacity: 0.5;
+}
+
+.handle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    inline-size: mini-units(6);
+    color: $icon-secondary;
+    cursor: grab;
+    touch-action: none;
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}

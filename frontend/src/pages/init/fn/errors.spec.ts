@@ -36,7 +36,7 @@ function badRequest(violations: Array<[field: string, description: string]>): Co
     ]);
 }
 
-const FALLBACK = 'Failed to save the device setup!';
+const FALLBACK = 'Could not save the setup.';
 
 function expectErrors<T>(errors: null | T): T {
     expect(errors).not.toBeNull();
@@ -58,10 +58,10 @@ describe('toFormErrors', () => {
 
     test('a violation naming no form field goes global with the status message', () => {
         const { global, fields } = expectErrors(
-            toFormErrors(badRequest([['nested.field', 'Missing value!']]), FALLBACK),
+            toFormErrors(badRequest([['nested.field', 'Enter a value.']]), FALLBACK),
         );
         expect(fields).toEqual({});
-        expect(global).toEqual(['Bad request', 'Missing value!']);
+        expect(global).toEqual(['Bad request', 'Enter a value.']);
     });
 
     test('a lost connection gives the fallback', () => {

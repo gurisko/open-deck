@@ -136,9 +136,11 @@ export interface SortableProps<D extends Datum> {
     className?: string;
     style?: CSSProperties;
     wrapperRef?: Ref<HTMLDivElement>;
+    // Makes it a list by this name, whose items render as `listitem`s.
+    label?: string;
 }
 export function Sortable<D extends Datum>(props: SortableProps<D>) {
-    const { items, renderItem, getItemLabel, onChange, isItemDisabled, className, style, wrapperRef } = props;
+    const { items, renderItem, getItemLabel, onChange, isItemDisabled, className, style, wrapperRef, label } = props;
     const announcements = useAnnouncements(items, getItemLabel);
     const { formatMessage } = useIntl();
     const screenReaderInstructions = {
@@ -190,7 +192,12 @@ export function Sortable<D extends Datum>(props: SortableProps<D>) {
     }, []);
 
     return (
-        <div ref={wrapperRef} className={cn(css.root, className)} style={style}>
+        <div
+            ref={wrapperRef}
+            {...(label ? { role: 'list', 'aria-label': label } : {})}
+            className={cn(css.root, className)}
+            style={style}
+        >
             <DndContext
                 sensors={sensors}
                 accessibility={{ announcements, screenReaderInstructions }}

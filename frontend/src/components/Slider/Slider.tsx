@@ -18,12 +18,22 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import type { ComponentProps } from 'react';
+import type { ComponentProps, KeyboardEvent } from 'react';
 import { useIntl } from 'react-intl';
 
 // biome-ignore lint/style/noRestrictedImports: the component this wraps
 import { Slider as Upstream } from '@carbon/react';
 import { assertUnreachable } from '@/lib/ts';
+
+import css from './Slider.scss';
+
+// Carbon commits the number field on Enter, and commits an emptied one as invalid.
+function keepEnterInEmptyField(e: KeyboardEvent) {
+    if (e.target instanceof HTMLInputElement && e.target.value === '' && e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+}
 
 export type SliderProps = ComponentProps<typeof Upstream>;
 type TranslateWithId = NonNullable<SliderProps['translateWithId']>;
@@ -48,5 +58,9 @@ export function Slider(props: SliderProps) {
         }
     };
 
-    return <Upstream translateWithId={translateWithId} {...props} />;
+    return (
+        <div className={css.root} onKeyDownCapture={keepEnterInEmptyField}>
+            <Upstream translateWithId={translateWithId} {...props} />
+        </div>
+    );
 }

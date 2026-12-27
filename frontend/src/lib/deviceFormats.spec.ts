@@ -29,7 +29,7 @@ import * as pb from '@/proto';
 import { formatBytes } from '@/lib/format';
 import type { ServiceMocks } from '@/lib/proto';
 import { dateLayout } from '@/lib/time';
-import { deckSystemWire } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckSystemWire } from '@/lib/capabilities.fixture';
 import { mocks } from '@/proto/transport';
 import { store } from '@/store';
 

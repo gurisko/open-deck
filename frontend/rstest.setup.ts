@@ -19,10 +19,26 @@
 // the grant above.
 
 import { afterEach } from '@rstest/core';
-import { cleanup } from '@testing-library/react/pure';
+import { cleanup, configure, getConfig } from '@testing-library/react/pure';
 
 import '@/lib/carbonFlags';
 import { toast } from '@/lib/toast';
+
+const { asyncWrapper } = getConfig();
+configure({
+    // The default 1 s is shorter than a debounced preview and a mocked round trip take
+    // while the whole suite runs at once; each wait still ends as soon as its condition holds.
+    asyncUtilTimeout: 5_000,
+    // A `findBy*` can resolve on a commit whose passive effects React has queued but not run,
+    // and a test acting then is undone by them: Carbon's Slider sets its value from its props in one.
+    // The queued flush is a `setImmediate`, so one queued after it lands once the effects have run.
+    asyncWrapper: cb =>
+        asyncWrapper(async () => {
+            const result = await cb();
+            await new Promise(resolve => setImmediate(resolve));
+            return result;
+        }),
+});
 
 // The `/pure` entry registers no cleanup of its own, and a tree left mounted
 // after a file's last test can still commit: floating-ui resolves `computePosition()`
@@ -39,8 +55,8 @@ afterEach(() => {
     toast.releaseErrors(false);
 });
 
-// jsdom has no ResizeObserver (no layout engine). `useSize` only needs the
-// constructor to exist, not to report sizes — a no-op stub is enough.
+// jsdom has no ResizeObserver (no layout engine).
+// Carbon's ButtonSet only needs the constructor to exist, not to report sizes, so a no-op stub is enough.
 
 class NoopResizeObserver implements ResizeObserver {
     observe(_target: Element, _options?: ResizeObserverOptions): void {}

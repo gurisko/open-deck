@@ -114,10 +114,10 @@ export function LocalizationFields(props: LocalizationFieldsProps & { $: IdOf })
     }));
 
     return (
-        <FieldSet title={formatMessage({ defaultMessage: 'Time, Date and Regional Settings' })}>
+        <FieldSet title={formatMessage({ defaultMessage: 'Time, date and regional settings' })}>
             <Field
                 variant="light"
-                title={formatMessage({ defaultMessage: 'Time Format' })}
+                title={formatMessage({ defaultMessage: 'Time format' })}
                 disabled={timeFormat.disabled}
             >
                 <ButtonSwitch<TimeFormat>
@@ -126,11 +126,11 @@ export function LocalizationFields(props: LocalizationFieldsProps & { $: IdOf })
                     options={[
                         {
                             id: pb.TimeFormat.TIME_FORMAT_12_HOUR,
-                            text: formatMessage({ defaultMessage: '12-Hour' }),
+                            text: formatMessage({ defaultMessage: '12-hour' }),
                         },
                         {
                             id: pb.TimeFormat.TIME_FORMAT_24_HOUR,
-                            text: formatMessage({ defaultMessage: '24-Hour' }),
+                            text: formatMessage({ defaultMessage: '24-hour' }),
                         },
                     ]}
                     onChange={timeFormat.onChange}
@@ -159,7 +159,7 @@ export function LocalizationFields(props: LocalizationFieldsProps & { $: IdOf })
 
             <Field
                 variant="light"
-                title={formatMessage({ defaultMessage: 'Date Format' })}
+                title={formatMessage({ defaultMessage: 'Date format' })}
                 disabled={dateFormat.disabled}
             >
                 <Dropdown<DateFormat>
@@ -181,7 +181,7 @@ export function LocalizationFields(props: LocalizationFieldsProps & { $: IdOf })
 
             <Field
                 variant="light"
-                title={formatMessage({ defaultMessage: 'Number Format' })}
+                title={formatMessage({ defaultMessage: 'Number format' })}
                 disabled={numberFormat.disabled}
             >
                 <Dropdown<NumberFormat>
@@ -220,7 +220,7 @@ export function LocalizationFields(props: LocalizationFieldsProps & { $: IdOf })
 
             <Field
                 variant="light"
-                title={formatMessage({ defaultMessage: 'Unit System' })}
+                title={formatMessage({ defaultMessage: 'Unit system' })}
                 disabled={unitSystem.disabled}
             >
                 <ButtonSwitch<UnitSystem>
@@ -252,7 +252,7 @@ export function PasswordFields(props: PasswordFieldsProps & { $: IdOf }) {
         <FieldSet
             title={formatMessage({ defaultMessage: 'Password (optional)' })}
             description={formatMessage({
-                defaultMessage: "If you forget this password, you'll need to reset the device to regain access.",
+                defaultMessage: "If you forget this password, you'll need to reset the Deck to regain access.",
             })}
         >
             <Field
@@ -287,7 +287,7 @@ export function PasswordFields(props: PasswordFieldsProps & { $: IdOf }) {
 
             <Field
                 variant="light"
-                title={formatMessage({ defaultMessage: 'Password Repeat' })}
+                title={formatMessage({ defaultMessage: 'Repeat the password' })}
                 disabled={password2.disabled}
             >
                 <PasswordInput

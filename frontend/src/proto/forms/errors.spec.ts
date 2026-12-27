@@ -78,10 +78,10 @@ describe('parseFormErrors', () => {
 
     test('a refusal of a drawn field alone keeps the fallback out', () => {
         expect(
-            parseFormErrors(refusal('name', 'Missing value!'), { knownFields: ['name'], fallback: FALLBACK }),
+            parseFormErrors(refusal('name', 'Enter a value.'), { knownFields: ['name'], fallback: FALLBACK }),
         ).toEqual({
             global: [],
-            fields: { name: ['Missing value!'] },
+            fields: { name: ['Enter a value.'] },
         });
     });
 

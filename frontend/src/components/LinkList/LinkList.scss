@@ -1,0 +1,91 @@
+@use 'styles/carbon' as *;
+@use '@carbon/react/scss/utilities/focus-outline' as *;
+
+.root {
+    display: flex;
+    flex-direction: column;
+    background-color: $layer-01;
+}
+
+.item {
+    display: flex;
+    background-color: $layer-01;
+    border-block-end: 1px solid $border-subtle;
+}
+
+.row {
+    composes: body-short-02 from 'styles/carbon/typography.scss';
+    display: flex;
+    align-items: center;
+    gap: mini-units(2);
+    min-height: mini-units(7);
+    padding: mini-units(1) mini-units(2);
+    flex: 1;
+    min-width: 0;
+    color: $text-primary;
+    text-decoration: none;
+
+    &:hover {
+        background-color: $layer-hover;
+    }
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}
+
+// Padded to the 32 px a row's picture takes, so labels line up either way.
+.icon {
+    flex: none;
+    box-sizing: content-box;
+    padding: mini-units(0.5);
+    color: $icon-secondary;
+}
+
+.text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.description {
+    composes: helper-text-01 from 'styles/carbon/typography.scss';
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    color: $text-secondary;
+}
+
+.end {
+    flex: none;
+    color: $icon-secondary;
+}
+
+.control {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding-inline: mini-units(1);
+}
+
+.secondary {
+    composes: body-short-02 from 'styles/carbon/typography.scss';
+    display: flex;
+    flex: none;
+    align-items: center;
+    max-width: 40%;
+    padding-inline: mini-units(2);
+    color: $link-primary;
+    text-decoration: none;
+    border-inline-start: 1px solid $border-subtle;
+
+    &:hover {
+        background-color: $layer-hover;
+    }
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}

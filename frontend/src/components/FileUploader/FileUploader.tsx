@@ -66,8 +66,8 @@ export function FileUploader(props: FileUploaderProps) {
                 id={id}
                 accept={accept}
                 invalid={chosen?.invalid}
-                title={formatMessage({ defaultMessage: 'Drag and Drop your File Here' })}
-                buttonText={formatMessage({ defaultMessage: 'Select a File' })}
+                title={formatMessage({ defaultMessage: 'Drag and drop your file here' })}
+                buttonText={formatMessage({ defaultMessage: 'Select a file' })}
                 onFiles={files => choose(files[0])}
             />
 

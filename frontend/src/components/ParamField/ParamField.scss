@@ -39,6 +39,13 @@
     }
 }
 
+// A tap target on a phone: Carbon draws the label only as tall as its text.
+// Carbon's own `align-items` outranks a plain `.radio` and would pin the text to the top, under it an empty band.
+.radio:global(.cds--radio-button-wrapper) :global(.cds--radio-button__label) {
+    min-block-size: mini-units(5.5);
+    align-items: center;
+}
+
 .comboBox {
     input {
         // With the clear button and the error icon hidden below,
@@ -55,7 +62,7 @@
     }
 }
 
-$row-height: mini-units(5);
+$row-height: mini-units(6);
 $row-gap: mini-units(1);
 $drag-handle-size: mini-units(4);
 $remove-button-size: mini-units(5);

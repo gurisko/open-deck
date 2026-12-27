@@ -207,6 +207,13 @@ describe('ParamField password format', () => {
         expect(input()?.type).toBe('password');
     });
 
+    // The field may hold a token or a key, so its button does not call it a password.
+    test('names its reveal button for any secret', () => {
+        const { getByRole } = renderField(pb.StringFormat.PASSWORD);
+
+        expect(getByRole('button', { name: 'Show the text' })).toBeTruthy();
+    });
+
     test('a plain string format has no reveal toggle', () => {
         const { queryByRole } = renderField(pb.StringFormat.UNSPECIFIED);
 
@@ -214,6 +221,16 @@ describe('ParamField password format', () => {
         expect(queryByRole('button')).toBeNull();
     });
 });
+
+// The rebuilt forms draw every field large, 48 px tall with a 44 px reveal target.
+test.each([pb.StringFormat.UNSPECIFIED, pb.StringFormat.PASSWORD])(
+    'a string field of format %s is drawn large',
+    format => {
+        renderField(format);
+
+        expect(input()?.classList.contains('cds--text-input--lg')).toBe(true);
+    },
+);
 
 describe('ParamField toggle description', () => {
     const REQUIREMENT = 'Requires AxeOS v2.15.0 or newer.';
@@ -245,10 +262,10 @@ describe('ParamField toggle description', () => {
     });
 
     test('an error takes the place of the description', () => {
-        const { getByRole, queryByText } = renderToggle('Missing value!');
+        const { getByRole, queryByText } = renderToggle('Enter a value.');
         const toggle = getByRole('switch', { name: 'Show AxeOS miners' });
 
-        expect(errorOf(toggle)).toBe('Missing value!');
+        expect(errorOf(toggle)).toBe('Enter a value.');
         expect(queryByText(REQUIREMENT)).toBeNull();
         expect(toggle.getAttribute('aria-describedby')).toBeNull();
     });
@@ -271,6 +288,20 @@ const checkedValues = () =>
     Array.from(document.body.querySelectorAll<HTMLInputElement>('input[type="radio"]'))
         .filter(radio => radio.checked)
         .map(radio => radio.value);
+
+test('a vertical BoundRadioGroup stacks its radios', () => {
+    render(
+        <BoundRadioGroup<string>
+            id="mode"
+            labelText="Mode"
+            orientation="vertical"
+            items={[{ value: 'a', label: 'Option A' }]}
+            value="a"
+            onChange={() => {}}
+        />,
+    );
+    expect(document.body.querySelector('.cds--radio-button-group--vertical')).toBeTruthy();
+});
 
 describe('BoundRadioGroup selection follows the value prop', () => {
     test('a set value checks its radio', () => {
@@ -687,9 +718,9 @@ describe('ParamField list', () => {
     test("shows an item's error on its own row", () => {
         const { getByLabelText } = renderList(
             [listItem('NVDA'), listItem('')],
-            [undefined, { error: 'Missing value!' }],
+            [undefined, { error: 'Enter a value.' }],
         );
-        expect(errorOf(getByLabelText('Symbols, item 2'))).toBe('Missing value!');
+        expect(errorOf(getByLabelText('Symbols, item 2'))).toBe('Enter a value.');
         expect(errorOf(getByLabelText('Symbols, item 1'))).toBeNull();
     });
 });
@@ -716,6 +747,21 @@ describe('ParamField units', () => {
             </IntlProvider>,
         );
         expect(getByLabelText(label)).toBeTruthy();
+    });
+
+    test('a number field is drawn large', () => {
+        const interval = pb.create(pb.ManifestParamDefinitionSchema, {
+            key: 'interval',
+            name: 'Interval',
+            kind: seconds,
+        });
+        const { getByLabelText } = render(
+            <IntlProvider locale="en">
+                <ParamField id="f" definition={interval} value="" onChange={() => {}} timezones={[]} />
+            </IntlProvider>,
+        );
+
+        expect(getByLabelText('Interval (s)').closest('.cds--number--lg')).not.toBeNull();
     });
 
     test("a list's rows carry its items' unit", () => {
@@ -782,10 +828,10 @@ describe('ParamField object list', () => {
     test("shows a field's error on its own input", () => {
         const { getByLabelText } = renderList(
             [listItem({ label: '', url: null })],
-            [{ fields: { label: 'Missing value!' } }],
+            [{ fields: { label: 'Enter a value.' } }],
             linksField,
         );
-        expect(errorOf(getByLabelText('Links, item 1, Label'))).toBe('Missing value!');
+        expect(errorOf(getByLabelText('Links, item 1, Label'))).toBe('Enter a value.');
         expect(errorOf(getByLabelText('Links, item 1, URL (optional)'))).toBeNull();
     });
 

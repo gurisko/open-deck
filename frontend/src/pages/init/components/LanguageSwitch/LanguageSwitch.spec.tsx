@@ -28,7 +28,7 @@ import { mocks } from '@/proto/transport';
 import type { ServiceMocks } from '@/lib/proto';
 import { proto } from '@/mocks/proto';
 import { store } from '@/store';
-import { deckSystemWire } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckSystemWire } from '@/lib/capabilities.fixture';
 
 import { LanguageSwitch } from './LanguageSwitch';
 

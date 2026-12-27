@@ -18,33 +18,50 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import type { HTMLAttributes } from 'react';
+import { type HTMLAttributes, useId } from 'react';
 
 import cn from 'clsx';
 import css from './CarbonFormField.scss';
 
 type Text = string | ReactElement;
-export interface CarbonFormFieldProps extends HTMLAttributes<HTMLDivElement> {
+export interface CarbonFormFieldProps extends HTMLAttributes<HTMLElement> {
     labelText?: null | Text;
     helperText?: null | Text;
     error?: null | Text;
+    // A fieldset named by its label, for a field made of several controls.
+    group?: boolean;
 }
 
 export function CarbonFormField(props: CarbonFormFieldProps) {
-    const { labelText, helperText, error, children, className, ...rest } = props;
+    const { labelText, helperText, error, group, children, className, ...rest } = props;
+    const belowId = useId();
+    const Root = group ? 'fieldset' : 'div';
+    const Label = group ? 'legend' : 'div';
 
     let below: ReactNode = null;
     if (error != null) {
-        below = <div role="alert" dir="auto" className={cn('cds--form-requirement', css.error)} children={error} />;
+        below = (
+            <div
+                id={belowId}
+                role="alert"
+                dir="auto"
+                className={cn('cds--form-requirement', css.error)}
+                children={error}
+            />
+        );
     } else if (helperText != null) {
-        below ||= <div dir="auto" className="cds--form__helper-text" children={helperText} />;
+        below ||= <div id={belowId} dir="auto" className="cds--form__helper-text" children={helperText} />;
     }
 
     return (
-        <div {...rest} className={cn(css.root, error != null && css.invalid, className)}>
-            {labelText != null && <div className="cds--label" children={labelText} />}
+        <Root
+            aria-describedby={group && below ? belowId : undefined}
+            {...rest}
+            className={cn(css.root, group && css.group, error != null && css.invalid, className)}
+        >
+            {labelText != null && <Label className="cds--label" children={labelText} />}
             {children}
             {below}
-        </div>
+        </Root>
     );
 }

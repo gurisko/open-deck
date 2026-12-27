@@ -30,6 +30,7 @@ import { Toaster } from '@/lib/toast';
 // App
 import * as pb from '@/proto';
 import { URLS } from '@/constants';
+import { nextFromSearch } from '@/lib/nav/next';
 import { store, useStore } from '@/store';
 import AppContext, { getAppContextDefault, type AppContextType, type ConfirmationDescriptor } from '@/context';
 
@@ -42,8 +43,10 @@ import '@/styles/carbon/carbon.global.scss';
 interface Props {
     intl: IntlShape;
     pathname: string;
+    // The rest of the address after the path: its query and hash.
+    search: string;
+    hash: string;
     navigate: NavigateFunction;
-    isRootPath: boolean;
     isAuthenticated: null | boolean;
 }
 
@@ -88,10 +91,7 @@ class View extends Component<Props, State> {
     }
     componentDidMount = () => this.#mount();
     componentDidUpdate(prevProps: Readonly<Props>) {
-        const { isRootPath, isAuthenticated } = this.props;
-        // Since there is nothing usefull on the roo path,
-        // we have to always redirect it to "somthing"
-        if (prevProps.isAuthenticated !== isAuthenticated || isRootPath) {
+        if (prevProps.isAuthenticated !== this.props.isAuthenticated) {
             // This already runs the mount's check with fresher props; letting it fire too redirects twice.
             this.#mount.cancel();
             void this.#maybeRedirect();
@@ -107,15 +107,16 @@ class View extends Component<Props, State> {
         void this.#maybeRedirect();
     }, 150);
     #maybeRedirect = async (): Promise<void> => {
-        const { navigate, pathname, isAuthenticated, isRootPath } = this.props;
+        const { navigate, pathname, search, hash, isAuthenticated } = this.props;
 
         const isPublicPage: boolean = Object.values(URLS.auth).some(x => pathname.startsWith(x));
 
-        // Redirects based on authentication status
-        //  - redirect to dashboard "from login / signup" if switched to authenticated
-        //  - redirect to login if switched to UNauthenticated
-        if (isAuthenticated === true && (isPublicPage || isRootPath)) return navigate(URLS.defaultScreen);
-        if (isAuthenticated === false && !isPublicPage) return store.goToLogin();
+        // A session that starts on the login leaves for the page the login kept;
+        // one that ends anywhere else goes to the login, keeping the page.
+        if (isAuthenticated === true && isPublicPage) {
+            return navigate(nextFromSearch(search) ?? URLS.home, { replace: true });
+        }
+        if (isAuthenticated === false && !isPublicPage) return store.goToLogin(pathname + search + hash);
     };
 
     //
@@ -138,7 +139,12 @@ class View extends Component<Props, State> {
                 defaultMessage: 'Confirm',
                 description: 'Confirmation dialog button when the dialog names no action of its own',
             });
-        const labelCancel = firstEntry?.cancelLabel ?? formatMessage({ defaultMessage: 'Cancel' });
+        const labelCancel =
+            firstEntry?.cancelLabel ??
+            formatMessage({
+                defaultMessage: 'Cancel',
+                description: 'Confirmation dialog button closing it without the action it asks about',
+            });
 
         const confirm = () => firstEntry?.confirm?.();
         const cancel = () => firstEntry?.cancel();
@@ -166,9 +172,14 @@ class View extends Component<Props, State> {
     #confirm: AppContextType['confirm'] = conf => {
         const id = this.#confirmLastID;
         this.#confirmLastID += 1;
+        // Carbon's modal leaves the focus on the body once it closes, so it goes back to what opened the dialog.
+        const opener = document.activeElement;
         const handleRemove = () => {
             this.#confirmQueue.delete(id);
             this.forceUpdate();
+            if (this.#confirmQueue.size === 0 && opener instanceof HTMLElement) {
+                setTimeout(() => opener.isConnected && opener.focus());
+            }
         };
 
         return new Promise(resolve => {
@@ -246,17 +257,17 @@ class View extends Component<Props, State> {
 
 export default function Root() {
     const intl = useIntl();
-    const { pathname } = useLocation();
+    const { pathname, search, hash } = useLocation();
     const navigate = useNavigate();
-    const isRootPath: boolean = pathname === '/';
     const isAuthenticated = useStore(x => x.state.sessionInfo.isAuthenticated);
     return (
         <View
             intl={intl}
             navigate={navigate}
             pathname={pathname}
+            search={search}
+            hash={hash}
             isAuthenticated={isAuthenticated}
-            isRootPath={isRootPath}
         />
     );
 }

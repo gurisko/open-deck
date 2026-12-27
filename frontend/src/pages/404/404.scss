@@ -1,0 +1,23 @@
+@use 'styles/carbon' as *;
+
+.root {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: mini-units(3);
+    text-align: center;
+}
+
+.animation {
+    inline-size: 100%;
+    max-inline-size: to-rem(360px);
+    aspect-ratio: 264 / 206;
+
+    :global(.fill) {
+        fill: $text-primary;
+    }
+}
+
+.text {
+    composes: body-long-01 from 'styles/carbon/typography.scss';
+}

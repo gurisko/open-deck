@@ -1,0 +1,18 @@
+@use 'styles/carbon' as *;
+@use 'styles/var/design' as *;
+
+.root {
+    max-width: $layout-centered-content-width;
+    margin-inline: auto;
+}
+
+.narrow {
+    max-width: $layout-centered-content-width-narrow;
+}
+
+// One gap between a page's blocks, so every page spaces them alike.
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: mini-units(3);
+}

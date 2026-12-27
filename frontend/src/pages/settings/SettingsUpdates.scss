@@ -1,0 +1,43 @@
+@use 'styles/carbon' as *;
+
+.notes {
+    composes: body-long-01 from 'styles/carbon/typography.scss';
+    display: flex;
+    flex-direction: column;
+    gap: mini-units(1);
+    padding: mini-units(2);
+    background-color: $layer-01;
+    color: $text-secondary;
+
+    h3 {
+        @include type-style(heading-02);
+        color: $text-primary;
+    }
+
+    ul {
+        padding-inline-start: mini-units(2);
+        list-style: disc;
+    }
+}
+
+.overlay {
+    display: flex;
+    flex-direction: column;
+    gap: mini-units(3);
+    max-inline-size: min(90vw, #{to-rem(640px)});
+    max-block-size: 85vh;
+    overflow-y: auto;
+    padding: mini-units(3);
+    background-color: $background;
+}
+
+.overlayTitle {
+    composes: heading-03 from 'styles/carbon/typography.scss';
+    display: flex;
+    align-items: center;
+    gap: mini-units(2);
+}
+
+.restartIcon {
+    color: $support-success;
+}

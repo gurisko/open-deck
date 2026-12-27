@@ -1,0 +1,45 @@
+@use 'styles/carbon' as *;
+
+.text {
+    composes: body-long-01 from 'styles/carbon/typography.scss';
+}
+
+.action {
+    align-self: flex-start;
+}
+
+.catalog {
+    display: flex;
+    flex-direction: column;
+    gap: mini-units(1);
+}
+
+.entry {
+    display: flex;
+    flex-direction: column;
+    gap: mini-units(1.5);
+    padding: mini-units(2);
+    background-color: $layer-01;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: mini-units(2);
+}
+
+.names {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.name {
+    composes: heading-01 from 'styles/carbon/typography.scss';
+}
+
+.meta {
+    composes: helper-text-01 from 'styles/carbon/typography.scss';
+    color: $text-secondary;
+}
