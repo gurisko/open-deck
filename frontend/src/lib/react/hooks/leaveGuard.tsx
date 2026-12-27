@@ -1,4 +1,4 @@
-import { use, useCallback, useEffect, useRef } from 'react';
+import { use, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useIntl } from 'react-intl';
 import { type BlockerFunction, useBlocker } from 'react-router';
 
@@ -21,7 +21,8 @@ export function useLeaveGuard(dirty: boolean, onLeave?: () => void | Promise<voi
 
     const dirtyRef = useRef(dirty);
     const onLeaveRef = useRef(onLeave);
-    useEffect(() => {
+    // A passive effect can run after the clean form is on screen, when a tap may already be leaving.
+    useLayoutEffect(() => {
         dirtyRef.current = dirty;
         onLeaveRef.current = onLeave;
     });
