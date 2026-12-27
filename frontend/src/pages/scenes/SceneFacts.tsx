@@ -1,6 +1,7 @@
 import { useIntl } from 'react-intl';
 import { Tag } from '@carbon/react';
 
+import { joinFacts } from '@/lib/format';
 import * as pb from '@/proto';
 import css from './SceneFacts.scss';
 
@@ -51,7 +52,7 @@ export function SceneFacts({ scene, duration, cycling, lacksWidget }: SceneFacts
 
     return (
         <>
-            <span children={facts.join(' · ')} />
+            <span children={joinFacts(formatMessage, facts)} />
             {lacksWidget ? (
                 <Tag
                     as="span"

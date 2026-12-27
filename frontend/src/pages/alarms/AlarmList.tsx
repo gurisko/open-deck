@@ -4,6 +4,7 @@ import { Add, Alarm } from '@carbon/icons-react';
 
 import { Button, Empty, LinkList, LinkRowControl, LoadError, Loading, Page, Toggle } from '@/components';
 import { URLS } from '@/constants';
+import { joinFacts } from '@/lib/format';
 import { useLoad } from '@/lib/react/hooks';
 import { timeOfDayLabel } from '@/lib/time';
 import { toast } from '@/lib/toast';
@@ -120,7 +121,10 @@ function Alarms({ loaded }: { loaded: pb.Alarm[] }) {
                 return {
                     to: URLS.pages.alarms.detail(alarm.id),
                     label: time,
-                    description: [repeat, alarm.name, alarm.sound?.name].filter(Boolean).join(' · '),
+                    description: joinFacts(
+                        formatMessage,
+                        [repeat, alarm.name, alarm.sound?.name ?? ''].filter(Boolean),
+                    ),
                     icon: Alarm,
                     end: (
                         <LinkRowControl>

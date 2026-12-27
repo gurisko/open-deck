@@ -3164,6 +3164,11 @@
     "translation": "新建场景",
     "description": "Title of the page adding a scene, a screen of widgets, to the display"
   },
+  "xirB1Yncpr": {
+    "source": "{before} · {after}",
+    "translation": "{before} · {after}",
+    "description": "Separator between facts shown on one line about one thing, such as “Weekdays · Wake up · Bells” under an alarm, or the widget names of a scene, “Clock · Weather”; before may itself hold several facts already joined"
+  },
   "xn0iThoKdA": {
     "source": "12-hour",
     "translation": "12 小时制"

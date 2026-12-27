@@ -3,6 +3,7 @@ import { Add, UserMultiple } from '@carbon/icons-react';
 
 import { AccountIcon, Button, Empty, LinkList, LoadError, Loading } from '@/components';
 import { URLS } from '@/constants';
+import { joinFacts } from '@/lib/format';
 import { useLoad } from '@/lib/react/hooks';
 import * as pb from '@/proto';
 import { usePageTitles } from '../titles';
@@ -96,7 +97,7 @@ function Accounts({ accounts, types }: Loaded) {
                 return {
                     to: URLS.pages.settings.account(account.id),
                     label: account.name,
-                    description: [type?.name ?? account.typeId, used].join(' · '),
+                    description: joinFacts(formatMessage, [type?.name ?? account.typeId, used]),
                     media: <AccountIcon size={24} icon={type?.icon} />,
                 };
             })}

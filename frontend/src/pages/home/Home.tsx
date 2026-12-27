@@ -15,6 +15,7 @@ import {
     Toggle,
 } from '@/components';
 import { URLS } from '@/constants';
+import { joinFacts } from '@/lib/format';
 import { alarmsAvailable, wifiConfigurable } from '@/lib/capabilities';
 import { useLoad } from '@/lib/react/hooks';
 import { lacksWidget, sceneLabels, sceneWidgets } from '@/lib/scenes';
@@ -626,7 +627,7 @@ function NextAlarm({ part, at, onRetry }: { part: Part<AlarmsData>; at: Date; on
                     {
                         to: URLS.pages.alarms.detail(alarm.id),
                         label: timeOfDayLabel(alarm.time, formats.language, formats.time),
-                        description: [day, alarm.name].filter(Boolean).join(' · '),
+                        description: joinFacts(formatMessage, [day, alarm.name].filter(Boolean)),
                         icon: Alarm,
                     },
                 ]}

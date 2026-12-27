@@ -1,6 +1,7 @@
 import type { IntlShape } from 'react-intl';
 
 import * as pb from '@/proto';
+import { joinFacts } from '@/lib/format';
 import { assertUnreachable } from '@/lib/ts';
 
 const readingOrder = (a: pb.Widget, b: pb.Widget): number =>
@@ -43,8 +44,9 @@ export function sceneLabel(
             description: 'Name of a scene, a screen the Deck cycles through, that shows no widget yet',
         });
     }
-    return [...counts.values()]
-        .map(({ name: widget, count }) =>
+    return joinFacts(
+        formatMessage,
+        [...counts.values()].map(({ name: widget, count }) =>
             count === 1
                 ? widget
                 : formatMessage(
@@ -55,8 +57,8 @@ export function sceneLabel(
                       },
                       { count, widget },
                   ),
-        )
-        .join(' · ');
+        ),
+    );
 }
 
 /** Whether `scene` shows a widget whose package is not installed, which `widgetName` does not know. */
