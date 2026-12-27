@@ -233,6 +233,29 @@ describe('Home', () => {
             expect(names.map(name => section.queryByRole('switch', { name }) !== null)).toEqual([true, true, true]);
         });
 
+        test('describe each scene as the scenes page does', async () => {
+            setup();
+
+            const scenes = (await rowsOf('Scenes')).filter(([, , href]) => href !== '/scenes');
+            expect(scenes.map(([, description]) => description)).toEqual([
+                'Full screen · On screen for 30 seconds',
+                'Widgets side by side · On screen for 30 seconds',
+                'Full screen · Turned off',
+            ]);
+        });
+
+        test('a scene with a widget that is not installed says so on its row', async () => {
+            setup({ scenes: [...threeScenes(), fullscreenScene('s4', placedWidget('w9', 'gone'))] });
+
+            const rows = within((await region('Scenes')).getByRole('list')).getAllByRole('listitem');
+            expect(rows.map(row => within(row).queryByText('A widget is not installed') !== null)).toEqual([
+                false,
+                false,
+                false,
+                true,
+            ]);
+        });
+
         test('leads to all the scenes', async () => {
             setup();
 
@@ -351,6 +374,16 @@ describe('Home', () => {
                 '2 widget updates are available',
                 'Weather and Clock',
                 '/settings/updates',
+            ]);
+        });
+
+        test('a scene on screen with a widget that is not installed leads to that scene', async () => {
+            setup({ scenes: [...threeScenes(), fullscreenScene('s4', placedWidget('w9', 'gone'))], active: 's4' });
+
+            expect((await rowsOf('Status'))[0]).toEqual([
+                'The scene on screen is missing a widget',
+                'Install the widget again, or take it off the scene',
+                '/scenes/s4',
             ]);
         });
 

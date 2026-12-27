@@ -57,6 +57,11 @@ export function sceneLabel(
         .join(' · ');
 }
 
+/** Whether `scene` shows a widget whose package is not installed, which `widgetName` does not know. */
+export function lacksWidget(scene: pb.Scene, widgetName: (uid: string) => string | undefined): boolean {
+    return sceneWidgets(scene).some(widget => widgetName(widget.config?.widgetUid ?? '') == null);
+}
+
 /**
  * Each of `scenes`' labels by its id, as `sceneLabel` writes it,
  * those sharing a label told apart by their place in the order.

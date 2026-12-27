@@ -2,7 +2,7 @@ import { describe, expect, test } from '@rstest/core';
 
 import { intlFor } from '@/lib/intl';
 import * as pb from '@/proto';
-import { cellOfPosition, sceneLabel, sceneLabels, widgetCell } from './scenes';
+import { cellOfPosition, lacksWidget, sceneLabel, sceneLabels, widgetCell } from './scenes';
 
 const { formatMessage } = intlFor({ tag: 'en' });
 const NAMES = new Map([
@@ -67,6 +67,16 @@ describe('sceneLabels', () => {
             ['b', 'Clock'],
             ['c', 'Scene 3: Uninstalled widget'],
         ]);
+    });
+});
+
+describe('lacksWidget', () => {
+    test('a scene whose widgets are all installed lacks none', () => {
+        expect(lacksWidget(combined([widget('clock'), widget('weather', 0, 1)]), name)).toBe(false);
+    });
+
+    test('a scene with a widget that is not installed lacks it', () => {
+        expect(lacksWidget(combined([widget('clock'), widget('gone', 0, 1)]), name)).toBe(true);
     });
 });
 

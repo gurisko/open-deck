@@ -554,6 +554,11 @@
     "translation": "[Ẇīḓɠḗḗŧş]",
     "description": "Heading above the updates of the widgets the owner installed"
   },
+  "9SDgH+Ia4d": {
+    "source": "Install the widget again, or take it off the scene",
+    "translation": "[Īƞşŧȧȧŀŀ ŧħḗḗ ẇīḓɠḗḗŧ ȧȧɠȧȧīƞ, ǿǿř ŧȧȧķḗḗ īŧ ǿǿƒƒ ŧħḗḗ şƈḗḗƞḗḗ]",
+    "description": "Under “The scene on screen is missing a widget” on the home page, saying how to fix it"
+  },
   "9VTzdj7tS7": {
     "source": "System Timezone",
     "translation": "[Şẏşŧḗḗḿ Ŧīḿḗḗẑǿǿƞḗḗ]"
@@ -2174,6 +2179,11 @@
     "translation": "[{name} ẇȧȧş ŭŭƥɠřȧȧḓḗḗḓ ƒřǿǿḿ {previous} ŧǿǿ {version}.]",
     "description": "Notice after a widget package file replaced an older version; previous and version are like 1.2.0"
   },
+  "fvuudZUtxB": {
+    "source": "Status",
+    "translation": "[Şŧȧȧŧŭŭş]",
+    "description": "Heading on the home page above the Wi-Fi network, any updates waiting and any trouble with the scene on screen"
+  },
   "fxfhEjm6DB": {
     "source": "Settings",
     "translation": "[Şḗḗŧŧīƞɠş]",
@@ -2254,11 +2264,6 @@
   "hYTNfCKVsr": {
     "source": "Encryption Type",
     "translation": "[Ḗƞƈřẏƥŧīǿǿƞ Ŧẏƥḗḗ]"
-  },
-  "hkE1ABi52P": {
-    "source": "Status",
-    "translation": "[Şŧȧȧŧŭŭş]",
-    "description": "Heading on the home page above the Wi-Fi network and any updates waiting"
   },
   "hlsrjNh18Y": {
     "source": "Snooze length",
@@ -2791,6 +2796,11 @@
     "translation": "[Ŭƥḓȧȧŧḗḗ ȧȧƞḓ řḗḗşŧȧȧřŧ]",
     "description": "Button starting a system update that restarts the Deck"
   },
+  "rTTsRAO35+": {
+    "source": "A widget is not installed",
+    "translation": "[Ȧ ẇīḓɠḗḗŧ īş ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ]",
+    "description": "Tag on a scene in the list of scenes when it shows a widget the Deck no longer has, which leaves a gap on screen"
+  },
   "rWD3607/k1": {
     "source": "Go to Homepage",
     "translation": "[Ɠǿǿ ŧǿǿ Ħǿǿḿḗḗƥȧȧɠḗḗ]"
@@ -2968,6 +2978,11 @@
   "v+ng25gutv": {
     "source": "{item} dropped outside the list, back at position {position} of {count}.",
     "translation": "[{item} ḓřǿǿƥƥḗḗḓ ǿǿŭŭŧşīḓḗḗ ŧħḗḗ ŀīşŧ, ƀȧȧƈķ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
+  },
+  "v5dZn4HhUL": {
+    "source": "The scene on screen is missing a widget",
+    "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ǿǿƞ şƈřḗḗḗḗƞ īş ḿīşşīƞɠ ȧȧ ẇīḓɠḗḗŧ]",
+    "description": "Row on the home page when the scene the Deck shows has a widget that is no longer installed, leading to that scene"
   },
   "v7HEIykx2T": {
     "source": "Home",

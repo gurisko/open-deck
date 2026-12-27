@@ -554,6 +554,11 @@
     "translation": "小组件",
     "description": "Heading above the updates of the widgets the owner installed"
   },
+  "9SDgH+Ia4d": {
+    "source": "Install the widget again, or take it off the scene",
+    "translation": "重新安装该小组件，或将其从场景中移除",
+    "description": "Under “The scene on screen is missing a widget” on the home page, saying how to fix it"
+  },
   "9VTzdj7tS7": {
     "source": "System Timezone",
     "translation": "系统时区"
@@ -2174,6 +2179,11 @@
     "translation": "{name} 已从 {previous} 升级到 {version}。",
     "description": "Notice after a widget package file replaced an older version; previous and version are like 1.2.0"
   },
+  "fvuudZUtxB": {
+    "source": "Status",
+    "translation": "状态",
+    "description": "Heading on the home page above the Wi-Fi network, any updates waiting and any trouble with the scene on screen"
+  },
   "fxfhEjm6DB": {
     "source": "Settings",
     "translation": "设置",
@@ -2254,11 +2264,6 @@
   "hYTNfCKVsr": {
     "source": "Encryption Type",
     "translation": "加密类型"
-  },
-  "hkE1ABi52P": {
-    "source": "Status",
-    "translation": "状态",
-    "description": "Heading on the home page above the Wi-Fi network and any updates waiting"
   },
   "hlsrjNh18Y": {
     "source": "Snooze length",
@@ -2791,6 +2796,11 @@
     "translation": "更新并重启",
     "description": "Button starting a system update that restarts the Deck"
   },
+  "rTTsRAO35+": {
+    "source": "A widget is not installed",
+    "translation": "有小组件未安装",
+    "description": "Tag on a scene in the list of scenes when it shows a widget the Deck no longer has, which leaves a gap on screen"
+  },
   "rWD3607/k1": {
     "source": "Go to Homepage",
     "translation": "前往首页"
@@ -2968,6 +2978,11 @@
   "v+ng25gutv": {
     "source": "{item} dropped outside the list, back at position {position} of {count}.",
     "translation": "{item} 放在了列表外，已回到第 {position} 位（共 {count} 项）。"
+  },
+  "v5dZn4HhUL": {
+    "source": "The scene on screen is missing a widget",
+    "translation": "屏幕上的场景缺少一个小组件",
+    "description": "Row on the home page when the scene the Deck shows has a widget that is no longer installed, leading to that scene"
   },
   "v7HEIykx2T": {
     "source": "Home",

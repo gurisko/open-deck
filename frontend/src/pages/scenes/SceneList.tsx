@@ -22,11 +22,12 @@ import {
 } from '@/components';
 import { URLS } from '@/constants';
 import { useLoad } from '@/lib/react/hooks';
-import { sceneLabels } from '@/lib/scenes';
+import { lacksWidget, sceneLabels } from '@/lib/scenes';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { usePageTitles } from '../titles';
 import { CapacityWarning } from './CapacityWarning';
+import { SceneFacts } from './SceneFacts';
 import { atCapacity, type Running, useSceneSwitch, useSceneWrites } from './scenes';
 
 import css from './SceneList.scss';
@@ -146,6 +147,7 @@ function Scenes({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
                             last={props.index === scenes.length - 1}
                             duration={props.item.cycleDurationSec ?? loaded.cycling.automaticCyclingDefaultDurationSec}
                             cycling={loaded.cycling.automaticCyclingEnabled}
+                            lacking={lacksWidget(props.item, uid => loaded.names.get(uid))}
                             onShow={enabled => void show(props.item, enabled)}
                             onMove={into => void move(props.item.id, into)}
                         />
@@ -174,45 +176,14 @@ interface SceneRowProps extends RenderSortableListItemProps<pb.Scene> {
     // Its own, or the default one.
     duration: number;
     cycling: boolean;
+    lacking: boolean;
     onShow(enabled: boolean): void;
     onMove(into: number): void;
 }
 
 function SceneRow({ item, index, state, rootProps, dragHandleProps, ...row }: SceneRowProps) {
-    const intl = useIntl();
-    const { formatMessage } = intl;
-    const { name, last, duration, cycling, onShow, onMove } = row;
-
-    const facts = [
-        item.kind.case === 'combined'
-            ? formatMessage({
-                  defaultMessage: 'Widgets side by side',
-                  description: 'In the list of scenes: this scene shows several widgets in a grid',
-              })
-            : formatMessage({
-                  defaultMessage: 'Full screen',
-                  description: 'In the list of scenes: this scene shows one widget on the whole screen',
-              }),
-    ];
-    if (!item.enabled) {
-        facts.push(
-            formatMessage({
-                defaultMessage: 'Turned off',
-                description: 'In the list of scenes: the Deck skips this scene',
-            }),
-        );
-    } else if (cycling) {
-        facts.push(
-            formatMessage(
-                {
-                    defaultMessage: 'On screen for {duration}',
-                    description:
-                        'In the list of scenes: how long the Deck shows this scene before the next; duration is like “30 seconds” or “1 minute, 30 seconds”',
-                },
-                { duration: pb.sceneCycleDurationToString(intl, duration) },
-            ),
-        );
-    }
+    const { formatMessage } = useIntl();
+    const { name, last, duration, cycling, lacking, onShow, onMove } = row;
 
     return (
         <LinkRow
@@ -221,7 +192,7 @@ function SceneRow({ item, index, state, rootProps, dragHandleProps, ...row }: Sc
             className={cn(css.row, state.isDragging && css.dragging)}
             to={URLS.pages.scenes.detail(item.id)}
             label={name}
-            description={facts.join(' · ')}
+            description={<SceneFacts scene={item} duration={duration} cycling={cycling} lacksWidget={lacking} />}
             start={
                 dragHandleProps ? (
                     <span

@@ -135,6 +135,16 @@ describe('SceneList', () => {
         expect((await rowOf('Weather · Clock')).getByText(/30 seconds/)).toBeTruthy();
     });
 
+    test('a scene with a widget that is not installed says so on its row', async () => {
+        setup({ scenes: [...twoScenes(), fullscreenScene('s3', placedWidget('w9', 'gone'))] });
+
+        expect((await rows()).map(row => within(row).queryByText('A widget is not installed') !== null)).toEqual([
+            false,
+            false,
+            true,
+        ]);
+    });
+
     test('turning a scene off keeps its own time on screen', async () => {
         const [own, other] = twoScenes();
         const { device } = setup({ scenes: [{ ...own, cycleDurationSec: 90 }, other] });

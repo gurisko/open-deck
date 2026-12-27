@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { Add, Alarm, Screen, Upgrade, Wifi, WifiOff } from '@carbon/icons-react';
+import { Add, Alarm, Screen, Upgrade, WarningAlt, Wifi, WifiOff } from '@carbon/icons-react';
 
 import {
     Button,
@@ -17,10 +17,11 @@ import {
 import { URLS } from '@/constants';
 import { alarmsAvailable, wifiConfigurable } from '@/lib/capabilities';
 import { useLoad } from '@/lib/react/hooks';
-import { sceneLabels, sceneWidgets } from '@/lib/scenes';
+import { lacksWidget, sceneLabels, sceneWidgets } from '@/lib/scenes';
 import { timeOfDayLabel } from '@/lib/time';
 import * as pb from '@/proto';
 import { store, useStore } from '@/store';
+import { SceneFacts } from '../scenes/SceneFacts';
 import { useSceneSwitch, useSceneWrites } from '../scenes/scenes';
 import { usePageTitles } from '../titles';
 import { WidgetPicture } from '../widgets/WidgetPicture';
@@ -42,6 +43,7 @@ interface ScenesData {
     scenes: pb.Scene[];
     onScreen: OnScreen;
     cycling: boolean;
+    defaultDurationSec: number;
     widgets: Map<string, pb.InstalledWidget>;
     updates: pb.InstalledWidget[];
 }
@@ -75,6 +77,7 @@ async function loadScenes(signal: AbortSignal): Promise<ScenesData> {
         scenes,
         onScreen: { activeSceneId, previewing },
         cycling: sceneCycling?.automaticCyclingEnabled ?? false,
+        defaultDurationSec: sceneCycling?.automaticCyclingDefaultDurationSec ?? 0,
         widgets: new Map(widgets.filter(w => w.uid).map(w => [w.uid, w])),
         updates: widgets.filter(w => w.availableVersion != null),
     };
@@ -171,7 +174,12 @@ function Overview({ loaded, onRetry }: { loaded: Loaded; onRetry(): void }) {
                     onRetry={onRetry}
                 />
             )}
-            <Status updates={data?.updates ?? []} wifi={loaded.wifi} onRetry={onRetry} />
+            <Status
+                updates={data?.updates ?? []}
+                lacking={scenesPart ? lackingOnScreen(scenesPart) : undefined}
+                wifi={loaded.wifi}
+                onRetry={onRetry}
+            />
             {loaded.alarms ? <NextAlarm part={loaded.alarms} at={at} onRetry={onRetry} /> : null}
             {scenesPart ? (
                 <SceneSwitches data={scenesPart} onShow={(scene, enabled) => void show(scene, enabled)} />
@@ -179,6 +187,11 @@ function Overview({ loaded, onRetry }: { loaded: Loaded; onRetry(): void }) {
         </>
     );
 }
+
+const lackingOnScreen = (data: ScenesData) => {
+    const now = data.scenes.find(s => s.id === data.onScreen.activeSceneId);
+    return now && lacksWidget(now, uid => data.widgets.get(uid)?.displayName) ? now : undefined;
+};
 
 /** What to call a scene, and its first widget's picture to draw beside it. */
 function useSceneNaming(data: ScenesData) {
@@ -320,6 +333,14 @@ function SceneSwitches({ data, onShow }: { data: ScenesData; onShow(scene: pb.Sc
                     to: URLS.pages.scenes.detail(scene.id),
                     label: name(scene),
                     media: picture(scene),
+                    description: (
+                        <SceneFacts
+                            scene={scene}
+                            duration={scene.cycleDurationSec ?? data.defaultDurationSec}
+                            cycling={data.cycling}
+                            lacksWidget={lacksWidget(scene, uid => data.widgets.get(uid)?.displayName)}
+                        />
+                    ),
                     end: (
                         <LinkRowControl>
                             <Toggle
@@ -352,10 +373,33 @@ function nextScene(scenes: pb.Scene[], now: pb.Scene): undefined | pb.Scene {
     return after.find(s => s.enabled);
 }
 
-function Status({ updates, wifi, onRetry }: { updates: pb.InstalledWidget[]; wifi: Loaded['wifi']; onRetry(): void }) {
+interface StatusProps {
+    updates: pb.InstalledWidget[];
+    // The scene on screen, when it shows a widget that is not installed.
+    lacking: undefined | pb.Scene;
+    wifi: Loaded['wifi'];
+    onRetry(): void;
+}
+
+function Status({ updates, lacking, wifi, onRetry }: StatusProps) {
     const intl = useIntl();
     const { formatMessage } = intl;
     const rows: LinkListItem[] = [];
+    if (lacking) {
+        rows.push({
+            to: URLS.pages.scenes.detail(lacking.id),
+            label: formatMessage({
+                defaultMessage: 'The scene on screen is missing a widget',
+                description:
+                    'Row on the home page when the scene the Deck shows has a widget that is no longer installed, leading to that scene',
+            }),
+            description: formatMessage({
+                defaultMessage: 'Install the widget again, or take it off the scene',
+                description: 'Under “The scene on screen is missing a widget” on the home page, saying how to fix it',
+            }),
+            icon: WarningAlt,
+        });
+    }
     if (updates.length) {
         rows.push({
             to: URLS.pages.settings.section('updates'),
@@ -392,7 +436,8 @@ function Status({ updates, wifi, onRetry }: { updates: pb.InstalledWidget[]; wif
 
     const title = formatMessage({
         defaultMessage: 'Status',
-        description: 'Heading on the home page above the Wi-Fi network and any updates waiting',
+        description:
+            'Heading on the home page above the Wi-Fi network, any updates waiting and any trouble with the scene on screen',
     });
     return (
         <Section title={title}>
