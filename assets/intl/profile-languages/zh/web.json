@@ -422,6 +422,11 @@
     "source": "Display",
     "translation": "显示"
   },
+  "6OLnU7d6ky": {
+    "source": "Installed widgets",
+    "translation": "已安装的小组件",
+    "description": "Screen-reader name of the list of the widgets installed on the Deck"
+  },
   "6RFmTPnch5": {
     "source": "Your system and packages are up to date",
     "translation": "您的系统和软件包已是最新版本"
@@ -735,6 +740,11 @@
     "translation": "有软件包更新可用",
     "description": "Settings upgrade notice title when an update rebuilds packages without changing any package version"
   },
+  "F9XTmEMptv": {
+    "source": "Version {version}",
+    "translation": "版本 {version}",
+    "description": "Installed version of a widget, in the list of widgets; version is like 1.2.0"
+  },
   "FC0AP4JIua": {
     "source": "Thu",
     "translation": "周四"
@@ -926,6 +936,11 @@
     "source": "Done",
     "translation": "完成"
   },
+  "JZWV7ay0yw": {
+    "source": "The widgets could not be loaded",
+    "translation": "无法加载小组件",
+    "description": "Notice in place of the installed widgets when the device did not list them"
+  },
   "Jbgu7fFUrf": {
     "source": "Upgrade info not available!",
     "translation": "升级信息不可用！"
@@ -1028,6 +1043,11 @@
   "MdbO645xRR": {
     "source": "Failed to load sound settings!",
     "translation": "加载声音设置失败！"
+  },
+  "Mm+gISwo5A": {
+    "source": "{count, plural, =0 {Not on any scene} one {On {count} scene} other {On {count} scenes}}",
+    "translation": "{count, plural, =0 {未用于任何场景} other {用于 {count} 个场景}}",
+    "description": "How many scenes, screens the Deck cycles through, show a widget; in the list of widgets"
   },
   "Mz/gsaLDvA": {
     "source": "Page Not Found",
@@ -1363,6 +1383,11 @@
     "source": "Unknown widget type — no matching manifest installed.",
     "translation": "未知小组件类型 — 未安装匹配的清单。"
   },
+  "VHRaTiWI3U": {
+    "source": "Updates are not shown until the Deck can reach it again.",
+    "translation": "在 Deck 能再次访问目录之前，不显示更新。",
+    "description": "Notice above the installed widgets, after saying the online widget catalog cannot be reached"
+  },
   "VPtfWY4Ix4": {
     "source": "Brightness",
     "translation": "亮度"
@@ -1451,6 +1476,11 @@
     "source": "Warning",
     "translation": "警告",
     "description": "Screen-reader name of a warning notification's icon"
+  },
+  "YcyCd2Kcu2": {
+    "source": "Needs a system update",
+    "translation": "需要先更新系统",
+    "description": "Tag on a widget whose newer version installs only after the Deck’s system is updated"
   },
   "YeB6C1r2TZ": {
     "source": "Transition Effect",
@@ -1771,6 +1801,11 @@
     "translation": "选择一项",
     "description": "Screen-reader name of a searchable dropdown that shows no label of its own"
   },
+  "gt02SIefBb": {
+    "source": "Retry",
+    "translation": "重试",
+    "description": "Button in a notice that a page could not load its content, loading it again"
+  },
   "gvpP3D9o8i": {
     "source": "The Braiins Deck will reboot to finish, and be unavailable for a few minutes.",
     "translation": "Braiins Deck 将重启以完成升级，其间几分钟内无法使用。"
@@ -1839,6 +1874,11 @@
   "ipb90Od6xP": {
     "source": "Password Repeat",
     "translation": "重复密码"
+  },
+  "itSH700r6H": {
+    "source": "Add a widget",
+    "translation": "添加小组件",
+    "description": "Button at the top of the installed widgets, opening the catalog to install another"
   },
   "j+pbFftuWC": {
     "source": "Device",
@@ -1954,6 +1994,11 @@
     "source": "Continue",
     "translation": "继续",
     "description": "Button on the setup welcome page, opening the Wi-Fi step"
+  },
+  "lq5ivGU8wl": {
+    "source": "Built in",
+    "translation": "内置",
+    "description": "Tag on a widget installed with the system, which cannot be removed"
   },
   "lxblglMBAV": {
     "source": "Wednesday",
@@ -2395,6 +2440,11 @@
     "source": "Unit System",
     "translation": "单位制"
   },
+  "vg2/aw0+V1": {
+    "source": "Update available: {version}",
+    "translation": "有可用更新：{version}",
+    "description": "Tag on a widget with a newer version to install; version is like 1.2.0"
+  },
   "vpl+jrbad4": {
     "source": "The Deck may have switched to {ssid}. If this page stops responding, connect to {ssid} and open the Deck there.",
     "translation": "Deck 可能已切换到 {ssid}。如果此页面不再响应，请连接到 {ssid}，然后在该网络中打开 Deck。",
@@ -2437,6 +2487,11 @@
   "wL7VAE/fRX": {
     "source": "Actions",
     "translation": "操作"
+  },
+  "wST7ZubzX/": {
+    "source": "The widget catalog cannot be reached",
+    "translation": "无法访问小组件目录",
+    "description": "Notice above the installed widgets when the Deck cannot reach the online catalog"
   },
   "wVsPjYtMjP": {
     "source": "It may be sent to any host.",

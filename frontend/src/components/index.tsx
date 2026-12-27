@@ -39,6 +39,7 @@ export * from './LanguageName';
 export * from './LanguagePicker';
 export * from './Link';
 export * from './LinkList';
+export * from './LoadError';
 export * from './Loading';
 export * from './Modal';
 export * from './ModalCustom';

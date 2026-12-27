@@ -27,9 +27,17 @@
     }
 }
 
-.icon {
+.media {
     flex: none;
+    width: mini-units(4);
+    height: mini-units(4);
     color: $icon-secondary;
+    object-fit: contain;
+}
+
+// An icon keeps its drawn size in the picture's box, so labels line up either way.
+svg.media {
+    padding: mini-units(0.5);
 }
 
 .text {

@@ -20,6 +20,8 @@
 
 import { forwardRef, type Ref, type AnchorHTMLAttributes, type ComponentType, type SyntheticEvent } from 'react';
 
+import { Link } from 'react-router';
+
 // biome-ignore lint/style/noRestrictedImports: the component this wraps
 import { Button as BaseComponent } from '@carbon/react';
 import { InlineLoading } from '../InlineLoading';
@@ -45,6 +47,8 @@ export type ButtonProps = Omit<ButtonBaseProps, 'href' | 'target' | 'rel' | 'kin
     href?: AnchorHTMLAttributes<HTMLAnchorElement>['href'];
     target?: AnchorHTMLAttributes<HTMLAnchorElement>['target'];
     rel?: AnchorHTMLAttributes<HTMLAnchorElement>['rel'];
+    // A page of this app, which the router opens.
+    to?: string;
 
     loading?: null | boolean | string;
 };
@@ -62,6 +66,7 @@ function ButtonComponent(props: ButtonProps & { innerRef: Ref<HTMLButtonElement>
         kind = 'primary',
         tooltipPosition,
         tooltipAlignment,
+        to,
         // Pipe the rest through
         ...rest
     } = props;
@@ -101,6 +106,7 @@ function ButtonComponent(props: ButtonProps & { innerRef: Ref<HTMLButtonElement>
         });
     }
 
+    if (to != null) Object.assign(targetProps, { as: Link, to });
     if (onClick) Object.assign(targetProps, ARIA.button(onClick, blurOnClick));
     if (!targetProps.iconDescription) targetProps.iconDescription = '';
     if (loading) {

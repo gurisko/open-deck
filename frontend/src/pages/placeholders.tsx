@@ -9,10 +9,6 @@ export function PageHome() {
     return <Page title={usePageTitles().home} />;
 }
 
-export function PageWidgets() {
-    return <Page title={usePageTitles().widgets} />;
-}
-
 export function PageWidgetAdd() {
     const t = usePageTitles();
     return <Page title={t.widgetAdd} parent={{ to: URLS.pages.widgets.list, title: t.widgets }} />;

@@ -12,6 +12,8 @@ export interface LinkListItem {
     label: string;
     description?: ReactNode;
     icon?: CarbonIconType;
+    // A picture's URL, drawn in place of an icon.
+    image?: string;
     // Another site, opened in a new tab.
     external?: boolean;
 }
@@ -33,12 +35,13 @@ export function LinkList({ label, items, className }: LinkListProps) {
     );
 }
 
-function Row({ to, label, description, icon: Icon, external }: LinkListItem) {
+function Row({ to, label, description, icon: Icon, image, external }: LinkListItem) {
     const descriptionId = useId();
     const a11y = { 'aria-label': label, 'aria-describedby': description ? descriptionId : undefined };
     const content = (
         <>
-            {Icon ? <Icon size={20} className={css.icon} aria-hidden /> : null}
+            {image ? <img src={image} alt="" className={css.media} /> : null}
+            {Icon && !image ? <Icon size={24} className={css.media} aria-hidden /> : null}
             <span className={css.text}>
                 <span children={label} />
                 {description ? <span id={descriptionId} className={css.description} children={description} /> : null}

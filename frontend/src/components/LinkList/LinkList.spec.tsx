@@ -37,6 +37,15 @@ describe('LinkList', () => {
         expect(description?.textContent).toBe('Two set');
     });
 
+    test('a row may lead with a picture, which screen readers skip', () => {
+        const link = renderList([{ to: '/widgets/clock', label: 'Clock', image: '/widgets/clock/icon' }]).getByRole(
+            'link',
+        );
+
+        const image = link.querySelector('img');
+        expect([image?.getAttribute('src'), image?.getAttribute('alt')]).toEqual(['/widgets/clock/icon', '']);
+    });
+
     test('an external row opens in a new tab without handing over this page', () => {
         const link = renderList([{ to: 'https://example.com/', label: 'Docs', external: true }]).getByRole('link');
 
