@@ -408,6 +408,11 @@
     "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş]",
     "description": "Heading above the switch installing system updates without being asked"
   },
+  "6YMluaSCPR": {
+    "source": "These need a system update first: {names}.",
+    "translation": "[Ŧħḗḗşḗḗ ƞḗḗḗḗḓ ȧȧ şẏşŧḗḗḿ ŭŭƥḓȧȧŧḗḗ ƒīřşŧ: {names}.]",
+    "description": "Under the widget updates: widgets whose new version waits for a system update; names is a list of widget names"
+  },
   "6dGmFHw26g": {
     "source": "From the catalog",
     "translation": "[Ƒřǿǿḿ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ]",
@@ -1420,6 +1425,11 @@
     "translation": "[Şīẑḗḗ ȧȧƞḓ ƥŀȧȧƈḗḗ]",
     "description": "Link beside a widget in the list of a scene’s widgets, to change its size and where it sits, or remove it"
   },
+  "QmweC2dhA9": {
+    "source": "A removed widget leaves the Deck and the scenes it was on.",
+    "translation": "[Ȧ řḗḗḿǿǿṽḗḗḓ ẇīḓɠḗḗŧ ŀḗḗȧȧṽḗḗş ŧħḗḗ Ḓḗḗƈķ ȧȧƞḓ ŧħḗḗ şƈḗḗƞḗḗş īŧ ẇȧȧş ǿǿƞ.]",
+    "description": "Under the widget updates when one of them removes a widget, which the list marks as removed"
+  },
   "QrihTZnk0x": {
     "source": "Friday",
     "translation": "[Ƒřīḓȧȧẏ]"
@@ -1467,6 +1477,11 @@
     "source": "Clear selected item",
     "translation": "[Ƈŀḗḗȧȧř şḗḗŀḗḗƈŧḗḗḓ īŧḗḗḿ]",
     "description": "Screen-reader name of the button emptying a dropdown's choice"
+  },
+  "RsptWH4Jof": {
+    "source": "System",
+    "translation": "[Şẏşŧḗḗḿ]",
+    "description": "Name of the Deck’s core package in the list of what an update changes"
   },
   "RzKhRFLAUT": {
     "source": "Tap a widget to change its settings, or a free space to add one.",
@@ -1585,11 +1600,6 @@
     "source": "The settings could not be saved.",
     "translation": "[Ŧħḗḗ şḗḗŧŧīƞɠş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şȧȧṽḗḗḓ.]",
     "description": "Notice on a widget’s settings page when saving failed without saying why"
-  },
-  "TsK9XKzq0i": {
-    "source": "These need a system update first: {names}.",
-    "translation": "[Ŧħḗḗşḗḗ ƞḗḗḗḗḓ ȧȧ şẏşŧḗḗḿ ŭŭƥḓȧȧŧḗḗ ƒīřşŧ: {names}.]",
-    "description": "Under the widget updates: widgets whose new version waits for a system update; names is a list of widget packages"
   },
   "UH6+xMS4eO": {
     "source": "The account could not be loaded",

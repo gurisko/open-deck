@@ -48,6 +48,45 @@ const loadMetadata = (signal: AbortSignal) => pb.rpc.meta.getMetadata({}, { sign
 const movedVersions = (offer: pb.CheckForUpgradeResponse) =>
     offer.packages?.changes.filter(x => x.versionFrom !== x.versionTo) ?? [];
 
+const SYSTEM_PACKAGE = 'core';
+
+type NameOf = (packageName: string) => string;
+
+/** Names packages as the Widgets page does, the core as the system, and anything unknown by its package name. */
+function usePackageNames(): NameOf {
+    const { formatMessage } = useIntl();
+    const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map());
+    useEffect(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        // Best effort: a name that fails to load falls back to the package name, which still identifies it.
+        void Promise.allSettled([
+            pb.rpc.upgrade.getInstallableWidgets({}, { signal }),
+            pb.rpc.upgrade.listInstalledWidgets({}, { signal }),
+        ]).then(results => {
+            if (signal.aborted) return;
+            const next = new Map<string, string>();
+            // Installed names go last and win, as they are what the Widgets page shows.
+            for (const result of results) {
+                if (result.status !== 'fulfilled') continue;
+                for (const widget of result.value.widgets) {
+                    if (widget.displayName) next.set(widget.packageName, widget.displayName);
+                }
+            }
+            setNames(next);
+        });
+        return () => controller.abort();
+    }, []);
+    const system = formatMessage({
+        defaultMessage: 'System',
+        description: 'Name of the Deck’s core package in the list of what an update changes',
+    });
+    return useCallback(
+        (packageName: string) => (packageName === SYSTEM_PACKAGE ? system : (names.get(packageName) ?? packageName)),
+        [names, system],
+    );
+}
+
 export default function SettingsUpdates() {
     const t = usePageTitles();
     return (
@@ -64,6 +103,7 @@ function Updates({ loaded }: { loaded: pb.Metadata }) {
     const [running, setRunning] = useState<null | Scope>(null);
     const checking = useRef<null | AbortController>(null);
     useEffect(() => () => checking.current?.abort(), []);
+    const nameOf = usePackageNames();
 
     // A check prepares the one upgrade the device holds, replacing the other scope's offer.
     const check = useCallback(
@@ -120,6 +160,7 @@ function Updates({ loaded }: { loaded: pb.Metadata }) {
         <>
             <SystemSection
                 metadata={metadata}
+                nameOf={nameOf}
                 check={checks.system}
                 busy={running === 'widgets'}
                 onCheck={() => void check('system')}
@@ -131,6 +172,7 @@ function Updates({ loaded }: { loaded: pb.Metadata }) {
             />
             <WidgetsSection
                 check={checks.widgets}
+                nameOf={nameOf}
                 busy={running === 'system'}
                 onCheck={() => void check('widgets')}
                 onRunning={on => setRunning(on ? 'widgets' : null)}
@@ -143,6 +185,7 @@ function Updates({ loaded }: { loaded: pb.Metadata }) {
 
 interface ScopeProps {
     check: Check;
+    nameOf: NameOf;
     // The other scope runs an update, which the device takes one at a time.
     busy: boolean;
     onCheck(): void;
@@ -175,6 +218,7 @@ function CheckState({ check, upToDate }: { check: Check; upToDate: string }) {
 function SystemSection({
     metadata,
     check,
+    nameOf,
     busy,
     onCheck,
     onRunning,
@@ -396,6 +440,7 @@ function SystemSection({
                                 description: 'Screen-reader name of the list of packages a system update changes',
                             })}
                             changes={moved}
+                            nameOf={nameOf}
                         />
                     ) : null}
                     <ReleaseNotes offer={offer} />
@@ -496,15 +541,18 @@ function RunOverlay({ view }: { view: RunView }) {
     );
 }
 
-function WidgetsSection({ check, busy, onCheck, onRunning, onUpdated }: ScopeProps) {
-    const { formatMessage } = useIntl();
+function WidgetsSection({ check, nameOf, busy, onCheck, onRunning, onUpdated }: ScopeProps) {
+    const intl = useIntl();
+    const { formatMessage } = intl;
     const [progress, setProgress] = useState<null | (UpdateProgress & { startTime: number })>(null);
     const [failure, setFailure] = useState<null | string>(null);
     const run = useRef<null | AbortController>(null);
     useEffect(() => () => run.current?.abort(), []);
 
     const offer = check.kind === 'offer' ? check.offer : null;
-    const moved = offer ? movedVersions(offer) : [];
+    const moved = offer ? movedVersions(offer).filter(x => x.category === 'widget') : [];
+    const updated = moved.filter(x => x.versionTo != null);
+    const removed = moved.length > updated.length;
     const held = offer?.packages?.widgetsNeedSystemUpdate ?? [];
 
     const start = async (upgradeId: string) => {
@@ -606,7 +654,7 @@ function WidgetsSection({ check, busy, onCheck, onRunning, onUpdated }: ScopePro
                                     '{count, plural, =0 {A widget update is available.} one {{count} widget update is available.} other {{count} widget updates are available.}}',
                                 description: 'Notice of widget updates; count is how many widgets get a new version',
                             },
-                            { count: moved.length },
+                            { count: updated.length },
                         )}
                     />
                     {moved.length ? (
@@ -616,6 +664,16 @@ function WidgetsSection({ check, busy, onCheck, onRunning, onUpdated }: ScopePro
                                 description: 'Screen-reader name of the list of widgets an update changes',
                             })}
                             changes={moved}
+                            nameOf={nameOf}
+                        />
+                    ) : null}
+                    {removed ? (
+                        <p
+                            children={formatMessage({
+                                defaultMessage: 'A removed widget leaves the Deck and the scenes it was on.',
+                                description:
+                                    'Under the widget updates when one of them removes a widget, which the list marks as removed',
+                            })}
                         />
                     ) : null}
                     {held.length ? (
@@ -624,9 +682,9 @@ function WidgetsSection({ check, busy, onCheck, onRunning, onUpdated }: ScopePro
                                 {
                                     defaultMessage: 'These need a system update first: {names}.',
                                     description:
-                                        'Under the widget updates: widgets whose new version waits for a system update; names is a list of widget packages',
+                                        'Under the widget updates: widgets whose new version waits for a system update; names is a list of widget names',
                                 },
-                                { names: held.join(', ') },
+                                { names: intl.formatList(held.map(nameOf), { type: 'conjunction' }) },
                             )}
                         />
                     ) : null}

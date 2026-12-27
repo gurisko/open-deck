@@ -23,7 +23,12 @@ const finished: Progress = { event: { case: 'finished', value: {} } } as Progres
 type Upgrades = ServiceMocks<typeof pb.services.UpgradeService>;
 
 const change = (name: string, versionFrom?: string, versionTo?: string) =>
-    pb.create(pb.PackageChangeSchema, { name, versionFrom, versionTo });
+    pb.create(pb.PackageChangeSchema, {
+        name,
+        versionFrom,
+        versionTo,
+        category: name.startsWith('widget-') ? 'widget' : 'system',
+    });
 
 const systemOffer = () =>
     pb.create(pb.CheckForUpgradeResponseSchema, {
@@ -33,7 +38,11 @@ const systemOffer = () =>
             bmcVersion: '2026.07.04-424f9a7f-26.07',
             bmcChangelog: 'Faster clock.',
             downloadSizeBytes: 2_000_000n,
-            changes: [change('core', '26.06', '26.07'), change('widget-clock', '0.1.0', '0.1.0')],
+            changes: [
+                change('core', '26.06', '26.07'),
+                change('widget-clock', '0.1.0', '0.1.0'),
+                change('widget-ticker', '0.1.0', '0.2.0'),
+            ],
         },
     });
 
@@ -41,7 +50,7 @@ const widgetsOffer = () =>
     pb.create(pb.CheckForUpgradeResponseSchema, {
         upgradeId: 'wid-1',
         packages: {
-            changes: [change('widget-ticker', '0.1.0', '0.2.0')],
+            changes: [change('core', '26.06', '26.07'), change('widget-ticker', '0.1.0', '0.2.0')],
             widgetsNeedSystemUpdate: ['widget-weather'],
         },
     });
@@ -77,6 +86,18 @@ function setup(options: Options = {}) {
             return (options.startUpgrade ?? async function* () {})(call);
         }) as Upgrades['startUpgrade'],
         getAutoUpgrade: () => ({ enabled: options.automatic?.() ?? true }),
+        listInstalledWidgets: () =>
+            pb.create(pb.ListInstalledWidgetsResponseSchema, {
+                widgets: [
+                    { packageName: 'widget-ticker', displayName: 'Ticker' },
+                    { packageName: 'widget-weather', displayName: 'Weather' },
+                    { packageName: 'widget-old', displayName: 'Old ticker' },
+                ],
+            }),
+        getInstallableWidgets: () =>
+            pb.create(pb.GetInstallableWidgetsResponseSchema, {
+                widgets: [{ packageName: 'widget-new', displayName: 'Moon phase' }],
+            }),
         setAutoUpgrade: () => {
             options.setAutomatic?.();
             return {};
@@ -127,7 +148,7 @@ describe('the system updates', () => {
             moved.getAllByRole('listitem').map(item => item.firstElementChild?.textContent),
             system().getByText('2 MB') != null,
             system().getByText('Faster clock.') != null,
-        ]).toEqual([['core'], true, true]);
+        ]).toEqual([['System', 'Ticker'], true, true]);
     });
 
     test('an update starts once confirmed, a double tap starting it once', async () => {
@@ -248,11 +269,49 @@ describe('the widget updates', () => {
         click('Check for widget updates');
 
         await screen.findByText('1 widget update is available.');
+        const moved = within(widgets().getByRole('list', { name: 'Widgets the update changes' }));
         expect([
             device.checked,
-            widgets().getByText('widget-ticker') != null,
-            widgets().getByText('These need a system update first: widget-weather.') != null,
-        ]).toEqual([[pb.UpgradeScope.WIDGETS], true, true]);
+            moved.getAllByRole('listitem').map(item => item.firstElementChild?.textContent),
+            widgets().getByText('These need a system update first: Weather.') != null,
+        ]).toEqual([[pb.UpgradeScope.WIDGETS], ['Ticker'], true]);
+    });
+
+    test('a widget the catalog offers anew goes by its catalog name', async () => {
+        setup({
+            offers: {
+                [pb.UpgradeScope.WIDGETS]: () =>
+                    pb.create(pb.CheckForUpgradeResponseSchema, {
+                        upgradeId: 'wid-2',
+                        packages: { changes: [change('widget-new', undefined, '1.0.0')] },
+                    }),
+            },
+        });
+        await screen.findByText('26.05');
+
+        click('Check for widget updates');
+
+        expect(await widgets().findByText('Moon phase')).toBeTruthy();
+    });
+
+    test('a removal says what it means and counts as no update', async () => {
+        setup({
+            offers: {
+                [pb.UpgradeScope.WIDGETS]: () =>
+                    pb.create(pb.CheckForUpgradeResponseSchema, {
+                        upgradeId: 'wid-3',
+                        packages: {
+                            changes: [change('widget-ticker', '0.1.0', '0.2.0'), change('widget-old', '0.4.2')],
+                        },
+                    }),
+            },
+        });
+        await screen.findByText('26.05');
+
+        click('Check for widget updates');
+
+        await screen.findByText('1 widget update is available.');
+        expect(widgets().getByText('A removed widget leaves the Deck and the scenes it was on.')).toBeTruthy();
     });
 
     test('an update installs them, then checks again', async () => {

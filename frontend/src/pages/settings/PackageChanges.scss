@@ -35,13 +35,6 @@
     border-block-end: 1px solid $border-subtle;
 }
 
-.head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: mini-units(1);
-}
-
 .name {
     composes: heading-01 from 'styles/carbon/typography.scss';
     overflow-wrap: anywhere;

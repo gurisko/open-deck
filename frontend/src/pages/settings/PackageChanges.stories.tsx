@@ -80,5 +80,5 @@ export default {
 } satisfies Meta<typeof Component>;
 
 export function PackageChanges() {
-    return <Component label="Package changes" changes={changes} />;
+    return <Component label="Package changes" changes={changes} nameOf={name => name} />;
 }

@@ -19,26 +19,20 @@
 // the grant above.
 
 import { useIntl } from 'react-intl';
-import { Tag } from '@carbon/react';
 
 import type * as pb from '@/proto';
 import { Markdown } from '@/components';
 import css from './PackageChanges.scss';
 
-// Like kinds cluster by category, uncategorized last, ties broken by name.
-function sortPackageChanges(changes: pb.PackageChange[]): pb.PackageChange[] {
-    return changes.toSorted(
-        (a, b) => (a.category ?? '￿').localeCompare(b.category ?? '￿') || a.name.localeCompare(b.name),
-    );
-}
-
 export interface PackageChangesProps {
     label: string;
     changes: pb.PackageChange[];
+    /** The name a person knows a package by. */
+    nameOf(packageName: string): string;
 }
 
 /** The packages an update changes, each with its versions and its changelog when it has one, stacked to fit a phone. */
-export function PackageChanges({ label, changes }: PackageChangesProps) {
+export function PackageChanges({ label, changes, nameOf }: PackageChangesProps) {
     const { formatMessage } = useIntl();
 
     // A missing `from` is a fresh install and a missing `to` a removal, neither a muted "no data".
@@ -47,29 +41,34 @@ export function PackageChanges({ label, changes }: PackageChangesProps) {
 
     return (
         <ul aria-label={label} className={css.root}>
-            {sortPackageChanges(changes).map(change => (
-                <li key={change.name} className={css.item}>
-                    <div className={css.head}>
-                        <span className={css.name} children={change.name} />
-                        {change.category ? <Tag size="sm" type="cool-gray" children={change.category} /> : null}
-                    </div>
-                    <div className={css.versions}>
-                        {change.versionFrom ?? newLabel} → {change.versionTo ?? removedLabel}
-                    </div>
-                    {change.changelog ? (
-                        <details className={css.changelog}>
-                            <summary
-                                children={formatMessage({
-                                    defaultMessage: 'What’s new',
-                                    description:
-                                        'Opens the changelog of one package in the list of an update’s changes',
-                                })}
-                            />
-                            <Markdown source={change.changelog} />
-                        </details>
-                    ) : null}
-                </li>
-            ))}
+            {changes
+                // Like kinds cluster by category, uncategorized last, then by name.
+                .map(change => ({ change, name: nameOf(change.name) }))
+                .toSorted(
+                    (a, b) =>
+                        (a.change.category ?? '\uffff').localeCompare(b.change.category ?? '\uffff') ||
+                        a.name.localeCompare(b.name),
+                )
+                .map(({ change, name }) => (
+                    <li key={change.name} className={css.item}>
+                        <span className={css.name} children={name} />
+                        <div className={css.versions}>
+                            {change.versionFrom ?? newLabel} → {change.versionTo ?? removedLabel}
+                        </div>
+                        {change.changelog ? (
+                            <details className={css.changelog}>
+                                <summary
+                                    children={formatMessage({
+                                        defaultMessage: 'What’s new',
+                                        description:
+                                            'Opens the changelog of one package in the list of an update’s changes',
+                                    })}
+                                />
+                                <Markdown source={change.changelog} />
+                            </details>
+                        ) : null}
+                    </li>
+                ))}
         </ul>
     );
 }
