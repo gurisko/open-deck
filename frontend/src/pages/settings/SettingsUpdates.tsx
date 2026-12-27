@@ -196,6 +196,8 @@ function SystemSection({
         if (run.current) return;
         const controller = new AbortController();
         run.current = controller;
+        // Held from the question on, as the device takes one update at a time.
+        onRunning(true);
         const rebooting = target.firmware != null;
         const sure = await confirm({
             size: 'sm',
@@ -225,10 +227,10 @@ function SystemSection({
         });
         if (!sure) {
             run.current = null;
+            onRunning(false);
             return;
         }
         setFailure(null);
-        onRunning(true);
         // The update ends in a failure or a restart, and leaving the page in between would lose sight of it.
         const release = unloadGuard.enable();
         try {

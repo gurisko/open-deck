@@ -143,6 +143,22 @@ describe('the system updates', () => {
         expect(confirm).toHaveBeenCalledTimes(1);
     });
 
+    test('a system update awaiting its confirmation holds the widget updates back', async () => {
+        const { confirm } = setup({ offers: { [pb.UpgradeScope.SYSTEM]: systemOffer } });
+        let answer: (sure: boolean) => void = () => {};
+        confirm.mockImplementation(() => new Promise<boolean>(resolve => (answer = resolve)));
+        await screen.findByText('26.05');
+        click('Check for system updates');
+        await screen.findByText('System 26.07 is available.');
+
+        click('Update the system');
+        const check = widgets().getByRole<HTMLButtonElement>('button', { name: 'Check for widget updates' });
+        await waitFor(() => expect(check.disabled).toBe(true));
+        act(() => answer(false));
+
+        await waitFor(() => expect(check.disabled).toBe(false));
+    });
+
     test('a declined update does not start', async () => {
         const { device, confirm } = setup({ offers: { [pb.UpgradeScope.SYSTEM]: systemOffer }, answer: false });
         await screen.findByText('26.05');
