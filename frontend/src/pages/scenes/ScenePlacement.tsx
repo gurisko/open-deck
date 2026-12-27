@@ -3,7 +3,7 @@ import invariant from 'invariant';
 import { useIntl } from 'react-intl';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Code, ConnectError } from '@connectrpc/connect';
-import { TrashCan } from '@carbon/icons-react';
+import { Move, TrashCan } from '@carbon/icons-react';
 import { debounce } from 'es-toolkit';
 
 import { Button, InlineNotification, LoadError, Loading, Page, SaveBar, Section } from '@/components';
@@ -12,17 +12,15 @@ import { URLS } from '@/constants';
 import AppContext from '@/context';
 import * as fn from '@/lib/display';
 import { useLeaveGuard, useLoad } from '@/lib/react/hooks';
-import { sceneLabel, sceneWidgets, uninstalledWidgetName, widgetSizeName } from '@/lib/scenes';
+import { cellOfPosition, sceneLabel, sceneWidgets, uninstalledWidgetName, widgetSizeName } from '@/lib/scenes';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { useStore } from '@/store';
 import { usePageTitles } from '../titles';
 import { useScenePreview } from './preview';
-import { SceneGrid } from './SceneGrid';
+import { SceneGrid, SceneGridButton, SceneGridLabel } from './SceneGrid';
 import { SIZES_BESIDE_OTHERS, useSceneWrites } from './scenes';
 import { SceneMissing } from './SceneDetail';
-
-import css from './ScenePlacement.scss';
 
 interface Loaded {
     scene: pb.Scene;
@@ -306,7 +304,6 @@ function Placement({ loaded }: { loaded: Loaded }) {
         size === saved.current.size ||
         fn.getValidDropSlots(others, { id: widget.id, size, position: spot.position }).size > 0;
     const targets = fn.getValidDropSlots(others, { id: widget.id, size: spot.size, position: spot.position });
-    const cellOf = (position: pb.WidgetPosition) => ({ row: position.row + 1, column: position.col + 1 });
 
     return (
         <Page
@@ -372,32 +369,29 @@ function Placement({ loaded }: { loaded: Loaded }) {
                             key: other.id,
                             position: other.position ?? fn.pos(0, 0),
                             size: other.size,
-                            content: (
-                                <span className={css.other} children={names.get(other.config?.widgetUid ?? '') ?? ''} />
-                            ),
+                            content: <SceneGridLabel muted children={names.get(other.config?.widgetUid ?? '') ?? ''} />,
                         })),
                         {
                             key: widget.id,
                             position: spot.position,
                             size: spot.size,
                             highlighted: true,
-                            content: <span className={css.self} children={name} />,
+                            content: <SceneGridLabel children={name} />,
                         },
                     ]}
                     free={position =>
                         targets.has(fn.dropSlotKey(position.row, position.col)) ? (
-                            <button
-                                type="button"
-                                className={css.target}
+                            <SceneGridButton
                                 onClick={() => pickCell(position)}
-                                aria-label={formatMessage(
+                                label={formatMessage(
                                     {
                                         defaultMessage: 'Move {widget} to row {row}, column {column}',
                                         description:
                                             'Screen-reader name of a free space in a scene’s grid that the widget being placed fits; row and column count from 1',
                                     },
-                                    { widget: name, ...cellOf(position) },
+                                    { widget: name, ...cellOfPosition(position) },
                                 )}
+                                children={<Move size={20} aria-hidden />}
                             />
                         ) : null
                     }

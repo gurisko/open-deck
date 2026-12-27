@@ -11,7 +11,14 @@ import { URLS } from '@/constants';
 import AppContext from '@/context';
 import * as fn from '@/lib/display';
 import { useLoad } from '@/lib/react/hooks';
-import { sceneLabel, sceneWidgets, uninstalledWidgetName, widgetCell, widgetSizeName } from '@/lib/scenes';
+import {
+    cellOfPosition,
+    sceneLabel,
+    sceneWidgets,
+    uninstalledWidgetName,
+    widgetCell,
+    widgetSizeName,
+} from '@/lib/scenes';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { useStore } from '@/store';
@@ -19,10 +26,8 @@ import { usePageTitles } from '../titles';
 import { WidgetPicture } from '../widgets/WidgetPicture';
 import { CapacityWarning } from './CapacityWarning';
 import { useScenePreview } from './preview';
-import { SceneGrid } from './SceneGrid';
+import { SceneGrid, SceneGridLabel, SceneGridLink } from './SceneGrid';
 import { atCapacity, type Running, useSceneWrites } from './scenes';
-
-import css from './SceneDetail.scss';
 
 interface Loaded {
     scene: pb.Scene;
@@ -302,7 +307,6 @@ function Layout({ scene, running, sceneName, widgetName }: LayoutProps) {
     const widgets = sceneWidgets(scene);
     const nameOf = (widget: pb.Widget) =>
         widgetName(widget.config?.widgetUid ?? '') ?? uninstalledWidgetName(formatMessage);
-    const cellOf = (position: pb.WidgetPosition) => ({ row: position.row + 1, column: position.col + 1 });
 
     return (
         <>
@@ -334,33 +338,31 @@ function Layout({ scene, running, sceneName, widgetName }: LayoutProps) {
                         position: widget.position ?? fn.pos(0, 0),
                         size: widget.size,
                         content: (
-                            <Link
+                            <SceneGridLink
                                 to={URLS.pages.widgets.instance(widget.config?.widgetUid ?? '', widget.id)}
-                                className={css.widget}
-                                aria-label={formatMessage(
+                                label={formatMessage(
                                     {
                                         defaultMessage: '{widget} settings, row {row}, column {column}',
                                         description:
                                             'Screen-reader name of a widget in the grid of a scene, opening its settings; row and column count from 1',
                                     },
-                                    { widget: nameOf(widget), ...cellOf(widget.position ?? fn.pos(0, 0)) },
+                                    { widget: nameOf(widget), ...cellOfPosition(widget.position ?? fn.pos(0, 0)) },
                                 )}
-                                children={<span className={css.name} children={nameOf(widget)} />}
+                                children={<SceneGridLabel children={nameOf(widget)} />}
                             />
                         ),
                     }))}
                     free={position =>
                         full ? null : (
-                            <Link
-                                to={URLS.pages.scenes.add(scene.id, cellOf(position))}
-                                className={css.add}
-                                aria-label={formatMessage(
+                            <SceneGridLink
+                                to={URLS.pages.scenes.add(scene.id, cellOfPosition(position))}
+                                label={formatMessage(
                                     {
                                         defaultMessage: 'Add a widget at row {row}, column {column}',
                                         description:
                                             'Screen-reader name of a free space in the grid of a scene; row and column count from 1',
                                     },
-                                    cellOf(position),
+                                    cellOfPosition(position),
                                 )}
                                 children={<Add size={20} aria-hidden />}
                             />

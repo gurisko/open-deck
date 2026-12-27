@@ -2,7 +2,7 @@ import { describe, expect, test } from '@rstest/core';
 
 import { intlFor } from '@/lib/intl';
 import * as pb from '@/proto';
-import { sceneLabel, widgetCell } from './scenes';
+import { cellOfPosition, sceneLabel, widgetCell } from './scenes';
 
 const { formatMessage } = intlFor({ tag: 'en' });
 const NAMES = new Map([
@@ -51,5 +51,11 @@ describe('widgetCell', () => {
         const scene = fullscreen('clock');
 
         expect(widgetCell(scene, widget('clock'))).toBeNull();
+    });
+});
+
+describe('cellOfPosition', () => {
+    test('counts the row and column from 1, as the page shows them', () => {
+        expect(cellOfPosition(pb.create(pb.WidgetPositionSchema, { row: 1, col: 3 }))).toEqual({ row: 2, column: 4 });
     });
 });

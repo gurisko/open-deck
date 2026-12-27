@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import cn from 'clsx';
 
 import * as fn from '@/lib/display';
@@ -67,4 +68,33 @@ export function SceneGrid({ label, screen, areas, free }: SceneGridProps) {
             })}
         </div>
     );
+}
+
+interface CellContentProps {
+    // The cell's name for screen readers, which the drawn content may not spell out.
+    label: string;
+    children?: ReactNode;
+}
+
+/** A grid cell leading to a page, the whole cell its tap target. */
+export function SceneGridLink({ to, label, children }: CellContentProps & { to: string }) {
+    return <Link to={to} className={cn(css.content, css.action)} aria-label={label} children={children} />;
+}
+
+/** A grid cell doing something in place, the whole cell its tap target. */
+export function SceneGridButton({ onClick, label, children }: CellContentProps & { onClick(): void }) {
+    return (
+        <button
+            type="button"
+            className={cn(css.content, css.action)}
+            onClick={onClick}
+            aria-label={label}
+            children={children}
+        />
+    );
+}
+
+/** A widget's name drawn in its cell; `muted` for one the page is not about. */
+export function SceneGridLabel({ children, muted }: { children: ReactNode; muted?: boolean }) {
+    return <span className={cn(css.content, css.name, muted && css.muted)} children={children} />;
 }

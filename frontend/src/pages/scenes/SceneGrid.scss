@@ -1,6 +1,6 @@
 @use 'styles/carbon' as *;
+@use '@carbon/react/scss/utilities/focus-outline' as *;
 
-// The frame stands for the device screen, so it keeps the screen's black.
 .root {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -28,4 +28,41 @@
 .highlighted {
     outline: mini-units(0.25) solid $interactive;
     outline-offset: calc(-1 * #{mini-units(0.25)});
+}
+
+.content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    padding: mini-units(0.5);
+    color: $icon-secondary;
+}
+
+.action {
+    background: none;
+    border: 0;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+        background-color: $layer-accent-hover;
+    }
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}
+
+.name {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+    overflow: hidden;
+    color: $text-primary;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.muted {
+    color: $text-secondary;
 }

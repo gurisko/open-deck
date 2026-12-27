@@ -50,10 +50,17 @@ export function uninstalledWidgetName(formatMessage: IntlShape['formatMessage'])
     });
 }
 
+export type Cell = { row: number; column: number };
+
+/** A grid position as the page shows it, counted from 1. */
+export function cellOfPosition(position: pb.WidgetPosition): Cell {
+    return { row: position.row + 1, column: position.col + 1 };
+}
+
 /** Where `widget` sits among the others on `scene`, counted from 1; `null` when it fills the scene alone. */
-export function widgetCell(scene: pb.Scene, widget: pb.Widget): null | { row: number; column: number } {
+export function widgetCell(scene: pb.Scene, widget: pb.Widget): null | Cell {
     if (scene.kind.case !== 'combined') return null;
-    return { row: (widget.position?.row ?? 0) + 1, column: (widget.position?.col ?? 0) + 1 };
+    return cellOfPosition(widget.position ?? pb.create(pb.WidgetPositionSchema));
 }
 
 /** What a widget of `size` is called where its size is picked or shown. */
