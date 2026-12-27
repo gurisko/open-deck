@@ -10,6 +10,7 @@ import {
     Dropdown,
     Empty,
     LinkRow,
+    LinkRowControl,
     LoadError,
     Loading,
     OverflowMenu,
@@ -260,7 +261,7 @@ function SceneRow({ item, index, state, rootProps, dragHandleProps, ...row }: Sc
             }
             end={
                 <>
-                    <div className={css.control}>
+                    <LinkRowControl>
                         <Toggle
                             id={`scene-shown-${item.id}`}
                             size="sm"
@@ -276,7 +277,7 @@ function SceneRow({ item, index, state, rootProps, dragHandleProps, ...row }: Sc
                             toggled={item.enabled}
                             onToggle={onShow}
                         />
-                    </div>
+                    </LinkRowControl>
                     <OverflowMenu
                         size="lg"
                         flipped

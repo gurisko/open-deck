@@ -20,7 +20,7 @@
     align-items: center;
     justify-content: center;
     align-self: stretch;
-    inline-size: mini-units(5.5);
+    inline-size: mini-units(6);
     color: $icon-secondary;
     cursor: grab;
     touch-action: none;
@@ -28,9 +28,4 @@
     &:focus-visible {
         @include focus-outline('outline');
     }
-}
-
-.control {
-    flex: none;
-    padding-inline: mini-units(1);
 }

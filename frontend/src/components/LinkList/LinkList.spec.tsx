@@ -68,7 +68,7 @@ describe('LinkList', () => {
 
     test('a row may carry a control after its link, outside it', () => {
         const list = renderList([
-            { to: '/alarms/a1', label: '07:00', control: <button type="button" aria-pressed="true" children="On" /> },
+            { to: '/alarms/a1', label: '07:00', end: <button type="button" aria-pressed="true" children="On" /> },
         ]);
 
         const item = list.getByRole('listitem');

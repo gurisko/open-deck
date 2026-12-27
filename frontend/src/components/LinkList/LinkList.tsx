@@ -20,8 +20,9 @@ export interface LinkListItem {
     external?: boolean;
     // A second page the row leads to, as a link at its end.
     secondary?: { to: string; label: string };
-    // A control after the link, outside it, such as a switch.
-    control?: ReactNode;
+    // Controls beside the link, outside it, such as a drag handle before and a switch after.
+    start?: ReactNode;
+    end?: ReactNode;
 }
 
 export interface LinkListProps {
@@ -30,44 +31,48 @@ export interface LinkListProps {
     className?: string;
 }
 
-export interface LinkRowProps extends Omit<LinkListItem, 'id' | 'secondary' | 'control'> {
-    // Controls beside the link, outside it, such as a drag handle before and a switch after.
-    start?: ReactNode;
-    end?: ReactNode;
+export interface LinkRowProps extends Omit<LinkListItem, 'id'> {
     className?: string;
     ref?: Ref<HTMLDivElement>;
     style?: CSSProperties;
 }
 
 /** One LinkList row, for a list that renders its own items, such as a sortable one. */
-export function LinkRow({ start, end, className, ref, style, ...link }: LinkRowProps) {
+export function LinkRow({ start, end, secondary, className, ref, style, ...link }: LinkRowProps) {
     return (
         <div role="listitem" ref={ref} style={style} className={cn(css.item, className)}>
             {start}
             <Row {...link} />
+            {secondary ? <Link to={secondary.to} className={css.secondary} children={secondary.label} /> : null}
             {end}
         </div>
     );
 }
 
+/** A control in a row's `end`, such as a switch, inset from the row's edge. */
+export function LinkRowControl({ children }: { children: ReactNode }) {
+    return <div className={css.control} children={children} />;
+}
+
 /** A list of full-width link rows, each leading to a page of its own. */
 export function LinkList({ label, items, className }: LinkListProps) {
     return (
-        <ul className={cn(css.root, className)} aria-label={label}>
-            {items.map(item => (
-                <li key={item.id ?? item.to} className={css.item}>
-                    <Row {...item} />
-                    {item.secondary ? (
-                        <Link to={item.secondary.to} className={css.secondary} children={item.secondary.label} />
-                    ) : null}
-                    {item.control ? <div className={css.control} children={item.control} /> : null}
-                </li>
+        <div role="list" aria-label={label} className={cn(css.root, className)}>
+            {items.map(({ id, ...item }) => (
+                <LinkRow key={id ?? item.to} {...item} />
             ))}
-        </ul>
+        </div>
     );
 }
 
-function Row({ to, label, description, icon: Icon, media, external }: Omit<LinkListItem, 'id' | 'control'>) {
+function Row({
+    to,
+    label,
+    description,
+    icon: Icon,
+    media,
+    external,
+}: Omit<LinkListItem, 'id' | 'secondary' | 'start' | 'end'>) {
     const descriptionId = useId();
     const a11y = { 'aria-label': label, 'aria-describedby': description ? descriptionId : undefined };
     const content = (

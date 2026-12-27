@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Add, Alarm } from '@carbon/icons-react';
 
-import { Button, Empty, LinkList, LoadError, Loading, Page, Toggle } from '@/components';
+import { Button, Empty, LinkList, LinkRowControl, LoadError, Loading, Page, Toggle } from '@/components';
 import { URLS } from '@/constants';
 import { useLoad } from '@/lib/react/hooks';
 import { timeOfDayLabel } from '@/lib/time';
@@ -122,22 +122,24 @@ function Alarms({ loaded }: { loaded: pb.Alarm[] }) {
                     label: time,
                     description: [repeat, alarm.name, alarm.sound?.name].filter(Boolean).join(' · '),
                     icon: Alarm,
-                    control: (
-                        <Toggle
-                            id={`alarm-on-${alarm.id}`}
-                            size="sm"
-                            hideLabel
-                            labelText={formatMessage(
-                                {
-                                    defaultMessage: 'Alarm at {time}',
-                                    description:
-                                        "Screen-reader name of an alarm's on/off switch in the alarm list; time is the alarm's time, such as 10:15 PM",
-                                },
-                                { time },
-                            )}
-                            toggled={alarm.enabled}
-                            onToggle={enabled => void turn(alarm.id, enabled)}
-                        />
+                    end: (
+                        <LinkRowControl>
+                            <Toggle
+                                id={`alarm-on-${alarm.id}`}
+                                size="sm"
+                                hideLabel
+                                labelText={formatMessage(
+                                    {
+                                        defaultMessage: 'Alarm at {time}',
+                                        description:
+                                            "Screen-reader name of an alarm's on/off switch in the alarm list; time is the alarm's time, such as 10:15 PM",
+                                    },
+                                    { time },
+                                )}
+                                toggled={alarm.enabled}
+                                onToggle={enabled => void turn(alarm.id, enabled)}
+                            />
+                        </LinkRowControl>
                     ),
                 };
             })}
