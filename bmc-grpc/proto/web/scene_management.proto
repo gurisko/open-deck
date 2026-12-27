@@ -56,6 +56,8 @@ message GetScenesResponse {
   // The scene on the display now, a previewed one included.
   // Absent while the display shows no scene.
   optional string active_scene_id = 4;
+  // The active scene is a preview, shown alone: the scenes do not cycle while it lasts.
+  bool previewing = 5;
 }
 
 message AddFullscreenSceneRequest {

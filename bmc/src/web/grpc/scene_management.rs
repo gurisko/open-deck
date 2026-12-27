@@ -1072,6 +1072,7 @@ impl GrpcSceneManagementService for SceneManagementService {
         _request: ServiceRequest<'_, Empty>,
     ) -> ServiceResult<web::GetScenesResponse> {
         let active_scene_id = self.scenes.active_scene().map(|id| id.to_string());
+        let previewing = self.scenes.previewing().await;
         let response = self
             .scenes
             .read_scenes(|scenes, accounts, running| {
@@ -1085,6 +1086,7 @@ impl GrpcSceneManagementService for SceneManagementService {
                     running_widget_count,
                     max_running_widget_count,
                     active_scene_id,
+                    previewing,
                 }
             })
             .await;
@@ -5465,6 +5467,30 @@ mod tests {
             .body;
 
         assert_eq!(response.active_scene_id, Some(fixture.scene_id.to_string()));
+        fixture.coordinator.shutdown_widget_manager().await;
+    }
+
+    #[tokio::test]
+    async fn scene_list_says_while_a_preview_holds_the_display() {
+        let fixture = preview_lifecycle_fixture(false, true).await;
+        let stream = start_preview(&fixture).await;
+
+        let response = get_scenes(&fixture.service)
+            .await
+            .expect("BUG: get scenes must succeed")
+            .body;
+
+        assert!(response.previewing, "a held preview stops the cycling");
+        drop(stream);
+        wait_for_preview_clear(&fixture.service).await;
+        let response = get_scenes(&fixture.service)
+            .await
+            .expect("BUG: get scenes must succeed")
+            .body;
+        assert!(
+            !response.previewing,
+            "the cycling resumes once the preview ends"
+        );
         fixture.coordinator.shutdown_widget_manager().await;
     }
 

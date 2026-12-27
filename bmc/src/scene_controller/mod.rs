@@ -555,6 +555,11 @@ impl SceneController {
             .map(|active| active.scene_id)
     }
 
+    /// Whether a preview holds the display, which then shows that scene alone.
+    pub(crate) async fn previewing(&self) -> bool {
+        self.preview.lock().await.is_some()
+    }
+
     /// How the scenes cycle.
     pub(crate) async fn scene_cycling(&self) -> SceneCycling {
         self.config.read().await.scene_cycling().clone()

@@ -13516,6 +13516,10 @@ pub struct GetScenesResponse {
     ///
     /// Field 4: `active_scene_id`
     pub active_scene_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// The active scene is a preview, shown alone: the scenes do not cycle while it lasts.
+    ///
+    /// Field 5: `previewing`
+    pub previewing: bool,
 }
 impl ::core::fmt::Debug for GetScenesResponse {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
@@ -13524,6 +13528,7 @@ impl ::core::fmt::Debug for GetScenesResponse {
             .field("running_widget_count", &self.running_widget_count)
             .field("max_running_widget_count", &self.max_running_widget_count)
             .field("active_scene_id", &self.active_scene_id)
+            .field("previewing", &self.previewing)
             .finish()
     }
 }
@@ -13589,6 +13594,9 @@ impl ::buffa::Message for GetScenesResponse {
         if let Some(ref v) = self.active_scene_id {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if self.previewing {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         ::buffa::saturate_size(size)
     }
     fn write_to(
@@ -13614,6 +13622,9 @@ impl ::buffa::Message for GetScenesResponse {
         }
         if let Some(ref v) = self.active_scene_id {
             ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if self.previewing {
+            ::buffa::types::put_bool_field(5u32, self.previewing, buf);
         }
     }
     fn merge_field(
@@ -13665,6 +13676,13 @@ impl ::buffa::Message for GetScenesResponse {
                     buf,
                 )?;
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.previewing = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, buf, ctx.depth())?;
             }
@@ -13676,6 +13694,7 @@ impl ::buffa::Message for GetScenesResponse {
         self.running_widget_count = 0u32;
         self.max_running_widget_count = 0u32;
         self.active_scene_id = ::core::option::Option::None;
+        self.previewing = false;
     }
 }
 #[derive(Clone, PartialEq, Default)]
@@ -45619,6 +45638,10 @@ pub mod __buffa {
             ///
             /// Field 4: `active_scene_id`
             pub active_scene_id: ::core::option::Option<&'a str>,
+            /// The active scene is a preview, shown alone: the scenes do not cycle while it lasts.
+            ///
+            /// Field 5: `previewing`
+            pub previewing: bool,
         }
         impl<'a> ::buffa::MessageView<'a> for GetScenesResponseView<'a> {
             type Owned = super::super::GetScenesResponse;
@@ -45683,6 +45706,13 @@ pub mod __buffa {
                             ::buffa::types::borrow_str(&mut cur)?,
                         );
                     }
+                    5u32 => {
+                        ::buffa::encoding::check_wire_type(
+                            tag,
+                            ::buffa::encoding::WireType::Varint,
+                        )?;
+                        view.previewing = ::buffa::types::decode_bool(&mut cur)?;
+                    }
                     1u32 => {
                         ::buffa::encoding::check_wire_type(
                             tag,
@@ -45737,6 +45767,7 @@ pub mod __buffa {
                     running_widget_count: self.running_widget_count,
                     max_running_widget_count: self.max_running_widget_count,
                     active_scene_id: self.active_scene_id.map(|s| s.to_string()),
+                    previewing: self.previewing,
                     ..::core::default::Default::default()
                 })
             }
@@ -45772,6 +45803,9 @@ pub mod __buffa {
                 if let Some(ref v) = self.active_scene_id {
                     size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
                 }
+                if self.previewing {
+                    size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+                }
                 ::buffa::saturate_size(size)
             }
             #[allow(clippy::needless_borrow)]
@@ -45806,6 +45840,9 @@ pub mod __buffa {
                 }
                 if let Some(ref v) = self.active_scene_id {
                     ::buffa::types::put_string_field(4u32, v, buf);
+                }
+                if self.previewing {
+                    ::buffa::types::put_bool_field(5u32, self.previewing, buf);
                 }
             }
         }
@@ -45931,6 +45968,13 @@ pub mod __buffa {
             #[must_use]
             pub fn active_scene_id(&self) -> ::core::option::Option<&'_ str> {
                 self.0.reborrow().active_scene_id
+            }
+            /// The active scene is a preview, shown alone: the scenes do not cycle while it lasts.
+            ///
+            /// Field 5: `previewing`
+            #[must_use]
+            pub fn previewing(&self) -> bool {
+                self.0.reborrow().previewing
             }
         }
         impl ::core::convert::From<::buffa::OwnedView<GetScenesResponseView<'static>>>
