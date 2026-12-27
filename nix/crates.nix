@@ -89,6 +89,10 @@ wasmWidgetCrates // {
     path = "bmc-wasm-host";
     packageName = "bmc-wasm-host";
   };
+  weather-migrate-params = defineCrate {
+    path = "migrators/weather";
+    packageName = "weather-migrate-params";
+  };
   wasm-test-runner = defineCrate {
     path = "bmc-wasm-test-runner";
     packageName = "bmc-wasm-test-runner";

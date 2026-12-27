@@ -450,6 +450,50 @@ fn an_overlay_value_that_cannot_convert_is_rejected_at_its_key() {
     );
 }
 
+/// A manifest whose required `location` defaults to "", as a new instance is seeded with it.
+fn manifest_with_empty_required_location() -> Manifest {
+    let mut manifest = manifest();
+    manifest
+        .params
+        .insert(param_key("location"), string_param(""));
+    manifest
+}
+
+#[test]
+fn a_stored_empty_default_merges_as_the_seeded_value_it_is() {
+    let manifest = manifest_with_empty_required_location();
+    let stored = BTreeMap::from([(param_key("location"), ParamValue::String(String::new()))]);
+
+    let merged = merge_overlay(&manifest, &stored, &serde_json::Map::new())
+        .expect("a value a new instance is seeded with loads");
+
+    assert_eq!(
+        merged[&param_key("location")],
+        ParamValue::String(String::new())
+    );
+}
+
+#[test]
+fn an_overlay_writing_an_empty_required_string_is_refused() {
+    let manifest = manifest_with_empty_required_location();
+    let overlay = json!({"location": ""});
+    let overlay = overlay.as_object().expect("BUG: an object literal");
+
+    let Err(MigrationFailure::Rejected(violations)) =
+        merge_overlay(&manifest, &BTreeMap::new(), overlay)
+    else {
+        panic!("a migrator saving no value must be refused");
+    };
+
+    assert_eq!(
+        violations,
+        [Violation {
+            path: r#"["location"]"#.to_owned(),
+            kind: ViolationKind::Required,
+        }]
+    );
+}
+
 #[test]
 fn merge_keeps_declared_stored_keys_under_the_overlay() {
     let manifest = manifest();

@@ -150,10 +150,6 @@ fn migration_fallbacks_match_the_shipped_manifests() {
         expected.clock_font
     );
     assert_eq!(
-        string_default(&weather, "location"),
-        expected.weather_location
-    );
-    assert_eq!(
         string_default(&weather, "time_zone"),
         expected.weather_time_zone
     );

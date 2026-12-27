@@ -298,6 +298,8 @@ async fn read_capped(
 
 /// Stored params minus keys the manifest no longer declares, the overlay
 /// on top, validated with defaults filling what is still missing.
+/// A stored value equal to its param's default is left to that filling, the one path defaults take:
+/// a new instance is seeded with a required string's empty default, which no edit could save.
 pub(crate) fn merge_overlay(
     manifest: &Manifest,
     stored: &BTreeMap<ParamKey, ParamValue>,
@@ -305,7 +307,11 @@ pub(crate) fn merge_overlay(
 ) -> Result<BTreeMap<ParamKey, ParamValue>, MigrationFailure> {
     let mut values: BTreeMap<String, Result<ParamValue, UnreadableValue>> = stored
         .iter()
-        .filter(|(key, _)| manifest.params.contains_key(key.as_str()))
+        .filter(|(key, value)| {
+            manifest.params.get(key.as_str()).is_some_and(|definition| {
+                ParamValue::from_param_kind_default(&definition.kind) != **value
+            })
+        })
         .map(|(key, value)| (key.as_str().to_owned(), Ok(value.clone())))
         .collect();
     for (key, value) in overlay {

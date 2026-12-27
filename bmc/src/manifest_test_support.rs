@@ -61,7 +61,6 @@ pub fn widget_uids() -> [(&'static str, Uuid); 2] {
 #[derive(Debug)]
 pub struct MigrationManifestExpectations {
     pub clock_font: &'static str,
-    pub weather_location: &'static str,
     pub weather_time_zone: &'static str,
     pub translated_font_styles: [&'static str; 3],
 }
