@@ -41,6 +41,14 @@ describe('sceneLabel', () => {
         );
     });
 
+    test('two widgets of the same name are counted apart', () => {
+        const twin = (uid: string) => (uid === 'clock2' ? 'Clock' : name(uid));
+
+        expect(sceneLabel(combined([widget('clock'), widget('clock2', 0, 1)]), twin, formatMessage)).toBe(
+            'Clock · Clock',
+        );
+    });
+
     test('a scene without widgets says it is empty', () => {
         expect(sceneLabel(combined([]), name, formatMessage)).toBe('Empty scene');
     });

@@ -30,10 +30,12 @@ export function sceneLabel(
     widgetName: (uid: string) => string | undefined,
     formatMessage: IntlShape['formatMessage'],
 ): string {
-    const counts = new Map<string, number>();
+    // Keyed by uid, as two widgets may share a name.
+    const counts = new Map<string, { name: string; count: number }>();
     for (const widget of sceneWidgets(scene)) {
-        const name = widgetName(widget.config?.widgetUid ?? '') ?? uninstalledWidgetName(formatMessage);
-        counts.set(name, (counts.get(name) ?? 0) + 1);
+        const uid = widget.config?.widgetUid ?? '';
+        const name = widgetName(uid) ?? uninstalledWidgetName(formatMessage);
+        counts.set(uid, { name, count: (counts.get(uid)?.count ?? 0) + 1 });
     }
     if (!counts.size) {
         return formatMessage({
@@ -41,8 +43,8 @@ export function sceneLabel(
             description: 'Name of a scene, a screen the Deck cycles through, that shows no widget yet',
         });
     }
-    return [...counts]
-        .map(([widget, count]) =>
+    return [...counts.values()]
+        .map(({ name: widget, count }) =>
             count === 1
                 ? widget
                 : formatMessage(
