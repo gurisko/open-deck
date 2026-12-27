@@ -126,6 +126,7 @@ export function BoundDropdown<T>(props: BoundDropdownProps<T>) {
 
     return (
         <Dropdown<T>
+            size="lg"
             id={id}
             autoAlign
             // className={css.dropdown}

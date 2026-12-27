@@ -102,6 +102,7 @@ export function BoundComboBox<T extends string | number>(props: BoundComboBoxPro
         return (
             <Select
                 id={id}
+                size="lg"
                 labelText={labelText}
                 hideLabel={hideLabel}
                 helperText={helperText}
@@ -126,6 +127,7 @@ export function BoundComboBox<T extends string | number>(props: BoundComboBoxPro
             // parent entity and it should be nullified by the new one.
             key={`${id}-${value}`}
             autoAlign
+            size="lg"
             className={css.comboBox}
             onChange={x => {
                 const v = x.selectedItem?.value;
@@ -166,7 +168,9 @@ export function BoundRadioGroup<T extends string | number>(props: BoundRadioGrou
             // would then outlive the switch to another widget.
             valueSelected={value ?? ''}
             legendText={hideLabel ? <span className="cds--visually-hidden" children={labelText} /> : labelText}
-            children={items.map(x => <RadioButton key={x.value} value={x.value} labelText={x.label} />)}
+            children={items.map(x => (
+                <RadioButton key={x.value} value={x.value} labelText={x.label} className={css.radio} />
+            ))}
             onChange={v => onChange?.(v as T)}
             invalid={!!error}
             invalidText={error}

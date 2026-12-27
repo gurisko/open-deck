@@ -39,6 +39,12 @@
     }
 }
 
+// A tap target on a phone: Carbon draws the label only as tall as its text.
+.radio :global(.cds--radio-button__label) {
+    min-block-size: mini-units(5.5);
+    align-items: center;
+}
+
 .comboBox {
     input {
         // With the clear button and the error icon hidden below,
