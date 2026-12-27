@@ -4,6 +4,7 @@ import { Renew, Restart, Upgrade } from '@carbon/icons-react';
 
 import {
     Button,
+    Disclosure,
     Facts,
     InlineLoading,
     InlineNotification,
@@ -371,13 +372,12 @@ function SystemSection({
                     },
                 ]}
             />
-            <details className={css.details}>
-                <summary
-                    children={formatMessage({
-                        defaultMessage: 'Build details',
-                        description: 'Opens the full build ids of the Deck’s system, below its version',
-                    })}
-                />
+            <Disclosure
+                summary={formatMessage({
+                    defaultMessage: 'Build details',
+                    description: 'Opens the full build ids of the Deck’s system, below its version',
+                })}
+            >
                 <Facts
                     items={[
                         {
@@ -396,7 +396,7 @@ function SystemSection({
                         },
                     ]}
                 />
-            </details>
+            </Disclosure>
             {failure ? <InlineNotification kind="error" lowContrast stretch hideCloseButton title={failure} /> : null}
             <CheckState
                 check={check}
@@ -480,19 +480,18 @@ function ReleaseNotes({ offer }: { offer: pb.CheckForUpgradeResponse }) {
         <>
             {note(primary)}
             {earlier.length ? (
-                <details className={css.details}>
-                    <summary
-                        children={formatMessage(
-                            {
-                                defaultMessage:
-                                    '{count, plural, one {{count} earlier release} other {{count} earlier releases}}',
-                                description: 'Opens the notes of the releases before the offered system update',
-                            },
-                            { count: earlier.length },
-                        )}
-                    />
+                <Disclosure
+                    summary={formatMessage(
+                        {
+                            defaultMessage:
+                                '{count, plural, one {{count} earlier release} other {{count} earlier releases}}',
+                            description: 'Opens the notes of the releases before the offered system update',
+                        },
+                        { count: earlier.length },
+                    )}
+                >
                     {earlier.map(note)}
-                </details>
+                </Disclosure>
             ) : null}
         </>
     );
@@ -803,9 +802,18 @@ function AutomaticSection() {
                         description: 'Switch: the Deck installs system updates as they come out',
                     })}
                     toggled={automatic.enabled}
-                    // On is final here: only a developer turns it off, on the device itself.
-                    disabled={automatic.enabled || automatic.saving}
+                    readOnly={automatic.enabled}
+                    aria-readonly={automatic.enabled}
+                    disabled={automatic.saving}
                     onToggle={on => on && void enable()}
+                />
+            ) : null}
+            {automatic.state === 'known' && automatic.enabled ? (
+                <p
+                    children={formatMessage({
+                        defaultMessage: 'Only a developer can turn them off again.',
+                        description: 'Under the automatic updates switch when it is on, which this page cannot undo',
+                    })}
                 />
             ) : null}
             {automatic.state === 'loading' ? <InlineLoading status="active" /> : null}

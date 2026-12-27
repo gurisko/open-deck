@@ -373,12 +373,21 @@ describe('the automatic updates', () => {
         expect(await toggle()).toBeTruthy();
     });
 
-    test('that are on cannot be switched off', async () => {
-        setup({ automatic: () => true });
-
+    // Read-only rather than disabled, so the state stays legible.
+    test('that are on cannot be switched off, and say who can', async () => {
+        let turnedOn = 0;
+        setup({ automatic: () => true, setAutomatic: () => (turnedOn += 1) });
         const on = await toggle();
 
-        expect([on.getAttribute('aria-checked'), on.disabled]).toEqual(['true', true]);
+        fireEvent.click(on);
+
+        expect([on.getAttribute('aria-checked'), on.getAttribute('aria-readonly'), on.disabled, turnedOn]).toEqual([
+            'true',
+            'true',
+            false,
+            0,
+        ]);
+        expect(screen.getByText('Only a developer can turn them off again.')).toBeTruthy();
     });
 
     test('that are off can be switched back on', async () => {

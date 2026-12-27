@@ -19,7 +19,6 @@
 // the grant above.
 
 @use 'styles/carbon' as *;
-@use '@carbon/react/scss/utilities/focus-outline' as *;
 
 .root {
     display: flex;
@@ -52,18 +51,6 @@
 
 .changelog {
     composes: body-short-01 from 'styles/carbon/typography.scss';
-
-    summary {
-        display: flex;
-        align-items: center;
-        min-block-size: mini-units(5.5);
-        color: $link-primary;
-        cursor: pointer;
-
-        &:focus-visible {
-            @include focus-outline('outline');
-        }
-    }
 
     ul {
         padding-inline-start: mini-units(2);

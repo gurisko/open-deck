@@ -21,7 +21,7 @@
 import { useIntl } from 'react-intl';
 
 import type * as pb from '@/proto';
-import { Markdown } from '@/components';
+import { Disclosure, Markdown } from '@/components';
 import css from './PackageChanges.scss';
 
 export interface PackageChangesProps {
@@ -56,16 +56,16 @@ export function PackageChanges({ label, changes, nameOf }: PackageChangesProps) 
                             {change.versionFrom ?? newLabel} → {change.versionTo ?? removedLabel}
                         </div>
                         {change.changelog ? (
-                            <details className={css.changelog}>
-                                <summary
-                                    children={formatMessage({
-                                        defaultMessage: 'What’s new',
-                                        description:
-                                            'Opens the changelog of one package in the list of an update’s changes',
-                                    })}
-                                />
+                            <Disclosure
+                                className={css.changelog}
+                                summary={formatMessage({
+                                    defaultMessage: 'What’s new',
+                                    description:
+                                        'Opens the changelog of one package in the list of an update’s changes',
+                                })}
+                            >
                                 <Markdown source={change.changelog} />
-                            </details>
+                            </Disclosure>
                         ) : null}
                     </li>
                 ))}

@@ -28,6 +28,7 @@ export * from './Checkbox';
 export * from './ComboBox';
 export * from './CopyButton';
 export * from './Dropdown';
+export * from './Disclosure';
 export * from './Empty';
 export * from './Facts';
 export * from './FileUploader';
