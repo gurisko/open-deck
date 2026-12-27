@@ -232,7 +232,8 @@ test('keeps the scene on the device screen while open', async () => {
     const device = setup({ scene: fullscreenScene('s1', placedWidget('w1', CLOCK_UID)) });
     renderAt('/scenes/s1', routes);
     await screen.findByRole('heading', { level: 1, name: 'Clock' });
-    expect(device.previews).toBe(1);
+    // The stream opens from an effect and reaches the device a few ticks after the page draws.
+    await waitFor(() => expect(device.previews).toBe(1));
 });
 
 test('names no page to go back to until the scene is known', async () => {

@@ -166,7 +166,8 @@ describe('WidgetInstance', () => {
         const { device } = setup();
 
         expect((await countInput()).value).toBe('7');
-        expect(device.previews).toBe(1);
+        // The stream opens from an effect and reaches the device a few ticks after the form draws.
+        await waitFor(() => expect(device.previews).toBe(1));
     });
 
     test('a change shows on the device while the page is open', async () => {
