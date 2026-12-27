@@ -81,12 +81,12 @@ export const routes: RouteObject[] = [
                     { path: 'settings/accounts/:id', Component: PageSettingsAccount },
                     { path: 'settings/updates', Component: PageSettingsUpdates },
                     { path: 'settings/device', Component: PageSettingsDevice },
+
+                    { id: 'not-found', path: '*', Component: PageNotFound },
                 ],
             },
         ],
     },
 
     ...legacyRedirects,
-
-    { id: 'not-found', path: '*', Component: PageNotFound },
 ];

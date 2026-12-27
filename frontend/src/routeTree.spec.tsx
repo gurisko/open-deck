@@ -122,9 +122,19 @@ describe('route tree', () => {
     });
 
     test('a path that is not found says so in its heading', async () => {
+        await signIn();
+
         renderAt('/nowhere');
 
-        expect(await screen.findByRole('heading', { level: 1, name: /couldn't find the page/ })).toBeTruthy();
+        expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeTruthy();
+    });
+
+    test('a path that is not found keeps the app’s navigation', async () => {
+        await signIn();
+
+        renderAt('/nowhere');
+
+        expect(await screen.findByRole('navigation', { name: 'Main' })).toBeTruthy();
     });
 
     test('the first setup keeps its own page outside the app', () => {

@@ -501,10 +501,6 @@
     "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ]",
     "description": "Link on the page of a widget that is not installed, to the widget catalog"
   },
-  "8KdPmeHGkx": {
-    "source": "We couldn't find the page or file you're looking for.",
-    "translation": "[Ẇḗḗ ƈǿǿŭŭŀḓƞ'ŧ ƒīƞḓ ŧħḗḗ ƥȧȧɠḗḗ ǿǿř ƒīŀḗḗ ẏǿǿŭŭ'řḗḗ ŀǿǿǿǿķīƞɠ ƒǿǿř.]"
-  },
   "8RGJoLxN9R": {
     "source": "Size",
     "translation": "[Şīẑḗḗ]",
@@ -792,6 +788,11 @@
     "translation": "[Şƞǿǿǿǿẑḗḗ]",
     "description": "Heading above whether and how an alarm can be snoozed, put off for a few minutes"
   },
+  "EYY1msTTho": {
+    "source": "Go to the home page",
+    "translation": "[Ɠǿǿ ŧǿǿ ŧħḗḗ ħǿǿḿḗḗ ƥȧȧɠḗḗ]",
+    "description": "Button on the page shown for an unknown address, leading to the home page"
+  },
   "EiR1CVM/OB": {
     "source": "Large",
     "translation": "[Ŀȧȧřɠḗḗ]",
@@ -821,6 +822,11 @@
     "source": "{widget} is not installed",
     "translation": "[{widget} īş ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ]",
     "description": "Notice on a scene showing a widget the Deck does not have; widget is its name in the catalog, like “Weather”"
+  },
+  "Ewzvx+Gy9O": {
+    "source": "We couldn’t find the page or file you’re looking for.",
+    "translation": "[Ẇḗḗ ƈǿǿŭŭŀḓƞ’ŧ ƒīƞḓ ŧħḗḗ ƥȧȧɠḗḗ ǿǿř ƒīŀḗḗ ẏǿǿŭŭ’řḗḗ ŀǿǿǿǿķīƞɠ ƒǿǿř.]",
+    "description": "Text on the page shown for an address the app has no page at"
   },
   "ExOdDOhWFN": {
     "source": "The password could not be removed.",
@@ -1437,6 +1443,11 @@
     "translation": "[Şŭŭƥƥǿǿřŧ ȧȧřƈħīṽḗḗ]",
     "description": "Heading above the download of the Deck’s logs and diagnostics for troubleshooting"
   },
+  "PP4IZL0PPA": {
+    "source": "Page not found",
+    "translation": "[Ƥȧȧɠḗḗ ƞǿǿŧ ƒǿǿŭŭƞḓ]",
+    "description": "Title of the page shown for an address the app has no page at"
+  },
   "PSy6gPLeHW": {
     "source": "Network name (SSID)",
     "translation": "[Ƞḗḗŧẇǿǿřķ ƞȧȧḿḗḗ (ŞŞĪḒ)]",
@@ -1479,10 +1490,6 @@
     "source": "Alarms",
     "translation": "[Ȧŀȧȧřḿş]",
     "description": "Title of the page listing the alarms"
-  },
-  "QRccCMoxuD": {
-    "source": "Page not found",
-    "translation": "[Ƥȧȧɠḗḗ ƞǿǿŧ ƒǿǿŭŭƞḓ]"
   },
   "QTAa4eCoP0": {
     "source": "Show this scene for",
@@ -2545,10 +2552,6 @@
     "source": "Select a picture for {field}",
     "translation": "[Şḗḗŀḗḗƈŧ ȧȧ ƥīƈŧŭŭřḗḗ ƒǿǿř {field}]",
     "description": "Accessible name of the button choosing a widget picture; field is the setting name"
-  },
-  "mShMz9MKyC": {
-    "source": "Go to the home page",
-    "translation": "[Ɠǿǿ ŧǿǿ ŧħḗḗ ħǿǿḿḗḗ ƥȧȧɠḗḗ]"
   },
   "mWRLKX5O1G": {
     "source": "Add an account",

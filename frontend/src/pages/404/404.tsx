@@ -18,18 +18,58 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import l404 from './404.lottie.json';
+import { useEffect, useRef } from 'react';
 import { useIntl } from 'react-intl';
-import { LayoutStatusPage } from '../../layouts';
+import lottie from 'lottie-web';
+
+import { Button, Page } from '@/components';
+import { URLS } from '@/constants';
+import l404 from './404.lottie.json';
+import css from './404.scss';
 
 export function NotFound() {
     const { formatMessage } = useIntl();
+    const animation = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const container = animation.current;
+        if (!container) return;
+        const played = lottie.loadAnimation({
+            container,
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            animationData: l404,
+        });
+        return () => played.destroy();
+    }, []);
+
     return (
-        <LayoutStatusPage
-            homepageButton
-            lottieData={l404}
-            title={formatMessage({ defaultMessage: 'Page not found' })}
-            h1={formatMessage({ defaultMessage: "We couldn't find the page or\xa0file you're looking for." })}
-        />
+        <Page
+            title={formatMessage({
+                defaultMessage: 'Page not found',
+                description: 'Title of the page shown for an address the app has no page at',
+            })}
+            narrow
+        >
+            <div className={css.root}>
+                <div ref={animation} className={css.animation} aria-hidden />
+                <p
+                    className={css.text}
+                    children={formatMessage({
+                        defaultMessage: 'We couldn’t find the page or\xa0file you’re looking for.',
+                        description: 'Text on the page shown for an address the app has no page at',
+                    })}
+                />
+                <Button
+                    id="not-found-home"
+                    to={URLS.home}
+                    children={formatMessage({
+                        defaultMessage: 'Go to the home page',
+                        description: 'Button on the page shown for an unknown address, leading to the home page',
+                    })}
+                />
+            </div>
+        </Page>
     );
 }

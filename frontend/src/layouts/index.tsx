@@ -19,5 +19,4 @@
 // the grant above.
 
 export * from './LayoutPlain';
-export * from './LayoutStatusPage';
 export * from './LayoutApp';

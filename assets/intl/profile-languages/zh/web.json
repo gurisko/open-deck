@@ -501,10 +501,6 @@
     "translation": "添加小组件",
     "description": "Link on the page of a widget that is not installed, to the widget catalog"
   },
-  "8KdPmeHGkx": {
-    "source": "We couldn't find the page or file you're looking for.",
-    "translation": "找不到您要访问的页面或文件。"
-  },
   "8RGJoLxN9R": {
     "source": "Size",
     "translation": "尺寸",
@@ -792,6 +788,11 @@
     "translation": "贪睡",
     "description": "Heading above whether and how an alarm can be snoozed, put off for a few minutes"
   },
+  "EYY1msTTho": {
+    "source": "Go to the home page",
+    "translation": "前往首页",
+    "description": "Button on the page shown for an unknown address, leading to the home page"
+  },
   "EiR1CVM/OB": {
     "source": "Large",
     "translation": "大",
@@ -821,6 +822,11 @@
     "source": "{widget} is not installed",
     "translation": "{widget} 未安装",
     "description": "Notice on a scene showing a widget the Deck does not have; widget is its name in the catalog, like “Weather”"
+  },
+  "Ewzvx+Gy9O": {
+    "source": "We couldn’t find the page or file you’re looking for.",
+    "translation": "找不到您要访问的页面或文件。",
+    "description": "Text on the page shown for an address the app has no page at"
   },
   "ExOdDOhWFN": {
     "source": "The password could not be removed.",
@@ -1437,6 +1443,11 @@
     "translation": "支持存档",
     "description": "Heading above the download of the Deck’s logs and diagnostics for troubleshooting"
   },
+  "PP4IZL0PPA": {
+    "source": "Page not found",
+    "translation": "页面未找到",
+    "description": "Title of the page shown for an address the app has no page at"
+  },
   "PSy6gPLeHW": {
     "source": "Network name (SSID)",
     "translation": "网络名称（SSID）",
@@ -1479,10 +1490,6 @@
     "source": "Alarms",
     "translation": "闹钟",
     "description": "Title of the page listing the alarms"
-  },
-  "QRccCMoxuD": {
-    "source": "Page not found",
-    "translation": "页面未找到"
   },
   "QTAa4eCoP0": {
     "source": "Show this scene for",
@@ -2545,10 +2552,6 @@
     "source": "Select a picture for {field}",
     "translation": "为“{field}”选择图片",
     "description": "Accessible name of the button choosing a widget picture; field is the setting name"
-  },
-  "mShMz9MKyC": {
-    "source": "Go to the home page",
-    "translation": "前往首页"
   },
   "mWRLKX5O1G": {
     "source": "Add an account",
