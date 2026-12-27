@@ -39,16 +39,14 @@ from playwright.sync_api import Error as PlaywrightError
 from web_probe.browser import BrowsersMissing, Unreachable, open_probe
 from web_probe.device import (
     LOGIN_PATH,
-    EditorUnreached,
     Interrupted,
     LanguageStuck,
     LanguageUnknown,
     LoginRefused,
     LoginStalled,
-    SceneLeft,
+    PagesMissing,
     SetupLanguageMissing,
     SetupSwitchMissing,
-    TabsMissing,
     current_language,
     in_setup,
     log_in,
@@ -177,14 +175,7 @@ def web(url: str, password: str) -> str:
         raise Abort(f"{error}, {NO_MARKER}, or its languages failed to load") from error
     except SetupLanguageMissing as error:
         raise Abort(f"{error}, {NO_PACK}") from error
-    except (
-        LoginStalled,
-        LanguageUnknown,
-        LanguageStuck,
-        EditorUnreached,
-        SceneLeft,
-        TabsMissing,
-    ) as error:
+    except (LoginStalled, LanguageUnknown, LanguageStuck, PagesMissing) as error:
         raise Abort(str(error)) from error
     except PlaywrightError as error:
         raise Abort(f"the web walk failed: {error.message.splitlines()[0]}") from error

@@ -31,7 +31,7 @@ import pytest
 from bmc_tui import console
 from bmc_tui.stage import Abort
 from rich.text import Text
-from web_probe.device import Interrupted, SceneLeft, SetupLanguageMissing, SetupSwitchMissing
+from web_probe.device import Interrupted, PagesMissing, SetupLanguageMissing, SetupSwitchMissing
 
 from intl_sweep.__main__ import (
     EXIT_INTERRUPTED,
@@ -139,7 +139,7 @@ def test_an_interrupt_with_its_context_exits_as_interrupted_and_says_what_happen
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     said = Said(monkeypatch)
-    what = "the walk was interrupted while deleting /display/7"
+    what = "the walk was interrupted while shooting /scenes/7"
     walking_raises(monkeypatch, Interrupted(what))
 
     with pytest.raises(SystemExit) as exit_:
@@ -149,11 +149,11 @@ def test_an_interrupt_with_its_context_exits_as_interrupted_and_says_what_happen
     assert said.failed == [console.lit(what)]
 
 
-def test_a_scene_that_failed_to_delete_stays_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_walk_that_missed_a_page_stays_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     _ = Said(monkeypatch)
-    walking_raises(monkeypatch, SceneLeft("deleting /display/7 failed: still listed"))
+    walking_raises(monkeypatch, PagesMissing("the walk never reached /settings/network"))
 
-    with pytest.raises(Abort, match="deleting /display/7 failed"):
+    with pytest.raises(Abort, match="never reached /settings/network"):
         web("http://deck", "root")
 
 

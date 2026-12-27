@@ -31,6 +31,7 @@ from urllib.parse import SplitResult, urlsplit
 
 from playwright.sync_api import ConsoleMessage, Page, sync_playwright
 from playwright.sync_api import Error as PlaywrightError
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 # Unset, Playwright looks in its own cache and asks for `playwright install`.
 # The browsers come from nix instead.
@@ -47,6 +48,11 @@ _WAITING_FOR_ELEMENT = "waiting for element"
 _RESOLVED_TO = " resolved to "
 _NOT_READY = "element is not "
 _BLOCKS = " intercepts pointer events"
+
+# A page holding a stream open, as a scene's page does with its preview, never goes idle;
+# past this it counts as loaded once it shows nothing still loading.
+_IDLE_MS = 5_000
+_LOADING = '[aria-busy="true"], .cds--loading'
 
 
 def _same_origin(url: SplitResult, other: SplitResult) -> bool:
@@ -135,7 +141,10 @@ class Probe:
             # Its first line is the failure, the rest Playwright's call log.
             reason = error.message.splitlines()[0]
             raise Unreachable(f"{url} did not load: {reason}") from error
-        self.page.wait_for_load_state("networkidle")
+        try:
+            self.page.wait_for_load_state("networkidle", timeout=_IDLE_MS)
+        except PlaywrightTimeoutError:
+            self.page.locator(_LOADING).first.wait_for(state="detached")
 
     def path(self) -> str:
         return urlsplit(self.page.url).path
