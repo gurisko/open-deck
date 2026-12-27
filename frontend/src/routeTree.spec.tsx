@@ -66,7 +66,7 @@ describe('route tree', () => {
         ['/alarms', 'Alarms'],
         ['/alarms/new', 'New alarm'],
         ['/alarms/a1', 'Alarm'],
-        ['/settings/time', 'Time and language'],
+        ['/settings/time', 'Time and units'],
         ['/settings/display', 'Display'],
         ['/settings/sound', 'Sound and light'],
         ['/settings/security', 'Security'],

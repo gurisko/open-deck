@@ -212,6 +212,13 @@ describe('the time and language settings', () => {
         expect(screen.queryByRole('option', { name: 'Follow the language' })).toBeNull();
     });
 
+    test('a device without languages names no language in its headings', async () => {
+        setup({ i18n: false });
+        await field('Date format');
+
+        expect(screen.getAllByRole('heading').map(h => h.textContent)).toEqual(['Time and units', 'Time', 'Units']);
+    });
+
     test('a device that does not answer says so, and is asked again', async () => {
         setup({ answers: false });
 

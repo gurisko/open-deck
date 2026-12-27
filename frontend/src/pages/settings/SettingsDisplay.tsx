@@ -218,16 +218,14 @@ function DisplayForm({ loaded }: { loaded: Loaded }) {
                             })}
                             items={SCREEN_OFF_SECONDS}
                             value={values.screenOffSeconds}
-                            itemToString={seconds => screenOffLabel(intl, seconds)}
-                            onChange={screenOffSeconds => change({ screenOffSeconds })}
-                        />
-                        <p
-                            children={formatMessage({
+                            helperText={formatMessage({
                                 defaultMessage:
                                     'In night mode, the screen turns off when left untouched. Touch it to wake it.',
                                 description:
                                     'Hint under the choice of how long the screen stays on untouched in night mode',
                             })}
+                            itemToString={seconds => screenOffLabel(intl, seconds)}
+                            onChange={screenOffSeconds => change({ screenOffSeconds })}
                         />
                     </>
                 ) : null}

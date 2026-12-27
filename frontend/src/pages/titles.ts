@@ -1,7 +1,12 @@
 import { type IntlShape, useIntl } from 'react-intl';
 
-/** Each page's title, which its header shows and a child page's back link names. */
-export function pageTitles(formatMessage: IntlShape['formatMessage']) {
+import { useStore } from '@/store';
+
+/**
+ * Each page's title, which its header shows and a child page's back link names.
+ * `i18n` says whether the device offers languages to pick from.
+ */
+export function pageTitles(formatMessage: IntlShape['formatMessage'], i18n: boolean) {
     return {
         home: formatMessage({
             defaultMessage: 'Home',
@@ -64,10 +69,17 @@ export function pageTitles(formatMessage: IntlShape['formatMessage']) {
             defaultMessage: 'Settings',
             description: 'Title of the page listing the sections of the device settings',
         }),
-        settingsTime: formatMessage({
-            defaultMessage: 'Time and language',
-            description: 'Title of the settings section for the time zone, the language and the date and time formats',
-        }),
+        settingsTime: i18n
+            ? formatMessage({
+                  defaultMessage: 'Time and language',
+                  description:
+                      'Title of the settings section for the time zone, the language and the date and time formats',
+              })
+            : formatMessage({
+                  defaultMessage: 'Time and units',
+                  description:
+                      'Title of the settings section for the time zone, the date and time formats and the units, on a Deck offering no languages',
+              }),
         settingsDisplay: formatMessage({
             defaultMessage: 'Display',
             description: 'Title of the settings section for the screen: brightness, night mode and the like',
@@ -102,5 +114,8 @@ export function pageTitles(formatMessage: IntlShape['formatMessage']) {
 export type PageTitles = ReturnType<typeof pageTitles>;
 
 export function usePageTitles(): PageTitles {
-    return pageTitles(useIntl().formatMessage);
+    return pageTitles(
+        useIntl().formatMessage,
+        useStore(x => x.i18n),
+    );
 }

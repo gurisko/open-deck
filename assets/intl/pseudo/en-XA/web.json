@@ -274,6 +274,11 @@
     "source": "Finishing up…",
     "translation": "[Ƒīƞīşħīƞɠ ŭŭƥ…]"
   },
+  "2oYLXhHhFl": {
+    "source": "Units",
+    "translation": "[Ŭƞīŧş]",
+    "description": "Heading above the settings of the number format and the units, on a Deck offering no languages"
+  },
   "2sHD9gTCpN": {
     "source": "Failed to log in!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿɠ īƞ!]",
@@ -1002,6 +1007,11 @@
     "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ḿǿǿṽḗḗḓ.]",
     "description": "Toast when the device refused to move a scene, a screen of widgets, in the order"
   },
+  "IY/mR1MZtp": {
+    "source": "The Deck is unavailable for about a minute while it restarts.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ īş ŭŭƞȧȧṽȧȧīŀȧȧƀŀḗḗ ƒǿǿř ȧȧƀǿǿŭŭŧ ȧȧ ḿīƞŭŭŧḗḗ ẇħīŀḗḗ īŧ řḗḗşŧȧȧřŧş.]",
+    "description": "Text above the button restarting the Deck"
+  },
   "Ie/hdM904y": {
     "source": "Sound",
     "translation": "[Şǿǿŭŭƞḓ]",
@@ -1210,6 +1220,11 @@
     "source": "Install it from the catalog first",
     "translation": "[Īƞşŧȧȧŀŀ īŧ ƒřǿǿḿ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ ƒīřşŧ]",
     "description": "Under a widget offered for a scene that is not installed; the row opens the catalog"
+  },
+  "MgNTTBjR8Y": {
+    "source": "Time and units",
+    "translation": "[Ŧīḿḗḗ ȧȧƞḓ ŭŭƞīŧş]",
+    "description": "Title of the settings section for the time zone, the date and time formats and the units, on a Deck offering no languages"
   },
   "Mm+gISwo5A": {
     "source": "{count, plural, =0 {Not on any scene} one {On {count} scene} other {On {count} scenes}}",

@@ -140,6 +140,15 @@ describe('the display settings', () => {
         );
     });
 
+    test('the screen-off choice says what it does in night mode', async () => {
+        setup();
+
+        const choice = await screen.findByRole('combobox', { name: 'Turn the screen off after' });
+
+        const hint = document.getElementById(choice.getAttribute('aria-describedby') ?? '');
+        expect(hint?.textContent).toBe('In night mode, the screen turns off when left untouched. Touch it to wake it.');
+    });
+
     test('offer the screen-off delays in words', async () => {
         setup();
 

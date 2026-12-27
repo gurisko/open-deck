@@ -51,6 +51,8 @@ export function LoadedSettingsPage<T>({ title, load, children }: LoadedSettingsP
 export interface ChoiceFieldProps<T> {
     id: string;
     labelText: string;
+    // What the choice does, shown under it.
+    helperText?: string;
     items: readonly T[];
     value: T;
     itemToString(item: T): string;
@@ -58,12 +60,21 @@ export interface ChoiceFieldProps<T> {
 }
 
 /** One value picked from a short list, labelled above. */
-export function ChoiceField<T>({ id, labelText, items, value, itemToString, onChange }: ChoiceFieldProps<T>) {
+export function ChoiceField<T>({
+    id,
+    labelText,
+    helperText,
+    items,
+    value,
+    itemToString,
+    onChange,
+}: ChoiceFieldProps<T>) {
     return (
         <Dropdown<T>
             id={id}
             size="lg"
             titleText={labelText}
+            helperText={helperText}
             // Carbon takes a selected 0 for none, and shows this in its place.
             label={itemToString(value)}
             items={[...items]}

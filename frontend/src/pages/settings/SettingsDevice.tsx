@@ -137,6 +137,14 @@ export default function SettingsDevice() {
                         })}
                     />
                 }
+                children={
+                    <p
+                        children={formatMessage({
+                            defaultMessage: 'The Deck is unavailable for about a minute while it restarts.',
+                            description: 'Text above the button restarting the Deck',
+                        })}
+                    />
+                }
             />
             <Section
                 title={formatMessage({

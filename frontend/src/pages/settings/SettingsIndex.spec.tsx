@@ -71,7 +71,7 @@ describe('SettingsIndex', () => {
         renderIndex();
 
         expect(sectionLinks()).toEqual([
-            ['Time and language', '/settings/time'],
+            ['Time and units', '/settings/time'],
             ['Display', '/settings/display'],
             ['Sound and light', '/settings/sound'],
             ['Network', '/settings/network'],

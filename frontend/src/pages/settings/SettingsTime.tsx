@@ -176,10 +176,19 @@ function TimeForm({ loaded }: { loaded: Loaded }) {
                 />
             </Section>
             <Section
-                title={formatMessage({
-                    defaultMessage: 'Language and units',
-                    description: 'Heading above the settings of the language, the number format and the units',
-                })}
+                title={
+                    i18n
+                        ? formatMessage({
+                              defaultMessage: 'Language and units',
+                              description:
+                                  'Heading above the settings of the language, the number format and the units',
+                          })
+                        : formatMessage({
+                              defaultMessage: 'Units',
+                              description:
+                                  'Heading above the settings of the number format and the units, on a Deck offering no languages',
+                          })
+                }
             >
                 {i18n ? (
                     <LanguagePicker

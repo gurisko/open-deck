@@ -274,6 +274,11 @@
     "source": "Finishing up…",
     "translation": "即将完成…"
   },
+  "2oYLXhHhFl": {
+    "source": "Units",
+    "translation": "单位",
+    "description": "Heading above the settings of the number format and the units, on a Deck offering no languages"
+  },
   "2sHD9gTCpN": {
     "source": "Failed to log in!",
     "translation": "登录失败！",
@@ -1002,6 +1007,11 @@
     "translation": "无法移动该场景。",
     "description": "Toast when the device refused to move a scene, a screen of widgets, in the order"
   },
+  "IY/mR1MZtp": {
+    "source": "The Deck is unavailable for about a minute while it restarts.",
+    "translation": "Deck 重启时约有一分钟无法使用。",
+    "description": "Text above the button restarting the Deck"
+  },
   "Ie/hdM904y": {
     "source": "Sound",
     "translation": "铃声",
@@ -1210,6 +1220,11 @@
     "source": "Install it from the catalog first",
     "translation": "请先从目录中安装",
     "description": "Under a widget offered for a scene that is not installed; the row opens the catalog"
+  },
+  "MgNTTBjR8Y": {
+    "source": "Time and units",
+    "translation": "时间和单位",
+    "description": "Title of the settings section for the time zone, the date and time formats and the units, on a Deck offering no languages"
   },
   "Mm+gISwo5A": {
     "source": "{count, plural, =0 {Not on any scene} one {On {count} scene} other {On {count} scenes}}",
