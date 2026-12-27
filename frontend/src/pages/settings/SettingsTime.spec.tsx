@@ -146,6 +146,17 @@ describe('the time and language settings', () => {
         expect(device.saved).toEqual(['time zone Europe/London']);
     });
 
+    test('clearing the time zone keeps the zone the Deck has', async () => {
+        setup();
+        const zone = (await field('Time zone')) as HTMLInputElement;
+
+        fireEvent.click(screen.getByRole('button', { name: 'Clear selected item' }));
+        fireEvent.blur(zone);
+
+        await waitFor(() => expect(zone.value).toBe('UTC+02:00 (Prague)'));
+        expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
+    });
+
     test('find a time zone by typing part of its name', async () => {
         setup();
         const zone = await field('Time zone');

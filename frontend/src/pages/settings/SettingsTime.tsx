@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useIntl } from 'react-intl';
 
 import { ComboBox, LanguagePicker, Section } from '@/components';
@@ -109,6 +110,8 @@ function TimeForm({ loaded }: { loaded: Loaded }) {
     const { timezones, languages } = loaded;
     const timezone = timezones.find(tz => tz.id === values.timezone) ?? null;
     const timezoneLabel = (tz: null | pb.Timezone) => pb.renderTimezone(intl, tz);
+    // The Deck always has a zone, so clearing the field draws it afresh with the zone picked.
+    const [timezoneClears, setTimezoneClears] = useState(0);
 
     return (
         <SettingsForm form={form}>
@@ -119,6 +122,7 @@ function TimeForm({ loaded }: { loaded: Loaded }) {
                 })}
             >
                 <ComboBox<pb.Timezone>
+                    key={timezoneClears}
                     id="settings-timezone"
                     size="lg"
                     titleText={formatMessage({
@@ -134,7 +138,9 @@ function TimeForm({ loaded }: { loaded: Loaded }) {
                         (timezone && inputValue === timezoneLabel(timezone)) ||
                         timezoneLabel(item).toLowerCase().includes(inputValue.toLowerCase())
                     }
-                    onChange={({ selectedItem }) => selectedItem && change({ timezone: selectedItem.id })}
+                    onChange={({ selectedItem }) =>
+                        selectedItem ? change({ timezone: selectedItem.id }) : setTimezoneClears(n => n + 1)
+                    }
                 />
                 <ChoiceField
                     id="settings-time-format"
