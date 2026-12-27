@@ -241,7 +241,7 @@ function Editor({ instance, parent }: { instance: Ready; parent: { to: string; t
     const { scene, widget, manifest, accounts } = instance;
     const settings = useWidgetSettings({ sceneId: scene.id, widget, manifest, accounts });
     const { form } = settings;
-    useLeaveGuard(form.dirty, settings.rollback);
+    useLeaveGuard(form.dirty, settings.rollback, settings.away);
     const previewLost = useScenePreview(scene.id).lost;
     const uploading = useFormUploads(manifest, form.params);
 

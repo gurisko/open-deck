@@ -5,6 +5,17 @@ import { type BlockerFunction, useBlocker } from 'react-router';
 import AppContext from '@/context';
 import { unloadGuard } from '@/lib/dom';
 
+/** What a page with a previewed edit does while the person is away from it unsaved. */
+export interface PageAway {
+    /**
+     * Puts the saved values back at once, as the page is hidden or unloaded:
+     * a request still queued then would never be sent.
+     */
+    hide(): void;
+    /** Previews the edit again when the page comes back. */
+    show(): void;
+}
+
 export interface LeaveGuard {
     /** Lets the next navigation through without asking, such as the one after a save. */
     markSaved(): void;
@@ -13,18 +24,21 @@ export interface LeaveGuard {
 /**
  * Asks before leaving the page while `dirty`, and runs `onLeave` once the person chooses to leave,
  * so a previewed edit is rolled back; the route is left whether or not `onLeave` succeeds.
- * Closing or reloading the tab gets the browser's own question, with no rollback.
+ * Closing or reloading the tab gets the browser's own question, and `away` rolls the preview back
+ * whenever the page is hidden, which is the last a phone may tell before it discards the tab.
  */
-export function useLeaveGuard(dirty: boolean, onLeave?: () => void | Promise<void>): LeaveGuard {
+export function useLeaveGuard(dirty: boolean, onLeave?: () => void | Promise<void>, away?: PageAway): LeaveGuard {
     const { confirm } = use(AppContext);
     const { formatMessage } = useIntl();
 
     const dirtyRef = useRef(dirty);
     const onLeaveRef = useRef(onLeave);
+    const awayRef = useRef(away);
     // A passive effect can run after the clean form is on screen, when a tap may already be leaving.
     useLayoutEffect(() => {
         dirtyRef.current = dirty;
         onLeaveRef.current = onLeave;
+        awayRef.current = away;
     });
 
     const shouldBlock = useCallback<BlockerFunction>(
@@ -73,6 +87,29 @@ export function useLeaveGuard(dirty: boolean, onLeave?: () => void | Promise<voi
     }, [blocker, confirm, formatMessage]);
 
     useEffect(() => (dirty ? unloadGuard.enable() : undefined), [dirty]);
+
+    useEffect(() => {
+        let hidden = false;
+        const hide = () => {
+            if (hidden || !dirtyRef.current) return;
+            hidden = true;
+            awayRef.current?.hide();
+        };
+        const show = () => {
+            if (!hidden) return;
+            hidden = false;
+            if (dirtyRef.current) awayRef.current?.show();
+        };
+        const visibilityChanged = () => (document.visibilityState === 'hidden' ? hide() : show());
+        document.addEventListener('visibilitychange', visibilityChanged);
+        window.addEventListener('pagehide', hide);
+        window.addEventListener('pageshow', show);
+        return () => {
+            document.removeEventListener('visibilitychange', visibilityChanged);
+            window.removeEventListener('pagehide', hide);
+            window.removeEventListener('pageshow', show);
+        };
+    }, []);
 
     return {
         markSaved: useCallback(() => {

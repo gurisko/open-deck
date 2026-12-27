@@ -19,8 +19,8 @@
 // the grant above.
 
 import type { DescService } from '@bufbuild/protobuf';
-import { createClient, type Client, type Interceptor } from '@connectrpc/connect';
-import { createGrpcWebTransport } from '@connectrpc/connect-web';
+import { createClient, type Client, type Interceptor, type Transport } from '@connectrpc/connect';
+import { createGrpcWebTransport, type GrpcWebTransportOptions } from '@connectrpc/connect-web';
 
 import { SOURCE_LOCALE } from '@/lib/intl';
 import { GrpcMockInterceptor } from '@/lib/proto';
@@ -43,7 +43,7 @@ export const languageInterceptor: Interceptor = next => request => {
     return next(request);
 };
 
-export const transport = createGrpcWebTransport({
+const options = {
     baseUrl: '/',
     useBinaryFormat: true,
     interceptors: [languageInterceptor, mocks.interceptor],
@@ -57,8 +57,19 @@ export const transport = createGrpcWebTransport({
         useProtoFieldName: true,
         ignoreUnknownFields: true,
     },
-});
+} satisfies GrpcWebTransportOptions;
 
-export function getClient<T extends DescService>(service: T): Client<T> {
-    return createClient(service, transport);
+export const transport = createGrpcWebTransport(options);
+
+/** A fetch whose request the browser still sends once the page that made it is gone. */
+export const keepaliveFetch: typeof fetch = (input, init) => globalThis.fetch(input, { ...init, keepalive: true });
+
+const keepaliveTransport = createGrpcWebTransport({ ...options, fetch: keepaliveFetch });
+
+export function getClient<T extends DescService>(service: T, over: Transport = transport): Client<T> {
+    return createClient(service, over);
+}
+
+export function getKeepaliveClient<T extends DescService>(service: T): Client<T> {
+    return getClient(service, keepaliveTransport);
 }

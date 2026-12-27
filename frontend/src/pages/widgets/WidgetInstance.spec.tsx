@@ -230,6 +230,25 @@ describe('WidgetInstance', () => {
         await waitFor(() => expect(stored(device.stored)).toBe(7));
     });
 
+    // The device puts back a preview, not a save, once the page that sent it is gone.
+    test('a change is sent as a preview, and Save as a save', async () => {
+        const { device } = setup();
+        await changeCount('8', device);
+
+        fireEvent.click(button('Save'));
+
+        await waitFor(() => expect(device.updates.map(update => update.preview)).toEqual([true, false]));
+    });
+
+    test('closing or reloading the tab puts the saved settings back on the device', async () => {
+        const { device } = setup();
+        await changeCount('8', device);
+
+        fireEvent(window, new Event('pagehide'));
+
+        await waitFor(() => expect([stored(device.stored), device.updates.at(-1)?.preview]).toEqual([7, false]));
+    });
+
     test('Stay keeps the page and the change on the device', async () => {
         const { confirm, device } = setup({ answer: false });
         await changeCount('8', device);

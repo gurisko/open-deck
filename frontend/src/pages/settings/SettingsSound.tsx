@@ -65,8 +65,8 @@ async function saveSound(changed: Partial<Values>): Promise<void> {
 }
 
 const previews: SettingsPreviews<Values> = {
-    volume: async value => void (await pb.rpc.config.setSoundVolume({ value })),
-    nightVolume: async value => void (await pb.rpc.config.setSoundVolumeNightmode({ value })),
+    volume: async (value, rpc) => void (await rpc.config.setSoundVolume({ value })),
+    nightVolume: async (value, rpc) => void (await rpc.config.setSoundVolumeNightmode({ value })),
 };
 
 export default function SettingsSound() {

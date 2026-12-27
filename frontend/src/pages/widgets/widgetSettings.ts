@@ -8,6 +8,7 @@ import { uploads } from '@/lib/uploads';
 import * as pb from '@/proto';
 import * as fn from '@/lib/display';
 import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from '@/lib/display';
+import type { PageAway } from '@/lib/react/hooks';
 
 export interface WidgetSettingsSession {
     sceneId: string;
@@ -36,6 +37,7 @@ export interface WidgetSettings {
     save(): Promise<boolean>;
     // Puts the saved settings back on the device, if a preview changed them.
     rollback(): Promise<void>;
+    away: PageAway;
 }
 
 interface Saved {
@@ -49,7 +51,8 @@ type Write = () => { params: pb.FieldValues; bindings?: { bindings: Record<strin
 
 /**
  * The settings of one placed widget, each change previewed on the device as it is made.
- * A preview is a real write, so leaving without saving has to `rollback`.
+ * A preview is a real write, so leaving without saving has to `rollback`;
+ * the device also puts one back by itself once the page's scene preview closes.
  */
 export function useWidgetSettings({ sceneId, widget, manifest, accounts }: WidgetSettingsSession): WidgetSettings {
     const intl = useIntl();
@@ -102,20 +105,28 @@ export function useWidgetSettings({ sceneId, widget, manifest, accounts }: Widge
             return fresh ? { bindings: fn.withoutDeletedAccounts(sent.bindings, fresh) } : sent;
         };
 
+        const request = (
+            params: pb.FieldValues,
+            preview: boolean,
+            bindings?: { bindings: Record<string, string> },
+        ) => ({
+            id: widget.id,
+            sceneId,
+            position: widget.position ?? pb.create(pb.WidgetPositionSchema),
+            size: widget.size,
+            params,
+            credentialBindings: bindings,
+            preview,
+        });
+        const savedParams = () => fn.fitStoredParams(live.current.intl, manifest, saved.current.params);
+
         // Queued, so no write overtakes one still in flight, and read when its turn comes.
         const send = (write: Write, final: boolean) =>
             writes(async () => {
                 const { params, bindings } = write();
                 try {
                     await pb.rpc.scenes.updateWidget(
-                        {
-                            id: widget.id,
-                            sceneId,
-                            position: widget.position ?? pb.create(pb.WidgetPositionSchema),
-                            size: widget.size,
-                            params,
-                            credentialBindings: final ? await withoutDeletedAccounts(bindings) : bindings,
-                        },
+                        request(params, !final, final ? await withoutDeletedAccounts(bindings) : bindings),
                         { timeoutMs: fn.SCENE_WRITE_TIMEOUT_MS },
                     );
                 } catch ($) {
@@ -228,13 +239,7 @@ export function useWidgetSettings({ sceneId, widget, manifest, accounts }: Widge
                 if (!previewWritten) return;
                 const { formatMessage } = live.current.intl;
                 try {
-                    await send(
-                        () => ({
-                            params: fn.fitStoredParams(live.current.intl, manifest, saved.current.params),
-                            bindings: bindingsFor('cancel'),
-                        }),
-                        true,
-                    );
+                    await send(() => ({ params: savedParams(), bindings: bindingsFor('cancel') }), true);
                     previewWritten = false;
                 } catch ($) {
                     toast.error(
@@ -248,6 +253,26 @@ export function useWidgetSettings({ sceneId, widget, manifest, accounts }: Widge
                         ),
                     );
                 }
+            },
+
+            away: {
+                hide() {
+                    stopPreview();
+                    if (!previewWritten) return;
+                    previewWritten = false;
+                    // Should both fail, the device puts the settings back itself as the scene preview closes.
+                    const putBack = () =>
+                        pb.keepaliveRpc.scenes
+                            .updateWidget(request(savedParams(), false, bindingsFor('cancel')))
+                            .catch(() => undefined);
+                    // At once, as the page may be gone before the queue reaches it,
+                    // and again in turn, should a preview still on its way land after the first.
+                    void putBack();
+                    void writes(putBack);
+                },
+                show() {
+                    void preview();
+                },
             },
         };
     });
@@ -263,5 +288,6 @@ export function useWidgetSettings({ sceneId, widget, manifest, accounts }: Widge
         changeBinding: session.changeBinding,
         save: session.save,
         rollback: session.rollback,
+        away: session.away,
     };
 }

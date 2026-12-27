@@ -215,6 +215,30 @@ describe('the display settings', () => {
         );
     });
 
+    test('closing or reloading the tab puts the saved brightness back', async () => {
+        const sent = setup();
+        await nightSwitch();
+        fireEvent.change(number('Screen brightness'), { target: { value: '40' } });
+        await waitFor(() => expect(sent).toEqual([['brightness', 40]]));
+
+        fireEvent(window, new Event('pagehide'));
+
+        await waitFor(() => expect(sent.at(-1)).toEqual(['brightness', 70]));
+    });
+
+    test('a page put away and brought back shows the moved brightness again', async () => {
+        const sent = setup();
+        await nightSwitch();
+        fireEvent.change(number('Screen brightness'), { target: { value: '40' } });
+        await waitFor(() => expect(sent).toEqual([['brightness', 40]]));
+
+        fireEvent(window, new Event('pagehide'));
+        await waitFor(() => expect(sent.at(-1)).toEqual(['brightness', 70]));
+        fireEvent(window, new Event('pageshow'));
+
+        await waitFor(() => expect(sent.at(-1)).toEqual(['brightness', 40]));
+    });
+
     test('a saved brightness stays once the page is left', async () => {
         const sent = setup();
         await nightSwitch();

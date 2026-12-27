@@ -6,7 +6,7 @@ import { debounce, isEqual } from 'es-toolkit';
 import { InlineNotificationsGroup, SaveBar } from '@/components';
 import { URLS } from '@/constants';
 import { serial } from '@/lib/async';
-import { useLeaveGuard } from '@/lib/react/hooks';
+import { type PageAway, useLeaveGuard } from '@/lib/react/hooks';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { store } from '@/store';
@@ -20,8 +20,11 @@ export interface SettingsFormState<V> {
     save(): Promise<void>;
 }
 
-/** Writes that show a field's value on the device before it is saved, such as the brightness. */
-export type SettingsPreviews<V> = { [K in keyof V]?: (value: V[K]) => Promise<void> };
+/**
+ * Writes that show a field's value on the device before it is saved, such as the brightness,
+ * each sent through `rpc`, which is the keepalive one as the page goes away.
+ */
+export type SettingsPreviews<V> = { [K in keyof V]?: (value: V[K], rpc: pb.PreviewRpc) => Promise<void> };
 
 const PREVIEW_DELAY_MS = 300;
 
@@ -45,9 +48,9 @@ export function useSettingsForm<V extends object>(
     ) as Partial<V>;
     const dirty = Object.keys(changed).length > 0;
 
-    const live = useRef({ saved, previews, formatMessage });
+    const live = useRef({ saved, values, previews, formatMessage });
     useEffect(() => {
-        live.current = { saved, previews, formatMessage };
+        live.current = { saved, values, previews, formatMessage };
     });
     const [preview] = useState(() => {
         // Queued, so a rollback or a save never lands before a preview still in flight.
@@ -58,7 +61,7 @@ export function useSettingsForm<V extends object>(
         let saves = 0;
         const write = <K extends keyof V>(key: K, value: V[K]) => {
             const send = live.current.previews[key];
-            return send ? writes(() => send(value)) : Promise.resolve();
+            return send ? writes(() => send(value, pb.rpc)) : Promise.resolve();
         };
         const failed = ($: unknown) =>
             toast.error(
@@ -95,6 +98,29 @@ export function useSettingsForm<V extends object>(
                 shown.clear();
                 for (const key of keys) await write(key, live.current.saved[key]).catch(failed);
             },
+            away: {
+                hide() {
+                    drop();
+                    const putBack = () =>
+                        Promise.all(
+                            [...shown.keys()].map(key =>
+                                live.current.previews[key]?.(live.current.saved[key], pb.keepaliveRpc),
+                            ),
+                        );
+                    // At once, as the page may be gone before the queue reaches it,
+                    // and again in turn, should a preview still on its way land after the first.
+                    putBack().catch(failed);
+                    writes(putBack).catch(failed);
+                },
+                show() {
+                    const { values, saved } = live.current;
+                    for (const key of Object.keys(live.current.previews) as Array<keyof V>) {
+                        if (isEqual(values[key], saved[key])) continue;
+                        shown.set(key, saves);
+                        write(key, values[key]).catch(failed);
+                    }
+                },
+            } satisfies PageAway,
             // Runs `task` once every preview sent has landed; the values it saves replace them,
             // but not a preview sent while it was on its way.
             async saving<T>(task: () => Promise<T>): Promise<T> {
@@ -106,7 +132,7 @@ export function useSettingsForm<V extends object>(
             },
         };
     });
-    useLeaveGuard(dirty, preview.rollback);
+    useLeaveGuard(dirty, preview.rollback, preview.away);
 
     return {
         values,

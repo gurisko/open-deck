@@ -64,8 +64,8 @@ async function loadDisplay(signal: AbortSignal): Promise<Loaded> {
 }
 
 const previews: SettingsPreviews<Values> = {
-    brightness: async value => void (await pb.rpc.config.setBrightness({ value })),
-    nightBrightness: async value => void (await pb.rpc.config.setBrightnessNightmode({ value })),
+    brightness: async (value, rpc) => void (await rpc.config.setBrightness({ value })),
+    nightBrightness: async (value, rpc) => void (await rpc.config.setBrightnessNightmode({ value })),
 };
 
 async function saveDisplay(changed: Partial<Values>, values: Values, hasNightHours: boolean): Promise<void> {

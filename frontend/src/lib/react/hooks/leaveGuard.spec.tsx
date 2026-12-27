@@ -7,14 +7,14 @@ import { createMemoryRouter, Link, RouterProvider, useNavigate } from 'react-rou
 import AppContext, { getAppContextDefault } from '@/context';
 import { unloadGuard } from '@/lib/dom';
 import { intlFor } from '@/lib/intl';
-import { useLeaveGuard } from './leaveGuard';
+import { type PageAway, useLeaveGuard } from './leaveGuard';
 
 afterEach(cleanup);
 
-function Editor({ onLeave }: { onLeave(): void }) {
+function Editor({ onLeave, away }: { onLeave(): void; away: PageAway }) {
     const [dirty, setDirty] = useState(false);
     const navigate = useNavigate();
-    const { markSaved } = useLeaveGuard(dirty, onLeave);
+    const { markSaved } = useLeaveGuard(dirty, onLeave, away);
     return (
         <>
             <button type="button" onClick={() => setDirty(true)} children="Edit" />
@@ -35,9 +35,10 @@ function Editor({ onLeave }: { onLeave(): void }) {
 function setup(answer: boolean) {
     const confirm = rstest.fn(() => Promise.resolve(answer));
     const onLeave = rstest.fn();
+    const away = { hide: rstest.fn(), show: rstest.fn() };
     const router = createMemoryRouter(
         [
-            { path: '/edit', element: <Editor onLeave={onLeave} /> },
+            { path: '/edit', element: <Editor onLeave={onLeave} away={away} /> },
             { path: '/list', element: <p children="the list" /> },
         ],
         { initialEntries: ['/list', '/edit'], initialIndex: 1 },
@@ -49,10 +50,15 @@ function setup(answer: boolean) {
             </AppContext>
         </RawIntlProvider>,
     );
-    return { confirm, onLeave, router };
+    return { confirm, onLeave, away, router };
 }
 
 const edit = () => fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+
+function setVisibility(state: DocumentVisibilityState) {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+    fireEvent(document, new Event('visibilitychange'));
+}
 
 describe('useLeaveGuard', () => {
     test('a page without changes is left without asking', async () => {
@@ -138,5 +144,52 @@ describe('useLeaveGuard', () => {
         edit();
 
         expect(unloadGuard.isEnabled).toBe(true);
+    });
+
+    describe('when the page goes away unsaved', () => {
+        afterEach(() => setVisibility('visible'));
+
+        test('unloading it puts the preview back', () => {
+            const { away } = setup(true);
+            edit();
+
+            fireEvent(window, new Event('pagehide'));
+
+            expect(away.hide).toHaveBeenCalledOnce();
+        });
+
+        // A phone may discard a hidden tab without another event.
+        test('hiding it puts the preview back, and showing it again shows the changes again', () => {
+            const { away } = setup(true);
+            edit();
+
+            setVisibility('hidden');
+            fireEvent(window, new Event('pagehide'));
+            expect(away.hide).toHaveBeenCalledOnce();
+
+            setVisibility('visible');
+            expect(away.show).toHaveBeenCalledOnce();
+        });
+
+        test('coming back from the browser’s page cache shows the changes again', () => {
+            const { away } = setup(true);
+            edit();
+
+            fireEvent(window, new Event('pagehide'));
+            fireEvent(window, new Event('pageshow'));
+
+            expect(away.show).toHaveBeenCalledOnce();
+        });
+
+        test('a page with no changes puts nothing back', () => {
+            const { away } = setup(true);
+
+            setVisibility('hidden');
+            fireEvent(window, new Event('pagehide'));
+            setVisibility('visible');
+
+            expect(away.hide).not.toHaveBeenCalled();
+            expect(away.show).not.toHaveBeenCalled();
+        });
     });
 });
