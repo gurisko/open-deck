@@ -330,6 +330,12 @@ pub(crate) fn params_predate(stamp: Option<&semver::Version>, installed: &semver
     stamp.is_none_or(|stamp| stamp < installed)
 }
 
+/// Whether the package `manifest` describes still owes `widget` a run of its migrator.
+pub(crate) fn migration_owed(widget: &Widget, manifest: &Manifest) -> bool {
+    manifest.programs.params_migrator.is_some()
+        && params_predate(widget.params_version.as_ref(), &manifest.version)
+}
+
 /// The params `widget` launches with: the stored ones read through `manifest`
 /// as the settings form reads them, so undeclared keys drop and missing ones take their defaults.
 /// The config keeps only what the user or a migrator wrote.
@@ -339,9 +345,7 @@ pub(crate) fn launch_params(
     widget: &Widget,
     manifest: &Manifest,
 ) -> BTreeMap<ParamKey, ParamValue> {
-    let migration_owed = manifest.programs.params_migrator.is_some()
-        && params_predate(widget.params_version.as_ref(), &manifest.version);
-    if migration_owed {
+    if migration_owed(widget, manifest) {
         return widget.params.clone();
     }
     merge_overlay(manifest, &widget.params, &serde_json::Map::new()).unwrap_or_else(|failure| {

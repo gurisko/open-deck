@@ -97,6 +97,10 @@ pub struct Config {
     #[clap(long, default_value = "./result-widgets")]
     pub widgets_path: PathBuf,
 
+    /// Path to a directory with the system widgets core ships, the setup card among them.
+    #[clap(long)]
+    pub system_widgets_path: Option<PathBuf>,
+
     /// Path to a real nix-package-index.v1.json. When set, the installable
     /// widget catalog is read from it instead of the widget tree under
     /// `--widgets-path`.
@@ -148,6 +152,7 @@ impl From<Config> for Configuration {
             sounds_dir: value.sounds_dir,
             crontab_path: Some(value.mockfs_path.join(value.crontab_path)),
             widgets_paths: vec![value.widgets_path],
+            system_widgets_paths: value.system_widgets_path.into_iter().collect(),
             capture_widget_output: false,
             nix_servers_config_path: value.mockfs_path.join("etc/nix-upgrade/servers.json"),
             nix_gc_config_path: value.mockfs_path.join("etc/nix-upgrade/gc.json"),

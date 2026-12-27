@@ -1976,7 +1976,9 @@ dependencies = [
  "bmc-widget-manifest",
  "jsonschema",
  "roxmltree 0.20.0",
+ "semver",
  "serde_json",
+ "weather-migrate-params",
 ]
 
 [[package]]

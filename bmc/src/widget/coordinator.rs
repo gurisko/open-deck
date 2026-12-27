@@ -31,6 +31,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::future::Future;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tokio::sync::{Mutex, RwLock, broadcast, watch};
 use tracing::{debug, error, info, warn};
@@ -56,6 +57,7 @@ use super::manager::{
     ManagedWidgetState, ManagerMode, ManagerSnapshot, StartError, StartPermit, WidgetLaunch,
 };
 use super::params_migration::{self, MigratorStatus};
+use super::setup_card::{self, SETUP_CARD_UID};
 use super::{WidgetInfo, WidgetManager, WidgetRegistry};
 
 #[must_use]
@@ -253,13 +255,39 @@ fn widget_to_position(caps: &HardwareCapabilities, widget: &Widget) -> Position 
     }
 }
 
-fn widget_launch(scene_id: SceneId, widget: &Widget, wayland_display: String) -> WidgetLaunch {
+fn widget_launch(
+    scene_id: SceneId,
+    widget: &Widget,
+    program: &TileProgram,
+    wayland_display: String,
+) -> WidgetLaunch {
     WidgetLaunch::new(
         scene_id,
         widget.id.as_uuid(),
-        widget.widget_type_id,
+        program.running().manifest.uid,
         wayland_display,
     )
+}
+
+/// What a configured widget's tile runs.
+enum TileProgram {
+    Widget(WidgetInfo),
+    /// The setup card, standing in for the installed `widget`
+    /// until its owner gives a required setting.
+    SetupCard {
+        card: Box<WidgetInfo>,
+        widget: WidgetInfo,
+    },
+}
+
+impl TileProgram {
+    /// The package whose program runs in the tile.
+    fn running(&self) -> &WidgetInfo {
+        match self {
+            Self::Widget(installed) => installed,
+            Self::SetupCard { card, .. } => card,
+        }
+    }
 }
 
 fn widget_spawn_prerequisites_unchanged(current: &Widget, expected: &Widget) -> bool {
@@ -291,6 +319,8 @@ pub struct Coordinator {
     /// takes it for read so it never interleaves with the params migration
     /// and the instance swap.
     scene_edits: RwLock<()>,
+    /// Off until the device's own setup is done: its setup screens own the display until then.
+    setup_cards_shown: AtomicBool,
 }
 
 /// How long a scene edit waits for a reload or boot gate before it is refused.
@@ -578,6 +608,23 @@ pub fn start_night_mode_listener<U>(
     });
 }
 
+/// Reword the setup cards on screen whenever the owner changes the language.
+pub fn start_setup_card_language_listener(
+    coordinator: Arc<Coordinator>,
+    config_handle: Arc<RwLock<ConfigHandle>>,
+    mut localization_rx: broadcast::Receiver<LocalizationConfig>,
+) {
+    tokio::spawn(async move {
+        loop {
+            match localization_rx.recv().await {
+                Ok(_) | Err(broadcast::error::RecvError::Lagged(_)) => {}
+                Err(broadcast::error::RecvError::Closed) => break,
+            }
+            coordinator.refresh_setup_card_copy(&config_handle).await;
+        }
+    });
+}
+
 /// When night mode's current state ends, as the display's language
 /// writes it on the owner's clock: the end of the night window
 /// while it is on, its next start while off, and nothing
@@ -689,6 +736,21 @@ impl Coordinator {
             .count()
     }
 
+    /// The package whose program runs for the widget `widget_id`, once it runs.
+    #[cfg(test)]
+    pub(crate) async fn running_program(
+        &self,
+        widget_id: crate::scene::WidgetId,
+    ) -> Option<uuid::Uuid> {
+        self.widget_manager
+            .snapshot()
+            .await
+            .widgets
+            .into_iter()
+            .find(|managed| managed.launch.config_key.instance_id == widget_id.as_uuid())
+            .map(|managed| managed.launch.config_key.widget_uid)
+    }
+
     #[cfg(test)]
     pub(crate) async fn shutdown_widget_manager(&self) {
         self.widget_manager.shutdown().await;
@@ -714,6 +776,101 @@ impl Coordinator {
             upload_store,
             file_tokens: FileTokenCache::new(),
             scene_edits: RwLock::new(()),
+            setup_cards_shown: AtomicBool::new(false),
+        }
+    }
+
+    /// Let the setup card stand in for a widget waiting for a setting,
+    /// for every widget started from now on.
+    pub(crate) fn allow_setup_cards(&self) {
+        self.setup_cards_shown.store(true, Ordering::Release);
+    }
+
+    /// [`Self::allow_setup_cards`], and swap the card in for the widgets already placed.
+    pub(crate) async fn show_setup_cards(&self, config_handle: &Arc<RwLock<ConfigHandle>>) {
+        let _swapping = self.scene_edits.write().await;
+        self.allow_setup_cards();
+        let manager_snapshot = self.widget_manager.snapshot().await;
+        self.reconcile_configured_widgets(config_handle, &manager_snapshot)
+            .await;
+    }
+
+    /// Reword each setup card on screen in the language the config holds now.
+    /// Excludes saves as a reload does, so a tile a save is swapping to its widget,
+    /// its config already saying so, is sent no card copy.
+    pub(crate) async fn refresh_setup_card_copy(&self, config_handle: &Arc<RwLock<ConfigHandle>>) {
+        let _rewording = self.scene_edits.write().await;
+        let config = config_handle.read().await;
+        let intl = self.setup_card_intl(&config);
+        for widget in config
+            .scenes()
+            .values()
+            .flat_map(|scene| scene.widgets.values())
+            .filter(|widget| self.shows_setup_card(widget))
+        {
+            let Some(installed) = self.widget_registry.get(&widget.widget_type_id) else {
+                continue;
+            };
+            if let Err(error) = self.compositor.update_widget_params(
+                WidgetInstanceKey::new(widget.id.as_uuid()),
+                setup_card::card_params(widget, &installed.manifest, &intl),
+                BTreeMap::new(),
+            ) {
+                warn!(widget_id = %widget.id, %error, "failed to reword the setup card");
+            }
+        }
+    }
+
+    /// Whether the setup card runs in `widget`'s tile in place of the widget.
+    pub(crate) fn shows_setup_card(&self, widget: &Widget) -> bool {
+        let Some(installed) = self.widget_registry.get(&widget.widget_type_id) else {
+            return false;
+        };
+        let Some(descriptor) = placement_viewport_descriptor(widget, &self.hardware_capabilities)
+        else {
+            return false;
+        };
+        installed.supports_viewport(&descriptor)
+            && matches!(
+                self.tile_program(widget, installed, &descriptor),
+                TileProgram::SetupCard { .. }
+            )
+    }
+
+    fn setup_card_intl(&self, config: &ConfigHandle) -> Arc<bmc_intl::Intl> {
+        let offered = crate::i18n::offered_by(&*self.compositor);
+        bmc_intl::shared_formatter(
+            config
+                .localization_config()
+                .spoken_language(offered.as_deref()),
+        )
+    }
+
+    /// What `widget`'s tile runs, `installed` being its package:
+    /// the setup card while the widget waits for a setting and the card is allowed and fits,
+    /// otherwise the widget.
+    fn tile_program(
+        &self,
+        widget: &Widget,
+        installed: WidgetInfo,
+        descriptor: &crate::widget::ViewportDescriptor,
+    ) -> TileProgram {
+        if !self.setup_cards_shown.load(Ordering::Acquire)
+            || !setup_card::needs_setup(widget, &installed.manifest)
+        {
+            return TileProgram::Widget(installed);
+        }
+        let Some(card) = self.widget_registry.system_widget(&SETUP_CARD_UID) else {
+            warn!(widget_id = %widget.id, "the widget needs setup, but no setup card is installed; starting the widget");
+            return TileProgram::Widget(installed);
+        };
+        if !card.supports_viewport(descriptor) {
+            warn!(widget_id = %widget.id, "the widget needs setup, but the setup card does not fit its tile; starting the widget");
+            return TileProgram::Widget(installed);
+        }
+        TileProgram::SetupCard {
+            card: Box::new(card),
+            widget: installed,
         }
     }
 
@@ -981,16 +1138,15 @@ impl Coordinator {
         }
     }
 
-    pub(crate) async fn reload_changed_widgets(&self, config_handle: &Arc<RwLock<ConfigHandle>>) {
-        let _reloading = self.scene_edits.write().await;
-        if let Err(error) = self.refresh_widgets().await {
-            warn!(%error, "widget registry refresh failed; keeping running widgets");
-            return;
-        }
-        let migrated = self.migrate_stale_params(config_handle).await;
-        let manager_snapshot = self.widget_manager.snapshot().await;
+    /// Bring every configured widget's tile to the program it should run:
+    /// start one not running, and replace one running another program or build.
+    /// Returns the widgets replaced.
+    async fn reconcile_configured_widgets(
+        &self,
+        config_handle: &Arc<RwLock<ConfigHandle>>,
+        manager_snapshot: &ManagerSnapshot,
+    ) -> Vec<crate::scene::WidgetId> {
         let mut replaced = Vec::new();
-
         let configured = {
             let config = config_handle.read().await;
             config
@@ -1010,6 +1166,9 @@ impl Coordinator {
             let Some(installed) = self.widget_registry.get(&widget.widget_type_id) else {
                 continue;
             };
+            let running = self
+                .widget_registration_prerequisites(&widget)
+                .map_or(installed, |(program, _)| program.running().clone());
             let observed = manager_snapshot
                 .widgets
                 .iter()
@@ -1018,8 +1177,8 @@ impl Coordinator {
                 Some(managed) if managed.state == ManagedWidgetState::Stopping => continue,
                 Some(managed)
                     if managed.launch.config_key.scene_id == scene_id
-                        && managed.launch.config_key.widget_uid == widget.widget_type_id
-                        && managed.identity == installed.identity =>
+                        && managed.launch.config_key.widget_uid == running.manifest.uid
+                        && managed.identity == running.identity =>
                 {
                     continue;
                 }
@@ -1035,6 +1194,20 @@ impl Coordinator {
                 }
             }
         }
+        replaced
+    }
+
+    pub(crate) async fn reload_changed_widgets(&self, config_handle: &Arc<RwLock<ConfigHandle>>) {
+        let _reloading = self.scene_edits.write().await;
+        if let Err(error) = self.refresh_widgets().await {
+            warn!(%error, "widget registry refresh failed; keeping running widgets");
+            return;
+        }
+        let migrated = self.migrate_stale_params(config_handle).await;
+        let manager_snapshot = self.widget_manager.snapshot().await;
+        let replaced = self
+            .reconcile_configured_widgets(config_handle, &manager_snapshot)
+            .await;
 
         self.push_migrated_params(config_handle, migrated, &manager_snapshot, &replaced)
             .await;
@@ -1256,23 +1429,23 @@ impl Coordinator {
         let Some(widget) = scene.widgets.get(&widget_id).cloned() else {
             return WidgetStartPreparation::Satisfied;
         };
-        let Some((installed, viewport)) = self.widget_registration_prerequisites(&widget) else {
+        let Some((program, viewport)) = self.widget_registration_prerequisites(&widget) else {
             return WidgetStartPreparation::Satisfied;
         };
-        let identity = installed.identity.clone();
+        let identity = program.running().identity.clone();
         let should_start = configured_scene_is_visible(scene, *preview)
             && self.scene_supported(scene)
             && self.widget_manager.mode() == ManagerMode::Running;
         if !should_start {
             return self
-                .prepare_inactive_registration(scene_id, widget, &installed.manifest, viewport)
+                .prepare_inactive_registration(&config, scene_id, widget, &program, viewport)
                 .await;
         }
         let Some(wayland_display) = self.wayland_display.clone() else {
             warn!(%scene_id, widget_id = %widget.id, "compositor not started, cannot spawn widget");
             return WidgetStartPreparation::Satisfied;
         };
-        let launch = widget_launch(scene_id, &widget, wayland_display);
+        let launch = widget_launch(scene_id, &widget, &program, wayland_display);
         if let Some(managed) = self
             .widget_manager
             .snapshot()
@@ -1309,11 +1482,11 @@ impl Coordinator {
             .await
         else {
             return self
-                .prepare_inactive_registration(scene_id, widget, &installed.manifest, viewport)
+                .prepare_inactive_registration(&config, scene_id, widget, &program, viewport)
                 .await;
         };
         let registration = match self
-            .enqueue_widget_registration(&widget, &installed.manifest, viewport)
+            .enqueue_widget_registration(&config, &widget, &program, viewport)
             .await
         {
             Ok(registration) => registration,
@@ -1344,13 +1517,14 @@ impl Coordinator {
 
     async fn prepare_inactive_registration(
         &self,
+        config: &ConfigHandle,
         scene_id: SceneId,
         widget: Widget,
-        manifest: &Manifest,
+        program: &TileProgram,
         viewport: Size,
     ) -> WidgetStartPreparation {
         match self
-            .enqueue_widget_registration(&widget, manifest, viewport)
+            .enqueue_widget_registration(config, &widget, program, viewport)
             .await
         {
             Ok(registration) => WidgetStartPreparation::Registered {
@@ -1391,9 +1565,8 @@ impl Coordinator {
             return StartValidation::Retry;
         }
         if self
-            .widget_registry
-            .get(&current.widget_type_id)
-            .is_none_or(|current| current.identity != *identity)
+            .widget_registration_prerequisites(current)
+            .is_none_or(|(program, _)| program.running().identity != *identity)
         {
             return StartValidation::Retry;
         }
@@ -1404,7 +1577,8 @@ impl Coordinator {
         )
     }
 
-    fn widget_registration_prerequisites(&self, widget: &Widget) -> Option<(WidgetInfo, Size)> {
+    /// What `widget`'s tile runs and at what size, or `None` where it runs nothing.
+    fn widget_registration_prerequisites(&self, widget: &Widget) -> Option<(TileProgram, Size)> {
         if widget.widget_type_id.is_nil() {
             info!(widget_id = %widget.id, "skipping widget with nil widget_type_id");
             return None;
@@ -1418,18 +1592,50 @@ impl Coordinator {
         let fullscreen_descriptor =
             fullscreen_descriptor_for_widget(widget, &self.hardware_capabilities);
         let viewport = placement_viewport_size(&widget.placement, &fullscreen_descriptor)?;
-        Some((installed, viewport))
+        Some((self.tile_program(widget, installed, &descriptor), viewport))
     }
 
     fn widget_registration_from_accounts(
         &self,
+        config: &ConfigHandle,
         widget: &Widget,
-        manifest: &Manifest,
+        program: &TileProgram,
         viewport: Size,
         accounts: &IndexMap<AccountId, Account>,
     ) -> WidgetRegistration {
-        let resolved = self.resolve_credentials_for(widget, manifest, accounts);
         let geometry = self.widget_viewport(widget, viewport);
+        let manifest = match program {
+            TileProgram::Widget(installed) => &installed.manifest,
+            TileProgram::SetupCard {
+                widget: installed, ..
+            } => {
+                return WidgetRegistration {
+                    key: WidgetInstanceKey::new(widget.id.as_uuid()),
+                    connection_mode: WidgetConnectionMode::Inactive,
+                    initial_config: WidgetInitialConfig {
+                        width: geometry.width,
+                        height: geometry.height,
+                        viewport_shape: geometry.viewport_shape,
+                        display: geometry.display,
+                        params: setup_card::card_params(
+                            widget,
+                            &installed.manifest,
+                            &self.setup_card_intl(config),
+                        ),
+                        credentials: serde_json::Map::new(),
+                        credential_secrets: bmc_widget_protocol::CredentialSecrets::default(),
+                        files: BTreeMap::new(),
+                        // Its own, so the card and the widget never share a cache.
+                        token: format!(
+                            "{}-{}-setup-card",
+                            widget.id.as_uuid(),
+                            placement_tag(&widget.placement)
+                        ),
+                    },
+                };
+            }
+        };
+        let resolved = self.resolve_credentials_for(widget, manifest, accounts);
         let launch = params_migration::launch_params(widget, manifest);
         let files = widget_files(&manifest.params, &launch, &self.upload_store);
         let params = params_to_json_map(&launch);
@@ -1470,15 +1676,17 @@ impl Coordinator {
 
     async fn enqueue_widget_registration(
         &self,
+        config: &ConfigHandle,
         widget: &Widget,
-        manifest: &Manifest,
+        program: &TileProgram,
         viewport: Size,
     ) -> Result<CompositorReceipt, CompositorError> {
         let accounts = self.secret_store.read().await;
         self.compositor
             .enqueue_register_widget(self.widget_registration_from_accounts(
+                config,
                 widget,
-                manifest,
+                program,
                 viewport,
                 accounts.accounts(),
             ))
@@ -1492,15 +1700,12 @@ impl Coordinator {
         widget_id: crate::scene::WidgetId,
     ) -> Option<PendingWidgetRegistration> {
         let widget = config.scenes().get(&scene_id)?.widgets.get(&widget_id)?;
-        let (installed, viewport) = self.widget_registration_prerequisites(widget)?;
+        let (program, viewport) = self.widget_registration_prerequisites(widget)?;
         Some(PendingWidgetRegistration {
             widget_id,
             receipt: self.compositor.enqueue_register_widget(
                 self.widget_registration_from_accounts(
-                    widget,
-                    &installed.manifest,
-                    viewport,
-                    accounts,
+                    config, widget, &program, viewport, accounts,
                 ),
             ),
         })
@@ -1605,7 +1810,11 @@ impl Coordinator {
             .await;
     }
 
+    /// Push `widget`'s params to its tile; a setup card in it shows none of them, so it is sent nothing.
     pub fn update_widget_params(&self, widget: &Widget) -> Result<(), CompositorError> {
+        if self.shows_setup_card(widget) {
+            return Ok(());
+        }
         let params = params_to_json_map(&widget.params);
         // A type no longer installed runs no widget, so it is granted no file.
         let files = self
@@ -1687,6 +1896,9 @@ impl Coordinator {
             );
             return Ok(None);
         };
+        if self.shows_setup_card(widget) {
+            return Ok(None);
+        }
         let resolved = self.resolve_credentials_for(widget, &installed.manifest, accounts);
         let instance_id = widget.id.as_uuid().to_string();
         let receipt = self.compositor.enqueue_update_widget_credentials(
@@ -1844,7 +2056,7 @@ impl Coordinator {
             preview_scene_id,
         ) {
             for widget in scene.widgets.values() {
-                let Some((installed, _)) = self.widget_registration_prerequisites(widget) else {
+                let Some((program, _)) = self.widget_registration_prerequisites(widget) else {
                     continue;
                 };
                 let key = WidgetInstanceKey::new(widget.id.as_uuid());
@@ -1859,8 +2071,8 @@ impl Coordinator {
                     widget: ResumeWidget {
                         scene_id: scene.id,
                         widget: widget.clone(),
-                        launch: widget_launch(scene.id, widget, wayland_display.clone()),
-                        identity: installed.identity,
+                        launch: widget_launch(scene.id, widget, &program, wayland_display.clone()),
+                        identity: program.running().identity.clone(),
                         permit,
                     },
                     activation: self.compositor.enqueue_activate_widget(key),
@@ -1885,8 +2097,8 @@ impl Coordinator {
         .into_iter()
         .flat_map(|scene| {
             scene.widgets.values().filter_map(move |widget| {
-                let (installed, _) = self.widget_registration_prerequisites(widget)?;
-                Some((scene.id, widget, installed.identity))
+                let (program, _) = self.widget_registration_prerequisites(widget)?;
+                Some((scene.id, widget, program.running().identity.clone()))
             })
         })
         .collect::<Vec<_>>();
@@ -2183,6 +2395,7 @@ mod tests {
     use std::time::Duration;
     mod display_settings;
     mod params_migration;
+    mod setup_card;
 
     fn bmc100_capabilities() -> HardwareCapabilities {
         HardwareCapabilities {

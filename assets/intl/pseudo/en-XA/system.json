@@ -1504,6 +1504,11 @@
     "translation": "[Ŧħīş ḓḗḗṽīƈḗḗ ḓǿǿḗḗş ƞǿǿŧ şŭŭƥƥǿǿřŧ ŧħȧȧŧ şīẑḗḗ.]",
     "description": "Error on a widget's size when the request names a size this firmware does not know"
   },
+  "XdwXN4GN1I": {
+    "source": "Connect the Deck to Wi-Fi first",
+    "translation": "[Ƈǿǿƞƞḗḗƈŧ ŧħḗḗ Ḓḗḗƈķ ŧǿǿ Ẇī-Ƒī ƒīřşŧ]",
+    "description": "On the Deck's screen, in place of a widget that needs a setting: under the widget's name, in place of the QR code while the Deck is on no network a phone can reach"
+  },
   "XfBNPcCp1/": {
     "source": "These widgets don't fit the screen this way. Move one and try again.",
     "translation": "[Ŧħḗḗşḗḗ ẇīḓɠḗḗŧş ḓǿǿƞ'ŧ ƒīŧ ŧħḗḗ şƈřḗḗḗḗƞ ŧħīş ẇȧȧẏ. Ḿǿǿṽḗḗ ǿǿƞḗḗ ȧȧƞḓ ŧřẏ ȧȧɠȧȧīƞ.]",
@@ -1813,6 +1818,11 @@
     "source": "All alarms off",
     "translation": "[Ȧŀŀ ȧȧŀȧȧřḿş ǿǿƒƒ]",
     "description": "Settings tray, under Alarms in Settings and on the main page's Alarms tile when every alarm is turned off"
+  },
+  "dzSnS26lLy": {
+    "source": "Scan on the Deck's Wi-Fi",
+    "translation": "[Şƈȧȧƞ ǿǿƞ ŧħḗḗ Ḓḗḗƈķ'ş Ẇī-Ƒī]",
+    "description": "On the Deck's smallest widget tile, in place of a widget that needs a setting: the one line under a QR code that opens the widget's settings, which a phone reaches only on the same Wi-Fi as the Deck"
   },
   "e1A6/LD3Kt": {
     "source": "Missing value!",
@@ -2344,6 +2354,11 @@
     "translation": "[{first}, {second}]",
     "description": "Settings › Scenes, the title of a scene row: the names of its two widgets"
   },
+  "qb4cxbMOmi": {
+    "source": "Scan to set up",
+    "translation": "[Şƈȧȧƞ ŧǿǿ şḗḗŧ ŭŭƥ]",
+    "description": "On the Deck's screen, in place of a widget that needs a setting: under the widget's name, beside a QR code that opens the widget's settings on a phone"
+  },
   "qbH95oXq4g": {
     "source": "Took too long",
     "translation": "[Ŧǿǿǿǿķ ŧǿǿǿǿ ŀǿǿƞɠ]",
@@ -2723,6 +2738,11 @@
     "source": "Widget package rejected: archive must contain exactly one widget folder (holding manifest.json) under lib/bmc-widgets/, found: {found}.",
     "translation": "[Ẇīḓɠḗḗŧ ƥȧȧƈķȧȧɠḗḗ řḗḗĵḗḗƈŧḗḗḓ: ȧȧřƈħīṽḗḗ ḿŭŭşŧ ƈǿǿƞŧȧȧīƞ ḗḗẋȧȧƈŧŀẏ ǿǿƞḗḗ ẇīḓɠḗḗŧ ƒǿǿŀḓḗḗř (ħǿǿŀḓīƞɠ ḿȧȧƞīƒḗḗşŧ.ĵşǿǿƞ) ŭŭƞḓḗḗř ŀīƀ/ƀḿƈ-ẇīḓɠḗḗŧş/, ƒǿǿŭŭƞḓ: {found}.]",
     "description": "Error on an uploaded widget package without one widget in it; found lists the folders it does have; manifest.json and lib/bmc-widgets/ stay as they are"
+  },
+  "yGmM2dS6dT": {
+    "source": "Use a phone on the same Wi-Fi",
+    "translation": "[Ŭşḗḗ ȧȧ ƥħǿǿƞḗḗ ǿǿƞ ŧħḗḗ şȧȧḿḗḗ Ẇī-Ƒī]",
+    "description": "On the Deck's screen, in place of a widget that needs a setting: under \"Scan to set up\", saying the QR code opens only on a phone on the same Wi-Fi as the Deck"
   },
   "yRA94B7J/1": {
     "source": "Must be at most {max}",

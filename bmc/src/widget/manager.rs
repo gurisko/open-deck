@@ -33,7 +33,10 @@ use tokio::sync::{mpsc, oneshot, watch};
 use tracing::{info, warn};
 use uuid::Uuid;
 
-use super::{SpawnError, WaylandSpawner, WidgetEnv, WidgetIdentity, WidgetInfo, WidgetRegistry};
+use super::{
+    PathDiscovery, SpawnError, WaylandSpawner, WidgetDiscovery as _, WidgetEnv, WidgetIdentity,
+    WidgetInfo, WidgetRegistry,
+};
 use crate::scene::SceneId;
 
 const DEFAULT_XDG_RUNTIME_DIR: &str = "/tmp/run";
@@ -233,12 +236,33 @@ impl StopAllHandle {
 
 impl WidgetManager {
     pub async fn init(widgets_paths: Vec<PathBuf>, capture_widget_output: bool) -> Self {
+        Self::init_with_system(widgets_paths, Vec::new(), capture_widget_output).await
+    }
+
+    /// [`Self::init`], with the system widgets found under `system_widgets_paths`.
+    pub async fn init_with_system(
+        widgets_paths: Vec<PathBuf>,
+        system_widgets_paths: Vec<PathBuf>,
+        capture_widget_output: bool,
+    ) -> Self {
         info!("initializing widget manager");
         for path in &widgets_paths {
             info!(path = %path.display(), "scanning widget directory");
         }
 
-        let registry = Arc::new(WidgetRegistry::discover(widgets_paths).await);
+        let system = PathDiscovery::new(system_widgets_paths).discover().await;
+        for widget in &system {
+            info!(
+                name = %widget.manifest.name,
+                uid = %widget.manifest.uid,
+                "registered system widget"
+            );
+        }
+        let registry = Arc::new(
+            WidgetRegistry::discover(widgets_paths)
+                .await
+                .with_system(system),
+        );
         info!(count = registry.len(), "widget discovery complete");
 
         for widget in registry.list() {
@@ -699,7 +723,7 @@ impl Actor {
         if self.current_mode() != ManagerMode::Running {
             return Err(StartError::Mode(self.current_mode()));
         }
-        let Some(widget) = self.registry.get(&launch.config_key.widget_uid) else {
+        let Some(widget) = self.registry.get_launchable(&launch.config_key.widget_uid) else {
             return Err(StartError::RegistryChanged);
         };
         if widget.identity != *expected_identity {
@@ -1079,7 +1103,10 @@ impl Actor {
             return;
         };
 
-        let Some(installed) = self.registry.get(&pending.launch.config_key.widget_uid) else {
+        let Some(installed) = self
+            .registry
+            .get_launchable(&pending.launch.config_key.widget_uid)
+        else {
             warn!(
                 "widget type {} has left the registry; not respawning instance {}",
                 pending.launch.config_key.widget_uid, instance_id

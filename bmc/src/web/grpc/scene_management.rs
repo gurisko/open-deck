@@ -944,8 +944,10 @@ fn credential_violations(intl: &Intl, violations: &[CredentialViolation]) -> Fie
 fn scene_widget_to_proto(
     widget: &scene::Widget,
     accounts: &IndexMap<AccountId, Account>,
+    needs_setup: &dyn Fn(&scene::Widget) -> bool,
 ) -> web::Widget {
     web::Widget {
+        needs_setup: needs_setup(widget),
         id: widget.id.to_string(),
         position: web::WidgetPosition {
             row: u32::from(widget.position.row),
@@ -969,11 +971,16 @@ fn scene_widget_to_proto(
     }
 }
 
-fn scene_to_proto(scene: &scene::Scene, accounts: &IndexMap<AccountId, Account>) -> web::Scene {
+/// `scene` as the web app reads it, `needs_setup` telling which of its widgets wait for a setting.
+fn scene_to_proto(
+    scene: &scene::Scene,
+    accounts: &IndexMap<AccountId, Account>,
+    needs_setup: &dyn Fn(&scene::Widget) -> bool,
+) -> web::Scene {
     let widgets: Vec<web::Widget> = scene
         .widgets
         .values()
-        .map(|widget| scene_widget_to_proto(widget, accounts))
+        .map(|widget| scene_widget_to_proto(widget, accounts, needs_setup))
         .collect();
 
     let kind = match scene.kind {
@@ -1093,7 +1100,11 @@ impl GrpcSceneManagementService for SceneManagementService {
                 web::GetScenesResponse {
                     scenes: scenes
                         .values()
-                        .map(|scene| scene_to_proto(scene, accounts))
+                        .map(|scene| {
+                            scene_to_proto(scene, accounts, &|widget| {
+                                self.scenes.needs_setup(widget)
+                            })
+                        })
                         .collect(),
                     running_widget_count,
                     max_running_widget_count,
@@ -1120,7 +1131,10 @@ impl GrpcSceneManagementService for SceneManagementService {
                 let (running_widget_count, max_running_widget_count) =
                     running_widget_capacity(running);
                 Some(web::SceneResponse {
-                    scene: scene_to_proto(scene, accounts).into(),
+                    scene: scene_to_proto(scene, accounts, &|widget| {
+                        self.scenes.needs_setup(widget)
+                    })
+                    .into(),
                     running_widget_count,
                     max_running_widget_count,
                 })
@@ -1512,6 +1526,7 @@ mod tests {
 
     mod held_files;
     mod moved_params;
+    mod needs_setup;
     mod params_version;
     mod refused_add;
     mod refused_update;
@@ -3462,14 +3477,18 @@ mod tests {
 
     #[test]
     fn scene_to_proto_emits_a_binding_whose_account_exists() {
-        let proto = scene_to_proto(&scene_bound_to("acct-1"), &accounts_of(&["acct-1"]));
+        let proto = scene_to_proto(
+            &scene_bound_to("acct-1"),
+            &accounts_of(&["acct-1"]),
+            &|_| false,
+        );
 
         assert_eq!(proto_bindings(&proto)["pool"], "acct-1");
     }
 
     #[test]
     fn scene_to_proto_omits_a_binding_whose_account_is_gone() {
-        let proto = scene_to_proto(&scene_bound_to("acct-1"), &accounts_of(&[]));
+        let proto = scene_to_proto(&scene_bound_to("acct-1"), &accounts_of(&[]), &|_| false);
 
         assert!(
             proto_bindings(&proto).is_empty(),
@@ -3531,7 +3550,7 @@ mod tests {
         let params: BTreeMap<ParamKey, PV> = [(key, PV::Integer(5))].into_iter().collect();
 
         let scene = scene_with_widget(widget_uid, params);
-        let proto = scene_to_proto(&scene, &IndexMap::new());
+        let proto = scene_to_proto(&scene, &IndexMap::new(), &|_| false);
         let widget = proto_scene_first_widget(&proto);
         let config = widget.config.as_option().expect("BUG: config");
         let params = config.params.as_option().expect("BUG: params");
@@ -3556,7 +3575,7 @@ mod tests {
         .collect();
 
         let scene = scene_with_widget(widget_uid, params);
-        let proto = scene_to_proto(&scene, &IndexMap::new());
+        let proto = scene_to_proto(&scene, &IndexMap::new(), &|_| false);
         let widget = proto_scene_first_widget(&proto);
         let fields = &widget
             .config

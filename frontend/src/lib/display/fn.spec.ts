@@ -77,6 +77,7 @@ const testOneInp: pb.Widget[] = [
         id: '1',
         position: C.pos(0, 0),
         size: pb.WidgetSize.LARGE,
+        needsSetup: false,
     },
     {
         $typeName: 'braiins.bmc.web.Widget',
@@ -84,6 +85,7 @@ const testOneInp: pb.Widget[] = [
         id: '2',
         position: C.pos(0, 2),
         size: pb.WidgetSize.SMALL,
+        needsSetup: false,
     },
     {
         $typeName: 'braiins.bmc.web.Widget',
@@ -91,6 +93,7 @@ const testOneInp: pb.Widget[] = [
         id: '3',
         position: C.pos(1, 2),
         size: pb.WidgetSize.MEDIUM,
+        needsSetup: false,
     },
 ];
 const testOneOut: C.WidgetsOccupandyMap = [
@@ -105,6 +108,7 @@ const testTwoInp: pb.Widget[] = [
         id: '1',
         position: C.pos(0, 0),
         size: pb.WidgetSize.LARGE,
+        needsSetup: false,
     },
 ];
 const testTwoOut: C.WidgetsOccupandyMap = [
@@ -127,6 +131,7 @@ const testFullInp: pb.Widget[] = [
     id: String(index),
     position,
     size: pb.WidgetSize.SMALL,
+    needsSetup: false,
 }));
 const testFullOut = [
     [true, true, true, true],

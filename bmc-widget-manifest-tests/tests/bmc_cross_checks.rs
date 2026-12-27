@@ -18,12 +18,15 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 use std::str::FromStr;
 
-use bmc::manifest_test_support::{default_widgets, migration_manifest_expectations, widget_uids};
-use bmc_widget_manifest::{Manifest, ParamKind, ParamValue, StringParam};
+use bmc::manifest_test_support::{
+    WeatherLaunch, default_widgets, migration_manifest_expectations, setup_card_params,
+    weather_launch, widget_uids,
+};
+use bmc_widget_manifest::{Manifest, ParamKey, ParamKind, ParamValue, StringParam};
 
 fn load_wasm_manifest(name: &str) -> Manifest {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -110,6 +113,120 @@ fn manifest_uids_match_the_shipped_manifests() {
             "{name} UID constant does not match its shipped manifest"
         );
     }
+}
+
+#[test]
+fn the_setup_card_declares_every_param_the_deck_hands_it() {
+    let declared: BTreeSet<String> = load_wasm_manifest("setup-card")
+        .params
+        .keys()
+        .map(|key| key.as_str().to_owned())
+        .collect();
+    let handed: BTreeSet<String> = setup_card_params().into_iter().map(str::to_owned).collect();
+
+    assert_eq!(declared, handed);
+}
+
+/// The weather package's own migrator, as the Deck runs it.
+fn weather_migrator(input: &[u8]) -> Vec<u8> {
+    let mut output = Vec::new();
+    weather_migrate_params::run(input, &mut output).expect("the weather migrator runs");
+    output
+}
+
+fn weather_params(params: &[(&str, &str)]) -> BTreeMap<ParamKey, ParamValue> {
+    params
+        .iter()
+        .map(|(key, value)| {
+            (
+                ParamKey::try_new((*key).to_owned()).expect("BUG: a valid key"),
+                ParamValue::String((*value).to_owned()),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn a_fresh_decks_weather_is_migrated_and_waits_for_its_location() {
+    let weather_uid = widget_uids()
+        .into_iter()
+        .find_map(|(name, uid)| (name == "weather").then_some(uid))
+        .expect("BUG: weather is a known widget");
+    let factory = default_widgets()
+        .into_iter()
+        .find(|widget| widget.widget_type_id == weather_uid)
+        .expect("BUG: the default scene places a weather widget");
+    let manifest = load_wasm_manifest("weather");
+
+    let launch = weather_launch(&manifest, None, factory.params, weather_migrator);
+
+    assert_eq!(
+        launch,
+        WeatherLaunch {
+            location: Some(ParamValue::String(String::new())),
+            owes_migration: false,
+            needs_setup: true,
+        }
+    );
+}
+
+#[test]
+fn a_weather_widget_saved_with_its_location_keeps_it() {
+    let stored = weather_params(&[("location", "Brno"), ("time_zone", "location")]);
+
+    let launch = weather_launch(
+        &load_wasm_manifest("weather"),
+        Some(semver::Version::new(0, 1, 0)),
+        stored,
+        weather_migrator,
+    );
+
+    assert_eq!(
+        launch,
+        WeatherLaunch {
+            location: Some(ParamValue::String("Brno".to_owned())),
+            owes_migration: false,
+            needs_setup: false,
+        }
+    );
+}
+
+#[test]
+fn a_weather_widget_saved_without_a_location_keeps_the_old_default() {
+    let launch = weather_launch(
+        &load_wasm_manifest("weather"),
+        Some(semver::Version::new(0, 1, 0)),
+        BTreeMap::new(),
+        weather_migrator,
+    );
+
+    assert_eq!(
+        launch,
+        WeatherLaunch {
+            location: Some(ParamValue::String("Prague".to_owned())),
+            owes_migration: false,
+            needs_setup: false,
+        }
+    );
+}
+
+#[test]
+fn a_weather_widget_added_now_waits_for_its_location() {
+    let manifest = load_wasm_manifest("weather");
+    let seeded = weather_params(&[("location", ""), ("time_zone", "location")]);
+
+    let launch = weather_launch(&manifest, Some(manifest.version.clone()), seeded, |_| {
+        panic!("a widget stamped with the installed version owes no migration")
+    });
+
+    assert_eq!(
+        launch,
+        WeatherLaunch {
+            location: Some(ParamValue::String(String::new())),
+            owes_migration: false,
+            needs_setup: true,
+        }
+    );
 }
 
 fn param_kind<'manifest>(manifest: &'manifest Manifest, key: &str) -> &'manifest ParamKind {

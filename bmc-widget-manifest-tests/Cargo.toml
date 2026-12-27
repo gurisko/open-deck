@@ -22,7 +22,9 @@ bmc-svg-compiler.workspace = true
 bmc-widget-manifest.workspace = true
 jsonschema.workspace = true
 roxmltree.workspace = true
+semver.workspace = true
 serde_json.workspace = true
+weather-migrate-params.workspace = true
 
 [lints]
 workspace = true
