@@ -21,7 +21,6 @@
 
 import { Component, createRef, Fragment, type ReactElement } from 'react';
 import { debounce, escape, isPlainObject, once } from 'es-toolkit';
-import { Helmet } from '@dr.pogodin/react-helmet';
 import { type IntlShape, useIntl } from 'react-intl';
 import { type NavigateFunction, useNavigate } from 'react-router';
 
@@ -373,7 +372,6 @@ class View extends Component<Props, State> {
     get #txt() {
         const { formatMessage } = this.props.intl;
         return {
-            title: formatMessage({ defaultMessage: 'Display Widgets' }),
             on: formatMessage({ defaultMessage: 'On' }),
             off: formatMessage({ defaultMessage: 'Off' }),
             addNew: formatMessage({ defaultMessage: 'Add New' }),
@@ -1304,10 +1302,8 @@ class View extends Component<Props, State> {
 
         return (
             <div className={css.root}>
-                <Helmet title={this.#txt.title} />
                 <header ref={this.#headerRef} className={css.header}>
                     <div className={css.headerLeft}>
-                        <h1 className={css.title} children={this.#txt.title} />
                         <div
                             className={css.subtitle}
                             children={intl.formatMessage({

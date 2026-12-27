@@ -20,7 +20,6 @@
 // the grant above.
 
 import { Component, type ReactElement, useEffect } from 'react';
-import { Helmet } from '@dr.pogodin/react-helmet';
 import { type IntlShape, useIntl } from 'react-intl';
 import { debounce, cloneDeep } from 'es-toolkit';
 import { useParams, useNavigate, type NavigateFunction } from 'react-router';
@@ -44,7 +43,6 @@ import AppContext, { type AppContextType } from '@/context';
 // Components
 import * as Comp from './components';
 import { ButtonGroup, Button } from '@/components';
-import { ChevronLeft as IconChevronLeft } from '@carbon/react/icons';
 
 // Styles
 import css from './DisplayCombined.scss';
@@ -167,13 +165,6 @@ class View extends Component<Props, State> {
 
     static contextType = AppContext;
     declare context: AppContextType;
-
-    get #txt() {
-        const { formatMessage } = this.props.intl;
-        return {
-            title: formatMessage({ defaultMessage: 'Edit Combined Scene' }),
-        };
-    }
 
     #stopUploadsWatch: () => void = () => {};
     #previewHeld = false;
@@ -906,22 +897,7 @@ class View extends Component<Props, State> {
         return (
             <CombinedEditorCapabilityGate capabilities={this.props.hardwareCapabilities}>
                 <div className={css.root}>
-                    <Helmet title={this.#txt.title} />
                     <header className={css.header}>
-                        <div className={css.headerLeft}>
-                            <Button
-                                id={$('go-back')}
-                                size="md"
-                                kind="secondary"
-                                onClick={this.#goBack}
-                                title={intl.formatMessage({ defaultMessage: 'Back to Scenes List' })}
-                                hasIconOnly
-                                renderIcon={IconChevronLeft}
-                                tooltipAlignment="start"
-                                tooltipPosition="bottom"
-                            />
-                            <h1 className={css.title} children={this.#txt.title} />
-                        </div>
                         {runningWidgets ? (
                             <div
                                 id={$('capacity')}

@@ -20,7 +20,6 @@
 
 import { Component, Fragment, useEffect } from 'react';
 import { debounce, cloneDeep, isEqual } from 'es-toolkit';
-import { Helmet } from '@dr.pogodin/react-helmet';
 
 import { type IntlShape, useIntl } from 'react-intl';
 import { type Location, useLocation, useNavigate } from 'react-router';
@@ -386,13 +385,6 @@ class View extends Component<Props, State> {
         this.setState({ isSaving: false });
     };
 
-    get #txt() {
-        const { formatMessage } = this.props.intl;
-        return {
-            title: formatMessage({ defaultMessage: 'Network Configuration' }),
-        };
-    }
-
     // get #tabs(): TabsProps<Tab>['tabs'] {
     //     const { formatMessage } = this.props.intl;
     //     return [
@@ -559,7 +551,6 @@ class View extends Component<Props, State> {
     render() {
         // const { activeTab } = this.state;
 
-        const { title } = this.#txt;
         const content = this.#confRender();
 
         // let content: ReactNode;
@@ -578,9 +569,6 @@ class View extends Component<Props, State> {
 
         return (
             <div className={css.root}>
-                <Helmet title={title} />
-                <h1 className={css.title} children={title} />
-
                 {/* <Tabs tabs={this.#tabs} activeTab={activeTab} onChange={this.#tabChange} className={css.tabs} /> */}
                 <div className={css.content} children={content} />
             </div>

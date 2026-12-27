@@ -90,10 +90,6 @@
     "source": "Other",
     "translation": "其他"
   },
-  "/hZOvEruoS": {
-    "source": "Display Widgets",
-    "translation": "显示小组件"
-  },
   "/hv08Ikekx": {
     "source": "{name} {version} was already installed.",
     "translation": "{name} {version} 此前已安装。"
@@ -338,10 +334,6 @@
     "source": "Failed to save screen auto-off timeout!",
     "translation": "保存自动熄屏时间失败！"
   },
-  "4VPIXtykhw": {
-    "source": "Alarms",
-    "translation": "闹钟"
-  },
   "4WJYOi4l+7": {
     "source": "{total, plural, =1 {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}",
     "translation": "{total, plural, =1 {正在上传图片…} other {正在上传图片：已完成 {done} 张，共 {total} 张}}",
@@ -429,10 +421,6 @@
   "64NAinTqss": {
     "source": "Display",
     "translation": "显示"
-  },
-  "6BrZqItPa/": {
-    "source": "Edit Combined Scene",
-    "translation": "编辑组合场景"
   },
   "6RFmTPnch5": {
     "source": "Your system and packages are up to date",
@@ -1040,10 +1028,6 @@
   "MdbO645xRR": {
     "source": "Failed to load sound settings!",
     "translation": "加载声音设置失败！"
-  },
-  "Mirphk5bbO": {
-    "source": "Network Configuration",
-    "translation": "网络配置"
   },
   "Mz/gsaLDvA": {
     "source": "Page Not Found",
@@ -2239,10 +2223,6 @@
     "source": "Password is not set!",
     "translation": "尚未设置密码！"
   },
-  "ris6V67rM0": {
-    "source": "Connected Accounts",
-    "translation": "已连接的账户"
-  },
   "rnA57TlMWt": {
     "source": "Invalid state, widget data not found!",
     "translation": "状态无效：未找到小组件数据！"
@@ -2504,10 +2484,6 @@
   "wzxIwY6j0B": {
     "source": "Move {row}",
     "translation": "移动“{row}”"
-  },
-  "x+67sPei+f": {
-    "source": "Back to Scenes List",
-    "translation": "返回场景列表"
   },
   "x23UIheriP": {
     "source": "It is only ever sent to the address you enter in {field}.",

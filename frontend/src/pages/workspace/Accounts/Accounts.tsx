@@ -21,7 +21,6 @@
 import { Component, Fragment } from 'react';
 
 // Libs
-import { Helmet } from '@dr.pogodin/react-helmet';
 import { debounce } from 'es-toolkit';
 import { FormattedMessage, type IntlShape, useIntl } from 'react-intl';
 
@@ -108,7 +107,6 @@ class View extends Component<Props, State> {
     get #txt() {
         const { formatMessage } = this.props.intl;
         return {
-            title: formatMessage({ defaultMessage: 'Connected Accounts' }),
             subtitle: formatMessage({ defaultMessage: 'Manage your API credentials and service accounts.' }),
             add: formatMessage({ defaultMessage: 'Add New Account' }),
             edit: formatMessage({ defaultMessage: 'Edit Account' }),
@@ -459,10 +457,8 @@ class View extends Component<Props, State> {
 
         return (
             <div className={css.root}>
-                <Helmet title={txt.title} />
                 <header className={css.header}>
                     <div className={css.headerLeft}>
-                        <h1 className={css.title} children={txt.title} />
                         <div className={css.subtitle} children={txt.subtitle} />
                     </div>
                     <div className={css.headerControls} children={this.#renderAddButton()} />

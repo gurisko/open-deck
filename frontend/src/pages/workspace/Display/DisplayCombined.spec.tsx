@@ -201,7 +201,7 @@ describe('running widget limit', () => {
         renderPage();
 
         await waitFor(() => expect(document.body.textContent).toContain(LIMIT_MESSAGE));
-        expect(screen.queryByText('Edit Combined Scene')).toBeNull();
+        expect(screen.queryByText(/^Drag and drop widgets/)).toBeNull();
     });
 
     test('a preview connection failure after admission keeps the editor open', async () => {
@@ -216,7 +216,7 @@ describe('running widget limit', () => {
         renderPage();
 
         await waitFor(() => expect(document.body.textContent).toContain('Display preview connection lost!'));
-        expect(screen.getByText('Edit Combined Scene')).toBeTruthy();
+        expect(screen.getByText(/^Drag and drop widgets/)).toBeTruthy();
     });
 
     // Adding is offered while a slot still looks free, so the server can still refuse:
@@ -1092,7 +1092,7 @@ describe('the add control at capacity', () => {
         });
         const { container } = renderPage();
 
-        await screen.findByText('Edit Combined Scene');
+        await screen.findByText(/^Drag and drop widgets/);
 
         expect(document.body.textContent).not.toContain(SLOTS_FULL_TITLE);
         expect(addSlotButton(container).hasAttribute('disabled')).toBe(false);

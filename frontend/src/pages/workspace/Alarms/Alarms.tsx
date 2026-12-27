@@ -21,7 +21,6 @@
 
 import { Component, useEffect, type ReactElement } from 'react';
 import { debounce } from 'es-toolkit';
-import { Helmet } from '@dr.pogodin/react-helmet';
 import { useIntl, type IntlShape, FormattedMessage } from 'react-intl';
 import { useNavigate } from 'react-router';
 
@@ -143,7 +142,6 @@ export class View extends Component<Props, State> {
     get #txt() {
         const { formatMessage } = this.props.intl;
         return {
-            title: formatMessage({ defaultMessage: 'Alarms' }),
             blurb: formatMessage({
                 defaultMessage: 'Let’s make sure your alarm wakes you just right – not too loud, not too chill.',
             }),
@@ -518,11 +516,8 @@ export class View extends Component<Props, State> {
 
         return (
             <div className={css.root}>
-                <Helmet title={txt.title} />
-
                 <div className={css.header}>
                     <div className={css.labels}>
-                        <h1 className={css.title} children={txt.title} />
                         <div className={css.description} children={txt.blurb} />
                     </div>
 

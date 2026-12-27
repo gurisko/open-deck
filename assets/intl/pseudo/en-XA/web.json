@@ -90,10 +90,6 @@
     "source": "Other",
     "translation": "[Ǿŧħḗḗř]"
   },
-  "/hZOvEruoS": {
-    "source": "Display Widgets",
-    "translation": "[Ḓīşƥŀȧȧẏ Ẇīḓɠḗḗŧş]"
-  },
   "/hv08Ikekx": {
     "source": "{name} {version} was already installed.",
     "translation": "[{name} {version} ẇȧȧş ȧȧŀřḗḗȧȧḓẏ īƞşŧȧȧŀŀḗḗḓ.]"
@@ -338,10 +334,6 @@
     "source": "Failed to save screen auto-off timeout!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ şƈřḗḗḗḗƞ ȧȧŭŭŧǿǿ-ǿǿƒƒ ŧīḿḗḗǿǿŭŭŧ!]"
   },
-  "4VPIXtykhw": {
-    "source": "Alarms",
-    "translation": "[Ȧŀȧȧřḿş]"
-  },
   "4WJYOi4l+7": {
     "source": "{total, plural, =1 {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}",
     "translation": "[{total, plural, =1 {Ŭƥŀǿǿȧȧḓīƞɠ ŧħḗḗ ƥīƈŧŭŭřḗḗ…} other {Ŭƥŀǿǿȧȧḓīƞɠ ƥīƈŧŭŭřḗḗş: {done} ǿǿƒ {total} ḓǿǿƞḗḗ}}]",
@@ -429,10 +421,6 @@
   "64NAinTqss": {
     "source": "Display",
     "translation": "[Ḓīşƥŀȧȧẏ]"
-  },
-  "6BrZqItPa/": {
-    "source": "Edit Combined Scene",
-    "translation": "[Ḗḓīŧ Ƈǿǿḿƀīƞḗḗḓ Şƈḗḗƞḗḗ]"
   },
   "6RFmTPnch5": {
     "source": "Your system and packages are up to date",
@@ -1040,10 +1028,6 @@
   "MdbO645xRR": {
     "source": "Failed to load sound settings!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ şǿǿŭŭƞḓ şḗḗŧŧīƞɠş!]"
-  },
-  "Mirphk5bbO": {
-    "source": "Network Configuration",
-    "translation": "[Ƞḗḗŧẇǿǿřķ Ƈǿǿƞƒīɠŭŭřȧȧŧīǿǿƞ]"
   },
   "Mz/gsaLDvA": {
     "source": "Page Not Found",
@@ -2239,10 +2223,6 @@
     "source": "Password is not set!",
     "translation": "[Ƥȧȧşşẇǿǿřḓ īş ƞǿǿŧ şḗḗŧ!]"
   },
-  "ris6V67rM0": {
-    "source": "Connected Accounts",
-    "translation": "[Ƈǿǿƞƞḗḗƈŧḗḗḓ Ȧƈƈǿǿŭŭƞŧş]"
-  },
   "rnA57TlMWt": {
     "source": "Invalid state, widget data not found!",
     "translation": "[Īƞṽȧȧŀīḓ şŧȧȧŧḗḗ, ẇīḓɠḗḗŧ ḓȧȧŧȧȧ ƞǿǿŧ ƒǿǿŭŭƞḓ!]"
@@ -2504,10 +2484,6 @@
   "wzxIwY6j0B": {
     "source": "Move {row}",
     "translation": "[Ḿǿǿṽḗḗ {row}]"
-  },
-  "x+67sPei+f": {
-    "source": "Back to Scenes List",
-    "translation": "[Ɓȧȧƈķ ŧǿǿ Şƈḗḗƞḗḗş Ŀīşŧ]"
   },
   "x23UIheriP": {
     "source": "It is only ever sent to the address you enter in {field}.",
