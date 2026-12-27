@@ -22,10 +22,13 @@ import { afterEach, describe, expect, rstest, test } from '@rstest/core';
 import { cleanup, render, screen, within } from '@testing-library/react/pure';
 import { use, useEffect } from 'react';
 import { RawIntlProvider } from 'react-intl';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 
 import AppContext from '@/context';
 import { pseudoIntl } from '@/mocks/intl';
+import type { ServiceMocks } from '@/lib/proto';
+import * as pb from '@/proto';
+import { mocks } from '@/proto/transport';
 import { store } from '@/store';
 import { deckCapabilities } from '@/pages/workspace/Display/capabilities.fixture';
 import Root from './Root';
@@ -34,6 +37,9 @@ rstest.mock('@/routes', () => ({ default: { navigate: rstest.fn() } }));
 
 afterEach(() => {
     cleanup();
+    mocks.clear();
+    rstest.restoreAllMocks();
+    rstest.clearAllMocks();
     store.setHardwareCapabilities(null);
 });
 
@@ -65,5 +71,68 @@ describe('Root confirmation', () => {
         expect(within(dialog).queryByRole('button', { name: 'Cancel' })).toBeNull();
         const respelled = within(dialog).getAllByRole('button', { name: /^\[.+\]$/ });
         expect(respelled.length, 'the pseudo-locale brackets what it respells').toBeGreaterThanOrEqual(2);
+    });
+});
+
+type AnyService = Parameters<typeof mocks.service>[0];
+function registerMocks<S extends AnyService>(service: S, methods: Partial<ServiceMocks<S>>): void {
+    mocks.service(service, methods as ServiceMocks<S>);
+}
+
+async function session(isAuthenticated: boolean): Promise<void> {
+    store.setHardwareCapabilities(deckCapabilities());
+    registerMocks(pb.services.AuthenticationService, { isAuthenticated: () => ({ value: isAuthenticated }) });
+    registerMocks(pb.services.SystemService, { hasPassword: () => ({ value: true }) });
+    rstest.spyOn(store, 'loadFormats').mockResolvedValue();
+    await store.fetchSessionInfo();
+}
+
+function Landed() {
+    const { pathname, search, hash } = useLocation();
+    return <p children={`at ${pathname}${search}${hash}`} />;
+}
+
+function renderRootAt(path: string) {
+    render(
+        <RawIntlProvider value={pseudoIntl}>
+            <MemoryRouter initialEntries={[path]}>
+                <Routes>
+                    <Route element={<Root />}>
+                        <Route path="*" element={<Landed />} />
+                    </Route>
+                </Routes>
+            </MemoryRouter>
+        </RawIntlProvider>,
+    );
+}
+
+describe('Root login', () => {
+    test('a deep link without a session goes to the login, which keeps the page', async () => {
+        await session(false);
+        const { default: router } = await import('@/routes');
+
+        renderRootAt('/settings/updates?x=1#top');
+
+        await rstest.waitFor(() =>
+            expect(router.navigate).toHaveBeenCalledWith('/login?next=%2Fsettings%2Fupdates%3Fx%3D1%23top', {
+                replace: true,
+            }),
+        );
+    });
+
+    test('after the login it returns to the page it kept', async () => {
+        await session(true);
+
+        renderRootAt('/login?next=%2Fwidgets%2Fclock%3Ftab%3D1');
+
+        expect(await screen.findByText('at /widgets/clock?tab=1')).toBeTruthy();
+    });
+
+    test('a page elsewhere is refused for Home', async () => {
+        await session(true);
+
+        renderRootAt('/login?next=%2F%2Fevil.example%2F');
+
+        expect(await screen.findByText('at /')).toBeTruthy();
     });
 });

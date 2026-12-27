@@ -22,7 +22,7 @@ import { useState, useEffect } from 'react';
 import type { IntlShape } from 'react-intl';
 import * as pb from '@/proto';
 import { setRequestLanguage } from '@/proto/transport';
-import { URLS } from '@/constants';
+import { loginHref } from '@/lib/nav/next';
 import { intlFor, type Locale, SOURCE_LOCALE } from '@/lib/intl';
 import { readSystem, type Capabilities } from '@/lib/system';
 import { toast } from '@/lib/toast';
@@ -219,9 +219,10 @@ class Store {
         // Root leaves once the session ends; without a password it never does, so leave from here.
         if (this.state.sessionInfo.isAuthenticated) this.goToLogin();
     };
-    goToLogin = (): void => {
+    /** Go to the login, which returns to `next` once the session starts. */
+    goToLogin = (next?: string): void => {
         // Lazy: the routes import Root, which imports the store.
-        void import('@/routes').then(({ default: router }) => router.navigate(URLS.auth.login));
+        void import('@/routes').then(({ default: router }) => router.navigate(loginHref(next), { replace: true }));
     };
 
     #sessionRecheck: null | Promise<void> = null;

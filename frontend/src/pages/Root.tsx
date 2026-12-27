@@ -30,6 +30,7 @@ import { Toaster } from '@/lib/toast';
 // App
 import * as pb from '@/proto';
 import { URLS } from '@/constants';
+import { nextFromSearch } from '@/lib/nav/next';
 import { store, useStore } from '@/store';
 import AppContext, { getAppContextDefault, type AppContextType, type ConfirmationDescriptor } from '@/context';
 
@@ -42,6 +43,9 @@ import '@/styles/carbon/carbon.global.scss';
 interface Props {
     intl: IntlShape;
     pathname: string;
+    // The rest of the address after the path: its query and hash.
+    search: string;
+    hash: string;
     navigate: NavigateFunction;
     isAuthenticated: null | boolean;
 }
@@ -103,15 +107,16 @@ class View extends Component<Props, State> {
         void this.#maybeRedirect();
     }, 150);
     #maybeRedirect = async (): Promise<void> => {
-        const { navigate, pathname, isAuthenticated } = this.props;
+        const { navigate, pathname, search, hash, isAuthenticated } = this.props;
 
         const isPublicPage: boolean = Object.values(URLS.auth).some(x => pathname.startsWith(x));
 
-        // Redirects based on authentication status
-        //  - redirect to dashboard "from login / signup" if switched to authenticated
-        //  - redirect to login if switched to UNauthenticated
-        if (isAuthenticated === true && isPublicPage) return navigate(URLS.home);
-        if (isAuthenticated === false && !isPublicPage) return store.goToLogin();
+        // A session that starts on the login leaves for the page the login kept;
+        // one that ends anywhere else goes to the login, keeping the page.
+        if (isAuthenticated === true && isPublicPage) {
+            return navigate(nextFromSearch(search) ?? URLS.home, { replace: true });
+        }
+        if (isAuthenticated === false && !isPublicPage) return store.goToLogin(pathname + search + hash);
     };
 
     //
@@ -242,8 +247,17 @@ class View extends Component<Props, State> {
 
 export default function Root() {
     const intl = useIntl();
-    const { pathname } = useLocation();
+    const { pathname, search, hash } = useLocation();
     const navigate = useNavigate();
     const isAuthenticated = useStore(x => x.state.sessionInfo.isAuthenticated);
-    return <View intl={intl} navigate={navigate} pathname={pathname} isAuthenticated={isAuthenticated} />;
+    return (
+        <View
+            intl={intl}
+            navigate={navigate}
+            pathname={pathname}
+            search={search}
+            hash={hash}
+            isAuthenticated={isAuthenticated}
+        />
+    );
 }

@@ -80,7 +80,7 @@ describe('store.goToLogin', () => {
 
         store.goToLogin();
 
-        await rstest.waitFor(() => expect(router.navigate).toHaveBeenCalledWith('/login'));
+        await rstest.waitFor(() => expect(router.navigate).toHaveBeenCalledWith('/login', { replace: true }));
     });
 });
 
