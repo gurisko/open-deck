@@ -1,32 +1,4 @@
 @use 'styles/carbon' as *;
-@use '@carbon/react/scss/utilities/focus-outline' as *;
-
-.list {
-    display: flex;
-    flex-direction: column;
-    background-color: $layer-01;
-}
-
-.link {
-    composes: body-short-02 from 'styles/carbon/typography.scss';
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: mini-units(2);
-    min-height: mini-units(7);
-    padding-inline: mini-units(2);
-    color: $text-primary;
-    text-decoration: none;
-    border-block-end: 1px solid $border-subtle;
-
-    &:hover {
-        background-color: $layer-hover;
-    }
-
-    &:focus-visible {
-        @include focus-outline('outline');
-    }
-}
 
 .footer {
     display: flex;

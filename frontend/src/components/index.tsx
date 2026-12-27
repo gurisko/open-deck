@@ -38,6 +38,7 @@ export * from './InlineNotificationsGroup';
 export * from './LanguageName';
 export * from './LanguagePicker';
 export * from './Link';
+export * from './LinkList';
 export * from './Loading';
 export * from './Modal';
 export * from './ModalCustom';

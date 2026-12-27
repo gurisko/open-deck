@@ -1,0 +1,49 @@
+import { afterEach, describe, expect, test } from '@rstest/core';
+import { cleanup, render, screen, within } from '@testing-library/react/pure';
+import { MemoryRouter } from 'react-router';
+import { Alarm } from '@carbon/icons-react';
+
+import { LinkList, type LinkListItem } from './LinkList';
+
+afterEach(cleanup);
+
+function renderList(items: LinkListItem[]) {
+    render(
+        <MemoryRouter>
+            <LinkList label="Things" items={items} />
+        </MemoryRouter>,
+    );
+    return within(screen.getByRole('list', { name: 'Things' }));
+}
+
+describe('LinkList', () => {
+    test('each row is a real link to its page', () => {
+        const list = renderList([
+            { to: '/alarms', label: 'Alarms' },
+            { to: '/settings', label: 'Settings' },
+        ]);
+
+        expect(list.getAllByRole('link').map(a => [a.textContent, a.getAttribute('href')])).toEqual([
+            ['Alarms', '/alarms'],
+            ['Settings', '/settings'],
+        ]);
+    });
+
+    test('a row shows its description under the label', () => {
+        const list = renderList([{ to: '/alarms', label: 'Alarms', description: 'Two set', icon: Alarm }]);
+
+        const link = list.getByRole('link', { name: 'Alarms' });
+        const description = document.getElementById(link.getAttribute('aria-describedby') ?? '');
+        expect(description?.textContent).toBe('Two set');
+    });
+
+    test('an external row opens in a new tab without handing over this page', () => {
+        const link = renderList([{ to: 'https://example.com/', label: 'Docs', external: true }]).getByRole('link');
+
+        expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')]).toEqual([
+            'https://example.com/',
+            '_blank',
+            'noopener noreferrer',
+        ]);
+    });
+});

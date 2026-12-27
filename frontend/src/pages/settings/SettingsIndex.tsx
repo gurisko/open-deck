@@ -1,8 +1,8 @@
 import { useIntl } from 'react-intl';
-import { Link, Navigate, useLocation } from 'react-router';
-import { ChevronRight, Launch, Logout } from '@carbon/icons-react';
+import { Navigate, useLocation } from 'react-router';
+import { Launch, Logout } from '@carbon/icons-react';
 
-import { Button, Link as TextLink, Page } from '@/components';
+import { Button, LinkList, Page } from '@/components';
 import { type SettingsSection, URLS } from '@/constants';
 import { networkConfigurable, soundOrLightConfigurable } from '@/lib/capabilities';
 import { store, useStore } from '@/store';
@@ -41,30 +41,23 @@ export default function SettingsIndex() {
 
     return (
         <Page title={t.settings}>
-            <ul
-                className={css.list}
-                aria-label={formatMessage({
+            <LinkList
+                label={formatMessage({
                     defaultMessage: 'Settings sections',
                     description: 'Screen-reader name of the list of links to each section of the settings',
                 })}
-            >
-                {sections
+                items={sections
                     .filter(([, , shown]) => shown)
-                    .map(([section, title]) => (
-                        <li key={section}>
-                            <Link to={URLS.pages.settings.section(section)} className={css.link}>
-                                <span children={title} />
-                                <ChevronRight size={20} aria-hidden />
-                            </Link>
-                        </li>
-                    ))}
-            </ul>
+                    .map(([section, label]) => ({ to: URLS.pages.settings.section(section), label }))}
+            />
             <div className={css.footer}>
-                <TextLink
+                <Button
+                    id="settings-documentation"
+                    kind="ghost"
                     href={URLS.external.academy}
-                    external
+                    target="_blank"
+                    rel="noopener noreferrer"
                     icon={Launch}
-                    iconPlacement="end"
                     children={formatMessage({
                         defaultMessage: 'Documentation',
                         description:

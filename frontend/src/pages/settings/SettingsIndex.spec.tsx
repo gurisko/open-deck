@@ -135,8 +135,10 @@ describe('SettingsIndex', () => {
     test('links the documentation', () => {
         renderIndex();
 
-        expect(screen.getByRole('link', { name: /Documentation/ }).getAttribute('href')).toBe(
+        const link = screen.getByRole('link', { name: /Documentation/ });
+        expect([link.getAttribute('href'), link.getAttribute('target')]).toEqual([
             'https://academy.braiins.com/',
-        );
+            '_blank',
+        ]);
     });
 });
