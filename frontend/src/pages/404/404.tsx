@@ -28,7 +28,7 @@ export function NotFound() {
         <LayoutStatusPage
             homepageButton
             lottieData={l404}
-            title={formatMessage({ defaultMessage: 'Page Not Found' })}
+            title={formatMessage({ defaultMessage: 'Page not found' })}
             h1={formatMessage({ defaultMessage: "We couldn't find the page or\xa0file you're looking for." })}
         />
     );

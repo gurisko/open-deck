@@ -85,7 +85,7 @@ export function installedPackageMessage(
         case 'replaced':
             return formatMessage(
                 {
-                    defaultMessage: '{name} was upgraded from {previous} to {version}.',
+                    defaultMessage: '{name} was updated from {previous} to {version}.',
                     description:
                         'Notice after a widget package file replaced an older version; previous and version are like 1.2.0',
                 },

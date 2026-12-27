@@ -326,7 +326,7 @@ export function CheckYourScreenForPreview() {
             <IconScreen size={16} />
             <FormattedMessage
                 tagName="span"
-                defaultMessage="<b>Note</b>: Check your device screen to see live preview"
+                defaultMessage="<b>Note</b>: the Deck’s screen shows a live preview"
                 values={{ b: ch => <strong key="b">{ch}</strong> }}
             />
         </div>

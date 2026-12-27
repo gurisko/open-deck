@@ -88,6 +88,12 @@ describe('route tree', () => {
         expect(leafId(path)).toBe('not-found');
     });
 
+    test('a path that is not found says so in its heading', async () => {
+        renderAt('/nowhere');
+
+        expect(await screen.findByRole('heading', { level: 1, name: /couldn't find the page/ })).toBeTruthy();
+    });
+
     test('the first setup keeps its own page outside the app', () => {
         expect(leafId('/init_setup')).toBe('init-setup');
     });

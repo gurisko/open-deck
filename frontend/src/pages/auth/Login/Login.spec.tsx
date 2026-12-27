@@ -58,7 +58,7 @@ describe('LoginPage', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Login' }));
 
-        expect(await screen.findByText('Failed to log in!')).toBeTruthy();
+        expect(await screen.findByText('Could not log in.')).toBeTruthy();
         expect(screen.queryByText(/Failed to fetch/)).toBeNull();
     });
 });

@@ -61,7 +61,7 @@ export const SCENE_WRITE_TIMEOUT_MS = 30_000;
  */
 export function explainTimeout(intl: IntlShape, error: unknown): unknown {
     if (ConnectError.from(error).code !== Code.DeadlineExceeded) return error;
-    const message = intl.formatMessage({ defaultMessage: "The device didn't answer in time." });
+    const message = intl.formatMessage({ defaultMessage: 'The Deck did not answer in time.' });
     return new ConnectError(message, Code.DeadlineExceeded);
 }
 

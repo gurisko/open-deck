@@ -255,10 +255,10 @@ describe('ParamField toggle description', () => {
     });
 
     test('an error takes the place of the description', () => {
-        const { getByRole, queryByText } = renderToggle('Missing value!');
+        const { getByRole, queryByText } = renderToggle('Enter a value.');
         const toggle = getByRole('switch', { name: 'Show AxeOS miners' });
 
-        expect(errorOf(toggle)).toBe('Missing value!');
+        expect(errorOf(toggle)).toBe('Enter a value.');
         expect(queryByText(REQUIREMENT)).toBeNull();
         expect(toggle.getAttribute('aria-describedby')).toBeNull();
     });
@@ -711,9 +711,9 @@ describe('ParamField list', () => {
     test("shows an item's error on its own row", () => {
         const { getByLabelText } = renderList(
             [listItem('NVDA'), listItem('')],
-            [undefined, { error: 'Missing value!' }],
+            [undefined, { error: 'Enter a value.' }],
         );
-        expect(errorOf(getByLabelText('Symbols, item 2'))).toBe('Missing value!');
+        expect(errorOf(getByLabelText('Symbols, item 2'))).toBe('Enter a value.');
         expect(errorOf(getByLabelText('Symbols, item 1'))).toBeNull();
     });
 });
@@ -821,10 +821,10 @@ describe('ParamField object list', () => {
     test("shows a field's error on its own input", () => {
         const { getByLabelText } = renderList(
             [listItem({ label: '', url: null })],
-            [{ fields: { label: 'Missing value!' } }],
+            [{ fields: { label: 'Enter a value.' } }],
             linksField,
         );
-        expect(errorOf(getByLabelText('Links, item 1, Label'))).toBe('Missing value!');
+        expect(errorOf(getByLabelText('Links, item 1, Label'))).toBe('Enter a value.');
         expect(errorOf(getByLabelText('Links, item 1, URL (optional)'))).toBeNull();
     });
 

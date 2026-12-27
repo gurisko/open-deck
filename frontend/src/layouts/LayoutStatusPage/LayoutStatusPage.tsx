@@ -27,7 +27,7 @@ import { Helmet } from '@/lib/react';
 import { getID } from '@/lib/form';
 
 import { LayoutPlain } from '../LayoutPlain';
-import { Html, Button } from '@/components';
+import { Button } from '@/components';
 import css from './LayoutStatusPage.scss';
 
 const $ = getID('status-page').get;
@@ -64,8 +64,8 @@ export function LayoutStatusPage(props: StatusPageProps) {
         <LayoutPlain>
             <div className={css.layout}>
                 <div ref={ref} className={css.animation} id="lottie" />
-                <Html container="div" className={css.h1} source={h1} />
-                {h2 && <Html container="div" className={css.h2} source={h2} />}
+                <h1 className={css.h1} children={h1} />
+                {h2 && <p className={css.h2} children={h2} />}
 
                 {homepageButton ? (
                     <Button
@@ -73,7 +73,7 @@ export function LayoutStatusPage(props: StatusPageProps) {
                         kind="primary"
                         className={css.button}
                         onClick={() => navigate('/')}
-                        children={formatMessage({ defaultMessage: 'Go to Homepage' })}
+                        children={formatMessage({ defaultMessage: 'Go to the home page' })}
                     />
                 ) : null}
 

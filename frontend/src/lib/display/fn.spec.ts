@@ -760,7 +760,7 @@ describe('parseFormifiedValue', () => {
         ['paramTimezone', ''],
     ] as const)('a required %s left empty (%j) is refused', (kind, raw) => {
         const r = parseFormifiedValue(paramDef(kind), raw);
-        if (!r.ok) expect(r.error).toBe('Missing value!');
+        if (!r.ok) expect(r.error).toBe('Enter a value.');
         else throw new Error('expected error');
     });
     test('paramString optional, empty → nullValue', () => {
@@ -1156,7 +1156,7 @@ describe('params form errors', () => {
         });
 
         test("a row field's error counts", () => {
-            const form = formErrors({ items: { counts: [{ fields: { label: ['Missing value!'] } }] } });
+            const form = formErrors({ items: { counts: [{ fields: { label: ['Enter a value.'] } }] } });
             expect(hasFieldErrors(form, manifest)).toBe(true);
         });
 
@@ -1186,13 +1186,13 @@ describe('params form errors', () => {
                 items: {
                     links: [
                         undefined,
-                        { errors: ['First', 'Second'], fields: { label: ['Missing value!', 'Too long'] } },
+                        { errors: ['First', 'Second'], fields: { label: ['Enter a value.', 'Too long'] } },
                     ],
                 },
             });
             expect(itemErrorsOf(form, 'links')).toEqual([
                 undefined,
-                { error: 'First', fields: { label: 'Missing value!' } },
+                { error: 'First', fields: { label: 'Enter a value.' } },
             ]);
         });
 
@@ -1215,14 +1215,14 @@ describe('params form errors', () => {
             const form = formErrors({
                 status: 'Invalid params',
                 global: ['Unsupported size'],
-                fields: { count: ['Must be at most 5'], name: ['Missing value!'] },
+                fields: { count: ['Must be at most 5'], name: ['Enter a value.'] },
                 items: { counts: [{ errors: ['Must be at most 5'] }] },
             });
             const cleared = clearFieldError(form, 'count');
             expect(cleared?.status).toBeUndefined();
             expect(cleared).toEqual({
                 global: ['Unsupported size'],
-                fields: { name: ['Missing value!'] },
+                fields: { name: ['Enter a value.'] },
                 items: { counts: [{ errors: ['Must be at most 5'] }] },
             });
         });
@@ -1246,7 +1246,7 @@ describe('params form errors', () => {
         });
 
         test('keeps the status when the key had no error', () => {
-            const form = formErrors({ status: 'Invalid params', fields: { name: ['Missing value!'] } });
+            const form = formErrors({ status: 'Invalid params', fields: { name: ['Enter a value.'] } });
             expect(clearFieldError(form, 'count')?.status).toBe('Invalid params');
         });
 
@@ -1263,11 +1263,11 @@ describe('params form errors', () => {
         });
 
         test('an invalid scalar sets its field error, keeping the other keys', () => {
-            const form = formErrors({ status: 'Invalid params', fields: { name: ['Missing value!'] } });
+            const form = formErrors({ status: 'Invalid params', fields: { name: ['Enter a value.'] } });
             expect(revalidateField(form, count, 'abc')).toEqual({
                 status: 'Invalid params',
                 global: [],
-                fields: { name: ['Missing value!'], count: ['Must be a number'] },
+                fields: { name: ['Enter a value.'], count: ['Must be a number'] },
                 items: {},
             });
         });
@@ -1291,14 +1291,14 @@ describe('params form errors', () => {
             const form = formErrors({
                 global: ['Unsupported size'],
                 fields: { count: ['Must be at most 5'], retired: ['Unknown setting!'] },
-                items: { gone: [undefined, { errors: ['Not a row'], fields: { label: ['Missing value!'] } }] },
+                items: { gone: [undefined, { errors: ['Not a row'], fields: { label: ['Enter a value.'] } }] },
                 credentials: { pool: ['Account not found'], old: ['Unknown slot'] },
             });
             expect(unplacedErrors(form, manifest)).toEqual([
                 'Unsupported size',
                 'Unknown setting!',
                 'Not a row',
-                'Missing value!',
+                'Enter a value.',
                 'Unknown slot',
             ]);
         });
@@ -1441,7 +1441,7 @@ describe('credential bindings', () => {
 describe('explainTimeout', () => {
     test('a timeout gets a message the page can show as it is', () => {
         const explained = explainTimeout(fakeIntlProp, new ConnectError('deadline exceeded', Code.DeadlineExceeded));
-        expect(ConnectError.from(explained).rawMessage).toBe("The device didn't answer in time.");
+        expect(ConnectError.from(explained).rawMessage).toBe('The Deck did not answer in time.');
     });
 
     test('any other error passes through unchanged', () => {

@@ -57,7 +57,7 @@ export default function WidgetInstallFile() {
                     timedOut
                         ? formatMessage({
                               defaultMessage:
-                                  'The device did not answer in time. The install may still finish; check the widget list in a moment.',
+                                  'The Deck did not answer in time. The install may still finish; check the widget list in a moment.',
                               description: 'Notice when the device did not answer a widget package upload in time',
                           })
                         : null,
@@ -117,7 +117,7 @@ export default function WidgetInstallFile() {
                     })}
                     children={formatMessage({
                         defaultMessage:
-                            'Widget packages installed from a file are not checked by Braiins Forge. A malicious package can take over this device and anything it can reach on your network. Install only packages from a source you trust.',
+                            'Widget packages installed from a file are not checked by Braiins Forge. A malicious package can take over the Deck and anything it can reach on your network. Install only packages from a source you trust.',
                         description: 'Warning above the upload of a widget package file',
                     })}
                 />

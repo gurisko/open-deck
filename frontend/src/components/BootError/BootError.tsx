@@ -30,7 +30,7 @@ export function BootError(props: { error: unknown }) {
             kind="error"
             lowContrast
             hideCloseButton
-            title={formatMessage({ defaultMessage: 'The device did not describe itself' })}
+            title={formatMessage({ defaultMessage: 'The Deck did not describe itself' })}
             action={{ label: formatMessage({ defaultMessage: 'Retry' }), onClick: () => window.location.reload() }}
             children={pb.errorMessage(props.error)}
         />

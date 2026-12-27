@@ -102,7 +102,10 @@ class View extends Component<Props, State> {
             };
         } catch ($) {
             if (pb.abort.is($)) return;
-            loadError = pb.collectAllErrors($, formatMessage({ defaultMessage: 'Failed to load initial values!' }));
+            loadError = pb.collectAllErrors(
+                $,
+                formatMessage({ defaultMessage: 'Could not load the current settings.' }),
+            );
         }
 
         this.setState({ isLoading: false, loadError, timezones, data: res });
@@ -158,7 +161,7 @@ class View extends Component<Props, State> {
                     ...s.data,
                     errors: {
                         fields: {
-                            password2: [formatMessage({ defaultMessage: 'Passwords have to match!' })],
+                            password2: [formatMessage({ defaultMessage: 'The passwords have to match.' })],
                         },
                     },
                 },
@@ -186,7 +189,7 @@ class View extends Component<Props, State> {
             const errors = toFormErrors(
                 $,
                 formatMessage({
-                    defaultMessage: 'Failed to save the device setup!',
+                    defaultMessage: 'Could not save the setup.',
                     description:
                         'Initial setup form error when saving the setup fails, such as with the device unreachable',
                 }),

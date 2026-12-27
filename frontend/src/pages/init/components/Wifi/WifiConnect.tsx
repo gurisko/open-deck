@@ -84,7 +84,7 @@ class View extends Component<Props, State> {
             enterDetailsManually: formatMessage({ defaultMessage: 'Enter Wi-Fi details manually' }),
 
             ssidNetName: formatMessage({ defaultMessage: 'SSID (network name)' }),
-            encryptionType: formatMessage({ defaultMessage: 'Encryption Type' }),
+            encryptionType: formatMessage({ defaultMessage: 'Encryption type' }),
             password: formatMessage({ defaultMessage: 'Password' }),
 
             back: formatMessage({ defaultMessage: 'Back' }),

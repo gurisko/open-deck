@@ -58,7 +58,7 @@ describe('InitWifi', () => {
         scanFailsWith(proto.lostConnection());
         openTheWifiStep();
 
-        expect(await screen.findByText('Failed to load Wi-Fi networks!')).toBeTruthy();
+        expect(await screen.findByText('Could not load the Wi-Fi networks.')).toBeTruthy();
         expect(screen.queryByText('Failed to fetch')).toBeNull();
     });
 

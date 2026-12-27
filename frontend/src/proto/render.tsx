@@ -73,7 +73,7 @@ export function wifiEncryptionTypeToString(intl: IntlShape, x?: null | pb.Encryp
             return formatMessage({ defaultMessage: 'WEP' });
 
         case pb.EncryptionType.WEP_SHARED:
-            return formatMessage({ defaultMessage: 'WEP Shared' });
+            return formatMessage({ defaultMessage: 'WEP shared' });
 
         case pb.EncryptionType.WPA:
             return formatMessage({ defaultMessage: 'WPA' });

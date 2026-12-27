@@ -307,9 +307,9 @@ describe('a refused save', () => {
     });
 
     test('of a field the form does not draw shows above the Save bar', async () => {
-        await refuse(violation('snooze_options', 'Missing value!'));
+        await refuse(violation('snooze_options', 'Enter a value.'));
 
-        expect(await screen.findByRole('alertdialog', { name: 'Missing value!' })).toBeTruthy();
+        expect(await screen.findByRole('alertdialog', { name: 'Enter a value.' })).toBeTruthy();
     });
 
     test.each(pb.SetAlarmRequestSchema.fields.map(field => field.name))('of %s shows once', async field => {

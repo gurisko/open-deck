@@ -96,7 +96,7 @@ describe('WidgetInstallFile', () => {
     });
 
     test.each([
-        [{ outcome: 'replaced', previous_version: '1.1.0' }, 'Hello was upgraded from 1.1.0 to 1.2.0.'],
+        [{ outcome: 'replaced', previous_version: '1.1.0' }, 'Hello was updated from 1.1.0 to 1.2.0.'],
         [{ outcome: 'reinstalled' }, 'Hello 1.2.0 was reinstalled.'],
         [{ outcome: 'already_installed' }, 'Hello 1.2.0 was already installed.'],
         [{ outcome: 'replaced' }, 'The widget package was installed.'],

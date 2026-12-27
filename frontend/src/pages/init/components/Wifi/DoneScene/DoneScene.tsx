@@ -35,8 +35,8 @@ export interface DoneSceneProps {
 export function DoneScene({ wired }: DoneSceneProps) {
     const { formatMessage } = useIntl();
     const title = wired
-        ? formatMessage({ defaultMessage: 'Your device is being set up, the setup continues here shortly.' })
-        : formatMessage({ defaultMessage: 'Please follow up instructions on the device screen to continue.' });
+        ? formatMessage({ defaultMessage: 'Your Deck is being set up, the setup continues here shortly.' })
+        : formatMessage({ defaultMessage: 'Follow the instructions on the Deck’s screen to continue.' });
 
     return (
         <Layout header={<LogoHeader style={{ width: 'auto', height: 18 }} />}>

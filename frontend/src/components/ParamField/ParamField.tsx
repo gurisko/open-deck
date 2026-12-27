@@ -536,7 +536,7 @@ function ScalarField(props: ScalarFieldProps) {
 
         case 'paramTimezone': {
             const tzItems: Array<OptionItem<string>> = [
-                ...(isOptional ? [{ value: '', label: formatMessage({ defaultMessage: 'System Timezone' }) }] : []),
+                ...(isOptional ? [{ value: '', label: formatMessage({ defaultMessage: 'System time zone' }) }] : []),
                 ...timezones.map(tz => ({ value: tz.id, label: `${tz.offset} ${tz.label}` })),
             ];
             return (

@@ -71,7 +71,7 @@ function emptyResult(intl: IntlShape, isOptional: boolean): ScalarParseResult {
     return {
         ok: false,
         error: intl.formatMessage({
-            defaultMessage: 'Missing value!',
+            defaultMessage: 'Enter a value.',
             description: 'Error under a required form field left empty',
         }),
     };

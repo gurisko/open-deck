@@ -62,13 +62,13 @@ describe('mapManifestUpdateError', () => {
     test("an object row's field violation lands on that field of its row", () => {
         const errors = mapManifestUpdateError(
             badRequest([
-                ['params["links"][1]["label"]', 'Missing value!'],
+                ['params["links"][1]["label"]', 'Enter a value.'],
                 ['params["links"][1]', 'Must be an object'],
             ]),
         );
         expect(errors.items?.links?.[1]).toEqual({
             errors: ['Must be an object'],
-            fields: { label: ['Missing value!'] },
+            fields: { label: ['Enter a value.'] },
         });
     });
 
@@ -76,13 +76,13 @@ describe('mapManifestUpdateError', () => {
         const { fields, items, credentials } = mapManifestUpdateError(
             badRequest([
                 ['params["constructor"]', 'Must be text'],
-                ['params["toString"][0]["valueOf"]', 'Missing value!'],
+                ['params["toString"][0]["valueOf"]', 'Enter a value.'],
                 ['credential_bindings["hasOwnProperty"]', 'Unknown account'],
             ]),
         );
         expect({ fields, items, credentials }).toEqual({
             fields: { constructor: ['Must be text'] },
-            items: { toString: [{ fields: { valueOf: ['Missing value!'] } }] },
+            items: { toString: [{ fields: { valueOf: ['Enter a value.'] } }] },
             credentials: { hasOwnProperty: ['Unknown account'] },
         });
     });

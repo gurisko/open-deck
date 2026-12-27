@@ -39,7 +39,7 @@ export function refusalText(intl: IntlShape, reason: UploadRefusal | PrepareRefu
     switch (reason) {
         case 'unsupported':
             return intl.formatMessage({
-                defaultMessage: 'Not a picture the device can show. Use a JPEG or PNG.',
+                defaultMessage: 'Not a picture the Deck can show. Use a JPEG or PNG.',
                 description: 'Error under a widget picture the device or the browser could not read',
             });
         case 'too_large':
@@ -61,7 +61,7 @@ export function refusalText(intl: IntlShape, reason: UploadRefusal | PrepareRefu
             });
         case 'no_space':
             return intl.formatMessage({
-                defaultMessage: 'No space left on the device for pictures.',
+                defaultMessage: 'No space left on the Deck for pictures.',
                 description: 'Error under a widget picture refused because the picture storage is full',
             });
         case 'bad_hash':

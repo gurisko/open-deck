@@ -36,13 +36,13 @@ export function SetupProgress(props: { step: keyof typeof STEP_INDEX }) {
         <ProgressIndicator currentIndex={STEP_INDEX[props.step]} spaceEqually className={css.progress}>
             <ProgressStep
                 label={formatMessage({
-                    defaultMessage: 'Wi-Fi Settings',
+                    defaultMessage: 'Wi-Fi settings',
                     description: 'First step of the progress at the top of the setup pages: connecting to Wi-Fi',
                 })}
             />
             <ProgressStep
                 label={formatMessage({
-                    defaultMessage: 'Initial Setup',
+                    defaultMessage: 'Initial setup',
                     description: 'Second step of the progress at the top of the setup pages: setting up the device',
                 })}
                 className={css.disabledTab}
