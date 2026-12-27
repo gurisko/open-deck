@@ -8,7 +8,7 @@ import type { Capabilities } from '@/lib/system';
 import * as pb from '@/proto';
 import { store, useStore } from '@/store';
 import { usePageTitles } from '../titles';
-import { SettingsForm, useSettingsForm } from './form';
+import { SettingsForm, type SettingsPreviews, useSettingsForm } from './form';
 import { LoadedSettingsPage } from './SettingsPage';
 
 // A device without a speaker or an LED holds none of their values; those stay unchanged, and so unsaved.
@@ -64,6 +64,11 @@ async function saveSound(changed: Partial<Values>): Promise<void> {
     if (changed.nightLed !== undefined) await pb.rpc.config.setLedEnabledNightmode({ value: changed.nightLed });
 }
 
+const previews: SettingsPreviews<Values> = {
+    volume: async value => void (await pb.rpc.config.setSoundVolume({ value })),
+    nightVolume: async value => void (await pb.rpc.config.setSoundVolumeNightmode({ value })),
+};
+
 export default function SettingsSound() {
     const capabilities: Capabilities = useStore(x => x.state.hardwareCapabilities);
     const title = usePageTitles().settingsSound;
@@ -73,7 +78,7 @@ export default function SettingsSound() {
 
 function SoundForm({ loaded }: { loaded: Loaded }) {
     const { formatMessage } = useIntl();
-    const form = useSettingsForm(loaded.values, saveSound);
+    const form = useSettingsForm(loaded.values, saveSound, previews);
     const { values, change } = form;
     const { sound } = loaded;
 

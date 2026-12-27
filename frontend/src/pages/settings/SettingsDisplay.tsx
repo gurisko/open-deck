@@ -4,7 +4,7 @@ import { Section, Slider, TimeOfDayField, Toggle } from '@/components';
 import * as pb from '@/proto';
 import { store, useStore } from '@/store';
 import { usePageTitles } from '../titles';
-import { SettingsForm, useSettingsForm } from './form';
+import { SettingsForm, type SettingsPreviews, useSettingsForm } from './form';
 import { ChoiceField, LoadedSettingsPage } from './SettingsPage';
 
 interface Values {
@@ -63,6 +63,11 @@ async function loadDisplay(signal: AbortSignal): Promise<Loaded> {
     };
 }
 
+const previews: SettingsPreviews<Values> = {
+    brightness: async value => void (await pb.rpc.config.setBrightness({ value })),
+    nightBrightness: async value => void (await pb.rpc.config.setBrightnessNightmode({ value })),
+};
+
 async function saveDisplay(changed: Partial<Values>, values: Values, hasNightHours: boolean): Promise<void> {
     if (changed.brightness !== undefined) await pb.rpc.config.setBrightness({ value: changed.brightness });
     if (changed.nightMode !== undefined) await pb.rpc.config.setNightmodeEnabled({ value: changed.nightMode });
@@ -114,8 +119,10 @@ function DisplayForm({ loaded }: { loaded: Loaded }) {
     const intl = useIntl();
     const { formatMessage } = intl;
     const formats = useStore(x => x.formats);
-    const form = useSettingsForm(loaded.values, (changed, values) =>
-        saveDisplay(changed, values, loaded.hasNightHours),
+    const form = useSettingsForm(
+        loaded.values,
+        (changed, values) => saveDisplay(changed, values, loaded.hasNightHours),
+        previews,
     );
     const { values, change } = form;
     const sameHours =

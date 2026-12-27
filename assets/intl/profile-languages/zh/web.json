@@ -12,6 +12,11 @@
     "source": "Failed to enable automatic updates!",
     "translation": "启用自动更新失败！"
   },
+  "+HCIPI6+/L": {
+    "source": "The Deck could not show the change.",
+    "translation": "Deck 无法显示此更改。",
+    "description": "Toast when the device refused to try out a setting before it is saved"
+  },
   "+Lr4R8MikM": {
     "source": "Stay",
     "translation": "留下",

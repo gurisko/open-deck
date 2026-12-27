@@ -12,6 +12,11 @@
     "source": "Failed to enable automatic updates!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ḗḗƞȧȧƀŀḗḗ ȧȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş!]"
   },
+  "+HCIPI6+/L": {
+    "source": "The Deck could not show the change.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ şħǿǿẇ ŧħḗḗ ƈħȧȧƞɠḗḗ.]",
+    "description": "Toast when the device refused to try out a setting before it is saved"
+  },
   "+Lr4R8MikM": {
     "source": "Stay",
     "translation": "[Şŧȧȧẏ]",

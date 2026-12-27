@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router';
-import { isEqual } from 'es-toolkit';
+import { debounce, isEqual } from 'es-toolkit';
 
 import { InlineNotificationsGroup, SaveBar } from '@/components';
 import { URLS } from '@/constants';
+import { serial } from '@/lib/async';
 import { useLeaveGuard } from '@/lib/react/hooks';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
@@ -19,13 +20,20 @@ export interface SettingsFormState<V> {
     save(): Promise<void>;
 }
 
+/** Writes that show a field's value on the device before it is saved, such as the brightness. */
+export type SettingsPreviews<V> = { [K in keyof V]?: (value: V[K]) => Promise<void> };
+
+const PREVIEW_DELAY_MS = 300;
+
 /**
  * A settings page's values against what the device holds.
  * `save` gets only the fields that differ, and the page stays open once they are saved.
+ * A field with a preview is written as it changes, and put back when the page is left unsaved.
  */
 export function useSettingsForm<V extends object>(
     held: V,
     save: (changed: Partial<V>, values: V) => Promise<void>,
+    previews: SettingsPreviews<V> = {},
 ): SettingsFormState<V> {
     const { formatMessage } = useIntl();
     const [saved, setSaved] = useState(held);
@@ -36,7 +44,67 @@ export function useSettingsForm<V extends object>(
         Object.entries(values).filter(([key, value]) => !isEqual(value, saved[key as keyof V])),
     ) as Partial<V>;
     const dirty = Object.keys(changed).length > 0;
-    useLeaveGuard(dirty);
+
+    const live = useRef({ saved, previews, formatMessage });
+    useEffect(() => {
+        live.current = { saved, previews, formatMessage };
+    });
+    const [preview] = useState(() => {
+        // Queued, so a rollback or a save never lands before a preview still in flight.
+        const writes = serial();
+        let pending: Partial<V> = {};
+        // Fields previewed since the last save, which leaving has to put back.
+        const shown = new Set<keyof V>();
+        const write = <K extends keyof V>(key: K, value: V[K]) => {
+            const send = live.current.previews[key];
+            return send ? writes(() => send(value)) : Promise.resolve();
+        };
+        const failed = ($: unknown) =>
+            toast.error(
+                pb.collectAllErrors(
+                    $,
+                    live.current.formatMessage({
+                        defaultMessage: 'The Deck could not show the change.',
+                        description: 'Toast when the device refused to try out a setting before it is saved',
+                    }),
+                )[0],
+            );
+        const flush = debounce(() => {
+            const batch = pending;
+            pending = {};
+            for (const key of Object.keys(batch) as Array<keyof V>) {
+                shown.add(key);
+                write(key, batch[key] as V[keyof V]).catch(failed);
+            }
+        }, PREVIEW_DELAY_MS);
+        const drop = () => {
+            flush.cancel();
+            pending = {};
+        };
+        return {
+            change(next: Partial<V>) {
+                for (const key of Object.keys(next) as Array<keyof V>) {
+                    if (live.current.previews[key]) pending[key] = next[key];
+                }
+                if (Object.keys(pending).length > 0) flush();
+            },
+            async rollback() {
+                drop();
+                const keys = [...shown];
+                shown.clear();
+                for (const key of keys) await write(key, live.current.saved[key]).catch(failed);
+            },
+            // Runs `task` once every preview sent has landed; the values it saves replace them.
+            saving<T>(task: () => Promise<T>): Promise<T> {
+                drop();
+                return writes(task);
+            },
+            saved() {
+                shown.clear();
+            },
+        };
+    });
+    useLeaveGuard(dirty, preview.rollback);
 
     return {
         values,
@@ -46,11 +114,13 @@ export function useSettingsForm<V extends object>(
         change: next => {
             setValues(current => ({ ...current, ...next }));
             setRefusal([]);
+            preview.change(next);
         },
         save: async () => {
             setSaving(true);
             try {
-                await save(changed, values);
+                await preview.saving(() => save(changed, values));
+                preview.saved();
                 setSaved(values);
                 // The store's, which a language saved here has already switched.
                 toast.success(

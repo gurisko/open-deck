@@ -4,7 +4,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { proto } from '@/mocks/proto';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
-import { registerMocks, renderAt } from '../widgets/widgets.fixture';
+import { Landed, registerMocks, renderAt } from '../widgets/widgets.fixture';
 import SettingsDisplay from './SettingsDisplay';
 
 afterEach(() => {
@@ -44,7 +44,10 @@ function setup(init: Partial<Omit<pb.DisplaySettingsResponse, '$typeName' | '$un
         setBrightnessNightmode: ({ req }) => record('night brightness')({ req: req.value }),
         setNightmodeScreenOffTimeout: ({ req }) => record('screen off')({ req: req.value }),
     });
-    renderAt('/settings/display', [{ path: '/settings/display', Component: SettingsDisplay }]);
+    renderAt('/settings/display', [
+        { path: '/settings', Component: Landed },
+        { path: '/settings/display', Component: SettingsDisplay },
+    ]);
     return sent;
 }
 
@@ -162,8 +165,49 @@ describe('the display settings', () => {
                 throw proto.lostConnection();
             },
         });
-        renderAt('/settings/display', [{ path: '/settings/display', Component: SettingsDisplay }]);
+        renderAt('/settings/display', [
+            { path: '/settings', Component: Landed },
+            { path: '/settings/display', Component: SettingsDisplay },
+        ]);
 
         expect(await screen.findByText('The settings could not be loaded')).toBeTruthy();
+    });
+
+    test('a moved brightness shows on the screen before it is saved', async () => {
+        const sent = setup();
+        await nightSwitch();
+
+        fireEvent.change(number('Screen brightness'), { target: { value: '40' } });
+
+        await waitFor(() => expect(sent).toEqual([['brightness', 40]]));
+        expect(saveButton().disabled).toBe(false);
+    });
+
+    test('leaving without saving puts the saved brightness back', async () => {
+        const sent = setup();
+        await nightSwitch();
+        fireEvent.change(number('Brightness at night'), { target: { value: '30' } });
+        await waitFor(() => expect(sent).toEqual([['night brightness', 30]]));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(await screen.findByText('at /settings')).toBeTruthy();
+        expect(sent).toEqual([
+            ['night brightness', 30],
+            ['night brightness', 10],
+        ]);
+    });
+
+    test('a saved brightness stays once the page is left', async () => {
+        const sent = setup();
+        await nightSwitch();
+        fireEvent.change(number('Screen brightness'), { target: { value: '40' } });
+        save();
+        await waitFor(() => expect(saveButton().disabled).toBe(true));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(await screen.findByText('at /settings')).toBeTruthy();
+        expect(sent.every(([name, value]) => name === 'brightness' && value === 40)).toBe(true);
     });
 });

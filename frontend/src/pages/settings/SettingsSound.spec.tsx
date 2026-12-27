@@ -41,6 +41,10 @@ function setup(outputs = { soundSupported: true, ledSupported: true }) {
             sent.push(['volume', req.value]);
             return {};
         },
+        setSoundVolumeNightmode: ({ req }) => {
+            sent.push(['night volume', req.value]);
+            return {};
+        },
         setBootSoundEnabled: ({ req }) => {
             sent.push(['boot sound', req.value]);
             return {};
@@ -109,5 +113,45 @@ describe('the sound and light settings', () => {
 
         expect(await screen.findByText('at /settings')).toBeTruthy();
         expect(asked).toEqual([]);
+    });
+
+    test('a moved volume plays on the device before it is saved', async () => {
+        const { sent } = setup();
+        await toggle('Play a sound at startup');
+
+        fireEvent.change(number('Volume at night'), { target: { value: '35' } });
+
+        await waitFor(() => expect(sent).toEqual([['night volume', 35]]));
+        expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(false);
+    });
+
+    test('leaving without saving puts the saved volume back on the device', async () => {
+        const { sent } = setup();
+        await toggle('Play a sound at startup');
+        fireEvent.change(number('Volume'), { target: { value: '55' } });
+        await waitFor(() => expect(sent).toEqual([['volume', 55]]));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(await screen.findByText('at /settings')).toBeTruthy();
+        expect(sent).toEqual([
+            ['volume', 55],
+            ['volume', 40],
+        ]);
+    });
+
+    test('a saved volume stays once the page is left', async () => {
+        const { sent } = setup();
+        await toggle('Play a sound at startup');
+        fireEvent.change(number('Volume'), { target: { value: '55' } });
+        save();
+        await waitFor(() =>
+            expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true),
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(await screen.findByText('at /settings')).toBeTruthy();
+        expect(sent.every(([, value]) => value === 55)).toBe(true);
     });
 });
