@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, rstest, test } from '@rstest/core';
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react/pure';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react/pure';
 
 import { proto } from '@/mocks/proto';
 import * as pb from '@/proto';
@@ -15,7 +15,10 @@ afterEach(() => {
 
 const range = { min: 0, max: 100, step: 1 };
 
-function setup(init: Partial<Omit<pb.DisplaySettingsResponse, '$typeName' | '$unknown'>> = {}) {
+function setup(
+    init: Partial<Omit<pb.DisplaySettingsResponse, '$typeName' | '$unknown'>> = {},
+    answered = Promise.resolve(),
+) {
     const sent: Array<[string, unknown]> = [];
     const record =
         (name: string) =>
@@ -38,7 +41,10 @@ function setup(init: Partial<Omit<pb.DisplaySettingsResponse, '$typeName' | '$un
                 timeFormat: pb.TimeFormat.TIME_FORMAT_24_HOUR,
                 language: 'en-US',
             }),
-        setBrightness: ({ req }) => record('brightness')({ req: req.value }),
+        setBrightness: async ({ req }) => {
+            await answered;
+            return record('brightness')({ req: req.value });
+        },
         setNightmodeEnabled: ({ req }) => record('night mode')({ req: req.value }),
         setNightmodeInterval: ({ req }) => record('night hours')({ req: [req.from, req.to] }),
         setBrightnessNightmode: ({ req }) => record('night brightness')({ req: req.value }),
@@ -218,5 +224,28 @@ describe('the display settings', () => {
 
         expect(await screen.findByText('at /settings')).toBeTruthy();
         expect(sent.every(([name, value]) => name === 'brightness' && value === 40)).toBe(true);
+    });
+
+    test('a brightness moved while a save is on its way is still put back on leaving', async () => {
+        let answer = () => {};
+        const sent = setup({}, new Promise<void>(resolve => (answer = resolve)));
+        await nightSwitch();
+        fireEvent.change(number('Screen brightness'), { target: { value: '40' } });
+        save();
+        fireEvent.change(number('Screen brightness'), { target: { value: '50' } });
+        // Outlasts the pause before a preview is sent, so it queues behind the save.
+        await act(() => new Promise(resolve => setTimeout(resolve, 400)));
+        answer();
+        await waitFor(() =>
+            expect(sent).toEqual([
+                ['brightness', 40],
+                ['brightness', 50],
+            ]),
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(await screen.findByText('at /settings')).toBeTruthy();
+        expect(sent.at(-1)).toEqual(['brightness', 40]);
     });
 });

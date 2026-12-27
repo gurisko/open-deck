@@ -53,8 +53,9 @@ export function useSettingsForm<V extends object>(
         // Queued, so a rollback or a save never lands before a preview still in flight.
         const writes = serial();
         let pending: Partial<V> = {};
-        // Fields previewed since the last save, which leaving has to put back.
-        const shown = new Set<keyof V>();
+        // Fields previewed since the last save, which leaving has to put back, each with the save it followed.
+        const shown = new Map<keyof V, number>();
+        let saves = 0;
         const write = <K extends keyof V>(key: K, value: V[K]) => {
             const send = live.current.previews[key];
             return send ? writes(() => send(value)) : Promise.resolve();
@@ -73,7 +74,7 @@ export function useSettingsForm<V extends object>(
             const batch = pending;
             pending = {};
             for (const key of Object.keys(batch) as Array<keyof V>) {
-                shown.add(key);
+                shown.set(key, saves);
                 write(key, batch[key] as V[keyof V]).catch(failed);
             }
         }, PREVIEW_DELAY_MS);
@@ -90,17 +91,18 @@ export function useSettingsForm<V extends object>(
             },
             async rollback() {
                 drop();
-                const keys = [...shown];
+                const keys = [...shown.keys()];
                 shown.clear();
                 for (const key of keys) await write(key, live.current.saved[key]).catch(failed);
             },
-            // Runs `task` once every preview sent has landed; the values it saves replace them.
-            saving<T>(task: () => Promise<T>): Promise<T> {
+            // Runs `task` once every preview sent has landed; the values it saves replace them,
+            // but not a preview sent while it was on its way.
+            async saving<T>(task: () => Promise<T>): Promise<T> {
                 drop();
-                return writes(task);
-            },
-            saved() {
-                shown.clear();
+                const save = ++saves;
+                const result = await writes(task);
+                for (const [key, after] of shown) if (after < save) shown.delete(key);
+                return result;
             },
         };
     });
@@ -120,7 +122,6 @@ export function useSettingsForm<V extends object>(
             setSaving(true);
             try {
                 await preview.saving(() => save(changed, values));
-                preview.saved();
                 setSaved(values);
                 // The store's, which a language saved here has already switched.
                 toast.success(
