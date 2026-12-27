@@ -1,5 +1,6 @@
 import { useIntl } from 'react-intl';
 import { Outlet } from 'react-router';
+import { SkipToContent } from '@carbon/react';
 import { Alarm, Apps, Home, Settings } from '@carbon/icons-react';
 
 import { NavBar, type NavBarItem } from '@/components';
@@ -54,9 +55,8 @@ export function LayoutApp() {
 
     return (
         <div className={css.root}>
-            <a
+            <SkipToContent
                 href={`#${MAIN_ID}`}
-                className={css.skip}
                 children={formatMessage({
                     defaultMessage: 'Skip to main content',
                     description: 'Link shown on keyboard focus at the top of every page, jumping past the header',
