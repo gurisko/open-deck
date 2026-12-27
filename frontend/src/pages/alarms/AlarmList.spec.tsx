@@ -74,6 +74,15 @@ test('each alarm links to its page, named by its time and described by its days,
     );
 });
 
+test('lists the alarms by the time they ring, then by name', async () => {
+    const at = (id: string, time: string, name: string) => pb.create(pb.AlarmSchema, { ...wake(), id, time, name });
+    setup([at('a1', '10:50', 'Late'), at('a2', '07:15', 'Run'), at('a3', '07:15', 'Coffee')]);
+    renderAt('/alarms', routes);
+
+    const links = (await list()).getAllByRole('link');
+    expect(links.map(link => link.getAttribute('href'))).toEqual(['/alarms/a3', '/alarms/a2', '/alarms/a1']);
+});
+
 test('a 12-hour device lists the times on its own clock', async () => {
     setup([wake()], pb.TimeFormat.TIME_FORMAT_12_HOUR);
     renderAt('/alarms', routes);

@@ -19,7 +19,8 @@ async function loadAlarms(signal: AbortSignal): Promise<pb.Alarm[]> {
         // The times are written on the device's 12 or 24-hour clock, which may have changed since sign-in.
         store.readGeneralSettings(),
     ]);
-    return alarms;
+    // `HH:MM` on the 24-hour clock, which sorts as text.
+    return [...alarms].sort((a, b) => a.time.localeCompare(b.time) || a.name.localeCompare(b.name));
 }
 
 export default function AlarmList() {
