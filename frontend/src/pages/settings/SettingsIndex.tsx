@@ -15,6 +15,7 @@ const LEGACY_TABS = new Map<string, SettingsSection>([
     ['general', 'time'],
     ['display', 'display'],
     ['sound-and-light', 'sound'],
+    ['network', 'network'],
     ['security', 'security'],
     ['accounts', 'accounts'],
     ['updates', 'updates'],

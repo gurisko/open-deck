@@ -1,0 +1,27 @@
+@use 'styles/carbon' as *;
+
+.root {
+    display: flex;
+    flex-direction: column;
+    background-color: $layer-01;
+}
+
+.row {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: mini-units(0.5) mini-units(2);
+    padding: mini-units(1.5) mini-units(2);
+    border-block-end: 1px solid $border-subtle;
+}
+
+.term {
+    color: $text-secondary;
+}
+
+.value {
+    color: $text-primary;
+    overflow-wrap: anywhere;
+    user-select: all;
+}

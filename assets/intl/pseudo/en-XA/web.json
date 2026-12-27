@@ -36,10 +36,6 @@
     "translation": "[Ƞǿǿ şƈḗḗƞḗḗş ẏḗḗŧ]",
     "description": "Shown in place of the scenes, screens the Deck cycles through, when there are none"
   },
-  "+vVZ/G11Zg": {
-    "source": "Connect",
-    "translation": "[Ƈǿǿƞƞḗḗƈŧ]"
-  },
   "+yCeDFSuLZ": {
     "source": "See all scenes",
     "translation": "[Şḗḗḗḗ ȧȧŀŀ şƈḗḗƞḗḗş]",
@@ -207,10 +203,6 @@
     "translation": "[Řḗḗƥḗḗȧȧŧ ŧħḗḗ ƞḗḗẇ ƥȧȧşşẇǿǿřḓ]",
     "description": "Label of the field repeating the new web password, to catch a typo"
   },
-  "1WwMZP3Z2/": {
-    "source": "Select a Wi-Fi Network…",
-    "translation": "[Şḗḗŀḗḗƈŧ ȧȧ Ẇī-Ƒī Ƞḗḗŧẇǿǿřķ…]"
-  },
   "1Xon6yzrRo": {
     "source": "Size",
     "translation": "[Şīẑḗḗ]",
@@ -316,10 +308,6 @@
   "47FYwba+bI": {
     "source": "Cancel",
     "translation": "[Ƈȧȧƞƈḗḗŀ]"
-  },
-  "4ADCb5CROg": {
-    "source": "Other…",
-    "translation": "[Ǿŧħḗḗř…]"
   },
   "4IwamQV+9U": {
     "source": "Remove",
@@ -632,6 +620,11 @@
     "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ řḗḗḿǿǿṽḗḗḓ.]",
     "description": "Notice on a widget’s page when removing it failed without saying why"
   },
+  "BDitSlC8p4": {
+    "source": "Wi-Fi networks",
+    "translation": "[Ẇī-Ƒī ƞḗḗŧẇǿǿřķş]",
+    "description": "Screen-reader name of the list of Wi-Fi networks the Deck can join"
+  },
   "BEWOtUHNZT": {
     "source": "Install",
     "translation": "[Īƞşŧȧȧŀŀ]",
@@ -792,6 +785,11 @@
     "translation": "[Şḗḗŧ ȧȧ ƥȧȧşşẇǿǿřḓ]",
     "description": "Heading above the fields setting a web password on a Deck that has none"
   },
+  "Es2e4wa3xD": {
+    "source": "The Deck joined {ssid}.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ ĵǿǿīƞḗḗḓ {ssid}.]",
+    "description": "Toast once the Deck joined a Wi-Fi network; ssid is the network’s name"
+  },
   "ExOdDOhWFN": {
     "source": "The password could not be removed.",
     "translation": "[Ŧħḗḗ ƥȧȧşşẇǿǿřḓ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ řḗḗḿǿǿṽḗḗḓ.]",
@@ -854,6 +852,11 @@
     "source": "A copy of {scene} is added.",
     "translation": "[Ȧ ƈǿǿƥẏ ǿǿƒ {scene} īş ȧȧḓḓḗḗḓ.]",
     "description": "Toast after a scene, a screen of widgets, was duplicated; scene names it by its widgets"
+  },
+  "FfeMSkB/Qh": {
+    "source": "Connected to",
+    "translation": "[Ƈǿǿƞƞḗḗƈŧḗḗḓ ŧǿǿ]",
+    "description": "Label of the Wi-Fi network the Deck is on"
   },
   "Fg65lXT4B2": {
     "source": "Move cancelled, {item} is back at position {position} of {count}.",
@@ -960,14 +963,15 @@
     "source": "Credentials",
     "translation": "[Ƈřḗḗḓḗḗƞŧīȧȧŀş]"
   },
+  "HQMSq3MJjs": {
+    "source": "Join a network",
+    "translation": "[Ĵǿǿīƞ ȧȧ ƞḗḗŧẇǿǿřķ]",
+    "description": "Title of the page joining the Deck to a Wi-Fi network"
+  },
   "HTVrcJBfg9": {
     "source": "Remove",
     "translation": "[Řḗḗḿǿǿṽḗḗ]",
     "description": "Button confirming that the web password is removed"
-  },
-  "HcMCsgsQYb": {
-    "source": "Scanning for networks…",
-    "translation": "[Şƈȧȧƞƞīƞɠ ƒǿǿř ƞḗḗŧẇǿǿřķş…]"
   },
   "HfjuVieGvU": {
     "source": "{row}, {field}",
@@ -986,10 +990,6 @@
     "source": "This alarm no longer exists",
     "translation": "[Ŧħīş ȧȧŀȧȧřḿ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş]",
     "description": "Notice on the page of an alarm that was deleted"
-  },
-  "I3JhPSOAlX": {
-    "source": "Network",
-    "translation": "[Ƞḗḗŧẇǿǿřķ]"
   },
   "IE3COGMPae": {
     "source": "Failed to load the system information!",
@@ -1029,11 +1029,6 @@
     "source": "Not a picture the device can show. Use a JPEG or PNG.",
     "translation": "[Ƞǿǿŧ ȧȧ ƥīƈŧŭŭřḗḗ ŧħḗḗ ḓḗḗṽīƈḗḗ ƈȧȧƞ şħǿǿẇ. Ŭşḗḗ ȧȧ ĴƤḖƓ ǿǿř ƤȠƓ.]",
     "description": "Error under a widget picture the device or the browser could not read"
-  },
-  "J1+QqdhpYK": {
-    "source": "IPv4",
-    "translation": "[ĪƤṽ4]",
-    "description": "Label of the device's IPv4 address in the network status list"
   },
   "J4nUWFbJg2": {
     "source": "The scene could not be deleted.",
@@ -1263,6 +1258,11 @@
     "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƥŭŭŧ ƀȧȧƈķ ẇħḗḗřḗḗ īŧ ẇȧȧş.]",
     "description": "Toast when leaving a widget’s size and place unsaved failed to restore them on the device"
   },
+  "NtPOyyp9qb": {
+    "source": "Other network",
+    "translation": "[Ǿŧħḗḗř ƞḗḗŧẇǿǿřķ]",
+    "description": "Last row of the Wi-Fi networks, joining one by typing its name, such as a hidden network"
+  },
   "NxoPuwTtM4": {
     "source": "Downloading packages",
     "translation": "[Ḓǿǿẇƞŀǿǿȧȧḓīƞɠ ƥȧȧƈķȧȧɠḗḗş]"
@@ -1360,10 +1360,6 @@
     "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ ȧȧŧ řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
     "description": "Screen-reader name of a free space in the grid of a scene; row and column count from 1"
   },
-  "P6PLpip+L0": {
-    "source": "Join",
-    "translation": "[Ĵǿǿīƞ]"
-  },
   "PCdDffUCiE": {
     "source": "Select Wi-Fi you want to connect",
     "translation": "[Şḗḗŀḗḗƈŧ Ẇī-Ƒī ẏǿǿŭŭ ẇȧȧƞŧ ŧǿǿ ƈǿǿƞƞḗḗƈŧ]",
@@ -1378,6 +1374,11 @@
     "source": "Support archive",
     "translation": "[Şŭŭƥƥǿǿřŧ ȧȧřƈħīṽḗḗ]",
     "description": "Heading above the download of the Deck’s logs and diagnostics for troubleshooting"
+  },
+  "PSy6gPLeHW": {
+    "source": "Network name (SSID)",
+    "translation": "[Ƞḗḗŧẇǿǿřķ ƞȧȧḿḗḗ (ŞŞĪḒ)]",
+    "description": "Label of the field for the name of a Wi-Fi network to join"
   },
   "Py189GY9df": {
     "source": "Security",
@@ -1479,10 +1480,6 @@
     "translation": "[Şŧȧȧřŧş ȧȧŧ]",
     "description": "Label of the time night mode turns on every day"
   },
-  "SC8+tLYfi3": {
-    "source": "Password for {ssid}",
-    "translation": "[Ƥȧȧşşẇǿǿřḓ ƒǿǿř {ssid}]"
-  },
   "SCjTuskLyW": {
     "source": "Delete",
     "translation": "[Ḓḗḗŀḗḗŧḗḗ]",
@@ -1507,6 +1504,11 @@
     "source": "Cancel",
     "translation": "[Ƈȧȧƞƈḗḗŀ]",
     "description": "Confirmation dialog button closing it without the action it asks about"
+  },
+  "SiVSn18q0G": {
+    "source": "MAC address",
+    "translation": "[ḾȦƇ ȧȧḓḓřḗḗşş]",
+    "description": "Label of the Deck’s hardware address on the network settings page"
   },
   "SrgzyZq0Oy": {
     "source": "Units",
@@ -1601,10 +1603,6 @@
     "translation": "[Ŀȧȧẏǿǿŭŭŧ]",
     "description": "Heading above the choice of how a new scene shows its widget"
   },
-  "Ug5uNARlnF": {
-    "source": "Network configuration saved!",
-    "translation": "[Ƞḗḗŧẇǿǿřķ ƈǿǿƞƒīɠŭŭřȧȧŧīǿǿƞ şȧȧṽḗḗḓ!]"
-  },
   "UortSeA91e": {
     "source": "Layout",
     "translation": "[Ŀȧȧẏǿǿŭŭŧ]",
@@ -1615,9 +1613,10 @@
     "translation": "[Řḗḗǿǿřḓḗḗř {scene}]",
     "description": "Screen-reader name of the drag handle of a scene in the list of scenes; scene names it by its widgets"
   },
-  "V1+/awQkXv": {
-    "source": "Find and join a Wi-Fi network",
-    "translation": "[Ƒīƞḓ ȧȧƞḓ ĵǿǿīƞ ȧȧ Ẇī-Ƒī ƞḗḗŧẇǿǿřķ]"
+  "UtNen6VYfF": {
+    "source": "Join {ssid}",
+    "translation": "[Ĵǿǿīƞ {ssid}]",
+    "description": "Title of the page joining the Deck to a Wi-Fi network it found"
   },
   "VACpUiuKf/": {
     "source": "Installed",
@@ -1711,6 +1710,11 @@
     "translation": "[Şķīƥ (ŭŭşḗḗ Ḗŧħḗḗřƞḗḗŧ)]",
     "description": "Link under the Wi-Fi list to continue the setup on a cable instead"
   },
+  "XpDuyYsNMr": {
+    "source": "Join",
+    "translation": "[Ĵǿǿīƞ]",
+    "description": "Button at the bottom of the page joining the Deck to a Wi-Fi network"
+  },
   "XwBn3bs8ig": {
     "source": "Use night mode",
     "translation": "[Ŭşḗḗ ƞīɠħŧ ḿǿǿḓḗḗ]",
@@ -1744,10 +1748,6 @@
     "translation": "[Ƈŭŭřřḗḗƞŧ]",
     "description": "Screen-reader state read after a progress step's label: the step is the one in progress"
   },
-  "YtxGgOZEIf": {
-    "source": "Connecting…",
-    "translation": "[Ƈǿǿƞƞḗḗƈŧīƞɠ…]"
-  },
   "Z3fruVV8wa": {
     "source": "Brightness",
     "translation": "[Ɓřīɠħŧƞḗḗşş]",
@@ -1762,15 +1762,6 @@
     "source": "Delete account",
     "translation": "[Ḓḗḗŀḗḗŧḗḗ ȧȧƈƈǿǿŭŭƞŧ]",
     "description": "Button deleting an account, after a confirmation"
-  },
-  "ZK1d6fQ6/I": {
-    "source": "SSID",
-    "translation": "[ŞŞĪḒ]"
-  },
-  "ZQ5t8RgU1d": {
-    "source": "Failed to save the network configuration!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ƞḗḗŧẇǿǿřķ ƈǿǿƞƒīɠŭŭřȧȧŧīǿǿƞ!]",
-    "description": "Network page error when saving its settings fails, such as with the device unreachable"
   },
   "ZeyseXFIms": {
     "source": "Decrement number",
@@ -1844,11 +1835,6 @@
     "source": "{count, plural, one {{count} min} other {{count} min}}",
     "translation": "[{count, plural, one {{count} ḿīƞ} other {{count} ḿīƞ}}]",
     "description": "Screen auto-off delay of count minutes, abbreviated"
-  },
-  "bOR15kI/0W": {
-    "source": "Failed to load the network configuration!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ŧħḗḗ ƞḗḗŧẇǿǿřķ ƈǿǿƞƒīɠŭŭřȧȧŧīǿǿƞ!]",
-    "description": "Network page error when its settings cannot be read, such as with the device unreachable"
   },
   "bR+ASALbIN": {
     "source": "When",
@@ -2105,11 +2091,6 @@
     "source": "Takes a {type} account — pick another, or clear it.",
     "translation": "[Ŧȧȧķḗḗş ȧȧ {type} ȧȧƈƈǿǿŭŭƞŧ — ƥīƈķ ȧȧƞǿǿŧħḗḗř, ǿǿř ƈŀḗḗȧȧř īŧ.]"
   },
-  "hDwitQYh9L": {
-    "source": "MAC Address",
-    "translation": "[ḾȦƇ Ȧḓḓřḗḗşş]",
-    "description": "Label of the device's hardware address in the network status list"
-  },
   "hFYE2MSlqH": {
     "source": "Fri",
     "translation": "[Ƒřī]"
@@ -2302,6 +2283,11 @@
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ řḗḗşŧȧȧřŧḗḗḓ.]",
     "description": "Toast when the Deck refused to restart, or did not answer"
   },
+  "lUeEMmB7Xa": {
+    "source": "IP address",
+    "translation": "[ĪƤ ȧȧḓḓřḗḗşş]",
+    "description": "Label of the Deck’s IPv4 address on the network settings page"
+  },
   "liPjwOaORe": {
     "source": "Continue",
     "translation": "[Ƈǿǿƞŧīƞŭŭḗḗ]",
@@ -2456,6 +2442,11 @@
     "translation": "[{name} ẇȧȧş řḗḗḿǿǿṽḗḗḓ.]",
     "description": "Toast after a widget was removed from the Deck"
   },
+  "o8iaahOp1R": {
+    "source": "Scan again",
+    "translation": "[Şƈȧȧƞ ȧȧɠȧȧīƞ]",
+    "description": "Button looking again for the Wi-Fi networks in reach of the Deck"
+  },
   "oCKCbh+nRO": {
     "source": "Failed to save the device setup!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ḓḗḗṽīƈḗḗ şḗḗŧŭŭƥ!]",
@@ -2522,6 +2513,11 @@
     "source": "Preparing the picture…",
     "translation": "[Ƥřḗḗƥȧȧřīƞɠ ŧħḗḗ ƥīƈŧŭŭřḗḗ…]",
     "description": "Status of a widget picture setting while a picked picture is read and resized"
+  },
+  "pLapQCeM4R": {
+    "source": "Open, no password",
+    "translation": "[Ǿƥḗḗƞ, ƞǿǿ ƥȧȧşşẇǿǿřḓ]",
+    "description": "In the list of Wi-Fi networks: a network anyone can join without a password"
   },
   "pWA0T22W3J": {
     "source": "Installed widgets",
@@ -2595,10 +2591,6 @@
     "source": "Delete",
     "translation": "[Ḓḗḗŀḗḗŧḗḗ]",
     "description": "Button confirming that an alarm is deleted"
-  },
-  "rELDbByu8U": {
-    "source": "Refresh",
-    "translation": "[Řḗḗƒřḗḗşħ]"
   },
   "rWD3607/k1": {
     "source": "Go to Homepage",
@@ -2720,6 +2712,11 @@
     "translation": "[Ŧħḗḗ ȧȧŀȧȧřḿ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şȧȧṽḗḗḓ.]",
     "description": "Notice when the device refused a new or changed alarm, or did not answer"
   },
+  "tRH9xFgEXU": {
+    "source": "The Deck is on no Wi-Fi network.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ īş ǿǿƞ ƞǿǿ Ẇī-Ƒī ƞḗḗŧẇǿǿřķ.]",
+    "description": "On the network settings page, in place of the Wi-Fi network the Deck is on"
+  },
   "tW6rkQ3J7V": {
     "source": "{item} dropped at position {position} of {count}.",
     "translation": "[{item} ḓřǿǿƥƥḗḗḓ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
@@ -2753,18 +2750,15 @@
     "translation": "[Ṽḗḗřşīǿǿƞ {version} ƈǿǿḿḗḗş ẇīŧħ ŧħḗḗ ƞḗḗẋŧ şẏşŧḗḗḿ ŭŭƥḓȧȧŧḗḗ.]",
     "description": "On the page of a built-in widget, which only a system update updates; version is like 1.2.0"
   },
-  "tzMNF3jWoU": {
-    "source": "Status",
-    "translation": "[Şŧȧȧŧŭŭş]"
-  },
   "uCXPkFeqne": {
     "source": "Tap a free space to move the widget there.",
     "translation": "[Ŧȧȧƥ ȧȧ ƒřḗḗḗḗ şƥȧȧƈḗḗ ŧǿǿ ḿǿǿṽḗḗ ŧħḗḗ ẇīḓɠḗḗŧ ŧħḗḗřḗḗ.]",
     "description": "Above the grid where a widget’s place on a scene is picked"
   },
-  "uPDgthpqmr": {
-    "source": "Hostname",
-    "translation": "[Ħǿǿşŧƞȧȧḿḗḗ]"
+  "uH5QycMb/F": {
+    "source": "Status",
+    "translation": "[Şŧȧȧŧŭŭş]",
+    "description": "Heading above the Deck’s address and name on the network"
   },
   "ugZfFnPgkb": {
     "source": "Account deleted.",
@@ -2975,6 +2969,11 @@
   "yLMog6i2hb": {
     "source": "Latest packages version:",
     "translation": "[Ŀȧȧŧḗḗşŧ ƥȧȧƈķȧȧɠḗḗş ṽḗḗřşīǿǿƞ:]"
+  },
+  "yN0J8Ulg3u": {
+    "source": "This network is open and needs no password.",
+    "translation": "[Ŧħīş ƞḗḗŧẇǿǿřķ īş ǿǿƥḗḗƞ ȧȧƞḓ ƞḗḗḗḗḓş ƞǿǿ ƥȧȧşşẇǿǿřḓ.]",
+    "description": "On the page joining a Wi-Fi network that anyone can join"
   },
   "yR5aTqCnaJ": {
     "source": "Your packages version:",

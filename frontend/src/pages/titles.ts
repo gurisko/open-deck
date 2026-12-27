@@ -92,6 +92,10 @@ export function pageTitles(formatMessage: IntlShape['formatMessage'], i18n: bool
             defaultMessage: 'Network',
             description: 'Title of the settings section for Wi-Fi and the network connection',
         }),
+        settingsNetworkJoin: formatMessage({
+            defaultMessage: 'Join a network',
+            description: 'Title of the page joining the Deck to a Wi-Fi network',
+        }),
         settingsSecurity: formatMessage({
             defaultMessage: 'Security',
             description: 'Title of the settings section for the web password',

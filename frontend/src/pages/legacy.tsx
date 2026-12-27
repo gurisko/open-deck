@@ -1,21 +1,9 @@
 import { Page } from '@/components';
 import { URLS } from '@/constants';
-import PageNetwork from './workspace/Network';
 import PageSettings from './workspace/Settings';
 import { usePageTitles } from './titles';
 
 // Today's pages, mounted under the new paths so that none goes missing.
-
-export function LegacyNetwork() {
-    const t = usePageTitles();
-    return (
-        <Page
-            title={t.settingsNetwork}
-            parent={{ to: URLS.pages.settings.index, title: t.settings }}
-            children={<PageNetwork />}
-        />
-    );
-}
 
 export function LegacyUpdates() {
     const t = usePageTitles();

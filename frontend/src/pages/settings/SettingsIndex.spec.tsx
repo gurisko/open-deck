@@ -102,6 +102,7 @@ describe('SettingsIndex', () => {
         ['#display', '/settings/display'],
         ['#sound-and-light', '/settings/sound'],
         ['#security', '/settings/security'],
+        ['#network', '/settings/network'],
         ['#accounts', '/settings/accounts'],
         ['#updates', '/settings/updates'],
     ])('the old tab link %s opens %s', async (hash, section) => {

@@ -36,10 +36,6 @@
     "translation": "还没有场景",
     "description": "Shown in place of the scenes, screens the Deck cycles through, when there are none"
   },
-  "+vVZ/G11Zg": {
-    "source": "Connect",
-    "translation": "连接"
-  },
   "+yCeDFSuLZ": {
     "source": "See all scenes",
     "translation": "查看所有场景",
@@ -207,10 +203,6 @@
     "translation": "再次输入新密码",
     "description": "Label of the field repeating the new web password, to catch a typo"
   },
-  "1WwMZP3Z2/": {
-    "source": "Select a Wi-Fi Network…",
-    "translation": "选择 Wi-Fi 网络…"
-  },
   "1Xon6yzrRo": {
     "source": "Size",
     "translation": "尺寸",
@@ -316,10 +308,6 @@
   "47FYwba+bI": {
     "source": "Cancel",
     "translation": "取消"
-  },
-  "4ADCb5CROg": {
-    "source": "Other…",
-    "translation": "其他…"
   },
   "4IwamQV+9U": {
     "source": "Remove",
@@ -632,6 +620,11 @@
     "translation": "无法移除该小组件。",
     "description": "Notice on a widget’s page when removing it failed without saying why"
   },
+  "BDitSlC8p4": {
+    "source": "Wi-Fi networks",
+    "translation": "Wi-Fi 网络",
+    "description": "Screen-reader name of the list of Wi-Fi networks the Deck can join"
+  },
   "BEWOtUHNZT": {
     "source": "Install",
     "translation": "安装",
@@ -792,6 +785,11 @@
     "translation": "设置密码",
     "description": "Heading above the fields setting a web password on a Deck that has none"
   },
+  "Es2e4wa3xD": {
+    "source": "The Deck joined {ssid}.",
+    "translation": "Deck 已加入 {ssid}。",
+    "description": "Toast once the Deck joined a Wi-Fi network; ssid is the network’s name"
+  },
   "ExOdDOhWFN": {
     "source": "The password could not be removed.",
     "translation": "无法移除密码。",
@@ -854,6 +852,11 @@
     "source": "A copy of {scene} is added.",
     "translation": "已添加 {scene} 的副本。",
     "description": "Toast after a scene, a screen of widgets, was duplicated; scene names it by its widgets"
+  },
+  "FfeMSkB/Qh": {
+    "source": "Connected to",
+    "translation": "已连接到",
+    "description": "Label of the Wi-Fi network the Deck is on"
   },
   "Fg65lXT4B2": {
     "source": "Move cancelled, {item} is back at position {position} of {count}.",
@@ -960,14 +963,15 @@
     "source": "Credentials",
     "translation": "凭据"
   },
+  "HQMSq3MJjs": {
+    "source": "Join a network",
+    "translation": "加入网络",
+    "description": "Title of the page joining the Deck to a Wi-Fi network"
+  },
   "HTVrcJBfg9": {
     "source": "Remove",
     "translation": "移除",
     "description": "Button confirming that the web password is removed"
-  },
-  "HcMCsgsQYb": {
-    "source": "Scanning for networks…",
-    "translation": "正在扫描网络…"
   },
   "HfjuVieGvU": {
     "source": "{row}, {field}",
@@ -986,10 +990,6 @@
     "source": "This alarm no longer exists",
     "translation": "此闹钟已不存在",
     "description": "Notice on the page of an alarm that was deleted"
-  },
-  "I3JhPSOAlX": {
-    "source": "Network",
-    "translation": "网络"
   },
   "IE3COGMPae": {
     "source": "Failed to load the system information!",
@@ -1029,11 +1029,6 @@
     "source": "Not a picture the device can show. Use a JPEG or PNG.",
     "translation": "设备无法显示此图片。请使用 JPEG 或 PNG。",
     "description": "Error under a widget picture the device or the browser could not read"
-  },
-  "J1+QqdhpYK": {
-    "source": "IPv4",
-    "translation": "IPv4",
-    "description": "Label of the device's IPv4 address in the network status list"
   },
   "J4nUWFbJg2": {
     "source": "The scene could not be deleted.",
@@ -1263,6 +1258,11 @@
     "translation": "无法将小组件恢复到原来的位置。",
     "description": "Toast when leaving a widget’s size and place unsaved failed to restore them on the device"
   },
+  "NtPOyyp9qb": {
+    "source": "Other network",
+    "translation": "其他网络",
+    "description": "Last row of the Wi-Fi networks, joining one by typing its name, such as a hidden network"
+  },
   "NxoPuwTtM4": {
     "source": "Downloading packages",
     "translation": "正在下载软件包"
@@ -1360,10 +1360,6 @@
     "translation": "在第 {row} 行第 {column} 列添加小组件",
     "description": "Screen-reader name of a free space in the grid of a scene; row and column count from 1"
   },
-  "P6PLpip+L0": {
-    "source": "Join",
-    "translation": "加入"
-  },
   "PCdDffUCiE": {
     "source": "Select Wi-Fi you want to connect",
     "translation": "选择要连接的 Wi-Fi",
@@ -1378,6 +1374,11 @@
     "source": "Support archive",
     "translation": "支持存档",
     "description": "Heading above the download of the Deck’s logs and diagnostics for troubleshooting"
+  },
+  "PSy6gPLeHW": {
+    "source": "Network name (SSID)",
+    "translation": "网络名称（SSID）",
+    "description": "Label of the field for the name of a Wi-Fi network to join"
   },
   "Py189GY9df": {
     "source": "Security",
@@ -1479,10 +1480,6 @@
     "translation": "开始时间",
     "description": "Label of the time night mode turns on every day"
   },
-  "SC8+tLYfi3": {
-    "source": "Password for {ssid}",
-    "translation": "{ssid} 的密码"
-  },
   "SCjTuskLyW": {
     "source": "Delete",
     "translation": "删除",
@@ -1507,6 +1504,11 @@
     "source": "Cancel",
     "translation": "取消",
     "description": "Confirmation dialog button closing it without the action it asks about"
+  },
+  "SiVSn18q0G": {
+    "source": "MAC address",
+    "translation": "MAC 地址",
+    "description": "Label of the Deck’s hardware address on the network settings page"
   },
   "SrgzyZq0Oy": {
     "source": "Units",
@@ -1601,10 +1603,6 @@
     "translation": "布局",
     "description": "Heading above the choice of how a new scene shows its widget"
   },
-  "Ug5uNARlnF": {
-    "source": "Network configuration saved!",
-    "translation": "网络配置已保存！"
-  },
   "UortSeA91e": {
     "source": "Layout",
     "translation": "布局",
@@ -1615,9 +1613,10 @@
     "translation": "调整 {scene} 的顺序",
     "description": "Screen-reader name of the drag handle of a scene in the list of scenes; scene names it by its widgets"
   },
-  "V1+/awQkXv": {
-    "source": "Find and join a Wi-Fi network",
-    "translation": "查找并加入 Wi-Fi 网络"
+  "UtNen6VYfF": {
+    "source": "Join {ssid}",
+    "translation": "加入 {ssid}",
+    "description": "Title of the page joining the Deck to a Wi-Fi network it found"
   },
   "VACpUiuKf/": {
     "source": "Installed",
@@ -1711,6 +1710,11 @@
     "translation": "跳过（使用以太网）",
     "description": "Link under the Wi-Fi list to continue the setup on a cable instead"
   },
+  "XpDuyYsNMr": {
+    "source": "Join",
+    "translation": "加入",
+    "description": "Button at the bottom of the page joining the Deck to a Wi-Fi network"
+  },
   "XwBn3bs8ig": {
     "source": "Use night mode",
     "translation": "使用夜间模式",
@@ -1744,10 +1748,6 @@
     "translation": "当前",
     "description": "Screen-reader state read after a progress step's label: the step is the one in progress"
   },
-  "YtxGgOZEIf": {
-    "source": "Connecting…",
-    "translation": "正在连接…"
-  },
   "Z3fruVV8wa": {
     "source": "Brightness",
     "translation": "亮度",
@@ -1762,15 +1762,6 @@
     "source": "Delete account",
     "translation": "删除账户",
     "description": "Button deleting an account, after a confirmation"
-  },
-  "ZK1d6fQ6/I": {
-    "source": "SSID",
-    "translation": "SSID"
-  },
-  "ZQ5t8RgU1d": {
-    "source": "Failed to save the network configuration!",
-    "translation": "保存网络配置失败！",
-    "description": "Network page error when saving its settings fails, such as with the device unreachable"
   },
   "ZeyseXFIms": {
     "source": "Decrement number",
@@ -1844,11 +1835,6 @@
     "source": "{count, plural, one {{count} min} other {{count} min}}",
     "translation": "{count, plural, other {{count} 分钟}}",
     "description": "Screen auto-off delay of count minutes, abbreviated"
-  },
-  "bOR15kI/0W": {
-    "source": "Failed to load the network configuration!",
-    "translation": "加载网络配置失败！",
-    "description": "Network page error when its settings cannot be read, such as with the device unreachable"
   },
   "bR+ASALbIN": {
     "source": "When",
@@ -2105,11 +2091,6 @@
     "source": "Takes a {type} account — pick another, or clear it.",
     "translation": "需要 {type} 账户 — 请另选一个，或清除。"
   },
-  "hDwitQYh9L": {
-    "source": "MAC Address",
-    "translation": "MAC 地址",
-    "description": "Label of the device's hardware address in the network status list"
-  },
   "hFYE2MSlqH": {
     "source": "Fri",
     "translation": "周五"
@@ -2302,6 +2283,11 @@
     "translation": "无法重启 Deck。",
     "description": "Toast when the Deck refused to restart, or did not answer"
   },
+  "lUeEMmB7Xa": {
+    "source": "IP address",
+    "translation": "IP 地址",
+    "description": "Label of the Deck’s IPv4 address on the network settings page"
+  },
   "liPjwOaORe": {
     "source": "Continue",
     "translation": "继续",
@@ -2456,6 +2442,11 @@
     "translation": "{name} 已移除。",
     "description": "Toast after a widget was removed from the Deck"
   },
+  "o8iaahOp1R": {
+    "source": "Scan again",
+    "translation": "重新扫描",
+    "description": "Button looking again for the Wi-Fi networks in reach of the Deck"
+  },
   "oCKCbh+nRO": {
     "source": "Failed to save the device setup!",
     "translation": "保存初始设置失败！",
@@ -2522,6 +2513,11 @@
     "source": "Preparing the picture…",
     "translation": "正在准备图片…",
     "description": "Status of a widget picture setting while a picked picture is read and resized"
+  },
+  "pLapQCeM4R": {
+    "source": "Open, no password",
+    "translation": "开放，无需密码",
+    "description": "In the list of Wi-Fi networks: a network anyone can join without a password"
   },
   "pWA0T22W3J": {
     "source": "Installed widgets",
@@ -2595,10 +2591,6 @@
     "source": "Delete",
     "translation": "删除",
     "description": "Button confirming that an alarm is deleted"
-  },
-  "rELDbByu8U": {
-    "source": "Refresh",
-    "translation": "刷新"
   },
   "rWD3607/k1": {
     "source": "Go to Homepage",
@@ -2720,6 +2712,11 @@
     "translation": "无法保存闹钟。",
     "description": "Notice when the device refused a new or changed alarm, or did not answer"
   },
+  "tRH9xFgEXU": {
+    "source": "The Deck is on no Wi-Fi network.",
+    "translation": "Deck 未连接任何 Wi-Fi 网络。",
+    "description": "On the network settings page, in place of the Wi-Fi network the Deck is on"
+  },
   "tW6rkQ3J7V": {
     "source": "{item} dropped at position {position} of {count}.",
     "translation": "{item} 已放在第 {position} 位（共 {count} 项）。"
@@ -2753,18 +2750,15 @@
     "translation": "版本 {version} 将随下一次系统更新提供。",
     "description": "On the page of a built-in widget, which only a system update updates; version is like 1.2.0"
   },
-  "tzMNF3jWoU": {
-    "source": "Status",
-    "translation": "状态"
-  },
   "uCXPkFeqne": {
     "source": "Tap a free space to move the widget there.",
     "translation": "点按空白处可将小组件移到那里。",
     "description": "Above the grid where a widget’s place on a scene is picked"
   },
-  "uPDgthpqmr": {
-    "source": "Hostname",
-    "translation": "主机名"
+  "uH5QycMb/F": {
+    "source": "Status",
+    "translation": "状态",
+    "description": "Heading above the Deck’s address and name on the network"
   },
   "ugZfFnPgkb": {
     "source": "Account deleted.",
@@ -2975,6 +2969,11 @@
   "yLMog6i2hb": {
     "source": "Latest packages version:",
     "translation": "最新软件包版本："
+  },
+  "yN0J8Ulg3u": {
+    "source": "This network is open and needs no password.",
+    "translation": "此网络是开放的，无需密码。",
+    "description": "On the page joining a Wi-Fi network that anyone can join"
   },
   "yR5aTqCnaJ": {
     "source": "Your packages version:",

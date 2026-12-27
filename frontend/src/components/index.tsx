@@ -30,6 +30,7 @@ export * from './CopyButton';
 export * from './DataTable';
 export * from './Dropdown';
 export * from './Empty';
+export * from './Facts';
 export * from './FileUploader';
 export * from './Image';
 export * from './InlineLoading';
