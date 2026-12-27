@@ -592,6 +592,11 @@
     "translation": "尺寸",
     "description": "Heading above the choice of how many cells a widget takes on a scene"
   },
+  "AHPRCzUCAc": {
+    "source": "Stop the sound",
+    "translation": "停止播放铃声",
+    "description": "Name of the button previewing an alarm sound, while the sound plays"
+  },
   "AI85aLCzPd": {
     "source": "This scene no longer exists",
     "translation": "该场景已不存在",
@@ -659,11 +664,6 @@
   "BeT3j933EU": {
     "source": "WPA3",
     "translation": "WPA3"
-  },
-  "BgR9+SyEUH": {
-    "source": "Play the sound",
-    "translation": "播放铃声",
-    "description": "Screen-reader name of the button previewing an alarm sound"
   },
   "BhCgiuGP64": {
     "source": "Find it in the catalog",
@@ -842,11 +842,6 @@
     "source": "Move {scene}",
     "translation": "移动“{scene}”",
     "description": "Screen-reader name of the menu button with Move up and Move down for a scene; scene names it by its widgets"
-  },
-  "FIBQBOJH84": {
-    "source": "Stop the sound",
-    "translation": "停止播放铃声",
-    "description": "Screen-reader name of the button previewing an alarm sound, while the sound plays"
   },
   "FKORFRs6zy": {
     "source": "Sound",
@@ -2925,6 +2920,11 @@
     "source": "{count, plural, one {One file was} other {{count} files were}} not added: the device shows only JPEG and PNG pictures.",
     "translation": "{count, plural, other {有 {count} 个文件}}未添加：设备仅显示 JPEG 和 PNG 图片。",
     "description": "Notice under the drop zone of a widget picture list after a drop with files of other types and no free row to mark them; count is how many"
+  },
+  "whLy7K189s": {
+    "source": "Play the sound",
+    "translation": "播放铃声",
+    "description": "Name of the button previewing an alarm sound"
   },
   "whj3AtXd2e": {
     "source": "Download & Upgrade",

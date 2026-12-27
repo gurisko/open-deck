@@ -592,6 +592,11 @@
     "translation": "[Şīẑḗḗ]",
     "description": "Heading above the choice of how many cells a widget takes on a scene"
   },
+  "AHPRCzUCAc": {
+    "source": "Stop the sound",
+    "translation": "[Şŧǿǿƥ ŧħḗḗ şǿǿŭŭƞḓ]",
+    "description": "Name of the button previewing an alarm sound, while the sound plays"
+  },
   "AI85aLCzPd": {
     "source": "This scene no longer exists",
     "translation": "[Ŧħīş şƈḗḗƞḗḗ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş]",
@@ -659,11 +664,6 @@
   "BeT3j933EU": {
     "source": "WPA3",
     "translation": "[ẆƤȦ3]"
-  },
-  "BgR9+SyEUH": {
-    "source": "Play the sound",
-    "translation": "[Ƥŀȧȧẏ ŧħḗḗ şǿǿŭŭƞḓ]",
-    "description": "Screen-reader name of the button previewing an alarm sound"
   },
   "BhCgiuGP64": {
     "source": "Find it in the catalog",
@@ -842,11 +842,6 @@
     "source": "Move {scene}",
     "translation": "[Ḿǿǿṽḗḗ {scene}]",
     "description": "Screen-reader name of the menu button with Move up and Move down for a scene; scene names it by its widgets"
-  },
-  "FIBQBOJH84": {
-    "source": "Stop the sound",
-    "translation": "[Şŧǿǿƥ ŧħḗḗ şǿǿŭŭƞḓ]",
-    "description": "Screen-reader name of the button previewing an alarm sound, while the sound plays"
   },
   "FKORFRs6zy": {
     "source": "Sound",
@@ -2925,6 +2920,11 @@
     "source": "{count, plural, one {One file was} other {{count} files were}} not added: the device shows only JPEG and PNG pictures.",
     "translation": "[{count, plural, one {Ǿƞḗḗ ƒīŀḗḗ ẇȧȧş} other {{count} ƒīŀḗḗş ẇḗḗřḗḗ}} ƞǿǿŧ ȧȧḓḓḗḗḓ: ŧħḗḗ ḓḗḗṽīƈḗḗ şħǿǿẇş ǿǿƞŀẏ ĴƤḖƓ ȧȧƞḓ ƤȠƓ ƥīƈŧŭŭřḗḗş.]",
     "description": "Notice under the drop zone of a widget picture list after a drop with files of other types and no free row to mark them; count is how many"
+  },
+  "whLy7K189s": {
+    "source": "Play the sound",
+    "translation": "[Ƥŀȧȧẏ ŧħḗḗ şǿǿŭŭƞḓ]",
+    "description": "Name of the button previewing an alarm sound"
   },
   "whj3AtXd2e": {
     "source": "Download & Upgrade",

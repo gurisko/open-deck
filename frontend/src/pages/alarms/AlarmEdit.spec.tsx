@@ -155,11 +155,12 @@ describe('the time', () => {
         await waitFor(() => expect(device.set.map(r => r.time)).toEqual(['19:30']));
     });
 
-    test('heads the page as the device writes it', async () => {
+    test('titles the page as the device writes it, under the alarm’s label', async () => {
         setup(pb.TimeFormat.TIME_FORMAT_12_HOUR);
         renderAt('/alarms/a1', routes);
 
-        expect(await screen.findByText('7:30 AM · Wake up')).toBeTruthy();
+        const title = await screen.findByRole('heading', { level: 1, name: '7:30 AM' });
+        expect(title.nextElementSibling?.textContent).toBe('Wake up');
     });
 });
 
@@ -176,6 +177,14 @@ describe('an alarm', () => {
         ]);
         expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Label' }).value).toBe('Wake up');
         expect(screen.getByRole('combobox', { name: 'Sound' }).textContent).toContain('Bells');
+    });
+
+    test('previews its sound with a button named for it', async () => {
+        setup();
+        renderAt('/alarms/a1', routes);
+        await time();
+
+        expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Play the sound' }).disabled).toBe(false);
     });
 
     test('cannot be saved unchanged', async () => {

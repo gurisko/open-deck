@@ -1,7 +1,7 @@
 import { useCallback, useContext, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Link, useNavigate, useParams } from 'react-router';
-import { TrashCan } from '@carbon/icons-react';
+import { Play, Stop, TrashCan } from '@carbon/icons-react';
 import { TextInput } from '@carbon/react';
 import { isEqual } from 'es-toolkit';
 
@@ -28,7 +28,6 @@ import * as pb from '@/proto';
 import { store, useStore } from '@/store';
 import { usePageTitles } from '../titles';
 import { AlarmsCapabilityGate } from './gate';
-import { SoundPlayIcon } from './SoundPlayIcon';
 import { useSoundPreview } from './sound';
 
 import css from './AlarmEdit.scss';
@@ -272,8 +271,8 @@ function AlarmForm({ loaded }: { loaded: Loaded }) {
 
     return (
         <Page
-            title={alarm ? t.alarm : t.alarmNew}
-            subtitle={alarm ? [savedTime, alarm.name].filter(Boolean).join(' · ') : undefined}
+            title={savedTime ?? t.alarmNew}
+            subtitle={alarm?.name || undefined}
             parent={{ to: URLS.pages.alarms.list, title: t.alarms }}
             narrow
         >
@@ -349,9 +348,21 @@ function AlarmForm({ loaded }: { loaded: Loaded }) {
                         id="alarm-sound-preview"
                         kind="secondary"
                         size="lg"
+                        icon={preview.playing ? Stop : Play}
+                        title={
+                            preview.playing
+                                ? formatMessage({
+                                      defaultMessage: 'Stop the sound',
+                                      description:
+                                          'Name of the button previewing an alarm sound, while the sound plays',
+                                  })
+                                : formatMessage({
+                                      defaultMessage: 'Play the sound',
+                                      description: 'Name of the button previewing an alarm sound',
+                                  })
+                        }
                         disabled={!sound}
                         onClick={() => (preview.playing ? preview.stop() : sound && void preview.play(sound))}
-                        children={<SoundPlayIcon isPlaying={preview.playing} />}
                     />
                 </div>
             </Section>
