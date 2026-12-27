@@ -8,6 +8,7 @@ import { deferred } from '@/lib/async';
 import { deckCapabilities } from '@/lib/capabilities.fixture';
 import { intlFor } from '@/lib/intl';
 import { Toaster } from '@/lib/toast';
+import { proto } from '@/mocks/proto';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import { store } from '@/store';
@@ -86,7 +87,7 @@ describe('joining a network the Deck found', () => {
 
         join();
 
-        await waitFor(() => expect(errorOf('Password')).toBe('Missing value!'));
+        await waitFor(() => expect(errorOf('Password')).toBe('Enter the password.'));
         expect(device.joined).toEqual([]);
     });
 
@@ -111,6 +112,17 @@ describe('joining a network the Deck found', () => {
 
         expect(await screen.findByText('The password for Home was rejected.')).toBeTruthy();
         expect(screen.getByLabelText<HTMLInputElement>('Password').value).toBe('wrong');
+    });
+
+    test('a join that loses the Deck says so in the page’s words', async () => {
+        setup(home, () => {
+            throw proto.lostConnection();
+        });
+        type('Password', 'secret');
+
+        join();
+
+        expect(await screen.findByText('The Deck could not join the network.')).toBeTruthy();
     });
 
     test('locks the form while the Deck joins', async () => {
@@ -163,7 +175,7 @@ describe('joining a network by its name', () => {
 
         join();
 
-        await waitFor(() => expect(errorOf('Network name (SSID)')).toBe('Missing value!'));
+        await waitFor(() => expect(errorOf('Network name (SSID)')).toBe('Enter a network name.'));
         expect(device.joined).toEqual([]);
     });
 

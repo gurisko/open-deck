@@ -210,6 +210,23 @@ describe('the system updates', () => {
         await waitFor(() => expect(device.checked).toEqual([pb.UpgradeScope.SYSTEM, pb.UpgradeScope.SYSTEM]));
     });
 
+    test('a failed update without a reason of its own says the system could not be updated', async () => {
+        setup({
+            offers: { [pb.UpgradeScope.SYSTEM]: systemOffer },
+            startUpgrade: async function* () {
+                yield pkgPhase(pb.PackageUpgradePhase.ACTIVATING);
+                throw proto.lostConnection();
+            },
+        });
+        await screen.findByText('26.05');
+        click('Check for system updates');
+        await screen.findByText('System 26.07 is available.');
+
+        click('Update the system');
+
+        expect(await screen.findByText('The system could not be updated.')).toBeTruthy();
+    });
+
     test('a finished update reads the installed build again', async () => {
         rstest.useFakeTimers({ shouldAdvanceTime: true });
         const success = rstest.spyOn(toast, 'success');
@@ -368,9 +385,11 @@ describe('the automatic updates', () => {
         let enabled = false;
         setup({ automatic: () => enabled, setAutomatic: () => (enabled = true) });
 
+        const success = rstest.spyOn(toast, 'success');
+
         fireEvent.click(await toggle());
 
-        await waitFor(async () => expect((await toggle()).disabled).toBe(true));
+        await waitFor(() => expect(success).toHaveBeenCalledWith('Automatic updates are on.'));
         expect(enabled).toBe(true);
     });
 

@@ -124,6 +124,16 @@ describe('the network settings', () => {
         expect(networks().getByRole('link', { name: 'Cabin' })).toBeTruthy();
     });
 
+    test('a scan that loses the Deck says so in the page’s words', async () => {
+        setup({
+            scanWifi: () => {
+                throw proto.lostConnection();
+            },
+        });
+
+        expect(await screen.findByText('The Deck could not scan for Wi-Fi networks.')).toBeTruthy();
+    });
+
     test('a Deck without Wi-Fi shows no networks', async () => {
         setup({}, deckCapabilities({ wifiSupported: false, ethernetSupported: true }));
 

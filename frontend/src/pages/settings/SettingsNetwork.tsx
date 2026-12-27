@@ -120,7 +120,10 @@ function WifiSection({ current, saved }: { current: null | pb.WifiNetwork; saved
                     state: 'failed',
                     reason: pb.collectAllErrorsAsFormattedList(
                         $,
-                        formatMessage({ defaultMessage: 'Wi-Fi scan: Unknown error!' }),
+                        formatMessage({
+                            defaultMessage: 'The Deck could not scan for Wi-Fi networks.',
+                            description: 'Notice when a Wi-Fi scan failed without a reason of its own',
+                        }),
                     ),
                 });
             });

@@ -147,7 +147,7 @@ function Updates({ loaded }: { loaded: pb.Metadata }) {
                 pb.collectAllErrorsAsFormattedList(
                     $,
                     formatMessage({
-                        defaultMessage: 'Failed to load the installed versions!',
+                        defaultMessage: 'The installed versions could not be loaded.',
                         description:
                             'Settings page error when the system and packages versions cannot be re-read after a packages update, such as with the device unreachable',
                     }),
@@ -292,7 +292,9 @@ function SystemSection({
                 setFailure(
                     formatMessage({
                         defaultMessage:
-                            'The device did not come back online after the upgrade. It may still be restarting — reload the page to check.',
+                            'The Deck did not come back after the update. It may still be restarting; reload the page to check.',
+                        description:
+                            'Notice when the Deck stayed unreachable for minutes after a system update restarted it',
                     }),
                 );
             }
@@ -300,10 +302,16 @@ function SystemSection({
             if (pb.abort.is($)) return;
             setFailure(
                 $ instanceof UpgradeEndedEarly
-                    ? formatMessage({ defaultMessage: 'The upgrade ended unexpectedly.' })
+                    ? formatMessage({
+                          defaultMessage: 'The update stopped before it finished.',
+                          description: 'Notice when a system update’s progress ended without saying it finished',
+                      })
                     : pb.collectAllErrorsAsFormattedList(
                           $,
-                          formatMessage({ defaultMessage: 'Failed to upgrade the system!' }),
+                          formatMessage({
+                              defaultMessage: 'The system could not be updated.',
+                              description: 'Notice when a system update failed without a reason of its own',
+                          }),
                       ),
             );
             onCheck();
@@ -515,16 +523,29 @@ function RunOverlay({ view }: { view: RunView }) {
                 <span
                     children={
                         reboot
-                            ? formatMessage({ defaultMessage: 'Braiins Deck is restarting…' })
-                            : formatMessage({ defaultMessage: 'Restarting…' })
+                            ? formatMessage({
+                                  defaultMessage: 'The Deck is restarting…',
+                                  description: 'Heading over the screen shown while a system update restarts the Deck',
+                              })
+                            : formatMessage({
+                                  defaultMessage: 'The Deck’s app is restarting…',
+                                  description:
+                                      'Heading over the screen shown while a system update restarts the Deck’s app',
+                              })
                     }
                 />
             </h2>
             <p>
                 {reboot ? (
-                    <FormattedMessage defaultMessage="Please wait for the device to restart." />
+                    <FormattedMessage
+                        defaultMessage="This page comes back once the Deck has restarted."
+                        description="Under the heading while a system update restarts the Deck"
+                    />
                 ) : (
-                    <FormattedMessage defaultMessage="Please wait for the app to restart." />
+                    <FormattedMessage
+                        defaultMessage="This page comes back once the app has restarted."
+                        description="Under the heading while a system update restarts the Deck’s app"
+                    />
                 )}
                 <br />
                 <Tick
@@ -722,7 +743,10 @@ function AutomaticSection() {
                 toast.error(
                     pb.collectAllErrorsAsFormattedList(
                         $,
-                        formatMessage({ defaultMessage: 'Failed to load automatic updates setting!' }),
+                        formatMessage({
+                            defaultMessage: 'The automatic updates setting could not be loaded.',
+                            description: 'Toast when the Deck did not say whether it installs system updates itself',
+                        }),
                     ),
                 );
             }
@@ -742,13 +766,22 @@ function AutomaticSection() {
         setAutomatic({ state: 'known', enabled: true, saving: true });
         try {
             await pb.rpc.upgrade.setAutoUpgrade({ enabled: true }, { signal });
-            toast.success(formatMessage({ defaultMessage: 'Automatic updates enabled' }));
+            toast.success(
+                formatMessage({
+                    defaultMessage: 'Automatic updates are on.',
+                    description: 'Toast once automatic system updates were turned on',
+                }),
+            );
         } catch ($) {
             if (pb.abort.is($)) return;
             toast.error(
                 pb.collectAllErrorsAsFormattedList(
                     $,
-                    formatMessage({ defaultMessage: 'Failed to enable automatic updates!' }),
+                    formatMessage({
+                        defaultMessage: 'Automatic updates could not be turned on.',
+                        description:
+                            'Toast when turning on automatic system updates failed without a reason of its own',
+                    }),
                 ),
             );
         }

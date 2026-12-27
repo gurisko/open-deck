@@ -3,19 +3,25 @@
     "source": "5 minutes",
     "translation": "[5 ḿīƞŭŭŧḗḗş]"
   },
+  "+/I6ENGMbs": {
+    "source": "Enter a network name.",
+    "translation": "[Ḗƞŧḗḗř ȧȧ ƞḗḗŧẇǿǿřķ ƞȧȧḿḗḗ.]",
+    "description": "Error under the Wi-Fi network name field left empty"
+  },
   "+0QvRJL4bW": {
     "source": "{size}, row {row}, column {column}",
     "translation": "[{size}, řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
     "description": "Under a widget in the list of a scene’s widgets: its size, like “Small”, and where it sits; row and column count from 1"
   },
+  "+3xOsSsDHe": {
+    "source": "Automatic updates are on.",
+    "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş ȧȧřḗḗ ǿǿƞ.]",
+    "description": "Toast once automatic system updates were turned on"
+  },
   "+628ytwfdu": {
     "source": "No accounts yet",
     "translation": "[Ƞǿǿ ȧȧƈƈǿǿŭŭƞŧş ẏḗḗŧ]",
     "description": "Shown in place of the accounts when there are none"
-  },
-  "+Fq+uiG9o4": {
-    "source": "Failed to enable automatic updates!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ḗḗƞȧȧƀŀḗḗ ȧȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş!]"
   },
   "+HCIPI6+/L": {
     "source": "The Deck could not show the change.",
@@ -40,10 +46,6 @@
     "source": "See all scenes",
     "translation": "[Şḗḗḗḗ ȧȧŀŀ şƈḗḗƞḗḗş]",
     "description": "Link under the notice that a scene no longer exists, to the list of scenes"
-  },
-  "+yM5CCcNxI": {
-    "source": "Restarting…",
-    "translation": "[Řḗḗşŧȧȧřŧīƞɠ…]"
   },
   "/0AXxSDrrR": {
     "source": "Drag and Drop your File Here",
@@ -163,6 +165,11 @@
     "source": "Fade",
     "translation": "[Ƒȧȧḓḗḗ]"
   },
+  "0wrI7GJ9ow": {
+    "source": "Enter the password.",
+    "translation": "[Ḗƞŧḗḗř ŧħḗḗ ƥȧȧşşẇǿǿřḓ.]",
+    "description": "Error under the Wi-Fi password field left empty"
+  },
   "14+5TInHxN": {
     "source": "System updates",
     "translation": "[Şẏşŧḗḗḿ ŭŭƥḓȧȧŧḗḗş]",
@@ -205,10 +212,6 @@
     "source": "Size",
     "translation": "[Şīẑḗḗ]",
     "description": "Heading above the choice of how many cells a widget being added to a scene takes"
-  },
-  "1aH4BWz5x/": {
-    "source": "Braiins Deck is restarting…",
-    "translation": "[Ɓřȧȧīīƞş Ḓḗḗƈķ īş řḗḗşŧȧȧřŧīƞɠ…]"
   },
   "1iCdMnLOTr": {
     "source": "With other widgets, in row {row}, column {column}",
@@ -521,10 +524,6 @@
     "translation": "[Ẇīḓɠḗḗŧş]",
     "description": "Heading above the updates of the widgets the owner installed"
   },
-  "9U4hUqRFI3": {
-    "source": "Please wait for the device to restart.",
-    "translation": "[Ƥŀḗḗȧȧşḗḗ ẇȧȧīŧ ƒǿǿř ŧħḗḗ ḓḗḗṽīƈḗḗ ŧǿǿ řḗḗşŧȧȧřŧ.]"
-  },
   "9VTzdj7tS7": {
     "source": "System Timezone",
     "translation": "[Şẏşŧḗḗḿ Ŧīḿḗḗẑǿǿƞḗḗ]"
@@ -614,10 +613,6 @@
     "source": "Enter the current password to remove it.",
     "translation": "[Ḗƞŧḗḗř ŧħḗḗ ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ ŧǿǿ řḗḗḿǿǿṽḗḗ īŧ.]",
     "description": "Error under the current password when removing the password without it"
-  },
-  "AxkJv1TcEW": {
-    "source": "Failed to upgrade the system!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŭŭƥɠřȧȧḓḗḗ ŧħḗḗ şẏşŧḗḗḿ!]"
   },
   "AyGauyc55S": {
     "source": "Login",
@@ -746,6 +741,11 @@
     "translation": "[Ƒȧȧīŀḗḗḓ]",
     "description": "Screen-reader name of the mark replacing a busy spinner when it failed"
   },
+  "DobehFRd1k": {
+    "source": "The system could not be updated.",
+    "translation": "[Ŧħḗḗ şẏşŧḗḗḿ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŭŭƥḓȧȧŧḗḗḓ.]",
+    "description": "Notice when a system update failed without a reason of its own"
+  },
   "DyBcvf1AJ0": {
     "source": "The widget package could not be installed.",
     "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƥȧȧƈķȧȧɠḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ īƞşŧȧȧŀŀḗḗḓ.]",
@@ -791,6 +791,11 @@
     "translation": "[Şḗḗŧ ȧȧ ƥȧȧşşẇǿǿřḓ]",
     "description": "Heading above the fields setting a web password on a Deck that has none"
   },
+  "EldhnbC5m0": {
+    "source": "Automatic updates could not be turned on.",
+    "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŧŭŭřƞḗḗḓ ǿǿƞ.]",
+    "description": "Toast when turning on automatic system updates failed without a reason of its own"
+  },
   "EpN2XLl/sx": {
     "source": "Keep editing",
     "translation": "[Ķḗḗḗḗƥ ḗḗḓīŧīƞɠ]",
@@ -825,6 +830,11 @@
     "source": "Version {version}",
     "translation": "[Ṽḗḗřşīǿǿƞ {version}]",
     "description": "Installed version of a widget, in the list of widgets; version is like 1.2.0"
+  },
+  "FB+lvP5f4F": {
+    "source": "This page comes back once the app has restarted.",
+    "translation": "[Ŧħīş ƥȧȧɠḗḗ ƈǿǿḿḗḗş ƀȧȧƈķ ǿǿƞƈḗḗ ŧħḗḗ ȧȧƥƥ ħȧȧş řḗḗşŧȧȧřŧḗḗḓ.]",
+    "description": "Under the heading while a system update restarts the Deck’s app"
   },
   "FC0AP4JIua": {
     "source": "Thu",
@@ -878,6 +888,11 @@
     "source": "The value “{correctedValue}” was corrected to the nearest allowed value.",
     "translation": "[Ŧħḗḗ ṽȧȧŀŭŭḗḗ “{correctedValue}” ẇȧȧş ƈǿǿřřḗḗƈŧḗḗḓ ŧǿǿ ŧħḗḗ ƞḗḗȧȧřḗḗşŧ ȧȧŀŀǿǿẇḗḗḓ ṽȧȧŀŭŭḗḗ.]",
     "description": "Alert under a slider's number field after it moved a typed value into its range; correctedValue is the value typed, such as 150"
+  },
+  "FpLz+dlPDA": {
+    "source": "The Deck could not join the network.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ ĵǿǿīƞ ŧħḗḗ ƞḗḗŧẇǿǿřķ.]",
+    "description": "Notice when joining a Wi-Fi network failed without a reason of its own"
   },
   "FrBFJduD4u": {
     "source": "Time",
@@ -957,10 +972,6 @@
     "translation": "[Ƈŀǿǿşḗḗ]",
     "description": "Screen-reader name of a dropdown's arrow button while its list is open"
   },
-  "H5+7kJZSt4": {
-    "source": "Wi-Fi connection: Unknown error!",
-    "translation": "[Ẇī-Ƒī ƈǿǿƞƞḗḗƈŧīǿǿƞ: Ŭƞķƞǿǿẇƞ ḗḗřřǿǿř!]"
-  },
   "HHJZ9gm04g": {
     "source": "A scene with {widget} is added.",
     "translation": "[Ȧ şƈḗḗƞḗḗ ẇīŧħ {widget} īş ȧȧḓḓḗḗḓ.]",
@@ -997,6 +1008,11 @@
     "source": "This alarm no longer exists",
     "translation": "[Ŧħīş ȧȧŀȧȧřḿ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş]",
     "description": "Notice on the page of an alarm that was deleted"
+  },
+  "IOqHhap323": {
+    "source": "The Deck is restarting…",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ īş řḗḗşŧȧȧřŧīƞɠ…]",
+    "description": "Heading over the screen shown while a system update restarts the Deck"
   },
   "IQ2bByOQX+": {
     "source": "Remove",
@@ -1244,6 +1260,11 @@
     "translation": "[Şīẑḗḗ]",
     "description": "Label of the choice of how many cells a widget being added to a scene takes"
   },
+  "NWssGIJ6og": {
+    "source": "The Deck could not scan for Wi-Fi networks.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ şƈȧȧƞ ƒǿǿř Ẇī-Ƒī ƞḗḗŧẇǿǿřķş.]",
+    "description": "Notice when a Wi-Fi scan failed without a reason of its own"
+  },
   "NcrUbfyM7s": {
     "source": "The Deck could not go back to the saved settings.",
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ ɠǿǿ ƀȧȧƈķ ŧǿǿ ŧħḗḗ şȧȧṽḗḗḓ şḗḗŧŧīƞɠş.]",
@@ -1295,10 +1316,6 @@
     "source": "A system update is available.",
     "translation": "[Ȧ şẏşŧḗḗḿ ŭŭƥḓȧȧŧḗḗ īş ȧȧṽȧȧīŀȧȧƀŀḗḗ.]",
     "description": "Notice of a system update that names no release"
-  },
-  "OOIqa+VSgl": {
-    "source": "Wi-Fi scan: Unknown error!",
-    "translation": "[Ẇī-Ƒī şƈȧȧƞ: Ŭƞķƞǿǿẇƞ ḗḗřřǿǿř!]"
   },
   "OOT7nfF6TT": {
     "source": "Delete the alarm at {time}?",
@@ -1457,6 +1474,11 @@
   "RI2CsW84g7": {
     "source": "Weekends",
     "translation": "[Ẇḗḗḗḗķḗḗƞḓş]"
+  },
+  "RiKlmF4261": {
+    "source": "The Deck did not come back after the update. It may still be restarting; reload the page to check.",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ ḓīḓ ƞǿǿŧ ƈǿǿḿḗḗ ƀȧȧƈķ ȧȧƒŧḗḗř ŧħḗḗ ŭŭƥḓȧȧŧḗḗ. Īŧ ḿȧȧẏ şŧīŀŀ ƀḗḗ řḗḗşŧȧȧřŧīƞɠ; řḗḗŀǿǿȧȧḓ ŧħḗḗ ƥȧȧɠḗḗ ŧǿǿ ƈħḗḗƈķ.]",
+    "description": "Notice when the Deck stayed unreachable for minutes after a system update restarted it"
   },
   "RmN0xBQxuW": {
     "source": "Account saved.",
@@ -1715,6 +1737,11 @@
     "translation": "[Şḗḗŀḗḗƈŧ Ẇī-Ƒī]",
     "description": "Title of the setup step listing the Wi-Fi networks around the device"
   },
+  "WpXGAegcS4": {
+    "source": "The Deck’s app is restarting…",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ’ş ȧȧƥƥ īş řḗḗşŧȧȧřŧīƞɠ…]",
+    "description": "Heading over the screen shown while a system update restarts the Deck’s app"
+  },
   "XGOpYiYCX+": {
     "source": "Failed to load initial values!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ īƞīŧīȧȧŀ ṽȧȧŀŭŭḗḗş!]"
@@ -1885,6 +1912,11 @@
     "source": "The device did not describe itself",
     "translation": "[Ŧħḗḗ ḓḗḗṽīƈḗḗ ḓīḓ ƞǿǿŧ ḓḗḗşƈřīƀḗḗ īŧşḗḗŀƒ]"
   },
+  "c/JOVbnR1E": {
+    "source": "The installed versions could not be loaded.",
+    "translation": "[Ŧħḗḗ īƞşŧȧȧŀŀḗḗḓ ṽḗḗřşīǿǿƞş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ.]",
+    "description": "Settings page error when the system and packages versions cannot be re-read after a packages update, such as with the device unreachable"
+  },
   "c6zKjahjL0": {
     "source": "The widgets are updated.",
     "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧş ȧȧřḗḗ ŭŭƥḓȧȧŧḗḗḓ.]",
@@ -1926,10 +1958,6 @@
   "cyR7KhiuaU": {
     "source": "Back",
     "translation": "[Ɓȧȧƈķ]"
-  },
-  "d20WLcNS8q": {
-    "source": "Automatic updates enabled",
-    "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş ḗḗƞȧȧƀŀḗḗḓ]"
   },
   "d4gjM7c1kU": {
     "source": "Dims the screen and turns it red for the night, to keep your eyes used to the dark.",
@@ -2200,6 +2228,11 @@
     "source": "Hour",
     "translation": "[Ħǿǿŭŭř]",
     "description": "Screen-reader name of the list picking the hour of a time, such as an alarm’s"
+  },
+  "iSkBPPj7d9": {
+    "source": "The automatic updates setting could not be loaded.",
+    "translation": "[Ŧħḗḗ ȧȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş şḗḗŧŧīƞɠ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ.]",
+    "description": "Toast when the Deck did not say whether it installs system updates itself"
   },
   "ipb90Od6xP": {
     "source": "Password Repeat",
@@ -2593,10 +2626,6 @@
     "translation": "[Řḗḗƥŀȧȧƈḗḗ {field}]",
     "description": "Accessible name of a set widget picture in a list row, which picks another; field is the setting name"
   },
-  "pqVMeByDIl": {
-    "source": "Failed to load automatic updates setting!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ȧȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş şḗḗŧŧīƞɠ!]"
-  },
   "q+vgUg4yfu": {
     "source": "Medium",
     "translation": "[Ḿḗḗḓīŭŭḿ]",
@@ -2690,10 +2719,6 @@
     "translation": "[Ŭƥḓȧȧŧḗḗ]",
     "description": "Button starting a system update"
   },
-  "rtKsfVHhjU": {
-    "source": "The upgrade ended unexpectedly.",
-    "translation": "[Ŧħḗḗ ŭŭƥɠřȧȧḓḗḗ ḗḗƞḓḗḗḓ ŭŭƞḗḗẋƥḗḗƈŧḗḗḓŀẏ.]"
-  },
   "rwamZV1tuP": {
     "source": "Close notification",
     "translation": "[Ƈŀǿǿşḗḗ ƞǿǿŧīƒīƈȧȧŧīǿǿƞ]",
@@ -2756,11 +2781,6 @@
     "source": "Remove {field}",
     "translation": "[Řḗḗḿǿǿṽḗḗ {field}]",
     "description": "Button clearing a widget picture; field is the setting name"
-  },
-  "sznkAB7uJT": {
-    "source": "Failed to load the installed versions!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ŧħḗḗ īƞşŧȧȧŀŀḗḗḓ ṽḗḗřşīǿǿƞş!]",
-    "description": "Settings page error when the system and packages versions cannot be re-read after a packages update, such as with the device unreachable"
   },
   "t8G+tzXZ7M": {
     "source": "Installed widgets",
@@ -2901,6 +2921,11 @@
     "translation": "[Ƞǿǿ īƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧ ƒīŧş ħḗḗřḗḗ]",
     "description": "Shown in place of the installed widgets offered for a scene when none fits"
   },
+  "w068uxHpuh": {
+    "source": "This page comes back once the Deck has restarted.",
+    "translation": "[Ŧħīş ƥȧȧɠḗḗ ƈǿǿḿḗḗş ƀȧȧƈķ ǿǿƞƈḗḗ ŧħḗḗ Ḓḗḗƈķ ħȧȧş řḗḗşŧȧȧřŧḗḗḓ.]",
+    "description": "Under the heading while a system update restarts the Deck"
+  },
   "w6v24pOQSU": {
     "source": "Add a widget",
     "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ]",
@@ -2953,10 +2978,6 @@
     "source": "Loading",
     "translation": "[Ŀǿǿȧȧḓīƞɠ]",
     "description": "Screen-reader name of a busy spinner"
-  },
-  "wtdY6GA76K": {
-    "source": "Please wait for the app to restart.",
-    "translation": "[Ƥŀḗḗȧȧşḗḗ ẇȧȧīŧ ƒǿǿř ŧħḗḗ ȧȧƥƥ ŧǿǿ řḗḗşŧȧȧřŧ.]"
   },
   "wwg9KaGlrO": {
     "source": "The device did not answer in time. The install may still finish; check the widget list in a moment.",
@@ -3053,10 +3074,6 @@
     "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
     "description": "Notice in place of a widget’s page when the device did not answer for it"
   },
-  "zGpUqV5W/y": {
-    "source": "The device did not come back online after the upgrade. It may still be restarting — reload the page to check.",
-    "translation": "[Ŧħḗḗ ḓḗḗṽīƈḗḗ ḓīḓ ƞǿǿŧ ƈǿǿḿḗḗ ƀȧȧƈķ ǿǿƞŀīƞḗḗ ȧȧƒŧḗḗř ŧħḗḗ ŭŭƥɠřȧȧḓḗḗ. Īŧ ḿȧȧẏ şŧīŀŀ ƀḗḗ řḗḗşŧȧȧřŧīƞɠ — řḗḗŀǿǿȧȧḓ ŧħḗḗ ƥȧȧɠḗḗ ŧǿǿ ƈħḗḗƈķ.]"
-  },
   "zToGr6Xh4T": {
     "source": "Reset to factory settings",
     "translation": "[Řḗḗşḗḗŧ ŧǿǿ ƒȧȧƈŧǿǿřẏ şḗḗŧŧīƞɠş]",
@@ -3076,6 +3093,11 @@
     "source": "Scenes showing {name}",
     "translation": "[Şƈḗḗƞḗḗş şħǿǿẇīƞɠ {name}]",
     "description": "Screen-reader name of the list of scenes showing a widget; name is the widget’s"
+  },
+  "zgn24NOQfo": {
+    "source": "The update stopped before it finished.",
+    "translation": "[Ŧħḗḗ ŭŭƥḓȧȧŧḗḗ şŧǿǿƥƥḗḗḓ ƀḗḗƒǿǿřḗḗ īŧ ƒīƞīşħḗḗḓ.]",
+    "description": "Notice when a system update’s progress ended without saying it finished"
   },
   "zyOk39NBXP": {
     "source": "Restart the Deck?",

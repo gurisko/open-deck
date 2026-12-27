@@ -111,15 +111,18 @@ function JoinForm({ listed, ssid: named }: { listed: null | Values; ssid: string
                 void navigate(back);
                 return;
             }
-            setRefusal(pb.collectAllErrors($, formatMessage({ defaultMessage: 'Wi-Fi connection: Unknown error!' })));
+            setRefusal(
+                pb.collectAllErrors(
+                    $,
+                    formatMessage({
+                        defaultMessage: 'The Deck could not join the network.',
+                        description: 'Notice when joining a Wi-Fi network failed without a reason of its own',
+                    }),
+                ),
+            );
             setJoining(false);
         }
     };
-
-    const required = formatMessage({
-        defaultMessage: 'Missing value!',
-        description: 'Error under a required form field left empty',
-    });
 
     return (
         <SettingsPage
@@ -149,7 +152,10 @@ function JoinForm({ listed, ssid: named }: { listed: null | Values; ssid: string
                             value={values.ssid}
                             disabled={joining}
                             invalid={missing === 'ssid'}
-                            invalidText={required}
+                            invalidText={formatMessage({
+                                defaultMessage: 'Enter a network name.',
+                                description: 'Error under the Wi-Fi network name field left empty',
+                            })}
                             onChange={e => change({ ssid: e.target.value })}
                         />
                         <ChoiceField<Security>
@@ -178,7 +184,10 @@ function JoinForm({ listed, ssid: named }: { listed: null | Values; ssid: string
                         value={values.password}
                         disabled={joining}
                         invalid={missing === 'password'}
-                        invalidText={required}
+                        invalidText={formatMessage({
+                            defaultMessage: 'Enter the password.',
+                            description: 'Error under the Wi-Fi password field left empty',
+                        })}
                         onChange={e => change({ password: e.target.value })}
                     />
                 )}
