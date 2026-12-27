@@ -3,6 +3,7 @@ import { useIntl } from 'react-intl';
 
 import { serial } from '@/lib/async';
 import * as fn from '@/lib/display';
+import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 
 /** How many widgets the device runs, of how many it can. */
@@ -17,7 +18,7 @@ export const atCapacity = ({ count, max }: Running): boolean => max > 0 && count
 /** The sizes a widget can take beside others, smallest first. */
 export const SIZES_BESIDE_OTHERS: fn.Size[] = [pb.WidgetSize.SMALL, pb.WidgetSize.MEDIUM, pb.WidgetSize.LARGE];
 
-type SceneWrite = <T>(call: (options: { timeoutMs: number }) => Promise<T>) => Promise<T>;
+export type SceneWrite = <T>(call: (options: { timeoutMs: number }) => Promise<T>) => Promise<T>;
 
 /**
  * Runs a page's scene writes one after another, so none overtakes another still in flight,
@@ -36,5 +37,41 @@ export function useSceneWrites(): SceneWrite {
                 }
             }),
         [queue, intl],
+    );
+}
+
+/**
+ * Turns a scene on or off through `write`, toasting why when the device refuses.
+ * Resolves whether the device took it.
+ */
+export function useSceneSwitch(write: SceneWrite): (scene: pb.Scene, enabled: boolean) => Promise<boolean> {
+    const intl = useIntl();
+    return useCallback(
+        async (scene, enabled) => {
+            try {
+                // The device takes the whole scene, so its own time on screen goes along unchanged.
+                await write(options =>
+                    pb.rpc.scenes.updateScene(
+                        { id: scene.id, enabled, cycleDurationSec: scene.cycleDurationSec },
+                        options,
+                    ),
+                );
+                return true;
+            } catch ($) {
+                toast.error(
+                    fn.runningWidgetLimitErrorMessage(intl, $) ??
+                        pb.collectAllErrorsAsFormattedList(
+                            $,
+                            intl.formatMessage({
+                                defaultMessage: 'The scene could not be turned on or off.',
+                                description:
+                                    'Toast when the device refused to turn a scene, a screen of widgets, on or off',
+                            }),
+                        ),
+                );
+                return false;
+            }
+        },
+        [write, intl],
     );
 }

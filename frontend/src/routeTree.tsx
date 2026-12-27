@@ -10,7 +10,7 @@ import PageInitSetup from './pages/init/InitSetup';
 import PageNotFound from './pages/404';
 import PageLogin from './pages/auth/Login';
 
-import { PageHome } from './pages/placeholders';
+import PageHome from './pages/home/Home';
 import PageAlarm from './pages/alarms/AlarmEdit';
 import PageAlarms from './pages/alarms/AlarmList';
 import PageSceneAddWidget from './pages/scenes/SceneAddWidget';

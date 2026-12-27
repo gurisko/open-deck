@@ -109,6 +109,11 @@
     "translation": "[Şƈḗḗƞḗḗş]",
     "description": "Title of the page listing the scenes the Deck cycles through; a scene is one screen of widgets"
   },
+  "/u/WDO9tOo": {
+    "source": "Add an alarm",
+    "translation": "[Ȧḓḓ ȧȧƞ ȧȧŀȧȧřḿ]",
+    "description": "Button on the home page, while there are no alarms, opening the page that adds one"
+  },
   "05FbkoJMD8": {
     "source": "Turned off",
     "translation": "[Ŧŭŭřƞḗḗḓ ǿǿƒƒ]",
@@ -270,6 +275,11 @@
     "translation": "[Īƞşŧȧȧŀŀīƞɠ…]",
     "description": "Status of a widget package file being uploaded and installed"
   },
+  "2lWBggXrdq": {
+    "source": "On screen now",
+    "translation": "[Ǿƞ şƈřḗḗḗḗƞ ƞǿǿẇ]",
+    "description": "On the home page, under the scene the Deck shows at the moment; a scene is a screen of widgets"
+  },
   "2m+pAldxBC": {
     "source": "Finishing up…",
     "translation": "[Ƒīƞīşħīƞɠ ŭŭƥ…]"
@@ -411,6 +421,11 @@
     "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş]",
     "description": "Heading above the switch installing system updates without being asked"
   },
+  "6XIbll75ba": {
+    "source": "{count, plural, one {{count} widget update is available} other {{count} widget updates are available}}",
+    "translation": "[{count, plural, one {{count} ẇīḓɠḗḗŧ ŭŭƥḓȧȧŧḗḗ īş ȧȧṽȧȧīŀȧȧƀŀḗḗ} other {{count} ẇīḓɠḗḗŧ ŭŭƥḓȧȧŧḗḗş ȧȧřḗḗ ȧȧṽȧȧīŀȧȧƀŀḗḗ}}]",
+    "description": "Row on the home page leading to the updates page, saying how many widgets have a newer version"
+  },
   "6YMluaSCPR": {
     "source": "These need a system update first: {names}.",
     "translation": "[Ŧħḗḗşḗḗ ƞḗḗḗḗḓ ȧȧ şẏşŧḗḗḿ ŭŭƥḓȧȧŧḗḗ ƒīřşŧ: {names}.]",
@@ -425,6 +440,11 @@
     "source": "What’s new",
     "translation": "[Ẇħȧȧŧ’ş ƞḗḗẇ]",
     "description": "Opens the changelog of one package in the list of an update’s changes"
+  },
+  "6rjBFsew5L": {
+    "source": "Turn a scene on to show it on the Deck.",
+    "translation": "[Ŧŭŭřƞ ȧȧ şƈḗḗƞḗḗ ǿǿƞ ŧǿǿ şħǿǿẇ īŧ ǿǿƞ ŧħḗḗ Ḓḗḗƈķ.]",
+    "description": "On the home page, under “No scene is on”"
   },
   "6zRFuL43iT": {
     "source": "No {type} account exists yet — <a>add one in Accounts</a>.",
@@ -458,6 +478,11 @@
     "source": "Volume at night",
     "translation": "[Ṽǿǿŀŭŭḿḗḗ ȧȧŧ ƞīɠħŧ]",
     "description": "Label of the slider setting how loud the Deck plays sounds in night mode"
+  },
+  "7uJgyeTGup": {
+    "source": "Add a scene",
+    "translation": "[Ȧḓḓ ȧȧ şƈḗḗƞḗḗ]",
+    "description": "Button on the home page, while there are no scenes, opening the page that adds one"
   },
   "86EdXutAEQ": {
     "source": "Show {scene}",
@@ -518,6 +543,11 @@
   "9BBNEzxnNi": {
     "source": "Metric (km, kg)",
     "translation": "[Ḿḗḗŧřīƈ (ķḿ, ķɠ)]"
+  },
+  "9KJWjjqBcW": {
+    "source": "Next",
+    "translation": "[Ƞḗḗẋŧ]",
+    "description": "On the home page, under the scene the Deck moves on to after the one on screen now"
   },
   "9Nx5liLK6v": {
     "source": "Widgets",
@@ -850,10 +880,20 @@
     "translation": "[Ḿǿǿṽḗḗ {scene}]",
     "description": "Screen-reader name of the menu button with Move up and Move down for a scene; scene names it by its widgets"
   },
+  "FK9zoAB3s5": {
+    "source": "Wi-Fi",
+    "translation": "[Ẇī-Ƒī]",
+    "description": "Under the Wi-Fi network’s name on the home page, saying what the name is of"
+  },
   "FKORFRs6zy": {
     "source": "Sound",
     "translation": "[Şǿǿŭŭƞḓ]",
     "description": "Screen-reader name of the choice of the sound an alarm rings with"
+  },
+  "FOKn1N/nn7": {
+    "source": "The Wi-Fi status could not be loaded",
+    "translation": "[Ŧħḗḗ Ẇī-Ƒī şŧȧȧŧŭŭş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
+    "description": "Notice on the home page when the device did not say which Wi-Fi network it is on"
   },
   "FPCWI7tyMk": {
     "source": "Full screen: the widget fills the screen",
@@ -1009,6 +1049,11 @@
     "translation": "[Ŧħīş ȧȧŀȧȧřḿ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş]",
     "description": "Notice on the page of an alarm that was deleted"
   },
+  "IGi5Ag8Rzw": {
+    "source": "See the alarms",
+    "translation": "[Şḗḗḗḗ ŧħḗḗ ȧȧŀȧȧřḿş]",
+    "description": "Button on the home page, when every alarm is off, opening the alarms"
+  },
   "IOqHhap323": {
     "source": "The Deck is restarting…",
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ īş řḗḗşŧȧȧřŧīƞɠ…]",
@@ -1148,6 +1193,11 @@
     "source": "Scene",
     "translation": "[Şƈḗḗƞḗḗ]",
     "description": "Title of the page editing the layout of one scene, a screen of widgets"
+  },
+  "L6ipCNGlvK": {
+    "source": "Tomorrow",
+    "translation": "[Ŧǿǿḿǿǿřřǿǿẇ]",
+    "description": "On the home page, under the next alarm’s time: it rings tomorrow"
   },
   "LEoIzvExRm": {
     "source": "The catalog could not be loaded",
@@ -1761,6 +1811,11 @@
     "translation": "[Ḓŭŭƥŀīƈȧȧŧḗḗ şƈḗḗƞḗḗ]",
     "description": "Button adding a copy of a scene, a screen of widgets, after it"
   },
+  "XZjSiSodli": {
+    "source": "Now showing",
+    "translation": "[Ƞǿǿẇ şħǿǿẇīƞɠ]",
+    "description": "Heading on the home page above the scene the Deck shows at the moment and the one after it"
+  },
   "XeFOm1MkR8": {
     "source": "Widget on this scene",
     "translation": "[Ẇīḓɠḗḗŧ ǿǿƞ ŧħīş şƈḗḗƞḗḗ]",
@@ -1902,6 +1957,11 @@
     "source": "{count, plural, one {{count} min} other {{count} min}}",
     "translation": "[{count, plural, one {{count} ḿīƞ} other {{count} ḿīƞ}}]",
     "description": "Screen auto-off delay of count minutes, abbreviated"
+  },
+  "bIp2+HSC80": {
+    "source": "All scenes",
+    "translation": "[Ȧŀŀ şƈḗḗƞḗḗş]",
+    "description": "Button under the scenes on the home page, opening the scenes page to order, add and cycle them"
   },
   "bR+ASALbIN": {
     "source": "When",
@@ -2190,6 +2250,11 @@
     "source": "Encryption Type",
     "translation": "[Ḗƞƈřẏƥŧīǿǿƞ Ŧẏƥḗḗ]"
   },
+  "hkE1ABi52P": {
+    "source": "Status",
+    "translation": "[Şŧȧȧŧŭŭş]",
+    "description": "Heading on the home page above the Wi-Fi network and any updates waiting"
+  },
   "hlsrjNh18Y": {
     "source": "Snooze length",
     "translation": "[Şƞǿǿǿǿẑḗḗ ŀḗḗƞɠŧħ]",
@@ -2233,6 +2298,11 @@
     "source": "Hour",
     "translation": "[Ħǿǿŭŭř]",
     "description": "Screen-reader name of the list picking the hour of a time, such as an alarm’s"
+  },
+  "iPQbOsyppO": {
+    "source": "No alarm is on",
+    "translation": "[Ƞǿǿ ȧȧŀȧȧřḿ īş ǿǿƞ]",
+    "description": "On the home page, in place of the next alarm, when every alarm is off"
   },
   "iSkBPPj7d9": {
     "source": "The automatic updates setting could not be loaded.",
@@ -2369,6 +2439,11 @@
     "source": "IP address",
     "translation": "[ĪƤ ȧȧḓḓřḗḗşş]",
     "description": "Label of the Deck’s IPv4 address on the network settings page"
+  },
+  "ldYlwQTug1": {
+    "source": "Scenes",
+    "translation": "[Şƈḗḗƞḗḗş]",
+    "description": "Heading on the home page above the scenes, the screens the Deck cycles through, with their switches"
   },
   "liPjwOaORe": {
     "source": "Continue",
@@ -2596,6 +2671,11 @@
     "source": "5 snoozes",
     "translation": "[5 şƞǿǿǿǿẑḗḗş]"
   },
+  "ovPeHGMUw+": {
+    "source": "Next alarm",
+    "translation": "[Ƞḗḗẋŧ ȧȧŀȧȧřḿ]",
+    "description": "Heading on the home page above the alarm that rings first"
+  },
   "p36oCAlAxc": {
     "source": "Deletes your settings and scenes, and starts the Deck as new.",
     "translation": "[Ḓḗḗŀḗḗŧḗḗş ẏǿǿŭŭř şḗḗŧŧīƞɠş ȧȧƞḓ şƈḗḗƞḗḗş, ȧȧƞḓ şŧȧȧřŧş ŧħḗḗ Ḓḗḗƈķ ȧȧş ƞḗḗẇ.]",
@@ -2625,6 +2705,11 @@
     "source": "Installed widgets",
     "translation": "[Īƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧş]",
     "description": "Screen-reader name of the installed widgets offered for a scene"
+  },
+  "paVwIOjjkF": {
+    "source": "Today",
+    "translation": "[Ŧǿǿḓȧȧẏ]",
+    "description": "On the home page, under the next alarm’s time: it rings later today"
   },
   "pnZh/1F/Xe": {
     "source": "Replace {field}",
@@ -2663,6 +2748,11 @@
     "source": "Beside other widgets: start a grid you can add more to",
     "translation": "[Ɓḗḗşīḓḗḗ ǿǿŧħḗḗř ẇīḓɠḗḗŧş: şŧȧȧřŧ ȧȧ ɠřīḓ ẏǿǿŭŭ ƈȧȧƞ ȧȧḓḓ ḿǿǿřḗḗ ŧǿǿ]",
     "description": "Choice on the page adding a scene: the scene puts this widget in a grid of cells that more widgets can join"
+  },
+  "qW91nEMa9s": {
+    "source": "No scene is on",
+    "translation": "[Ƞǿǿ şƈḗḗƞḗḗ īş ǿǿƞ]",
+    "description": "On the home page, in place of the scene on screen, when every scene is turned off"
   },
   "qlTe+eC7Ec": {
     "source": "new",
@@ -2978,6 +3068,11 @@
     "source": "Play the sound",
     "translation": "[Ƥŀȧȧẏ ŧħḗḗ şǿǿŭŭƞḓ]",
     "description": "Name of the button previewing an alarm sound"
+  },
+  "wommK6PS2Q": {
+    "source": "Not connected",
+    "translation": "[Ƞǿǿŧ ƈǿǿƞƞḗḗƈŧḗḗḓ]",
+    "description": "Row on the home page, in place of the Wi-Fi network’s name, when the Deck is on none"
   },
   "wrRU+iSfP9": {
     "source": "Loading",

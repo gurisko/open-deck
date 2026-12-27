@@ -109,6 +109,11 @@
     "translation": "场景",
     "description": "Title of the page listing the scenes the Deck cycles through; a scene is one screen of widgets"
   },
+  "/u/WDO9tOo": {
+    "source": "Add an alarm",
+    "translation": "添加闹钟",
+    "description": "Button on the home page, while there are no alarms, opening the page that adds one"
+  },
   "05FbkoJMD8": {
     "source": "Turned off",
     "translation": "已关闭",
@@ -270,6 +275,11 @@
     "translation": "正在安装…",
     "description": "Status of a widget package file being uploaded and installed"
   },
+  "2lWBggXrdq": {
+    "source": "On screen now",
+    "translation": "正在显示",
+    "description": "On the home page, under the scene the Deck shows at the moment; a scene is a screen of widgets"
+  },
   "2m+pAldxBC": {
     "source": "Finishing up…",
     "translation": "即将完成…"
@@ -411,6 +421,11 @@
     "translation": "自动更新",
     "description": "Heading above the switch installing system updates without being asked"
   },
+  "6XIbll75ba": {
+    "source": "{count, plural, one {{count} widget update is available} other {{count} widget updates are available}}",
+    "translation": "{count, plural, other {有 {count} 个小组件更新可用}}",
+    "description": "Row on the home page leading to the updates page, saying how many widgets have a newer version"
+  },
   "6YMluaSCPR": {
     "source": "These need a system update first: {names}.",
     "translation": "以下小组件需要先更新系统：{names}。",
@@ -425,6 +440,11 @@
     "source": "What’s new",
     "translation": "新功能",
     "description": "Opens the changelog of one package in the list of an update’s changes"
+  },
+  "6rjBFsew5L": {
+    "source": "Turn a scene on to show it on the Deck.",
+    "translation": "开启一个场景，即可在 Deck 上显示。",
+    "description": "On the home page, under “No scene is on”"
   },
   "6zRFuL43iT": {
     "source": "No {type} account exists yet — <a>add one in Accounts</a>.",
@@ -458,6 +478,11 @@
     "source": "Volume at night",
     "translation": "夜间音量",
     "description": "Label of the slider setting how loud the Deck plays sounds in night mode"
+  },
+  "7uJgyeTGup": {
+    "source": "Add a scene",
+    "translation": "添加场景",
+    "description": "Button on the home page, while there are no scenes, opening the page that adds one"
   },
   "86EdXutAEQ": {
     "source": "Show {scene}",
@@ -518,6 +543,11 @@
   "9BBNEzxnNi": {
     "source": "Metric (km, kg)",
     "translation": "公制（km、kg）"
+  },
+  "9KJWjjqBcW": {
+    "source": "Next",
+    "translation": "下一个",
+    "description": "On the home page, under the scene the Deck moves on to after the one on screen now"
   },
   "9Nx5liLK6v": {
     "source": "Widgets",
@@ -850,10 +880,20 @@
     "translation": "移动“{scene}”",
     "description": "Screen-reader name of the menu button with Move up and Move down for a scene; scene names it by its widgets"
   },
+  "FK9zoAB3s5": {
+    "source": "Wi-Fi",
+    "translation": "Wi-Fi",
+    "description": "Under the Wi-Fi network’s name on the home page, saying what the name is of"
+  },
   "FKORFRs6zy": {
     "source": "Sound",
     "translation": "铃声",
     "description": "Screen-reader name of the choice of the sound an alarm rings with"
+  },
+  "FOKn1N/nn7": {
+    "source": "The Wi-Fi status could not be loaded",
+    "translation": "无法加载 Wi-Fi 状态",
+    "description": "Notice on the home page when the device did not say which Wi-Fi network it is on"
   },
   "FPCWI7tyMk": {
     "source": "Full screen: the widget fills the screen",
@@ -1009,6 +1049,11 @@
     "translation": "此闹钟已不存在",
     "description": "Notice on the page of an alarm that was deleted"
   },
+  "IGi5Ag8Rzw": {
+    "source": "See the alarms",
+    "translation": "查看闹钟",
+    "description": "Button on the home page, when every alarm is off, opening the alarms"
+  },
   "IOqHhap323": {
     "source": "The Deck is restarting…",
     "translation": "Deck 正在重启…",
@@ -1148,6 +1193,11 @@
     "source": "Scene",
     "translation": "场景",
     "description": "Title of the page editing the layout of one scene, a screen of widgets"
+  },
+  "L6ipCNGlvK": {
+    "source": "Tomorrow",
+    "translation": "明天",
+    "description": "On the home page, under the next alarm’s time: it rings tomorrow"
   },
   "LEoIzvExRm": {
     "source": "The catalog could not be loaded",
@@ -1761,6 +1811,11 @@
     "translation": "复制场景",
     "description": "Button adding a copy of a scene, a screen of widgets, after it"
   },
+  "XZjSiSodli": {
+    "source": "Now showing",
+    "translation": "正在显示",
+    "description": "Heading on the home page above the scene the Deck shows at the moment and the one after it"
+  },
   "XeFOm1MkR8": {
     "source": "Widget on this scene",
     "translation": "此场景中的小组件",
@@ -1902,6 +1957,11 @@
     "source": "{count, plural, one {{count} min} other {{count} min}}",
     "translation": "{count, plural, other {{count} 分钟}}",
     "description": "Screen auto-off delay of count minutes, abbreviated"
+  },
+  "bIp2+HSC80": {
+    "source": "All scenes",
+    "translation": "所有场景",
+    "description": "Button under the scenes on the home page, opening the scenes page to order, add and cycle them"
   },
   "bR+ASALbIN": {
     "source": "When",
@@ -2190,6 +2250,11 @@
     "source": "Encryption Type",
     "translation": "加密类型"
   },
+  "hkE1ABi52P": {
+    "source": "Status",
+    "translation": "状态",
+    "description": "Heading on the home page above the Wi-Fi network and any updates waiting"
+  },
   "hlsrjNh18Y": {
     "source": "Snooze length",
     "translation": "贪睡时长",
@@ -2233,6 +2298,11 @@
     "source": "Hour",
     "translation": "小时",
     "description": "Screen-reader name of the list picking the hour of a time, such as an alarm’s"
+  },
+  "iPQbOsyppO": {
+    "source": "No alarm is on",
+    "translation": "没有开启的闹钟",
+    "description": "On the home page, in place of the next alarm, when every alarm is off"
   },
   "iSkBPPj7d9": {
     "source": "The automatic updates setting could not be loaded.",
@@ -2369,6 +2439,11 @@
     "source": "IP address",
     "translation": "IP 地址",
     "description": "Label of the Deck’s IPv4 address on the network settings page"
+  },
+  "ldYlwQTug1": {
+    "source": "Scenes",
+    "translation": "场景",
+    "description": "Heading on the home page above the scenes, the screens the Deck cycles through, with their switches"
   },
   "liPjwOaORe": {
     "source": "Continue",
@@ -2596,6 +2671,11 @@
     "source": "5 snoozes",
     "translation": "贪睡 5 次"
   },
+  "ovPeHGMUw+": {
+    "source": "Next alarm",
+    "translation": "下一个闹钟",
+    "description": "Heading on the home page above the alarm that rings first"
+  },
   "p36oCAlAxc": {
     "source": "Deletes your settings and scenes, and starts the Deck as new.",
     "translation": "删除您的设置和场景，让 Deck 像新设备一样启动。",
@@ -2625,6 +2705,11 @@
     "source": "Installed widgets",
     "translation": "已安装的小组件",
     "description": "Screen-reader name of the installed widgets offered for a scene"
+  },
+  "paVwIOjjkF": {
+    "source": "Today",
+    "translation": "今天",
+    "description": "On the home page, under the next alarm’s time: it rings later today"
   },
   "pnZh/1F/Xe": {
     "source": "Replace {field}",
@@ -2663,6 +2748,11 @@
     "source": "Beside other widgets: start a grid you can add more to",
     "translation": "与其他小组件并排：创建一个可继续添加小组件的网格",
     "description": "Choice on the page adding a scene: the scene puts this widget in a grid of cells that more widgets can join"
+  },
+  "qW91nEMa9s": {
+    "source": "No scene is on",
+    "translation": "没有开启的场景",
+    "description": "On the home page, in place of the scene on screen, when every scene is turned off"
   },
   "qlTe+eC7Ec": {
     "source": "new",
@@ -2978,6 +3068,11 @@
     "source": "Play the sound",
     "translation": "播放铃声",
     "description": "Name of the button previewing an alarm sound"
+  },
+  "wommK6PS2Q": {
+    "source": "Not connected",
+    "translation": "未连接",
+    "description": "Row on the home page, in place of the Wi-Fi network’s name, when the Deck is on none"
   },
   "wrRU+iSfP9": {
     "source": "Loading",

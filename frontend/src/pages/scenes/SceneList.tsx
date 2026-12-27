@@ -21,14 +21,13 @@ import {
     type RenderSortableListItemProps,
 } from '@/components';
 import { URLS } from '@/constants';
-import * as fn from '@/lib/display';
 import { useLoad } from '@/lib/react/hooks';
 import { sceneLabel } from '@/lib/scenes';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { usePageTitles } from '../titles';
 import { CapacityWarning } from './CapacityWarning';
-import { atCapacity, type Running, useSceneWrites } from './scenes';
+import { atCapacity, type Running, useSceneSwitch, useSceneWrites } from './scenes';
 
 import css from './SceneList.scss';
 
@@ -90,11 +89,11 @@ export default function SceneList() {
 }
 
 function Scenes({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
-    const intl = useIntl();
-    const { formatMessage } = intl;
+    const { formatMessage } = useIntl();
     const [scenes, setScenes] = useState(loaded.scenes);
     useEffect(() => setScenes(loaded.scenes), [loaded.scenes]);
     const write = useSceneWrites();
+    const turn = useSceneSwitch(write);
     const name = (scene: pb.Scene) => sceneLabel(scene, uid => loaded.names.get(uid), formatMessage);
     const night = scenes.find(s => s.enabled);
 
@@ -123,25 +122,7 @@ function Scenes({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
         const setEnabled = (value: boolean) =>
             setScenes(current => current.map(s => (s.id === scene.id ? { ...s, enabled: value } : s)));
         setEnabled(enabled);
-        try {
-            // The device takes the whole scene, so its own time on screen goes along unchanged.
-            await write(options =>
-                pb.rpc.scenes.updateScene({ id: scene.id, enabled, cycleDurationSec: scene.cycleDurationSec }, options),
-            );
-        } catch ($) {
-            setEnabled(!enabled);
-            toast.error(
-                fn.runningWidgetLimitErrorMessage(intl, $) ??
-                    pb.collectAllErrorsAsFormattedList(
-                        $,
-                        formatMessage({
-                            defaultMessage: 'The scene could not be turned on or off.',
-                            description:
-                                'Toast when the device refused to turn a scene, a screen of widgets, on or off',
-                        }),
-                    ),
-            );
-        }
+        if (!(await turn(scene, enabled))) setEnabled(!enabled);
     };
 
     return (
