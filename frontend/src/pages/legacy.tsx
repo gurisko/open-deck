@@ -63,7 +63,7 @@ export function LegacySettings({ tab, title }: { tab: Tab; title: keyof PageTitl
         <Page
             title={t[title]}
             parent={{ to: URLS.pages.settings.index, title: t.settings }}
-            children={<PageSettings tab={tab} />}
+            children={<PageSettings key={tab} tab={tab} />}
         />
     );
 }
