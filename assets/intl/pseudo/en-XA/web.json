@@ -2162,6 +2162,11 @@
     "translation": "[Şīẑḗḗ ȧȧƞḓ ƥŀȧȧƈḗḗ]",
     "description": "Title of the page changing how big a widget is on a scene and where it sits"
   },
+  "iIW/3ACvcG": {
+    "source": "Hour",
+    "translation": "[Ħǿǿŭŭř]",
+    "description": "Screen-reader name of the list picking the hour of a time, such as an alarm’s"
+  },
   "ij24tjgCOV": {
     "source": "Password is already set!",
     "translation": "[Ƥȧȧşşẇǿǿřḓ īş ȧȧŀřḗḗȧȧḓẏ şḗḗŧ!]"
@@ -2896,6 +2901,11 @@
     "source": "Brightness Saved",
     "translation": "[Ɓřīɠħŧƞḗḗşş Şȧȧṽḗḗḓ]"
   },
+  "wHzvM0R5LO": {
+    "source": "Minute",
+    "translation": "[Ḿīƞŭŭŧḗḗ]",
+    "description": "Screen-reader name of the list picking the minutes of a time, such as an alarm’s"
+  },
   "wJ0xpnH0me": {
     "source": "Add scene",
     "translation": "[Ȧḓḓ şƈḗḗƞḗḗ]",
@@ -2917,6 +2927,11 @@
   "wX0ZJlx3oe": {
     "source": "Time interval must be set!",
     "translation": "[Ŧīḿḗḗ īƞŧḗḗřṽȧȧŀ ḿŭŭşŧ ƀḗḗ şḗḗŧ!]"
+  },
+  "wYDeg3htz5": {
+    "source": "AM or PM",
+    "translation": "[ȦḾ ǿǿř ƤḾ]",
+    "description": "Screen-reader name of the list picking the half of the day of a 12-hour time; its options read AM and PM"
   },
   "weaOVzJWum": {
     "source": "{count, plural, one {One file was} other {{count} files were}} not added: the device shows only JPEG and PNG pictures.",

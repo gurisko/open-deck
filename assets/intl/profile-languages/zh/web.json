@@ -2162,6 +2162,11 @@
     "translation": "尺寸和位置",
     "description": "Title of the page changing how big a widget is on a scene and where it sits"
   },
+  "iIW/3ACvcG": {
+    "source": "Hour",
+    "translation": "小时",
+    "description": "Screen-reader name of the list picking the hour of a time, such as an alarm’s"
+  },
   "ij24tjgCOV": {
     "source": "Password is already set!",
     "translation": "密码已设置！"
@@ -2896,6 +2901,11 @@
     "source": "Brightness Saved",
     "translation": "亮度已保存"
   },
+  "wHzvM0R5LO": {
+    "source": "Minute",
+    "translation": "分钟",
+    "description": "Screen-reader name of the list picking the minutes of a time, such as an alarm’s"
+  },
   "wJ0xpnH0me": {
     "source": "Add scene",
     "translation": "添加场景",
@@ -2917,6 +2927,11 @@
   "wX0ZJlx3oe": {
     "source": "Time interval must be set!",
     "translation": "必须设置时间段！"
+  },
+  "wYDeg3htz5": {
+    "source": "AM or PM",
+    "translation": "上午或下午",
+    "description": "Screen-reader name of the list picking the half of the day of a 12-hour time; its options read AM and PM"
   },
   "weaOVzJWum": {
     "source": "{count, plural, one {One file was} other {{count} files were}} not added: the device shows only JPEG and PNG pictures.",

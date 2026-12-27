@@ -60,7 +60,9 @@ export * from './Slider';
 export * from './Sortable';
 export * from './Tabs';
 export * from './Tick';
+export * from './TimeOfDayField';
 export * from './Toggle';
+export * from './ToggleChips';
 export * from './Tooltip';
 export * from './WifiNetworkLine';
 

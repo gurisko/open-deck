@@ -20,6 +20,8 @@ export interface LinkListItem {
     external?: boolean;
     // A second page the row leads to, as a link at its end.
     secondary?: { to: string; label: string };
+    // A control after the link, outside it, such as a switch.
+    control?: ReactNode;
 }
 
 export interface LinkListProps {
@@ -28,7 +30,7 @@ export interface LinkListProps {
     className?: string;
 }
 
-export interface LinkRowProps extends Omit<LinkListItem, 'id' | 'secondary'> {
+export interface LinkRowProps extends Omit<LinkListItem, 'id' | 'secondary' | 'control'> {
     // Controls beside the link, outside it, such as a drag handle before and a switch after.
     start?: ReactNode;
     end?: ReactNode;
@@ -58,13 +60,14 @@ export function LinkList({ label, items, className }: LinkListProps) {
                     {item.secondary ? (
                         <Link to={item.secondary.to} className={css.secondary} children={item.secondary.label} />
                     ) : null}
+                    {item.control ? <div className={css.control} children={item.control} /> : null}
                 </li>
             ))}
         </ul>
     );
 }
 
-function Row({ to, label, description, icon: Icon, media, external }: Omit<LinkListItem, 'id'>) {
+function Row({ to, label, description, icon: Icon, media, external }: Omit<LinkListItem, 'id' | 'control'>) {
     const descriptionId = useId();
     const a11y = { 'aria-label': label, 'aria-describedby': description ? descriptionId : undefined };
     const content = (

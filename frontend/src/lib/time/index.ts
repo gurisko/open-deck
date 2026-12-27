@@ -189,6 +189,33 @@ export function timeOfDay(
     return new Intl.DateTimeFormat(language, { ...time, timeZone: tzname || 'UTC' }).format(toTimestamp(value) * 1e3);
 }
 
+/** The device's `HH:MM`, a time of day; `null` for anything else. */
+export function parseTimeOfDay(value: string): null | { hour: number; minute: number } {
+    const match = value.match(/^(\d{1,2}):(\d{2})$/);
+    if (!match) return null;
+    const hour = Number(match[1]);
+    const minute = Number(match[2]);
+    return hour < 24 && minute < 60 ? { hour, minute } : null;
+}
+
+export function timeOfDayValue(hour: number, minute: number): string {
+    return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+/** The device's `HH:MM` as `timeOfDay` writes it, or as it came when it is not a time. */
+export function timeOfDayLabel(value: string, language: string, format: TimeFormat): string {
+    const time = parseTimeOfDay(value);
+    return time ? timeOfDay(Date.UTC(1970, 0, 1, time.hour, time.minute) / 1e3, language, format) : value;
+}
+
+/** What `language` calls the morning and the afternoon half of a 12-hour day. */
+export function dayPeriods(language: string): [string, string] {
+    const format = new Intl.DateTimeFormat(language, { hour: 'numeric', hourCycle: 'h12', timeZone: 'UTC' });
+    const period = (hour: number) =>
+        format.formatToParts(Date.UTC(1970, 0, 1, hour)).find(part => part.type === 'dayPeriod')?.value ?? '';
+    return [period(0), period(12)];
+}
+
 type GetTimestamp = (offset?: null | number, date?: Date | number) => number;
 export const getTimestampMs: GetTimestamp = (offset, time): number => {
     const d = time ? new Date(time).getTime() : Date.now();

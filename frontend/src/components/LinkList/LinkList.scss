@@ -63,6 +63,13 @@
     color: $icon-secondary;
 }
 
+.control {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding-inline: mini-units(1);
+}
+
 .secondary {
     composes: body-short-02 from 'styles/carbon/typography.scss';
     display: flex;

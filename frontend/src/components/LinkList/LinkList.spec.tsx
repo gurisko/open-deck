@@ -66,6 +66,17 @@ describe('LinkList', () => {
         expect(primary.contains(secondary)).toBe(false);
     });
 
+    test('a row may carry a control after its link, outside it', () => {
+        const list = renderList([
+            { to: '/alarms/a1', label: '07:00', control: <button type="button" aria-pressed="true" children="On" /> },
+        ]);
+
+        const item = list.getByRole('listitem');
+        const control = within(item).getByRole('button', { name: 'On' });
+        expect(within(item).getByRole('link', { name: '07:00' }).contains(control)).toBe(false);
+        expect(item.lastElementChild?.contains(control)).toBe(true);
+    });
+
     test('an external row opens in a new tab without handing over this page', () => {
         const link = renderList([{ to: 'https://example.com/', label: 'Docs', external: true }]).getByRole('link');
 
