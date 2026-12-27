@@ -216,7 +216,7 @@ describe('WidgetInstance', () => {
 
         await screen.findByText(`at /widgets/${WEATHER_UID}`);
         expect(confirm).toHaveBeenCalledTimes(1);
-        expect(stored(device.updates.at(-1)?.params)).toBe(7);
+        await waitFor(() => expect(stored(device.updates.at(-1)?.params)).toBe(7));
         expect(stored(device.stored)).toBe(7);
     });
 
@@ -227,7 +227,7 @@ describe('WidgetInstance', () => {
         await router.navigate(-1);
 
         await screen.findByText(`at /widgets/${WEATHER_UID}`);
-        expect(stored(device.stored)).toBe(7);
+        await waitFor(() => expect(stored(device.stored)).toBe(7));
     });
 
     test('Stay keeps the page and the change on the device', async () => {

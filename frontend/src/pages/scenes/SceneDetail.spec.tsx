@@ -189,7 +189,7 @@ describe('deleting it', () => {
         const device = setup({ scene: fullscreenScene('s1', placedWidget('w1', CLOCK_UID)) });
         const { confirm } = renderAt('/scenes/s1', routes);
         fireEvent.click(await screen.findByRole('button', { name: 'Delete scene' }));
-        expect(await screen.findByText('at /scenes', {}, { timeout: 3000 })).toBeTruthy();
+        expect(await screen.findByText('at /scenes')).toBeTruthy();
         expect(confirm).toHaveBeenCalledOnce();
         expect(device.removed).toEqual(['s1']);
     });
@@ -207,7 +207,7 @@ describe('deleting it', () => {
         setup({ scene: fullscreenScene('s1', placedWidget('w1', CLOCK_UID)), refuseRemove: new Error('busy') });
         renderAt('/scenes/s1', routes);
         fireEvent.click(await screen.findByRole('button', { name: 'Delete scene' }));
-        await waitFor(() => expect(error).toHaveBeenCalled(), { timeout: 3000 });
+        await waitFor(() => expect(error).toHaveBeenCalled());
         expect(screen.queryByText('at /scenes')).toBeNull();
     });
 });

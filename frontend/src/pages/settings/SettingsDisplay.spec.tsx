@@ -7,9 +7,6 @@ import { mocks } from '@/proto/transport';
 import { Landed, registerMocks, renderAt } from '../widgets/widgets.fixture';
 import SettingsDisplay from './SettingsDisplay';
 
-// A preview goes out 300 ms after the last change, then takes a round trip, which a loaded run can stretch past 1 s.
-const PREVIEW_WAIT = { timeout: 3_000 };
-
 afterEach(() => {
     cleanup();
     mocks.clear();
@@ -102,7 +99,7 @@ describe('the display settings', () => {
         fireEvent.change(number('Screen brightness'), { target: { value: '40' } });
         save();
 
-        await waitFor(() => expect(sent).toEqual([['brightness', 40]]), PREVIEW_WAIT);
+        await waitFor(() => expect(sent).toEqual([['brightness', 40]]));
     });
 
     test('save the night hours with the Save button, like every other field', async () => {
@@ -112,7 +109,7 @@ describe('the display settings', () => {
         pickTime('Starts at', 'Hour', '23');
         save();
 
-        await waitFor(() => expect(sent).toEqual([['night hours', ['23:30', '06:45']]]), PREVIEW_WAIT);
+        await waitFor(() => expect(sent).toEqual([['night hours', ['23:30', '06:45']]]));
     });
 
     test('turning night mode on for the first time sends the hours shown', async () => {
@@ -197,7 +194,7 @@ describe('the display settings', () => {
 
         fireEvent.change(number('Screen brightness'), { target: { value: '40' } });
 
-        await waitFor(() => expect(sent).toEqual([['brightness', 40]]), PREVIEW_WAIT);
+        await waitFor(() => expect(sent).toEqual([['brightness', 40]]));
         expect(saveButton().disabled).toBe(false);
     });
 
@@ -205,15 +202,17 @@ describe('the display settings', () => {
         const sent = setup();
         await nightSwitch();
         fireEvent.change(number('Brightness at night'), { target: { value: '30' } });
-        await waitFor(() => expect(sent).toEqual([['night brightness', 30]]), PREVIEW_WAIT);
+        await waitFor(() => expect(sent).toEqual([['night brightness', 30]]));
 
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         expect(await screen.findByText('at /settings')).toBeTruthy();
-        expect(sent).toEqual([
-            ['night brightness', 30],
-            ['night brightness', 10],
-        ]);
+        await waitFor(() =>
+            expect(sent).toEqual([
+                ['night brightness', 30],
+                ['night brightness', 10],
+            ]),
+        );
     });
 
     test('a saved brightness stays once the page is left', async () => {
@@ -239,18 +238,16 @@ describe('the display settings', () => {
         // Outlasts the pause before a preview is sent, so it queues behind the save.
         await act(() => new Promise(resolve => setTimeout(resolve, 400)));
         answer();
-        await waitFor(
-            () =>
-                expect(sent).toEqual([
-                    ['brightness', 40],
-                    ['brightness', 50],
-                ]),
-            PREVIEW_WAIT,
+        await waitFor(() =>
+            expect(sent).toEqual([
+                ['brightness', 40],
+                ['brightness', 50],
+            ]),
         );
 
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         expect(await screen.findByText('at /settings')).toBeTruthy();
-        expect(sent.at(-1)).toEqual(['brightness', 40]);
+        await waitFor(() => expect(sent.at(-1)).toEqual(['brightness', 40]));
     });
 });

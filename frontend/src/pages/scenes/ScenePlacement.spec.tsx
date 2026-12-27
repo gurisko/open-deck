@@ -117,7 +117,9 @@ test('puts the widget back when left unsaved', async () => {
     fireEvent.click(screen.getByRole('link', { name: /^Back to/ }));
     expect(await screen.findByText('at /scenes/s2')).toBeTruthy();
     expect(confirm).toHaveBeenCalledOnce();
-    expect(device.updates.at(-1)).toMatchObject({ position: { row: 0, col: 2 }, size: pb.WidgetSize.SMALL });
+    await waitFor(() =>
+        expect(device.updates.at(-1)).toMatchObject({ position: { row: 0, col: 2 }, size: pb.WidgetSize.SMALL }),
+    );
 });
 
 test('removes the widget from the scene', async () => {
