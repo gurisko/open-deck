@@ -2,7 +2,7 @@ import { describe, expect, test } from '@rstest/core';
 
 import { intlFor } from '@/lib/intl';
 import * as pb from '@/proto';
-import { cellOfPosition, lacksWidget, sceneLabel, sceneLabels, widgetCell } from './scenes';
+import { cellOfPosition, lacksWidget, missingWidgets, sceneLabel, sceneLabels, widgetCell } from './scenes';
 
 const { formatMessage } = intlFor({ tag: 'en' });
 const NAMES = new Map([
@@ -38,6 +38,14 @@ describe('sceneLabel', () => {
     test('a widget that is not installed is still counted', () => {
         expect(sceneLabel(combined([widget('clock'), widget('gone', 0, 1)]), name, formatMessage)).toBe(
             'Clock · Uninstalled widget',
+        );
+    });
+
+    test('a widget that is not installed goes by the catalog’s name for it, if it lists one', () => {
+        const listed = (uid: string) => (uid === 'gone' ? 'Weather' : undefined);
+
+        expect(sceneLabel(combined([widget('clock'), widget('gone', 0, 1)]), name, formatMessage, listed)).toBe(
+            'Clock · Weather (not installed)',
         );
     });
 
@@ -105,5 +113,13 @@ describe('widgetCell', () => {
 describe('cellOfPosition', () => {
     test('counts the row and column from 1, as the page shows them', () => {
         expect(cellOfPosition(pb.create(pb.WidgetPositionSchema, { row: 1, col: 3 }))).toEqual({ row: 2, column: 4 });
+    });
+});
+
+describe('missingWidgets', () => {
+    test('names each widget the scenes show but the Deck lacks, once', () => {
+        const scenes = [combined([widget('clock'), widget('gone', 0, 1)]), fullscreen('gone')];
+
+        expect(missingWidgets(scenes, name)).toEqual(['gone']);
     });
 });

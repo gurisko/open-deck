@@ -24,18 +24,19 @@ export function sceneWidgets(scene: pb.Scene): pb.Widget[] {
 
 /**
  * What to call `scene`, which has no name of its own: its widgets' names in reading order.
- * `widgetName` gives an installed widget's name by its uid.
+ * `widgetName` gives an installed widget's name by its uid, and `listedName` the catalog's for one not installed.
  */
 export function sceneLabel(
     scene: pb.Scene,
     widgetName: (uid: string) => string | undefined,
     formatMessage: IntlShape['formatMessage'],
+    listedName?: (uid: string) => string | undefined,
 ): string {
     // Keyed by uid, as two widgets may share a name.
     const counts = new Map<string, { name: string; count: number }>();
     for (const widget of sceneWidgets(scene)) {
         const uid = widget.config?.widgetUid ?? '';
-        const name = widgetName(uid) ?? uninstalledWidgetName(formatMessage);
+        const name = widgetName(uid) ?? uninstalledWidgetName(formatMessage, listedName?.(uid));
         counts.set(uid, { name, count: (counts.get(uid)?.count ?? 0) + 1 });
     }
     if (!counts.size) {
@@ -63,7 +64,7 @@ export function sceneLabel(
 
 /** Whether `scene` shows a widget whose package is not installed, which `widgetName` does not know. */
 export function lacksWidget(scene: pb.Scene, widgetName: (uid: string) => string | undefined): boolean {
-    return sceneWidgets(scene).some(widget => widgetName(widget.config?.widgetUid ?? '') == null);
+    return missingWidgets([scene], widgetName).length > 0;
 }
 
 /**
@@ -74,8 +75,9 @@ export function sceneLabels(
     scenes: pb.Scene[],
     widgetName: (uid: string) => string | undefined,
     formatMessage: IntlShape['formatMessage'],
+    listedName?: (uid: string) => string | undefined,
 ): Map<string, string> {
-    const labels = scenes.map(scene => sceneLabel(scene, widgetName, formatMessage));
+    const labels = scenes.map(scene => sceneLabel(scene, widgetName, formatMessage, listedName));
     return new Map(
         scenes.map((scene, index) => {
             const label = labels[index];
@@ -95,12 +97,28 @@ export function sceneLabels(
     );
 }
 
-/** What to call a placed widget whose package is not installed, so its own name is unknown. */
-export function uninstalledWidgetName(formatMessage: IntlShape['formatMessage']): string {
+/** What to call a placed widget whose package is not installed, by the catalog's `listed` name if it has one. */
+export function uninstalledWidgetName(formatMessage: IntlShape['formatMessage'], listed?: string): string {
+    if (listed) {
+        return formatMessage(
+            {
+                defaultMessage: '{widget} (not installed)',
+                description:
+                    'Name of a widget a scene shows but the Deck does not have; widget is its name in the catalog, like “Weather”',
+            },
+            { widget: listed },
+        );
+    }
     return formatMessage({
         defaultMessage: 'Uninstalled widget',
         description: 'Stands for a widget that is not installed, in a scene named after the widgets it shows',
     });
+}
+
+/** The uids of the widgets `scenes` show that `widgetName` does not know, as they are not installed. */
+export function missingWidgets(scenes: pb.Scene[], widgetName: (uid: string) => string | undefined): string[] {
+    const uids = scenes.flatMap(scene => sceneWidgets(scene).map(widget => widget.config?.widgetUid ?? ''));
+    return [...new Set(uids)].filter(uid => widgetName(uid) == null);
 }
 
 export type Cell = { row: number; column: number };

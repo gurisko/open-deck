@@ -326,6 +326,12 @@ describe('WidgetInstance', () => {
         expect(await screen.findByText('This widget is no longer on that scene')).toBeTruthy();
     });
 
+    test('a widget no scene places here leads on to the scenes', async () => {
+        setup({ scene: () => fullscreenScene('s1', placedWidget('other', WEATHER_UID)) });
+
+        expect((await screen.findByRole('link', { name: 'See all scenes' })).getAttribute('href')).toBe('/scenes');
+    });
+
     describe('a widget that is not installed', () => {
         const listed = pb.create(pb.InstallableWidgetSchema, {
             packageName: 'widget-weather',

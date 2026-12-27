@@ -3,6 +3,7 @@ import { useIntl } from 'react-intl';
 
 import { serial } from '@/lib/async';
 import * as fn from '@/lib/display';
+import { missingWidgets } from '@/lib/scenes';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 
@@ -17,6 +18,23 @@ export const atCapacity = ({ count, max }: Running): boolean => max > 0 && count
 
 /** The sizes a widget can take beside others, smallest first. */
 export const SIZES_BESIDE_OTHERS: fn.Size[] = [pb.WidgetSize.SMALL, pb.WidgetSize.MEDIUM, pb.WidgetSize.LARGE];
+
+/**
+ * The catalog's listings of the widgets `scenes` show but the Deck lacks, by uid,
+ * so a page can name them; none when nothing is missing or the catalog cannot be read.
+ */
+export async function loadMissingListings(
+    scenes: pb.Scene[],
+    installedName: (uid: string) => string | undefined,
+    signal: AbortSignal,
+): Promise<Map<string, pb.InstallableWidget>> {
+    const missing = missingWidgets(scenes, installedName);
+    if (!missing.length) return new Map();
+    const { widgets } = await pb.rpc.upgrade
+        .getInstallableWidgets({}, { signal })
+        .catch(() => pb.create(pb.GetInstallableWidgetsResponseSchema));
+    return new Map(widgets.filter(w => missing.includes(w.uid)).map(w => [w.uid, w]));
+}
 
 export type SceneWrite = <T>(call: (options: { timeoutMs: number }) => Promise<T>) => Promise<T>;
 

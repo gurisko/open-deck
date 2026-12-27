@@ -57,12 +57,16 @@
 
 .name {
     composes: body-short-01 from 'styles/carbon/typography.scss';
+    display: -webkit-box;
     overflow: hidden;
     color: $text-primary;
     text-align: center;
-    overflow-wrap: anywhere;
+    // Breaks a word only where it may be hyphenated, and cuts a name too long for the cell short.
+    hyphens: auto;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
 }
 
-.muted {
+.muted .name {
     color: $text-secondary;
 }

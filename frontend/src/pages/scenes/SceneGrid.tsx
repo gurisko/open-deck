@@ -96,5 +96,9 @@ export function SceneGridButton({ onClick, label, children }: CellContentProps &
 
 /** A widget's name drawn in its cell; `muted` for one the page is not about. */
 export function SceneGridLabel({ children, muted }: { children: ReactNode; muted?: boolean }) {
-    return <span className={cn(css.content, css.name, muted && css.muted)} children={children} />;
+    return (
+        <span className={cn(css.content, muted && css.muted)}>
+            <span className={css.name} children={children} />
+        </span>
+    );
 }

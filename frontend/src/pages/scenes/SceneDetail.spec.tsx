@@ -37,23 +37,48 @@ function sized(widget: pb.Widget, size: pb.WidgetSize): pb.Widget {
 
 interface Setup {
     scene?: pb.Scene;
+    // The scenes before it in the order the Deck shows them.
+    before?: pb.Scene[];
     running?: { count: number; max: number };
     refuseRemove?: Error;
+    installed?: pb.InstalledWidget[];
+    // `null` for a catalog that cannot be read.
+    catalog?: null | pb.InstallableWidget[];
 }
 
-function setup({ scene, running = { count: 1, max: 6 }, refuseRemove }: Setup = {}) {
+function setup({
+    scene,
+    before = [],
+    running = { count: 1, max: 6 },
+    refuseRemove,
+    installed = [clock, weather],
+    catalog = [],
+}: Setup = {}) {
     const device = {
         updates: [] as pb.UpdateSceneRequest[],
         removed: [] as string[],
         cloned: [] as string[],
+        installs: [] as string[],
         previews: 0,
     };
-    registerMocks(pb.services.UpgradeService, { listInstalledWidgets: () => installedList([clock, weather]) });
-    registerMocks(pb.services.SceneManagementService, {
-        getScene: ({ req }) => {
-            if (!scene || req.value !== scene.id) throw new ConnectError('no such scene', Code.NotFound);
-            return { scene, runningWidgetCount: running.count, maxRunningWidgetCount: running.max };
+    registerMocks(pb.services.UpgradeService, {
+        listInstalledWidgets: () => installedList(installed),
+        getInstallableWidgets: () => {
+            if (!catalog) throw new ConnectError('the catalog is out of reach', Code.Unavailable);
+            return pb.create(pb.GetInstallableWidgetsResponseSchema, { widgets: catalog });
         },
+        installWidget: ({ req }) => {
+            device.installs.push(req.value);
+            return {};
+        },
+    });
+    registerMocks(pb.services.SceneManagementService, {
+        getScenes: () =>
+            pb.create(pb.GetScenesResponseSchema, {
+                scenes: [...before, ...(scene ? [scene] : [])],
+                runningWidgetCount: running.count,
+                maxRunningWidgetCount: running.max,
+            }),
         getSceneCycling: () =>
             pb.create(pb.GetSceneCyclingResponseSchema, {
                 sceneCycling: { automaticCyclingEnabled: true, automaticCyclingDefaultDurationSec: 30 },
@@ -247,4 +272,72 @@ test('says when the scene no longer exists', async () => {
     setup();
     renderAt('/scenes/gone', routes);
     expect(await screen.findByText('This scene no longer exists')).toBeTruthy();
+});
+
+test('a stale link to a scene says it no longer exists, with a way on', async () => {
+    setup({ scene: fullscreenScene('s1', placedWidget('w1', CLOCK_UID)) });
+    renderAt('/scenes/1', routes);
+    expect((await screen.findByRole('link', { name: 'See all scenes' })).getAttribute('href')).toBe('/scenes');
+});
+
+test('is titled as the list of scenes names it', async () => {
+    setup({
+        before: [fullscreenScene('s0', placedWidget('w0', CLOCK_UID))],
+        scene: fullscreenScene('s1', placedWidget('w1', CLOCK_UID)),
+    });
+    renderAt('/scenes/s1', routes);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Scene 2: Clock' })).toBeTruthy();
+});
+
+test('asks before deleting it by the word scene', async () => {
+    setup({ scene: fullscreenScene('s1', placedWidget('w1', CLOCK_UID)) });
+    const { confirm } = renderAt('/scenes/s1', routes, false);
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete scene' }));
+    await waitFor(() =>
+        expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Delete the scene Clock?' })),
+    );
+});
+
+describe('a scene showing a widget the Deck lacks', () => {
+    const listing = pb.create(pb.InstallableWidgetSchema, {
+        uid: WEATHER_UID,
+        packageName: 'widget-weather',
+        displayName: 'Weather',
+    });
+    const scene = combinedScene('s2', [
+        sized(placedWidget('w1', CLOCK_UID), pb.WidgetSize.LARGE),
+        sized(placedWidget('w2', WEATHER_UID, { row: 0, col: 3 }), pb.WidgetSize.SMALL),
+    ]);
+
+    test('says so by the catalog’s name for it', async () => {
+        setup({ scene, installed: [clock], catalog: [listing] });
+        renderAt('/scenes/s2', routes);
+        expect(await screen.findByText('Weather is not installed')).toBeTruthy();
+    });
+
+    test('names it in the grid and in the list', async () => {
+        setup({ scene, installed: [clock], catalog: [listing] });
+        renderAt('/scenes/s2', routes);
+        await screen.findByText('Weather is not installed');
+        expect([
+            screen.getByRole('link', { name: 'Weather (not installed) settings, row 1, column 4' }),
+            within(screen.getByRole('list', { name: 'Widgets on this scene' })).getByRole('link', {
+                name: /^Weather \(not installed\)/,
+            }),
+        ]).toHaveLength(2);
+    });
+
+    test('installs it from the catalog', async () => {
+        const device = setup({ scene, installed: [clock], catalog: [listing] });
+        renderAt('/scenes/s2', routes);
+        fireEvent.click(await screen.findByRole('button', { name: 'Install Weather' }));
+        await waitFor(() => expect(device.installs).toEqual(['widget-weather']));
+    });
+
+    test('still says a widget is missing when the catalog cannot be read', async () => {
+        setup({ scene, installed: [clock], catalog: null });
+        renderAt('/scenes/s2', routes);
+        expect(await screen.findByText('A widget on this scene is not installed')).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Find it in the catalog' })).toBeTruthy();
+    });
 });

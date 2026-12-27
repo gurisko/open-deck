@@ -85,6 +85,11 @@
     "translation": "未安装此小组件",
     "description": "Notice on the page of a widget the Deck does not have, such as one just removed"
   },
+  "/Yjsq/ujLP": {
+    "source": "Delete the scene {scene}?",
+    "translation": "删除场景 {scene}？",
+    "description": "Title of the confirmation before deleting a scene; scene names it by its widgets"
+  },
   "/eQ/JwSSCp": {
     "source": "Turn the screen off after",
     "translation": "屏幕关闭等待时间",
@@ -175,6 +180,11 @@
     "source": "Sun",
     "translation": "周日"
   },
+  "1EiXl0OIQv": {
+    "source": "{name} is installed.",
+    "translation": "{name} 已安装。",
+    "description": "Toast after a widget a scene shows, but the Deck lacked, was installed from the catalog"
+  },
   "1LvF+fSpxR": {
     "source": "Security",
     "translation": "安全",
@@ -193,6 +203,11 @@
     "source": "Packages build",
     "translation": "软件包构建版本",
     "description": "Label of the full build id of the packages the Deck’s system runs"
+  },
+  "1TRLqkv5Cr": {
+    "source": "{widget} (not installed)",
+    "translation": "{widget}（未安装）",
+    "description": "Name of a widget a scene shows but the Deck does not have; widget is its name in the catalog, like “Weather”"
   },
   "1UQXQNxj3O": {
     "source": "Repeat the new password",
@@ -655,11 +670,6 @@
     "source": "WPA3",
     "translation": "WPA3"
   },
-  "BhCgiuGP64": {
-    "source": "Find it in the catalog",
-    "translation": "在目录中查找",
-    "description": "Button on the settings page of a placed widget the Deck lacks and the catalog does not list, opening the catalog"
-  },
   "Bqjjnk5PS7": {
     "source": "Alarm saved.",
     "translation": "闹钟已保存。",
@@ -806,6 +816,11 @@
     "source": "The Deck joined {ssid}.",
     "translation": "Deck 已加入 {ssid}。",
     "description": "Toast once the Deck joined a Wi-Fi network; ssid is the network’s name"
+  },
+  "EtcX5pWelD": {
+    "source": "{widget} is not installed",
+    "translation": "{widget} 未安装",
+    "description": "Notice on a scene showing a widget the Deck does not have; widget is its name in the catalog, like “Weather”"
   },
   "ExOdDOhWFN": {
     "source": "The password could not be removed.",
@@ -1018,6 +1033,11 @@
     "source": "Verifying firmware",
     "translation": "正在校验固件"
   },
+  "HuXbQ7EsuZ": {
+    "source": "Find it in the catalog",
+    "translation": "在目录中查找",
+    "description": "Button opening the catalog, for a widget a scene shows but the Deck lacks and the catalog does not list"
+  },
   "HwloAb5Dhs": {
     "source": "Language saved; reload the page to see it",
     "translation": "语言已保存；请重新加载页面以查看",
@@ -1130,6 +1150,11 @@
     "source": "Pick the widget the new scene shows. You can add more widgets beside it later.",
     "translation": "选择新场景要显示的小组件。之后可以在它旁边添加更多小组件。",
     "description": "At the top of the page adding a scene, a screen of widgets, above the widgets to pick"
+  },
+  "KEBL7T6qwM": {
+    "source": "A widget on this scene is not installed",
+    "translation": "此场景中有一个小组件未安装",
+    "description": "Notice on a scene showing a widget the Deck does not have, which the catalog does not name"
   },
   "KeUFGDQuQY": {
     "source": "It is unavailable until it has started again, which takes about a minute.",
@@ -1965,6 +1990,11 @@
     "translation": "场景已删除。",
     "description": "Toast after a scene, a screen of widgets, was deleted"
   },
+  "biQ4hr9sks": {
+    "source": "The widget could not be installed.",
+    "translation": "无法安装该小组件。",
+    "description": "Notice when installing a widget a scene shows, but the Deck lacks, failed without saying why"
+  },
   "boq3aLqnup": {
     "source": "Previewing · the scenes cycle again once the preview closes",
     "translation": "正在预览 · 预览关闭后场景将恢复轮播",
@@ -2249,6 +2279,11 @@
     "translation": "尚未安装",
     "description": "Heading above catalog widgets offered for a scene that must be installed first"
   },
+  "hRQCzA0g3t": {
+    "source": "See all scenes",
+    "translation": "查看所有场景",
+    "description": "Link under the notice that a widget is no longer on its scene, to the list of scenes"
+  },
   "hXaVrxcpeH": {
     "source": "The picture could not be uploaded. Try again.",
     "translation": "无法上传该图片。请重试。",
@@ -2347,11 +2382,6 @@
     "source": "At night the Deck stops cycling and shows the first scene that is on.",
     "translation": "夜间 Deck 会停止轮播，显示第一个已开启的场景。",
     "description": "On the scenes page, while no scene is turned on: what night mode shows"
-  },
-  "jij6y8+9mc": {
-    "source": "Install {name}",
-    "translation": "安装 {name}",
-    "description": "Button on the settings page of a placed widget the Deck lacks, installing it from the catalog"
   },
   "jm3rkcpJd6": {
     "source": "Language",
@@ -2468,6 +2498,11 @@
     "source": "Built in",
     "translation": "内置",
     "description": "Tag on a widget installed with the system, which cannot be removed"
+  },
+  "lstm4tkmbR": {
+    "source": "Install it to show it here, or remove it from the scene.",
+    "translation": "安装后即可在此显示，或将其从场景中移除。",
+    "description": "Under the notice that a widget on a scene is not installed"
   },
   "lxblglMBAV": {
     "source": "Wednesday",
@@ -2795,6 +2830,11 @@
     "source": "new",
     "translation": "新增"
   },
+  "qmHg+RPWon": {
+    "source": "Install {name}",
+    "translation": "安装 {name}",
+    "description": "Button installing from the catalog a widget a scene shows but the Deck lacks; name is the widget’s"
+  },
   "qnZ0BA/tOX": {
     "source": "{name} is not on any scene yet.",
     "translation": "{name} 尚未用于任何场景。",
@@ -2867,11 +2907,6 @@
     "source": "{count, plural, one {One file was} other {{count} files were}} not added to the Deck. {count, plural, one {Its row says} other {Their rows say}} why.",
     "translation": "{count, plural, other {有 {count} 个文件}}未添加到 Deck。原因请见其所在行。",
     "description": "Notice under the drop zone of a widget picture list, as rows whose file was not added may be out of view: pictures the web app or the device refused or that failed to upload, and files of other types; count is how many"
-  },
-  "sIainP9ITn": {
-    "source": "The widget could not be installed.",
-    "translation": "无法安装该小组件。",
-    "description": "Notice on a placed widget’s settings page when installing it failed without saying why"
   },
   "sJsRw2FBZ9": {
     "source": "Empty scene",
@@ -2989,11 +3024,6 @@
     "translation": "账户已删除。",
     "description": "Toast after an account was deleted"
   },
-  "utThtj5shp": {
-    "source": "Delete {scene}?",
-    "translation": "要删除 {scene} 吗？",
-    "description": "Title of the confirmation before deleting a scene; scene names it by its widgets"
-  },
   "v+ng25gutv": {
     "source": "{item} dropped outside the list, back at position {position} of {count}.",
     "translation": "{item} 放在了列表外，已回到第 {position} 位（共 {count} 项）。"
@@ -3035,11 +3065,6 @@
     "source": "Not a picture the Deck can show. Use a JPEG or PNG.",
     "translation": "Deck 无法显示此图片。请使用 JPEG 或 PNG。",
     "description": "Error under a widget picture the device or the browser could not read"
-  },
-  "vYLiuE+8CB": {
-    "source": "{name} is installed.",
-    "translation": "{name} 已安装。",
-    "description": "Toast after a widget missing from the Deck was installed from its settings page"
   },
   "vg2/aw0+V1": {
     "source": "Update available: {version}",

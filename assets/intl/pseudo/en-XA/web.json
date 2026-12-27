@@ -85,6 +85,11 @@
     "translation": "[Ŧħīş ẇīḓɠḗḗŧ īş ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ]",
     "description": "Notice on the page of a widget the Deck does not have, such as one just removed"
   },
+  "/Yjsq/ujLP": {
+    "source": "Delete the scene {scene}?",
+    "translation": "[Ḓḗḗŀḗḗŧḗḗ ŧħḗḗ şƈḗḗƞḗḗ {scene}?]",
+    "description": "Title of the confirmation before deleting a scene; scene names it by its widgets"
+  },
   "/eQ/JwSSCp": {
     "source": "Turn the screen off after",
     "translation": "[Ŧŭŭřƞ ŧħḗḗ şƈřḗḗḗḗƞ ǿǿƒƒ ȧȧƒŧḗḗř]",
@@ -175,6 +180,11 @@
     "source": "Sun",
     "translation": "[Şŭŭƞ]"
   },
+  "1EiXl0OIQv": {
+    "source": "{name} is installed.",
+    "translation": "[{name} īş īƞşŧȧȧŀŀḗḗḓ.]",
+    "description": "Toast after a widget a scene shows, but the Deck lacked, was installed from the catalog"
+  },
   "1LvF+fSpxR": {
     "source": "Security",
     "translation": "[Şḗḗƈŭŭřīŧẏ]",
@@ -193,6 +203,11 @@
     "source": "Packages build",
     "translation": "[Ƥȧȧƈķȧȧɠḗḗş ƀŭŭīŀḓ]",
     "description": "Label of the full build id of the packages the Deck’s system runs"
+  },
+  "1TRLqkv5Cr": {
+    "source": "{widget} (not installed)",
+    "translation": "[{widget} (ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ)]",
+    "description": "Name of a widget a scene shows but the Deck does not have; widget is its name in the catalog, like “Weather”"
   },
   "1UQXQNxj3O": {
     "source": "Repeat the new password",
@@ -655,11 +670,6 @@
     "source": "WPA3",
     "translation": "[ẆƤȦ3]"
   },
-  "BhCgiuGP64": {
-    "source": "Find it in the catalog",
-    "translation": "[Ƒīƞḓ īŧ īƞ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ]",
-    "description": "Button on the settings page of a placed widget the Deck lacks and the catalog does not list, opening the catalog"
-  },
   "Bqjjnk5PS7": {
     "source": "Alarm saved.",
     "translation": "[Ȧŀȧȧřḿ şȧȧṽḗḗḓ.]",
@@ -806,6 +816,11 @@
     "source": "The Deck joined {ssid}.",
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ ĵǿǿīƞḗḗḓ {ssid}.]",
     "description": "Toast once the Deck joined a Wi-Fi network; ssid is the network’s name"
+  },
+  "EtcX5pWelD": {
+    "source": "{widget} is not installed",
+    "translation": "[{widget} īş ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ]",
+    "description": "Notice on a scene showing a widget the Deck does not have; widget is its name in the catalog, like “Weather”"
   },
   "ExOdDOhWFN": {
     "source": "The password could not be removed.",
@@ -1018,6 +1033,11 @@
     "source": "Verifying firmware",
     "translation": "[Ṽḗḗřīƒẏīƞɠ ƒīřḿẇȧȧřḗḗ]"
   },
+  "HuXbQ7EsuZ": {
+    "source": "Find it in the catalog",
+    "translation": "[Ƒīƞḓ īŧ īƞ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ]",
+    "description": "Button opening the catalog, for a widget a scene shows but the Deck lacks and the catalog does not list"
+  },
   "HwloAb5Dhs": {
     "source": "Language saved; reload the page to see it",
     "translation": "[Ŀȧȧƞɠŭŭȧȧɠḗḗ şȧȧṽḗḗḓ; řḗḗŀǿǿȧȧḓ ŧħḗḗ ƥȧȧɠḗḗ ŧǿǿ şḗḗḗḗ īŧ]",
@@ -1130,6 +1150,11 @@
     "source": "Pick the widget the new scene shows. You can add more widgets beside it later.",
     "translation": "[Ƥīƈķ ŧħḗḗ ẇīḓɠḗḗŧ ŧħḗḗ ƞḗḗẇ şƈḗḗƞḗḗ şħǿǿẇş. Ẏǿǿŭŭ ƈȧȧƞ ȧȧḓḓ ḿǿǿřḗḗ ẇīḓɠḗḗŧş ƀḗḗşīḓḗḗ īŧ ŀȧȧŧḗḗř.]",
     "description": "At the top of the page adding a scene, a screen of widgets, above the widgets to pick"
+  },
+  "KEBL7T6qwM": {
+    "source": "A widget on this scene is not installed",
+    "translation": "[Ȧ ẇīḓɠḗḗŧ ǿǿƞ ŧħīş şƈḗḗƞḗḗ īş ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ]",
+    "description": "Notice on a scene showing a widget the Deck does not have, which the catalog does not name"
   },
   "KeUFGDQuQY": {
     "source": "It is unavailable until it has started again, which takes about a minute.",
@@ -1965,6 +1990,11 @@
     "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ īş ḓḗḗŀḗḗŧḗḗḓ.]",
     "description": "Toast after a scene, a screen of widgets, was deleted"
   },
+  "biQ4hr9sks": {
+    "source": "The widget could not be installed.",
+    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ īƞşŧȧȧŀŀḗḗḓ.]",
+    "description": "Notice when installing a widget a scene shows, but the Deck lacks, failed without saying why"
+  },
   "boq3aLqnup": {
     "source": "Previewing · the scenes cycle again once the preview closes",
     "translation": "[Ƥřḗḗṽīḗḗẇīƞɠ · ŧħḗḗ şƈḗḗƞḗḗş ƈẏƈŀḗḗ ȧȧɠȧȧīƞ ǿǿƞƈḗḗ ŧħḗḗ ƥřḗḗṽīḗḗẇ ƈŀǿǿşḗḗş]",
@@ -2249,6 +2279,11 @@
     "translation": "[Ƞǿǿŧ īƞşŧȧȧŀŀḗḗḓ ẏḗḗŧ]",
     "description": "Heading above catalog widgets offered for a scene that must be installed first"
   },
+  "hRQCzA0g3t": {
+    "source": "See all scenes",
+    "translation": "[Şḗḗḗḗ ȧȧŀŀ şƈḗḗƞḗḗş]",
+    "description": "Link under the notice that a widget is no longer on its scene, to the list of scenes"
+  },
   "hXaVrxcpeH": {
     "source": "The picture could not be uploaded. Try again.",
     "translation": "[Ŧħḗḗ ƥīƈŧŭŭřḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŭŭƥŀǿǿȧȧḓḗḗḓ. Ŧřẏ ȧȧɠȧȧīƞ.]",
@@ -2347,11 +2382,6 @@
     "source": "At night the Deck stops cycling and shows the first scene that is on.",
     "translation": "[Ȧŧ ƞīɠħŧ ŧħḗḗ Ḓḗḗƈķ şŧǿǿƥş ƈẏƈŀīƞɠ ȧȧƞḓ şħǿǿẇş ŧħḗḗ ƒīřşŧ şƈḗḗƞḗḗ ŧħȧȧŧ īş ǿǿƞ.]",
     "description": "On the scenes page, while no scene is turned on: what night mode shows"
-  },
-  "jij6y8+9mc": {
-    "source": "Install {name}",
-    "translation": "[Īƞşŧȧȧŀŀ {name}]",
-    "description": "Button on the settings page of a placed widget the Deck lacks, installing it from the catalog"
   },
   "jm3rkcpJd6": {
     "source": "Language",
@@ -2468,6 +2498,11 @@
     "source": "Built in",
     "translation": "[Ɓŭŭīŀŧ īƞ]",
     "description": "Tag on a widget installed with the system, which cannot be removed"
+  },
+  "lstm4tkmbR": {
+    "source": "Install it to show it here, or remove it from the scene.",
+    "translation": "[Īƞşŧȧȧŀŀ īŧ ŧǿǿ şħǿǿẇ īŧ ħḗḗřḗḗ, ǿǿř řḗḗḿǿǿṽḗḗ īŧ ƒřǿǿḿ ŧħḗḗ şƈḗḗƞḗḗ.]",
+    "description": "Under the notice that a widget on a scene is not installed"
   },
   "lxblglMBAV": {
     "source": "Wednesday",
@@ -2795,6 +2830,11 @@
     "source": "new",
     "translation": "[ƞḗḗẇ]"
   },
+  "qmHg+RPWon": {
+    "source": "Install {name}",
+    "translation": "[Īƞşŧȧȧŀŀ {name}]",
+    "description": "Button installing from the catalog a widget a scene shows but the Deck lacks; name is the widget’s"
+  },
   "qnZ0BA/tOX": {
     "source": "{name} is not on any scene yet.",
     "translation": "[{name} īş ƞǿǿŧ ǿǿƞ ȧȧƞẏ şƈḗḗƞḗḗ ẏḗḗŧ.]",
@@ -2867,11 +2907,6 @@
     "source": "{count, plural, one {One file was} other {{count} files were}} not added to the Deck. {count, plural, one {Its row says} other {Their rows say}} why.",
     "translation": "[{count, plural, one {Ǿƞḗḗ ƒīŀḗḗ ẇȧȧş} other {{count} ƒīŀḗḗş ẇḗḗřḗḗ}} ƞǿǿŧ ȧȧḓḓḗḗḓ ŧǿǿ ŧħḗḗ Ḓḗḗƈķ. {count, plural, one {Īŧş řǿǿẇ şȧȧẏş} other {Ŧħḗḗīř řǿǿẇş şȧȧẏ}} ẇħẏ.]",
     "description": "Notice under the drop zone of a widget picture list, as rows whose file was not added may be out of view: pictures the web app or the device refused or that failed to upload, and files of other types; count is how many"
-  },
-  "sIainP9ITn": {
-    "source": "The widget could not be installed.",
-    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ īƞşŧȧȧŀŀḗḗḓ.]",
-    "description": "Notice on a placed widget’s settings page when installing it failed without saying why"
   },
   "sJsRw2FBZ9": {
     "source": "Empty scene",
@@ -2989,11 +3024,6 @@
     "translation": "[Ȧƈƈǿǿŭŭƞŧ ḓḗḗŀḗḗŧḗḗḓ.]",
     "description": "Toast after an account was deleted"
   },
-  "utThtj5shp": {
-    "source": "Delete {scene}?",
-    "translation": "[Ḓḗḗŀḗḗŧḗḗ {scene}?]",
-    "description": "Title of the confirmation before deleting a scene; scene names it by its widgets"
-  },
   "v+ng25gutv": {
     "source": "{item} dropped outside the list, back at position {position} of {count}.",
     "translation": "[{item} ḓřǿǿƥƥḗḗḓ ǿǿŭŭŧşīḓḗḗ ŧħḗḗ ŀīşŧ, ƀȧȧƈķ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
@@ -3035,11 +3065,6 @@
     "source": "Not a picture the Deck can show. Use a JPEG or PNG.",
     "translation": "[Ƞǿǿŧ ȧȧ ƥīƈŧŭŭřḗḗ ŧħḗḗ Ḓḗḗƈķ ƈȧȧƞ şħǿǿẇ. Ŭşḗḗ ȧȧ ĴƤḖƓ ǿǿř ƤȠƓ.]",
     "description": "Error under a widget picture the device or the browser could not read"
-  },
-  "vYLiuE+8CB": {
-    "source": "{name} is installed.",
-    "translation": "[{name} īş īƞşŧȧȧŀŀḗḗḓ.]",
-    "description": "Toast after a widget missing from the Deck was installed from its settings page"
   },
   "vg2/aw0+V1": {
     "source": "Update available: {version}",

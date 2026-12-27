@@ -1,9 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import invariant from 'invariant';
 import { useIntl } from 'react-intl';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
-import { Button, InlineNotification, Loading, LoadError, Page, SaveBar, Section } from '@/components';
+import { InlineNotification, Loading, LoadError, Page, SaveBar } from '@/components';
 import { URLS } from '@/constants';
 import { useLeaveGuard, useLoad } from '@/lib/react/hooks';
 import { placementLabel, sceneWidgets } from '@/lib/scenes';
@@ -12,6 +12,7 @@ import * as pb from '@/proto';
 import { settingsBlocked, useFormUploads, WidgetManifestForm } from './WidgetManifestForm/WidgetManifestForm';
 import { useScenePreview } from '../scenes/preview';
 import { usePageTitles } from '../titles';
+import { MissingWidget } from './MissingWidget';
 import { useWidgetSettings } from './widgetSettings';
 
 interface Ready {
@@ -138,100 +139,36 @@ export default function WidgetInstance() {
                         description:
                             'Notice on the settings page of a placed widget whose scene, a screen of widgets, no longer shows it',
                     })}
+                    children={
+                        <Link
+                            to={URLS.pages.scenes.list}
+                            children={formatMessage({
+                                defaultMessage: 'See all scenes',
+                                description:
+                                    'Link under the notice that a widget is no longer on its scene, to the list of scenes',
+                            })}
+                        />
+                    }
                 />
             ) : null}
             {instance.state === 'done' && instance.data.kind === 'not-installed' ? (
-                <NotInstalled listing={listing} onInstalled={instance.reload} />
+                <MissingWidget
+                    id="widget-instance"
+                    kind="info"
+                    listing={listing}
+                    title={formatMessage({
+                        defaultMessage: 'This widget is not installed',
+                        description:
+                            'Notice on the settings page of a widget a scene still shows but the Deck no longer has',
+                    })}
+                    text={formatMessage({
+                        defaultMessage: 'Install it to change its settings here.',
+                        description: 'Under the notice that a placed widget is not installed',
+                    })}
+                    onInstalled={instance.reload}
+                />
             ) : null}
         </Page>
-    );
-}
-
-function NotInstalled({ listing, onInstalled }: { listing?: pb.InstallableWidget; onInstalled(): void }) {
-    const { formatMessage } = useIntl();
-    const [installing, setInstalling] = useState(false);
-    const [refusal, setRefusal] = useState<null | string>(null);
-
-    const install = async (widget: pb.InstallableWidget) => {
-        setInstalling(true);
-        setRefusal(null);
-        try {
-            await pb.rpc.upgrade.installWidget({ value: widget.packageName });
-            toast.success(
-                formatMessage(
-                    {
-                        defaultMessage: '{name} is installed.',
-                        description: 'Toast after a widget missing from the Deck was installed from its settings page',
-                    },
-                    { name: widget.displayName },
-                ),
-            );
-            onInstalled();
-        } catch ($) {
-            setInstalling(false);
-            setRefusal(
-                pb.collectAllErrorsAsFormattedList(
-                    $,
-                    formatMessage({
-                        defaultMessage: 'The widget could not be installed.',
-                        description:
-                            'Notice on a placed widget’s settings page when installing it failed without saying why',
-                    }),
-                ),
-            );
-        }
-    };
-
-    return (
-        <Section
-            actions={
-                listing ? (
-                    <Button
-                        id="widget-instance-install"
-                        loading={installing}
-                        onClick={() => void install(listing)}
-                        children={formatMessage(
-                            {
-                                defaultMessage: 'Install {name}',
-                                description:
-                                    'Button on the settings page of a placed widget the Deck lacks, installing it from the catalog',
-                            },
-                            { name: listing.displayName },
-                        )}
-                    />
-                ) : (
-                    <Button
-                        id="widget-instance-catalog"
-                        kind="secondary"
-                        to={URLS.pages.widgets.add}
-                        children={formatMessage({
-                            defaultMessage: 'Find it in the catalog',
-                            description:
-                                'Button on the settings page of a placed widget the Deck lacks and the catalog does not list, opening the catalog',
-                        })}
-                    />
-                )
-            }
-        >
-            <InlineNotification
-                kind="info"
-                lowContrast
-                stretch
-                hideCloseButton
-                title={formatMessage({
-                    defaultMessage: 'This widget is not installed',
-                    description:
-                        'Notice on the settings page of a widget a scene still shows but the Deck no longer has',
-                })}
-                children={formatMessage({
-                    defaultMessage: 'Install it to change its settings here.',
-                    description: 'Under the notice that a placed widget is not installed',
-                })}
-            />
-            {refusal ? (
-                <InlineNotification kind="error" lowContrast stretch hideCloseButton children={refusal} />
-            ) : null}
-        </Section>
     );
 }
 

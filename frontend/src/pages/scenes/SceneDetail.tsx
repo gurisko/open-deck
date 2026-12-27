@@ -3,7 +3,6 @@ import invariant from 'invariant';
 import { useIntl } from 'react-intl';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Add, Copy, TrashCan } from '@carbon/icons-react';
-import { Code, ConnectError } from '@connectrpc/connect';
 
 import { Button, Dropdown, InlineNotification, LinkList, LoadError, Loading, Page, Section } from '@/components';
 import { URLS } from '@/constants';
@@ -12,7 +11,9 @@ import * as fn from '@/lib/display';
 import { useLoad } from '@/lib/react/hooks';
 import {
     cellOfPosition,
+    missingWidgets,
     sceneLabel,
+    sceneLabels,
     sceneWidgets,
     uninstalledWidgetName,
     widgetCell,
@@ -22,44 +23,47 @@ import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { useStore } from '@/store';
 import { usePageTitles } from '../titles';
+import { MissingWidget } from '../widgets/MissingWidget';
 import { WidgetPicture } from '../widgets/WidgetPicture';
 import { CapacityWarning } from './CapacityWarning';
 import { useScenePreview } from './preview';
 import { SceneGrid, SceneGridLabel, SceneGridLink } from './SceneGrid';
-import { atCapacity, type Running, useSceneWrites } from './scenes';
+import { atCapacity, loadMissingListings, type Running, useSceneWrites } from './scenes';
 
 interface Loaded {
     scene: pb.Scene;
+    // Every scene, for naming this one as the list of scenes does.
+    scenes: pb.Scene[];
     running: Running;
     defaultDuration: number;
     installed: Map<string, pb.InstalledWidget>;
+    // The catalog's listings of the widgets the scenes show but the Deck lacks.
+    listed: Map<string, pb.InstallableWidget>;
 }
 
 type Outcome = { kind: 'found'; data: Loaded } | { kind: 'missing' };
 
 export async function loadScene(id: string, signal: AbortSignal): Promise<Outcome> {
-    try {
-        const [{ scene, runningWidgetCount, maxRunningWidgetCount }, { sceneCycling }, { widgets }] = await Promise.all(
-            [
-                pb.rpc.scenes.getScene({ value: id }, { signal }),
-                pb.rpc.scenes.getSceneCycling({}, { signal }),
-                pb.rpc.upgrade.listInstalledWidgets({}, { signal }),
-            ],
-        );
-        if (!scene) return { kind: 'missing' };
-        return {
-            kind: 'found',
-            data: {
-                scene,
-                running: { count: runningWidgetCount, max: maxRunningWidgetCount },
-                defaultDuration: sceneCycling?.automaticCyclingDefaultDurationSec ?? 0,
-                installed: new Map(widgets.filter(w => w.uid).map(w => [w.uid, w])),
-            },
-        };
-    } catch ($) {
-        if (ConnectError.from($).code === Code.NotFound) return { kind: 'missing' };
-        throw $;
-    }
+    // All of them, as one id a stale link holds may not even be one the device can read.
+    const [{ scenes, runningWidgetCount, maxRunningWidgetCount }, { sceneCycling }, { widgets }] = await Promise.all([
+        pb.rpc.scenes.getScenes({}, { signal }),
+        pb.rpc.scenes.getSceneCycling({}, { signal }),
+        pb.rpc.upgrade.listInstalledWidgets({}, { signal }),
+    ]);
+    const scene = scenes.find(s => s.id === id);
+    if (!scene) return { kind: 'missing' };
+    const installed = new Map(widgets.filter(w => w.uid).map(w => [w.uid, w]));
+    return {
+        kind: 'found',
+        data: {
+            scene,
+            scenes,
+            running: { count: runningWidgetCount, max: maxRunningWidgetCount },
+            defaultDuration: sceneCycling?.automaticCyclingDefaultDurationSec ?? 0,
+            installed,
+            listed: await loadMissingListings(scenes, uid => installed.get(uid)?.displayName, signal),
+        },
+    };
 }
 
 export default function SceneDetail() {
@@ -128,9 +132,16 @@ function Scene({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
     const { confirm } = useContext(AppContext);
     const write = useSceneWrites();
     const preview = useScenePreview(loaded.scene.id);
-    const { scene, installed } = loaded;
+    const { scene, installed, listed } = loaded;
     const widgetName = (uid: string) => installed.get(uid)?.displayName;
-    const name = sceneLabel(scene, widgetName, formatMessage);
+    const listedName = (uid: string) => listed.get(uid)?.displayName;
+    const name =
+        sceneLabels(loaded.scenes, widgetName, formatMessage, listedName).get(scene.id) ??
+        sceneLabel(scene, widgetName, formatMessage, listedName);
+    const nameOf = (widget: pb.Widget) => {
+        const uid = widget.config?.widgetUid ?? '';
+        return widgetName(uid) ?? uninstalledWidgetName(formatMessage, listedName(uid));
+    };
     const [busy, setBusy] = useState<null | 'clone' | 'delete'>(null);
 
     const clone = async () => {
@@ -169,7 +180,7 @@ function Scene({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
             danger: true,
             title: formatMessage(
                 {
-                    defaultMessage: 'Delete {scene}?',
+                    defaultMessage: 'Delete the scene {scene}?',
                     description: 'Title of the confirmation before deleting a scene; scene names it by its widgets',
                 },
                 { scene: name },
@@ -215,16 +226,45 @@ function Scene({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
             {preview.lost ? (
                 <InlineNotification kind="warning" lowContrast stretch hideCloseButton title={preview.lost} />
             ) : null}
+            {missingWidgets([scene], widgetName).map(uid => (
+                <MissingWidget
+                    key={uid}
+                    id={`scene-missing-${uid}`}
+                    kind="warning"
+                    listing={listed.get(uid)}
+                    title={
+                        listedName(uid)
+                            ? formatMessage(
+                                  {
+                                      defaultMessage: '{widget} is not installed',
+                                      description:
+                                          'Notice on a scene showing a widget the Deck does not have; widget is its name in the catalog, like “Weather”',
+                                  },
+                                  { widget: listedName(uid) },
+                              )
+                            : formatMessage({
+                                  defaultMessage: 'A widget on this scene is not installed',
+                                  description:
+                                      'Notice on a scene showing a widget the Deck does not have, which the catalog does not name',
+                              })
+                    }
+                    text={formatMessage({
+                        defaultMessage: 'Install it to show it here, or remove it from the scene.',
+                        description: 'Under the notice that a widget on a scene is not installed',
+                    })}
+                    onInstalled={onStale}
+                />
+            ))}
             {scene.kind.case === 'combined' ? (
                 <Layout
                     scene={scene}
                     running={loaded.running}
-                    widgetName={widgetName}
+                    nameOf={nameOf}
                     iconOf={uid => installed.get(uid)?.icon}
                     sceneName={name}
                 />
             ) : (
-                <FullScreen scene={scene} installed={installed} />
+                <FullScreen scene={scene} nameOf={nameOf} iconOf={uid => installed.get(uid)?.icon} />
             )}
             <Duration scene={scene} defaultDuration={loaded.defaultDuration} onStale={onStale} />
             <Section
@@ -261,12 +301,17 @@ function Scene({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
     );
 }
 
-function FullScreen({ scene, installed }: { scene: pb.Scene; installed: Map<string, pb.InstalledWidget> }) {
+interface FullScreenProps {
+    scene: pb.Scene;
+    nameOf(widget: pb.Widget): string;
+    iconOf(uid: string): string | undefined;
+}
+
+function FullScreen({ scene, nameOf, iconOf }: FullScreenProps) {
     const { formatMessage } = useIntl();
     const [widget] = sceneWidgets(scene);
     if (!widget) return null;
     const uid = widget.config?.widgetUid ?? '';
-    const shown = installed.get(uid);
     return (
         <Section
             title={formatMessage({
@@ -282,8 +327,8 @@ function FullScreen({ scene, installed }: { scene: pb.Scene; installed: Map<stri
                 items={[
                     {
                         to: URLS.pages.widgets.instance(uid, widget.id),
-                        label: shown?.displayName ?? uninstalledWidgetName(formatMessage),
-                        media: <WidgetPicture src={shown?.icon} size="row" />,
+                        label: nameOf(widget),
+                        media: <WidgetPicture src={iconOf(uid)} size="row" />,
                         description: formatMessage({
                             defaultMessage: 'Change its settings',
                             description: 'Under the widget of a scene: the row opens the widget’s settings',
@@ -299,17 +344,15 @@ interface LayoutProps {
     scene: pb.Scene;
     running: Running;
     sceneName: string;
-    widgetName(uid: string): string | undefined;
+    nameOf(widget: pb.Widget): string;
     iconOf(uid: string): string | undefined;
 }
 
-function Layout({ scene, running, sceneName, widgetName, iconOf }: LayoutProps) {
+function Layout({ scene, running, sceneName, nameOf, iconOf }: LayoutProps) {
     const { formatMessage } = useIntl();
     const display = useStore(x => x.state.hardwareCapabilities.display);
     const full = atCapacity(running);
     const widgets = sceneWidgets(scene);
-    const nameOf = (widget: pb.Widget) =>
-        widgetName(widget.config?.widgetUid ?? '') ?? uninstalledWidgetName(formatMessage);
 
     return (
         <>

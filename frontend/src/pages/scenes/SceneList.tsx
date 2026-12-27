@@ -28,7 +28,7 @@ import * as pb from '@/proto';
 import { usePageTitles } from '../titles';
 import { CapacityWarning } from './CapacityWarning';
 import { SceneFacts } from './SceneFacts';
-import { atCapacity, type Running, useSceneSwitch, useSceneWrites } from './scenes';
+import { atCapacity, loadMissingListings, type Running, useSceneSwitch, useSceneWrites } from './scenes';
 
 import css from './SceneList.scss';
 
@@ -37,6 +37,8 @@ interface Loaded {
     running: Running;
     cycling: pb.SceneCycling;
     names: Map<string, string>;
+    // The catalog's listings of the widgets the scenes show but the Deck lacks.
+    listed: Map<string, pb.InstallableWidget>;
 }
 
 async function loadScenes(signal: AbortSignal): Promise<Loaded> {
@@ -45,11 +47,13 @@ async function loadScenes(signal: AbortSignal): Promise<Loaded> {
         pb.rpc.scenes.getSceneCycling({}, { signal }),
         pb.rpc.upgrade.listInstalledWidgets({}, { signal }),
     ]);
+    const names = new Map(widgets.filter(w => w.uid).map(w => [w.uid, w.displayName]));
     return {
         scenes,
         running: { count: runningWidgetCount, max: maxRunningWidgetCount },
         cycling: sceneCycling ?? pb.create(pb.SceneCyclingSchema),
-        names: new Map(widgets.filter(w => w.uid).map(w => [w.uid, w.displayName])),
+        names,
+        listed: await loadMissingListings(scenes, uid => names.get(uid), signal),
     };
 }
 
@@ -95,7 +99,12 @@ function Scenes({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
     useEffect(() => setScenes(loaded.scenes), [loaded.scenes]);
     const write = useSceneWrites();
     const turn = useSceneSwitch(write);
-    const labels = sceneLabels(scenes, uid => loaded.names.get(uid), formatMessage);
+    const labels = sceneLabels(
+        scenes,
+        uid => loaded.names.get(uid),
+        formatMessage,
+        uid => loaded.listed.get(uid)?.displayName,
+    );
     const name = (scene: pb.Scene) => labels.get(scene.id) ?? '';
     const night = scenes.find(s => s.enabled);
 

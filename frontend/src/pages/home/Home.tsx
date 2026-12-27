@@ -23,7 +23,7 @@ import { timeOfDayLabel } from '@/lib/time';
 import * as pb from '@/proto';
 import { store, useStore } from '@/store';
 import { SceneFacts } from '../scenes/SceneFacts';
-import { useSceneSwitch, useSceneWrites } from '../scenes/scenes';
+import { loadMissingListings, useSceneSwitch, useSceneWrites } from '../scenes/scenes';
 import { usePageTitles } from '../titles';
 import { WidgetPicture } from '../widgets/WidgetPicture';
 import { hasUpdate } from '../widgets/widgets';
@@ -47,6 +47,8 @@ interface ScenesData {
     cycling: boolean;
     defaultDurationSec: number;
     widgets: Map<string, pb.InstalledWidget>;
+    // The catalog's listings of the widgets the scenes show but the Deck lacks.
+    listed: Map<string, pb.InstallableWidget>;
     updates: pb.InstalledWidget[];
     // Updates that install only after a system update.
     held: pb.InstalledWidget[];
@@ -78,12 +80,14 @@ async function loadScenes(signal: AbortSignal): Promise<ScenesData> {
         // which would prepare an upgrade on the device.
         pb.rpc.upgrade.listInstalledWidgets({}, { signal }),
     ]);
+    const installed = new Map(widgets.filter(w => w.uid).map(w => [w.uid, w]));
     return {
         scenes,
         onScreen: { activeSceneId, previewing },
         cycling: sceneCycling?.automaticCyclingEnabled ?? false,
         defaultDurationSec: sceneCycling?.automaticCyclingDefaultDurationSec ?? 0,
-        widgets: new Map(widgets.filter(w => w.uid).map(w => [w.uid, w])),
+        widgets: installed,
+        listed: await loadMissingListings(scenes, uid => installed.get(uid)?.displayName, signal),
         updates: widgets.filter(hasUpdate),
         held: widgets.filter(w => w.availableVersion != null && w.needsSystemUpdate),
         catalogReachable,
@@ -221,7 +225,12 @@ const lackingOnScreen = (data: ScenesData) => {
 /** What to call a scene, and its first widget's picture to draw beside it. */
 function useSceneNaming(data: ScenesData) {
     const { formatMessage } = useIntl();
-    const labels = sceneLabels(data.scenes, uid => data.widgets.get(uid)?.displayName, formatMessage);
+    const labels = sceneLabels(
+        data.scenes,
+        uid => data.widgets.get(uid)?.displayName,
+        formatMessage,
+        uid => data.listed.get(uid)?.displayName,
+    );
     return {
         name: (scene: pb.Scene) => labels.get(scene.id) ?? '',
         picture: (scene: pb.Scene) => {
