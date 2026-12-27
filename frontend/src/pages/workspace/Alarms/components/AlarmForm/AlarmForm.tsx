@@ -31,7 +31,7 @@ import { useStore } from '@/store';
 
 // Components
 import { SoundOption } from '../SoundOption';
-import { SoundPlayIcon } from '../SoundPlayIcon';
+import { SoundPlayIcon } from '@/pages/alarms/SoundPlayIcon';
 import { Button, CarbonFormField, Dropdown, Toggle } from '@/components';
 import { TextInput, TimePicker, TimePickerSelect, SelectItem } from '@carbon/react';
 

@@ -116,8 +116,8 @@ export function weekdaysFrom(first: pb.Weekday): Array<Exclude<pb.Weekday, 0>> {
     const start = Math.max(0, (weekdayOptionsAll as pb.Weekday[]).indexOf(first));
     return [...weekdayOptionsAll.slice(start), ...weekdayOptionsAll.slice(0, start)];
 }
-export function weekdayToString(intl: IntlShape, x?: Maybe<pb.Weekday>, long?: boolean): null;
 export function weekdayToString(intl: IntlShape, x: Exclude<pb.Weekday, 0>, long?: boolean): string;
+export function weekdayToString(intl: IntlShape, x?: Maybe<pb.Weekday>, long?: boolean): null;
 export function weekdayToString(intl: IntlShape, x?: null | pb.Weekday, long?: boolean) {
     const { formatMessage } = intl;
 

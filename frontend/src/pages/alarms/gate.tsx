@@ -1,4 +1,5 @@
 // Copyright (C) 2025  Braiins Systems s.r.o.
+// Copyright (C) 2026  Braiins Forge s.r.o.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -18,19 +19,28 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import type { Meta } from '@storybook/react';
-import { SoundPlayIcon as Component } from './SoundPlayIcon';
+import { type ReactElement, useEffect } from 'react';
+import { useNavigate } from 'react-router';
 
-export default {
-    title: 'Alarms/components/SoundPlayIcon',
-    component: Component,
-} satisfies Meta;
+import { URLS } from '@/constants';
+import { alarmsAvailable } from '@/lib/capabilities';
+import type { Capabilities } from '@/lib/system';
 
-export function SoundPlayIcon() {
-    return (
-        <div style={{ display: 'inline flex', flexDirection: 'column', gap: 8, margin: 16 }}>
-            <Component isPlaying={false} />
-            <Component isPlaying />
-        </div>
-    );
+export function alarmsRedirectTarget(caps: Capabilities): null | string {
+    return alarmsAvailable(caps) ? null : URLS.home;
+}
+
+export function AlarmsCapabilityGate(props: {
+    capabilities: Capabilities;
+    children: ReactElement;
+}): null | ReactElement {
+    const navigate = useNavigate();
+    const target = alarmsRedirectTarget(props.capabilities);
+
+    useEffect(() => {
+        if (target !== null) void navigate(target, { replace: true });
+    }, [navigate, target]);
+
+    if (target !== null) return null;
+    return props.children;
 }

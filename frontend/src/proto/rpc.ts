@@ -56,6 +56,7 @@ export const rpc = {
 // Export services
 export const services = {
     AccountManagementService,
+    AlarmService,
     AuthenticationService,
     ConfigurationService,
     CredentialManagementService,

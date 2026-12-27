@@ -30,7 +30,7 @@ import * as pb from '@/proto';
 import AppContext, { type AppContextType } from '@/context';
 
 // Components
-import { SoundPlayIcon } from '../SoundPlayIcon';
+import { SoundPlayIcon } from '@/pages/alarms/SoundPlayIcon';
 
 // CSS
 import cn from 'clsx';

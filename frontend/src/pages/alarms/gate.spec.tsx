@@ -21,7 +21,7 @@
 import { afterEach, describe, test, expect } from '@rstest/core';
 import { cleanup, render } from '@testing-library/react/pure';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { AlarmsCapabilityGate, alarmsRedirectTarget } from './Alarms';
+import { AlarmsCapabilityGate, alarmsRedirectTarget } from './gate';
 import { URLS } from '@/constants';
 import type { Capabilities } from '@/lib/system';
 import { deckCapabilities } from '@/lib/capabilities.fixture';

@@ -240,6 +240,11 @@
     "source": "General",
     "translation": "常规"
   },
+  "1pSl642LrW": {
+    "source": "The alarm could not be deleted.",
+    "translation": "无法删除闹钟。",
+    "description": "Notice when the device refused to delete an alarm, or did not answer"
+  },
   "1z9Wn8gnFk": {
     "source": "Download Support Archive",
     "translation": "下载支持存档"
@@ -600,6 +605,11 @@
     "source": "Snooze",
     "translation": "贪睡"
   },
+  "9xQNV2zIGD": {
+    "source": "It will not ring again.",
+    "translation": "它将不再响铃。",
+    "description": "Confirmation before deleting an alarm"
+  },
   "A5ESCmd9Mr": {
     "source": "Follow the language",
     "translation": "跟随语言",
@@ -631,6 +641,11 @@
   "APcOSiy5Je": {
     "source": "Snooze Duration",
     "translation": "贪睡时长"
+  },
+  "AVh4O0dT1M": {
+    "source": "Alarm deleted.",
+    "translation": "闹钟已删除。",
+    "description": "Toast after an alarm was deleted"
   },
   "AYXyukWL5P": {
     "source": "Downloading",
@@ -705,6 +720,11 @@
     "source": "Failed to delete alarm!",
     "translation": "删除闹钟失败！"
   },
+  "Bqjjnk5PS7": {
+    "source": "Alarm saved.",
+    "translation": "闹钟已保存。",
+    "description": "Toast after a new or changed alarm was saved on the device"
+  },
   "Bt4GHVbIbC": {
     "source": "Edit {account}",
     "translation": "编辑“{account}”"
@@ -745,6 +765,11 @@
   "Cs6TWMDMUO": {
     "source": "WPA2 / WPA3",
     "translation": "WPA2 / WPA3"
+  },
+  "CxkIuAVF3W": {
+    "source": "Pick a sound",
+    "translation": "选择铃声",
+    "description": "Shown in the choice of an alarm’s sound while none is picked"
   },
   "D+SHFcLKps": {
     "source": "Scenes",
@@ -808,6 +833,11 @@
     "translation": "多个小组件并排",
     "description": "In the list of scenes: this scene shows several widgets in a grid"
   },
+  "EVJzQeQXbm": {
+    "source": "Snooze",
+    "translation": "贪睡",
+    "description": "Heading above whether and how an alarm can be snoozed, put off for a few minutes"
+  },
   "EXPh3I0MA0": {
     "source": "Copy to clipboard",
     "translation": "复制到剪贴板",
@@ -863,6 +893,11 @@
     "translation": "停止播放铃声",
     "description": "Screen-reader name of the button previewing an alarm sound, while the sound plays"
   },
+  "FKORFRs6zy": {
+    "source": "Sound",
+    "translation": "铃声",
+    "description": "Screen-reader name of the choice of the sound an alarm rings with"
+  },
   "FPCWI7tyMk": {
     "source": "Full screen: the widget fills the screen",
     "translation": "全屏：小组件占满整个屏幕",
@@ -892,10 +927,25 @@
     "translation": "数值“{correctedValue}”已调整为最接近的允许值。",
     "description": "Alert under a slider's number field after it moved a typed value into its range; correctedValue is the value typed, such as 150"
   },
+  "FrBFJduD4u": {
+    "source": "Time",
+    "translation": "时间",
+    "description": "Label of the time an alarm rings at"
+  },
+  "FtDD2r9qd3": {
+    "source": "Optional",
+    "translation": "可选",
+    "description": "Placeholder in the empty field for an alarm’s name, which may stay empty"
+  },
   "FuIvFnNdCp": {
     "source": "It comes off every scene that shows it and is deleted from the Deck.",
     "translation": "它将从所有显示它的场景中移除，并从 Deck 中删除。",
     "description": "Confirmation before removing a widget, after its title names the widget"
+  },
+  "FuTAghMI7M": {
+    "source": "Allow snoozing",
+    "translation": "允许贪睡",
+    "description": "Switch: a ringing alarm can be put off for a few minutes"
   },
   "FusirkyRx+": {
     "source": "Alarm at {time}",
@@ -1008,6 +1058,11 @@
     "source": "Alarm Name (optional)",
     "translation": "闹钟名称（可选）"
   },
+  "I+WcJK3NkS": {
+    "source": "This alarm no longer exists",
+    "translation": "此闹钟已不存在",
+    "description": "Notice on the page of an alarm that was deleted"
+  },
   "I3JhPSOAlX": {
     "source": "Network",
     "translation": "网络"
@@ -1031,6 +1086,11 @@
     "translation": "无法移动该场景。",
     "description": "Toast when the device refused to move a scene, a screen of widgets, in the order"
   },
+  "Ie/hdM904y": {
+    "source": "Sound",
+    "translation": "铃声",
+    "description": "Heading above the choice of the sound an alarm rings with"
+  },
   "IiY6pDuiyb": {
     "source": "This widget is not installed",
     "translation": "未安装此小组件",
@@ -1049,6 +1109,11 @@
     "source": "IPv4",
     "translation": "IPv4",
     "description": "Label of the device's IPv4 address in the network status list"
+  },
+  "J3ufRu9oEJ": {
+    "source": "Keep",
+    "translation": "保留",
+    "description": "Button keeping an alarm, declining to delete it"
   },
   "J4nUWFbJg2": {
     "source": "The scene could not be deleted.",
@@ -1223,6 +1288,11 @@
     "translation": "无法添加小组件。",
     "description": "Notice when the device refused to add a widget to a scene"
   },
+  "MSngbCe8B2": {
+    "source": "Snooze limit",
+    "translation": "贪睡次数上限",
+    "description": "Label of the choice of how many times an alarm can be snoozed"
+  },
   "MbbKwsYmId": {
     "source": "Scenes",
     "translation": "场景",
@@ -1326,6 +1396,11 @@
   "OOIqa+VSgl": {
     "source": "Wi-Fi scan: Unknown error!",
     "translation": "Wi-Fi 扫描：未知错误！"
+  },
+  "OOT7nfF6TT": {
+    "source": "Delete the alarm at {time}?",
+    "translation": "删除 {time} 的闹钟？",
+    "description": "Title of the confirmation before deleting an alarm; time is its time, such as 7:00 AM or 07:00"
   },
   "OUIFSP71gj": {
     "source": "Automatic Updates",
@@ -1599,6 +1674,11 @@
     "source": "Unit system changed",
     "translation": "单位制已更改"
   },
+  "UPddD74TAO": {
+    "source": "Label",
+    "translation": "标签",
+    "description": "Heading above an alarm’s optional name of the owner’s choice"
+  },
   "US+AafvTJd": {
     "source": "Must be at most {max}",
     "translation": "不能大于 {max}",
@@ -1689,6 +1769,11 @@
     "source": "Failed to load initial values!",
     "translation": "加载初始值失败！"
   },
+  "XWUi5SECKj": {
+    "source": "Delete alarm",
+    "translation": "删除闹钟",
+    "description": "Button deleting an alarm, after a confirmation"
+  },
   "XWtuNLclfP": {
     "source": "Duplicate scene",
     "translation": "复制场景",
@@ -1776,6 +1861,11 @@
     "translation": "添加小组件",
     "description": "Title of the page adding a widget to a free space on a scene, a screen of widgets"
   },
+  "ZpdNl1mcLK": {
+    "source": "Label",
+    "translation": "标签",
+    "description": "Screen-reader name of the field for an alarm’s optional name"
+  },
   "ZsBpx/GnAD": {
     "source": "Skip to main content",
     "translation": "跳到主要内容",
@@ -1810,6 +1900,11 @@
     "source": "Add New Alarm",
     "translation": "添加新闹钟"
   },
+  "aqXhTQcpOY": {
+    "source": "The alarm could not be loaded",
+    "translation": "无法加载闹钟",
+    "description": "Notice in place of an alarm’s settings when the device did not answer"
+  },
   "azMsfMtNvt": {
     "source": "Monday",
     "translation": "星期一"
@@ -1831,6 +1926,11 @@
     "source": "Failed to load the network configuration!",
     "translation": "加载网络配置失败！",
     "description": "Network page error when its settings cannot be read, such as with the device unreachable"
+  },
+  "bR+ASALbIN": {
+    "source": "When",
+    "translation": "时间",
+    "description": "Heading above an alarm’s time and the days it repeats on"
   },
   "bSMZ/S/9HI": {
     "source": "The scene is deleted.",
@@ -2138,9 +2238,19 @@
     "source": "Failed to save the sound volume in night mode!",
     "translation": "保存夜间模式音量失败！"
   },
+  "hlsrjNh18Y": {
+    "source": "Snooze length",
+    "translation": "贪睡时长",
+    "description": "Label of the choice of how long one snooze puts an alarm off"
+  },
   "ho+kbzcz/c": {
     "source": "<b>Note</b>: Check your device screen to see live preview",
     "translation": "<b>注意</b>：请查看设备屏幕以获取实时预览"
+  },
+  "hos7M1KlXX": {
+    "source": "With no day picked, the alarm rings once.",
+    "translation": "未选择任何一天时，闹钟只响一次。",
+    "description": "Hint under the days of the week an alarm repeats on"
   },
   "hvJuIcY71L": {
     "source": "Your browser hides the picture from this page. Allow this site to read canvas data, then add the picture again.",
@@ -2281,6 +2391,11 @@
   "kgDclasOl9": {
     "source": "Night Mode Saved",
     "translation": "夜间模式已保存"
+  },
+  "kh02zFm20N": {
+    "source": "Repeat on",
+    "translation": "重复",
+    "description": "Label of the days of the week an alarm rings on, each a button turned on or off"
   },
   "kjt6fn4iWd": {
     "source": "Never",
@@ -2568,6 +2683,11 @@
     "source": "Warning: This will delete all your custom configurations and display widgets.",
     "translation": "警告：这将删除您的所有自定义配置和显示小组件。"
   },
+  "q6Vkb3UW7S": {
+    "source": "See all alarms",
+    "translation": "查看所有闹钟",
+    "description": "Link under the notice that an alarm no longer exists, to the list of alarms"
+  },
   "qAhUUOIWbF": {
     "source": "Thursday",
     "translation": "星期四"
@@ -2610,6 +2730,11 @@
   "r/nIyIvLvj": {
     "source": "removed",
     "translation": "已移除"
+  },
+  "r3BhqHsrUC": {
+    "source": "Delete",
+    "translation": "删除",
+    "description": "Button confirming that an alarm is deleted"
   },
   "rCZGMBufoH": {
     "source": "Select snooze duration…",
@@ -2747,6 +2872,11 @@
     "source": "Log out",
     "translation": "退出登录",
     "description": "Button below the settings sections ending the web session"
+  },
+  "tLRnURMdKi": {
+    "source": "The alarm could not be saved.",
+    "translation": "无法保存闹钟。",
+    "description": "Notice when the device refused a new or changed alarm, or did not answer"
   },
   "tTm3SyMJyP": {
     "source": "Confirm Changes",
@@ -3013,6 +3143,11 @@
   "xn0iThoKdA": {
     "source": "12-hour",
     "translation": "12 小时制"
+  },
+  "xvd/SVQ4RJ": {
+    "source": "The sound could not be played.",
+    "translation": "无法播放铃声。",
+    "description": "Toast when the device did not play the alarm sound picked to hear it"
   },
   "xzSwWXzv/8": {
     "source": "Sound Volume",

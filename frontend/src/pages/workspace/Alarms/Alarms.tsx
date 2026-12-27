@@ -19,15 +19,11 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import { Component, useEffect, type ReactElement } from 'react';
+import { Component, type ReactElement } from 'react';
 import { debounce } from 'es-toolkit';
 import { useIntl, type IntlShape, FormattedMessage } from 'react-intl';
-import { useNavigate } from 'react-router';
 
-import { URLS } from '@/constants';
 import { store, useStore } from '@/store';
-import type { Capabilities } from '@/lib/system';
-import { alarmsAvailable } from '@/lib/capabilities';
 import { getID } from '@/lib/form';
 import { setState } from '@/lib/react';
 import { toast } from '@/lib/toast';
@@ -41,6 +37,7 @@ import AppContext, { type AppContextType } from '@/context';
 import { Add as IconAdd } from '@carbon/react/icons';
 import { ALARM_FORM_FIELDS, AlarmsTable, AlarmDialog } from './components';
 import { Button } from '@/components';
+import { AlarmsCapabilityGate } from '@/pages/alarms/gate';
 
 // Styles
 import css from './Alarms.scss';
@@ -546,25 +543,6 @@ export class View extends Component<Props, State> {
             </div>
         );
     }
-}
-
-export function alarmsRedirectTarget(caps: Capabilities): null | string {
-    return alarmsAvailable(caps) ? null : URLS.home;
-}
-
-export function AlarmsCapabilityGate(props: {
-    capabilities: Capabilities;
-    children: ReactElement;
-}): null | ReactElement {
-    const navigate = useNavigate();
-    const target = alarmsRedirectTarget(props.capabilities);
-
-    useEffect(() => {
-        if (target !== null) navigate(target, { replace: true });
-    }, [navigate, target]);
-
-    if (target !== null) return null;
-    return props.children;
 }
 
 export default function AlarmsPage() {
