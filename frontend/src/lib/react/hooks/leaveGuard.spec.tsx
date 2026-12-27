@@ -65,6 +65,18 @@ describe('useLeaveGuard', () => {
         expect(onLeave).not.toHaveBeenCalled();
     });
 
+    // Cancel on the page leaves it, so the dialog's way to stay must not read Cancel too.
+    test('asks with a way to keep editing', async () => {
+        const { confirm } = setup(false);
+        edit();
+
+        fireEvent.click(screen.getByRole('link', { name: 'Away' }));
+
+        await rstest.waitFor(() =>
+            expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ cancelLabel: 'Keep editing' })),
+        );
+    });
+
     test('staying keeps the page and asks again on the next try', async () => {
         const { confirm, onLeave, router } = setup(false);
         edit();

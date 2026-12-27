@@ -74,6 +74,32 @@ describe('Root confirmation', () => {
     });
 });
 
+function AskWithCancelLabel() {
+    const { confirm } = use(AppContext);
+    useEffect(() => {
+        void confirm({ title: 'Leave?', message: 'Changes go.', cancelLabel: 'Keep editing' });
+    }, [confirm]);
+    return null;
+}
+
+test('a confirmation names its way back when asked to', async () => {
+    store.setHardwareCapabilities(deckCapabilities());
+    render(
+        <RawIntlProvider value={pseudoIntl}>
+            <MemoryRouter>
+                <Routes>
+                    <Route element={<Root />}>
+                        <Route path="*" element={<AskWithCancelLabel />} />
+                    </Route>
+                </Routes>
+            </MemoryRouter>
+        </RawIntlProvider>,
+    );
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: 'Keep editing' })).toBeTruthy();
+});
+
 type AnyService = Parameters<typeof mocks.service>[0];
 function registerMocks<S extends AnyService>(service: S, methods: Partial<ServiceMocks<S>>): void {
     mocks.service(service, methods as ServiceMocks<S>);

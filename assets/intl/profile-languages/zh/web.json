@@ -786,6 +786,11 @@
     "translation": "设置密码",
     "description": "Heading above the fields setting a web password on a Deck that has none"
   },
+  "EpN2XLl/sx": {
+    "source": "Keep editing",
+    "translation": "继续编辑",
+    "description": "Button of the unsaved-changes dialog that stays on the page with the changes"
+  },
   "Es2e4wa3xD": {
     "source": "The Deck joined {ssid}.",
     "translation": "Deck 已加入 {ssid}。",

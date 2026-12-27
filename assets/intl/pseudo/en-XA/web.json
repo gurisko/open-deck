@@ -786,6 +786,11 @@
     "translation": "[Şḗḗŧ ȧȧ ƥȧȧşşẇǿǿřḓ]",
     "description": "Heading above the fields setting a web password on a Deck that has none"
   },
+  "EpN2XLl/sx": {
+    "source": "Keep editing",
+    "translation": "[Ķḗḗḗḗƥ ḗḗḓīŧīƞɠ]",
+    "description": "Button of the unsaved-changes dialog that stays on the page with the changes"
+  },
   "Es2e4wa3xD": {
     "source": "The Deck joined {ssid}.",
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ ĵǿǿīƞḗḗḓ {ssid}.]",

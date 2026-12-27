@@ -25,8 +25,9 @@ export interface ConfirmationDescriptor {
     title?: string;
     message: NonNullable<ReactNode>;
 
-    // The other button always reads Cancel, so every confirmation backs out the same way.
     confirmLabel?: string;
+    // Cancel by default, so every action backs out the same way; a dialog whose page has its own Cancel says otherwise.
+    cancelLabel?: string;
 
     size?: 'xs' | 'sm' | 'lg';
     danger?: boolean;
