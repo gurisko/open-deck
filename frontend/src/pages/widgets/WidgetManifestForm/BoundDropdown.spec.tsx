@@ -21,7 +21,7 @@
 import { afterEach, describe, expect, test } from '@rstest/core';
 import { cleanup, render } from '@testing-library/react/pure';
 import { IntlProvider } from 'react-intl';
-import { BoundDropdown } from './shared';
+import { BoundDropdown } from './WidgetManifestForm';
 
 afterEach(cleanup);
 

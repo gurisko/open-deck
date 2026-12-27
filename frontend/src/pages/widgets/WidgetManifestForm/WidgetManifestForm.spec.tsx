@@ -31,9 +31,42 @@ import { uploads } from '@/lib/uploads';
 
 import type { FormifiedValue, ParamsFormErrors } from '@/lib/display';
 import { paramDef } from '@/lib/display/test-helpers';
-import { FormWidgetManifest } from './FormWidgetManifest';
+import {
+    settingsBlocked,
+    useFormUploads,
+    WidgetManifestForm,
+    type WidgetManifestFormProps,
+} from './WidgetManifestForm';
 
 beforeEach(cleanup);
+
+type ManifestProps = WidgetManifestFormProps & { manifest: pb.WidgetManifest };
+
+/** The form with a Done button blocked as a settings page blocks its Save. */
+function Editing(props: ManifestProps) {
+    const uploading = useFormUploads(props.manifest, props.params);
+    const blocked = settingsBlocked(props.manifest, props.errors, props.accounts, props.credentialBindings ?? {});
+    return (
+        <>
+            <WidgetManifestForm {...props} />
+            <button type="button" disabled={blocked || uploading} children="Done" />
+        </>
+    );
+}
+
+/** The settings page opening and closing, which mounts the form afresh each time. */
+function FormOnPage({
+    isOpen,
+    onSave,
+    onCancel,
+    ...props
+}: ManifestProps & {
+    isOpen: boolean;
+    onSave(): void;
+    onCancel(): void;
+}) {
+    return isOpen ? <Editing {...props} /> : null;
+}
 
 const wrapped = (ui: ReactElement) => <IntlContext.Provider value={fakeIntlProp} children={withRouter(ui)} />;
 
@@ -44,7 +77,7 @@ const render = (ui: ReactElement) => {
     return { ...result, rerender: (next: ReactElement) => result.rerender(wrapped(next)) };
 };
 
-describe('FormWidgetManifest', () => {
+describe('WidgetManifestForm', () => {
     const manifest = pb.create(pb.WidgetManifestSchema, {
         uid: 'w',
         name: 'W',
@@ -54,7 +87,7 @@ describe('FormWidgetManifest', () => {
 
     test('renders per-field error from errors.fields[key]', () => {
         const { getByText } = render(
-            <FormWidgetManifest
+            <FormOnPage
                 isOpen
                 onSave={() => {}}
                 onCancel={() => {}}
@@ -71,7 +104,7 @@ describe('FormWidgetManifest', () => {
 
     test('a field refused for two reasons shows both', () => {
         render(
-            <FormWidgetManifest
+            <FormOnPage
                 isOpen
                 onSave={() => {}}
                 onCancel={() => {}}
@@ -90,7 +123,7 @@ describe('FormWidgetManifest', () => {
 
     test('beside a field error, shows what no field can and leaves the status to the fields', () => {
         const { queryByText } = render(
-            <FormWidgetManifest
+            <FormOnPage
                 isOpen
                 onSave={() => {}}
                 onCancel={() => {}}
@@ -114,7 +147,7 @@ describe('FormWidgetManifest', () => {
 
     test('Done waits on what the form can fix, not on what no field shows', () => {
         const props = (errors: ParamsFormErrors) => (
-            <FormWidgetManifest
+            <FormOnPage
                 isOpen
                 onSave={() => {}}
                 onCancel={() => {}}
@@ -137,7 +170,7 @@ describe('FormWidgetManifest', () => {
     test('onParamChange propagates numeric input as a string', () => {
         let captured: [string, FormifiedValue] | null = null;
         render(
-            <FormWidgetManifest
+            <FormOnPage
                 isOpen
                 onSave={() => {}}
                 onCancel={() => {}}
@@ -159,7 +192,7 @@ describe('FormWidgetManifest', () => {
     });
 });
 
-describe('FormWidgetManifest credential slots', () => {
+describe('WidgetManifestForm credential slots', () => {
     const slotManifest = (required: boolean) =>
         pb.create(pb.WidgetManifestSchema, {
             uid: 'w',
@@ -209,7 +242,7 @@ describe('FormWidgetManifest credential slots', () => {
         onChange?(slotKey: string, accountId: string): void;
     }) =>
         render(
-            <FormWidgetManifest
+            <FormOnPage
                 isOpen
                 onSave={() => {}}
                 onCancel={() => {}}
@@ -264,7 +297,7 @@ describe('FormWidgetManifest credential slots', () => {
 
     test('the shown selection follows a changed binding', () => {
         const props = (bindings: Record<string, string>) => (
-            <FormWidgetManifest
+            <FormOnPage
                 isOpen
                 onSave={() => {}}
                 onCancel={() => {}}
@@ -455,7 +488,7 @@ describe('FormWidgetManifest credential slots', () => {
             ],
         });
         const { queryAllByText } = render(
-            <FormWidgetManifest
+            <FormOnPage
                 isOpen
                 onSave={() => {}}
                 onCancel={() => {}}
@@ -476,7 +509,7 @@ describe('FormWidgetManifest credential slots', () => {
     });
 });
 
-describe('FormWidgetManifest with a picture', () => {
+describe('WidgetManifestForm with a picture', () => {
     const manifest = pb.create(pb.WidgetManifestSchema, {
         uid: 'w',
         name: 'W',
@@ -487,7 +520,7 @@ describe('FormWidgetManifest with a picture', () => {
     const settled = () => act(() => new Promise(resolve => setTimeout(resolve, 0)));
     const done = () => screen.getByText('Done').closest('button');
     const dialog = (photo: string, isOpen = true) => (
-        <FormWidgetManifest
+        <FormOnPage
             isOpen={isOpen}
             onSave={() => {}}
             onCancel={() => {}}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { escape } from 'es-toolkit';
 import invariant from 'invariant';
 import { useIntl } from 'react-intl';
@@ -9,11 +9,8 @@ import { URLS } from '@/constants';
 import { useLeaveGuard, useLoad } from '@/lib/react/hooks';
 import { sceneLabel, sceneWidgets, widgetCell } from '@/lib/scenes';
 import { toast } from '@/lib/toast';
-import { uploads, useUploadsVersion } from '@/lib/uploads';
-import { ownValue } from '@/lib/ts';
 import * as pb from '@/proto';
-import * as fn from '@/lib/display';
-import { WidgetManifestForm } from '@/pages/workspace/Display/components/FormWidgetManifest';
+import { settingsBlocked, useFormUploads, WidgetManifestForm } from './WidgetManifestForm/WidgetManifestForm';
 import { useScenePreview } from '../scenes/preview';
 import { usePageTitles } from '../titles';
 import { useWidgetSettings } from './widgetSettings';
@@ -240,27 +237,6 @@ function NotInstalled({ listing, onInstalled }: { listing?: pb.InstallableWidget
     );
 }
 
-/** A form's pictures: the uploads it waits on, kept from being dropped while it shows them. */
-function useFormUploads(manifest: pb.WidgetManifest, params: fn.FormifiedParams): boolean {
-    useUploadsVersion();
-    useEffect(() => {
-        uploads.forgetRefusals();
-        // A picture still being read as the page closes would upload for a form no one saves.
-        return () => uploads.abortAll();
-    }, []);
-    const named = fn.fileHashes(manifest, params).join(' ');
-    useEffect(() => {
-        const releases = named
-            .split(' ')
-            .filter(Boolean)
-            .map(hash => uploads.want(hash));
-        return () => {
-            for (const release of releases) release();
-        };
-    }, [named]);
-    return fn.uploadsPending(manifest, params);
-}
-
 function Editor({ instance, parent }: { instance: Ready; parent: { to: string; title: string } }) {
     const { formatMessage } = useIntl();
     const navigate = useNavigate();
@@ -305,11 +281,7 @@ function Editor({ instance, parent }: { instance: Ready; parent: { to: string; t
         );
     };
 
-    // A binding that fits no account would only earn a refusal from the device.
-    const misbound =
-        !!accounts &&
-        manifest.credentials.some(slot => fn.isMisbound(slot, accounts, ownValue(settings.bindings, slot.key) ?? ''));
-    const blocked = fn.hasFieldErrors(form.errors, manifest) || misbound || uploading;
+    const blocked = settingsBlocked(manifest, form.errors, accounts, settings.bindings) || uploading;
 
     return (
         <Page title={instance.name} subtitle={placementSubtitle()} parent={parent} narrow>

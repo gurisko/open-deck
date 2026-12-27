@@ -1,3 +1,4 @@
+// Copyright (C) 2025  Braiins Systems s.r.o.
 // Copyright (C) 2026  Braiins Forge s.r.o.
 //
 // This program is free software: you can redistribute it and/or modify
@@ -18,34 +19,31 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import * as pb from '@/proto';
-import { URLS } from '@/constants';
-import { Form } from '@/lib/form';
-import { ownValue } from '@/lib/ts';
-import { getID } from '../const';
-import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from '@/lib/display';
-import { fileHashes, formNotices, hasFieldErrors, isMisbound, itemErrorsOf, uploadsPending } from '@/lib/display';
-import { uploads, useUploadsVersion } from '@/lib/uploads';
+import { Calendar as IconCalendar, Screen as IconScreen } from '@carbon/react/icons';
 
-import { ParamField } from '@/components/ParamField';
-import { BoundDropdown, CheckYourScreenForPreview, WidgetSizeSelector } from '../shared';
 import {
     AccountIcon,
     Date,
-    ModalCustom,
-    Button,
+    Dropdown,
     InlineNotification,
     InlineNotificationsGroup,
     Link,
     Markdown,
 } from '@/components';
-import { Calendar as IconCalendar } from '@carbon/react/icons';
-import { WidgetName } from '../WidgetName';
-import css from '../shared.scss';
+import { ParamField } from '@/components/ParamField';
+import { URLS } from '@/constants';
+import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from '@/lib/display';
+import { fileHashes, formNotices, hasFieldErrors, isMisbound, itemErrorsOf, uploadsPending } from '@/lib/display';
+import { Form, getID, type iField } from '@/lib/form';
+import { ownValue } from '@/lib/ts';
+import { uploads, useUploadsVersion } from '@/lib/uploads';
+import * as pb from '@/proto';
 
-const $ = getID('manifest-form').get;
+import css from './WidgetManifestForm.scss';
+
+const $ = getID('display').at('comp').at('manifest-form').get;
 
 export interface WidgetManifestFormProps {
     manifest: null | pb.WidgetManifest;
@@ -54,21 +52,12 @@ export interface WidgetManifestFormProps {
     onParamChange(key: string, value: FormifiedValue): void;
 
     timezones: pb.Timezone[];
-    size?: pb.WidgetSize;
-    sizeOptions?: Array<Exclude<pb.WidgetSize, pb.WidgetSize.UNSPECIFIED>>;
-    onSizeChange?(size: pb.WidgetSize): void;
 
     /** `null` until loaded, which is not the same as there being none. */
     accounts: null | pb.Account[];
     credentialTypes?: pb.CredentialTypeLookup;
     credentialBindings?: Record<string, string>;
     onCredentialBindingChange?(slotKey: string, accountId: string): void;
-}
-
-export interface FormWidgetManifestProps extends WidgetManifestFormProps {
-    isOpen: boolean;
-    onSave(): void;
-    onCancel(): void;
 }
 
 // The dropdown drops a null selection, so "no account" has to be a real item.
@@ -218,9 +207,6 @@ export function WidgetManifestForm(props: WidgetManifestFormProps) {
         errors,
         onParamChange,
         timezones,
-        size,
-        sizeOptions,
-        onSizeChange,
         accounts,
         credentialTypes = new Map(),
         credentialBindings = {},
@@ -229,17 +215,12 @@ export function WidgetManifestForm(props: WidgetManifestFormProps) {
 
     if (!manifest) return null;
 
-    const showSizeSelector = !!sizeOptions && sizeOptions.length > 0 && !!onSizeChange && size != null;
     const fieldErrors = errors?.fields ?? {};
     const notices = formNotices(errors, manifest);
 
     return (
         <Form className={css.form}>
             {manifest.configHelp ? <Markdown source={manifest.configHelp} className={css.configHelp} /> : null}
-
-            {showSizeSelector ? (
-                <WidgetSizeSelector field={{ value: size, options: sizeOptions, onChange: onSizeChange }} />
-            ) : null}
 
             {onCredentialBindingChange
                 ? manifest.credentials.map((slot, i) => (
@@ -276,30 +257,109 @@ export function WidgetManifestForm(props: WidgetManifestFormProps) {
     );
 }
 
-export function FormWidgetManifest(props: FormWidgetManifestProps) {
-    const { isOpen, onSave, onCancel, ...formProps } = props;
-    const { manifest, errors, accounts, credentialBindings = {}, onCredentialBindingChange } = formProps;
-    const { formatMessage } = useIntl();
+export interface BoundDropdownProps<T> extends iField<T> {
+    id: string;
+    labelText: string;
+    placeholderText: string;
+    decorator?: ReactNode;
+    helperText?: ReactNode;
 
-    // The modal stays mounted to animate, so without a fresh key per open
-    // one session's field state (a list's last drag announcement) leaks into the next.
-    const [opens, setOpens] = useState(0);
-    const [wasOpen, setWasOpen] = useState(isOpen);
-    if (isOpen !== wasOpen) {
-        setWasOpen(isOpen);
-        if (isOpen) setOpens(n => n + 1);
-    }
+    items: T[];
+    itemToString(item: null | T): string;
+    itemToElement?(item: T): NonNullable<ReactNode>;
+}
+export function BoundDropdown<T>(props: BoundDropdownProps<T>) {
+    const {
+        id,
 
-    // Read on every change of an upload, since the button judges the store, not the props.
+        // Labels
+        labelText,
+        placeholderText,
+        helperText,
+        decorator,
+
+        // Value
+        value,
+        items,
+        onChange,
+        itemToString,
+        itemToElement,
+
+        // State
+        disabled,
+        error,
+    } = props;
+
+    return (
+        <Dropdown<T>
+            size="lg"
+            id={id}
+            autoAlign
+            // className={css.dropdown}
+            onChange={x => {
+                const v = x.selectedItem;
+                if (v != null) onChange?.(v);
+            }}
+            itemToString={itemToString}
+            itemToElement={itemToElement}
+            renderSelectedItem={itemToElement}
+            items={items}
+            // `null`, not `undefined`: an undefined selectedItem goes uncontrolled
+            // and keeps the previous selection when the editor switches
+            // to a widget whose slot is unbound. Carbon's prop type omits null,
+            // but downshift defines it as the controlled empty selection.
+            selectedItem={(value ?? null) as T | undefined}
+            titleText={labelText}
+            label={placeholderText}
+            decorator={decorator}
+            helperText={helperText}
+            invalid={!!error}
+            invalidText={error}
+            disabled={disabled}
+        />
+    );
+}
+
+export function CheckYourScreenForPreview() {
+    return (
+        <div className={css.note}>
+            <IconScreen size={16} />
+            <FormattedMessage
+                tagName="span"
+                defaultMessage="<b>Note</b>: Check your device screen to see live preview"
+                values={{ b: ch => <strong key="b">{ch}</strong> }}
+            />
+        </div>
+    );
+}
+
+/**
+ * Whether the form holds something the device would refuse: a field error, or a binding that fits no account.
+ * An unbound slot still saves, deliberately: the operator may configure the rest and go find the credentials.
+ */
+export function settingsBlocked(
+    manifest: pb.WidgetManifest,
+    errors: null | ParamsFormErrors,
+    accounts: null | pb.Account[],
+    bindings: Record<string, string>,
+): boolean {
+    const misbound =
+        !!accounts && manifest.credentials.some(slot => isMisbound(slot, accounts, ownValue(bindings, slot.key) ?? ''));
+    return hasFieldErrors(errors, manifest) || misbound;
+}
+
+/** A form's pictures: the uploads it waits on, kept from being dropped while it shows them. */
+export function useFormUploads(manifest: pb.WidgetManifest, params: FormifiedParams): boolean {
+    // Read on every change of an upload, since the answer judges the store, not the props.
     useUploadsVersion();
     useEffect(() => {
-        // A picture still being read as the dialog closes starts uploading after, for a form no one saves.
+        // A picture read as an earlier form closed would upload for settings no one saves.
         uploads.abortAll();
-        if (isOpen) uploads.forgetRefusals();
-    }, [isOpen]);
-    const named = manifest ? fileHashes(manifest, formProps.params).join(' ') : '';
+        uploads.forgetRefusals();
+        return () => uploads.abortAll();
+    }, []);
+    const named = fileHashes(manifest, params).join(' ');
     useEffect(() => {
-        if (!isOpen) return;
         const releases = named
             .split(' ')
             .filter(Boolean)
@@ -307,40 +367,6 @@ export function FormWidgetManifest(props: FormWidgetManifestProps) {
         return () => {
             for (const release of releases) release();
         };
-    }, [isOpen, named]);
-
-    if (!manifest) return null;
-
-    // An unbound slot still saves, deliberately — the operator may configure the rest
-    // and go find the credentials.
-    // A binding that fits no account is wrong rather than incomplete;
-    // the server refuses it, so offering the click only earns a toast after the fact.
-    const misbound =
-        !!onCredentialBindingChange &&
-        !!accounts &&
-        manifest.credentials.some(slot => isMisbound(slot, accounts, ownValue(credentialBindings, slot.key) ?? ''));
-    const uploading = uploadsPending(manifest, formProps.params);
-
-    return (
-        <ModalCustom
-            id={$('dialog')}
-            className={css.modal}
-            selectorPrimaryFocus="form input,button"
-            size="sm"
-            open={isOpen}
-            title={<WidgetName name={manifest.name} subname={manifest.subname} />}
-            label={formatMessage({ defaultMessage: 'Configure Widget' })}
-            onClose={onCancel}
-            children={<WidgetManifestForm key={opens} {...formProps} />}
-            footer={
-                <Button
-                    id={$('done')}
-                    kind="primary"
-                    children={formatMessage({ defaultMessage: 'Done' })}
-                    onClick={onSave}
-                    disabled={hasFieldErrors(errors, manifest) || misbound || uploading}
-                />
-            }
-        />
-    );
+    }, [named]);
+    return uploadsPending(manifest, params);
 }

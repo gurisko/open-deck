@@ -47,10 +47,6 @@
     "source": "Restarting…",
     "translation": "[Řḗḗşŧȧȧřŧīƞɠ…]"
   },
-  "/06iwcQHPz": {
-    "source": "Large",
-    "translation": "[Ŀȧȧřɠḗḗ]"
-  },
   "/0AXxSDrrR": {
     "source": "Drag and Drop your File Here",
     "translation": "[Ḓřȧȧɠ ȧȧƞḓ Ḓřǿǿƥ ẏǿǿŭŭř Ƒīŀḗḗ Ħḗḗřḗḗ]"
@@ -673,10 +669,6 @@
     "source": "Forever",
     "translation": "[Ƒǿǿřḗḗṽḗḗř]"
   },
-  "BPnT3TVya+": {
-    "source": "Small",
-    "translation": "[Şḿȧȧŀŀ]"
-  },
   "BRdveaWxa+": {
     "source": "{item} is outside the list.",
     "translation": "[{item} īş ǿǿŭŭŧşīḓḗḗ ŧħḗḗ ŀīşŧ.]"
@@ -918,10 +910,6 @@
     "source": "Weekdays",
     "translation": "[Ẇḗḗḗḗķḓȧȧẏş]"
   },
-  "GYoIyTRzA5": {
-    "source": "Configure Widget",
-    "translation": "[Ƈǿǿƞƒīɠŭŭřḗḗ Ẇīḓɠḗḗŧ]"
-  },
   "GZzbTxAnln": {
     "source": "Cycle through the scenes",
     "translation": "[Ƈẏƈŀḗḗ ŧħřǿǿŭŭɠħ ŧħḗḗ şƈḗḗƞḗḗş]",
@@ -1060,10 +1048,6 @@
     "source": "{selected, plural, =1 {{selected} item} other {{selected} items}} selected",
     "translation": "[{selected, plural, =1 {{selected} īŧḗḗḿ} other {{selected} īŧḗḗḿş}} şḗḗŀḗḗƈŧḗḗḓ]"
   },
-  "JXdbo8Vnlw": {
-    "source": "Done",
-    "translation": "[Ḓǿǿƞḗḗ]"
-  },
   "JZWV7ay0yw": {
     "source": "The widgets could not be loaded",
     "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
@@ -1111,10 +1095,6 @@
     "source": "Settings on {scene}",
     "translation": "[Şḗḗŧŧīƞɠş ǿǿƞ {scene}]",
     "description": "Link to the settings a widget has on one scene; scene names it by its widgets, like “Clock · Weather”"
-  },
-  "KFgd4bAFhh": {
-    "source": "This widget has no parameters to configure",
-    "translation": "[Ŧħīş ẇīḓɠḗḗŧ ħȧȧş ƞǿǿ ƥȧȧřȧȧḿḗḗŧḗḗřş ŧǿǿ ƈǿǿƞƒīɠŭŭřḗḗ]"
   },
   "KS6WuePUU0": {
     "source": "LED notifications in night mode enabled",
@@ -2496,10 +2476,6 @@
   "ovDuWcoNAA": {
     "source": "5 snoozes",
     "translation": "[5 şƞǿǿǿǿẑḗḗş]"
-  },
-  "ovJ26CKo4Q": {
-    "source": "Medium",
-    "translation": "[Ḿḗḗḓīŭŭḿ]"
   },
   "p6bHsvhC0J": {
     "source": "Remove from scene",

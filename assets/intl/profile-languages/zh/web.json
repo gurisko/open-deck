@@ -47,10 +47,6 @@
     "source": "Restarting…",
     "translation": "正在重启…"
   },
-  "/06iwcQHPz": {
-    "source": "Large",
-    "translation": "大"
-  },
   "/0AXxSDrrR": {
     "source": "Drag and Drop your File Here",
     "translation": "将文件拖放到此处"
@@ -673,10 +669,6 @@
     "source": "Forever",
     "translation": "永久"
   },
-  "BPnT3TVya+": {
-    "source": "Small",
-    "translation": "小"
-  },
   "BRdveaWxa+": {
     "source": "{item} is outside the list.",
     "translation": "{item} 不在列表内。"
@@ -918,10 +910,6 @@
     "source": "Weekdays",
     "translation": "工作日"
   },
-  "GYoIyTRzA5": {
-    "source": "Configure Widget",
-    "translation": "配置小组件"
-  },
   "GZzbTxAnln": {
     "source": "Cycle through the scenes",
     "translation": "轮流显示各个场景",
@@ -1060,10 +1048,6 @@
     "source": "{selected, plural, =1 {{selected} item} other {{selected} items}} selected",
     "translation": "已选择 {selected, plural, =1 {{selected} 项} other {{selected} 项}}"
   },
-  "JXdbo8Vnlw": {
-    "source": "Done",
-    "translation": "完成"
-  },
   "JZWV7ay0yw": {
     "source": "The widgets could not be loaded",
     "translation": "无法加载小组件",
@@ -1111,10 +1095,6 @@
     "source": "Settings on {scene}",
     "translation": "{scene} 上的设置",
     "description": "Link to the settings a widget has on one scene; scene names it by its widgets, like “Clock · Weather”"
-  },
-  "KFgd4bAFhh": {
-    "source": "This widget has no parameters to configure",
-    "translation": "此小组件没有可配置的参数"
   },
   "KS6WuePUU0": {
     "source": "LED notifications in night mode enabled",
@@ -2496,10 +2476,6 @@
   "ovDuWcoNAA": {
     "source": "5 snoozes",
     "translation": "贪睡 5 次"
-  },
-  "ovJ26CKo4Q": {
-    "source": "Medium",
-    "translation": "中"
   },
   "p6bHsvhC0J": {
     "source": "Remove from scene",
