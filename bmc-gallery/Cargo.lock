@@ -856,6 +856,7 @@ dependencies = [
  "gallery-build",
  "rodio",
  "serde",
+ "setup-card",
  "taffy",
  "tracing",
  "tracing-subscriber",
@@ -939,19 +940,6 @@ dependencies = [
  "serde",
  "yoke",
  "zerovec",
-]
-
-[[package]]
-name = "bmc-ipc"
-version = "0.1.0"
-dependencies = [
- "bmc-shared-time",
- "bmc-shared-utils",
- "bytes",
- "serde",
- "serde_json",
- "thiserror 1.0.69",
- "tokio-util",
 ]
 
 [[package]]
@@ -1259,16 +1247,13 @@ name = "bmc-widget"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "bmc-ipc",
  "bmc-widget-protocol",
  "drm-fourcc",
- "gbm",
  "glow 0.16.0",
  "libc",
  "rustix 0.38.44",
  "serde_json",
  "smithay",
- "thiserror 1.0.69",
  "tracing",
  "wayland-backend",
  "wayland-client",
@@ -6712,6 +6697,14 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.9",
+]
+
+[[package]]
+name = "setup-card"
+version = "0.1.0"
+dependencies = [
+ "bmc-forge-ui",
+ "bmc-wasm-sdk",
 ]
 
 [[package]]

@@ -142,6 +142,8 @@ fn round_viewport_support_is_limited_to_the_expected_widgets() {
         round_paths,
         [
             "widgets-wasm/clock/manifest.json",
+            // It stands in for any widget, the clock on a round face among them.
+            "widgets-wasm/setup-card/manifest.json",
             // Last because a `PathBuf` sort compares components,
             // and `widgets-wasm` is a prefix of `widgets-wasm-examples`.
             // The SDK's demo widget keeps a round layout as the example

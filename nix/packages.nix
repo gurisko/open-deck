@@ -95,13 +95,22 @@ let
     };
 
   shippableCatalog = lib.filterAttrs (_: w: w.isShippable) wasmWidgetCatalog;
+  # Built into core, at `lib/bmc-system-widgets/<name>`: bmc-openwrt's `--system-widgets-path`.
+  systemWidgets = lib.mapAttrsToList
+    (name: entry: mkWasmWidget {
+      inherit name thin;
+      wrapperMode = "profile";
+      wasmDir = wasmWidgets.${name};
+      inherit (entry) wasmFile manifest;
+    })
+    (lib.filterAttrs (_: w: w.isCore) wasmWidgetCatalog);
   wasmWidgetPackages = lib.mapAttrs'
     (name: entry: lib.nameValuePair "widget-${name}" (mkWasmWidgetEntry name entry))
     shippableCatalog;
 in
 wasmWidgetPackages // {
   core = armv7Pkgs.callPackage ./pkgs/core {
-    inherit bmc armv7Pkgs deps profile openwrtFeatures wasmLauncher bmcVersion;
+    inherit bmc armv7Pkgs deps profile openwrtFeatures wasmLauncher bmcVersion systemWidgets;
     wasmHost = host;
   };
   bos-avahi = import ./pkgs/bos-avahi { inherit bmc armv7Pkgs; };

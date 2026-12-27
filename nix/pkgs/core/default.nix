@@ -23,7 +23,7 @@
 # `profile` and `openwrtFeatures` are supplied by the caller so a debug build
 # can flip on the compositor's `profiling` feature (ii-stopwatch timing + the
 # mesh::profile observability channel) without forking this file.
-{ bmc, armv7Pkgs, deps, profile, wasmLauncher, wasmHost, openwrtFeatures ? [ ], bmcVersion ? null }:
+{ bmc, armv7Pkgs, deps, profile, wasmLauncher, wasmHost, systemWidgets ? [ ], openwrtFeatures ? [ ], bmcVersion ? null }:
 assert armv7Pkgs.lib.assertMsg
   (bmcVersion == null || builtins.match "[[:space:]]*" bmcVersion == null)
   "core: bmcVersion must not be blank, an empty /etc/bmc_version reads as no version";
@@ -307,6 +307,10 @@ let
       chmod u+w $out/bin
       cp ${wasmLauncher}/bin/${wasmLauncher.launcherName} $out/bin/
       ln -s ${wasmHost}/bin/bmc-wasm-host $out/bin/
+      mkdir -p $out/lib/bmc-system-widgets
+      ${armv7Pkgs.lib.concatMapStrings (widget: ''
+        cp -r ${widget}/lib/bmc-widgets/${widget.name} $out/lib/bmc-system-widgets/
+      '') systemWidgets}
     '';
     copyFiles = [
       { src = ./files/profile; dest = "/root/.profile"; }
@@ -350,6 +354,10 @@ let
     test -x ${package}/bin/bmc-wasm-host
     test -L ${package}/bin/bmc-wasm-host
     test -f ${package}/special/copy/etc/bmc_system.json
+    ${armv7Pkgs.lib.concatMapStrings (widget: ''
+      test -f ${package}/lib/bmc-system-widgets/${widget.name}/manifest.json
+      test -x ${package}/lib/bmc-system-widgets/${widget.name}/bin/${widget.name}
+    '') systemWidgets}
     ${testBusybox}/bin/grep -F '["/run/current-profile/bin/bmc-wasm-host"]' ${package}/special/copy/etc/bmc_system.json
 
     for file in cldr.postcard units.postcard info.json flag.svg flag.bin LICENSE LICENSE-unicode cldr.markers web.json; do

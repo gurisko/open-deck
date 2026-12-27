@@ -125,6 +125,7 @@ bmc-system-overlay = { path = "../system-overlays/bmc-system-overlay", features 
 bmc-wasm-sdk = { path = "../bmc-wasm-runtime/sdk" }
 chrono = "0.4"
 clock = { path = "../widgets-wasm/clock" }
+setup-card = { path = "../widgets-wasm/setup-card" }
 weather = { path = "../widgets-wasm/weather" }
 
 # Keep in step with the root manifest; see it for why the fork exists.
@@ -161,6 +162,7 @@ ignored = [
     "bmc-platform",
     "bmc-system-overlay",
     "clock",
+    "setup-card",
     "weather",
 ]
 
