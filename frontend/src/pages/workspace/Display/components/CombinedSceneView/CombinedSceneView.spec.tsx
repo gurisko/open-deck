@@ -23,7 +23,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { IntlProvider } from 'react-intl';
 
 import * as pb from '@/proto';
-import * as fn from '../../fn';
+import * as fn from '@/lib/display';
 import { CombinedSceneView } from './CombinedSceneView';
 
 afterEach(cleanup);

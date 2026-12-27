@@ -21,12 +21,12 @@
 import { afterEach, describe, test, expect } from '@rstest/core';
 import { cleanup, fireEvent, render } from '@testing-library/react/pure';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { combinedEditorRedirectTarget, combinedSceneAvailable } from './fn';
+import { combinedEditorRedirectTarget, combinedSceneAvailable } from '@/lib/display';
 import { CombinedSceneMenuAction } from './DisplayList';
 import { CombinedEditorCapabilityGate } from './DisplayCombined';
 import { URLS } from '@/constants';
 import type { Capabilities } from '@/lib/system';
-import { deckCapabilities } from './capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 
 afterEach(cleanup);
 

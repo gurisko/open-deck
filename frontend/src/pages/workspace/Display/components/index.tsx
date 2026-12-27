@@ -21,7 +21,6 @@
 
 export * from './images';
 
-export * from './CapacityWarning';
 export * from './CombinedSceneView';
 export * from './FormSceneSelect';
 

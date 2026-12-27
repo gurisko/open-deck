@@ -24,7 +24,7 @@ import { action } from 'storybook/actions';
 import type { Meta } from '@storybook/react';
 
 import * as pb from '@/proto';
-import * as fn from '../../fn';
+import * as fn from '@/lib/display';
 import { CombinedSceneView as View, type CombinedSceneViewProps } from './CombinedSceneView';
 
 export default {

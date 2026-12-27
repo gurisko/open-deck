@@ -29,7 +29,7 @@ import Settings from './Settings';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import { store } from '@/store';
-import { deckCapabilities, deckSystemWire } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckCapabilities, deckSystemWire } from '@/lib/capabilities.fixture';
 import { Toaster, toast } from '@/lib/toast';
 import AppContext, { getAppContextDefault } from '@/context';
 import type { ServiceMocks } from '@/lib/proto';

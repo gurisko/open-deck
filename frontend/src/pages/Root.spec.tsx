@@ -30,7 +30,7 @@ import type { ServiceMocks } from '@/lib/proto';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import { store } from '@/store';
-import { deckCapabilities } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 import Root from './Root';
 
 rstest.mock('@/routes', () => ({ default: { navigate: rstest.fn() } }));

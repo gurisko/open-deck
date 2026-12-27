@@ -28,7 +28,7 @@ import { HelmetProvider } from '@dr.pogodin/react-helmet';
 import DisplayList from './DisplayList';
 import * as pb from '@/proto';
 import { store } from '@/store';
-import { deckCapabilities } from './capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 import { mocks } from '@/proto/transport';
 import { proto } from '@/mocks/proto';
 import type { ServiceMocks } from '@/lib/proto';
@@ -36,7 +36,7 @@ import { deferred } from '@/lib/async';
 import { FakeXhr, installFakeXhr } from '@/lib/fakeXhr';
 import { uploads } from '@/lib/uploads';
 import { Toaster, toast } from '@/lib/toast';
-import { badRequest, paramDef } from './fn/test-helpers';
+import { badRequest, paramDef } from '@/lib/display/test-helpers';
 
 // `mocks.service` wants every method typed; at runtime it only registers what we
 // pass. This lets us register a typed subset.

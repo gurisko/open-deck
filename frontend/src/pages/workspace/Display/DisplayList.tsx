@@ -25,8 +25,8 @@ import { type IntlShape, useIntl } from 'react-intl';
 import { type NavigateFunction, useNavigate } from 'react-router';
 
 // Libs
-import * as fn from './fn';
-import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from './fn';
+import * as fn from '@/lib/display';
+import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from '@/lib/display';
 import { getID } from './const';
 import { toast } from '@/lib/toast';
 import { serial } from '@/lib/async';
@@ -52,6 +52,7 @@ import {
     type CarbonIconType,
 } from '@carbon/react/icons';
 import * as Comp from './components';
+import { CapacityWarning } from '@/pages/scenes/CapacityWarning';
 
 // Styles
 import css from './DisplayList.scss';
@@ -1171,7 +1172,7 @@ class View extends Component<Props, State> {
                     {this.#headerRender()}
                 </header>
 
-                {runningWidgets ? <Comp.CapacityWarning className={css.capacityWarning} {...runningWidgets} /> : null}
+                {runningWidgets ? <CapacityWarning className={css.capacityWarning} {...runningWidgets} /> : null}
 
                 <div>
                     <Comp.SceneOverviewList

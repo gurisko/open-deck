@@ -24,7 +24,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { AlarmsCapabilityGate, alarmsRedirectTarget } from './Alarms';
 import { URLS } from '@/constants';
 import type { Capabilities } from '@/lib/system';
-import { deckCapabilities } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 
 afterEach(cleanup);
 

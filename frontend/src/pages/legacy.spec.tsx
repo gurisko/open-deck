@@ -7,7 +7,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 
 import { intlFor } from '@/lib/intl';
 import { store } from '@/store';
-import { deckCapabilities } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 import { LegacySettings } from './legacy';
 
 // Today's Settings page takes its tab once, when it mounts.

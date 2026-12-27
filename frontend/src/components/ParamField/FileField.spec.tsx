@@ -29,7 +29,7 @@ import { deferred } from '@/lib/async';
 import type { PreparedImage } from '@/lib/image';
 import { uploads } from '@/lib/uploads';
 import { store } from '@/store';
-import { deckCapabilities } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 import { ParamField } from './ParamField';
 import { type FieldValue, listItem } from './value';
 

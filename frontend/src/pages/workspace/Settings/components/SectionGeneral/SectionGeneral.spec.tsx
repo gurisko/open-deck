@@ -24,7 +24,7 @@ import { IntlProvider } from 'react-intl';
 
 import * as pb from '@/proto';
 import { store } from '@/store';
-import { deckSystemWire } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckSystemWire } from '@/lib/capabilities.fixture';
 import { SectionGeneral, type SectionGeneralProps } from './SectionGeneral';
 
 function field<T>(value: T) {

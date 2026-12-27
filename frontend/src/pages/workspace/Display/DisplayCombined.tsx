@@ -25,8 +25,8 @@ import { debounce, cloneDeep } from 'es-toolkit';
 import { useParams, useNavigate, type NavigateFunction } from 'react-router';
 
 // Libs
-import * as fn from './fn';
-import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from './fn';
+import * as fn from '@/lib/display';
+import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from '@/lib/display';
 import { getID } from './const';
 import { toast } from '@/lib/toast';
 import { delay, serial } from '@/lib/async';
@@ -42,6 +42,7 @@ import AppContext, { type AppContextType } from '@/context';
 
 // Components
 import * as Comp from './components';
+import { CapacityWarning } from '@/pages/scenes/CapacityWarning';
 import { ButtonGroup, Button } from '@/components';
 
 // Styles
@@ -910,9 +911,7 @@ class View extends Component<Props, State> {
                         ) : null}
                     </header>
 
-                    {runningWidgets ? (
-                        <Comp.CapacityWarning className={css.capacityWarning} {...runningWidgets} />
-                    ) : null}
+                    {runningWidgets ? <CapacityWarning className={css.capacityWarning} {...runningWidgets} /> : null}
 
                     <div className={css.main}>
                         <p

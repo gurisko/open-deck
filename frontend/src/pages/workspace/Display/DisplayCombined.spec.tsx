@@ -33,9 +33,9 @@ import { uploads } from '@/lib/uploads';
 import { Toaster } from '@/lib/toast';
 import * as pb from '@/proto';
 import { store } from '@/store';
-import { deckCapabilities } from './capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 import { mocks } from '@/proto/transport';
-import { badRequest, paramDef } from './fn/test-helpers';
+import { badRequest, paramDef } from '@/lib/display/test-helpers';
 
 type AnyService = Parameters<typeof mocks.service>[0];
 function registerMocks<S extends AnyService>(service: S, methods: Partial<ServiceMocks<S>>): void {

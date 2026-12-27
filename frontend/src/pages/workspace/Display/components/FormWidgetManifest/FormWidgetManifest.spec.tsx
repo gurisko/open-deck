@@ -29,8 +29,8 @@ import { withRouter } from '@/mocks/router';
 import { FakeXhr, installFakeXhr } from '@/lib/fakeXhr';
 import { uploads } from '@/lib/uploads';
 
-import type { FormifiedValue, ParamsFormErrors } from '../../fn';
-import { paramDef } from '../../fn/test-helpers';
+import type { FormifiedValue, ParamsFormErrors } from '@/lib/display';
+import { paramDef } from '@/lib/display/test-helpers';
 import { FormWidgetManifest } from './FormWidgetManifest';
 
 beforeEach(cleanup);

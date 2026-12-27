@@ -6,8 +6,8 @@ import { serial } from '@/lib/async';
 import { toast } from '@/lib/toast';
 import { uploads } from '@/lib/uploads';
 import * as pb from '@/proto';
-import * as fn from '@/pages/workspace/Display/fn';
-import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from '@/pages/workspace/Display/fn';
+import * as fn from '@/lib/display';
+import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from '@/lib/display';
 
 export interface WidgetSettingsSession {
     sceneId: string;

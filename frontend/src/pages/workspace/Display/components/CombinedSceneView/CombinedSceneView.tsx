@@ -25,7 +25,7 @@ import { mergeRefs } from '@/lib/react';
 
 // App
 import * as pb from '@/proto';
-import * as fn from '../../fn';
+import * as fn from '@/lib/display';
 import { getID } from '../const';
 
 // DnD

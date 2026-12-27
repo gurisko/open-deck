@@ -29,9 +29,9 @@ import type { CombinedSceneViewProps } from './components/CombinedSceneView/Comb
 import type { ServiceMocks } from '@/lib/proto';
 import * as pb from '@/proto';
 import { store } from '@/store';
-import { deckCapabilities } from './capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 import { mocks } from '@/proto/transport';
-import { paramDef } from './fn/test-helpers';
+import { paramDef } from '@/lib/display/test-helpers';
 
 const TARGET = pb.create(pb.WidgetPositionSchema, { row: 1, col: 2 });
 

@@ -25,8 +25,8 @@ import { URLS } from '@/constants';
 import { Form } from '@/lib/form';
 import { ownValue } from '@/lib/ts';
 import { getID } from '../const';
-import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from '../../fn';
-import { fileHashes, formNotices, hasFieldErrors, isMisbound, itemErrorsOf, uploadsPending } from '../../fn';
+import type { FormifiedParams, FormifiedValue, ParamsFormErrors } from '@/lib/display';
+import { fileHashes, formNotices, hasFieldErrors, isMisbound, itemErrorsOf, uploadsPending } from '@/lib/display';
 import { uploads, useUploadsVersion } from '@/lib/uploads';
 
 import { ParamField } from '@/components/ParamField';

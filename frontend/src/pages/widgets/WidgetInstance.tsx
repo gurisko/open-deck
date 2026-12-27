@@ -12,7 +12,7 @@ import { toast } from '@/lib/toast';
 import { uploads, useUploadsVersion } from '@/lib/uploads';
 import { ownValue } from '@/lib/ts';
 import * as pb from '@/proto';
-import * as fn from '@/pages/workspace/Display/fn';
+import * as fn from '@/lib/display';
 import { WidgetManifestForm } from '@/pages/workspace/Display/components/FormWidgetManifest';
 import { usePageTitles } from '../titles';
 import { useWidgetSettings } from './widgetSettings';

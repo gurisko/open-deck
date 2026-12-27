@@ -31,7 +31,7 @@ import type { ServiceMocks } from '@/lib/proto';
 import { proto } from '@/mocks/proto';
 import { toast } from '@/lib/toast';
 import { store } from '@/store';
-import { deckCapabilities } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckCapabilities } from '@/lib/capabilities.fixture';
 
 import NetworkPage from './Network';
 

@@ -32,7 +32,7 @@ import { store } from '@/store';
 import { URLS } from '@/constants';
 import type { ServiceMocks } from '@/lib/proto';
 import { timezones } from '@/mocks';
-import { deckSystemWire } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckSystemWire } from '@/lib/capabilities.fixture';
 
 // `mocks.service` wants every method typed;
 // at runtime it only registers what we pass.

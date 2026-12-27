@@ -30,7 +30,7 @@ import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { languageInterceptor, mocks } from '@/proto/transport';
 import type { ServiceMocks } from '@/lib/proto';
-import { deckCapabilities, deckSystemWire } from '@/pages/workspace/Display/capabilities.fixture';
+import { deckCapabilities, deckSystemWire } from '@/lib/capabilities.fixture';
 
 // The real routes pull in every page; the store only needs their navigate.
 rstest.mock('@/routes', () => ({ default: { navigate: rstest.fn() } }));

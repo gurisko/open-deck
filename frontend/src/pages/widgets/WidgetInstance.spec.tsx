@@ -4,7 +4,7 @@ import { Code, ConnectError } from '@connectrpc/connect';
 
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
-import { paramDef } from '@/pages/workspace/Display/fn/test-helpers';
+import { paramDef } from '@/lib/display/test-helpers';
 import WidgetInstance from './WidgetInstance';
 import {
     CLOCK_UID,

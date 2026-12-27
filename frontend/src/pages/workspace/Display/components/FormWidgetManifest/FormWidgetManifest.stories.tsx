@@ -31,7 +31,7 @@ import {
     type FormifiedParams,
     type FormifiedValue,
     type ParamsFormErrors,
-} from '../../fn';
+} from '@/lib/display';
 import { FormWidgetManifest, WidgetManifestForm, type WidgetManifestFormProps } from './FormWidgetManifest';
 
 // Styles
