@@ -11,6 +11,11 @@
     "source": "Failed to add scene!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ȧȧḓḓ şƈḗḗƞḗḗ!]"
   },
+  "+Lr4R8MikM": {
+    "source": "Stay",
+    "translation": "[Şŧȧȧẏ]",
+    "description": "Button of the unsaved-changes dialog that keeps the page and its changes open"
+  },
   "+U6ozcnv4r": {
     "source": "Type",
     "translation": "[Ŧẏƥḗḗ]"
@@ -791,6 +796,11 @@
     "source": "Failed to load accounts!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ȧȧƈƈǿǿŭŭƞŧş!]"
   },
+  "GLQ+dAfGI5": {
+    "source": "Leave without saving?",
+    "translation": "[Ŀḗḗȧȧṽḗḗ ẇīŧħǿǿŭŭŧ şȧȧṽīƞɠ?]",
+    "description": "Title of the dialog asking before leaving a page with unsaved changes"
+  },
   "GQvqkI1lyL": {
     "source": "Weekdays",
     "translation": "[Ẇḗḗḗḗķḓȧȧẏş]"
@@ -1101,6 +1111,11 @@
   "OUIFSP71gj": {
     "source": "Automatic Updates",
     "translation": "[Ȧŭŭŧǿǿḿȧȧŧīƈ Ŭƥḓȧȧŧḗḗş]"
+  },
+  "OYlKfELB7c": {
+    "source": "Leave",
+    "translation": "[Ŀḗḗȧȧṽḗḗ]",
+    "description": "Button of the unsaved-changes dialog that leaves the page and drops the changes"
   },
   "ObjU4OMvI8": {
     "source": "Mining",
@@ -2588,6 +2603,11 @@
   "zGpUqV5W/y": {
     "source": "The device did not come back online after the upgrade. It may still be restarting — reload the page to check.",
     "translation": "[Ŧħḗḗ ḓḗḗṽīƈḗḗ ḓīḓ ƞǿǿŧ ƈǿǿḿḗḗ ƀȧȧƈķ ǿǿƞŀīƞḗḗ ȧȧƒŧḗḗř ŧħḗḗ ŭŭƥɠřȧȧḓḗḗ. Īŧ ḿȧȧẏ şŧīŀŀ ƀḗḗ řḗḗşŧȧȧřŧīƞɠ — řḗḗŀǿǿȧȧḓ ŧħḗḗ ƥȧȧɠḗḗ ŧǿǿ ƈħḗḗƈķ.]"
+  },
+  "zbqAmKfC/1": {
+    "source": "Your changes will be lost.",
+    "translation": "[Ẏǿǿŭŭř ƈħȧȧƞɠḗḗş ẇīŀŀ ƀḗḗ ŀǿǿşŧ.]",
+    "description": "Text of the dialog asking before leaving a page with unsaved changes"
   },
   "zeOegLHTsi": {
     "source": "Failed to load display settings!",

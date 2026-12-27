@@ -11,6 +11,11 @@
     "source": "Failed to add scene!",
     "translation": "添加场景失败！"
   },
+  "+Lr4R8MikM": {
+    "source": "Stay",
+    "translation": "留下",
+    "description": "Button of the unsaved-changes dialog that keeps the page and its changes open"
+  },
   "+U6ozcnv4r": {
     "source": "Type",
     "translation": "类型"
@@ -791,6 +796,11 @@
     "source": "Failed to load accounts!",
     "translation": "加载账户失败！"
   },
+  "GLQ+dAfGI5": {
+    "source": "Leave without saving?",
+    "translation": "不保存就离开？",
+    "description": "Title of the dialog asking before leaving a page with unsaved changes"
+  },
   "GQvqkI1lyL": {
     "source": "Weekdays",
     "translation": "工作日"
@@ -1101,6 +1111,11 @@
   "OUIFSP71gj": {
     "source": "Automatic Updates",
     "translation": "自动更新"
+  },
+  "OYlKfELB7c": {
+    "source": "Leave",
+    "translation": "离开",
+    "description": "Button of the unsaved-changes dialog that leaves the page and drops the changes"
   },
   "ObjU4OMvI8": {
     "source": "Mining",
@@ -2588,6 +2603,11 @@
   "zGpUqV5W/y": {
     "source": "The device did not come back online after the upgrade. It may still be restarting — reload the page to check.",
     "translation": "升级后设备未重新上线。它可能仍在重启 — 请重新加载页面以确认。"
+  },
+  "zbqAmKfC/1": {
+    "source": "Your changes will be lost.",
+    "translation": "您的更改将会丢失。",
+    "description": "Text of the dialog asking before leaving a page with unsaved changes"
   },
   "zeOegLHTsi": {
     "source": "Failed to load display settings!",
