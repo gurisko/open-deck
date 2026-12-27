@@ -19,7 +19,7 @@
 // the grant above.
 
 import { afterEach, describe, expect, rstest, test } from '@rstest/core';
-import { cleanup, render, screen, within } from '@testing-library/react/pure';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react/pure';
 import { use, useEffect } from 'react';
 import { RawIntlProvider } from 'react-intl';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
@@ -98,6 +98,38 @@ test('a confirmation names its way back when asked to', async () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('button', { name: 'Keep editing' })).toBeTruthy();
+});
+
+function AskFromButton() {
+    const { confirm } = use(AppContext);
+    return <button type="button" onClick={() => void confirm({ message: 'Restart?' })} children="Restart" />;
+}
+
+// A keyboard user goes on from where they were, not from the top of the page.
+test('a closed confirmation gives the focus back to what opened it', async () => {
+    store.setHardwareCapabilities(deckCapabilities());
+    render(
+        <RawIntlProvider value={pseudoIntl}>
+            <MemoryRouter>
+                <Routes>
+                    <Route element={<Root />}>
+                        <Route path="*" element={<AskFromButton />} />
+                    </Route>
+                </Routes>
+            </MemoryRouter>
+        </RawIntlProvider>,
+    );
+    const opener = await screen.findByRole('button', { name: 'Restart' });
+    opener.focus();
+    fireEvent.click(opener);
+    await screen.findByRole('dialog');
+
+    const back = document.querySelector<HTMLButtonElement>(
+        '#confirmation-modal .cds--modal-footer .cds--btn--secondary',
+    );
+    back?.click();
+
+    await waitFor(() => expect(document.activeElement).toBe(opener));
 });
 
 type AnyService = Parameters<typeof mocks.service>[0];

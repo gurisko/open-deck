@@ -172,9 +172,14 @@ class View extends Component<Props, State> {
     #confirm: AppContextType['confirm'] = conf => {
         const id = this.#confirmLastID;
         this.#confirmLastID += 1;
+        // Carbon's modal leaves the focus on the body once it closes, so it goes back to what opened the dialog.
+        const opener = document.activeElement;
         const handleRemove = () => {
             this.#confirmQueue.delete(id);
             this.forceUpdate();
+            if (this.#confirmQueue.size === 0 && opener instanceof HTMLElement) {
+                setTimeout(() => opener.isConnected && opener.focus());
+            }
         };
 
         return new Promise(resolve => {
