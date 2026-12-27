@@ -38,27 +38,21 @@ from web_probe.browser import Probe, Unreachable, crawl
 
 LOGIN_PATH = "/login"
 SETTINGS_PATH = "/settings"
-_SETTINGS_SECTIONS = (
-    "time",
-    "display",
-    "sound",
-    "network",
-    "security",
-    "accounts",
-    "updates",
-    "device",
-)
+_SETTINGS_SECTIONS = ("time", "display", "security", "accounts", "updates", "device")
 # Every walk shoots these, so a crawl that missed one is refused rather than passing without it.
 REQUIRED_PATHS = (
     "/",
     "/widgets",
     "/scenes",
-    "/alarms",
     SETTINGS_PATH,
     *(f"{SETTINGS_PATH}/{section}" for section in _SETTINGS_SECTIONS),
 )
-# One page of each kind of item, which a device holding no such item cannot show.
-_ITEM_PAGES = {
+# Pages a device shows only with the hardware for them, and one page of each kind of item,
+# which a device holding no such item cannot show.
+_OPTIONAL_PAGES = {
+    "the alarms": re.compile(r"^/alarms$"),
+    "the sound settings": re.compile(rf"^{SETTINGS_PATH}/sound$"),
+    "the network settings": re.compile(rf"^{SETTINGS_PATH}/network$"),
     "a widget": re.compile(r"^/widgets/(?!add$)[^/]+$"),
     "a scene": re.compile(r"^/scenes/(?!new$)[^/]+$"),
     "an alarm": re.compile(r"^/alarms/(?!new$)[^/]+$"),
@@ -361,16 +355,16 @@ def shot_name(path: str) -> str:
 def shoot_pages(probe: Probe, out: Path) -> Iterator[tuple[str, Path]]:
     """Every page `pages` reaches, shot whole into `out`, with the path it was shot at.
     A walk that shot none of `REQUIRED_PATHS` is refused once the crawl ends, not passed
-    as if it had seen them; a missing item page is only warned of, as the device may hold none."""
+    as if it had seen them; a missing optional page is only warned of, as the device may lack it."""
     shot: set[str] = set()
     for path in pages(probe):
         shot.add(path)
         yield path, probe.shot(out / shot_name(path))
     if missing := [path for path in REQUIRED_PATHS if path not in shot]:
         raise PagesMissing(f"the walk reached none of {', '.join(missing)}")
-    for item, pattern in _ITEM_PAGES.items():
+    for page, pattern in _OPTIONAL_PAGES.items():
         if not any(pattern.match(path) for path in shot):
-            console.warn(f"the walk reached no page of {item}: does the device hold none?")
+            console.warn(f"the walk never reached {page}: does the device lack it?")
 
 
 def shoot_login(probe: Probe, out: Path) -> Path | None:

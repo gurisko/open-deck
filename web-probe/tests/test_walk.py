@@ -72,6 +72,17 @@ def test_a_walk_reaching_no_alarm_only_warns(
     assert "an alarm" in capsys.readouterr().err
 
 
+def test_a_deck_without_alarms_sound_or_network_only_warns(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _ = walked(monkeypatch, [*REQUIRED_PATHS, "/widgets/clock", "/scenes/s1"])
+
+    told = capsys.readouterr().err
+    assert all(
+        page in told for page in ("the alarms", "the sound settings", "the network settings")
+    )
+
+
 @pytest.mark.parametrize(
     ("path", "name"),
     [
