@@ -1484,6 +1484,7 @@ fn deliver_network_update_fires_hook_and_requests_frame() {
     runtime.set_network_info(bmc_wasm_runtime::NetworkInfo {
         ssid: "deck-net".to_owned(),
         ip: "10.0.0.7".to_owned(),
+        station_ip: "10.0.0.7".to_owned(),
     });
     let hook_ran = runtime.deliver_network_update();
     assert!(

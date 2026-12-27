@@ -81,9 +81,46 @@ fn offline_projects_empty_strings() {
     };
     let info = widget_network_info(&offline);
     assert_eq!(
-        (info.ssid.as_str(), info.ip.as_str()),
-        ("", ""),
+        (
+            info.ssid.as_str(),
+            info.ip.as_str(),
+            info.station_ip.as_str()
+        ),
+        ("", "", ""),
         "unknown network state is empty strings per the NetworkInfo contract, \
          matching the runtime's initial value so startup delivers no spurious update"
+    );
+}
+
+#[test]
+fn the_setup_access_point_address_is_no_station_address() {
+    let setup_ap = Snapshot {
+        ipv4: Some(Ipv4Addr::new(192, 168, 4, 1)),
+        station_ipv4: None,
+        station_ssid: None,
+        saved_ssids: Vec::new(),
+        wifi_signal_dbm: None,
+        cable_uplink: false,
+    };
+    let info = widget_network_info(&setup_ap);
+    assert_eq!(
+        (info.ip.as_str(), info.station_ip.as_str()),
+        ("192.168.4.1", ""),
+        "`ip` keeps naming the active address, the setup AP's included; \
+         `station_ip` names only an address a phone on the owner's network can reach"
+    );
+}
+
+#[test]
+fn a_station_address_change_projects_differently() {
+    let base = online_snapshot(-50);
+    let station_changed = Snapshot {
+        station_ipv4: Some(Ipv4Addr::new(10, 0, 0, 9)),
+        ..base.clone()
+    };
+    assert_ne!(
+        widget_network_info(&base),
+        widget_network_info(&station_changed),
+        "a station address change is widget-visible and must reach the delivery hook"
     );
 }

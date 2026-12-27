@@ -22,11 +22,15 @@
 //! A scene uses it to show a user how to reach the Deck — e.g. a QR-code link.
 
 /// The connected network name and the Deck's own address.
-/// Either is empty when the host doesn't know it (no Wi-Fi, or no address yet).
+/// Each is empty when the host doesn't know it (no Wi-Fi, or no address yet).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NetworkInfo {
     pub ssid: String,
+    /// The active address, which is the setup access point's while the Deck runs one.
     pub ip: String,
+    /// The address on the owner's network, never the setup access point's:
+    /// the one a link for the owner's phone should name. Empty from a host older than this field.
+    pub station_ip: String,
 }
 
 /// Fetch the Deck's current network environment from the host.
@@ -38,7 +42,7 @@ pub fn info() -> NetworkInfo {
 
 /// The answer behind [`info`], still encoded as on the wire.
 trait NetworkInfoProvider {
-    /// `ssid_len:u16 | ssid | ip_len:u16 | ip`.
+    /// `ssid_len:u16 | ssid | ip_len:u16 | ip | station_ip_len:u16 | station_ip`.
     fn info() -> Vec<u8>;
 }
 
@@ -90,7 +94,12 @@ fn parse(bytes: &[u8]) -> NetworkInfo {
     let mut cursor = 0;
     let ssid = read_str(bytes, &mut cursor);
     let ip = read_str(bytes, &mut cursor);
-    NetworkInfo { ssid, ip }
+    let station_ip = read_str(bytes, &mut cursor);
+    NetworkInfo {
+        ssid,
+        ip,
+        station_ip,
+    }
 }
 
 fn read_str(bytes: &[u8], cursor: &mut usize) -> String {
@@ -110,9 +119,9 @@ mod tests {
     use super::{NetworkInfo, parse};
     use crate::wasm_test;
 
-    fn wire(ssid: &str, ip: &str) -> Vec<u8> {
+    fn wire(fields: &[&str]) -> Vec<u8> {
         let mut bytes = Vec::new();
-        for field in [ssid, ip] {
+        for field in fields {
             let len = u16::try_from(field.len()).expect("BUG: a test field fits u16");
             bytes.extend_from_slice(&len.to_le_bytes());
             bytes.extend_from_slice(field.as_bytes());
@@ -121,12 +130,25 @@ mod tests {
     }
 
     #[wasm_test]
-    fn both_fields_read_back() {
+    fn every_field_reads_back() {
         assert_eq!(
-            parse(&wire("home", "192.168.1.20")),
+            parse(&wire(&["home", "192.168.1.20", "192.168.1.21"])),
             NetworkInfo {
                 ssid: "home".to_owned(),
                 ip: "192.168.1.20".to_owned(),
+                station_ip: "192.168.1.21".to_owned(),
+            }
+        );
+    }
+
+    #[wasm_test]
+    fn a_host_without_the_station_address_reads_as_none_known() {
+        assert_eq!(
+            parse(&wire(&["home", "192.168.1.20"])),
+            NetworkInfo {
+                ssid: "home".to_owned(),
+                ip: "192.168.1.20".to_owned(),
+                station_ip: String::new(),
             }
         );
     }
@@ -148,13 +170,14 @@ mod tests {
 
     #[wasm_test]
     fn a_field_cut_short_keeps_what_arrived() {
-        let mut bytes = wire("home", "192.168.1.20");
+        let mut bytes = wire(&["home", "192.168.1.20"]);
         bytes.truncate(bytes.len() - 3);
         assert_eq!(
             parse(&bytes),
             NetworkInfo {
                 ssid: "home".to_owned(),
                 ip: "192.168.1".to_owned(),
+                station_ip: String::new(),
             }
         );
     }

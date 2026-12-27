@@ -137,6 +137,11 @@ pub fn widget_network_info(snapshot: &bmc_system_overlay::Snapshot) -> NetworkIn
             .as_ref()
             .map(std::net::Ipv4Addr::to_string)
             .unwrap_or_default(),
+        station_ip: snapshot
+            .station_ipv4
+            .as_ref()
+            .map(std::net::Ipv4Addr::to_string)
+            .unwrap_or_default(),
     }
 }
 
