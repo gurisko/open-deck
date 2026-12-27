@@ -10,7 +10,7 @@ import { URLS } from '@/constants';
 import AppContext from '@/context';
 import { unloadGuard } from '@/lib/dom';
 import { useLoad } from '@/lib/react/hooks';
-import { sceneLabel, sceneWidgets } from '@/lib/scenes';
+import { sceneLabel, sceneWidgets, widgetCell } from '@/lib/scenes';
 import { getTimestamp } from '@/lib/time';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
@@ -399,19 +399,19 @@ function Placements({
 
 function PlacementFacts({ scene, widget }: { scene: pb.Scene; widget: pb.Widget }) {
     const { formatMessage } = useIntl();
-    const position = widget.position ?? { row: 0, col: 0 };
+    const cell = widgetCell(scene, widget);
     return (
         <>
             <span
                 children={
-                    scene.kind.case === 'combined'
+                    cell
                         ? formatMessage(
                               {
                                   defaultMessage: 'With other widgets, in row {row}, column {column}',
                                   description:
                                       'Under a widget’s settings link: its scene shows other widgets beside it, and where this one sits; row and column count from 1',
                               },
-                              { row: position.row + 1, column: position.col + 1 },
+                              cell,
                           )
                         : formatMessage({
                               defaultMessage: 'Full screen',

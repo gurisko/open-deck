@@ -46,3 +46,9 @@ export function sceneLabel(
     }
     return names.join(' · ');
 }
+
+/** Where `widget` sits among the others on `scene`, counted from 1; `null` when it fills the scene alone. */
+export function widgetCell(scene: pb.Scene, widget: pb.Widget): null | { row: number; column: number } {
+    if (scene.kind.case !== 'combined') return null;
+    return { row: (widget.position?.row ?? 0) + 1, column: (widget.position?.col ?? 0) + 1 };
+}

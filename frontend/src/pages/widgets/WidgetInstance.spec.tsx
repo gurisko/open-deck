@@ -144,8 +144,21 @@ describe('WidgetInstance', () => {
         });
 
         expect(await screen.findByRole('heading', { level: 1, name: 'Weather' })).toBeTruthy();
-        expect(screen.getByText('On Clock · Weather')).toBeTruthy();
+        expect(screen.getByText('On Clock · Weather, row 1, column 3')).toBeTruthy();
         expect(backLink().getAttribute('href')).toBe(`/widgets/${WEATHER_UID}`);
+    });
+
+    test('a widget alone on its scene is named by the scene only', async () => {
+        setup();
+
+        expect(await screen.findByText('On Weather')).toBeTruthy();
+    });
+
+    test('while loading, names no page to go back to', async () => {
+        setup();
+
+        expect(screen.queryByRole('link', { name: /^Back to/ })).toBeNull();
+        expect(await screen.findByRole('link', { name: 'Back to Weather' })).toBeTruthy();
     });
 
     test('shows the stored settings and puts the scene on the device screen', async () => {

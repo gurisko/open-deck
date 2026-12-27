@@ -794,6 +794,11 @@
     "translation": "[Ǿƞ]",
     "description": "State shown beside a switch that is turned on"
   },
+  "EEaDcsZDZq": {
+    "source": "On {scene}",
+    "translation": "[Ǿƞ {scene}]",
+    "description": "Under a widget’s name on its settings page: the scene, filled by this widget alone, these settings are for; scene names it, like “Clock”"
+  },
   "EXPh3I0MA0": {
     "source": "Copy to clipboard",
     "translation": "[Ƈǿǿƥẏ ŧǿǿ ƈŀīƥƀǿǿȧȧřḓ]",
@@ -1041,11 +1046,6 @@
   "Jbgu7fFUrf": {
     "source": "Upgrade info not available!",
     "translation": "[Ŭƥɠřȧȧḓḗḗ īƞƒǿǿ ƞǿǿŧ ȧȧṽȧȧīŀȧȧƀŀḗḗ!]"
-  },
-  "JpbNV1385N": {
-    "source": "On {scene}",
-    "translation": "[Ǿƞ {scene}]",
-    "description": "Under a widget’s name on its settings page: the scene these settings are for; scene names it by its widgets, like “Clock · Weather”"
   },
   "JpuxyvnBVd": {
     "source": "{label} (required)",
@@ -1960,6 +1960,11 @@
     "source": "Settings",
     "translation": "[Şḗḗŧŧīƞɠş]",
     "description": "Main navigation link to the device settings"
+  },
+  "g/xX2ZXQy0": {
+    "source": "On {scene}, row {row}, column {column}",
+    "translation": "[Ǿƞ {scene}, řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
+    "description": "Under a widget’s name on its settings page: the scene these settings are for and where the widget sits on it; scene names it by its widgets, like “Clock · Weather”; row and column count from 1"
   },
   "g1WnkhGz7l": {
     "source": "Do you really want to reset the device to factory settings?",

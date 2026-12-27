@@ -2,7 +2,7 @@ import { describe, expect, test } from '@rstest/core';
 
 import { intlFor } from '@/lib/intl';
 import * as pb from '@/proto';
-import { sceneLabel } from './scenes';
+import { sceneLabel, widgetCell } from './scenes';
 
 const { formatMessage } = intlFor({ tag: 'en' });
 const NAMES = new Map([
@@ -37,5 +37,19 @@ describe('sceneLabel', () => {
 
     test('a scene without widgets says it is empty', () => {
         expect(sceneLabel(combined([]), name, formatMessage)).toBe('Empty scene');
+    });
+});
+
+describe('widgetCell', () => {
+    test('a widget sharing its scene sits at a row and column counted from 1', () => {
+        const placed = widget('weather', 1, 2);
+
+        expect(widgetCell(combined([widget('clock'), placed]), placed)).toEqual({ row: 2, column: 3 });
+    });
+
+    test('a widget alone on its scene has no cell', () => {
+        const scene = fullscreen('clock');
+
+        expect(widgetCell(scene, widget('clock'))).toBeNull();
     });
 });
