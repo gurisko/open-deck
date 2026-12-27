@@ -6,7 +6,15 @@ import { deckCapabilities } from '@/lib/capabilities.fixture';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import { store } from '@/store';
-import { CLOCK_UID, Landed, registerMocks, renderAt, WEATHER_UID } from '../widgets/widgets.fixture';
+import {
+    CLOCK_UID,
+    installedList,
+    installedWidget,
+    Landed,
+    registerMocks,
+    renderAt,
+    WEATHER_UID,
+} from '../widgets/widgets.fixture';
 import SceneNew from './SceneNew';
 
 beforeEach(() => store.setHardwareCapabilities(deckCapabilities()));
@@ -17,8 +25,8 @@ afterEach(() => {
 });
 
 const NEWS_UID = '9d1f8a52-6a3e-4c1b-9a77-0f1d1c2b3a4e';
-const manifest = (uid: string, name: string, supportedSizes: pb.WidgetSize[]) =>
-    pb.create(pb.WidgetManifestSchema, { uid, name, supportedSizes });
+const manifest = (uid: string, name: string, supportedSizes: pb.WidgetSize[], subname?: string) =>
+    pb.create(pb.WidgetManifestSchema, { uid, name, subname, supportedSizes });
 
 interface Setup {
     refuseWidget?: Error;
@@ -33,6 +41,12 @@ function setup({ refuseWidget, running = 1 }: Setup = {}) {
         removed: [] as string[],
     };
     registerMocks(pb.services.UpgradeService, {
+        // In the order, and by the names, the widgets page lists them.
+        listInstalledWidgets: () =>
+            installedList([
+                installedWidget({ uid: WEATHER_UID, displayName: 'Weather' }),
+                installedWidget({ packageName: 'widget-clock', uid: CLOCK_UID, displayName: 'Clock' }),
+            ]),
         getInstallableWidgets: () =>
             pb.create(pb.GetInstallableWidgetsResponseSchema, {
                 widgets: [{ uid: NEWS_UID, displayName: 'News', supportedSizes: [pb.WidgetSize.FULL] }],
@@ -45,7 +59,12 @@ function setup({ refuseWidget, running = 1 }: Setup = {}) {
             pb.create(pb.GetAvailableWidgetsResponseSchema, {
                 widgets: [
                     manifest(CLOCK_UID, 'Clock', [pb.WidgetSize.FULL]),
-                    manifest(WEATHER_UID, 'Weather', [pb.WidgetSize.MEDIUM, pb.WidgetSize.LARGE, pb.WidgetSize.FULL]),
+                    manifest(
+                        WEATHER_UID,
+                        'Weather',
+                        [pb.WidgetSize.MEDIUM, pb.WidgetSize.LARGE, pb.WidgetSize.FULL],
+                        'Forecast',
+                    ),
                 ],
             }),
         addFullscreenScene: ({ req }) => {
@@ -82,6 +101,17 @@ test('offers the installed widgets, each leading on to its layout', async () => 
     expect(within(list).getByRole('link', { name: 'Weather' }).getAttribute('href')).toBe(
         `/scenes/new?widget=${WEATHER_UID}`,
     );
+});
+
+test('lists the installed widgets as the widgets page does', async () => {
+    setup();
+    renderAt('/scenes/new', routes);
+    const list = await screen.findByRole('list', { name: 'Installed widgets' });
+    expect(
+        within(list)
+            .getAllByRole('link')
+            .map(a => a.getAttribute('aria-label')),
+    ).toEqual(['Weather', 'Clock']);
 });
 
 test('sends a widget that is not installed to the catalog', async () => {

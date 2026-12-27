@@ -20,21 +20,24 @@ type Layout = 'fullscreen' | 'combined';
 
 interface Loaded {
     available: pb.WidgetManifest[];
+    installed: pb.InstalledWidget[];
     catalog: pb.InstallableWidget[];
     running: Running;
 }
 
 async function loadNew(signal: AbortSignal): Promise<Loaded> {
-    const [{ widgets: available }, { runningWidgetCount, maxRunningWidgetCount }, catalog] = await Promise.all([
-        pb.rpc.scenes.getAvailableWidgets({}, { signal }),
-        pb.rpc.scenes.getScenes({}, { signal }),
-        // Only a hint at what else could be shown: without the catalog the page still adds.
-        pb.rpc.upgrade
-            .getInstallableWidgets({}, { signal })
-            .then(r => r.widgets)
-            .catch(() => []),
-    ]);
-    return { available, catalog, running: { count: runningWidgetCount, max: maxRunningWidgetCount } };
+    const [{ widgets: available }, { widgets: installed }, { runningWidgetCount, maxRunningWidgetCount }, catalog] =
+        await Promise.all([
+            pb.rpc.scenes.getAvailableWidgets({}, { signal }),
+            pb.rpc.upgrade.listInstalledWidgets({}, { signal }),
+            pb.rpc.scenes.getScenes({}, { signal }),
+            // Only a hint at what else could be shown: without the catalog the page still adds.
+            pb.rpc.upgrade
+                .getInstallableWidgets({}, { signal })
+                .then(r => r.widgets)
+                .catch(() => []),
+        ]);
+    return { available, installed, catalog, running: { count: runningWidgetCount, max: maxRunningWidgetCount } };
 }
 
 export default function SceneNew() {
@@ -70,19 +73,22 @@ export default function SceneNew() {
         );
     }
 
-    const { available, catalog, running } = loaded.data;
+    const { available, installed, catalog, running } = loaded.data;
     const manifest = uid ? available.find(m => m.uid === uid) : undefined;
     const layouts = manifest ? layoutsOf(manifest.supportedSizes) : [];
+    // As the widgets page names it.
+    const nameOf = (m: pb.WidgetManifest) => installed.find(w => w.uid === m.uid)?.displayName ?? m.name;
     if (manifest && layouts.length) {
         return (
-            <Page title={t.sceneNew} subtitle={manifest.name} parent={parent} narrow>
+            <Page title={t.sceneNew} subtitle={nameOf(manifest)} parent={parent} narrow>
                 <CapacityWarning {...running} />
-                <PickLayout manifest={manifest} layouts={layouts} full={atCapacity(running)} />
+                <PickLayout manifest={manifest} name={nameOf(manifest)} layouts={layouts} full={atCapacity(running)} />
             </Page>
         );
     }
 
     const installedUids = new Set(available.map(m => m.uid));
+    const manifestOf = (key: string) => available.find(m => m.uid === key);
     return (
         <Page title={t.sceneNew} parent={parent} narrow>
             <CapacityWarning {...running} />
@@ -97,7 +103,8 @@ export default function SceneNew() {
                 />
             </Section>
             <WidgetPicker
-                installed={available.filter(m => layoutsOf(m.supportedSizes).length)}
+                installed={installed.filter(w => layoutsOf(manifestOf(w.uid)?.supportedSizes ?? []).length)}
+                describe={key => manifestOf(key)?.description}
                 hrefFor={URLS.pages.scenes.newWith}
                 notInstalled={catalog.filter(w => !installedUids.has(w.uid) && layoutsOf(w.supportedSizes).length)}
             />
@@ -107,12 +114,13 @@ export default function SceneNew() {
 
 interface PickLayoutProps {
     manifest: pb.WidgetManifest;
+    name: string;
     layouts: Layout[];
     // At the running-widget limit, where the device would refuse the scene.
     full: boolean;
 }
 
-function PickLayout({ manifest, layouts, full }: PickLayoutProps) {
+function PickLayout({ manifest, name, layouts, full }: PickLayoutProps) {
     const intl = useIntl();
     const { formatMessage } = intl;
     const navigate = useNavigate();
@@ -151,7 +159,7 @@ function PickLayout({ manifest, layouts, full }: PickLayoutProps) {
                         description: 'Toast after a scene, a screen of widgets, was added; widget is its widget’s name',
                     },
                     // Toasts render HTML, and the name comes from the widget's package.
-                    { widget: escape(manifest.name) },
+                    { widget: escape(name) },
                 ),
             );
             void navigate(URLS.pages.scenes.detail(sceneId), { replace: true });

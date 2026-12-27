@@ -23,6 +23,7 @@ interface Loaded {
     available: pb.WidgetManifest[];
     catalog: pb.InstallableWidget[];
     names: Map<string, string>;
+    installed: pb.InstalledWidget[];
 }
 
 async function loadAdd(id: string, signal: AbortSignal): Promise<null | Loaded> {
@@ -43,6 +44,7 @@ async function loadAdd(id: string, signal: AbortSignal): Promise<null | Loaded> 
             available,
             catalog,
             names: new Map(installed.filter(w => w.uid).map(w => [w.uid, w.displayName])),
+            installed,
         };
     } catch ($) {
         if (ConnectError.from($).code === Code.NotFound) return null;
@@ -92,7 +94,7 @@ export default function SceneAddWidget() {
         );
     }
 
-    const { scene, available, catalog, names } = loaded.data;
+    const { scene, available, catalog, names, installed } = loaded.data;
     const sceneName = sceneLabel(scene, key => names.get(key), formatMessage);
     const taken = sceneWidgets(scene);
     // The sizes `sizes` offers that fit the cell, smallest first.
@@ -129,17 +131,25 @@ export default function SceneAddWidget() {
         );
         return (
             <Page {...header} subtitle={subtitle}>
-                <PickSize scene={scene} cell={cell} manifest={manifest} sizes={fitting(manifest.supportedSizes)} />
+                <PickSize
+                    scene={scene}
+                    cell={cell}
+                    manifest={manifest}
+                    name={names.get(manifest.uid) ?? manifest.name}
+                    sizes={fitting(manifest.supportedSizes)}
+                />
             </Page>
         );
     }
 
     const installedUids = new Set(available.map(m => m.uid));
+    const manifestOf = (key: string) => available.find(m => m.uid === key);
     return (
         <Page {...header}>
             {cell ? (
                 <WidgetPicker
-                    installed={available.filter(m => fitting(m.supportedSizes).length)}
+                    installed={installed.filter(w => fitting(manifestOf(w.uid)?.supportedSizes ?? []).length)}
+                    describe={key => manifestOf(key)?.description}
                     hrefFor={key => URLS.pages.scenes.add(scene.id, { row: cell.row + 1, column: cell.col + 1 }, key)}
                     notInstalled={catalog.filter(w => !installedUids.has(w.uid) && fitting(w.supportedSizes).length)}
                 />
@@ -162,12 +172,13 @@ export default function SceneAddWidget() {
 
 interface PickSizeProps {
     scene: pb.Scene;
+    name: string;
     cell: pb.WidgetPosition;
     manifest: pb.WidgetManifest;
     sizes: fn.Size[];
 }
 
-function PickSize({ scene, cell, manifest, sizes }: PickSizeProps) {
+function PickSize({ scene, cell, manifest, name, sizes }: PickSizeProps) {
     const intl = useIntl();
     const { formatMessage } = intl;
     const navigate = useNavigate();
@@ -199,7 +210,7 @@ function PickSize({ scene, cell, manifest, sizes }: PickSizeProps) {
                         description: 'Toast after a widget was added to a scene; widget is its name',
                     },
                     // Toasts render HTML, and the name comes from the widget's package.
-                    { widget: escape(manifest.name) },
+                    { widget: escape(name) },
                 ),
             );
             void navigate(URLS.pages.scenes.detail(scene.id), { replace: true });

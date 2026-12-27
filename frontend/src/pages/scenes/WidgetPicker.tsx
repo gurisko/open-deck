@@ -7,15 +7,17 @@ import type * as pb from '@/proto';
 import { WidgetPicture } from '../widgets/WidgetPicture';
 
 export interface WidgetPickerProps {
-    // The installed widgets to offer, each leading to `hrefFor` its uid.
-    installed: pb.WidgetManifest[];
+    // The installed widgets to offer, as the widgets page lists them, each leading to `hrefFor` its uid.
+    installed: pb.InstalledWidget[];
+    // What a widget does, from its manifest.
+    describe?(uid: string): string | undefined;
     hrefFor(uid: string): string;
     // Widgets the catalog offers that are not installed, which the catalog page installs.
     notInstalled: pb.InstallableWidget[];
 }
 
 /** The widgets a scene can take, installed ones first, then those that need installing. */
-export function WidgetPicker({ installed, hrefFor, notInstalled }: WidgetPickerProps) {
+export function WidgetPicker({ installed, describe, hrefFor, notInstalled }: WidgetPickerProps) {
     const { formatMessage } = useIntl();
     return (
         <>
@@ -31,11 +33,11 @@ export function WidgetPicker({ installed, hrefFor, notInstalled }: WidgetPickerP
                             defaultMessage: 'Installed widgets',
                             description: 'Screen-reader name of the installed widgets offered for a scene',
                         })}
-                        items={installed.map(manifest => ({
-                            to: hrefFor(manifest.uid),
-                            label: manifest.subname ? `${manifest.name} ${manifest.subname}` : manifest.name,
-                            media: <WidgetPicture src={manifest.iconUrl} size="row" />,
-                            description: manifest.description || undefined,
+                        items={installed.map(widget => ({
+                            to: hrefFor(widget.uid),
+                            label: widget.displayName,
+                            media: <WidgetPicture src={widget.icon} size="row" />,
+                            description: describe?.(widget.uid) || undefined,
                         }))}
                     />
                 ) : (
