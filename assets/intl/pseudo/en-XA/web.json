@@ -21,6 +21,11 @@
     "source": "Type",
     "translation": "[Ŧẏƥḗḗ]"
   },
+  "+VWWq42jq3": {
+    "source": "Current password",
+    "translation": "[Ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ]",
+    "description": "Label of the field for the web password in use"
+  },
   "+rH3S9XRCM": {
     "source": "No scenes yet",
     "translation": "[Ƞǿǿ şƈḗḗƞḗḗş ẏḗḗŧ]",
@@ -190,6 +195,11 @@
     "source": "Downloading firmware",
     "translation": "[Ḓǿǿẇƞŀǿǿȧȧḓīƞɠ ƒīřḿẇȧȧřḗḗ]"
   },
+  "1UQXQNxj3O": {
+    "source": "Repeat the new password",
+    "translation": "[Řḗḗƥḗḗȧȧŧ ŧħḗḗ ƞḗḗẇ ƥȧȧşşẇǿǿřḓ]",
+    "description": "Label of the field repeating the new web password, to catch a typo"
+  },
   "1WwMZP3Z2/": {
     "source": "Select a Wi-Fi Network…",
     "translation": "[Şḗḗŀḗḗƈŧ ȧȧ Ẇī-Ƒī Ƞḗḗŧẇǿǿřķ…]"
@@ -250,10 +260,6 @@
     "source": "The device didn't answer in time.",
     "translation": "[Ŧħḗḗ ḓḗḗṽīƈḗḗ ḓīḓƞ'ŧ ȧȧƞşẇḗḗř īƞ ŧīḿḗḗ.]"
   },
-  "2kBrtfEhBU": {
-    "source": "Passwords must match!",
-    "translation": "[Ƥȧȧşşẇǿǿřḓş ḿŭŭşŧ ḿȧȧŧƈħ!]"
-  },
   "2lOHvFK6WQ": {
     "source": "Installing…",
     "translation": "[Īƞşŧȧȧŀŀīƞɠ…]",
@@ -306,10 +312,6 @@
     "source": "Other…",
     "translation": "[Ǿŧħḗḗř…]"
   },
-  "4GbFNA1bYh": {
-    "source": "Confirm New Password",
-    "translation": "[Ƈǿǿƞƒīřḿ Ƞḗḗẇ Ƥȧȧşşẇǿǿřḓ]"
-  },
   "4IwamQV+9U": {
     "source": "Remove",
     "translation": "[Řḗḗḿǿǿṽḗḗ]",
@@ -338,6 +340,11 @@
     "translation": "[Īƞşŧȧȧŀŀ ƒřǿǿḿ ȧȧ ƒīŀḗḗ]",
     "description": "Button opening the page that installs a widget package from a file"
   },
+  "4iAFLBsfPo": {
+    "source": "Remove the password",
+    "translation": "[Řḗḗḿǿǿṽḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ]",
+    "description": "Button removing the web password, after a confirmation"
+  },
   "4onmuJxEo0": {
     "source": "Enter Wi-Fi details manually",
     "translation": "[Ḗƞŧḗḗř Ẇī-Ƒī ḓḗḗŧȧȧīŀş ḿȧȧƞŭŭȧȧŀŀẏ]"
@@ -350,10 +357,6 @@
     "source": "Light up for notifications",
     "translation": "[Ŀīɠħŧ ŭŭƥ ƒǿǿř ƞǿǿŧīƒīƈȧȧŧīǿǿƞş]",
     "description": "Switch: the Deck’s LED lights up for notifications and alarms"
-  },
-  "56Ld4uAyYb": {
-    "source": "Change the password used to access device settings.",
-    "translation": "[Ƈħȧȧƞɠḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ ŭŭşḗḗḓ ŧǿǿ ȧȧƈƈḗḗşş ḓḗḗṽīƈḗḗ şḗḗŧŧīƞɠş.]"
   },
   "5D6ha1wEuf": {
     "source": "Add a scene",
@@ -388,10 +391,6 @@
     "source": "Password",
     "translation": "[Ƥȧȧşşẇǿǿřḓ]"
   },
-  "5smd8ZaF0D": {
-    "source": "Remove Password",
-    "translation": "[Řḗḗḿǿǿṽḗḗ Ƥȧȧşşẇǿǿřḓ]"
-  },
   "62nsdyMyIO": {
     "source": "Retry",
     "translation": "[Řḗḗŧřẏ]"
@@ -418,6 +417,16 @@
     "source": "Language and units",
     "translation": "[Ŀȧȧƞɠŭŭȧȧɠḗḗ ȧȧƞḓ ŭŭƞīŧş]",
     "description": "Heading above the settings of the language, the number format and the units"
+  },
+  "7WCGIjgt6F": {
+    "source": "The password could not be saved.",
+    "translation": "[Ŧħḗḗ ƥȧȧşşẇǿǿřḓ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şȧȧṽḗḗḓ.]",
+    "description": "Notice when the device refused a new password, or did not answer"
+  },
+  "7XD71b+lik": {
+    "source": "Enter a password.",
+    "translation": "[Ḗƞŧḗḗř ȧȧ ƥȧȧşşẇǿǿřḓ.]",
+    "description": "Error under an empty password field"
   },
   "7f1KzpIiBH": {
     "source": "{widget} to {scene}, row {row}, column {column}",
@@ -506,6 +515,11 @@
     "translation": "[Şḗḗŀḗḗƈŧ ȧȧ ƥīƈŧŭŭřḗḗ]",
     "description": "Button opening the file picker for a widget picture"
   },
+  "9pn7wpqSRH": {
+    "source": "Remove the password?",
+    "translation": "[Řḗḗḿǿǿṽḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ?]",
+    "description": "Title of the confirmation before removing the web password"
+  },
   "9xQNV2zIGD": {
     "source": "It will not ring again.",
     "translation": "[Īŧ ẇīŀŀ ƞǿǿŧ řīƞɠ ȧȧɠȧȧīƞ.]",
@@ -544,6 +558,11 @@
     "source": "WPA2",
     "translation": "[ẆƤȦ2]"
   },
+  "ASC3i2w5vi": {
+    "source": "Change the password",
+    "translation": "[Ƈħȧȧƞɠḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ]",
+    "description": "Heading above the fields changing the web password"
+  },
   "AVh4O0dT1M": {
     "source": "Alarm deleted.",
     "translation": "[Ȧŀȧȧřḿ ḓḗḗŀḗḗŧḗḗḓ.]",
@@ -569,6 +588,11 @@
     "source": "The settings could not be saved.",
     "translation": "[Ŧħḗḗ şḗḗŧŧīƞɠş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şȧȧṽḗḗḓ.]",
     "description": "Notice when the device refused a settings change, or did not answer"
+  },
+  "AqOoinyaPn": {
+    "source": "Enter the current password to remove it.",
+    "translation": "[Ḗƞŧḗḗř ŧħḗḗ ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ ŧǿǿ řḗḗḿǿǿṽḗḗ īŧ.]",
+    "description": "Error under the current password when removing the password without it"
   },
   "AxkJv1TcEW": {
     "source": "Failed to upgrade the system!",
@@ -631,9 +655,19 @@
     "translation": "[Ŀīɠħŧ ŭŭƥ īƞ ƞīɠħŧ ḿǿǿḓḗḗ ŧǿǿǿǿ]",
     "description": "Switch: the Deck’s LED lights up for notifications also during night mode"
   },
+  "CIbmmIrUWL": {
+    "source": "Without a password, anyone on your network can change the Deck’s settings.",
+    "translation": "[Ẇīŧħǿǿŭŭŧ ȧȧ ƥȧȧşşẇǿǿřḓ, ȧȧƞẏǿǿƞḗḗ ǿǿƞ ẏǿǿŭŭř ƞḗḗŧẇǿǿřķ ƈȧȧƞ ƈħȧȧƞɠḗḗ ŧħḗḗ Ḓḗḗƈķ’ş şḗḗŧŧīƞɠş.]",
+    "description": "Text above the fields setting a web password on a Deck that has none"
+  },
   "CNaG5SBORy": {
     "source": "10 minutes",
     "translation": "[10 ḿīƞŭŭŧḗḗş]"
+  },
+  "CX5ZhjNPua": {
+    "source": "Password removed.",
+    "translation": "[Ƥȧȧşşẇǿǿřḓ řḗḗḿǿǿṽḗḗḓ.]",
+    "description": "Toast after the web password was removed"
   },
   "CdTYZ0Y7fr": {
     "source": "Every widget in the catalog is installed.",
@@ -657,6 +691,11 @@
     "source": "Scenes",
     "translation": "[Şƈḗḗƞḗḗş]",
     "description": "Heading on a widget’s page above the scenes, screens the Deck cycles through, showing it"
+  },
+  "D/4JqWrCsP": {
+    "source": "To remove the password, enter it as the current password above.",
+    "translation": "[Ŧǿǿ řḗḗḿǿǿṽḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ, ḗḗƞŧḗḗř īŧ ȧȧş ŧħḗḗ ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ ȧȧƀǿǿṽḗḗ.]",
+    "description": "Text above the button removing the web password"
   },
   "D9ORNscDh+": {
     "source": "Small",
@@ -731,18 +770,20 @@
     "translation": "[Ŀȧȧřɠḗḗ]",
     "description": "Size of a widget on a scene: two by two cells"
   },
-  "Ev6SEFBkdw": {
-    "source": "New Password",
-    "translation": "[Ƞḗḗẇ Ƥȧȧşşẇǿǿřḓ]"
+  "ElA/KTf968": {
+    "source": "Set a password",
+    "translation": "[Şḗḗŧ ȧȧ ƥȧȧşşẇǿǿřḓ]",
+    "description": "Heading above the fields setting a web password on a Deck that has none"
+  },
+  "ExOdDOhWFN": {
+    "source": "The password could not be removed.",
+    "translation": "[Ŧħḗḗ ƥȧȧşşẇǿǿřḓ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ řḗḗḿǿǿṽḗḗḓ.]",
+    "description": "Notice when the device refused to remove the web password, or did not answer"
   },
   "Ey6LBKDITM": {
     "source": "Add an alarm",
     "translation": "[Ȧḓḓ ȧȧƞ ȧȧŀȧȧřḿ]",
     "description": "Button at the top of the alarms, opening the page that adds one"
-  },
-  "F/Yedquj8Z": {
-    "source": "To remove your password, please enter your current password.",
-    "translation": "[Ŧǿǿ řḗḗḿǿǿṽḗḗ ẏǿǿŭŭř ƥȧȧşşẇǿǿřḓ, ƥŀḗḗȧȧşḗḗ ḗḗƞŧḗḗř ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ.]"
   },
   "F7akc/J70u": {
     "source": "Package update available",
@@ -762,6 +803,11 @@
   "FC0AP4JIua": {
     "source": "Thu",
     "translation": "[Ŧħŭŭ]"
+  },
+  "FCprnLqp4E": {
+    "source": "The password is asked for when these settings are opened.",
+    "translation": "[Ŧħḗḗ ƥȧȧşşẇǿǿřḓ īş ȧȧşķḗḗḓ ƒǿǿř ẇħḗḗƞ ŧħḗḗşḗḗ şḗḗŧŧīƞɠş ȧȧřḗḗ ǿǿƥḗḗƞḗḗḓ.]",
+    "description": "Text above the fields changing the web password"
   },
   "FFZ6+pC8NU": {
     "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} on this page are selected. <a>Select all {available, plural, =1 {{available} item} other {{available} items}}</a>",
@@ -883,10 +929,6 @@
     "translation": "[Ƞǿǿŧīƒīƈȧȧŧīǿǿƞş]",
     "description": "Screen-reader name of the corner region where the app's brief notifications appear"
   },
-  "GretYfMDAh": {
-    "source": "Current Password",
-    "translation": "[Ƈŭŭřřḗḗƞŧ Ƥȧȧşşẇǿǿřḓ]"
-  },
   "GsqHDUDjZP": {
     "source": "Close",
     "translation": "[Ƈŀǿǿşḗḗ]",
@@ -904,6 +946,11 @@
   "HLZ9CCz32R": {
     "source": "Credentials",
     "translation": "[Ƈřḗḗḓḗḗƞŧīȧȧŀş]"
+  },
+  "HTVrcJBfg9": {
+    "source": "Remove",
+    "translation": "[Řḗḗḿǿǿṽḗḗ]",
+    "description": "Button confirming that the web password is removed"
   },
   "HcMCsgsQYb": {
     "source": "Scanning for networks…",
@@ -1110,19 +1157,10 @@
     "translation": "[{name} īş ŭŭƥḓȧȧŧḗḗḓ ŧǿǿ {version}.]",
     "description": "Notice on a widget’s page once its update finished; version is like 1.2.0"
   },
-  "LZIf5hfxFU": {
-    "source": "Failed to change the password!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ƈħȧȧƞɠḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ!]",
-    "description": "Change Password dialog error when the change fails, such as with the device unreachable"
-  },
   "LiDX2F5Iq+": {
     "source": "Version {version} needs a newer system. Update the system first.",
     "translation": "[Ṽḗḗřşīǿǿƞ {version} ƞḗḗḗḗḓş ȧȧ ƞḗḗẇḗḗř şẏşŧḗḗḿ. Ŭƥḓȧȧŧḗḗ ŧħḗḗ şẏşŧḗḗḿ ƒīřşŧ.]",
     "description": "On a widget’s page when its newer version needs a system update; version is like 1.2.0"
-  },
-  "Lo38iy8/VE": {
-    "source": "Device Password",
-    "translation": "[Ḓḗḗṽīƈḗḗ Ƥȧȧşşẇǿǿřḓ]"
   },
   "Lt4OBpG8iT": {
     "source": "Download size:",
@@ -1331,11 +1369,6 @@
     "translation": "[Şŭŭƥƥǿǿřŧ ȧȧřƈħīṽḗḗ]",
     "description": "Heading above the download of the Deck’s logs and diagnostics for troubleshooting"
   },
-  "PuXuYdLA7I": {
-    "source": "Failed to remove the password!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ řḗḗḿǿǿṽḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ!]",
-    "description": "Remove Password dialog error when the removal fails, such as with the device unreachable"
-  },
   "Py189GY9df": {
     "source": "Security",
     "translation": "[Şḗḗƈŭŭřīŧẏ]"
@@ -1386,10 +1419,6 @@
     "source": "Size and place",
     "translation": "[Şīẑḗḗ ȧȧƞḓ ƥŀȧȧƈḗḗ]",
     "description": "Link beside a widget in the list of a scene’s widgets, to change its size and where it sits, or remove it"
-  },
-  "QiKKFzEENt": {
-    "source": "Change Password",
-    "translation": "[Ƈħȧȧƞɠḗḗ Ƥȧȧşşẇǿǿřḓ]"
   },
   "QlsDcroITH": {
     "source": "Action",
@@ -1960,6 +1989,11 @@
     "translation": "[Ȧŀȧȧřḿş]",
     "description": "Main navigation link to the alarms"
   },
+  "fHaBY/aG3Q": {
+    "source": "New password",
+    "translation": "[Ƞḗḗẇ ƥȧȧşşẇǿǿřḓ]",
+    "description": "Label of the field for the new web password"
+  },
   "fP8L9UmpF3": {
     "source": "Time format",
     "translation": "[Ŧīḿḗḗ ƒǿǿřḿȧȧŧ]",
@@ -2103,10 +2137,6 @@
     "translation": "[Ħǿǿŭŭř]",
     "description": "Screen-reader name of the list picking the hour of a time, such as an alarm’s"
   },
-  "ij24tjgCOV": {
-    "source": "Password is already set!",
-    "translation": "[Ƥȧȧşşẇǿǿřḓ īş ȧȧŀřḗḗȧȧḓẏ şḗḗŧ!]"
-  },
   "ipb90Od6xP": {
     "source": "Password Repeat",
     "translation": "[Ƥȧȧşşẇǿǿřḓ Řḗḗƥḗḗȧȧŧ]"
@@ -2120,15 +2150,6 @@
     "source": "Device",
     "translation": "[Ḓḗḗṽīƈḗḗ]",
     "description": "Title of the settings section to restart or reset the Deck and download a support archive"
-  },
-  "j4oJRYW99S": {
-    "source": "Failed to check whether a password is set!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ƈħḗḗƈķ ẇħḗḗŧħḗḗř ȧȧ ƥȧȧşşẇǿǿřḓ īş şḗḗŧ!]",
-    "description": "Settings, Device Password field, under its description and in place of its buttons when the device does not say whether a password is set"
-  },
-  "j8vTk/IsNn": {
-    "source": "Enter your current password and a new password to update your credentials.",
-    "translation": "[Ḗƞŧḗḗř ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ ȧȧƞḓ ȧȧ ƞḗḗẇ ƥȧȧşşẇǿǿřḓ ŧǿǿ ŭŭƥḓȧȧŧḗḗ ẏǿǿŭŭř ƈřḗḗḓḗḗƞŧīȧȧŀş.]"
   },
   "jGtsRwu9jw": {
     "source": "The scene could not be added.",
@@ -2168,6 +2189,11 @@
     "source": "Toggle changelog for {name}",
     "translation": "[Ŧǿǿɠɠŀḗḗ ƈħȧȧƞɠḗḗŀǿǿɠ ƒǿǿř {name}]"
   },
+  "k5AB4b9+4F": {
+    "source": "The Deck did not say whether it has a password",
+    "translation": "[Ŧħḗḗ Ḓḗḗƈķ ḓīḓ ƞǿǿŧ şȧȧẏ ẇħḗḗŧħḗḗř īŧ ħȧȧş ȧȧ ƥȧȧşşẇǿǿřḓ]",
+    "description": "Notice in place of the password settings when the device did not answer"
+  },
   "k60qUbv2Uo": {
     "source": "Brightness at night",
     "translation": "[Ɓřīɠħŧƞḗḗşş ȧȧŧ ƞīɠħŧ]",
@@ -2196,11 +2222,6 @@
     "source": "Open",
     "translation": "[Ǿƥḗḗƞ]",
     "description": "Screen-reader name of a dropdown's arrow button while its list is closed"
-  },
-  "keYFlBD/wY": {
-    "source": "Failed to create the password!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ƈřḗḗȧȧŧḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ!]",
-    "description": "Create Password dialog error when creating it fails, such as with the device unreachable"
   },
   "kh02zFm20N": {
     "source": "Repeat on",
@@ -2353,6 +2374,11 @@
     "source": "Select pictures for {list}",
     "translation": "[Şḗḗŀḗḗƈŧ ƥīƈŧŭŭřḗḗş ƒǿǿř {list}]",
     "description": "Accessible name of the button adding pictures to a widget list setting; list is its name"
+  },
+  "nYGQMRlF71": {
+    "source": "The passwords do not match.",
+    "translation": "[Ŧħḗḗ ƥȧȧşşẇǿǿřḓş ḓǿǿ ƞǿǿŧ ḿȧȧŧƈħ.]",
+    "description": "Error under the repeated new password when it differs from the new password"
   },
   "ncAd8nV6P/": {
     "source": "This widget is no longer on that scene",
@@ -2555,10 +2581,6 @@
     "source": "Number Format",
     "translation": "[Ƞŭŭḿƀḗḗř Ƒǿǿřḿȧȧŧ]"
   },
-  "re9SasmZF8": {
-    "source": "Password is not set!",
-    "translation": "[Ƥȧȧşşẇǿǿřḓ īş ƞǿǿŧ şḗḗŧ!]"
-  },
   "rtKsfVHhjU": {
     "source": "The upgrade ended unexpectedly.",
     "translation": "[Ŧħḗḗ ŭŭƥɠřȧȧḓḗḗ ḗḗƞḓḗḗḓ ŭŭƞḗḗẋƥḗḗƈŧḗḗḓŀẏ.]"
@@ -2724,10 +2746,6 @@
     "translation": "[Řḗḗşḗḗŧ]",
     "description": "Button confirming a factory reset of the Deck"
   },
-  "vR7ekU1U49": {
-    "source": "Required field!",
-    "translation": "[Řḗḗɋŭŭīřḗḗḓ ƒīḗḗŀḓ!]"
-  },
   "vYLiuE+8CB": {
     "source": "{name} is installed.",
     "translation": "[{name} īş īƞşŧȧȧŀŀḗḗḓ.]",
@@ -2746,6 +2764,11 @@
     "source": "The Deck may have switched to {ssid}. If this page stops responding, connect to {ssid} and open the Deck there.",
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ ḿȧȧẏ ħȧȧṽḗḗ şẇīŧƈħḗḗḓ ŧǿǿ {ssid}. Īƒ ŧħīş ƥȧȧɠḗḗ şŧǿǿƥş řḗḗşƥǿǿƞḓīƞɠ, ƈǿǿƞƞḗḗƈŧ ŧǿǿ {ssid} ȧȧƞḓ ǿǿƥḗḗƞ ŧħḗḗ Ḓḗḗƈķ ŧħḗḗřḗḗ.]",
     "description": "Notice after joining a Wi-Fi network got no answer from the Deck; ssid is the name of the network it was asked to join"
+  },
+  "vpuGA/qbZV": {
+    "source": "Password changed.",
+    "translation": "[Ƥȧȧşşẇǿǿřḓ ƈħȧȧƞɠḗḗḓ.]",
+    "description": "Toast after the web password was changed"
   },
   "vuLI07G2N7": {
     "source": "Your device is being set up, the setup continues here shortly.",
@@ -2848,6 +2871,11 @@
     "translation": "[Īŧ īş ǿǿƞŀẏ ḗḗṽḗḗř şḗḗƞŧ ŧǿǿ ŧħḗḗ ȧȧḓḓřḗḗşş ẏǿǿŭŭ ḗḗƞŧḗḗř īƞ {field}.]",
     "description": "Account form notice on where a credential may be sent; field is the name of the form field holding the service address, such as Address"
   },
+  "x2pQ9CC9Zg": {
+    "source": "Password set.",
+    "translation": "[Ƥȧȧşşẇǿǿřḓ şḗḗŧ.]",
+    "description": "Toast after a web password was set on a Deck that had none"
+  },
   "x3fbVYCHEP": {
     "source": "Keep",
     "translation": "[Ķḗḗḗḗƥ]",
@@ -2857,14 +2885,15 @@
     "source": "Expand row",
     "translation": "[Ḗẋƥȧȧƞḓ řǿǿẇ]"
   },
+  "xIPSZPQWq+": {
+    "source": "Anyone on your network can then change the Deck’s settings.",
+    "translation": "[Ȧƞẏǿǿƞḗḗ ǿǿƞ ẏǿǿŭŭř ƞḗḗŧẇǿǿřķ ƈȧȧƞ ŧħḗḗƞ ƈħȧȧƞɠḗḗ ŧħḗḗ Ḓḗḗƈķ’ş şḗḗŧŧīƞɠş.]",
+    "description": "Confirmation before removing the web password"
+  },
   "xOcGMErMGk": {
     "source": "New scene",
     "translation": "[Ƞḗḗẇ şƈḗḗƞḗḗ]",
     "description": "Title of the page adding a scene, a screen of widgets, to the display"
-  },
-  "xQ6aNcwuOd": {
-    "source": "Create Password",
-    "translation": "[Ƈřḗḗȧȧŧḗḗ Ƥȧȧşşẇǿǿřḓ]"
   },
   "xlnOt+L4oJ": {
     "source": "Cancel",

@@ -19,13 +19,13 @@
 // the grant above.
 
 import { afterEach, beforeEach, describe, test, expect, rstest } from '@rstest/core';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react/pure';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react/pure';
 import { MemoryRouter } from 'react-router';
 import { type IntlShape, RawIntlProvider } from 'react-intl';
 import { HelmetProvider } from '@dr.pogodin/react-helmet';
 import { ConnectError, Code } from '@connectrpc/connect';
 
-import Settings, { type Tab } from './Settings';
+import Settings from './Settings';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import { store } from '@/store';
@@ -149,7 +149,7 @@ function pageTree(hash: string, page = true, intl: IntlShape = intlFor({ tag: 'e
             <RawIntlProvider value={intl}>
                 <AppContext.Provider value={appContext}>
                     <MemoryRouter initialEntries={[`/${hash}`]}>
-                        {page && <Settings tab={hash.slice(1) as Tab} />}
+                        {page && <Settings />}
                         <Toaster />
                     </MemoryRouter>
                 </AppContext.Provider>
@@ -770,23 +770,5 @@ describe('Settings automatic updates (BDK-926)', () => {
         await advance(2000);
 
         expect(screen.queryByText(/Automatic updates enabled/)).toBeNull();
-    });
-});
-
-describe('Settings security', () => {
-    test('a failed password read is read again on retry', async () => {
-        rstest.useFakeTimers();
-        installMocks(() => (async function* () {})());
-        registerMocks(pb.services.AuthenticationService, { isAuthenticated: () => ({ value: true }) });
-        registerMocks(pb.services.SystemService, { hasPassword: () => ({ value: false }) });
-        rstest.spyOn(store, 'loadFormats').mockResolvedValue();
-        renderPage('#security');
-        await advance(300);
-
-        const error = screen.getByRole('alertdialog', { name: 'Failed to check whether a password is set!' });
-        fireEvent.click(within(error).getByRole('button', { name: 'Retry' }));
-        await advance(300);
-
-        expect(screen.getByRole('button', { name: 'Create Password' })).toBeTruthy();
     });
 });

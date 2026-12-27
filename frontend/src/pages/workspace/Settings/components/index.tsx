@@ -18,6 +18,4 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-export * from './FormPasswordChange';
-export * from './SectionSecurity';
 export * from './SectionUpgrade';

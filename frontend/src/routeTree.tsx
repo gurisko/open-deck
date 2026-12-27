@@ -13,16 +13,16 @@ import PageLogin from './pages/auth/Login';
 import { PageHome } from './pages/placeholders';
 import PageAlarm from './pages/alarms/AlarmEdit';
 import PageAlarms from './pages/alarms/AlarmList';
-import { LegacyAccounts, LegacyNetwork, LegacySettings } from './pages/legacy';
+import { LegacyAccounts, LegacyNetwork, LegacyUpdates } from './pages/legacy';
 import PageSceneAddWidget from './pages/scenes/SceneAddWidget';
 import PageScene from './pages/scenes/SceneDetail';
 import PageScenes from './pages/scenes/SceneList';
 import PageSceneNew from './pages/scenes/SceneNew';
 import PageScenePlacement from './pages/scenes/ScenePlacement';
-import { Tab } from './pages/workspace/Settings';
 import PageSettingsDevice from './pages/settings/SettingsDevice';
 import PageSettingsDisplay from './pages/settings/SettingsDisplay';
 import PageSettingsIndex from './pages/settings/SettingsIndex';
+import PageSettingsSecurity from './pages/settings/SettingsSecurity';
 import PageSettingsSound from './pages/settings/SettingsSound';
 import PageSettingsTime from './pages/settings/SettingsTime';
 import PageWidgetAdd from './pages/widgets/WidgetAdd';
@@ -70,17 +70,9 @@ export const routes: RouteObject[] = [
                     { path: 'settings/display', Component: PageSettingsDisplay },
                     { path: 'settings/sound', Component: PageSettingsSound },
                     { id: 'legacy-network', path: 'settings/network', Component: LegacyNetwork },
-                    {
-                        id: 'legacy-settings-security',
-                        path: 'settings/security',
-                        element: <LegacySettings tab={Tab.security} title="settingsSecurity" />,
-                    },
+                    { path: 'settings/security', Component: PageSettingsSecurity },
                     { id: 'legacy-accounts', path: 'settings/accounts', Component: LegacyAccounts },
-                    {
-                        id: 'legacy-settings-updates',
-                        path: 'settings/updates',
-                        element: <LegacySettings tab={Tab.updates} title="settingsUpdates" />,
-                    },
+                    { id: 'legacy-settings-updates', path: 'settings/updates', Component: LegacyUpdates },
                     { path: 'settings/device', Component: PageSettingsDevice },
                 ],
             },

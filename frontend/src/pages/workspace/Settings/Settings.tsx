@@ -22,7 +22,6 @@
 import { Component } from 'react';
 import { debounce } from 'es-toolkit';
 import { type IntlShape, useIntl } from 'react-intl';
-import { Code, ConnectError } from '@connectrpc/connect';
 
 // Lib
 import { setState } from '@/lib/react';
@@ -35,11 +34,10 @@ import { delay } from '@/lib/async';
 
 // App
 import * as pb from '@/proto';
-import { store, useStore } from '@/store';
 import AppContext, { type AppContextType } from '@/context';
 
 // Components
-import { SectionSecurity, SectionUpgrade, type UpgradeFromFeedStatus } from './components';
+import { SectionUpgrade, type UpgradeFromFeedStatus } from './components';
 import type { UpgradeShape, UpgradeStepperProps } from './components/SectionUpgrade/UpgradeStepper';
 import { InlineNotificationsGroup } from '@/components';
 
@@ -48,14 +46,8 @@ import css from './Settings.scss';
 
 interface Props {
     intl: IntlShape;
-    hasPassword: null | boolean;
-    tab: Tab;
 }
 
-export enum Tab {
-    security = 'security',
-    updates = 'updates',
-}
 interface FieldState<T> {
     value: null | T;
     errors: Maybe<string[]>;
@@ -266,63 +258,6 @@ class View extends Component<Props, State> {
             extra,
         );
     }
-
-    //
-    // Security
-    //
-
-    #secOnPasswordChange = async (data: pb.ChangePasswordRequest): Promise<void> => {
-        const { intl, hasPassword } = this.props;
-
-        // Abort if we got called wrongly
-        if (hasPassword !== true) {
-            throw new ConnectError(
-                intl.formatMessage({ defaultMessage: 'Password is not set!' }),
-                Code.FailedPrecondition,
-            );
-        }
-
-        await pb.rpc.sys.changePassword(data);
-        await store.fetchSessionInfo();
-    };
-    #secOnPasswordRemove = async (data: pb.RemovePasswordRequest): Promise<void> => {
-        const { intl, hasPassword } = this.props;
-
-        // Abort if we got called wrongly
-        if (hasPassword !== true) {
-            throw new ConnectError(
-                intl.formatMessage({ defaultMessage: 'Password is not set!' }),
-                Code.FailedPrecondition,
-            );
-        }
-
-        await pb.rpc.sys.removePassword(data);
-        await store.fetchSessionInfo();
-    };
-    #secOnPasswordCreate = async (data: pb.CreatePasswordRequest): Promise<void> => {
-        const { intl, hasPassword } = this.props;
-
-        // Abort if we got called wrongly
-        if (hasPassword !== false) {
-            throw new ConnectError(
-                intl.formatMessage({ defaultMessage: 'Password is already set!' }),
-                Code.FailedPrecondition,
-            );
-        }
-
-        await pb.rpc.sys.createPassword(data);
-        await store.fetchSessionInfo();
-    };
-    #secActions = {
-        onPasswordChange: this.#secOnPasswordChange,
-        onPasswordRemove: this.#secOnPasswordRemove,
-        onPasswordCreate: this.#secOnPasswordCreate,
-        onPasswordRecheck: store.fetchSessionInfo,
-    };
-    #secRender = (): ReactNode => {
-        const { hasPassword } = this.props;
-        return <SectionSecurity hasPassword={hasPassword} actions={this.#secActions} />;
-    };
 
     //
     // Upgrades
@@ -676,22 +611,7 @@ class View extends Component<Props, State> {
     };
 
     render() {
-        const { tab } = this.props;
         const errors = Object.values(this.state.loadErrors).flatMap(list => list ?? []);
-
-        let content: ReactNode;
-        switch (tab) {
-            case Tab.security:
-                content = this.#secRender();
-                break;
-
-            case Tab.updates:
-                content = this.#updatesRender();
-                break;
-
-            default:
-                assertUnreachable(tab, 'settings: tab');
-        }
 
         return (
             <div className={css.root}>
@@ -702,14 +622,12 @@ class View extends Component<Props, State> {
                     theme="inverse"
                     style={{ marginBottom: '1rem' }}
                 />
-                <div className={css.content} children={content} />
+                <div className={css.content} children={this.#updatesRender()} />
             </div>
         );
     }
 }
 
-export default function Settings({ tab }: { tab: Tab }) {
-    const intl = useIntl();
-    const hasPassword = useStore(x => x.state.sessionInfo.hasPassword);
-    return <View intl={intl} hasPassword={hasPassword} tab={tab} />;
+export default function Settings() {
+    return <View intl={useIntl()} />;
 }
