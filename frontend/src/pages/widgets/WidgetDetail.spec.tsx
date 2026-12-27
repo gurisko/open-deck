@@ -212,8 +212,10 @@ describe('WidgetDetail', () => {
     });
 
     describe('removing', () => {
-        test('a built-in widget cannot be removed', async () => {
-            setup({ widgets: [installedWidget({ builtin: true })] });
+        const removable = [installedWidget({ removable: true })];
+
+        test('a widget the device would not remove offers no removal', async () => {
+            setup({ widgets: [installedWidget({ removable: false })] });
 
             await heading();
             expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
@@ -221,7 +223,7 @@ describe('WidgetDetail', () => {
 
         test('asks first, removes the package and returns to the list', async () => {
             const removeWidgetPackage = rstest.fn((_: { req: { value: string } }) => ({}));
-            const { confirm } = setup({ upgrade: { removeWidgetPackage } });
+            const { confirm } = setup({ widgets: removable, upgrade: { removeWidgetPackage } });
 
             fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
 
@@ -232,7 +234,7 @@ describe('WidgetDetail', () => {
 
         test('a declined confirmation removes nothing', async () => {
             const removeWidgetPackage = rstest.fn((_: { req: { value: string } }) => ({}));
-            const { confirm } = setup({ upgrade: { removeWidgetPackage }, answer: false });
+            const { confirm } = setup({ widgets: removable, upgrade: { removeWidgetPackage }, answer: false });
 
             fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
 
@@ -242,6 +244,7 @@ describe('WidgetDetail', () => {
 
         test('a refused removal shows the device’s reason', async () => {
             setup({
+                widgets: removable,
                 upgrade: {
                     removeWidgetPackage: () => {
                         throw new ConnectError('Another update is running.', Code.FailedPrecondition);

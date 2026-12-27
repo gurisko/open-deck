@@ -93,7 +93,7 @@ export default function WidgetDetail() {
                 {description ? <p className={css.description} children={description} /> : null}
                 <UpdateSection widget={widget} onUpdated={detail.reload} />
                 {widget.uid ? <Placements widget={widget} scenes={scenes} /> : null}
-                {widget.builtin ? null : <RemoveSection widget={widget} />}
+                {widget.removable ? <RemoveSection widget={widget} /> : null}
             </div>
         </Page>
     );
