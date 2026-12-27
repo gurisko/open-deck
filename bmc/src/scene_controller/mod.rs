@@ -27,7 +27,7 @@ mod platform;
 mod settings;
 mod widgets;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -135,6 +135,10 @@ pub(crate) struct SceneController {
     preview: Arc<Mutex<Option<SceneId>>>,
     /// Signalled once a [`PreviewHold`] has released `preview`.
     preview_released: Arc<Notify>,
+    /// Each widget as it was before a preview first changed it, until a save keeps the change.
+    ///
+    /// **Lock order:** after `preview` and `config`.
+    previewed: Mutex<HashMap<(SceneId, WidgetId), Widget>>,
 }
 
 impl SceneController {
@@ -156,6 +160,7 @@ impl SceneController {
             upload_store,
             preview,
             preview_released: Arc::new(Notify::new()),
+            previewed: Mutex::new(HashMap::new()),
         }
     }
 

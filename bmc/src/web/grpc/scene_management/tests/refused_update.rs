@@ -35,6 +35,7 @@ async fn a_refused_update_leaves_no_scene_change_for_the_next_save() {
     let error = update_widget(
         &fixture.service,
         web::UpdateWidgetRequest {
+            preview: false,
             position: web::WidgetPosition { row: 99, col: 0 }.into(),
             ..update_request(&fixture, &widget, "new")
         },

@@ -36,6 +36,17 @@ use crate::data::{Account, AccountId};
 use crate::scene::{Scene, SceneId, Widget, WidgetId, WidgetPlacement, WidgetPosition};
 use crate::widget::WidgetInfo;
 
+/// What a write of a widget does to the record of the settings a preview tried out.
+#[derive(Debug, Clone, Copy)]
+enum WidgetWrite {
+    /// Keeps a settings change, so nothing is put back.
+    Save,
+    /// Records the widget as it was first, when its scene is previewed.
+    Preview,
+    /// Puts recorded settings back.
+    PutBack,
+}
+
 /// Where a widget goes in its scene, and what it is asked to show.
 #[derive(Debug, Clone)]
 pub(crate) struct WidgetEdit {
@@ -251,12 +262,96 @@ impl SceneController {
     /// Moves, resizes or reconfigures the widget `widget_id` of the scene `scene_id`,
     /// restarting it where its size changed and pushing changed settings to it live.
     /// The edit is saved whole even where the push fails, which the returned error names.
+    /// An edit of its settings keeps whatever a preview of them tried out before it.
     pub(crate) async fn update_widget(
         &self,
         scene_id: SceneId,
         widget_id: WidgetId,
         edit: WidgetEdit,
     ) -> Result<Option<CompositorError>, SceneError> {
+        self.write_widget(scene_id, widget_id, edit, WidgetWrite::Save)
+            .await
+    }
+
+    /// [`Self::update_widget`], but tried out only while `scene_id` is previewed:
+    /// [`Self::undo_widget_previews`] puts back what the widget held before,
+    /// unless `update_widget` keeps a change first. With no preview of the scene open, the edit stays.
+    pub(crate) async fn preview_widget_update(
+        &self,
+        scene_id: SceneId,
+        widget_id: WidgetId,
+        edit: WidgetEdit,
+    ) -> Result<Option<CompositorError>, SceneError> {
+        self.write_widget(scene_id, widget_id, edit, WidgetWrite::Preview)
+            .await
+    }
+
+    /// Puts back the settings of each widget of `scene_id` that a preview changed and nothing kept,
+    /// leaving where it sits as it is now.
+    pub(crate) async fn undo_widget_previews(&self, scene_id: SceneId) {
+        let undone: Vec<Widget> = self
+            .previewed
+            .lock()
+            .await
+            .extract_if(|(scene, _), _| *scene == scene_id)
+            .map(|(_, widget)| widget)
+            .collect();
+        for before in undone {
+            let at = self
+                .config
+                .read()
+                .await
+                .scenes()
+                .get(&scene_id)
+                .and_then(|scene| scene.widgets.get(&before.id))
+                .map(|now| (now.position.clone(), now.placement.clone()));
+            let Some((position, placement)) = at else {
+                continue;
+            };
+            let edit = WidgetEdit {
+                position,
+                placement,
+                settings: WidgetSettings {
+                    params: Some(
+                        before
+                            .params
+                            .into_iter()
+                            .map(|(key, value)| (key.as_str().to_owned(), Ok(value)))
+                            .collect(),
+                    ),
+                    credential_bindings: Some(
+                        before
+                            .credential_bindings
+                            .into_iter()
+                            .map(|(slot, account)| (slot.as_str().to_owned(), account.to_string()))
+                            .collect(),
+                    ),
+                },
+            };
+            match self
+                .write_widget(scene_id, before.id, edit, WidgetWrite::PutBack)
+                .await
+            {
+                Ok(None) => {}
+                Ok(Some(error)) => {
+                    tracing::warn!(%error, widget = %before.id, "the widget missed its put-back settings");
+                }
+                Err(error) => {
+                    tracing::warn!(?error, widget = %before.id, "could not put back a previewed widget");
+                }
+            }
+        }
+    }
+
+    async fn write_widget(
+        &self,
+        scene_id: SceneId,
+        widget_id: WidgetId,
+        edit: WidgetEdit,
+        write: WidgetWrite,
+    ) -> Result<Option<CompositorError>, SceneError> {
+        let edits_settings =
+            edit.settings.params.is_some() || edit.settings.credential_bindings.is_some();
         let _edit = self.begin_edit().await?;
         let (replacement, registration, retry_params, live_error) = {
             let preview = self.preview.lock().await;
@@ -290,6 +385,22 @@ impl SceneController {
                     || SceneError::SaveFailed,
                 )
                 .await?;
+            // Under the locks that wrote it, so no other write slips between the two.
+            match write {
+                WidgetWrite::Preview if *preview == Some(scene_id) => {
+                    if let Some(before) = &replaced {
+                        self.previewed
+                            .lock()
+                            .await
+                            .entry((scene_id, widget_id))
+                            .or_insert_with(|| before.clone());
+                    }
+                }
+                WidgetWrite::Save if edits_settings => {
+                    self.previewed.lock().await.remove(&(scene_id, widget_id));
+                }
+                WidgetWrite::Preview | WidgetWrite::Save | WidgetWrite::PutBack => {}
+            }
             if let Some(replaced) = replaced {
                 self.upload_store
                     .restart_dropped(&replaced.params, &update.widget.params);

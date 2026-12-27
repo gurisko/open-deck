@@ -142,6 +142,10 @@ message UpdateWidgetRequest {
   // Absent keeps the stored bindings, so a caller that rebuilds this request
   // from a cached widget cannot unbind an account it never knew about.
   CredentialBindings credential_bindings = 6;
+  // Only tries the settings out while the scene's `PreviewScene` stream is open:
+  // the device puts back the settings it held before when that stream closes,
+  // unless a write without this flag saved the widget since.
+  bool preview = 7;
 }
 
 message RemoveWidgetRequest {

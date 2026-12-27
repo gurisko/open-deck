@@ -107,6 +107,7 @@ pub(super) fn update_request(
     label: &str,
 ) -> web::UpdateWidgetRequest {
     web::UpdateWidgetRequest {
+        preview: false,
         scene_id: fixture.scene_id.to_string(),
         id: widget.id.to_string(),
         position: web::WidgetPosition::default().into(),

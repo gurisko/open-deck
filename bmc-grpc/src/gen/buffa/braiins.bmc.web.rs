@@ -14877,6 +14877,12 @@ pub struct UpdateWidgetRequest {
         CredentialBindings,
         ::buffa::Inline<CredentialBindings>,
     >,
+    /// Only tries the settings out while the scene's `PreviewScene` stream is open:
+    /// the device puts back the settings it held before when that stream closes,
+    /// unless a write without this flag saved the widget since.
+    ///
+    /// Field 7: `preview`
+    pub preview: bool,
 }
 impl ::core::fmt::Debug for UpdateWidgetRequest {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
@@ -14887,6 +14893,7 @@ impl ::core::fmt::Debug for UpdateWidgetRequest {
             .field("size", &self.size)
             .field("params", &self.params)
             .field("credential_bindings", &self.credential_bindings)
+            .field("preview", &self.preview)
             .finish()
     }
 }
@@ -14953,6 +14960,9 @@ impl ::buffa::Message for UpdateWidgetRequest {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if self.preview {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         ::buffa::saturate_size(size)
     }
     fn write_to(
@@ -14997,6 +15007,9 @@ impl ::buffa::Message for UpdateWidgetRequest {
                 buf,
             );
             self.credential_bindings.write_to(__cache, buf);
+        }
+        if self.preview {
+            ::buffa::types::put_bool_field(7u32, self.preview, buf);
         }
     }
     fn merge_field(
@@ -15064,6 +15077,13 @@ impl ::buffa::Message for UpdateWidgetRequest {
                     ctx,
                 )?;
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.preview = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, buf, ctx.depth())?;
             }
@@ -15077,6 +15097,7 @@ impl ::buffa::Message for UpdateWidgetRequest {
         self.size = ::buffa::EnumValue::from(0);
         self.params = ::buffa::MessageField::none();
         self.credential_bindings = ::buffa::MessageField::none();
+        self.preview = false;
     }
 }
 #[derive(Clone, PartialEq, Default)]
@@ -48799,6 +48820,12 @@ pub mod __buffa {
             pub credential_bindings: ::buffa::MessageFieldView<
                 super::super::__buffa::view::CredentialBindingsView<'a>,
             >,
+            /// Only tries the settings out while the scene's `PreviewScene` stream is open:
+            /// the device puts back the settings it held before when that stream closes,
+            /// unless a write without this flag saved the widget since.
+            ///
+            /// Field 7: `preview`
+            pub preview: bool,
         }
         impl<'a> ::buffa::MessageView<'a> for UpdateWidgetRequestView<'a> {
             type Owned = super::super::UpdateWidgetRequest;
@@ -48934,6 +48961,13 @@ pub mod __buffa {
                             }
                         }
                     }
+                    7u32 => {
+                        ::buffa::encoding::check_wire_type(
+                            tag,
+                            ::buffa::encoding::WireType::Varint,
+                        )?;
+                        view.preview = ::buffa::types::decode_bool(&mut cur)?;
+                    }
                     _ => {
                         ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                     }
@@ -48990,6 +49024,7 @@ pub mod __buffa {
                         }
                         None => ::buffa::MessageField::none(),
                     },
+                    preview: self.preview,
                     ..::core::default::Default::default()
                 })
             }
@@ -49038,6 +49073,9 @@ pub mod __buffa {
                         += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                             + inner_size as u64;
                 }
+                if self.preview {
+                    size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+                }
                 ::buffa::saturate_size(size)
             }
             #[allow(clippy::needless_borrow)]
@@ -49083,6 +49121,9 @@ pub mod __buffa {
                         buf,
                     );
                     self.credential_bindings.write_to(__cache, buf);
+                }
+                if self.preview {
+                    ::buffa::types::put_bool_field(7u32, self.preview, buf);
                 }
             }
         }
@@ -49226,6 +49267,15 @@ pub mod __buffa {
                 super::super::__buffa::view::CredentialBindingsView<'_>,
             > {
                 &self.0.reborrow().credential_bindings
+            }
+            /// Only tries the settings out while the scene's `PreviewScene` stream is open:
+            /// the device puts back the settings it held before when that stream closes,
+            /// unless a write without this flag saved the widget since.
+            ///
+            /// Field 7: `preview`
+            #[must_use]
+            pub fn preview(&self) -> bool {
+                self.0.reborrow().preview
             }
         }
         impl ::core::convert::From<::buffa::OwnedView<UpdateWidgetRequestView<'static>>>
