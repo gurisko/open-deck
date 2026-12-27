@@ -1787,6 +1787,11 @@
     "translation": "无",
     "description": "Placeholder where a value is missing or cannot be named, such as a network without a name or an unknown option"
   },
+  "dS5l2KkmSu": {
+    "source": "Save",
+    "translation": "保存",
+    "description": "Button at the bottom of an edit page saving its changes"
+  },
   "dSRpV8rmJu": {
     "source": "reorderable item",
     "translation": "可排序项",
@@ -2570,6 +2575,11 @@
     "source": "Version {version}",
     "translation": "版本 {version}",
     "description": "Version of a widget the catalog offers; version is like 1.2.0"
+  },
+  "to/Yx0on+u": {
+    "source": "Cancel",
+    "translation": "取消",
+    "description": "Button at the bottom of an edit page leaving it without saving the changes"
   },
   "ttGw0cyk7z": {
     "source": "Version {version} comes with the next system update.",

@@ -24,6 +24,10 @@
     }
 }
 
+.heading {
+    min-width: 0;
+}
+
 .title {
     composes: heading-04 from 'styles/carbon/typography.scss';
     overflow-wrap: anywhere;
@@ -34,4 +38,10 @@
     flex: none;
     gap: mini-units(1);
     margin-inline-start: auto;
+}
+
+.subtitle {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+    color: $text-secondary;
+    overflow-wrap: anywhere;
 }

@@ -39,4 +39,13 @@ describe('PageHeader', () => {
 
         expect(screen.getByRole('button', { name: 'Add' })).toBeTruthy();
     });
+
+    test('a subtitle says what the title is about without joining the heading', () => {
+        renderHeader({ title: 'Weather', subtitle: 'On Clock · Weather' });
+
+        expect([
+            screen.getByRole('heading', { level: 1 }).textContent,
+            screen.getByText('On Clock · Weather').tagName,
+        ]).toEqual(['Weather', 'P']);
+    });
 });

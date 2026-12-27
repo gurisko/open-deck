@@ -1,0 +1,27 @@
+@use 'styles/carbon' as *;
+@use 'styles/var/design' as *;
+
+.root {
+    position: sticky;
+    inset-block-end: calc(#{$layout-nav-height} + env(safe-area-inset-bottom));
+    z-index: z('footer');
+    display: flex;
+    gap: mini-units(1);
+    justify-content: flex-end;
+    padding-block: mini-units(1);
+    background-color: $background;
+    border-block-start: 1px solid $border-subtle;
+
+    @include layout-rail {
+        inset-block-end: env(safe-area-inset-bottom);
+    }
+}
+
+.button {
+    flex: 1 1 0;
+    max-width: none;
+
+    @include layout-rail {
+        flex: none;
+    }
+}
