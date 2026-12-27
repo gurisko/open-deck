@@ -14,11 +14,6 @@ export function PageWidgetAdd() {
     return <Page title={t.widgetAdd} parent={{ to: URLS.pages.widgets.list, title: t.widgets }} />;
 }
 
-export function PageWidget() {
-    const t = usePageTitles();
-    return <Page title={t.widget} parent={{ to: URLS.pages.widgets.list, title: t.widgets }} />;
-}
-
 export function PageWidgetInstance() {
     const t = usePageTitles();
     const { uid } = useParams();

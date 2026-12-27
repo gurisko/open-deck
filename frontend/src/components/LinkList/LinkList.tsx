@@ -16,6 +16,8 @@ export interface LinkListItem {
     image?: string;
     // Another site, opened in a new tab.
     external?: boolean;
+    // A second page the row leads to, as a link at its end.
+    secondary?: { to: string; label: string };
 }
 
 export interface LinkListProps {
@@ -29,7 +31,12 @@ export function LinkList({ label, items, className }: LinkListProps) {
     return (
         <ul className={cn(css.root, className)} aria-label={label}>
             {items.map(item => (
-                <li key={item.to} children={<Row {...item} />} />
+                <li key={item.to} className={css.item}>
+                    <Row {...item} />
+                    {item.secondary ? (
+                        <Link to={item.secondary.to} className={css.secondary} children={item.secondary.label} />
+                    ) : null}
+                </li>
             ))}
         </ul>
     );

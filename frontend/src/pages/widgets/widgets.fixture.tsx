@@ -35,8 +35,8 @@ export function installedList(widgets: pb.InstalledWidget[], catalogReachable = 
 }
 
 /** A widget placed on a scene, `uid` naming what it shows. */
-export function placedWidget(id: string, uid: string): pb.Widget {
-    return pb.create(pb.WidgetSchema, { id, config: { widgetUid: uid } });
+export function placedWidget(id: string, uid: string, position = { row: 0, col: 0 }): pb.Widget {
+    return pb.create(pb.WidgetSchema, { id, position, config: { widgetUid: uid } });
 }
 
 export function fullscreenScene(id: string, widget: pb.Widget, enabled = true): pb.Scene {

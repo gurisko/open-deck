@@ -7,6 +7,11 @@
     background-color: $layer-01;
 }
 
+.item {
+    display: flex;
+    border-block-end: 1px solid $border-subtle;
+}
+
 .row {
     composes: body-short-02 from 'styles/carbon/typography.scss';
     display: flex;
@@ -14,9 +19,10 @@
     gap: mini-units(2);
     min-height: mini-units(7);
     padding: mini-units(1) mini-units(2);
+    flex: 1;
+    min-width: 0;
     color: $text-primary;
     text-decoration: none;
-    border-block-end: 1px solid $border-subtle;
 
     &:hover {
         background-color: $layer-hover;
@@ -56,4 +62,24 @@ svg.media {
 .end {
     flex: none;
     color: $icon-secondary;
+}
+
+.secondary {
+    composes: body-short-01 from 'styles/carbon/typography.scss';
+    display: flex;
+    flex: none;
+    align-items: center;
+    max-width: 40%;
+    padding-inline: mini-units(2);
+    color: $link-primary;
+    text-decoration: none;
+    border-inline-start: 1px solid $border-subtle;
+
+    &:hover {
+        background-color: $layer-hover;
+    }
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
 }

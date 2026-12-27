@@ -46,6 +46,24 @@ describe('LinkList', () => {
         expect([image?.getAttribute('src'), image?.getAttribute('alt')]).toEqual(['/widgets/clock/icon', '']);
     });
 
+    test('a row may carry a second link beside it, not inside it', () => {
+        const list = renderList([
+            {
+                to: '/widgets/clock/instances/w1',
+                label: 'Settings on scene 1',
+                secondary: { to: '/scenes/s1', label: 'Open scene 1' },
+            },
+        ]);
+
+        const primary = list.getByRole('link', { name: 'Settings on scene 1' });
+        const secondary = list.getByRole('link', { name: 'Open scene 1' });
+        expect([primary.getAttribute('href'), secondary.getAttribute('href')]).toEqual([
+            '/widgets/clock/instances/w1',
+            '/scenes/s1',
+        ]);
+        expect(primary.contains(secondary)).toBe(false);
+    });
+
     test('an external row opens in a new tab without handing over this page', () => {
         const link = renderList([{ to: 'https://example.com/', label: 'Docs', external: true }]).getByRole('link');
 
