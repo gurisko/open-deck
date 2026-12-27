@@ -2,6 +2,7 @@ import { afterEach, describe, expect, rstest, test } from '@rstest/core';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react/pure';
 import { Code, ConnectError } from '@connectrpc/connect';
 
+import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import WidgetAdd from './WidgetAdd';
@@ -12,6 +13,7 @@ rstest.mock('@/routes', () => ({ default: { navigate: rstest.fn() } }));
 afterEach(() => {
     cleanup();
     mocks.clear();
+    rstest.restoreAllMocks();
 });
 
 const weather = pb.create(pb.InstallableWidgetSchema, {
@@ -50,6 +52,17 @@ describe('WidgetAdd', () => {
 
         expect(await screen.findByText(`at /widgets/${WEATHER_UID}`)).toBeTruthy();
         expect(installWidget.mock.lastCall?.[0].req.value).toBe('widget-weather');
+    });
+
+    test('names the installed widget as the catalog writes it', async () => {
+        const success = rstest.spyOn(toast, 'success');
+        const ampersand = pb.create(pb.InstallableWidgetSchema, { ...weather, displayName: 'Sun & <Rain>' });
+        setup({ getInstallableWidgets: () => ({ widgets: [ampersand] }), installWidget: () => ({}) });
+
+        fireEvent.click((await catalog()).getByRole('button', { name: 'Install Sun & <Rain>' }));
+
+        await screen.findByText(`at /widgets/${WEATHER_UID}`);
+        expect(success.mock.lastCall?.[0]).toBe('Sun & <Rain> is installed.');
     });
 
     test('a refused install shows the device’s reason by the widget and can be tried again', async () => {

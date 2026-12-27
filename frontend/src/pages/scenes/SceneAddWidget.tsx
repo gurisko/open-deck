@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { escape } from 'es-toolkit';
 import invariant from 'invariant';
 import { useIntl } from 'react-intl';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -209,8 +208,7 @@ function PickSize({ scene, cell, manifest, name, sizes }: PickSizeProps) {
                         defaultMessage: '{widget} is added to the scene.',
                         description: 'Toast after a widget was added to a scene; widget is its name',
                     },
-                    // Toasts render HTML, and the name comes from the widget's package.
-                    { widget: escape(name) },
+                    { widget: name },
                 ),
             );
             void navigate(URLS.pages.scenes.detail(scene.id), { replace: true });

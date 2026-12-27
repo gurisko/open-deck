@@ -31,7 +31,7 @@ export interface ToastProps {
     id: ToastID;
     kind: 'success' | 'info' | 'warning' | 'error';
     title?: string;
-    // A string is drawn as HTML, so text that came from the network goes in an element, which draws as text.
+    // A string draws as text, whatever it holds; markup has to come as an element.
     message: string | ReactElement;
 }
 

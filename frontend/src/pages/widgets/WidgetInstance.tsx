@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { escape } from 'es-toolkit';
 import invariant from 'invariant';
 import { useIntl } from 'react-intl';
 import { useNavigate, useParams } from 'react-router';
@@ -158,14 +157,13 @@ function NotInstalled({ listing, onInstalled }: { listing?: pb.InstallableWidget
         setRefusal(null);
         try {
             await pb.rpc.upgrade.installWidget({ value: widget.packageName });
-            // Toasts render HTML and the name comes from the catalog.
             toast.success(
                 formatMessage(
                     {
                         defaultMessage: '{name} is installed.',
                         description: 'Toast after a widget missing from the Deck was installed from its settings page',
                     },
-                    { name: escape(widget.displayName) },
+                    { name: widget.displayName },
                 ),
             );
             onInstalled();

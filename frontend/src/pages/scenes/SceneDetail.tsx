@@ -1,5 +1,4 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
-import { escape } from 'es-toolkit';
 import invariant from 'invariant';
 import { useIntl } from 'react-intl';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -145,8 +144,7 @@ function Scene({ loaded, onStale }: { loaded: Loaded; onStale(): void }) {
                         description:
                             'Toast after a scene, a screen of widgets, was duplicated; scene names it by its widgets',
                     },
-                    // Toasts render HTML, and the widget names come from their packages.
-                    { scene: escape(name) },
+                    { scene: name },
                 ),
             );
             void navigate(URLS.pages.scenes.detail(value));

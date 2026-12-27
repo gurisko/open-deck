@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { escape } from 'es-toolkit';
 import { useIntl } from 'react-intl';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -158,8 +157,7 @@ function PickLayout({ manifest, name, layouts, full }: PickLayoutProps) {
                         defaultMessage: 'A scene with {widget} is added.',
                         description: 'Toast after a scene, a screen of widgets, was added; widget is its widget’s name',
                     },
-                    // Toasts render HTML, and the name comes from the widget's package.
-                    { widget: escape(name) },
+                    { widget: name },
                 ),
             );
             void navigate(URLS.pages.scenes.detail(sceneId), { replace: true });

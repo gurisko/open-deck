@@ -1,5 +1,4 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { escape } from 'es-toolkit';
 import invariant from 'invariant';
 import { type IntlShape, useIntl } from 'react-intl';
 import { useNavigate, useParams } from 'react-router';
@@ -461,14 +460,13 @@ function RemoveSection({ widget }: { widget: pb.InstalledWidget }) {
         setReason(null);
         try {
             await pb.rpc.upgrade.removeWidgetPackage({ value: widget.packageName });
-            // Toasts render HTML and the name comes from the package.
             toast.success(
                 formatMessage(
                     {
                         defaultMessage: '{name} was removed.',
                         description: 'Toast after a widget was removed from the Deck',
                     },
-                    { name: escape(name) },
+                    { name: name },
                 ),
             );
             await navigate(URLS.pages.widgets.list, { replace: true });

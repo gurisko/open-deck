@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { escape } from 'es-toolkit';
 import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router';
 import { CheckmarkOutline, DocumentImport, Download } from '@carbon/icons-react';
@@ -98,14 +97,13 @@ function Catalog({ widgets }: { widgets: pb.InstallableWidget[] }) {
         setRefusals(({ [widget.packageName]: _, ...rest }) => rest);
         try {
             await pb.rpc.upgrade.installWidget({ value: widget.packageName });
-            // Toasts render HTML and the name comes from the catalog.
             toast.success(
                 formatMessage(
                     {
                         defaultMessage: '{name} is installed.',
                         description: 'Toast after a widget from the catalog was installed',
                     },
-                    { name: escape(widget.displayName) },
+                    { name: widget.displayName },
                 ),
             );
             await navigate(widget.uid ? URLS.pages.widgets.detail(widget.uid) : URLS.pages.widgets.list);
