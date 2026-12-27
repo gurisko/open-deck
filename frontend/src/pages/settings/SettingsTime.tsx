@@ -232,7 +232,7 @@ function TimeForm({ loaded }: { loaded: Loaded }) {
                 <ChoiceField
                     id="settings-unit-system"
                     labelText={formatMessage({
-                        defaultMessage: 'Units',
+                        defaultMessage: 'Measurement system',
                         description:
                             'Label of the settings field picking metric or imperial units of length and weight',
                     })}

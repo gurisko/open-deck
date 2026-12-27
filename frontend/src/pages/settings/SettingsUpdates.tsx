@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { FormattedMessage, type IntlShape, useIntl } from 'react-intl';
 import { Renew, Restart, Upgrade } from '@carbon/icons-react';
 
 import {
@@ -607,6 +607,7 @@ function WidgetsSection({
     const moved = offer ? movedVersions(offer).filter(isWidgetChange) : [];
     const updated = moved.filter(x => x.versionTo != null);
     const removed = moved.length > updated.length;
+    const added = updated.filter(x => x.versionFrom == null).length;
     const held = offer?.packages?.widgetsNeedSystemUpdate ?? [];
 
     const start = async (upgradeId: string) => {
@@ -703,14 +704,23 @@ function WidgetsSection({
                         lowContrast
                         stretch
                         hideCloseButton
-                        title={formatMessage(
-                            {
-                                defaultMessage:
-                                    '{count, plural, =0 {A widget update is available.} one {{count} widget update is available.} other {{count} widget updates are available.}}',
-                                description: 'Notice of widget updates; count is how many widgets get a new version',
-                            },
-                            { count: updated.length },
-                        )}
+                        title={
+                            added || removed
+                                ? widgetChangesReady(intl, {
+                                      updates: updated.length - added,
+                                      added,
+                                      removals: moved.length - updated.length,
+                                  })
+                                : formatMessage(
+                                      {
+                                          defaultMessage:
+                                              '{count, plural, =0 {A widget update is available.} one {{count} widget update is available.} other {{count} widget updates are available.}}',
+                                          description:
+                                              'Notice of widget updates; count is how many widgets get a new version',
+                                      },
+                                      { count: updated.length },
+                                  )
+                        }
                     />
                     {moved.length ? (
                         <PackageChanges
@@ -755,6 +765,49 @@ function WidgetsSection({
                 />
             ) : null}
         </Section>
+    );
+}
+
+/** What a widget update brings, each kind counted apart, as in “Ready to install: 1 widget update and 1 removal.” */
+function widgetChangesReady(intl: IntlShape, counts: { updates: number; added: number; removals: number }): string {
+    const { formatMessage } = intl;
+    const parts = [
+        counts.updates
+            ? formatMessage(
+                  {
+                      defaultMessage: '{count, plural, one {{count} widget update} other {{count} widget updates}}',
+                      description:
+                          'Part of the notice of what a widget update brings: how many widgets get a new version',
+                  },
+                  { count: counts.updates },
+              )
+            : null,
+        counts.added
+            ? formatMessage(
+                  {
+                      defaultMessage: '{count, plural, one {{count} new widget} other {{count} new widgets}}',
+                      description: 'Part of the notice of what a widget update brings: how many widgets it adds',
+                  },
+                  { count: counts.added },
+              )
+            : null,
+        counts.removals
+            ? formatMessage(
+                  {
+                      defaultMessage: '{count, plural, one {{count} removal} other {{count} removals}}',
+                      description: 'Part of the notice of what a widget update brings: how many widgets it removes',
+                  },
+                  { count: counts.removals },
+              )
+            : null,
+    ].filter(part => part !== null);
+    return formatMessage(
+        {
+            defaultMessage: 'Ready to install: {changes}.',
+            description:
+                'Notice of what a widget update brings; changes is a list like “1 widget update and 1 new widget”',
+        },
+        { changes: intl.formatList(parts, { type: 'conjunction' }) },
     );
 }
 

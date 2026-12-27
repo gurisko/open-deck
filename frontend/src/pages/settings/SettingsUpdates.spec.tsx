@@ -381,8 +381,34 @@ describe('the widget updates', () => {
 
         click('Check for widget updates');
 
-        await screen.findByText('1 widget update is available.');
+        await screen.findByText('Ready to install: 1 widget update and 1 removal.');
         expect(widgets().getByText('A removed widget leaves the Deck and the scenes it was on.')).toBeTruthy();
+    });
+
+    test('a new widget counts apart from the updates', async () => {
+        setup({
+            offers: {
+                [pb.UpgradeScope.WIDGETS]: () =>
+                    pb.create(pb.CheckForUpgradeResponseSchema, {
+                        upgradeId: 'wid-5',
+                        packages: {
+                            changes: [
+                                change('widget-ticker', '0.1.0', '0.2.0'),
+                                pb.create(pb.PackageChangeSchema, {
+                                    name: 'widget-moon',
+                                    versionTo: '1.0.0',
+                                    category: 'widget',
+                                }),
+                            ],
+                        },
+                    }),
+            },
+        });
+        await screen.findByText('26.05');
+
+        click('Check for widget updates');
+
+        expect(await screen.findByText('Ready to install: 1 widget update and 1 new widget.')).toBeTruthy();
     });
 
     test('an update installs them, then checks again', async () => {

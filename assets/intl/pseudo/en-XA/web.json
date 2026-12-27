@@ -337,6 +337,11 @@
     "translation": "[{total, plural, =1 {Ŭƥŀǿǿȧȧḓīƞɠ ŧħḗḗ ƥīƈŧŭŭřḗḗ…} other {Ŭƥŀǿǿȧȧḓīƞɠ ƥīƈŧŭŭřḗḗş: {done} ǿǿƒ {total} ḓǿǿƞḗḗ}}]",
     "description": "Status under the drop zone of a widget picture list while its pictures upload, as the rows uploading may be out of view; done is how many the device has stored, total how many are uploading or stored"
   },
+  "4YJ4pUps0P": {
+    "source": "{count, plural, one {{count} removal} other {{count} removals}}",
+    "translation": "[{count, plural, one {{count} řḗḗḿǿǿṽȧȧŀ} other {{count} řḗḗḿǿǿṽȧȧŀş}}]",
+    "description": "Part of the notice of what a widget update brings: how many widgets it removes"
+  },
   "4glU7ac+Zf": {
     "source": "Install from a file",
     "translation": "[Īƞşŧȧȧŀŀ ƒřǿǿḿ ȧȧ ƒīŀḗḗ]",
@@ -694,6 +699,11 @@
     "source": "10 minutes",
     "translation": "[10 ḿīƞŭŭŧḗḗş]"
   },
+  "CPN1F4jrQ7": {
+    "source": "Hide the text",
+    "translation": "[Ħīḓḗḗ ŧħḗḗ ŧḗḗẋŧ]",
+    "description": "Tooltip and screen-reader name of the button masking a secret field again"
+  },
   "CX5ZhjNPua": {
     "source": "Password removed.",
     "translation": "[Ƥȧȧşşẇǿǿřḓ řḗḗḿǿǿṽḗḗḓ.]",
@@ -862,11 +872,6 @@
     "source": "Thu",
     "translation": "[Ŧħŭŭ]"
   },
-  "FCprnLqp4E": {
-    "source": "The password is asked for when these settings are opened.",
-    "translation": "[Ŧħḗḗ ƥȧȧşşẇǿǿřḓ īş ȧȧşķḗḗḓ ƒǿǿř ẇħḗḗƞ ŧħḗḗşḗḗ şḗḗŧŧīƞɠş ȧȧřḗḗ ǿǿƥḗḗƞḗḗḓ.]",
-    "description": "Text above the fields changing the web password"
-  },
   "FG9Ph/cyee": {
     "source": "Move {scene}",
     "translation": "[Ḿǿǿṽḗḗ {scene}]",
@@ -896,6 +901,11 @@
     "source": "To {scene}, row {row}, column {column}",
     "translation": "[Ŧǿǿ {scene}, řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
     "description": "Under the title of the page adding a widget to a scene: which scene and where; scene names it by its widgets; row and column count from 1"
+  },
+  "FYvJnNetU6": {
+    "source": "Anyone who opens this web app is asked for the password.",
+    "translation": "[Ȧƞẏǿǿƞḗḗ ẇħǿǿ ǿǿƥḗḗƞş ŧħīş ẇḗḗƀ ȧȧƥƥ īş ȧȧşķḗḗḓ ƒǿǿř ŧħḗḗ ƥȧȧşşẇǿǿřḓ.]",
+    "description": "Text above the fields changing the web password"
   },
   "FdfTuh016I": {
     "source": "A copy of {scene} is added.",
@@ -1614,11 +1624,6 @@
     "translation": "[ḾȦƇ ȧȧḓḓřḗḗşş]",
     "description": "Label of the Deck’s hardware address on the network settings page"
   },
-  "SrgzyZq0Oy": {
-    "source": "Units",
-    "translation": "[Ŭƞīŧş]",
-    "description": "Label of the settings field picking metric or imperial units of length and weight"
-  },
   "Sx4XkDRP82": {
     "source": "Documentation",
     "translation": "[Ḓǿǿƈŭŭḿḗḗƞŧȧȧŧīǿǿƞ]",
@@ -1633,6 +1638,11 @@
     "source": "Add to scene",
     "translation": "[Ȧḓḓ ŧǿǿ şƈḗḗƞḗḗ]",
     "description": "Button adding the picked widget, at the picked size, to a scene"
+  },
+  "T/9LKyf4pG": {
+    "source": "{count, plural, one {{count} widget update} other {{count} widget updates}}",
+    "translation": "[{count, plural, one {{count} ẇīḓɠḗḗŧ ŭŭƥḓȧȧŧḗḗ} other {{count} ẇīḓɠḗḗŧ ŭŭƥḓȧȧŧḗḗş}}]",
+    "description": "Part of the notice of what a widget update brings: how many widgets get a new version"
   },
   "T3PyV2kDFi": {
     "source": "Other…",
@@ -2107,6 +2117,11 @@
     "translation": "[Īƞşŧȧȧŀŀ {name}]",
     "description": "Screen-reader name of the Install button of a catalog widget; name is the widget’s"
   },
+  "dorwi9P+w/": {
+    "source": "Measurement system",
+    "translation": "[Ḿḗḗȧȧşŭŭřḗḗḿḗḗƞŧ şẏşŧḗḗḿ]",
+    "description": "Label of the settings field picking metric or imperial units of length and weight"
+  },
   "dpe2O3YogS": {
     "source": "Open {scene}",
     "translation": "[Ǿƥḗḗƞ {scene}]",
@@ -2153,6 +2168,11 @@
     "source": "Increment number",
     "translation": "[Īƞƈřḗḗḿḗḗƞŧ ƞŭŭḿƀḗḗř]",
     "description": "Screen-reader name of the button raising a number field's value by one step"
+  },
+  "eZJH+734Cy": {
+    "source": "{count, plural, one {{count} new widget} other {{count} new widgets}}",
+    "translation": "[{count, plural, one {{count} ƞḗḗẇ ẇīḓɠḗḗŧ} other {{count} ƞḗḗẇ ẇīḓɠḗḗŧş}}]",
+    "description": "Part of the notice of what a widget update brings: how many widgets it adds"
   },
   "es7ci2x2yE": {
     "source": "30 minutes",
@@ -2237,6 +2257,11 @@
   "gEYUSsamWk": {
     "source": "Imperial (mi, lb)",
     "translation": "[Īḿƥḗḗřīȧȧŀ (ḿī, ŀƀ)]"
+  },
+  "gFNX5no5qy": {
+    "source": "Ready to install: {changes}.",
+    "translation": "[Řḗḗȧȧḓẏ ŧǿǿ īƞşŧȧȧŀŀ: {changes}.]",
+    "description": "Notice of what a widget update brings; changes is a list like “1 widget update and 1 new widget”"
   },
   "ggQKAwoxwV": {
     "source": "This account no longer exists",
@@ -3098,6 +3123,11 @@
     "source": "Add a widget",
     "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ]",
     "description": "Title of the page that installs a widget from the catalog or from a file"
+  },
+  "wB5FGk5Q7r": {
+    "source": "Show the text",
+    "translation": "[Şħǿǿẇ ŧħḗḗ ŧḗḗẋŧ]",
+    "description": "Tooltip and screen-reader name of the button revealing a secret field, such as a token or a password"
   },
   "wG2x/1KAk3": {
     "source": "Invalid file type",

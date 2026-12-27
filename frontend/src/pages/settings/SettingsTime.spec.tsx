@@ -121,14 +121,14 @@ describe('the time and language settings', () => {
         expect((await field('Language')).textContent).toContain('English (UK)');
         expect((await field('Number format')).textContent).toContain('1 234 567,89');
         expect((await field('Temperature')).textContent).toContain('Celsius');
-        expect((await field('Units')).textContent).toContain('Metric');
+        expect((await field('Measurement system')).textContent).toContain('Metric');
     });
 
     test('save only what changed, and the page follows the new time format', async () => {
         const device = setup();
 
         await pick('Time format', '12-hour');
-        await pick('Units', /Imperial/);
+        await pick('Measurement system', /Imperial/);
         save();
         await saved();
 

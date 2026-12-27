@@ -439,6 +439,15 @@ function ScalarField(props: ScalarFieldProps) {
                         invalid={!!error}
                         invalidText={error}
                         tooltipPosition="left"
+                        showPasswordLabel={formatMessage({
+                            defaultMessage: 'Show the text',
+                            description:
+                                'Tooltip and screen-reader name of the button revealing a secret field, such as a token or a password',
+                        })}
+                        hidePasswordLabel={formatMessage({
+                            defaultMessage: 'Hide the text',
+                            description: 'Tooltip and screen-reader name of the button masking a secret field again',
+                        })}
                         placeholder={placeholder}
                         value={asString(value)}
                         onChange={e => onChange(e.target.value)}

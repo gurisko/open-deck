@@ -207,6 +207,13 @@ describe('ParamField password format', () => {
         expect(input()?.type).toBe('password');
     });
 
+    // The field may hold a token or a key, so its button does not call it a password.
+    test('names its reveal button for any secret', () => {
+        const { getByRole } = renderField(pb.StringFormat.PASSWORD);
+
+        expect(getByRole('button', { name: 'Show the text' })).toBeTruthy();
+    });
+
     test('a plain string format has no reveal toggle', () => {
         const { queryByRole } = renderField(pb.StringFormat.UNSPECIFIED);
 

@@ -226,7 +226,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
                     children={
                         hasPassword
                             ? formatMessage({
-                                  defaultMessage: 'The password is asked for when these settings are opened.',
+                                  defaultMessage: 'Anyone who opens this web app is asked for the password.',
                                   description: 'Text above the fields changing the web password',
                               })
                             : formatMessage({
