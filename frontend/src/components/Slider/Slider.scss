@@ -1,9 +1,17 @@
 @use 'styles/carbon' as *;
 
-// Carbon draws the slider and its number field 40 px tall, under the 44 px a finger needs.
+// Carbon caps the track at its 200 px minimum and draws it, the drag target, and the number field
+// 32 to 40 px tall, under the 44 px a finger needs.
 .root {
     :global(.cds--slider-container) {
+        inline-size: 100%;
         min-block-size: mini-units(6);
+    }
+
+    :global(.cds--slider) {
+        flex: 1 1 auto;
+        max-inline-size: none;
+        min-block-size: mini-units(5.5);
     }
 
     :global(.cds--slider-text-input) {
