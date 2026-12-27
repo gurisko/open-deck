@@ -185,7 +185,7 @@ class View extends Component<Props, State> {
                     ) : null}
                     {visibleSections(sections, activeSelected).map(({ category, widgets }) => (
                         <section key={category} className={css.manifestSection}>
-                            <h1 children={categoryLabel(intl, category)} />
+                            <h2 children={categoryLabel(intl, category)} />
                             <div className={css.grid}>
                                 {widgets.map(m => (
                                     <Cell key={m.uid} manifest={m} onSelection={this.#handleManifestSelect} />

@@ -31,7 +31,7 @@ export function FieldSet(props: FieldSetProps) {
 
     return (
         <fieldset className={css.root}>
-            {title != null ? <h1 className={css.title} children={title} /> : null}
+            {title != null ? <h2 className={css.title} children={title} /> : null}
             {description != null ? <p className={css.description} children={description} /> : null}
             <div className={css.body} children={children} />
         </fieldset>

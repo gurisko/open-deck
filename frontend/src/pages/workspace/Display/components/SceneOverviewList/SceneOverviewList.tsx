@@ -157,7 +157,7 @@ class View extends Component<Props> {
             return (
                 <div className={css.placeholder}>
                     <SceneOverviewRowSkeleton rowCount={3} className={css.skeleton} />
-                    <h1
+                    <h2
                         className={css.title}
                         children={intl.formatMessage({ defaultMessage: 'No “Display widget” yet' })}
                     />

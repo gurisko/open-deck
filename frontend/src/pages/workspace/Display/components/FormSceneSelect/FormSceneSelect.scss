@@ -157,7 +157,7 @@
 .manifestSection {
     padding: 0 mini-units(2);
 
-    h1 {
+    h2 {
         @include type-style(label-01);
         color: $text-secondary;
     }
@@ -208,7 +208,7 @@
 }
 
 .remoteRecent {
-    h1 {
+    h2 {
         @include type-style(label-01);
         color: $text-secondary;
     }

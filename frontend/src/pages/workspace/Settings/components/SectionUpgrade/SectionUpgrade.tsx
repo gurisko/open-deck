@@ -140,7 +140,7 @@ class View extends Component<Props, State> {
     #renderDescription = (version: string, description: string): ReactElement => {
         return (
             <div key={version} className={css.description}>
-                <h1 children={version} className={css.version} />
+                <h3 children={version} className={css.version} />
                 <Html key={version} container="div" source={this.#md.render(description)} />
             </div>
         );
@@ -409,7 +409,7 @@ class View extends Component<Props, State> {
                 // Once started, the upgrade is committed — show it in a blocking overlay.
                 overlayContent = (
                     <div className={css.overlayContent}>
-                        <h1
+                        <h2
                             className={css.title}
                             children={formatMessage({ defaultMessage: 'Upgrading the system' })}
                         />
@@ -445,10 +445,10 @@ class View extends Component<Props, State> {
 
                 overlayContent = (
                     <div className={css.overlayRestart}>
-                        <h1 className={css.title}>
+                        <h2 className={css.title}>
                             <IconRestart className={css.icon} />
                             <span children={title} />
-                        </h1>
+                        </h2>
 
                         <p>
                             {body}
