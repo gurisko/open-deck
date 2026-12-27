@@ -20,5 +20,4 @@
 
 export * from './FormPasswordChange';
 export * from './SectionSecurity';
-export * from './SectionSoundAndLight';
 export * from './SectionUpgrade';

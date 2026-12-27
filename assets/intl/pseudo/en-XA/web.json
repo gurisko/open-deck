@@ -181,10 +181,6 @@
     "translation": "[Şḗḗƈŭŭřīŧẏ]",
     "description": "Title of the settings section for the web password"
   },
-  "1MZGBfDJ6f": {
-    "source": "Boot Sound",
-    "translation": "[Ɓǿǿǿǿŧ Şǿǿŭŭƞḓ]"
-  },
   "1NOhc2SXo/": {
     "source": "Install only packages you trust",
     "translation": "[Īƞşŧȧȧŀŀ ǿǿƞŀẏ ƥȧȧƈķȧȧɠḗḗş ẏǿǿŭŭ ŧřŭŭşŧ]",
@@ -350,6 +346,11 @@
     "source": "Select row",
     "translation": "[Şḗḗŀḗḗƈŧ řǿǿẇ]"
   },
+  "55/qqOX2fm": {
+    "source": "Light up for notifications",
+    "translation": "[Ŀīɠħŧ ŭŭƥ ƒǿǿř ƞǿǿŧīƒīƈȧȧŧīǿǿƞş]",
+    "description": "Switch: the Deck’s LED lights up for notifications and alarms"
+  },
   "56Ld4uAyYb": {
     "source": "Change the password used to access device settings.",
     "translation": "[Ƈħȧȧƞɠḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ ŭŭşḗḗḓ ŧǿǿ ȧȧƈƈḗḗşş ḓḗḗṽīƈḗḗ şḗḗŧŧīƞɠş.]"
@@ -378,10 +379,6 @@
     "translation": "[Ḓȧȧŧḗḗ ƒǿǿřḿȧȧŧ]",
     "description": "Label of the settings field picking how dates are written, such as DD.MM.YYYY"
   },
-  "5nQKjImifb": {
-    "source": "Failed to load LED settings!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ĿḖḒ şḗḗŧŧīƞɠş!]"
-  },
   "5q/rHWiqMl": {
     "source": "Back to {page}",
     "translation": "[Ɓȧȧƈķ ŧǿǿ {page}]",
@@ -408,10 +405,6 @@
     "source": "Your system and packages are up to date",
     "translation": "[Ẏǿǿŭŭř şẏşŧḗḗḿ ȧȧƞḓ ƥȧȧƈķȧȧɠḗḗş ȧȧřḗḗ ŭŭƥ ŧǿǿ ḓȧȧŧḗḗ]"
   },
-  "6ZE7d2DVYF": {
-    "source": "Boot sound disabled",
-    "translation": "[Ɓǿǿǿǿŧ şǿǿŭŭƞḓ ḓīşȧȧƀŀḗḗḓ]"
-  },
   "6dGmFHw26g": {
     "source": "From the catalog",
     "translation": "[Ƒřǿǿḿ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ]",
@@ -434,6 +427,11 @@
   "7nUCu9PCvd": {
     "source": "Timezone",
     "translation": "[Ŧīḿḗḗẑǿǿƞḗḗ]"
+  },
+  "7qBmXlaEEe": {
+    "source": "Volume at night",
+    "translation": "[Ṽǿǿŀŭŭḿḗḗ ȧȧŧ ƞīɠħŧ]",
+    "description": "Label of the slider setting how loud the Deck plays sounds in night mode"
   },
   "86EdXutAEQ": {
     "source": "Show {scene}",
@@ -507,14 +505,6 @@
     "source": "Select a picture",
     "translation": "[Şḗḗŀḗḗƈŧ ȧȧ ƥīƈŧŭŭřḗḗ]",
     "description": "Button opening the file picker for a widget picture"
-  },
-  "9a3FKhxIG0": {
-    "source": "Failed to save the sound volume!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ şǿǿŭŭƞḓ ṽǿǿŀŭŭḿḗḗ!]"
-  },
-  "9aTc/6lwDs": {
-    "source": "Use LED lights for notifications and alerts during Night Mode.",
-    "translation": "[Ŭşḗḗ ĿḖḒ ŀīɠħŧş ƒǿǿř ƞǿǿŧīƒīƈȧȧŧīǿǿƞş ȧȧƞḓ ȧȧŀḗḗřŧş ḓŭŭřīƞɠ Ƞīɠħŧ Ḿǿǿḓḗḗ.]"
   },
   "9xQNV2zIGD": {
     "source": "It will not ring again.",
@@ -636,6 +626,11 @@
     "source": "Account \"{name}\" saved",
     "translation": "[Ȧƈƈǿǿŭŭƞŧ \"{name}\" şȧȧṽḗḗḓ]"
   },
+  "CI0bKFndZ+": {
+    "source": "Light up in night mode too",
+    "translation": "[Ŀīɠħŧ ŭŭƥ īƞ ƞīɠħŧ ḿǿǿḓḗḗ ŧǿǿǿǿ]",
+    "description": "Switch: the Deck’s LED lights up for notifications also during night mode"
+  },
   "CNaG5SBORy": {
     "source": "10 minutes",
     "translation": "[10 ḿīƞŭŭŧḗḗş]"
@@ -748,10 +743,6 @@
   "F/Yedquj8Z": {
     "source": "To remove your password, please enter your current password.",
     "translation": "[Ŧǿǿ řḗḗḿǿǿṽḗḗ ẏǿǿŭŭř ƥȧȧşşẇǿǿřḓ, ƥŀḗḗȧȧşḗḗ ḗḗƞŧḗḗř ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ.]"
-  },
-  "F5407kPK6u": {
-    "source": "Sound Volume in Night Mode",
-    "translation": "[Şǿǿŭŭƞḓ Ṽǿǿŀŭŭḿḗḗ īƞ Ƞīɠħŧ Ḿǿǿḓḗḗ]"
   },
   "F7akc/J70u": {
     "source": "Package update available",
@@ -926,10 +917,6 @@
     "source": "Verifying firmware",
     "translation": "[Ṽḗḗřīƒẏīƞɠ ƒīřḿẇȧȧřḗḗ]"
   },
-  "Hik1D1+qcq": {
-    "source": "Enable Boot Sound",
-    "translation": "[Ḗƞȧȧƀŀḗḗ Ɓǿǿǿǿŧ Şǿǿŭŭƞḓ]"
-  },
   "HwloAb5Dhs": {
     "source": "Language saved; reload the page to see it",
     "translation": "[Ŀȧȧƞɠŭŭȧȧɠḗḗ şȧȧṽḗḗḓ; řḗḗŀǿǿȧȧḓ ŧħḗḗ ƥȧȧɠḗḗ ŧǿǿ şḗḗḗḗ īŧ]",
@@ -1020,13 +1007,19 @@
     "source": "Upgrade info not available!",
     "translation": "[Ŭƥɠřȧȧḓḗḗ īƞƒǿǿ ƞǿǿŧ ȧȧṽȧȧīŀȧȧƀŀḗḗ!]"
   },
+  "JgPRk/qd+E": {
+    "source": "Play a sound at startup",
+    "translation": "[Ƥŀȧȧẏ ȧȧ şǿǿŭŭƞḓ ȧȧŧ şŧȧȧřŧŭŭƥ]",
+    "description": "Switch: the Deck plays a sound with its startup animation"
+  },
   "JpuxyvnBVd": {
     "source": "{label} (required)",
     "translation": "[{label} (řḗḗɋŭŭīřḗḗḓ)]"
   },
-  "Jz8GKSuiax": {
-    "source": "Use LED lights for notifications and alerts.",
-    "translation": "[Ŭşḗḗ ĿḖḒ ŀīɠħŧş ƒǿǿř ƞǿǿŧīƒīƈȧȧŧīǿǿƞş ȧȧƞḓ ȧȧŀḗḗřŧş.]"
+  "K+ZVWmibyQ": {
+    "source": "Volume",
+    "translation": "[Ṽǿǿŀŭŭḿḗḗ]",
+    "description": "Label of the slider setting how loud the Deck plays alarms and sounds"
   },
   "K0zjRZQeqc": {
     "source": "Automatically install firmware updates when available.",
@@ -1055,10 +1048,6 @@
     "source": "Pick the widget the new scene shows. You can add more widgets beside it later.",
     "translation": "[Ƥīƈķ ŧħḗḗ ẇīḓɠḗḗŧ ŧħḗḗ ƞḗḗẇ şƈḗḗƞḗḗ şħǿǿẇş. Ẏǿǿŭŭ ƈȧȧƞ ȧȧḓḓ ḿǿǿřḗḗ ẇīḓɠḗḗŧş ƀḗḗşīḓḗḗ īŧ ŀȧȧŧḗḗř.]",
     "description": "At the top of the page adding a scene, a screen of widgets, above the widgets to pick"
-  },
-  "KS6WuePUU0": {
-    "source": "LED notifications in night mode enabled",
-    "translation": "[ĿḖḒ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş īƞ ƞīɠħŧ ḿǿǿḓḗḗ ḗḗƞȧȧƀŀḗḗḓ]"
   },
   "KeUFGDQuQY": {
     "source": "It is unavailable until it has started again, which takes about a minute.",
@@ -1174,10 +1163,6 @@
     "translation": "[Şƈḗḗƞḗḗş]",
     "description": "Screen-reader name of the list of scenes, the screens the Deck cycles through"
   },
-  "MdbO645xRR": {
-    "source": "Failed to load sound settings!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ şǿǿŭŭƞḓ şḗḗŧŧīƞɠş!]"
-  },
   "MeoLFyXCiu": {
     "source": "Install it from the catalog first",
     "translation": "[Īƞşŧȧȧŀŀ īŧ ƒřǿǿḿ ŧħḗḗ ƈȧȧŧȧȧŀǿǿɠ ƒīřşŧ]",
@@ -1225,10 +1210,6 @@
     "source": "The widget could not be put back where it was.",
     "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƥŭŭŧ ƀȧȧƈķ ẇħḗḗřḗḗ īŧ ẇȧȧş.]",
     "description": "Toast when leaving a widget’s size and place unsaved failed to restore them on the device"
-  },
-  "NuJ+vlDJ2V": {
-    "source": "LED Notification Lights",
-    "translation": "[ĿḖḒ Ƞǿǿŧīƒīƈȧȧŧīǿǿƞ Ŀīɠħŧş]"
   },
   "NxoPuwTtM4": {
     "source": "Downloading packages",
@@ -1350,10 +1331,6 @@
     "translation": "[Şŭŭƥƥǿǿřŧ ȧȧřƈħīṽḗḗ]",
     "description": "Heading above the download of the Deck’s logs and diagnostics for troubleshooting"
   },
-  "PeYyCLgn2e": {
-    "source": "Failed to save LED notifications night mode setting!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ĿḖḒ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş ƞīɠħŧ ḿǿǿḓḗḗ şḗḗŧŧīƞɠ!]"
-  },
   "PuXuYdLA7I": {
     "source": "Failed to remove the password!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ řḗḗḿǿǿṽḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ!]",
@@ -1460,10 +1437,6 @@
     "translation": "[Ƈŀḗḗȧȧř şḗḗŀḗḗƈŧḗḗḓ īŧḗḗḿ]",
     "description": "Screen-reader name of the button emptying a dropdown's choice"
   },
-  "RspokqfaHp": {
-    "source": "Enable sound during splash screen animation played at every startup of the Deck.",
-    "translation": "[Ḗƞȧȧƀŀḗḗ şǿǿŭŭƞḓ ḓŭŭřīƞɠ şƥŀȧȧşħ şƈřḗḗḗḗƞ ȧȧƞīḿȧȧŧīǿǿƞ ƥŀȧȧẏḗḗḓ ȧȧŧ ḗḗṽḗḗřẏ şŧȧȧřŧŭŭƥ ǿǿƒ ŧħḗḗ Ḓḗḗƈķ.]"
-  },
   "RzKhRFLAUT": {
     "source": "Tap a widget to change its settings, or a free space to add one.",
     "translation": "[Ŧȧȧƥ ȧȧ ẇīḓɠḗḗŧ ŧǿǿ ƈħȧȧƞɠḗḗ īŧş şḗḗŧŧīƞɠş, ǿǿř ȧȧ ƒřḗḗḗḗ şƥȧȧƈḗḗ ŧǿǿ ȧȧḓḓ ǿǿƞḗḗ.]",
@@ -1477,6 +1450,11 @@
   "SC8+tLYfi3": {
     "source": "Password for {ssid}",
     "translation": "[Ƥȧȧşşẇǿǿřḓ ƒǿǿř {ssid}]"
+  },
+  "SVBmlejTz9": {
+    "source": "Notification light",
+    "translation": "[Ƞǿǿŧīƒīƈȧȧŧīǿǿƞ ŀīɠħŧ]",
+    "description": "Heading above the settings of the Deck’s LED, which lights up for notifications"
   },
   "SZLdVGoJ+S": {
     "source": "Upload the widget as a .nar archive of its package. See the <a>bmc-main repository</a> for instructions.",
@@ -1679,10 +1657,6 @@
     "source": "Account deleted",
     "translation": "[Ȧƈƈǿǿŭŭƞŧ ḓḗḗŀḗḗŧḗḗḓ]"
   },
-  "XvZXZgXX6o": {
-    "source": "LED notifications in night mode disabled",
-    "translation": "[ĿḖḒ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş īƞ ƞīɠħŧ ḿǿǿḓḗḗ ḓīşȧȧƀŀḗḗḓ]"
-  },
   "XwBn3bs8ig": {
     "source": "Use night mode",
     "translation": "[Ŭşḗḗ ƞīɠħŧ ḿǿǿḓḗḗ]",
@@ -1835,10 +1809,6 @@
     "source": "The device did not describe itself",
     "translation": "[Ŧħḗḗ ḓḗḗṽīƈḗḗ ḓīḓ ƞǿǿŧ ḓḗḗşƈřīƀḗḗ īŧşḗḗŀƒ]"
   },
-  "binyphTCPZ": {
-    "source": "Enable LED Notifications in Night Mode",
-    "translation": "[Ḗƞȧȧƀŀḗḗ ĿḖḒ Ƞǿǿŧīƒīƈȧȧŧīǿǿƞş īƞ Ƞīɠħŧ Ḿǿǿḓḗḗ]"
-  },
   "c8uKl6Uqjw": {
     "source": "Wi-Fi",
     "translation": "[Ẇī-Ƒī]"
@@ -1856,10 +1826,6 @@
     "source": "Full screen",
     "translation": "[Ƒŭŭŀŀ şƈřḗḗḗḗƞ]",
     "description": "Under a widget’s settings link: the widget fills its scene alone"
-  },
-  "cnX85PQqDF": {
-    "source": "Failed to save LED notifications setting!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ĿḖḒ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş şḗḗŧŧīƞɠ!]"
   },
   "cncn/l8GP5": {
     "source": "The widget’s settings could not be loaded",
@@ -1953,10 +1919,6 @@
     "translation": "[Şḗḗŀḗḗƈŧ ƥīƈŧŭŭřḗḗş]",
     "description": "Button opening the file picker for several widget pictures"
   },
-  "eK57EzWaF5": {
-    "source": "Sound volume in night mode saved",
-    "translation": "[Şǿǿŭŭƞḓ ṽǿǿŀŭŭḿḗḗ īƞ ƞīɠħŧ ḿǿǿḓḗḗ şȧȧṽḗḗḓ]"
-  },
   "eKNt87qXcV": {
     "source": "Failed to change the language",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ƈħȧȧƞɠḗḗ ŧħḗḗ ŀȧȧƞɠŭŭȧȧɠḗḗ]",
@@ -1998,10 +1960,6 @@
     "translation": "[Ȧŀȧȧřḿş]",
     "description": "Main navigation link to the alarms"
   },
-  "fN1xj1dGam": {
-    "source": "Failed to save boot sound setting!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ƀǿǿǿǿŧ şǿǿŭŭƞḓ şḗḗŧŧīƞɠ!]"
-  },
   "fP8L9UmpF3": {
     "source": "Time format",
     "translation": "[Ŧīḿḗḗ ƒǿǿřḿȧȧŧ]",
@@ -2020,10 +1978,6 @@
     "source": "Number format",
     "translation": "[Ƞŭŭḿƀḗḗř ƒǿǿřḿȧȧŧ]",
     "description": "Label of the settings field picking how numbers are written, such as 1,234.5"
-  },
-  "fs2vLGEYKg": {
-    "source": "Sound volume saved",
-    "translation": "[Şǿǿŭŭƞḓ ṽǿǿŀŭŭḿḗḗ şȧȧṽḗḗḓ]"
   },
   "fsayVMP3B8": {
     "source": "{name} was upgraded from {previous} to {version}.",
@@ -2109,10 +2063,6 @@
   "hYTNfCKVsr": {
     "source": "Encryption Type",
     "translation": "[Ḗƞƈřẏƥŧīǿǿƞ Ŧẏƥḗḗ]"
-  },
-  "hhvAMDdsdB": {
-    "source": "Failed to save the sound volume in night mode!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ şǿǿŭŭƞḓ ṽǿǿŀŭŭḿḗḗ īƞ ƞīɠħŧ ḿǿǿḓḗḗ!]"
   },
   "hlsrjNh18Y": {
     "source": "Snooze length",
@@ -2213,10 +2163,6 @@
   "jvo0vs3nF0": {
     "source": "Save",
     "translation": "[Şȧȧṽḗḗ]"
-  },
-  "k0/uvWEOGb": {
-    "source": "Boot sound enabled",
-    "translation": "[Ɓǿǿǿǿŧ şǿǿŭŭƞḓ ḗḗƞȧȧƀŀḗḗḓ]"
   },
   "k4qGTkAl2p": {
     "source": "Toggle changelog for {name}",
@@ -2528,6 +2474,11 @@
     "translation": "[Ḿḗḗḓīŭŭḿ]",
     "description": "Size of a widget on a scene: two cells side by side"
   },
+  "q/HTfEbZJD": {
+    "source": "Sound",
+    "translation": "[Şǿǿŭŭƞḓ]",
+    "description": "Heading above the Deck’s volume and its startup sound"
+  },
   "q6Vkb3UW7S": {
     "source": "See all alarms",
     "translation": "[Şḗḗḗḗ ȧȧŀŀ ȧȧŀȧȧřḿş]",
@@ -2659,10 +2610,6 @@
     "source": "Install it to change its settings here.",
     "translation": "[Īƞşŧȧȧŀŀ īŧ ŧǿǿ ƈħȧȧƞɠḗḗ īŧş şḗḗŧŧīƞɠş ħḗḗřḗḗ.]",
     "description": "Under the notice that a placed widget is not installed"
-  },
-  "ssL153Y+fz": {
-    "source": "Enable LED Notifications",
-    "translation": "[Ḗƞȧȧƀŀḗḗ ĿḖḒ Ƞǿǿŧīƒīƈȧȧŧīǿǿƞş]"
   },
   "syQeS1noc3": {
     "source": "Language",
@@ -2873,10 +2820,6 @@
     "source": "Edit Account",
     "translation": "[Ḗḓīŧ Ȧƈƈǿǿŭŭƞŧ]"
   },
-  "wnqVvgY0Xz": {
-    "source": "LED notifications disabled",
-    "translation": "[ĿḖḒ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş ḓīşȧȧƀŀḗḗḓ]"
-  },
   "wrRU+iSfP9": {
     "source": "Loading",
     "translation": "[Ŀǿǿȧȧḓīƞɠ]",
@@ -2942,17 +2885,9 @@
     "translation": "[Ŧħḗḗ şǿǿŭŭƞḓ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƥŀȧȧẏḗḗḓ.]",
     "description": "Toast when the device did not play the alarm sound picked to hear it"
   },
-  "xzSwWXzv/8": {
-    "source": "Sound Volume",
-    "translation": "[Şǿǿŭŭƞḓ Ṽǿǿŀŭŭḿḗḗ]"
-  },
   "y/PhoM9SbF": {
     "source": "Celsius",
     "translation": "[Ƈḗḗŀşīŭŭş]"
-  },
-  "y867VsgbzT": {
-    "source": "Volume",
-    "translation": "[Ṽǿǿŀŭŭḿḗḗ]"
   },
   "y87+TNTw0B": {
     "source": "Activating",
@@ -2988,10 +2923,6 @@
     "source": "Failed to skip Wi-Fi setup!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şķīƥ Ẇī-Ƒī şḗḗŧŭŭƥ!]",
     "description": "Setup error when the device refused to continue on Ethernet without Wi-Fi"
-  },
-  "yb+ZynwpTp": {
-    "source": "LED notifications enabled",
-    "translation": "[ĿḖḒ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş ḗḗƞȧȧƀŀḗḗḓ]"
   },
   "ycokncpLNA": {
     "source": "Uninstalled widget",

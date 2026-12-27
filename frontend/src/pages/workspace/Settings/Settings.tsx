@@ -35,13 +35,11 @@ import { delay } from '@/lib/async';
 
 // App
 import * as pb from '@/proto';
-import type { Capabilities } from '@/lib/system';
-import { ledConfigurable, soundConfigurable, soundOrLightConfigurable } from '@/lib/capabilities';
 import { store, useStore } from '@/store';
 import AppContext, { type AppContextType } from '@/context';
 
 // Components
-import { SectionSecurity, SectionUpgrade, SectionSoundAndLight, type UpgradeFromFeedStatus } from './components';
+import { SectionSecurity, SectionUpgrade, type UpgradeFromFeedStatus } from './components';
 import type { UpgradeShape, UpgradeStepperProps } from './components/SectionUpgrade/UpgradeStepper';
 import { InlineNotificationsGroup } from '@/components';
 
@@ -51,24 +49,13 @@ import css from './Settings.scss';
 interface Props {
     intl: IntlShape;
     hasPassword: null | boolean;
-    capabilities: Capabilities;
     tab: Tab;
 }
 
 export enum Tab {
-    soundAndLight = 'sound-and-light',
     security = 'security',
     updates = 'updates',
 }
-export const isTabAvailable = (tab: Tab, caps: Capabilities): boolean => {
-    switch (tab) {
-        case Tab.soundAndLight:
-            return soundOrLightConfigurable(caps);
-        default:
-            return true;
-    }
-};
-
 interface FieldState<T> {
     value: null | T;
     errors: Maybe<string[]>;
@@ -120,13 +107,6 @@ interface State {
     // Strictly just the FieldState objects to allow us
     // to abstract away a lot of the interactions and getters
     values: {
-        // Sound & Light
-        volume: FieldState<pb.SoundVolume>;
-        volumeNightmode: FieldState<pb.SoundVolume>;
-        enableBootSound: FieldState<boolean>;
-        enableLedNotifications: FieldState<boolean>;
-        enableLedNotificationsNightmode: FieldState<boolean>;
-
         // Upgrades
         autoUpgrade: FieldState<boolean>;
     };
@@ -152,13 +132,6 @@ const getInitialState = (): State => ({
         upgradeInfo: null,
     },
     values: {
-        // Sound & Light
-        volume: getFieldStateDefault(),
-        volumeNightmode: getFieldStateDefault(),
-        enableBootSound: getFieldStateDefault(),
-        enableLedNotifications: getFieldStateDefault(),
-        enableLedNotificationsNightmode: getFieldStateDefault(),
-
         // Upgrades
         autoUpgrade: getFieldStateDefault(),
     } satisfies Record<string, FieldState<any>>,
@@ -210,11 +183,7 @@ class View extends Component<Props, State> {
 
     #mount = debounce(() => void this.#fetchData(), 150);
     #fetchData = async (): Promise<void> => {
-        const { capabilities } = this.props;
-        const q = [this.#fetchSystemInfo(), this.#upgradesFeedCheck(), this.#upgradesAutoFetch()];
-        if (soundConfigurable(capabilities)) q.push(this.#soundFetch());
-        if (ledConfigurable(capabilities)) q.push(this.#ledFetch());
-        await Promise.allSettled(q);
+        await Promise.allSettled([this.#fetchSystemInfo(), this.#upgradesFeedCheck(), this.#upgradesAutoFetch()]);
     };
 
     private fetchSystemInfoAbort = pb.abort.get();
@@ -297,238 +266,6 @@ class View extends Component<Props, State> {
             extra,
         );
     }
-
-    //
-    // Sound & Light
-    //
-
-    private soundFetchAbort = pb.abort.get();
-    #soundFetch = async (): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            const { signal } = this.soundFetchAbort.replace();
-            const [soundVolume, bootSound] = await Promise.all([
-                pb.rpc.config.getSoundVolumeSettings({}, { signal }),
-                pb.rpc.config.getBootSoundSettings({}, { signal }),
-            ]);
-            this.setState(s => ({
-                values: {
-                    ...s.values,
-                    volume: getFieldStateDefault({ value: soundVolume.volume, errors: s.values.volume.errors }),
-                    volumeNightmode: getFieldStateDefault({
-                        value: soundVolume.volumeNightmode,
-                        errors: s.values.volumeNightmode.errors,
-                    }),
-                    enableBootSound: getFieldStateDefault({
-                        value: bootSound.bootSoundEnabled,
-                        errors: s.values.enableBootSound.errors,
-                    }),
-                },
-            }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            toast.error(
-                pb.collectAllErrorsAsFormattedList(
-                    $,
-                    formatMessage({ defaultMessage: 'Failed to load sound settings!' }),
-                ),
-            );
-        }
-    };
-
-    private ledFetchAbort = pb.abort.get();
-    #ledFetch = async (): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            const { signal } = this.ledFetchAbort.replace();
-            const ledSettings = await pb.rpc.config.getLedSettings({}, { signal });
-            this.setState(s => ({
-                values: {
-                    ...s.values,
-                    enableLedNotifications: getFieldStateDefault({
-                        value: ledSettings.ledEnabled,
-                        errors: s.values.enableLedNotifications.errors,
-                    }),
-                    enableLedNotificationsNightmode: getFieldStateDefault({
-                        value: ledSettings.ledEnabledNightmode,
-                        errors: s.values.enableLedNotificationsNightmode.errors,
-                    }),
-                },
-            }));
-        } catch ($) {
-            if (pb.abort.is($)) return;
-
-            toast.error(
-                pb.collectAllErrorsAsFormattedList(
-                    $,
-                    formatMessage({ defaultMessage: 'Failed to load LED settings!' }),
-                ),
-            );
-        }
-    };
-
-    #soundLightSetVolume = debounce(async (value: pb.SoundVolume): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-        const { volume } = this.state.values;
-
-        // NOOP, required because the sliders are otherwise glitching this
-        if (value.value === volume.value?.value) return;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('volume', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            await pb.rpc.config.setSoundVolume({ value: value.value });
-
-            toast.success(formatMessage({ defaultMessage: 'Sound volume saved' }));
-        } catch ($) {
-            const fallback = formatMessage({ defaultMessage: 'Failed to save the sound volume!' });
-            toast.error(pb.collectAllErrorsAsFormattedList($, fallback));
-        } finally {
-            await this.#soundFetch();
-            void this.#setField('volume', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    }, 200);
-    #soundLightSetVolumeNight = debounce(async (value: pb.SoundVolume): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-        const { volumeNightmode } = this.state.values;
-
-        // NOOP, required because the sliders are otherwise glitching this
-        if (value.value === volumeNightmode.value?.value) return;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('volumeNightmode', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            await pb.rpc.config.setSoundVolumeNightmode({ value: value.value });
-
-            toast.success(formatMessage({ defaultMessage: 'Sound volume in night mode saved' }));
-        } catch ($) {
-            const fallback = formatMessage({ defaultMessage: 'Failed to save the sound volume in night mode!' });
-            toast.error(pb.collectAllErrorsAsFormattedList($, fallback));
-        } finally {
-            await this.#soundFetch();
-            void this.#setField('volumeNightmode', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    }, 200);
-    #soundLightSetBootSound = async (value: boolean): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('enableBootSound', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            await pb.rpc.config.setBootSoundEnabled({ value });
-
-            toast.success(
-                value
-                    ? formatMessage({ defaultMessage: 'Boot sound enabled' })
-                    : formatMessage({ defaultMessage: 'Boot sound disabled' }),
-            );
-        } catch ($) {
-            const fallback = formatMessage({ defaultMessage: 'Failed to save boot sound setting!' });
-            toast.error(pb.collectAllErrorsAsFormattedList($, fallback));
-        } finally {
-            await this.#soundFetch();
-            void this.#setField('enableBootSound', s => getFieldStateDefault({ value: s.value, errors: s.errors }));
-        }
-    };
-    #soundLightSetLedNotify = async (value: boolean): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('enableLedNotifications', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            await pb.rpc.config.setLedEnabled({ value });
-
-            toast.success(
-                value
-                    ? formatMessage({ defaultMessage: 'LED notifications enabled' })
-                    : formatMessage({ defaultMessage: 'LED notifications disabled' }),
-            );
-        } catch ($) {
-            const fallback = formatMessage({ defaultMessage: 'Failed to save LED notifications setting!' });
-            toast.error(pb.collectAllErrorsAsFormattedList($, fallback));
-        } finally {
-            await this.#ledFetch();
-            void this.#setField('enableLedNotifications', s =>
-                getFieldStateDefault({ value: s.value, errors: s.errors }),
-            );
-        }
-    };
-    #soundLightSetLedNotifyNight = async (value: boolean): Promise<void> => {
-        const { formatMessage } = this.props.intl;
-
-        try {
-            // Optimistic update & saving flag
-            void this.#setField('enableLedNotificationsNightmode', s => ({ ...s, value, isSaving: true, errors: [] }));
-
-            // Submit
-            await pb.rpc.config.setLedEnabledNightmode({ value });
-
-            toast.success(
-                value
-                    ? formatMessage({ defaultMessage: 'LED notifications in night mode enabled' })
-                    : formatMessage({ defaultMessage: 'LED notifications in night mode disabled' }),
-            );
-        } catch ($) {
-            const fallback = formatMessage({ defaultMessage: 'Failed to save LED notifications night mode setting!' });
-            toast.error(pb.collectAllErrorsAsFormattedList($, fallback));
-        } finally {
-            await this.#ledFetch();
-            void this.#setField('enableLedNotificationsNightmode', s =>
-                getFieldStateDefault({ value: s.value, errors: s.errors }),
-            );
-        }
-    };
-    #soundLightRender = (): ReactNode => {
-        const { capabilities } = this.props;
-        const { volume, volumeNightmode, enableBootSound } = this.state.values;
-        const { enableLedNotifications, enableLedNotificationsNightmode } = this.state.values;
-
-        return (
-            <SectionSoundAndLight
-                sound={
-                    soundConfigurable(capabilities)
-                        ? {
-                              volume: this.#getFieldStruct<pb.SoundVolume>(volume, this.#soundLightSetVolume),
-                              volumeNight: this.#getFieldStruct<pb.SoundVolume>(
-                                  volumeNightmode,
-                                  this.#soundLightSetVolumeNight,
-                              ),
-                              // alarmAndNotifyVolume: { value: 65, onChange: noop },
-                              bootSoundEnabled: this.#getFieldStruct<boolean>(
-                                  enableBootSound,
-                                  this.#soundLightSetBootSound,
-                              ),
-                          }
-                        : null
-                }
-                led={
-                    ledConfigurable(capabilities)
-                        ? {
-                              notifyEnabled: this.#getFieldStruct<boolean>(
-                                  enableLedNotifications,
-                                  this.#soundLightSetLedNotify,
-                              ),
-                              notifyEnabledNight: this.#getFieldStruct<boolean>(
-                                  enableLedNotificationsNightmode,
-                                  this.#soundLightSetLedNotifyNight,
-                              ),
-                          }
-                        : null
-                }
-            />
-        );
-    };
 
     //
     // Security
@@ -944,10 +681,6 @@ class View extends Component<Props, State> {
 
         let content: ReactNode;
         switch (tab) {
-            case Tab.soundAndLight:
-                content = this.#soundLightRender();
-                break;
-
             case Tab.security:
                 content = this.#secRender();
                 break;
@@ -978,6 +711,5 @@ class View extends Component<Props, State> {
 export default function Settings({ tab }: { tab: Tab }) {
     const intl = useIntl();
     const hasPassword = useStore(x => x.state.sessionInfo.hasPassword);
-    const capabilities = useStore(x => x.state.hardwareCapabilities);
-    return <View intl={intl} hasPassword={hasPassword} capabilities={capabilities} tab={tab} />;
+    return <View intl={intl} hasPassword={hasPassword} tab={tab} />;
 }

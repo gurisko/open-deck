@@ -181,10 +181,6 @@
     "translation": "安全",
     "description": "Title of the settings section for the web password"
   },
-  "1MZGBfDJ6f": {
-    "source": "Boot Sound",
-    "translation": "开机音效"
-  },
   "1NOhc2SXo/": {
     "source": "Install only packages you trust",
     "translation": "仅安装您信任的软件包",
@@ -350,6 +346,11 @@
     "source": "Select row",
     "translation": "选择行"
   },
+  "55/qqOX2fm": {
+    "source": "Light up for notifications",
+    "translation": "有通知时亮灯",
+    "description": "Switch: the Deck’s LED lights up for notifications and alarms"
+  },
   "56Ld4uAyYb": {
     "source": "Change the password used to access device settings.",
     "translation": "更改用于访问设备设置的密码。"
@@ -378,10 +379,6 @@
     "translation": "日期格式",
     "description": "Label of the settings field picking how dates are written, such as DD.MM.YYYY"
   },
-  "5nQKjImifb": {
-    "source": "Failed to load LED settings!",
-    "translation": "加载 LED 设置失败！"
-  },
   "5q/rHWiqMl": {
     "source": "Back to {page}",
     "translation": "返回{page}",
@@ -408,10 +405,6 @@
     "source": "Your system and packages are up to date",
     "translation": "您的系统和软件包已是最新版本"
   },
-  "6ZE7d2DVYF": {
-    "source": "Boot sound disabled",
-    "translation": "开机音效已关闭"
-  },
   "6dGmFHw26g": {
     "source": "From the catalog",
     "translation": "从目录安装",
@@ -434,6 +427,11 @@
   "7nUCu9PCvd": {
     "source": "Timezone",
     "translation": "时区"
+  },
+  "7qBmXlaEEe": {
+    "source": "Volume at night",
+    "translation": "夜间音量",
+    "description": "Label of the slider setting how loud the Deck plays sounds in night mode"
   },
   "86EdXutAEQ": {
     "source": "Show {scene}",
@@ -507,14 +505,6 @@
     "source": "Select a picture",
     "translation": "选择图片",
     "description": "Button opening the file picker for a widget picture"
-  },
-  "9a3FKhxIG0": {
-    "source": "Failed to save the sound volume!",
-    "translation": "保存音量失败！"
-  },
-  "9aTc/6lwDs": {
-    "source": "Use LED lights for notifications and alerts during Night Mode.",
-    "translation": "夜间模式期间使用 LED 灯提示通知和警报。"
   },
   "9xQNV2zIGD": {
     "source": "It will not ring again.",
@@ -636,6 +626,11 @@
     "source": "Account \"{name}\" saved",
     "translation": "账户“{name}”已保存"
   },
+  "CI0bKFndZ+": {
+    "source": "Light up in night mode too",
+    "translation": "夜间模式下也亮灯",
+    "description": "Switch: the Deck’s LED lights up for notifications also during night mode"
+  },
   "CNaG5SBORy": {
     "source": "10 minutes",
     "translation": "10 分钟"
@@ -748,10 +743,6 @@
   "F/Yedquj8Z": {
     "source": "To remove your password, please enter your current password.",
     "translation": "要移除密码，请输入当前密码。"
-  },
-  "F5407kPK6u": {
-    "source": "Sound Volume in Night Mode",
-    "translation": "夜间模式音量"
   },
   "F7akc/J70u": {
     "source": "Package update available",
@@ -926,10 +917,6 @@
     "source": "Verifying firmware",
     "translation": "正在校验固件"
   },
-  "Hik1D1+qcq": {
-    "source": "Enable Boot Sound",
-    "translation": "启用开机音效"
-  },
   "HwloAb5Dhs": {
     "source": "Language saved; reload the page to see it",
     "translation": "语言已保存；请重新加载页面以查看",
@@ -1020,13 +1007,19 @@
     "source": "Upgrade info not available!",
     "translation": "升级信息不可用！"
   },
+  "JgPRk/qd+E": {
+    "source": "Play a sound at startup",
+    "translation": "启动时播放声音",
+    "description": "Switch: the Deck plays a sound with its startup animation"
+  },
   "JpuxyvnBVd": {
     "source": "{label} (required)",
     "translation": "{label}（必填）"
   },
-  "Jz8GKSuiax": {
-    "source": "Use LED lights for notifications and alerts.",
-    "translation": "使用 LED 灯提示通知和警报。"
+  "K+ZVWmibyQ": {
+    "source": "Volume",
+    "translation": "音量",
+    "description": "Label of the slider setting how loud the Deck plays alarms and sounds"
   },
   "K0zjRZQeqc": {
     "source": "Automatically install firmware updates when available.",
@@ -1055,10 +1048,6 @@
     "source": "Pick the widget the new scene shows. You can add more widgets beside it later.",
     "translation": "选择新场景要显示的小组件。之后可以在它旁边添加更多小组件。",
     "description": "At the top of the page adding a scene, a screen of widgets, above the widgets to pick"
-  },
-  "KS6WuePUU0": {
-    "source": "LED notifications in night mode enabled",
-    "translation": "已启用夜间模式 LED 通知"
   },
   "KeUFGDQuQY": {
     "source": "It is unavailable until it has started again, which takes about a minute.",
@@ -1174,10 +1163,6 @@
     "translation": "场景",
     "description": "Screen-reader name of the list of scenes, the screens the Deck cycles through"
   },
-  "MdbO645xRR": {
-    "source": "Failed to load sound settings!",
-    "translation": "加载声音设置失败！"
-  },
   "MeoLFyXCiu": {
     "source": "Install it from the catalog first",
     "translation": "请先从目录中安装",
@@ -1225,10 +1210,6 @@
     "source": "The widget could not be put back where it was.",
     "translation": "无法将小组件恢复到原来的位置。",
     "description": "Toast when leaving a widget’s size and place unsaved failed to restore them on the device"
-  },
-  "NuJ+vlDJ2V": {
-    "source": "LED Notification Lights",
-    "translation": "LED 通知灯"
   },
   "NxoPuwTtM4": {
     "source": "Downloading packages",
@@ -1350,10 +1331,6 @@
     "translation": "支持存档",
     "description": "Heading above the download of the Deck’s logs and diagnostics for troubleshooting"
   },
-  "PeYyCLgn2e": {
-    "source": "Failed to save LED notifications night mode setting!",
-    "translation": "保存夜间模式 LED 通知设置失败！"
-  },
   "PuXuYdLA7I": {
     "source": "Failed to remove the password!",
     "translation": "移除密码失败！",
@@ -1460,10 +1437,6 @@
     "translation": "清除选择",
     "description": "Screen-reader name of the button emptying a dropdown's choice"
   },
-  "RspokqfaHp": {
-    "source": "Enable sound during splash screen animation played at every startup of the Deck.",
-    "translation": "Deck 每次启动播放开机动画时启用音效。"
-  },
   "RzKhRFLAUT": {
     "source": "Tap a widget to change its settings, or a free space to add one.",
     "translation": "点按小组件可更改其设置，点按空白处可添加小组件。",
@@ -1477,6 +1450,11 @@
   "SC8+tLYfi3": {
     "source": "Password for {ssid}",
     "translation": "{ssid} 的密码"
+  },
+  "SVBmlejTz9": {
+    "source": "Notification light",
+    "translation": "通知灯",
+    "description": "Heading above the settings of the Deck’s LED, which lights up for notifications"
   },
   "SZLdVGoJ+S": {
     "source": "Upload the widget as a .nar archive of its package. See the <a>bmc-main repository</a> for instructions.",
@@ -1679,10 +1657,6 @@
     "source": "Account deleted",
     "translation": "账户已删除"
   },
-  "XvZXZgXX6o": {
-    "source": "LED notifications in night mode disabled",
-    "translation": "已关闭夜间模式 LED 通知"
-  },
   "XwBn3bs8ig": {
     "source": "Use night mode",
     "translation": "使用夜间模式",
@@ -1835,10 +1809,6 @@
     "source": "The device did not describe itself",
     "translation": "设备未提供自身信息"
   },
-  "binyphTCPZ": {
-    "source": "Enable LED Notifications in Night Mode",
-    "translation": "在夜间模式中启用 LED 通知"
-  },
   "c8uKl6Uqjw": {
     "source": "Wi-Fi",
     "translation": "Wi-Fi"
@@ -1856,10 +1826,6 @@
     "source": "Full screen",
     "translation": "全屏",
     "description": "Under a widget’s settings link: the widget fills its scene alone"
-  },
-  "cnX85PQqDF": {
-    "source": "Failed to save LED notifications setting!",
-    "translation": "保存 LED 通知设置失败！"
   },
   "cncn/l8GP5": {
     "source": "The widget’s settings could not be loaded",
@@ -1953,10 +1919,6 @@
     "translation": "选择图片",
     "description": "Button opening the file picker for several widget pictures"
   },
-  "eK57EzWaF5": {
-    "source": "Sound volume in night mode saved",
-    "translation": "夜间模式音量已保存"
-  },
   "eKNt87qXcV": {
     "source": "Failed to change the language",
     "translation": "更改语言失败",
@@ -1998,10 +1960,6 @@
     "translation": "闹钟",
     "description": "Main navigation link to the alarms"
   },
-  "fN1xj1dGam": {
-    "source": "Failed to save boot sound setting!",
-    "translation": "保存开机音效设置失败！"
-  },
   "fP8L9UmpF3": {
     "source": "Time format",
     "translation": "时间格式",
@@ -2020,10 +1978,6 @@
     "source": "Number format",
     "translation": "数字格式",
     "description": "Label of the settings field picking how numbers are written, such as 1,234.5"
-  },
-  "fs2vLGEYKg": {
-    "source": "Sound volume saved",
-    "translation": "音量已保存"
   },
   "fsayVMP3B8": {
     "source": "{name} was upgraded from {previous} to {version}.",
@@ -2109,10 +2063,6 @@
   "hYTNfCKVsr": {
     "source": "Encryption Type",
     "translation": "加密类型"
-  },
-  "hhvAMDdsdB": {
-    "source": "Failed to save the sound volume in night mode!",
-    "translation": "保存夜间模式音量失败！"
   },
   "hlsrjNh18Y": {
     "source": "Snooze length",
@@ -2213,10 +2163,6 @@
   "jvo0vs3nF0": {
     "source": "Save",
     "translation": "保存"
-  },
-  "k0/uvWEOGb": {
-    "source": "Boot sound enabled",
-    "translation": "开机音效已启用"
   },
   "k4qGTkAl2p": {
     "source": "Toggle changelog for {name}",
@@ -2528,6 +2474,11 @@
     "translation": "中",
     "description": "Size of a widget on a scene: two cells side by side"
   },
+  "q/HTfEbZJD": {
+    "source": "Sound",
+    "translation": "声音",
+    "description": "Heading above the Deck’s volume and its startup sound"
+  },
   "q6Vkb3UW7S": {
     "source": "See all alarms",
     "translation": "查看所有闹钟",
@@ -2659,10 +2610,6 @@
     "source": "Install it to change its settings here.",
     "translation": "安装后即可在此更改其设置。",
     "description": "Under the notice that a placed widget is not installed"
-  },
-  "ssL153Y+fz": {
-    "source": "Enable LED Notifications",
-    "translation": "启用 LED 通知"
   },
   "syQeS1noc3": {
     "source": "Language",
@@ -2873,10 +2820,6 @@
     "source": "Edit Account",
     "translation": "编辑账户"
   },
-  "wnqVvgY0Xz": {
-    "source": "LED notifications disabled",
-    "translation": "已关闭 LED 通知"
-  },
   "wrRU+iSfP9": {
     "source": "Loading",
     "translation": "正在加载",
@@ -2942,17 +2885,9 @@
     "translation": "无法播放铃声。",
     "description": "Toast when the device did not play the alarm sound picked to hear it"
   },
-  "xzSwWXzv/8": {
-    "source": "Sound Volume",
-    "translation": "音量"
-  },
   "y/PhoM9SbF": {
     "source": "Celsius",
     "translation": "摄氏度"
-  },
-  "y867VsgbzT": {
-    "source": "Volume",
-    "translation": "音量"
   },
   "y87+TNTw0B": {
     "source": "Activating",
@@ -2988,10 +2923,6 @@
     "source": "Failed to skip Wi-Fi setup!",
     "translation": "跳过 Wi-Fi 设置失败！",
     "description": "Setup error when the device refused to continue on Ethernet without Wi-Fi"
-  },
-  "yb+ZynwpTp": {
-    "source": "LED notifications enabled",
-    "translation": "已启用 LED 通知"
   },
   "ycokncpLNA": {
     "source": "Uninstalled widget",

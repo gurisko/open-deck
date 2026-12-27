@@ -68,6 +68,7 @@ describe('route tree', () => {
         ['/alarms/a1', 'Alarm'],
         ['/settings/time', 'Time and language'],
         ['/settings/display', 'Display'],
+        ['/settings/sound', 'Sound and light'],
         ['/settings/device', 'Device'],
     ])('%s shows the page titled %s', async (path, title) => {
         await signIn();
@@ -78,7 +79,6 @@ describe('route tree', () => {
     });
 
     test.each([
-        ['/settings/sound', 'legacy-settings-sound'],
         ['/settings/network', 'legacy-network'],
         ['/settings/security', 'legacy-settings-security'],
         ['/settings/accounts', 'legacy-accounts'],

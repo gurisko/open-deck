@@ -1,11 +1,8 @@
-import { Navigate } from 'react-router';
-
 import { Page } from '@/components';
 import { URLS } from '@/constants';
-import { useStore } from '@/store';
 import PageAccounts from './workspace/Accounts';
 import PageNetwork from './workspace/Network';
-import PageSettings, { isTabAvailable, Tab } from './workspace/Settings';
+import PageSettings, { type Tab } from './workspace/Settings';
 import { type PageTitles, usePageTitles } from './titles';
 
 // Today's pages, mounted under the new paths so that none goes missing.
@@ -34,8 +31,6 @@ export function LegacyAccounts() {
 
 export function LegacySettings({ tab, title }: { tab: Tab; title: keyof PageTitles }) {
     const t = usePageTitles();
-    const capabilities = useStore(x => x.state.hardwareCapabilities);
-    if (!isTabAvailable(tab, capabilities)) return <Navigate to={URLS.pages.settings.index} replace />;
     return (
         <Page
             title={t[title]}

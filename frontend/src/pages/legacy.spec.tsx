@@ -13,7 +13,6 @@ import { LegacySettings } from './legacy';
 // Today's Settings page takes its tab once, when it mounts.
 rstest.mock('./workspace/Settings', () => ({
     Tab: { updates: 'updates', security: 'security' },
-    isTabAvailable: () => true,
     default: ({ tab }: { tab: string }) => {
         const [shown] = useState(tab);
         return <p children={`showing ${shown}`} />;
