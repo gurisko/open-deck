@@ -53,6 +53,9 @@ message GetScenesResponse {
   uint32 running_widget_count = 2;
   // Device-wide cap on running widgets, including widgets admitted for preview.
   uint32 max_running_widget_count = 3;
+  // The scene on the display now, a previewed one included.
+  // Absent while the display shows no scene.
+  optional string active_scene_id = 4;
 }
 
 message AddFullscreenSceneRequest {

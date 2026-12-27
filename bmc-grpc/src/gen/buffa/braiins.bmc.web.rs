@@ -13511,6 +13511,11 @@ pub struct GetScenesResponse {
     ///
     /// Field 3: `max_running_widget_count`
     pub max_running_widget_count: u32,
+    /// The scene on the display now, a previewed one included.
+    /// Absent while the display shows no scene.
+    ///
+    /// Field 4: `active_scene_id`
+    pub active_scene_id: ::core::option::Option<::buffa::alloc::string::String>,
 }
 impl ::core::fmt::Debug for GetScenesResponse {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
@@ -13518,6 +13523,7 @@ impl ::core::fmt::Debug for GetScenesResponse {
             .field("scenes", &self.scenes)
             .field("running_widget_count", &self.running_widget_count)
             .field("max_running_widget_count", &self.max_running_widget_count)
+            .field("active_scene_id", &self.active_scene_id)
             .finish()
     }
 }
@@ -13527,6 +13533,18 @@ impl GetScenesResponse {
     ///
     /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
     pub const TYPE_URL: &'static str = "type.googleapis.com/braiins.bmc.web.GetScenesResponse";
+}
+impl GetScenesResponse {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::active_scene_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_active_scene_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.active_scene_id = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(GetScenesResponse);
 impl ::buffa::MessageName for GetScenesResponse {
@@ -13568,6 +13586,9 @@ impl ::buffa::Message for GetScenesResponse {
                     + ::buffa::types::uint32_encoded_len(self.max_running_widget_count)
                         as u64;
         }
+        if let Some(ref v) = self.active_scene_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         ::buffa::saturate_size(size)
     }
     fn write_to(
@@ -13590,6 +13611,9 @@ impl ::buffa::Message for GetScenesResponse {
         }
         if self.max_running_widget_count != 0u32 {
             ::buffa::types::put_uint32_field(3u32, self.max_running_widget_count, buf);
+        }
+        if let Some(ref v) = self.active_scene_id {
+            ::buffa::types::put_string_field(4u32, v, buf);
         }
     }
     fn merge_field(
@@ -13629,6 +13653,18 @@ impl ::buffa::Message for GetScenesResponse {
                 )?;
                 self.max_running_widget_count = ::buffa::types::decode_uint32(buf)?;
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .active_scene_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, buf, ctx.depth())?;
             }
@@ -13639,6 +13675,7 @@ impl ::buffa::Message for GetScenesResponse {
         self.scenes.clear();
         self.running_widget_count = 0u32;
         self.max_running_widget_count = 0u32;
+        self.active_scene_id = ::core::option::Option::None;
     }
 }
 #[derive(Clone, PartialEq, Default)]
@@ -45577,6 +45614,11 @@ pub mod __buffa {
             ///
             /// Field 3: `max_running_widget_count`
             pub max_running_widget_count: u32,
+            /// The scene on the display now, a previewed one included.
+            /// Absent while the display shows no scene.
+            ///
+            /// Field 4: `active_scene_id`
+            pub active_scene_id: ::core::option::Option<&'a str>,
         }
         impl<'a> ::buffa::MessageView<'a> for GetScenesResponseView<'a> {
             type Owned = super::super::GetScenesResponse;
@@ -45632,6 +45674,15 @@ pub mod __buffa {
                             &mut cur,
                         )?;
                     }
+                    4u32 => {
+                        ::buffa::encoding::check_wire_type(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )?;
+                        view.active_scene_id = Some(
+                            ::buffa::types::borrow_str(&mut cur)?,
+                        );
+                    }
                     1u32 => {
                         ::buffa::encoding::check_wire_type(
                             tag,
@@ -45685,6 +45736,7 @@ pub mod __buffa {
                         .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
                     running_widget_count: self.running_widget_count,
                     max_running_widget_count: self.max_running_widget_count,
+                    active_scene_id: self.active_scene_id.map(|s| s.to_string()),
                     ..::core::default::Default::default()
                 })
             }
@@ -45717,6 +45769,9 @@ pub mod __buffa {
                                 self.max_running_widget_count,
                             ) as u64;
                 }
+                if let Some(ref v) = self.active_scene_id {
+                    size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+                }
                 ::buffa::saturate_size(size)
             }
             #[allow(clippy::needless_borrow)]
@@ -45748,6 +45803,9 @@ pub mod __buffa {
                         self.max_running_widget_count,
                         buf,
                     );
+                }
+                if let Some(ref v) = self.active_scene_id {
+                    ::buffa::types::put_string_field(4u32, v, buf);
                 }
             }
         }
@@ -45865,6 +45923,14 @@ pub mod __buffa {
             #[must_use]
             pub fn max_running_widget_count(&self) -> u32 {
                 self.0.reborrow().max_running_widget_count
+            }
+            /// The scene on the display now, a previewed one included.
+            /// Absent while the display shows no scene.
+            ///
+            /// Field 4: `active_scene_id`
+            #[must_use]
+            pub fn active_scene_id(&self) -> ::core::option::Option<&'_ str> {
+                self.0.reborrow().active_scene_id
             }
         }
         impl ::core::convert::From<::buffa::OwnedView<GetScenesResponseView<'static>>>

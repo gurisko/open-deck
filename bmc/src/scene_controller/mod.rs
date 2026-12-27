@@ -545,6 +545,16 @@ impl SceneController {
         Ok(hold)
     }
 
+    /// The scene on the display now; `None` while it shows none.
+    pub(crate) fn active_scene(&self) -> Option<SceneId> {
+        self.coordinator
+            .compositor()
+            .active_scene_watch()
+            .borrow()
+            .as_ref()
+            .map(|active| active.scene_id)
+    }
+
     /// How the scenes cycle.
     pub(crate) async fn scene_cycling(&self) -> SceneCycling {
         self.config.read().await.scene_cycling().clone()

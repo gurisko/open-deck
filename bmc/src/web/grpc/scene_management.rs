@@ -1071,6 +1071,7 @@ impl GrpcSceneManagementService for SceneManagementService {
         _ctx: RequestContext,
         _request: ServiceRequest<'_, Empty>,
     ) -> ServiceResult<web::GetScenesResponse> {
+        let active_scene_id = self.scenes.active_scene().map(|id| id.to_string());
         let response = self
             .scenes
             .read_scenes(|scenes, accounts, running| {
@@ -1083,6 +1084,7 @@ impl GrpcSceneManagementService for SceneManagementService {
                         .collect(),
                     running_widget_count,
                     max_running_widget_count,
+                    active_scene_id,
                 }
             })
             .await;
@@ -1416,7 +1418,7 @@ mod tests {
     use bmc_widget_manifest::CredentialKey;
     use tokio::sync::RwLock;
 
-    use crate::compositor::WidgetInstanceKey;
+    use crate::compositor::{ActiveScene, WidgetInstanceKey};
     use crate::config::ConfigHandle;
     use crate::scene_controller::{credential_bindings, widget_params};
     use crate::secret_store::SecretStoreHandle;
@@ -5446,6 +5448,36 @@ mod tests {
 
         drop(stream);
         wait_for_preview_clear(&fixture.service).await;
+        fixture.coordinator.shutdown_widget_manager().await;
+    }
+
+    #[tokio::test]
+    async fn scene_list_names_the_scene_on_the_display() {
+        let fixture = preview_lifecycle_fixture(true, false).await;
+        fixture.compositor.show_scene(Some(ActiveScene {
+            scene_id: fixture.scene_id,
+            widget_ids: Vec::new(),
+        }));
+
+        let response = get_scenes(&fixture.service)
+            .await
+            .expect("BUG: get scenes must succeed")
+            .body;
+
+        assert_eq!(response.active_scene_id, Some(fixture.scene_id.to_string()));
+        fixture.coordinator.shutdown_widget_manager().await;
+    }
+
+    #[tokio::test]
+    async fn scene_list_names_no_scene_while_the_display_shows_none() {
+        let fixture = preview_lifecycle_fixture(true, false).await;
+
+        let response = get_scenes(&fixture.service)
+            .await
+            .expect("BUG: get scenes must succeed")
+            .body;
+
+        assert_eq!(response.active_scene_id, None);
         fixture.coordinator.shutdown_widget_manager().await;
     }
 
