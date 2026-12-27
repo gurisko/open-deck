@@ -11,7 +11,8 @@ import PageNotFound from './pages/404';
 import PageLogin from './pages/auth/Login';
 
 import { PageAlarm, PageAlarmNew, PageHome, PageSceneNew } from './pages/placeholders';
-import { LegacyAccounts, LegacyAlarms, LegacyNetwork, LegacyScene, LegacyScenes, LegacySettings } from './pages/legacy';
+import { LegacyAccounts, LegacyAlarms, LegacyNetwork, LegacyScene, LegacySettings } from './pages/legacy';
+import PageScenes from './pages/scenes/SceneList';
 import { Tab } from './pages/workspace/Settings';
 import PageSettingsIndex from './pages/settings/SettingsIndex';
 import PageWidgetAdd from './pages/widgets/WidgetAdd';
@@ -44,7 +45,7 @@ export const routes: RouteObject[] = [
                     { path: 'widgets/:uid', Component: PageWidget },
                     { path: 'widgets/:uid/instances/:widgetId', Component: PageWidgetInstance },
 
-                    { id: 'legacy-scenes', path: 'scenes', Component: LegacyScenes },
+                    { path: 'scenes', Component: PageScenes },
                     { path: 'scenes/new', Component: PageSceneNew },
                     { id: 'legacy-scene', path: 'scenes/:id', Component: LegacyScene },
 

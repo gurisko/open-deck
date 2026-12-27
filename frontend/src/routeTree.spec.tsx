@@ -58,6 +58,7 @@ describe('route tree', () => {
         ['/widgets/add/file', 'Install from a file'],
         ['/widgets/clock', 'Widget'],
         ['/widgets/clock/instances/w1', 'Widget settings'],
+        ['/scenes', 'Scenes'],
         ['/scenes/new', 'New scene'],
         ['/alarms/new', 'New alarm'],
         ['/alarms/a1', 'Alarm'],
@@ -70,7 +71,6 @@ describe('route tree', () => {
     });
 
     test.each([
-        ['/scenes', 'legacy-scenes'],
         ['/scenes/abc', 'legacy-scene'],
         ['/alarms', 'legacy-alarms'],
         ['/settings/time', 'legacy-settings-time'],

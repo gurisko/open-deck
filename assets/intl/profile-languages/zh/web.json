@@ -7,10 +7,6 @@
     "source": "Failed to enable automatic updates!",
     "translation": "启用自动更新失败！"
   },
-  "+Ie90xdrnE": {
-    "source": "Failed to add scene!",
-    "translation": "添加场景失败！"
-  },
   "+Lr4R8MikM": {
     "source": "Stay",
     "translation": "留下",
@@ -23,6 +19,11 @@
   "+iflmHcgdG": {
     "source": "Are you sure you want to delete this alarm?",
     "translation": "确定要删除此闹钟吗？"
+  },
+  "+rH3S9XRCM": {
+    "source": "No scenes yet",
+    "translation": "还没有场景",
+    "description": "Shown in place of the scenes, screens the Deck cycles through, when there are none"
   },
   "+rza1dO42W": {
     "source": "Failed to add widget!",
@@ -87,10 +88,6 @@
     "source": "{count, plural, one {One file was} other {{count} files were}} not added to the device. {count, plural, one {Its row says} other {Their rows say}} why.",
     "translation": "{count, plural, other {有 {count} 个文件}}未添加到设备。原因请见其所在行。",
     "description": "Notice under the drop zone of a widget picture list, as rows whose file was not added may be out of view: pictures the web app or the device refused or that failed to upload, and files of other types; count is how many"
-  },
-  "/P26rKYjCj": {
-    "source": "Failed to remove scene!",
-    "translation": "移除场景失败！"
   },
   "/VnDMl81rh": {
     "source": "Other",
@@ -158,6 +155,11 @@
   "0h/lPMeYkq": {
     "source": "Upgrade",
     "translation": "升级"
+  },
+  "0iloRmCLeZ": {
+    "source": "Full screen",
+    "translation": "全屏",
+    "description": "In the list of scenes: this scene shows one widget on the whole screen"
   },
   "0mIjkY4pgU": {
     "source": "Alarm Sound",
@@ -233,10 +235,6 @@
     "source": "General",
     "translation": "常规"
   },
-  "1r9uaKTER1": {
-    "source": "Clone {scene}",
-    "translation": "复制“{scene}”"
-  },
   "1z9Wn8gnFk": {
     "source": "Download Support Archive",
     "translation": "下载支持存档"
@@ -259,10 +257,6 @@
     "source": "Wed",
     "translation": "周三"
   },
-  "2Rb7NuJWUu": {
-    "source": "Enable Screen Cycling",
-    "translation": "启用屏幕轮播"
-  },
   "2W0VyqHD5n": {
     "source": "Must be a number",
     "translation": "必须是数字",
@@ -271,10 +265,6 @@
   "2YcWO70nn6": {
     "source": "The device didn't answer in time.",
     "translation": "设备未能及时响应。"
-  },
-  "2e/mPZwi27": {
-    "source": "Failed to move widget!",
-    "translation": "移动小组件失败！"
   },
   "2jVWOHc9qn": {
     "source": "Screen Brightness",
@@ -322,10 +312,6 @@
     "source": "Account deletion failed!",
     "translation": "删除账户失败！"
   },
-  "3qWhLpVmMJ": {
-    "source": "Widget moved!",
-    "translation": "小组件已移动！"
-  },
   "40TKTxkJcZ": {
     "source": "Save and Continue",
     "translation": "保存并继续"
@@ -368,10 +354,6 @@
     "translation": "{total, plural, =1 {正在上传图片…} other {正在上传图片：已完成 {done} 张，共 {total} 张}}",
     "description": "Status under the drop zone of a widget picture list while its pictures upload, as the rows uploading may be out of view; done is how many the device has stored, total how many are uploading or stored"
   },
-  "4fa8lmNc5i": {
-    "source": "Scene has no widget configured.",
-    "translation": "此场景尚未配置小组件。"
-  },
   "4g30pbZpx7": {
     "source": "Hide Older Updates",
     "translation": "隐藏更早的更新"
@@ -402,14 +384,15 @@
     "source": "Change the password used to access device settings.",
     "translation": "更改用于访问设备设置的密码。"
   },
+  "5D6ha1wEuf": {
+    "source": "Add a scene",
+    "translation": "添加场景",
+    "description": "Button at the top of the scenes, screens the Deck cycles through, opening the page that adds one"
+  },
   "5KTpvlibuM": {
     "source": "Language saved; reload the page to see it",
     "translation": "语言已保存；请重新加载页面以查看",
     "description": "Setup error when the device saved the new language but the page could not load its translation; the page stays in its current language until reloaded"
-  },
-  "5MHgr85l1L": {
-    "source": "Failed to clone the widget!",
-    "translation": "克隆小组件失败！"
   },
   "5NNCMEOsZn": {
     "source": "This account isn’t used in any display widgets. You can safely delete {name} now.",
@@ -431,10 +414,6 @@
   "5nQKjImifb": {
     "source": "Failed to load LED settings!",
     "translation": "加载 LED 设置失败！"
-  },
-  "5o1fLY9oqK": {
-    "source": "Night Mode - First widget stays displayed during the night mode, when the rotation is disabled.",
-    "translation": "夜间模式 - 关闭轮播后，夜间模式期间将一直显示第一个小组件。"
   },
   "5q/rHWiqMl": {
     "source": "Back to {page}",
@@ -507,6 +486,11 @@
     "source": "Timezone",
     "translation": "时区"
   },
+  "86EdXutAEQ": {
+    "source": "Show {scene}",
+    "translation": "显示 {scene}",
+    "description": "Screen-reader name of the switch turning a scene on or off in the list of scenes; scene names it by its widgets"
+  },
   "89U3XmXMGH": {
     "source": "Sound & Light",
     "translation": "声音与灯光"
@@ -514,10 +498,6 @@
   "8B04tJq/Lm": {
     "source": "WPA",
     "translation": "WPA"
-  },
-  "8GCvb689bL": {
-    "source": "Delete {scene}",
-    "translation": "删除“{scene}”"
   },
   "8GHPbUEnwl": {
     "source": "Add a widget",
@@ -719,10 +699,6 @@
     "source": "10 minutes",
     "translation": "10 分钟"
   },
-  "CaZ2W20Icy": {
-    "source": "Failed to delete widget!",
-    "translation": "删除小组件失败！"
-  },
   "CcEB2qq85P": {
     "source": "Download system diagnostics and logs for troubleshooting.",
     "translation": "下载系统诊断信息和日志以排查问题。"
@@ -752,10 +728,6 @@
     "source": "Scenes",
     "translation": "场景",
     "description": "Heading on a widget’s page above the scenes, screens the Deck cycles through, showing it"
-  },
-  "D34tusvKSb": {
-    "source": "Screen Cycling",
-    "translation": "屏幕轮播"
   },
   "D3idYvSLF9": {
     "source": "Settings",
@@ -799,6 +771,11 @@
     "translation": "位于 {scene}",
     "description": "Under a widget’s name on its settings page: the scene, filled by this widget alone, these settings are for; scene names it, like “Clock”"
   },
+  "EUETTWKwpw": {
+    "source": "Widgets side by side",
+    "translation": "多个小组件并排",
+    "description": "In the list of scenes: this scene shows several widgets in a grid"
+  },
   "EXPh3I0MA0": {
     "source": "Copy to clipboard",
     "translation": "复制到剪贴板",
@@ -838,6 +815,11 @@
     "source": "All {selected, plural, =1 {{selected} item} other {{selected} items}} on this page are selected. <a>Select all {available, plural, =1 {{available} item} other {{available} items}}</a>",
     "translation": "已选择本页全部 {selected, plural, =1 {{selected} 个} other {{selected} 个}}项目。<a>选择全部 {available, plural, =1 {{available} 个} other {{available} 个}}项目</a>"
   },
+  "FG9Ph/cyee": {
+    "source": "Move {scene}",
+    "translation": "移动“{scene}”",
+    "description": "Screen-reader name of the menu button with Move up and Move down for a scene; scene names it by its widgets"
+  },
   "FIBQBOJH84": {
     "source": "Stop the sound",
     "translation": "停止播放铃声",
@@ -871,6 +853,11 @@
     "translation": "{time} 的闹钟",
     "description": "Screen-reader name of an alarm's on/off switch in the alarm list; time is the alarm's time, such as 10:15 PM"
   },
+  "G5O4ZCSO6Z": {
+    "source": "Turned off",
+    "translation": "已关闭",
+    "description": "In the list of scenes: the Deck skips this scene"
+  },
   "GFy2m1X51h": {
     "source": "Widgets",
     "translation": "小组件",
@@ -893,6 +880,11 @@
     "source": "Configure Widget",
     "translation": "配置小组件"
   },
+  "GZzbTxAnln": {
+    "source": "Cycle through the scenes",
+    "translation": "轮流显示各个场景",
+    "description": "Switch: the Deck moves to the next scene on its own after a while"
+  },
   "GbD/jtYw9J": {
     "source": "Reset to Defaults",
     "translation": "恢复默认设置"
@@ -906,15 +898,15 @@
     "source": "Remove {row}",
     "translation": "移除“{row}”"
   },
+  "Gg0fj2qsKv": {
+    "source": "At night the Deck stops cycling and shows the first scene that is on: {scene}. Move another scene to the top to show that one instead.",
+    "translation": "夜间 Deck 会停止轮播，显示第一个已开启的场景：{scene}。将其他场景移到最前即可改为显示该场景。",
+    "description": "On the scenes page: what night mode shows; scene names the first scene turned on by its widgets, like “Clock · Weather”"
+  },
   "GlUWMLx9+V": {
     "source": "Notifications",
     "translation": "通知",
     "description": "Screen-reader name of the corner region where the app's brief notifications appear"
-  },
-  "GnnH9SIN7A": {
-    "source": "Combined scene has been successfully added.",
-    "translation": "组合场景已添加。",
-    "description": "Toast message after adding a new, still empty combined scene to the display"
   },
   "GretYfMDAh": {
     "source": "Current Password",
@@ -932,10 +924,6 @@
   "HLZ9CCz32R": {
     "source": "Credentials",
     "translation": "凭据"
-  },
-  "HRnS4bKmua": {
-    "source": "Reload {scene}",
-    "translation": "重新加载“{scene}”"
   },
   "HW39/g3o6g": {
     "source": "Failed to save TemperatureUnits",
@@ -993,6 +981,11 @@
     "source": "Select a File",
     "translation": "选择文件"
   },
+  "IWQH1sXvo4": {
+    "source": "The scene could not be moved.",
+    "translation": "无法移动该场景。",
+    "description": "Toast when the device refused to move a scene, a screen of widgets, in the order"
+  },
   "IiY6pDuiyb": {
     "source": "This widget is not installed",
     "translation": "未安装此小组件",
@@ -1011,10 +1004,6 @@
     "source": "IPv4",
     "translation": "IPv4",
     "description": "Label of the device's IPv4 address in the network status list"
-  },
-  "J1aHyWGu76": {
-    "source": "Widget cycling: {status}",
-    "translation": "小组件轮播：{status}"
   },
   "J5q4+a01tY": {
     "source": "Must be at least {min}",
@@ -1070,6 +1059,11 @@
   "K3r6DQW7h+": {
     "source": "Delete",
     "translation": "删除"
+  },
+  "K7qas7b/k0": {
+    "source": "Move down",
+    "translation": "下移",
+    "description": "Menu item moving a scene one place later in the order the Deck shows them"
   },
   "KABlSHylMk": {
     "source": "Settings on {scene}",
@@ -1161,6 +1155,16 @@
     "source": "Confirm",
     "translation": "确认",
     "description": "Confirmation dialog button when the dialog names no action of its own"
+  },
+  "M/kfVMkhNC": {
+    "source": "Move up",
+    "translation": "上移",
+    "description": "Menu item moving a scene one place earlier in the order the Deck shows them"
+  },
+  "MbbKwsYmId": {
+    "source": "Scenes",
+    "translation": "场景",
+    "description": "Screen-reader name of the list of scenes, the screens the Deck cycles through"
   },
   "MdbO645xRR": {
     "source": "Failed to load sound settings!",
@@ -1382,10 +1386,6 @@
     "source": "Friday",
     "translation": "星期五"
   },
-  "QyXIfLqwDE": {
-    "source": "Failed to update widget duration! Please try again!",
-    "translation": "更新小组件显示时长失败！请重试！"
-  },
   "R2OqnWvv5S": {
     "source": "Delete Account",
     "translation": "删除账户"
@@ -1394,10 +1394,6 @@
     "source": "The Deck stopped showing the preview. Saving still works.",
     "translation": "Deck 已停止显示预览。仍可保存。",
     "description": "Notice on a widget’s settings page when the device screen no longer shows the scene being edited"
-  },
-  "R9A/SYzgqu": {
-    "source": "Default Display Duration",
-    "translation": "默认显示时长"
   },
   "RDDT7ucHp7": {
     "source": "Alarm",
@@ -1480,6 +1476,11 @@
     "translation": "时间与语言",
     "description": "Title of the settings section for the time zone, the language and the date and time formats"
   },
+  "TPpMRtpNY5": {
+    "source": "Night mode",
+    "translation": "夜间模式",
+    "description": "Heading above what the Deck shows during night mode, its dimmed red night-time look"
+  },
   "Te+AgCSR0y": {
     "source": "Picture",
     "translation": "图片",
@@ -1513,10 +1514,6 @@
     "translation": "不能大于 {max}",
     "description": "Error under a whole-number widget setting too high to send; max is a number"
   },
-  "UTWdjErGLJ": {
-    "source": "Configure the content displayed on your Deck. Enable, order, and set durations for each widget to control what’s shown.",
-    "translation": "配置 Deck 上显示的内容。启用、排序并设置每个小组件的显示时长，以控制显示内容。"
-  },
   "Ug5uNARlnF": {
     "source": "Network configuration saved!",
     "translation": "网络配置已保存！"
@@ -1525,9 +1522,10 @@
     "source": "Drag and drop widgets to organize your screen layout. You'll see a live preview on your device as you make changes. Changes are saved automatically.",
     "translation": "拖放小组件来安排屏幕布局。更改时可在设备上实时预览。更改会自动保存。"
   },
-  "UqjScD3V9N": {
-    "source": "Duration (s)",
-    "translation": "时长（秒）"
+  "UsGnlP2nyR": {
+    "source": "Reorder {scene}",
+    "translation": "调整 {scene} 的顺序",
+    "description": "Screen-reader name of the drag handle of a scene in the list of scenes; scene names it by its widgets"
   },
   "V1+/awQkXv": {
     "source": "Find and join a Wi-Fi network",
@@ -1571,10 +1569,6 @@
   "WMNHPhDie+": {
     "source": "Saturday",
     "translation": "星期六"
-  },
-  "WZBZ4Ay6rr": {
-    "source": "Failed to add manifest widget!",
-    "translation": "添加清单小组件失败！"
   },
   "WbZTz4Hgt1": {
     "source": "Bind a {label} for this widget to work.",
@@ -1637,10 +1631,6 @@
     "translation": "需要先更新系统",
     "description": "Tag on a widget whose newer version installs only after the Deck’s system is updated"
   },
-  "YeB6C1r2TZ": {
-    "source": "Transition Effect",
-    "translation": "过渡效果"
-  },
   "YtA9GokL8g": {
     "source": "Current",
     "translation": "当前",
@@ -1698,6 +1688,11 @@
     "source": "Times alarm can be snoozed before dismissal",
     "translation": "闹钟在关闭前可贪睡的次数"
   },
+  "aZSoK+Zk3w": {
+    "source": "The scenes could not be loaded",
+    "translation": "无法加载场景",
+    "description": "Notice in place of the scenes, screens the Deck cycles through, when the device did not list them"
+  },
   "amAEbRkrtN": {
     "source": "Add New Alarm",
     "translation": "添加新闹钟"
@@ -1723,10 +1718,6 @@
     "source": "Failed to load the network configuration!",
     "translation": "加载网络配置失败！",
     "description": "Network page error when its settings cannot be read, such as with the device unreachable"
-  },
-  "bRjypXFEXV": {
-    "source": "Full Screen",
-    "translation": "全屏"
   },
   "bbcNCXdzeQ": {
     "source": "Upgrading the system",
@@ -1796,17 +1787,9 @@
     "source": "Back",
     "translation": "返回"
   },
-  "d/Gpx21dxG": {
-    "source": "Widget cloned!",
-    "translation": "小组件已克隆！"
-  },
   "d20WLcNS8q": {
     "source": "Automatic updates enabled",
     "translation": "自动更新已启用"
-  },
-  "d3r+1u7D/1": {
-    "source": "Failed to load scene cycling settings!",
-    "translation": "加载场景轮播设置失败！"
   },
   "dBiEczE6Fn": {
     "source": "{name} is installed.",
@@ -1900,10 +1883,6 @@
     "source": "Time elapsed: {time}",
     "translation": "已用时：{time}"
   },
-  "fBk8Jlutx3": {
-    "source": "Display widget has been successfully added.",
-    "translation": "显示小组件已添加。"
-  },
   "fEgeY9SDtN": {
     "source": "Next month",
     "translation": "下个月",
@@ -1918,10 +1897,6 @@
     "source": "Start and end time cannot be the same!",
     "translation": "开始时间和结束时间不能相同！"
   },
-  "fKD/v9nEKb": {
-    "source": "Failed to update widget state!",
-    "translation": "更新小组件状态失败！"
-  },
   "fL4CRF11la": {
     "source": "Night Mode",
     "translation": "夜间模式"
@@ -1929,10 +1904,6 @@
   "fN1xj1dGam": {
     "source": "Failed to save boot sound setting!",
     "translation": "保存开机音效设置失败！"
-  },
-  "fNH+GNUv5F": {
-    "source": "Display Widget Added",
-    "translation": "已添加显示小组件"
   },
   "fV5Xr4T7bz": {
     "source": "Configure essential settings like time, network, and access to prepare your clock for use.",
@@ -1975,6 +1946,11 @@
     "translation": "主机名",
     "description": "Label of the device's hostname in the network status list"
   },
+  "g6YxSDduIo": {
+    "source": "The cycling could not be changed.",
+    "translation": "无法更改轮播设置。",
+    "description": "Toast when the device refused a change to how it cycles through the scenes"
+  },
   "gEYUSsamWk": {
     "source": "Imperial (mi, lb)",
     "translation": "英制（mi、lb）"
@@ -1987,10 +1963,6 @@
     "source": "Failed to save the account!",
     "translation": "保存账户失败！",
     "description": "Account dialog error when saving a new or edited account fails, such as with the device unreachable"
-  },
-  "gnJyZ1YE4o": {
-    "source": "No “Display widget” yet",
-    "translation": "尚无“显示小组件”"
   },
   "gr0jN/QAEr": {
     "source": "Choose an item",
@@ -2018,6 +1990,11 @@
   "hFYE2MSlqH": {
     "source": "Fri",
     "translation": "周五"
+  },
+  "hG6RUq5g36": {
+    "source": "On screen for {duration}",
+    "translation": "显示 {duration}",
+    "description": "In the list of scenes: how long the Deck shows this scene before the next; duration is like “30 seconds” or “1 minute, 30 seconds”"
   },
   "hNjc6nt/8q": {
     "source": "Scene deleted!",
@@ -2108,6 +2085,11 @@
     "translation": "语言已更改",
     "description": "Settings toast after the device language is saved, worded in the language just chosen"
   },
+  "jgSIhAwdGq": {
+    "source": "At night the Deck stops cycling and shows the first scene that is on.",
+    "translation": "夜间 Deck 会停止轮播，显示第一个已开启的场景。",
+    "description": "On the scenes page, while no scene is turned on: what night mode shows"
+  },
   "jij6y8+9mc": {
     "source": "Install {name}",
     "translation": "安装 {name}",
@@ -2146,6 +2128,11 @@
   "kGyxuq/Uj2": {
     "source": "All days",
     "translation": "每天"
+  },
+  "kLa6EP+YMf": {
+    "source": "Cycling",
+    "translation": "轮播",
+    "description": "Heading above the settings for how the Deck moves from one scene to the next on its own"
   },
   "kaGZGE+DfW": {
     "source": "Open",
@@ -2279,6 +2266,11 @@
     "translation": "隐藏密码",
     "description": "Tooltip and screen-reader name of the button masking a password field's text again"
   },
+  "nE1j61KYbt": {
+    "source": "Time on each scene",
+    "translation": "每个场景的显示时长",
+    "description": "Label of the choice of how long the Deck shows a scene that has no time of its own before the next"
+  },
   "nFzA0isnPs": {
     "source": "Applying",
     "translation": "正在应用"
@@ -2319,10 +2311,6 @@
     "source": "Must be a whole number",
     "translation": "必须是整数",
     "description": "Error under a whole-number widget setting holding a fraction"
-  },
-  "nnTDy2H+X0": {
-    "source": "Move {scene}",
-    "translation": "移动“{scene}”"
   },
   "nqdh9D59uZ": {
     "source": "Update",
@@ -2366,6 +2354,16 @@
     "source": "Building",
     "translation": "正在构建"
   },
+  "oW5p0BpJ+y": {
+    "source": "The scene could not be turned on or off.",
+    "translation": "无法开启或关闭该场景。",
+    "description": "Toast when the device refused to turn a scene, a screen of widgets, on or off"
+  },
+  "oXV/za579j": {
+    "source": "Night mode settings",
+    "translation": "夜间模式设置",
+    "description": "Button on the scenes page opening the display settings, where night mode is set up"
+  },
   "olRvTFoZAp": {
     "source": "Password must be at least 6 characters long",
     "translation": "密码长度至少为 6 个字符"
@@ -2386,10 +2384,6 @@
   "p7VmgosJJM": {
     "source": "Time format changed",
     "translation": "时间格式已更改"
-  },
-  "p8p49fQ/4q": {
-    "source": "Widget deleted!",
-    "translation": "小组件已删除！"
   },
   "pEahC34OA8": {
     "source": "{name} {version} was already installed.",
@@ -2421,10 +2415,6 @@
   "pu+LcqsJhh": {
     "source": "Display preview connection lost!",
     "translation": "显示预览连接已断开！"
-  },
-  "q+Q148Vao1": {
-    "source": "Widget cycling settings updated!",
-    "translation": "小组件轮播设置已更新！"
   },
   "q1E3nnQ04k": {
     "source": "Warning: This will delete all your custom configurations and display widgets.",
@@ -2496,6 +2486,11 @@
     "source": "Time & Date",
     "translation": "时间与日期"
   },
+  "rXX3fo4YwP": {
+    "source": "Transition",
+    "translation": "切换效果",
+    "description": "Label of the choice of how one scene gives way to the next, such as Slide or Fade"
+  },
   "rYEO9BPeIV": {
     "source": "Home",
     "translation": "首页",
@@ -2536,10 +2531,6 @@
     "translation": "小组件",
     "description": "Main navigation link to the widgets installed on the Deck"
   },
-  "s30llJGEgl": {
-    "source": "Failed to update widget cycling settings!",
-    "translation": "更新小组件轮播设置失败！"
-  },
   "sIainP9ITn": {
     "source": "The widget could not be installed.",
     "translation": "无法安装该小组件。",
@@ -2549,10 +2540,6 @@
     "source": "Empty scene",
     "translation": "空场景",
     "description": "Name of a scene, a screen the Deck cycles through, that shows no widget yet"
-  },
-  "sMAAlNmCJt": {
-    "source": "Add New",
-    "translation": "新增"
   },
   "sVCrGAa2dh": {
     "source": "Reboot Device",
@@ -2667,10 +2654,6 @@
     "source": "Hostname",
     "translation": "主机名"
   },
-  "uYDYVRXelb": {
-    "source": "Widget duration updated!",
-    "translation": "小组件显示时长已更新！"
-  },
   "ug01MkZy2v": {
     "source": "Time",
     "translation": "时间"
@@ -2682,10 +2665,6 @@
   "v27vrZkq1S": {
     "source": "Night Mode Time Interval",
     "translation": "夜间模式时间段"
-  },
-  "v5J239jcRm": {
-    "source": "Edit {scene}",
-    "translation": "编辑“{scene}”"
   },
   "v7HEIykx2T": {
     "source": "Home",
@@ -2893,11 +2872,6 @@
   "yLMog6i2hb": {
     "source": "Latest packages version:",
     "translation": "最新软件包版本："
-  },
-  "yOLkqNvsFh": {
-    "source": "Combined Scene Added",
-    "translation": "已添加组合场景",
-    "description": "Toast title after adding a new, still empty combined scene to the display"
   },
   "yR5aTqCnaJ": {
     "source": "Your packages version:",

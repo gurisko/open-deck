@@ -1,0 +1,88 @@
+@use 'styles/carbon' as *;
+@use '@carbon/react/scss/utilities/focus-outline' as *;
+
+// A row reads like a LinkList row, with its drag handle, switch and menu around the link.
+.row {
+    display: flex;
+    align-items: center;
+    background-color: $layer-01;
+    border-block-end: 1px solid $border-subtle;
+}
+
+.dragging {
+    opacity: 0.5;
+}
+
+.handle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    inline-size: mini-units(5.5);
+    color: $icon-secondary;
+    cursor: grab;
+    touch-action: none;
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}
+
+.link {
+    composes: body-short-02 from 'styles/carbon/typography.scss';
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: mini-units(1);
+    min-block-size: mini-units(7);
+    min-inline-size: 0;
+    padding-block: mini-units(1);
+    color: $text-primary;
+    text-decoration: none;
+
+    &:hover {
+        background-color: $layer-hover;
+    }
+
+    &:focus-visible {
+        @include focus-outline('outline');
+    }
+}
+
+.text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.facts {
+    composes: helper-text-01 from 'styles/carbon/typography.scss';
+    color: $text-secondary;
+}
+
+.chevron {
+    flex: none;
+    color: $icon-secondary;
+}
+
+// The switch's label is its tap area, made as tall as the row's other targets.
+// Its name is for screen readers only; drawn, it would crowd out the scene's.
+.toggle {
+    flex: none;
+    padding-inline: mini-units(1);
+
+    :global(.cds--toggle__text) {
+        display: none;
+    }
+
+    :global(.cds--toggle__label) {
+        display: flex;
+        align-items: center;
+        min-block-size: mini-units(5.5);
+        min-inline-size: mini-units(5.5);
+        justify-content: center;
+    }
+}

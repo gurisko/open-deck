@@ -19,7 +19,7 @@
 // the grant above.
 
 import { afterEach, beforeEach, describe, expect, rstest, test } from '@rstest/core';
-import { cleanup, fireEvent, render, type RenderOptions, waitFor } from '@testing-library/react/pure';
+import { cleanup, fireEvent, render, type RenderOptions, waitFor, within } from '@testing-library/react/pure';
 import { IntlProvider } from 'react-intl';
 import { Sortable } from './Sortable';
 
@@ -141,5 +141,23 @@ describe('Sortable in a transformed container', () => {
         fireEvent.keyDown(handle, { code: 'Space' });
         await waitFor(() => expect(announcement()).toBe('Banana dropped at position 2 of 3.'));
         expect(onChange).not.toHaveBeenCalled();
+    });
+});
+
+describe('Sortable list semantics', () => {
+    test('a named one is a list by that name', () => {
+        const { getByRole } = render(
+            <IntlProvider locale="en">
+                <Sortable
+                    label="Fruit"
+                    items={fruits}
+                    onChange={() => {}}
+                    getItemLabel={fruit => fruit.name}
+                    renderItem={({ item, rootProps }) => <div role="listitem" {...rootProps} children={item.name} />}
+                />
+            </IntlProvider>,
+        );
+
+        expect(within(getByRole('list', { name: 'Fruit' })).getAllByRole('listitem')).toHaveLength(fruits.length);
     });
 });

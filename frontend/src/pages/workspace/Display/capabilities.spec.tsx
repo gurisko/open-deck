@@ -19,10 +19,9 @@
 // the grant above.
 
 import { afterEach, describe, test, expect } from '@rstest/core';
-import { cleanup, fireEvent, render } from '@testing-library/react/pure';
+import { cleanup, render } from '@testing-library/react/pure';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { combinedEditorRedirectTarget, combinedSceneAvailable } from '@/lib/display';
-import { CombinedSceneMenuAction } from './DisplayList';
 import { CombinedEditorCapabilityGate } from './DisplayCombined';
 import { URLS } from '@/constants';
 import type { Capabilities } from '@/lib/system';
@@ -39,32 +38,6 @@ describe('combinedSceneAvailable', () => {
     test('false when backend reports combined scenes unsupported', () => {
         const caps = deckCapabilities({ combinedScenesSupported: false });
         expect(combinedSceneAvailable(caps)).toBe(false);
-    });
-});
-
-describe('CombinedSceneMenuAction', () => {
-    test('renders and calls the add handler when combined scenes are supported', () => {
-        let clicked = false;
-        const caps = deckCapabilities({ combinedScenesSupported: true });
-        const view = render(
-            <CombinedSceneMenuAction
-                capabilities={caps}
-                label="Combined Scene"
-                onClick={() => {
-                    clicked = true;
-                }}
-            />,
-        );
-        fireEvent.click(view.getByText('Combined Scene'));
-        expect(clicked).toBe(true);
-    });
-
-    test('does not render when combined scenes are unsupported', () => {
-        const caps = deckCapabilities({ combinedScenesSupported: false });
-        const view = render(
-            <CombinedSceneMenuAction capabilities={caps} label="Combined Scene" onClick={() => undefined} />,
-        );
-        expect(view.queryByText('Combined Scene')).toBeNull();
     });
 });
 
