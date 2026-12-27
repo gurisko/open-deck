@@ -13,12 +13,14 @@ import PageLogin from './pages/auth/Login';
 import { PageHome } from './pages/placeholders';
 import PageAlarm from './pages/alarms/AlarmEdit';
 import PageAlarms from './pages/alarms/AlarmList';
-import { LegacyAccounts, LegacyNetwork, LegacyUpdates } from './pages/legacy';
+import { LegacyNetwork, LegacyUpdates } from './pages/legacy';
 import PageSceneAddWidget from './pages/scenes/SceneAddWidget';
 import PageScene from './pages/scenes/SceneDetail';
 import PageScenes from './pages/scenes/SceneList';
 import PageSceneNew from './pages/scenes/SceneNew';
 import PageScenePlacement from './pages/scenes/ScenePlacement';
+import PageSettingsAccount from './pages/settings/SettingsAccount';
+import PageSettingsAccounts from './pages/settings/SettingsAccounts';
 import PageSettingsDevice from './pages/settings/SettingsDevice';
 import PageSettingsDisplay from './pages/settings/SettingsDisplay';
 import PageSettingsIndex from './pages/settings/SettingsIndex';
@@ -71,7 +73,9 @@ export const routes: RouteObject[] = [
                     { path: 'settings/sound', Component: PageSettingsSound },
                     { id: 'legacy-network', path: 'settings/network', Component: LegacyNetwork },
                     { path: 'settings/security', Component: PageSettingsSecurity },
-                    { id: 'legacy-accounts', path: 'settings/accounts', Component: LegacyAccounts },
+                    { path: 'settings/accounts', Component: PageSettingsAccounts },
+                    { path: 'settings/accounts/new', Component: PageSettingsAccount },
+                    { path: 'settings/accounts/:id', Component: PageSettingsAccount },
                     { id: 'legacy-settings-updates', path: 'settings/updates', Component: LegacyUpdates },
                     { path: 'settings/device', Component: PageSettingsDevice },
                 ],

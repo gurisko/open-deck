@@ -71,6 +71,8 @@ describe('route tree', () => {
         ['/settings/sound', 'Sound and light'],
         ['/settings/security', 'Security'],
         ['/settings/device', 'Device'],
+        ['/settings/accounts', 'Accounts'],
+        ['/settings/accounts/new', 'New account'],
     ])('%s shows the page titled %s', async (path, title) => {
         await signIn();
 
@@ -81,7 +83,6 @@ describe('route tree', () => {
 
     test.each([
         ['/settings/network', 'legacy-network'],
-        ['/settings/accounts', 'legacy-accounts'],
         ['/settings/updates', 'legacy-settings-updates'],
     ])('%s keeps today’s page until its own is built', (path, id) => {
         expect(leafId(path)).toBe(id);

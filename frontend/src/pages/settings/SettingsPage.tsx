@@ -7,15 +7,17 @@ import { usePageTitles } from '../titles';
 
 export interface SettingsPageProps {
     title: string;
+    subtitle?: string;
+    // The page Back leads to, when not the list of sections.
+    parent?: { to: string; title: string };
+    actions?: ReactNode;
     children?: ReactNode;
 }
 
 /** A section of the settings, under a back link to their list. */
-export function SettingsPage({ title, children }: SettingsPageProps) {
+export function SettingsPage({ parent, ...page }: SettingsPageProps) {
     const t = usePageTitles();
-    return (
-        <Page title={title} parent={{ to: URLS.pages.settings.index, title: t.settings }} narrow children={children} />
-    );
+    return <Page parent={parent ?? { to: URLS.pages.settings.index, title: t.settings }} narrow {...page} />;
 }
 
 export interface LoadedSettingsPageProps<T> {

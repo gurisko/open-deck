@@ -61,6 +61,8 @@ export const URLS = {
         settings: {
             index: '/settings',
             section: (section: SettingsSection) => `/settings/${section}`,
+            accountNew: '/settings/accounts/new',
+            account: (id: string) => `/settings/accounts/${encodeURIComponent(id)}`,
         },
     },
 

@@ -100,6 +100,14 @@ export function pageTitles(formatMessage: IntlShape['formatMessage'], i18n: bool
             defaultMessage: 'Accounts',
             description: 'Title of the settings section for the online accounts widgets sign in with',
         }),
+        settingsAccountNew: formatMessage({
+            defaultMessage: 'New account',
+            description: 'Title of the page adding an online account that widgets sign in with',
+        }),
+        settingsAccount: formatMessage({
+            defaultMessage: 'Account',
+            description: 'Title of the page editing one online account, until it shows the account’s name',
+        }),
         settingsUpdates: formatMessage({
             defaultMessage: 'Updates',
             description: 'Title of the settings section for firmware and widget updates',

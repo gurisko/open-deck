@@ -21,7 +21,7 @@
 import { useIntl } from 'react-intl';
 import type * as pb from '@/proto';
 import css from './CredentialTypeForm.scss';
-import { Markdown, ParamField, type FieldValue, InlineNotification } from '@/components';
+import { Markdown, ParamField, type FieldValue, InlineNotification, Section } from '@/components';
 
 export interface CredentialTypeFormProps {
     type: pb.CredentialType;
@@ -29,11 +29,13 @@ export interface CredentialTypeFormProps {
     onChange(key: string, value: FieldValue): void;
     // Per-field errors keyed by field key (from the backend's `field_values["<key>"]` violations).
     errors?: Record<string, string[] | undefined>;
+    // Shown under the fields, such as that a field left empty keeps the saved secret.
+    hint?: string;
 }
 
 // Renders a credential type's fields via the shared ParamField; secret fields mask via the Password
 // format. Controlled — the parent owns the field values and submits them.
-export function CredentialTypeForm({ type, values, onChange, errors }: CredentialTypeFormProps) {
+export function CredentialTypeForm({ type, values, onChange, errors, hint }: CredentialTypeFormProps) {
     const { formatMessage } = useIntl();
 
     // Derived from the structured policy rather than the type's own prose,
@@ -62,33 +64,21 @@ export function CredentialTypeForm({ type, values, onChange, errors }: Credentia
     }
 
     return (
-        <div className={css.root}>
-            <div className={css.intro}>
-                <h4 className={css.title} children={formatMessage({ defaultMessage: 'Credentials' })} />
-                <Markdown className={css.description} source={type.description} />
-                <InlineNotification
-                    theme="inverse"
-                    kind="info"
-                    stretch
-                    hideCloseButton
-                    className={css.egress}
-                    children={egress}
+        <Section title={formatMessage({ defaultMessage: 'Credentials' })}>
+            <Markdown className={css.description} source={type.description} />
+            <InlineNotification kind="info" lowContrast stretch hideCloseButton title={egress} />
+            {type.fields.map(field => (
+                <ParamField
+                    key={field.key}
+                    id={`cred-${type.id}-${field.key}`}
+                    definition={field}
+                    value={values[field.key] ?? ''}
+                    error={errors?.[field.key]?.[0]}
+                    onChange={onChange}
+                    timezones={[]}
                 />
-            </div>
-
-            <section
-                children={type.fields.map(field => (
-                    <ParamField
-                        key={field.key}
-                        id={`cred-${type.id}-${field.key}`}
-                        definition={field}
-                        value={values[field.key] ?? ''}
-                        error={errors?.[field.key]?.[0]}
-                        onChange={onChange}
-                        timezones={[]}
-                    />
-                ))}
-            />
-        </div>
+            ))}
+            {hint ? <p children={hint} /> : null}
+        </Section>
     );
 }

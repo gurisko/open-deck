@@ -8,6 +8,11 @@
     "translation": "[{size}, řǿǿẇ {row}, ƈǿǿŀŭŭḿƞ {column}]",
     "description": "Under a widget in the list of a scene’s widgets: its size, like “Small”, and where it sits; row and column count from 1"
   },
+  "+628ytwfdu": {
+    "source": "No accounts yet",
+    "translation": "[Ƞǿǿ ȧȧƈƈǿǿŭŭƞŧş ẏḗḗŧ]",
+    "description": "Shown in place of the accounts when there are none"
+  },
   "+Fq+uiG9o4": {
     "source": "Failed to enable automatic updates!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ḗḗƞȧȧƀŀḗḗ ȧȧŭŭŧǿǿḿȧȧŧīƈ ŭŭƥḓȧȧŧḗḗş!]"
@@ -52,6 +57,11 @@
     "source": "This widget is no longer on the scene",
     "translation": "[Ŧħīş ẇīḓɠḗḗŧ īş ƞǿǿ ŀǿǿƞɠḗḗř ǿǿƞ ŧħḗḗ şƈḗḗƞḗḗ]",
     "description": "Notice on the size and place page of a widget that was taken off its scene"
+  },
+  "/23ctkaDTI": {
+    "source": "Delete the account {name}?",
+    "translation": "[Ḓḗḗŀḗḗŧḗḗ ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧ {name}?]",
+    "description": "Title of the confirmation before deleting an account; name is the account’s name"
   },
   "/6Xjqafp9/": {
     "source": "Remove",
@@ -123,10 +133,6 @@
     "translation": "[Ẇīḓɠḗḗŧ]",
     "description": "Title of the page about one installed widget, until it shows the widget’s name"
   },
-  "0c4/C8Va7J": {
-    "source": "No Connected Accounts Yet.",
-    "translation": "[Ƞǿǿ Ƈǿǿƞƞḗḗƈŧḗḗḓ Ȧƈƈǿǿŭŭƞŧş Ẏḗḗŧ.]"
-  },
   "0e5rlupkqG": {
     "source": "To pick up an item, press Space or Enter. Move it with the arrow keys, then press Space or Enter to drop it in its new position, or Escape to cancel.",
     "translation": "[Ŧǿǿ ƥīƈķ ŭŭƥ ȧȧƞ īŧḗḗḿ, ƥřḗḗşş Şƥȧȧƈḗḗ ǿǿř Ḗƞŧḗḗř. Ḿǿǿṽḗḗ īŧ ẇīŧħ ŧħḗḗ ȧȧřřǿǿẇ ķḗḗẏş, ŧħḗḗƞ ƥřḗḗşş Şƥȧȧƈḗḗ ǿǿř Ḗƞŧḗḗř ŧǿǿ ḓřǿǿƥ īŧ īƞ īŧş ƞḗḗẇ ƥǿǿşīŧīǿǿƞ, ǿǿř Ḗşƈȧȧƥḗḗ ŧǿǿ ƈȧȧƞƈḗḗŀ.]",
@@ -140,6 +146,11 @@
     "source": "Full screen",
     "translation": "[Ƒŭŭŀŀ şƈřḗḗḗḗƞ]",
     "description": "In the list of scenes: this scene shows one widget on the whole screen"
+  },
+  "0nkekaThVb": {
+    "source": "The account could not be saved.",
+    "translation": "[Ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şȧȧṽḗḗḓ.]",
+    "description": "Notice when the device refused a new or changed account, or did not answer"
   },
   "0otzmrvQrQ": {
     "source": "3 snoozes",
@@ -176,10 +187,6 @@
   "1Aday2s3it": {
     "source": "Sun",
     "translation": "[Şŭŭƞ]"
-  },
-  "1Fwe4lt9St": {
-    "source": "Add New Account",
-    "translation": "[Ȧḓḓ Ƞḗḗẇ Ȧƈƈǿǿŭŭƞŧ]"
   },
   "1LvF+fSpxR": {
     "source": "Security",
@@ -256,6 +263,11 @@
     "translation": "[Ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ şħǿǿẇ ŧħḗḗ ẇīḓɠḗḗŧ ŧħḗḗřḗḗ.]",
     "description": "Notice when the device refused to preview a widget at a new size or place"
   },
+  "2Y+1xPAZRp": {
+    "source": "Leave a field empty to keep what is saved in it.",
+    "translation": "[Ŀḗḗȧȧṽḗḗ ȧȧ ƒīḗḗŀḓ ḗḗḿƥŧẏ ŧǿǿ ķḗḗḗḗƥ ẇħȧȧŧ īş şȧȧṽḗḗḓ īƞ īŧ.]",
+    "description": "Under the secret fields of a saved account, which the device never shows again"
+  },
   "2YcWO70nn6": {
     "source": "The device didn't answer in time.",
     "translation": "[Ŧħḗḗ ḓḗḗṽīƈḗḗ ḓīḓƞ'ŧ ȧȧƞşẇḗḗř īƞ ŧīḿḗḗ.]"
@@ -288,18 +300,10 @@
     "translation": "[Ƒȧȧƈŧǿǿřẏ řḗḗşḗḗŧ]",
     "description": "Heading above the button resetting the Deck to its factory settings"
   },
-  "3WkdVPzexe": {
-    "source": "Account Name",
-    "translation": "[Ȧƈƈǿǿŭŭƞŧ Ƞȧȧḿḗḗ]"
-  },
   "3hBowZ0M5R": {
     "source": "Default ({duration})",
     "translation": "[Ḓḗḗƒȧȧŭŭŀŧ ({duration})]",
     "description": "Choice of time on screen: the time every scene without its own gets; duration is like “30 seconds”"
-  },
-  "3ojzO1+QQ0": {
-    "source": "Account deletion failed!",
-    "translation": "[Ȧƈƈǿǿŭŭƞŧ ḓḗḗŀḗḗŧīǿǿƞ ƒȧȧīŀḗḗḓ!]"
   },
   "40TKTxkJcZ": {
     "source": "Save and Continue",
@@ -327,6 +331,11 @@
     "translation": "[{total, plural, one {Ƥřḗḗƥȧȧřīƞɠ ŧħḗḗ ƥīƈŧŭŭřḗḗ…} other {Ƥřḗḗƥȧȧřīƞɠ ƥīƈŧŭŭřḗḗ {current} ǿǿƒ {total}…}}]",
     "description": "Status under the drop zone of a widget picture list while dropped pictures are read and resized; current is the one being read, total how many fit the list"
   },
+  "4KUTEUwK+e": {
+    "source": "The accounts could not be loaded",
+    "translation": "[Ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
+    "description": "Notice in place of the accounts when the device did not list them"
+  },
   "4NpzK+fv33": {
     "source": "No matching account",
     "translation": "[Ƞǿǿ ḿȧȧŧƈħīƞɠ ȧȧƈƈǿǿŭŭƞŧ]"
@@ -349,6 +358,11 @@
     "source": "Remove the password",
     "translation": "[Řḗḗḿǿǿṽḗḗ ŧħḗḗ ƥȧȧşşẇǿǿřḓ]",
     "description": "Button removing the web password, after a confirmation"
+  },
+  "4m7dfxCmln": {
+    "source": "Name",
+    "translation": "[Ƞȧȧḿḗḗ]",
+    "description": "Label of the field for an account’s name, which tells it apart in lists"
   },
   "4onmuJxEo0": {
     "source": "Enter Wi-Fi details manually",
@@ -373,9 +387,10 @@
     "translation": "[Ŀȧȧƞɠŭŭȧȧɠḗḗ şȧȧṽḗḗḓ; řḗḗŀǿǿȧȧḓ ŧħḗḗ ƥȧȧɠḗḗ ŧǿǿ şḗḗḗḗ īŧ]",
     "description": "Setup error when the device saved the new language but the page could not load its translation; the page stays in its current language until reloaded"
   },
-  "5NNCMEOsZn": {
-    "source": "This account isn’t used in any display widgets. You can safely delete {name} now.",
-    "translation": "[Ŧħīş ȧȧƈƈǿǿŭŭƞŧ īşƞ’ŧ ŭŭşḗḗḓ īƞ ȧȧƞẏ ḓīşƥŀȧȧẏ ẇīḓɠḗḗŧş. Ẏǿǿŭŭ ƈȧȧƞ şȧȧƒḗḗŀẏ ḓḗḗŀḗḗŧḗḗ {name} ƞǿǿẇ.]"
+  "5Qv1t8dn8N": {
+    "source": "{count, plural, =0 {Not used by any widget} one {Used by {count} widget} other {Used by {count} widgets}}",
+    "translation": "[{count, plural, =0 {Ƞǿǿŧ ŭŭşḗḗḓ ƀẏ ȧȧƞẏ ẇīḓɠḗḗŧ} one {Ŭşḗḗḓ ƀẏ {count} ẇīḓɠḗḗŧ} other {Ŭşḗḗḓ ƀẏ {count} ẇīḓɠḗḗŧş}}]",
+    "description": "In the list of accounts: how many widgets sign in with an account"
   },
   "5cipD5cqBi": {
     "source": "Remove {name}?",
@@ -594,6 +609,11 @@
     "translation": "[Ŧħḗḗ şḗḗŧŧīƞɠş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şȧȧṽḗḗḓ.]",
     "description": "Notice when the device refused a settings change, or did not answer"
   },
+  "Aq6R+jTOZi": {
+    "source": "Account",
+    "translation": "[Ȧƈƈǿǿŭŭƞŧ]",
+    "description": "Title of the page editing one online account, until it shows the account’s name"
+  },
   "AqOoinyaPn": {
     "source": "Enter the current password to remove it.",
     "translation": "[Ḗƞŧḗḗř ŧħḗḗ ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ ŧǿǿ řḗḗḿǿǿṽḗḗ īŧ.]",
@@ -643,17 +663,9 @@
     "translation": "[Ȧŀȧȧřḿ şȧȧṽḗḗḓ.]",
     "description": "Toast after a new or changed alarm was saved on the device"
   },
-  "Bt4GHVbIbC": {
-    "source": "Edit {account}",
-    "translation": "[Ḗḓīŧ {account}]"
-  },
   "C4ENlvYIEr": {
     "source": "Tue",
     "translation": "[Ŧŭŭḗḗ]"
-  },
-  "CDT3TuAZaA": {
-    "source": "Account \"{name}\" saved",
-    "translation": "[Ȧƈƈǿǿŭŭƞŧ \"{name}\" şȧȧṽḗḗḓ]"
   },
   "CI0bKFndZ+": {
     "source": "Light up in night mode too",
@@ -897,10 +909,6 @@
     "translation": "[Ẇīḓɠḗḗŧş]",
     "description": "Title of the page listing the widgets installed on the Deck"
   },
-  "GJwREVlv5b": {
-    "source": "Failed to load accounts!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ȧȧƈƈǿǿŭŭƞŧş!]"
-  },
   "GLQ+dAfGI5": {
     "source": "Leave without saving?",
     "translation": "[Ŀḗḗȧȧṽḗḗ ẇīŧħǿǿŭŭŧ şȧȧṽīƞɠ?]",
@@ -1037,10 +1045,6 @@
     "translation": "[Ḿŭŭşŧ ƀḗḗ ȧȧŧ ŀḗḗȧȧşŧ {min}]",
     "description": "Error under a whole-number widget setting too low to send; min is a number"
   },
-  "JCebdsA/Mm": {
-    "source": "One per line: host / \"*.example.com\" wildcard / CIDR range.{br}Leave empty to allow any destination.",
-    "translation": "[Ǿƞḗḗ ƥḗḗř ŀīƞḗḗ: ħǿǿşŧ / \"*.ḗḗẋȧȧḿƥŀḗḗ.ƈǿǿḿ\" ẇīŀḓƈȧȧřḓ / ƇĪḒŘ řȧȧƞɠḗḗ.{br}Ŀḗḗȧȧṽḗḗ ḗḗḿƥŧẏ ŧǿǿ ȧȧŀŀǿǿẇ ȧȧƞẏ ḓḗḗşŧīƞȧȧŧīǿǿƞ.]"
-  },
   "JM1RKrlz+4": {
     "source": "{selected, plural, =1 {{selected} item} other {{selected} items}} selected",
     "translation": "[{selected, plural, =1 {{selected} īŧḗḗḿ} other {{selected} īŧḗḗḿş}} şḗḗŀḗḗƈŧḗḗḓ]"
@@ -1080,6 +1084,11 @@
   "K2DDr1Ji/l": {
     "source": "Fahrenheit",
     "translation": "[Ƒȧȧħřḗḗƞħḗḗīŧ]"
+  },
+  "K7AAUos4FN": {
+    "source": "New account",
+    "translation": "[Ƞḗḗẇ ȧȧƈƈǿǿŭŭƞŧ]",
+    "description": "Title of the page adding an online account that widgets sign in with"
   },
   "K7qas7b/k0": {
     "source": "Move down",
@@ -1323,10 +1332,6 @@
     "source": "SSID (network name)",
     "translation": "[ŞŞĪḒ (ƞḗḗŧẇǿǿřķ ƞȧȧḿḗḗ)]"
   },
-  "OnVBfY2Jqm": {
-    "source": "Manage your API credentials and service accounts.",
-    "translation": "[Ḿȧȧƞȧȧɠḗḗ ẏǿǿŭŭř ȦƤĪ ƈřḗḗḓḗḗƞŧīȧȧŀş ȧȧƞḓ şḗḗřṽīƈḗḗ ȧȧƈƈǿǿŭŭƞŧş.]"
-  },
   "Os/StIOY+6": {
     "source": "Start the upgrade?",
     "translation": "[Şŧȧȧřŧ ŧħḗḗ ŭŭƥɠřȧȧḓḗḗ?]"
@@ -1406,10 +1411,6 @@
     "translation": "[Ȧŀȧȧřḿş]",
     "description": "Title of the page listing the alarms"
   },
-  "QMUuIJvBmO": {
-    "source": "Unknown widget ({id})",
-    "translation": "[Ŭƞķƞǿǿẇƞ ẇīḓɠḗḗŧ ({id})]"
-  },
   "QTAa4eCoP0": {
     "source": "Show this scene for",
     "translation": "[Şħǿǿẇ ŧħīş şƈḗḗƞḗḗ ƒǿǿř]",
@@ -1425,17 +1426,9 @@
     "translation": "[Şīẑḗḗ ȧȧƞḓ ƥŀȧȧƈḗḗ]",
     "description": "Link beside a widget in the list of a scene’s widgets, to change its size and where it sits, or remove it"
   },
-  "QlsDcroITH": {
-    "source": "Action",
-    "translation": "[Ȧƈŧīǿǿƞ]"
-  },
   "QrihTZnk0x": {
     "source": "Friday",
     "translation": "[Ƒřīḓȧȧẏ]"
-  },
-  "R2OqnWvv5S": {
-    "source": "Delete Account",
-    "translation": "[Ḓḗḗŀḗḗŧḗḗ Ȧƈƈǿǿŭŭƞŧ]"
   },
   "R5cqalPITk": {
     "source": "The settings could not be loaded",
@@ -1461,6 +1454,11 @@
     "source": "Weekends",
     "translation": "[Ẇḗḗḗḗķḗḗƞḓş]"
   },
+  "RmN0xBQxuW": {
+    "source": "Account saved.",
+    "translation": "[Ȧƈƈǿǿŭŭƞŧ şȧȧṽḗḗḓ.]",
+    "description": "Toast after a new or changed account was saved on the device"
+  },
   "RqvGJs+0u1": {
     "source": "Download the support archive",
     "translation": "[Ḓǿǿẇƞŀǿǿȧȧḓ ŧħḗḗ şŭŭƥƥǿǿřŧ ȧȧřƈħīṽḗḗ]",
@@ -1484,6 +1482,11 @@
   "SC8+tLYfi3": {
     "source": "Password for {ssid}",
     "translation": "[Ƥȧȧşşẇǿǿřḓ ƒǿǿř {ssid}]"
+  },
+  "SCjTuskLyW": {
+    "source": "Delete",
+    "translation": "[Ḓḗḗŀḗḗŧḗḗ]",
+    "description": "Button confirming that an account is deleted"
   },
   "SVBmlejTz9": {
     "source": "Notification light",
@@ -1558,6 +1561,11 @@
     "translation": "[Ƥīƈŧŭŭřḗḗ]",
     "description": "Prompt in the empty box of a widget picture in a list row"
   },
+  "TjBncNtQhP": {
+    "source": "Account",
+    "translation": "[Ȧƈƈǿǿŭŭƞŧ]",
+    "description": "Heading above an account’s type and name"
+  },
   "TkGKrfGL5K": {
     "source": "The scene could not be loaded",
     "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
@@ -1568,9 +1576,15 @@
     "translation": "[Ŧħḗḗ şḗḗŧŧīƞɠş ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ şȧȧṽḗḗḓ.]",
     "description": "Notice on a widget’s settings page when saving failed without saying why"
   },
-  "TwyMauNL3r": {
-    "source": "Account",
-    "translation": "[Ȧƈƈǿǿŭŭƞŧ]"
+  "UH6+xMS4eO": {
+    "source": "The account could not be loaded",
+    "translation": "[Ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ]",
+    "description": "Notice in place of an account’s settings when the device did not answer"
+  },
+  "UKL3tO3xj1": {
+    "source": "Accounts",
+    "translation": "[Ȧƈƈǿǿŭŭƞŧş]",
+    "description": "Screen-reader name of the list of accounts"
   },
   "UPddD74TAO": {
     "source": "Label",
@@ -1659,6 +1673,11 @@
     "source": "Date Format",
     "translation": "[Ḓȧȧŧḗḗ Ƒǿǿřḿȧȧŧ]"
   },
+  "Wir5ZOt64t": {
+    "source": "Allowed destinations",
+    "translation": "[Ȧŀŀǿǿẇḗḗḓ ḓḗḗşŧīƞȧȧŧīǿǿƞş]",
+    "description": "Heading above the list of servers an account’s secret may be sent to"
+  },
   "WnDXmlb4J0": {
     "source": "Select Wi-Fi",
     "translation": "[Şḗḗŀḗḗƈŧ Ẇī-Ƒī]",
@@ -1691,10 +1710,6 @@
     "source": "Skip (use Ethernet)",
     "translation": "[Şķīƥ (ŭŭşḗḗ Ḗŧħḗḗřƞḗḗŧ)]",
     "description": "Link under the Wi-Fi list to continue the setup on a cable instead"
-  },
-  "XqQbkDMjPz": {
-    "source": "Account deleted",
-    "translation": "[Ȧƈƈǿǿŭŭƞŧ ḓḗḗŀḗḗŧḗḗḓ]"
   },
   "XwBn3bs8ig": {
     "source": "Use night mode",
@@ -1742,6 +1757,11 @@
     "source": "Options",
     "translation": "[Ǿƥŧīǿǿƞş]",
     "description": "Tooltip and screen-reader name of an icon button opening a menu of more actions"
+  },
+  "ZHo8wTee5b": {
+    "source": "Delete account",
+    "translation": "[Ḓḗḗŀḗḗŧḗḗ ȧȧƈƈǿǿŭŭƞŧ]",
+    "description": "Button deleting an account, after a confirmation"
   },
   "ZK1d6fQ6/I": {
     "source": "SSID",
@@ -2052,10 +2072,15 @@
     "source": "Imperial (mi, lb)",
     "translation": "[Īḿƥḗḗřīȧȧŀ (ḿī, ŀƀ)]"
   },
-  "gX9oNwzmRE": {
-    "source": "Failed to save the account!",
-    "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şȧȧṽḗḗ ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧ!]",
-    "description": "Account dialog error when saving a new or edited account fails, such as with the device unreachable"
+  "ggQKAwoxwV": {
+    "source": "This account no longer exists",
+    "translation": "[Ŧħīş ȧȧƈƈǿǿŭŭƞŧ ƞǿǿ ŀǿǿƞɠḗḗř ḗḗẋīşŧş]",
+    "description": "Notice on the page of an account that was deleted"
+  },
+  "ghVdz2hSPg": {
+    "source": "One per line: a host, a wildcard such as *.example.com, or a CIDR range. Leave it empty to allow any destination.",
+    "translation": "[Ǿƞḗḗ ƥḗḗř ŀīƞḗḗ: ȧȧ ħǿǿşŧ, ȧȧ ẇīŀḓƈȧȧřḓ şŭŭƈħ ȧȧş *.ḗḗẋȧȧḿƥŀḗḗ.ƈǿǿḿ, ǿǿř ȧȧ ƇĪḒŘ řȧȧƞɠḗḗ. Ŀḗḗȧȧṽḗḗ īŧ ḗḗḿƥŧẏ ŧǿǿ ȧȧŀŀǿǿẇ ȧȧƞẏ ḓḗḗşŧīƞȧȧŧīǿǿƞ.]",
+    "description": "Hint under the list of servers an account’s secret may be sent to"
   },
   "gr0jN/QAEr": {
     "source": "Choose an item",
@@ -2161,10 +2186,20 @@
     "translation": "[Ḓḗḗṽīƈḗḗ]",
     "description": "Title of the settings section to restart or reset the Deck and download a support archive"
   },
+  "jBF2s9SZ+G": {
+    "source": "The account could not be deleted.",
+    "translation": "[Ŧħḗḗ ȧȧƈƈǿǿŭŭƞŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ḓḗḗŀḗḗŧḗḗḓ.]",
+    "description": "Notice when the device refused to delete an account, or did not answer"
+  },
   "jGtsRwu9jw": {
     "source": "The scene could not be added.",
     "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ȧȧḓḓḗḗḓ.]",
     "description": "Notice when the device refused to add a scene, a screen of widgets"
+  },
+  "jWvE8FkQcd": {
+    "source": "Widgets that show your data from an online service sign in with an account.",
+    "translation": "[Ẇīḓɠḗḗŧş ŧħȧȧŧ şħǿǿẇ ẏǿǿŭŭř ḓȧȧŧȧȧ ƒřǿǿḿ ȧȧƞ ǿǿƞŀīƞḗḗ şḗḗřṽīƈḗḗ şīɠƞ īƞ ẇīŧħ ȧȧƞ ȧȧƈƈǿǿŭŭƞŧ.]",
+    "description": "Under the notice that there are no accounts yet, saying what one is for"
   },
   "jY7bwPAEDm": {
     "source": "Error",
@@ -2190,10 +2225,6 @@
     "source": "Language no longer available",
     "translation": "[Ŀȧȧƞɠŭŭȧȧɠḗḗ ƞǿǿ ŀǿǿƞɠḗḗř ȧȧṽȧȧīŀȧȧƀŀḗḗ]",
     "description": "Placeholder in a closed language dropdown, beside a warning icon, once the device no longer offers the language it is set to, such as after its language pack was removed. In the setup header only the icon shows, and the text is read out by screen readers and shown as a tooltip"
-  },
-  "jvo0vs3nF0": {
-    "source": "Save",
-    "translation": "[Şȧȧṽḗḗ]"
   },
   "k4qGTkAl2p": {
     "source": "Toggle changelog for {name}",
@@ -2318,9 +2349,10 @@
     "translation": "[Şḗḗŀḗḗƈŧ ȧȧ ƥīƈŧŭŭřḗḗ ƒǿǿř {field}]",
     "description": "Accessible name of the button choosing a widget picture; field is the setting name"
   },
-  "mTRdyHDEbW": {
-    "source": "Delete {account}",
-    "translation": "[Ḓḗḗŀḗḗŧḗḗ {account}]"
+  "mWRLKX5O1G": {
+    "source": "Add an account",
+    "translation": "[Ȧḓḓ ȧȧƞ ȧȧƈƈǿǿŭŭƞŧ]",
+    "description": "Button at the top of the accounts, opening the page that adds one"
   },
   "mcCrdQy2Jb": {
     "source": "Night mode",
@@ -2572,6 +2604,11 @@
     "source": "Go to Homepage",
     "translation": "[Ɠǿǿ ŧǿǿ Ħǿǿḿḗḗƥȧȧɠḗḗ]"
   },
+  "rX0m/1g3rX": {
+    "source": "{count, plural, one {{count} widget signs in with it and stops} other {{count} widgets sign in with it and stop}} showing your data until given another account.",
+    "translation": "[{count, plural, one {{count} ẇīḓɠḗḗŧ şīɠƞş īƞ ẇīŧħ īŧ ȧȧƞḓ şŧǿǿƥş} other {{count} ẇīḓɠḗḗŧş şīɠƞ īƞ ẇīŧħ īŧ ȧȧƞḓ şŧǿǿƥ}} şħǿǿẇīƞɠ ẏǿǿŭŭř ḓȧȧŧȧȧ ŭŭƞŧīŀ ɠīṽḗḗƞ ȧȧƞǿǿŧħḗḗř ȧȧƈƈǿǿŭŭƞŧ.]",
+    "description": "Confirmation before deleting an account that widgets sign in with, above a list of their names"
+  },
   "rXX3fo4YwP": {
     "source": "Transition",
     "translation": "[Ŧřȧȧƞşīŧīǿǿƞ]",
@@ -2609,6 +2646,11 @@
     "source": "Widgets",
     "translation": "[Ẇīḓɠḗḗŧş]",
     "description": "Main navigation link to the widgets installed on the Deck"
+  },
+  "s72prmCvLa": {
+    "source": "See all accounts",
+    "translation": "[Şḗḗḗḗ ȧȧŀŀ ȧȧƈƈǿǿŭŭƞŧş]",
+    "description": "Link under the notice that an account no longer exists, to the list of accounts"
   },
   "sIainP9ITn": {
     "source": "The widget could not be installed.",
@@ -2715,10 +2757,6 @@
     "source": "Status",
     "translation": "[Şŧȧȧŧŭŭş]"
   },
-  "u2EPPJoCNT": {
-    "source": "Deleting {name} will unbind it from <b>{count, plural, one {{count} widget} other {{count} widgets}}</b>, which will stop using it.",
-    "translation": "[Ḓḗḗŀḗḗŧīƞɠ {name} ẇīŀŀ ŭŭƞƀīƞḓ īŧ ƒřǿǿḿ <b>{count, plural, one {{count} ẇīḓɠḗḗŧ} other {{count} ẇīḓɠḗḗŧş}}</b>, ẇħīƈħ ẇīŀŀ şŧǿǿƥ ŭŭşīƞɠ īŧ.]"
-  },
   "uCXPkFeqne": {
     "source": "Tap a free space to move the widget there.",
     "translation": "[Ŧȧȧƥ ȧȧ ƒřḗḗḗḗ şƥȧȧƈḗḗ ŧǿǿ ḿǿǿṽḗḗ ŧħḗḗ ẇīḓɠḗḗŧ ŧħḗḗřḗḗ.]",
@@ -2727,6 +2765,11 @@
   "uPDgthpqmr": {
     "source": "Hostname",
     "translation": "[Ħǿǿşŧƞȧȧḿḗḗ]"
+  },
+  "ugZfFnPgkb": {
+    "source": "Account deleted.",
+    "translation": "[Ȧƈƈǿǿŭŭƞŧ ḓḗḗŀḗḗŧḗḗḓ.]",
+    "description": "Toast after an account was deleted"
   },
   "utThtj5shp": {
     "source": "Delete {scene}?",
@@ -2745,6 +2788,11 @@
   "vBScEAvc3M": {
     "source": "Building packages",
     "translation": "[Ɓŭŭīŀḓīƞɠ ƥȧȧƈķȧȧɠḗḗş]"
+  },
+  "vM8QaA5l0o": {
+    "source": "No widget signs in with it.",
+    "translation": "[Ƞǿǿ ẇīḓɠḗḗŧ şīɠƞş īƞ ẇīŧħ īŧ.]",
+    "description": "Confirmation before deleting an account that no widget uses"
   },
   "vPiBv5LEV9": {
     "source": "Where to go instead",
@@ -2794,10 +2842,6 @@
     "translation": "[Ȧḓḓ ȧȧ ẇīḓɠḗḗŧ]",
     "description": "Title of the page that installs a widget from the catalog or from a file"
   },
-  "wEQDC6Wv3/": {
-    "source": "Edit",
-    "translation": "[Ḗḓīŧ]"
-  },
   "wFVdqrUIs8": {
     "source": "Failed to load Wi-Fi networks!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ Ẇī-Ƒī ƞḗḗŧẇǿǿřķş!]",
@@ -2844,14 +2888,6 @@
   "whj3AtXd2e": {
     "source": "Download & Upgrade",
     "translation": "[Ḓǿǿẇƞŀǿǿȧȧḓ & Ŭƥɠřȧȧḓḗḗ]"
-  },
-  "wittYyIpaf": {
-    "source": "Created At",
-    "translation": "[Ƈřḗḗȧȧŧḗḗḓ Ȧŧ]"
-  },
-  "wjB0LJJ6k2": {
-    "source": "Edit Account",
-    "translation": "[Ḗḓīŧ Ȧƈƈǿǿŭŭƞŧ]"
   },
   "wrRU+iSfP9": {
     "source": "Loading",
