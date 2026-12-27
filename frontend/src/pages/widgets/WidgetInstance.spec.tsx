@@ -2,7 +2,6 @@ import { afterEach, describe, expect, rstest, test } from '@rstest/core';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react/pure';
 import { Code, ConnectError } from '@connectrpc/connect';
 
-import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
 import { paramDef } from '@/lib/display/test-helpers';
@@ -192,10 +191,12 @@ describe('WidgetInstance', () => {
         const { confirm, device, router } = setup();
         await changeCount('8', device);
 
-        const saved = rstest.spyOn(toast, 'success');
         fireEvent.click(button('Save'));
-        // The button is disabled while saving too, so only the toast says the save is done.
-        await waitFor(() => expect(saved).toHaveBeenCalled());
+        // The toast comes before the clean form renders, and the leave guard reads that render.
+        // Save is disabled while saving too: disabled and no longer busy, it shows the form clean.
+        await waitFor(() =>
+            expect([button('Save').disabled, button('Save').getAttribute('aria-busy')]).toEqual([true, null]),
+        );
         fireEvent.click(backLink());
 
         await screen.findByText(`at /widgets/${WEATHER_UID}`);
