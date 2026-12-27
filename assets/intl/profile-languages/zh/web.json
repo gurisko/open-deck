@@ -92,11 +92,6 @@
     "source": "Failed to remove scene!",
     "translation": "移除场景失败！"
   },
-  "/V8BzndIyW": {
-    "source": "Open scene {number}",
-    "translation": "打开场景 {number}",
-    "description": "Link beside a widget’s settings on a scene, opening that scene’s layout; number is its place in the scene list"
-  },
   "/VnDMl81rh": {
     "source": "Other",
     "translation": "其他"
@@ -1061,6 +1056,11 @@
     "source": "Delete",
     "translation": "删除"
   },
+  "KABlSHylMk": {
+    "source": "Settings on {scene}",
+    "translation": "{scene} 上的设置",
+    "description": "Link to the settings a widget has on one scene; scene names it by its widgets, like “Clock · Weather”"
+  },
   "KFgd4bAFhh": {
     "source": "This widget has no parameters to configure",
     "translation": "此小组件没有可配置的参数"
@@ -1801,6 +1801,11 @@
     "translation": "安装 {name}",
     "description": "Screen-reader name of the Install button of a catalog widget; name is the widget’s"
   },
+  "dpe2O3YogS": {
+    "source": "Open {scene}",
+    "translation": "打开 {scene}",
+    "description": "Link beside a widget’s settings on a scene, opening that scene’s layout; scene names it by its widgets, like “Clock · Weather”"
+  },
   "dtIRat0Fv7": {
     "source": "Install a widget someone gave you as a package file. Braiins Forge does not check these packages.",
     "translation": "安装他人以软件包文件形式提供的小组件。Braiins Forge 不会检查这些软件包。",
@@ -2475,6 +2480,11 @@
     "source": "Failed to update widget cycling settings!",
     "translation": "更新小组件轮播设置失败！"
   },
+  "sJsRw2FBZ9": {
+    "source": "Empty scene",
+    "translation": "空场景",
+    "description": "Name of a scene, a screen the Deck cycles through, that shows no widget yet"
+  },
   "sMAAlNmCJt": {
     "source": "Add New",
     "translation": "新增"
@@ -2495,11 +2505,6 @@
   "sarXeRvcZa": {
     "source": "Add to {list}",
     "translation": "添加到“{list}”"
-  },
-  "sbD048pyFf": {
-    "source": "Settings on scene {number}",
-    "translation": "场景 {number} 中的设置",
-    "description": "Link to the settings a widget has on one scene; number is the scene’s place in the scene list"
   },
   "ssL153Y+fz": {
     "source": "Enable LED Notifications",
@@ -2830,6 +2835,11 @@
   "yb+ZynwpTp": {
     "source": "LED notifications enabled",
     "translation": "已启用 LED 通知"
+  },
+  "ycokncpLNA": {
+    "source": "Uninstalled widget",
+    "translation": "未安装的小组件",
+    "description": "Stands for a widget that is not installed, in a scene named after the widgets it shows"
   },
   "z327f5gKGl": {
     "source": "The app may restart to finish the upgrade.",

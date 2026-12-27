@@ -103,35 +103,45 @@ describe('WidgetDetail', () => {
             return within(await screen.findByRole('list', { name: 'Scenes showing Weather' }));
         }
 
-        test('each placement links to its settings, numbered by the scene’s place', async () => {
-            setup({ scenes });
+        const widgets = [
+            installedWidget(),
+            installedWidget({ packageName: 'widget-clock', uid: CLOCK_UID, displayName: 'Clock' }),
+        ];
+
+        test('each placement links to its settings, naming the scene by its widgets', async () => {
+            setup({ widgets, scenes });
 
             expect(
                 (await placements())
                     .getAllByRole('link', { name: /^Settings/ })
                     .map(a => [a.getAttribute('aria-label'), a.getAttribute('href')]),
             ).toEqual([
-                ['Settings on scene 2', `/widgets/${WEATHER_UID}/instances/w1`],
-                ['Settings on scene 3', `/widgets/${WEATHER_UID}/instances/w2`],
+                ['Settings on Weather', `/widgets/${WEATHER_UID}/instances/w1`],
+                ['Settings on Clock · Weather', `/widgets/${WEATHER_UID}/instances/w2`],
             ]);
         });
 
         test('each placement also opens its scene', async () => {
-            setup({ scenes });
+            setup({ widgets, scenes });
 
             expect(
-                (await placements()).getAllByRole('link', { name: /^Open scene/ }).map(a => a.getAttribute('href')),
-            ).toEqual(['/scenes/s2', '/scenes/s3']);
+                (await placements())
+                    .getAllByRole('link', { name: /^Open/ })
+                    .map(a => [a.textContent, a.getAttribute('href')]),
+            ).toEqual([
+                ['Open Weather', '/scenes/s2'],
+                ['Open Clock · Weather', '/scenes/s3'],
+            ]);
         });
 
         test('a placement says how it shares the screen and whether its scene is off', async () => {
-            setup({ scenes });
+            setup({ widgets, scenes });
 
             const list = await placements();
             const describe = (name: string) =>
                 document.getElementById(list.getByRole('link', { name }).getAttribute('aria-describedby') ?? '')
                     ?.textContent;
-            expect([describe('Settings on scene 2'), describe('Settings on scene 3')]).toEqual([
+            expect([describe('Settings on Weather'), describe('Settings on Clock · Weather')]).toEqual([
                 'Full screen',
                 'With other widgets, in row 2, column 3Turned off',
             ]);

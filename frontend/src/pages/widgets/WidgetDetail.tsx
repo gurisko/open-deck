@@ -10,6 +10,7 @@ import { URLS } from '@/constants';
 import AppContext from '@/context';
 import { unloadGuard } from '@/lib/dom';
 import { useLoad } from '@/lib/react/hooks';
+import { sceneLabel, sceneWidgets } from '@/lib/scenes';
 import { getTimestamp } from '@/lib/time';
 import { toast } from '@/lib/toast';
 import * as pb from '@/proto';
@@ -24,6 +25,8 @@ import css from './WidgetDetail.scss';
 
 interface Detail {
     widget: pb.InstalledWidget | undefined;
+    // Every installed widget's name by its uid, for naming the scenes.
+    names: Map<string, string>;
     scenes: pb.Scene[];
     description: string | undefined;
 }
@@ -41,7 +44,8 @@ async function loadDetail(key: string, signal: AbortSignal): Promise<Detail> {
               .then(manifest => manifest.description || undefined)
               .catch(() => undefined)
         : undefined;
-    return { widget, scenes, description };
+    const names = new Map(widgets.filter(w => w.uid).map(w => [w.uid, w.displayName]));
+    return { widget, names, scenes, description };
 }
 
 export default function WidgetDetail() {
@@ -72,7 +76,7 @@ export default function WidgetDetail() {
         );
     }
 
-    const { widget, scenes, description } = detail.data;
+    const { widget, names, scenes, description } = detail.data;
     return (
         <Page title={widget.displayName} parent={parent} narrow>
             <div className={css.summary}>
@@ -92,7 +96,7 @@ export default function WidgetDetail() {
             </div>
             {description ? <p className={css.description} children={description} /> : null}
             <UpdateSection widget={widget} onUpdated={detail.reload} />
-            {widget.uid ? <Placements widget={widget} scenes={scenes} /> : null}
+            {widget.uid ? <Placements widget={widget} names={names} scenes={scenes} /> : null}
             {widget.removable ? <RemoveSection widget={widget} /> : null}
         </Page>
     );
@@ -308,30 +312,31 @@ function updateOffer(
 
 interface Placement {
     scene: pb.Scene;
-    number: number;
     widget: pb.Widget;
 }
 
-/** Every place `uid` is shown, with the scene's 1-based place in the scene list. */
+/** Every place `uid` is shown. */
 function placementsOf(uid: string, scenes: pb.Scene[]): Placement[] {
-    return scenes.flatMap((scene, index) => {
-        const { kind } = scene;
-        const widgets =
-            kind.case === 'fullscreen'
-                ? kind.value.widget
-                    ? [kind.value.widget]
-                    : []
-                : kind.case === 'combined'
-                  ? kind.value.widgets
-                  : [];
-        return widgets.filter(w => w.config?.widgetUid === uid).map(widget => ({ scene, number: index + 1, widget }));
-    });
+    return scenes.flatMap(scene =>
+        sceneWidgets(scene)
+            .filter(w => w.config?.widgetUid === uid)
+            .map(widget => ({ scene, widget })),
+    );
 }
 
-function Placements({ widget, scenes }: { widget: pb.InstalledWidget; scenes: pb.Scene[] }) {
+function Placements({
+    widget,
+    names,
+    scenes,
+}: {
+    widget: pb.InstalledWidget;
+    names: Map<string, string>;
+    scenes: pb.Scene[];
+}) {
     const { formatMessage } = useIntl();
     const placements = placementsOf(widget.uid, scenes);
     const name = widget.displayName;
+    const label = (scene: pb.Scene) => sceneLabel(scene, uid => names.get(uid), formatMessage);
 
     return (
         <Section
@@ -350,26 +355,26 @@ function Placements({ widget, scenes }: { widget: pb.InstalledWidget; scenes: pb
                         },
                         { name },
                     )}
-                    items={placements.map(({ scene, number, widget: placed }) => ({
+                    items={placements.map(({ scene, widget: placed }) => ({
                         to: URLS.pages.widgets.instance(widget.uid, placed.id),
                         label: formatMessage(
                             {
-                                defaultMessage: 'Settings on scene {number}',
+                                defaultMessage: 'Settings on {scene}',
                                 description:
-                                    'Link to the settings a widget has on one scene; number is the scene’s place in the scene list',
+                                    'Link to the settings a widget has on one scene; scene names it by its widgets, like “Clock · Weather”',
                             },
-                            { number },
+                            { scene: label(scene) },
                         ),
                         description: <PlacementFacts scene={scene} widget={placed} />,
                         secondary: {
                             to: URLS.pages.scenes.detail(scene.id),
                             label: formatMessage(
                                 {
-                                    defaultMessage: 'Open scene {number}',
+                                    defaultMessage: 'Open {scene}',
                                     description:
-                                        'Link beside a widget’s settings on a scene, opening that scene’s layout; number is its place in the scene list',
+                                        'Link beside a widget’s settings on a scene, opening that scene’s layout; scene names it by its widgets, like “Clock · Weather”',
                                 },
-                                { number },
+                                { scene: label(scene) },
                             ),
                         },
                     }))}

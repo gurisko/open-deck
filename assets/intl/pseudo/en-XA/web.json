@@ -92,11 +92,6 @@
     "source": "Failed to remove scene!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ řḗḗḿǿǿṽḗḗ şƈḗḗƞḗḗ!]"
   },
-  "/V8BzndIyW": {
-    "source": "Open scene {number}",
-    "translation": "[Ǿƥḗḗƞ şƈḗḗƞḗḗ {number}]",
-    "description": "Link beside a widget’s settings on a scene, opening that scene’s layout; number is its place in the scene list"
-  },
   "/VnDMl81rh": {
     "source": "Other",
     "translation": "[Ǿŧħḗḗř]"
@@ -1061,6 +1056,11 @@
     "source": "Delete",
     "translation": "[Ḓḗḗŀḗḗŧḗḗ]"
   },
+  "KABlSHylMk": {
+    "source": "Settings on {scene}",
+    "translation": "[Şḗḗŧŧīƞɠş ǿǿƞ {scene}]",
+    "description": "Link to the settings a widget has on one scene; scene names it by its widgets, like “Clock · Weather”"
+  },
   "KFgd4bAFhh": {
     "source": "This widget has no parameters to configure",
     "translation": "[Ŧħīş ẇīḓɠḗḗŧ ħȧȧş ƞǿǿ ƥȧȧřȧȧḿḗḗŧḗḗřş ŧǿǿ ƈǿǿƞƒīɠŭŭřḗḗ]"
@@ -1801,6 +1801,11 @@
     "translation": "[Īƞşŧȧȧŀŀ {name}]",
     "description": "Screen-reader name of the Install button of a catalog widget; name is the widget’s"
   },
+  "dpe2O3YogS": {
+    "source": "Open {scene}",
+    "translation": "[Ǿƥḗḗƞ {scene}]",
+    "description": "Link beside a widget’s settings on a scene, opening that scene’s layout; scene names it by its widgets, like “Clock · Weather”"
+  },
   "dtIRat0Fv7": {
     "source": "Install a widget someone gave you as a package file. Braiins Forge does not check these packages.",
     "translation": "[Īƞşŧȧȧŀŀ ȧȧ ẇīḓɠḗḗŧ şǿǿḿḗḗǿǿƞḗḗ ɠȧȧṽḗḗ ẏǿǿŭŭ ȧȧş ȧȧ ƥȧȧƈķȧȧɠḗḗ ƒīŀḗḗ. Ɓřȧȧīīƞş Ƒǿǿřɠḗḗ ḓǿǿḗḗş ƞǿǿŧ ƈħḗḗƈķ ŧħḗḗşḗḗ ƥȧȧƈķȧȧɠḗḗş.]",
@@ -2475,6 +2480,11 @@
     "source": "Failed to update widget cycling settings!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŭŭƥḓȧȧŧḗḗ ẇīḓɠḗḗŧ ƈẏƈŀīƞɠ şḗḗŧŧīƞɠş!]"
   },
+  "sJsRw2FBZ9": {
+    "source": "Empty scene",
+    "translation": "[Ḗḿƥŧẏ şƈḗḗƞḗḗ]",
+    "description": "Name of a scene, a screen the Deck cycles through, that shows no widget yet"
+  },
   "sMAAlNmCJt": {
     "source": "Add New",
     "translation": "[Ȧḓḓ Ƞḗḗẇ]"
@@ -2495,11 +2505,6 @@
   "sarXeRvcZa": {
     "source": "Add to {list}",
     "translation": "[Ȧḓḓ ŧǿǿ {list}]"
-  },
-  "sbD048pyFf": {
-    "source": "Settings on scene {number}",
-    "translation": "[Şḗḗŧŧīƞɠş ǿǿƞ şƈḗḗƞḗḗ {number}]",
-    "description": "Link to the settings a widget has on one scene; number is the scene’s place in the scene list"
   },
   "ssL153Y+fz": {
     "source": "Enable LED Notifications",
@@ -2830,6 +2835,11 @@
   "yb+ZynwpTp": {
     "source": "LED notifications enabled",
     "translation": "[ĿḖḒ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş ḗḗƞȧȧƀŀḗḗḓ]"
+  },
+  "ycokncpLNA": {
+    "source": "Uninstalled widget",
+    "translation": "[Ŭƞīƞşŧȧȧŀŀḗḗḓ ẇīḓɠḗḗŧ]",
+    "description": "Stands for a widget that is not installed, in a scene named after the widgets it shows"
   },
   "z327f5gKGl": {
     "source": "The app may restart to finish the upgrade.",
