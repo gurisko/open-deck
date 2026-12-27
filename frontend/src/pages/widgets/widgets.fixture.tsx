@@ -53,10 +53,14 @@ export function Landed() {
     return <p children={`at ${pathname}`} />;
 }
 
-/** Renders `routes` at `path` with what a page needs around it, answering confirmations with `answer`. */
-export function renderAt(path: string, routes: RouteObject[], answer = true) {
+/**
+ * Renders `routes` at `path` with what a page needs around it, answering confirmations with `answer`.
+ * A list of paths is the history, the last one open.
+ */
+export function renderAt(path: string | string[], routes: RouteObject[], answer = true) {
     const confirm = rstest.fn(() => Promise.resolve(answer));
-    const router = createMemoryRouter(routes, { initialEntries: [path] });
+    const initialEntries = Array.isArray(path) ? path : [path];
+    const router = createMemoryRouter(routes, { initialEntries, initialIndex: initialEntries.length - 1 });
     render(
         <HelmetProvider>
             <RawIntlProvider value={intlFor({ tag: 'en' })}>

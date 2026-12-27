@@ -686,6 +686,11 @@
     "translation": "播放铃声",
     "description": "Screen-reader name of the button previewing an alarm sound"
   },
+  "BhCgiuGP64": {
+    "source": "Find it in the catalog",
+    "translation": "在目录中查找",
+    "description": "Button on the settings page of a placed widget the Deck lacks and the catalog does not list, opening the catalog"
+  },
   "Bpaoa6Zflc": {
     "source": "Failed to delete alarm!",
     "translation": "删除闹钟失败！"
@@ -983,6 +988,11 @@
     "source": "Select a File",
     "translation": "选择文件"
   },
+  "IiY6pDuiyb": {
+    "source": "This widget is not installed",
+    "translation": "未安装此小组件",
+    "description": "Notice on the settings page of a widget a scene still shows but the Deck no longer has"
+  },
   "IqlxFbmoO5": {
     "source": "Reset to Factory Defaults",
     "translation": "恢复出厂设置"
@@ -1031,6 +1041,11 @@
   "Jbgu7fFUrf": {
     "source": "Upgrade info not available!",
     "translation": "升级信息不可用！"
+  },
+  "JpbNV1385N": {
+    "source": "On {scene}",
+    "translation": "位于 {scene}",
+    "description": "Under a widget’s name on its settings page: the scene these settings are for; scene names it by its widgets, like “Clock · Weather”"
   },
   "JpuxyvnBVd": {
     "source": "{label} (required)",
@@ -1180,6 +1195,11 @@
   "NOryR7jM7l": {
     "source": "Alarm has been successfully toggled.",
     "translation": "闹钟状态已切换。"
+  },
+  "NcrUbfyM7s": {
+    "source": "The Deck could not go back to the saved settings.",
+    "translation": "Deck 无法恢复到已保存的设置。",
+    "description": "Toast after leaving a widget’s settings unsaved, when the device kept the previewed change"
   },
   "NqihMEPE7t": {
     "source": "{widget} could not go there and is back in place.",
@@ -1345,6 +1365,11 @@
     "source": "Unknown widget ({id})",
     "translation": "未知小组件（{id}）"
   },
+  "QXJ73NUIsV": {
+    "source": "Settings saved.",
+    "translation": "设置已保存。",
+    "description": "Toast after a widget’s settings on one scene were saved"
+  },
   "QiKKFzEENt": {
     "source": "Change Password",
     "translation": "更改密码"
@@ -1364,6 +1389,11 @@
   "R2OqnWvv5S": {
     "source": "Delete Account",
     "translation": "删除账户"
+  },
+  "R71nvngvT7": {
+    "source": "The Deck stopped showing the preview. Saving still works.",
+    "translation": "Deck 已停止显示预览。仍可保存。",
+    "description": "Notice on a widget’s settings page when the device screen no longer shows the scene being edited"
   },
   "R9A/SYzgqu": {
     "source": "Default Display Duration",
@@ -1459,6 +1489,11 @@
     "source": "Edit {widget}",
     "translation": "编辑“{widget}”",
     "description": "Name and tooltip of a widget's settings button in the scene editor, widget is the widget's name with its variant when it has one"
+  },
+  "TmZeuhw9Dy": {
+    "source": "The settings could not be saved.",
+    "translation": "无法保存设置。",
+    "description": "Notice on a widget’s settings page when saving failed without saying why"
   },
   "TwyMauNL3r": {
     "source": "Account",
@@ -1746,6 +1781,11 @@
   "cnX85PQqDF": {
     "source": "Failed to save LED notifications setting!",
     "translation": "保存 LED 通知设置失败！"
+  },
+  "cncn/l8GP5": {
+    "source": "The widget’s settings could not be loaded",
+    "translation": "无法加载该小组件的设置",
+    "description": "Notice in place of a placed widget’s settings when the device did not answer"
   },
   "cogITTSIcl": {
     "source": "Previous month",
@@ -2063,6 +2103,11 @@
     "translation": "语言已更改",
     "description": "Settings toast after the device language is saved, worded in the language just chosen"
   },
+  "jij6y8+9mc": {
+    "source": "Install {name}",
+    "translation": "安装 {name}",
+    "description": "Button on the settings page of a placed widget the Deck lacks, installing it from the catalog"
+  },
   "jm/spnRSn+": {
     "source": "Reset",
     "translation": "重置"
@@ -2251,6 +2296,11 @@
     "source": "Add New Alarm",
     "translation": "添加新闹钟",
     "description": "Alarm dialog button that creates the alarm"
+  },
+  "ncAd8nV6P/": {
+    "source": "This widget is no longer on that scene",
+    "translation": "此小组件已不在该场景中",
+    "description": "Notice on the settings page of a placed widget whose scene, a screen of widgets, no longer shows it"
   },
   "ncad+6OuMM": {
     "source": "Slide",
@@ -2485,6 +2535,11 @@
     "source": "Failed to update widget cycling settings!",
     "translation": "更新小组件轮播设置失败！"
   },
+  "sIainP9ITn": {
+    "source": "The widget could not be installed.",
+    "translation": "无法安装该小组件。",
+    "description": "Notice on a placed widget’s settings page when installing it failed without saying why"
+  },
   "sJsRw2FBZ9": {
     "source": "Empty scene",
     "translation": "空场景",
@@ -2510,6 +2565,11 @@
   "sarXeRvcZa": {
     "source": "Add to {list}",
     "translation": "添加到“{list}”"
+  },
+  "sfHd6SMRtm": {
+    "source": "Install it to change its settings here.",
+    "translation": "安装后即可在此更改其设置。",
+    "description": "Under the notice that a placed widget is not installed"
   },
   "ssL153Y+fz": {
     "source": "Enable LED Notifications",
@@ -2643,6 +2703,11 @@
   "vR7ekU1U49": {
     "source": "Required field!",
     "translation": "必填字段！"
+  },
+  "vYLiuE+8CB": {
+    "source": "{name} is installed.",
+    "translation": "{name} 已安装。",
+    "description": "Toast after a widget missing from the Deck was installed from its settings page"
   },
   "va3qnMlzeB": {
     "source": "Unit System",

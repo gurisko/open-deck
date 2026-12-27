@@ -1,19 +1,9 @@
-import invariant from 'invariant';
-import { useParams } from 'react-router';
-
 import { Page } from '@/components';
 import { URLS } from '@/constants';
 import { usePageTitles } from './titles';
 
 export function PageHome() {
     return <Page title={usePageTitles().home} />;
-}
-
-export function PageWidgetInstance() {
-    const t = usePageTitles();
-    const { uid } = useParams();
-    invariant(uid, 'BUG: the widget instance route has a uid');
-    return <Page title={t.widgetInstance} parent={{ to: URLS.pages.widgets.detail(uid), title: t.widget }} />;
 }
 
 export function PageSceneNew() {
