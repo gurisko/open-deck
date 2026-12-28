@@ -14,6 +14,7 @@ import PageHome from './pages/home/Home';
 import PageAlarm from './pages/alarms/AlarmEdit';
 import PageAlarms from './pages/alarms/AlarmList';
 import PageSceneAddWidget from './pages/scenes/SceneAddWidget';
+import { sceneCurrentRoute } from './pages/scenes/SceneCurrentLink';
 import PageScene from './pages/scenes/SceneDetail';
 import PageScenes from './pages/scenes/SceneList';
 import PageSceneNew from './pages/scenes/SceneNew';
@@ -63,6 +64,7 @@ export const routes: RouteObject[] = [
 
                     { path: 'scenes', Component: PageScenes },
                     { path: 'scenes/new', Component: PageSceneNew },
+                    sceneCurrentRoute,
                     { path: 'scenes/:id', Component: PageScene },
                     { path: 'scenes/:id/add', Component: PageSceneAddWidget },
                     { path: 'scenes/:id/widgets/:widgetId', Component: PageScenePlacement },

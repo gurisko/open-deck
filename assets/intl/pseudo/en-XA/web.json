@@ -2725,6 +2725,11 @@
     "translation": "[{name} ẇȧȧş řḗḗḿǿǿṽḗḗḓ.]",
     "description": "Toast after a widget was removed from the Deck"
   },
+  "o6RC4f0yHG": {
+    "source": "The scene on the Deck could not be found",
+    "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ǿǿƞ ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƒǿǿŭŭƞḓ]",
+    "description": "Notice after a phone scanned the QR code on the Deck’s connect-info screen, when the device did not answer"
+  },
   "o8iaahOp1R": {
     "source": "Scan again",
     "translation": "[Şƈȧȧƞ ȧȧɠȧȧīƞ]",

@@ -2725,6 +2725,11 @@
     "translation": "{name} 已移除。",
     "description": "Toast after a widget was removed from the Deck"
   },
+  "o6RC4f0yHG": {
+    "source": "The scene on the Deck could not be found",
+    "translation": "找不到 Deck 上的场景",
+    "description": "Notice after a phone scanned the QR code on the Deck’s connect-info screen, when the device did not answer"
+  },
   "o8iaahOp1R": {
     "source": "Scan again",
     "translation": "重新扫描",
