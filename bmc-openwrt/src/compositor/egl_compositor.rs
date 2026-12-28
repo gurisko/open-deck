@@ -34,7 +34,10 @@ use super::{
     },
     scene_renderer::SceneRenderer,
     state::{CallbacksUpTo, ClientState, CompositorState, release_widget_buffers},
-    touch_gesture::{GestureBorder, GestureConfig, GestureState, MotionActivation, TouchGesture},
+    touch_gesture::{
+        GestureBorder, GestureConfig, GestureState, LONG_PRESS_DURATION, MotionActivation,
+        TouchGesture,
+    },
     widget_tracker::{
         Direction, LifecycleState, Release, SceneTransitionTarget, SettleTarget, WidgetTracker,
     },
@@ -631,6 +634,7 @@ impl EglCompositor {
             destinations_emptied_at: None,
             scene_cycling_timer_generation: 0,
             settle_tick_generation: 0,
+            primary_down_at: None,
             alarm_fallback_generation: 0,
             alarm_no_overlay_since: None,
             last_neighbors_suppressed: false,
@@ -1077,6 +1081,8 @@ enum TouchOwner {
     SceneStrip,
     /// The screen edge the touch revealed, until the lift.
     ScreenEdge,
+    /// A long press that fired, swallowing the touch until the lift.
+    LongPress,
 }
 
 impl Default for TouchOwner {
@@ -1218,6 +1224,8 @@ struct AppState {
     scene_cycling_timer_generation: u64,
     /// Generation guard for the swipe settle tick; a new settle invalidates an earlier one's tick.
     settle_tick_generation: u64,
+    /// When the primary finger landed, the start of its long-press hold.
+    primary_down_at: Option<Instant>,
     /// Generation guard for the alarm no-overlay fallback watchdog timer; a
     /// bump invalidates any in-flight timer (mirrors `scene_cycling_timer_generation`).
     alarm_fallback_generation: u64,
@@ -1991,6 +1999,7 @@ impl AppState {
 
         self.gesture_slot = Some(slot);
         self.gesture.on_down(location, time);
+        self.arm_long_press();
 
         let touch_handle = self.compositor.touch_handle.clone();
         let focus = self.compositor.touch_focus_at(location.x, location.y);
@@ -2030,6 +2039,40 @@ impl AppState {
         self.touch_frame_dirty = true;
     }
 
+    fn arm_long_press(&mut self) {
+        self.primary_down_at = Some(Instant::now());
+        let timer = Timer::from_duration(LONG_PRESS_DURATION);
+        let result = self.loop_handle.insert_source(timer, |_, (), state| {
+            state.on_long_press_timer(Instant::now());
+            TimeoutAction::Drop
+        });
+        if let Err(e) = result {
+            tracing::error!("failed to schedule the long-press timer: {e}");
+        }
+    }
+
+    /// A finger held still takes the touch from its widget and shows the device-info QR code.
+    ///
+    /// An overlay keeps its touch: a held key repeats on the on-screen keyboard.
+    /// A timer armed by an earlier touch finds the hold of the current one too short.
+    fn on_long_press_timer(&mut self, now: Instant) {
+        let Some(down_at) = self.primary_down_at else {
+            return;
+        };
+        if self.touch_owner.held_by_overlay() {
+            return;
+        }
+        if !self.gesture.claim_long_press(now.duration_since(down_at)) {
+            return;
+        }
+        tracing::info!("long press: reporting the IP");
+        if self.touch_owner.reaches_surface() {
+            self.cancel_widget_touch();
+        }
+        self.touch_owner = TouchOwner::LongPress;
+        self.compositor.device_info.report_ip();
+    }
+
     /// Take the primary touch away from the widget that has it.
     ///
     /// smithay's `TouchInnerHandle::cancel` skips a touch point already framed (`current >= pending`),
@@ -2060,6 +2103,9 @@ impl AppState {
         }
 
         let activation = self.gesture.on_motion(location, time);
+        if self.touch_owner == TouchOwner::LongPress {
+            return;
+        }
 
         if self.touch_owner != TouchOwner::ScreenEdge
             && let MotionActivation::RevealEdge(gesture_border) = activation
@@ -2174,7 +2220,7 @@ impl AppState {
         let gesture_result = self.gesture.on_up(time);
 
         match owner {
-            TouchOwner::ScreenEdge | TouchOwner::Nobody(_) => {}
+            TouchOwner::ScreenEdge | TouchOwner::LongPress | TouchOwner::Nobody(_) => {}
             TouchOwner::SceneStrip => match gesture_result {
                 Some(TouchGesture::DragEnd { velocity_x }) => self.end_scene_drag(velocity_x),
                 other => {
@@ -2228,7 +2274,7 @@ impl AppState {
         self.active_touch_slots.clear();
 
         match std::mem::take(&mut self.touch_owner) {
-            TouchOwner::ScreenEdge | TouchOwner::Nobody(_) => {}
+            TouchOwner::ScreenEdge | TouchOwner::LongPress | TouchOwner::Nobody(_) => {}
             TouchOwner::SceneStrip => self.cancel_scene_drag(),
             TouchOwner::Surface(..) => self.cancel_widget_touch(),
         }

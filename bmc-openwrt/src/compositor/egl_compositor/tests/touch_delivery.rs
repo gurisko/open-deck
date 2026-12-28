@@ -26,6 +26,7 @@ use super::{
 use crate::compositor::screen_edge::{EdgeFlags, ScreenEdgeSession, ScreenEdgeUserData};
 use crate::compositor::state::create_test_shm_buffer;
 use crate::compositor::state::{ClientState, CompositorState};
+use crate::compositor::touch_gesture::LONG_PRESS_DURATION;
 use deck_screen_edge_v1::server::{
     deck_auto_hide_screen_edge_v1::DeckAutoHideScreenEdgeV1, deck_screen_edge_manager_v1::Border,
 };
@@ -936,5 +937,111 @@ fn a_lift_reaches_the_widget_once() {
             Received::Frame
         ],
         "a lift must end the widget's touch with an up and its frame"
+    );
+}
+
+/// Fire the long-press timer as if the finger that last landed had rested for the whole hold.
+fn fire_long_press(state: &mut AppState) {
+    let down_at = state
+        .primary_down_at
+        .expect("BUG: a finger landed before the long-press timer fires");
+    state.on_long_press_timer(down_at + LONG_PRESS_DURATION);
+}
+
+#[test]
+fn a_long_press_cancels_the_widget_touch_and_keeps_the_rest_of_it() {
+    let mut state = make_cycling_app_state();
+    let mut widget = connect_widget(&mut state);
+
+    batch(&mut state, [down(1, 400.0, 600.0)]);
+    batch(&mut state, [motion(10, 395.0, 600.0)]);
+    fire_long_press(&mut state);
+    assert_eq!(state.touch_owner, TouchOwner::LongPress);
+    assert_eq!(
+        widget.received(&mut state),
+        [
+            Received::Down,
+            Received::Frame,
+            Received::Motion,
+            Received::Frame,
+            Received::Motion,
+            Received::Cancel
+        ],
+        "a long press must take the touch from the widget"
+    );
+
+    batch(&mut state, [motion(900, 100.0, 600.0)]);
+    assert_eq!(
+        state.touch_owner,
+        TouchOwner::LongPress,
+        "a swipe after the long press must not start a scene drag"
+    );
+    batch(&mut state, [up(1000)]);
+    assert_eq!(
+        widget.received(&mut state),
+        [],
+        "the long press owns the rest of the sequence, the lift included"
+    );
+}
+
+#[test]
+fn a_long_press_timer_after_the_lift_leaves_the_widget_alone() {
+    let mut state = make_cycling_app_state();
+    let mut widget = connect_widget(&mut state);
+
+    batch(&mut state, [down(1, 400.0, 600.0)]);
+    batch(&mut state, [up(100)]);
+    fire_long_press(&mut state);
+
+    assert_eq!(state.touch_owner, TouchOwner::default());
+    assert_eq!(
+        widget.received(&mut state),
+        [
+            Received::Down,
+            Received::Frame,
+            Received::Up,
+            Received::Frame
+        ],
+        "a tap must reach the widget whole, with no cancel behind it"
+    );
+}
+
+#[test]
+fn a_long_press_timer_from_an_earlier_touch_waits_for_the_new_one() {
+    let mut state = make_cycling_app_state();
+    let mut widget = connect_widget(&mut state);
+
+    batch(&mut state, [down(1, 400.0, 600.0)]);
+    let first_down = state.primary_down_at.expect("BUG: the first finger landed");
+    batch(&mut state, [up(100)]);
+    batch(&mut state, [down(700, 400.0, 600.0)]);
+    state.on_long_press_timer(first_down + LONG_PRESS_DURATION);
+
+    assert!(
+        matches!(state.touch_owner, TouchOwner::Surface(..)),
+        "the first touch's timer must not cut the second touch short, got {:?}",
+        state.touch_owner
+    );
+    assert!(!widget.received(&mut state).contains(&Received::Cancel));
+}
+
+#[test]
+fn a_long_press_leaves_an_overlay_its_held_touch() {
+    let mut state = make_cycling_app_state();
+    let mut overlay = connect_overlay(&mut state);
+
+    batch(&mut state, [down(1, 240.0, 100.0)]);
+    fire_long_press(&mut state);
+    batch(&mut state, [up(1000)]);
+
+    assert_eq!(
+        overlay.received(&mut state),
+        [
+            Received::Down,
+            Received::Frame,
+            Received::Up,
+            Received::Frame
+        ],
+        "a held key on an overlay must keep its touch through to the lift"
     );
 }

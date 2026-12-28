@@ -692,7 +692,9 @@ colour roles in [`theme`](../../bmc-render/forge-ui/src/theme/mod.rs).
 4. **The words say what a hold does:** at rest how long to hold and what it does, while held a countdown and how to stop
    (see [Tone of voice](#wording)).
 5. **A control does one thing:** a tap or a hold, never both, and there is no long press. Without haptics nothing tells
-   the finger a long press has registered, and a second action on the same control cannot be found.
+   the finger a long press has registered, and a second action on the same control cannot be found. One system gesture
+   is the exception: a finger resting still on a scene for 800 ms raises the device address and its QR code. It belongs
+   to no control, so it draws no ring; the screen it opens at 800 ms is its feedback.
 6. **The surface draws every step itself**, rebuilding its tree each frame; components never hand the renderer an
    animation to play.
 7. **Press feedback has no colour of its own**, the wheel's arrows aside (rule 2): no colour sweeps, which a warm night

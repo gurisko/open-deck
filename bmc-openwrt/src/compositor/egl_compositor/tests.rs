@@ -213,6 +213,7 @@ fn make_app_state() -> AppState {
         destinations_emptied_at: None,
         scene_cycling_timer_generation: 0,
         settle_tick_generation: 0,
+        primary_down_at: None,
         alarm_fallback_generation: 0,
         alarm_no_overlay_since: None,
         last_neighbors_suppressed: false,
