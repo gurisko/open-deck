@@ -30,8 +30,8 @@ import minerImage from './hero-image-miner.png';
 import css from './Welcome.scss';
 
 export interface WelcomeProps {
-    /// Product display name from the device capabilities ("Braiins Deck", "Mini Miner").
-    productName?: string;
+    /// Product display name from the device capabilities ("Braiins Deck", "Braiins Mini Miner").
+    productName: string;
     /// Miner devices get their own hero image and the plain Braiins logo.
     miner?: boolean;
     onNext(): void;
@@ -72,7 +72,7 @@ export function Welcome(props: WelcomeProps) {
                         description:
                             'Title of the setup welcome page; product is the device name, such as Braiins Deck',
                     },
-                    { product: productName || 'Braiins Device' },
+                    { product: productName },
                 )}
             />
             <p

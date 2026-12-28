@@ -28,5 +28,5 @@ export default {
 } satisfies Meta;
 
 export function Welcome() {
-    return <Component onNext={action('onNext')} />;
+    return <Component productName="Braiins Deck" onNext={action('onNext')} />;
 }
