@@ -677,10 +677,7 @@ impl SceneManagementService {
             intl,
             default_message: "Too many widgets are running. The limit is {max}.",
             description: "Error when enabling more widgets than the device runs at once; max is a whole number",
-            values: {
-                max: u64::try_from(MAX_RUNNING_WIDGETS)
-                    .expect("BUG: running widget limit fits in u64"),
-            },
+            values: { max: MAX_RUNNING_WIDGETS },
         )))
     }
 

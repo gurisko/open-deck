@@ -1428,10 +1428,10 @@ fn the_base_blob_answers_every_argument_kind_the_runtime_formats() {
     let spoken = format_message!(
         intl,
         id: "kinds",
-        default_message: "{count, plural, one {{count} probe} other {{count} probes}}, {rank, selectordinal, one {{rank}st} other {{rank}th}}, {state, select, on {on} other {off}}",
-        values: { count: 2_i64, rank: 1_i64, state: "on" },
+        default_message: "{count, plural, one {{count} probe} other {{count} probes}}, {rank, selectordinal, one {{rank}st} other {{rank}th}}, {state, select, on {on} other {off}}, {slots, plural, one {{slots} slot} other {{slots} slots}}",
+        values: { count: 2_i64, rank: 1_i64, state: "on", slots: 1_usize },
     );
-    assert_eq!(spoken, "2 probes, 1st, on");
+    assert_eq!(spoken, "2 probes, 1st, on, 1 slot");
 }
 
 #[test]

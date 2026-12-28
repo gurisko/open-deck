@@ -164,6 +164,12 @@ macro_rules! plain_values {
 }
 plain_values!(String, &str, f64, i64, u64, bool, DateTimeValue);
 
+impl<T> __IntoValue<T> for usize {
+    fn __into_value(self) -> Value<T> {
+        Value::from(self as u64)
+    }
+}
+
 impl __IntoValue<__Piece> for Span {
     fn __into_value(self) -> Value<__Piece> {
         Value::Object(__Piece::Span(self))

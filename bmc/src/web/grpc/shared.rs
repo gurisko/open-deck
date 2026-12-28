@@ -150,10 +150,6 @@ fn unreadable_message(intl: &Wording, unreadable: &UnreadableValue) -> String {
 /// except for a size, whose figure follows the device's number format.
 #[expect(clippy::too_many_lines, reason = "one message per violation kind")]
 pub(crate) fn violation_message(intl: &Wording, kind: &ViolationKind) -> String {
-    fn whole(count: usize) -> u64 {
-        u64::try_from(count).expect("BUG: a schema's count fits in u64")
-    }
-
     match kind {
         ViolationKind::Required => missing_value(intl),
         ViolationKind::Unreadable(unreadable) => unreadable_message(intl, unreadable),
@@ -226,13 +222,13 @@ pub(crate) fn violation_message(intl: &Wording, kind: &ViolationKind) -> String 
             intl,
             default_message: "{count, plural, one {Must have at least {count} item} other {Must have at least {count} items}}",
             description: "Error under a widget list setting; count is the fewest rows allowed",
-            values: { count: whole(*min) },
+            values: { count: *min },
         ),
         ViolationKind::TooManyItems { max } => format_message!(
             intl,
             default_message: "{count, plural, one {Must have at most {count} item} other {Must have at most {count} items}}",
             description: "Error under a widget list setting; count is the most rows allowed",
-            values: { count: whole(*max) },
+            values: { count: *max },
         ),
         ViolationKind::TooManyBytes { max } => format_message!(
             intl,
@@ -244,13 +240,13 @@ pub(crate) fn violation_message(intl: &Wording, kind: &ViolationKind) -> String 
             intl,
             default_message: "{count, plural, one {Must be at least {count} character} other {Must be at least {count} characters}}",
             description: "Error under a widget text setting; count is the shortest allowed",
-            values: { count: whole(*min) },
+            values: { count: *min },
         ),
         ViolationKind::TooManyCharacters { max } => format_message!(
             intl,
             default_message: "{count, plural, one {Must be at most {count} character} other {Must be at most {count} characters}}",
             description: "Error under a widget text setting; count is the longest allowed",
-            values: { count: whole(*max) },
+            values: { count: *max },
         ),
         ViolationKind::BelowMin(min) => format_message!(
             intl,
@@ -268,13 +264,13 @@ pub(crate) fn violation_message(intl: &Wording, kind: &ViolationKind) -> String 
             intl,
             default_message: "Repeats item {position}!",
             description: "Error on a widget list row; position is the earlier row's number",
-            values: { position: whole(*item) },
+            values: { position: *item },
         ),
         ViolationKind::SameAsItem { item } => format_message!(
             intl,
             default_message: "Same as item {position}!",
             description: "Error on a widget list row's field; position is the earlier row's number",
-            values: { position: whole(*item) },
+            values: { position: *item },
         ),
     }
 }

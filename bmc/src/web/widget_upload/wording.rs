@@ -30,10 +30,6 @@ use bmc_upgrade::widget_package::{
 
 use crate::web::grpc::intl::Wording;
 
-fn count(limit: usize) -> u64 {
-    u64::try_from(limit).expect("BUG: a package limit fits in u64")
-}
-
 pub(super) fn wrong_content_type(intl: &Intl, content_type: &str) -> String {
     format_message!(
         intl,
@@ -147,7 +143,7 @@ pub(super) fn package_rejected(intl: &Wording, error: &WidgetPackageError) -> St
             intl,
             default_message: "{limit, plural, one {Widget package rejected: archive holds more than {limit} file or folder.} other {Widget package rejected: archive holds more than {limit} files and folders.}}",
             description: "Error when an uploaded widget package has too many files; limit is the most files and folders it may hold",
-            values: { limit: count(MAX_ARCHIVE_ENTRIES) },
+            values: { limit: MAX_ARCHIVE_ENTRIES },
         ),
         WidgetPackageError::Io { path, .. } => format_message!(
             intl,
@@ -182,7 +178,7 @@ pub(super) fn package_rejected(intl: &Wording, error: &WidgetPackageError) -> St
             intl,
             default_message: "{limit, plural, one {Widget package rejected: directory name \"{name}\" must be at most {limit} lowercase letter, digit or dash, not starting with a dash.} other {Widget package rejected: directory name \"{name}\" must be at most {limit} lowercase letters, digits and dashes, not starting with a dash.}}",
             description: "Error on an uploaded widget package whose folder name is not allowed; name is that name; limit is the most characters it may have",
-            values: { name: shown(name), limit: count(MAX_WIDGET_NAME_LEN) },
+            values: { name: shown(name), limit: MAX_WIDGET_NAME_LEN },
         ),
         WidgetPackageError::NotUtf8Name(name) => format_message!(
             intl,
@@ -212,13 +208,13 @@ pub(super) fn package_rejected(intl: &Wording, error: &WidgetPackageError) -> St
             intl,
             default_message: "{limit, plural, one {Widget package rejected: \"{path}\" is nested deeper than {limit} directory.} other {Widget package rejected: \"{path}\" is nested deeper than {limit} directories.}}",
             description: "Error on an uploaded widget package with folders too deep; path is a path in the package; limit is the most levels of folders allowed",
-            values: { path: shown(path), limit: count(MAX_DEPTH) },
+            values: { path: shown(path), limit: MAX_DEPTH },
         ),
         WidgetPackageError::TooManyEntries(path) => format_message!(
             intl,
             default_message: "{limit, plural, one {Widget package rejected: \"{path}\" holds more than {limit} entry.} other {Widget package rejected: \"{path}\" holds more than {limit} entries.}}",
             description: "Error on an uploaded widget package with too many files in one folder; path is that folder's path in the package; limit is the most entries a folder may hold",
-            values: { path: shown(path), limit: count(MAX_DIR_ENTRIES) },
+            values: { path: shown(path), limit: MAX_DIR_ENTRIES },
         ),
         WidgetPackageError::Unexpected(path) => format_message!(
             intl,

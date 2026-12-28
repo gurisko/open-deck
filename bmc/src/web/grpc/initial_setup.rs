@@ -437,7 +437,6 @@ impl<T: BmcManager, F: FirmwareIndex> ProductSetup for MinerSetup<T, F> {
 }
 
 fn hostname_refusal(intl: &Intl, error: &HostnameError) -> String {
-    let count = |max: usize| u64::try_from(max).expect("BUG: a usize limit fits u64");
     match error {
         HostnameError::Empty => missing_value(intl),
         HostnameError::Character { .. } => format_message!(
@@ -449,7 +448,7 @@ fn hostname_refusal(intl: &Intl, error: &HostnameError) -> String {
             intl,
             default_message: "{max, plural, one {Use at most {max} character} other {Use at most {max} characters}}",
             description: "Error under the device's hostname field when the name is too long, max is always 253",
-            values: { max: count(*max) },
+            values: { max: *max },
         ),
         HostnameError::EmptyLabel { .. } => format_message!(
             intl,
@@ -460,7 +459,7 @@ fn hostname_refusal(intl: &Intl, error: &HostnameError) -> String {
             intl,
             default_message: "{max, plural, one {Use at most {max} character between dots} other {Use at most {max} characters between dots}}",
             description: "Error under the device's hostname field when a part between dots is too long, max is always 63",
-            values: { max: count(*max) },
+            values: { max: *max },
         ),
         HostnameError::HyphenAtLabelEdge { .. } => format_message!(
             intl,

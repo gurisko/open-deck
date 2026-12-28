@@ -555,7 +555,7 @@ fn package_check_failed(intl: &Intl, probe: &PackageProbeError) -> String {
                 default_message: "{count, plural, one {Cannot check for upgrade: package source is incomplete; required system package {names} is missing.} other {Cannot check for upgrade: package source is incomplete; required system packages {names} are missing.}}",
                 description: "Error when checking for an upgrade; count is how many packages are missing; names is a comma-separated list of their quoted names",
                 values: {
-                    count: u64::try_from(names.len()).expect("BUG: a list's length fits in u64"),
+                    count: names.len(),
                     names: quoted.join(", "),
                 },
             )
