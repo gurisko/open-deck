@@ -32,6 +32,7 @@ use bmc_shared_time::time::WeekDay;
 use thiserror::Error;
 use tokio::sync::{broadcast, mpsc, watch};
 
+use crate::i18n::Offer;
 use crate::manager::BmcState;
 
 pub use crate::data::{SceneCycling, SceneCyclingTransition};
@@ -593,9 +594,9 @@ pub trait Compositor: Send + Sync {
     /// product, mapped from the hardware profile by the compositor.
     fn hardware_capabilities(&self) -> HardwareCapabilities;
 
-    /// Whether the display offers the device's languages, settled once before it starts.
-    fn offers_languages(&self) -> bool {
-        false
+    /// Settled once, before the display starts.
+    fn offer(&self) -> Offer {
+        Offer::Nothing
     }
 
     /// Publish the latest complete upgrade presentation snapshot.

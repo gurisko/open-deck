@@ -35,7 +35,7 @@ use super::super::{
 };
 use super::{field_violations, grpc, grpc_web, transport};
 use crate::alarm::{AlarmController, tests::supported_alarm_controller};
-use crate::i18n::I18nMarker;
+use crate::i18n::OfferedLists;
 use crate::test_support::{StubSession, StubSessionManager};
 
 fn alarm_router(alarm_controller: Option<AlarmController>) -> axum::Router {
@@ -50,7 +50,7 @@ fn alarm_router(alarm_controller: Option<AlarmController>) -> axum::Router {
         router,
         Arc::new(StubSessionManager),
         HardwareProfile::for_product(Product::Bmc100).capabilities(),
-        I18nMarker::unset(),
+        OfferedLists::unset(),
     )
 }
 

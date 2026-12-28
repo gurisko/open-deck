@@ -23,10 +23,23 @@
 # `profile` and `openwrtFeatures` are supplied by the caller so a debug build
 # can flip on the compositor's `profiling` feature (ii-stopwatch timing + the
 # mesh::profile observability channel) without forking this file.
-{ bmc, armv7Pkgs, deps, profile, wasmLauncher, wasmHost, widgets, openwrtFeatures ? [ ], bmcVersion ? null }:
-assert armv7Pkgs.lib.assertMsg
+#
+# `offeredLanguages` lists pack tags, such as `[ "cs" ]`; see docs/deployment.md.
+{ bmc, armv7Pkgs, deps, profile, wasmLauncher, wasmHost, widgets, openwrtFeatures ? [ ], bmcVersion ? null, offeredLanguages ? null }:
+let
+  inherit (armv7Pkgs) lib;
+  languagePacks = lib.attrNames
+    (lib.filterAttrs (_: type: type == "directory")
+      (builtins.readDir ../../../assets/intl/profile-languages));
+  languagesWithoutPack = lib.subtractLists languagePacks (lib.defaultTo [ ] offeredLanguages);
+in
+assert lib.assertMsg
   (bmcVersion == null || builtins.match "[[:space:]]*" bmcVersion == null)
   "core: bmcVersion must not be blank, an empty /etc/bmc_version reads as no version";
+assert lib.assertMsg (offeredLanguages != [ ])
+  "core: offeredLanguages must not be empty, an empty list on the device offers every language; use null for none";
+assert lib.assertMsg (languagesWithoutPack == [ ])
+  "core: offeredLanguages without a pack in assets/intl/profile-languages: ${builtins.toJSON languagesWithoutPack}";
 let
   inherit (bmc.lib) mkPackage mkPrioritizedEntries autopatchelfBinaries
     mkOpenWrtService mkOpenWrtDaemon;
@@ -75,9 +88,7 @@ let
         ${./tests/bmc-compositor-service.sh} \
         ${bmc-compositor.service} \
         ${testBusybox}/bin/busybox \
-        ${wasmLauncher} \
-        ${wasmHost} \
-        ${bmcSystemConfig}
+        '${wasmLauncher} ${wasmHost} ${bmcSystemConfig}${lib.optionalString (offeredLanguages != null) " ${offeredLanguagesFile}"}'
     ${testBusybox}/bin/touch $out
   '';
 
@@ -135,12 +146,17 @@ let
     ];
   });
 
+  offeredLanguagesFile = armv7Pkgs.writeTextDir "languages/offered"
+    "${lib.concatStringsSep ", " offeredLanguages}\n";
+
   bmc-compositor = mkOpenWrtDaemon {
     name = "bmc-compositor";
     start = 95;
     enabled = true;
     command = "${bmc-openwrt}/bin/bmc-openwrt";
-    dependsOn = [ wasmLauncher wasmHost bmcSystemConfig ];
+    # The display reads the list only as it starts, so a new one has to restart it.
+    dependsOn = [ wasmLauncher wasmHost bmcSystemConfig ]
+      ++ lib.optional (offeredLanguages != null) offeredLanguagesFile;
     args = [ "--log-to-file" ];
     env = {
       MESA_SHADER_CACHE_MAX_SIZE = "16M";
@@ -341,10 +357,18 @@ let
     inherit (corePackage) name;
     paths = [ corePackage autoinstall ];
   };
-  unstamped =
+  withAutoinstall =
     if widgetAutoinstall.pkg == null
     then corePackage
     else joinWidgetAutoinstall widgetAutoinstall.pkg;
+  unstamped =
+    if offeredLanguages == null
+    then withAutoinstall
+    else
+      armv7Pkgs.symlinkJoin {
+        inherit (corePackage) name;
+        paths = [ withAutoinstall offeredLanguagesFile ];
+      };
 
   # Joined on top rather than listed in copyFiles, so a different version
   # moves only this farm and every path core links to stays the same.

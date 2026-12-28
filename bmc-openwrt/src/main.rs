@@ -237,10 +237,7 @@ async fn run(args: Args, linear_pe: LinearPe) -> Result<()> {
     let compositor = Arc::new(
         EglCompositor::new(profile.clone(), args.headless_compositor)
             .with_screen_visibility(screen_visibility)
-            .offering_languages(
-                bmc::i18n::I18nMarker::new(config.server_config.i18n_marker.clone()).languages()
-                    == bmc::i18n::Languages::Offered,
-            )
+            .with_offer(config.server_config.i18n().offer())
             .with_system_version(manager.version().await.map(|version| version.full)),
     );
     let wayland_display = compositor

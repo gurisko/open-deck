@@ -548,6 +548,35 @@ in
       touch $out
     '';
 
+  core-offered-languages =
+    let
+      core = deckPackages.core;
+      listing = offeredLanguages: core.override { inherit offeredLanguages; };
+      several = listing [ "cs" "zh" ];
+      none = listing null;
+      defaultInit = (mkInitArtifacts { }).init-index-armv7;
+      severalInit = (mkInitArtifacts { offeredLanguages = [ "cs" "zh" ]; }).init-index-armv7;
+      noneInit = (mkInitArtifacts { offeredLanguages = null; }).init-index-armv7;
+    in
+    assert (lib.functionArgs core.override) ? offeredLanguages;
+    assert rejects (listing [ ]).pkg.drvPath;
+    assert rejects (listing [ "" ]).pkg.drvPath;
+    assert rejects (listing [ "cs" "cz" ]).pkg.drvPath;
+    pkgs.runCommand "core-offered-languages" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      test "$(cat ${several.pkg}/languages/offered)" = "cs, zh"
+      test -f ${several.pkg}/languages/cs/info.json
+      test ! -e ${none.pkg}/languages/offered
+
+      test -e ${several.pkg.tests.compositor-service}
+      test -e ${none.pkg.tests.compositor-service}
+
+      core() { jq -re '.packages[] | select(.name == "core") | .store_path' "$1/nix-package-index.v1.json"; }
+      test "$(core ${severalInit})" = '${several.pkg}'
+      test "$(core ${noneInit})" = '${none.pkg}'
+      test "$(core ${defaultInit})" = '${core.pkg}'
+      touch $out
+    '';
+
   # The init index must describe the core the tarball installs; a stale
   # bosVersion stamp there would show the firmware as the packages version.
   init-artifacts-version =

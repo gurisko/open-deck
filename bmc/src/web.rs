@@ -33,7 +33,7 @@ mod test_sessions;
 use crate::alarm::AlarmController;
 use crate::backlight::DisplayBacklightDriver;
 use crate::config::ConfigHandle;
-use crate::i18n::I18nMarker;
+use crate::i18n::OfferedLists;
 use crate::initial_setup::InitialSetup;
 use crate::led::LedController;
 use crate::led_coordinator::LedCoordinatorHandle;
@@ -156,7 +156,7 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
             self.alarm_controller,
             self.hardware_capabilities,
             self.upgrade_route,
-            I18nMarker::new(self.config.i18n_marker.clone()),
+            self.config.i18n(),
             self.upload_store,
         );
         (self.config, grpc_web)
@@ -175,7 +175,7 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
             widget_upload::InstallTarget::from(&self.upgrade_route),
             grpc::intl::FormatsSource::Config {
                 config_handle: self.config_handle.clone(),
-                i18n: I18nMarker::new(self.config.i18n_marker.clone()),
+                i18n: self.config.i18n(),
             },
         );
         let uploads = uploads::router(session_manager.clone(), Arc::clone(&self.upload_collector));
@@ -285,13 +285,23 @@ pub struct ServerConfig {
     /// server standalone and unknown requests stay local.
     pub boser: Option<SocketAddr>,
     /// See [`crate::i18n`].
-    pub i18n_marker: PathBuf,
+    pub own_language_list: PathBuf,
+    /// See [`crate::i18n`].
+    pub shipped_language_list: PathBuf,
 }
 
 impl ServerConfig {
     #[must_use]
-    pub fn set_i18n_marker(mut self, i18n_marker: PathBuf) -> Self {
-        self.i18n_marker = i18n_marker;
+    pub fn i18n(&self) -> OfferedLists {
+        OfferedLists::new(
+            self.own_language_list.clone(),
+            self.shipped_language_list.clone(),
+        )
+    }
+
+    #[must_use]
+    pub fn set_own_language_list(mut self, own_language_list: PathBuf) -> Self {
+        self.own_language_list = own_language_list;
         self
     }
 
@@ -331,7 +341,8 @@ impl Default for ServerConfig {
             www_assets_path: PathBuf::from(DEFAULT_ROOT).join("assets"),
             www_var_path: PathBuf::from(DEFAULT_ROOT).join("var"),
             boser: None,
-            i18n_marker: PathBuf::from(crate::i18n::MARKER_PATH),
+            own_language_list: PathBuf::from(crate::i18n::OWN_LIST_PATH),
+            shipped_language_list: PathBuf::from(crate::i18n::SHIPPED_LIST_PATH),
         }
     }
 }
@@ -339,8 +350,27 @@ impl Default for ServerConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::i18n::Offer;
     use std::{future::pending, time::Duration};
     use tokio::time::Instant;
+
+    #[test]
+    fn the_devices_own_list_decides_over_the_builds() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let config = ServerConfig {
+            own_language_list: dir.path().join("own"),
+            shipped_language_list: dir.path().join("shipped"),
+            ..ServerConfig::default()
+        };
+        for (list, text) in [
+            (&config.own_language_list, ""),
+            (&config.shipped_language_list, "cs"),
+        ] {
+            std::fs::write(list, text).expect("BUG: a writable temporary directory");
+        }
+
+        assert_eq!(config.i18n().offer(), Offer::Every);
+    }
 
     #[tokio::test(start_paused = true)]
     async fn a_drain_that_never_finishes_is_cut_at_the_deadline() {

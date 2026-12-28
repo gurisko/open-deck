@@ -20,14 +20,13 @@
 
 use super::super::*;
 use super::{grpc, grpc_web, transport, violation_fields};
-use crate::backlight::DisplayBacklightDriver;
 use crate::bootloader_config::BootloaderConfig;
 use crate::compositor::SettingUpdate;
 use crate::compositor::testing::RecordingCompositor;
-use crate::i18n::{I18nMarker, Languages};
+use crate::i18n::{Languages, OfferedLists};
 use crate::session;
 use crate::system_upgrade::boser::UpgradeRoute;
-use crate::test_support::{StubFirmwareIndex, StubPackageBackend};
+use crate::test_support::{StubBacklightDriver, StubFirmwareIndex, StubPackageBackend};
 use crate::{App, BmcManager, Configuration, UpgradeError, UpgradeMarker};
 use axum_extra::extract::cookie::Cookie;
 use bmc_button::{ButtonEventStream, Buttons};
@@ -102,35 +101,6 @@ impl session::Manager for StubSessionManager {
 
     async fn find(&self, _cookies: &[Cookie<'_>]) -> Result<Self::Session, Self::Error> {
         unimplemented!("{UNREACHABLE}")
-    }
-}
-
-#[derive(Clone, Debug)]
-struct StubBacklightDriver;
-
-impl DisplayBacklightDriver for StubBacklightDriver {
-    fn init(&mut self) -> anyhow::Result<()> {
-        Ok(())
-    }
-
-    fn change_state(&self, _enabled: bool) -> anyhow::Result<()> {
-        Ok(())
-    }
-
-    fn state(&self) -> anyhow::Result<bool> {
-        Ok(true)
-    }
-
-    fn brightness(&self) -> anyhow::Result<u8> {
-        Ok(100)
-    }
-
-    fn max_brightness(&self) -> u8 {
-        u8::MAX
-    }
-
-    fn set_brightness(&self, _value: u8) -> anyhow::Result<()> {
-        Ok(())
     }
 }
 
@@ -471,7 +441,7 @@ fn gated_router(product: Product, router: Router) -> axum::Router {
         router,
         Arc::new(StubSessionManager),
         capabilities(product),
-        I18nMarker::unset(),
+        OfferedLists::unset(),
     )
 }
 
@@ -516,8 +486,8 @@ fn service_method_paths(router: &Router, service_name: &str) -> Vec<String> {
         .collect()
 }
 
-/// Where the production app looks for the i18n marker, under the tempdir it returns.
-pub(super) const I18N_MARKER: &str = "i18n";
+/// The device's own language list, in the tempdir the production routers return.
+pub(super) const OWN_LIST: &str = "i18n";
 
 pub(super) async fn production_router(product: Product) -> (tempfile::TempDir, axum::Router) {
     production_router_with_manager(product, StubBmcManager::default()).await
@@ -601,7 +571,7 @@ async fn production_app_with_boser(
 ) {
     let tempdir = tempfile::tempdir().expect("BUG: test tempdir creation must succeed");
     if languages == Languages::Offered {
-        std::fs::write(tempdir.path().join(I18N_MARKER), "").expect("BUG: a writable tempdir");
+        std::fs::write(tempdir.path().join(OWN_LIST), "").expect("BUG: a writable tempdir");
     }
     let mut config = Configuration {
         address: SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0),
@@ -621,7 +591,8 @@ async fn production_app_with_boser(
     config.boser_token_path = tempdir.path().join("no-boser-token");
     // Absent unless the languages are offered,
     // so they are off until a test creates the file.
-    config.server_config.i18n_marker = tempdir.path().join(I18N_MARKER);
+    config.server_config.own_language_list = tempdir.path().join(OWN_LIST);
+    config.server_config.shipped_language_list = tempdir.path().join("no-shipped-list");
     let (command_sender, _command_receiver) = tokio::sync::mpsc::channel(4);
     let app = App::init(
         config,
@@ -1050,7 +1021,7 @@ fn the_gate_enforces_every_managed_rpc_owner() {
         )),
         session_manager: Arc::new(StubSessionManager),
         hardware_capabilities: capabilities(Product::Bfm100),
-        i18n: I18nMarker::unset(),
+        i18n: OfferedLists::unset(),
     };
     let session = session_extensions();
 

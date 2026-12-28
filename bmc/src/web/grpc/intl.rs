@@ -31,7 +31,7 @@ use http::{HeaderMap, HeaderValue};
 use tokio::sync::RwLock;
 
 use crate::config::ConfigHandle;
-use crate::i18n::I18nMarker;
+use crate::i18n::OfferedLists;
 
 /// The formatter a handler words its errors with,
 /// for the language the request asks for.
@@ -114,7 +114,7 @@ impl Deref for Wording {
 pub(crate) enum FormatsSource {
     Config {
         config_handle: Arc<RwLock<ConfigHandle>>,
-        i18n: I18nMarker,
+        i18n: OfferedLists,
     },
     #[cfg(test)]
     Fixed(NumberStyle),
@@ -156,14 +156,13 @@ pub(crate) fn intl_from_headers(headers: &HeaderMap) -> Arc<Intl> {
     ))
 }
 
-/// The one tag `Accept-Language` holds, when the device offers that language.
-/// Anything else is English, a weighted list included: the web sends a single tag,
-/// and a script that asks for nothing reads the same text whatever the device speaks.
-/// Only an offered language reaches the formatter cache, which never shrinks.
+/// The one tag `Accept-Language` holds, when that language is installed, offered or not.
+/// Anything else is English, a weighted list included, as the web sends a single tag.
+/// Only an installed language reaches the formatter cache, which never shrinks.
 fn requested_language(translations: &Translations, header: Option<&HeaderValue>) -> Language {
     header
         .and_then(|value| value.to_str().ok())
-        .and_then(|tag| crate::i18n::offered(translations, tag))
+        .and_then(|tag| crate::i18n::offered(&translations.languages(), tag))
         .unwrap_or(Language::EN)
 }
 
@@ -222,7 +221,7 @@ mod tests {
     }
 
     #[test]
-    fn a_language_the_device_does_not_offer_is_english() {
+    fn a_language_the_device_has_not_installed_is_english() {
         assert_eq!(requested("fr"), Language::EN);
         assert_eq!(requested("zh-x-probe"), Language::EN);
     }
@@ -260,7 +259,7 @@ mod tests {
         config.set_number_format(NumberStyle::Fixed(NumberFormat::DotGroupCommaDecimal));
         let formats = FormatsSource::Config {
             config_handle: Arc::new(RwLock::new(config)),
-            i18n: I18nMarker::unset(),
+            i18n: OfferedLists::unset(),
         };
         let ctx = RequestContext::new(HeaderMap::new());
 

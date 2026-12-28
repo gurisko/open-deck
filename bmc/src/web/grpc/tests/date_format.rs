@@ -32,7 +32,7 @@ use buffa_types::google::protobuf::Empty;
 use crate::i18n::Languages;
 
 use super::boser_managed::{
-    I18N_MARKER, production_router, production_router_offering_languages, with_session,
+    OWN_LIST, production_router, production_router_offering_languages, with_session,
 };
 use super::{grpc, transport, violation_fields};
 
@@ -137,7 +137,7 @@ async fn once_the_languages_are_off_stored_follow_reads_as_todays_layout() {
         .await
         .expect("BUG: Follow is taken while the languages are on");
 
-    std::fs::remove_file(dir.path().join(I18N_MARKER)).expect("BUG: the marker was written");
+    std::fs::remove_file(dir.path().join(OWN_LIST)).expect("BUG: the list was written");
     let settings = client
         .get_general_settings_data(Empty::default())
         .await

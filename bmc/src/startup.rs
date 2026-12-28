@@ -100,7 +100,10 @@ fn spawn_alarm_overlay_listener(
                     Ok(AlarmEvent::Started { alarm }) => {
                         let localization =
                             config_handle.read().await.localization_config().clone();
-                        let offered = crate::i18n::offered_by(&*compositor);
+                        let offered = crate::i18n::offered_by(
+                            &*compositor,
+                            &bmc_intl::Translations::shared(),
+                        );
                         let (time, period) =
                             alarm_ring_time(&localization, offered.as_deref(), alarm.data.time);
                         // Offer snooze only while it is actually available; the
@@ -894,6 +897,8 @@ where
 
         let state_service = StateService::new();
 
+        let i18n = config.server_config.i18n();
+        i18n.log();
         let (mut config_handle, extracted_accounts) = ConfigHandle::init(
             config.config_path.clone(),
             ConfigDefaults {
@@ -902,8 +907,7 @@ where
                 sound_volume_pct: config.default_volume_pct,
                 night_mode_sound_volume_pct: config.default_night_mode_volume_pct,
                 product: manager.platform().product(),
-                languages: crate::i18n::I18nMarker::new(config.server_config.i18n_marker.clone())
-                    .languages(),
+                languages: i18n.languages(),
             },
         )
         .await;

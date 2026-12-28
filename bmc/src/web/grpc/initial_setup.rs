@@ -24,7 +24,7 @@ use super::intl::intl;
 use super::language::save_language;
 use super::system::into_grpc_timezone;
 use crate::config::ConfigHandle;
-use crate::i18n::{I18nMarker, Languages};
+use crate::i18n::{Languages, OfferedLists};
 use crate::initial_setup::{DeviceSetupError, WifiSetupError};
 use crate::web::grpc::network::{
     into_network_config, parse_network_config, scan_wifi_response, try_into_wifi_network_config,
@@ -69,7 +69,7 @@ where
     manager: Arc<T>,
     product_setup: Arc<dyn ProductSetup>,
     config_handle: Arc<RwLock<ConfigHandle>>,
-    i18n: I18nMarker,
+    i18n: OfferedLists,
 }
 
 impl<T> InitialSetupService<T>
@@ -79,7 +79,7 @@ where
     pub(crate) fn new<F: FirmwareIndex>(
         manager: Arc<T>,
         initial_setup: InitialSetup<T, F>,
-        i18n: I18nMarker,
+        i18n: OfferedLists,
     ) -> Self {
         let mining_supported = HardwareProfile::for_product(manager.platform().product())
             .capabilities()
@@ -285,7 +285,7 @@ where
     ) -> ServiceResult<Empty> {
         let intl = intl(&ctx);
         self.require_setup(&intl).await?;
-        save_language(&intl, &self.config_handle, request.language).await?;
+        save_language(&intl, &self.config_handle, &self.i18n, request.language).await?;
         Response::ok(Empty::default())
     }
 }
@@ -1017,7 +1017,7 @@ mod tests {
                 upgrades,
             );
             Self {
-                service: InitialSetupService::new(manager, setup, I18nMarker::unset()),
+                service: InitialSetupService::new(manager, setup, OfferedLists::unset()),
                 _dir: dir,
                 _timezone: timezone,
             }

@@ -23,7 +23,7 @@ use crate::BmcManager;
 use crate::alarm::AlarmController;
 use crate::backlight::DisplayBacklightDriver;
 use crate::config::ConfigHandle;
-use crate::i18n::{I18nMarker, Languages};
+use crate::i18n::{Languages, OfferedLists};
 use crate::initial_setup::InitialSetup;
 use crate::led::LedController;
 use crate::led_coordinator::LedCoordinatorHandle;
@@ -118,7 +118,7 @@ fn is_public(service: &str) -> bool {
     )
 }
 
-/// The procedures a device without the [`I18nMarker`] does not serve.
+/// The procedures a device whose languages are off does not serve.
 fn needs_i18n(path: &str) -> bool {
     matches!(
         split_procedure(path),
@@ -139,7 +139,7 @@ pub(crate) struct AccessGate<S> {
     router: Arc<Router>,
     session_manager: Arc<S>,
     hardware_capabilities: HardwareCapabilities,
-    i18n: I18nMarker,
+    i18n: OfferedLists,
 }
 
 impl<S> Clone for AccessGate<S> {
@@ -237,7 +237,7 @@ pub(crate) struct GrpcWeb<
     alarm_controller: Option<AlarmController>,
     hardware_capabilities: HardwareCapabilities,
     upgrade_route: UpgradeRoute,
-    i18n: I18nMarker,
+    i18n: OfferedLists,
     upload_store: Arc<crate::uploads::UploadStore>,
 }
 
@@ -261,7 +261,7 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
         alarm_controller: Option<AlarmController>,
         hardware_capabilities: HardwareCapabilities,
         upgrade_route: UpgradeRoute,
-        i18n: I18nMarker,
+        i18n: OfferedLists,
         upload_store: Arc<crate::uploads::UploadStore>,
     ) -> Self {
         Self {
@@ -299,7 +299,7 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
             .add_service(Arc::new(metadata::MetadataService::new(
                 self.manager.clone(),
             )))
-            .add_service(Arc::new(language::LanguageService))
+            .add_service(Arc::new(language::LanguageService::new(self.i18n.clone())))
             .add_service(Arc::new(initial_setup::InitialSetupService::new(
                 self.manager.clone(),
                 self.initial_setup,
@@ -362,7 +362,7 @@ fn gated<S: SessionManager>(
     router: Router,
     session_manager: Arc<S>,
     hardware_capabilities: HardwareCapabilities,
-    i18n: I18nMarker,
+    i18n: OfferedLists,
 ) -> axum::Router {
     let router = Arc::new(router);
     let gate = AccessGate {

@@ -20,7 +20,7 @@
 
 //! The languages over gRPC: the list reachable before anyone logs in,
 //! the setting behind a session or, while the setup pages are served, through the setup
-//! without one, and all of it absent without the i18n marker.
+//! without one, and all of it absent on a device that offers no languages.
 
 use std::sync::Arc;
 
@@ -36,29 +36,30 @@ use connectrpc::{ErrorCode, Router};
 
 use super::super::{gated, language::LanguageService, needs_i18n};
 use super::boser_managed::{
-    I18N_MARKER, StubBmcManager, production_router, production_router_with_manager, with_session,
+    OWN_LIST, StubBmcManager, production_router, production_router_with_manager, with_session,
 };
 use super::{grpc, grpc_web, transport};
-use crate::i18n::I18nMarker;
+use crate::i18n::OfferedLists;
 use crate::manager::BmcState;
 use crate::test_support::StubSessionManager;
 
-/// A gated router serving the language list, with the marker in `dir` when `set`.
+/// A gated router serving the language list, offering every language when `set`.
 fn language_router(dir: &tempfile::TempDir, set: bool) -> axum::Router {
-    let marker = dir.path().join(I18N_MARKER);
+    let own = dir.path().join(OWN_LIST);
     if set {
-        std::fs::write(&marker, "").expect("BUG: a writable temporary directory");
+        std::fs::write(&own, "").expect("BUG: a writable temporary directory");
     }
+    let i18n = OfferedLists::new(own, dir.path().join("no-shipped-list"));
     gated(
-        Router::new().add_service(Arc::new(LanguageService)),
+        Router::new().add_service(Arc::new(LanguageService::new(i18n.clone()))),
         Arc::new(StubSessionManager),
         HardwareProfile::for_product(Product::Bmc100).capabilities(),
-        I18nMarker::new(marker),
+        i18n,
     )
 }
 
 #[tokio::test]
-async fn with_the_marker_the_languages_are_listed_without_a_session() {
+async fn with_a_list_the_languages_are_listed_without_a_session() {
     let dir = tempfile::tempdir().expect("BUG: a temporary directory");
     let router = language_router(&dir, true);
 
@@ -77,21 +78,21 @@ async fn with_the_marker_the_languages_are_listed_without_a_session() {
 }
 
 #[tokio::test]
-async fn without_the_marker_the_device_answers_as_a_bmc_application_without_languages() {
+async fn without_a_list_the_device_answers_as_a_bmc_application_without_languages() {
     let dir = tempfile::tempdir().expect("BUG: a temporary directory");
     let router = language_router(&dir, false);
     let unserved = gated(
         Router::new(),
         Arc::new(StubSessionManager),
         HardwareProfile::for_product(Product::Bmc100).capabilities(),
-        I18nMarker::unset(),
+        OfferedLists::unset(),
     );
 
     for (protocol, config) in [("gRPC", grpc()), ("gRPC-Web", grpc_web())] {
         let gated = LanguageServiceClient::new(transport(router.clone()), config.clone())
             .list_languages(Empty::default())
             .await
-            .expect_err("no marker, no language list");
+            .expect_err("no list of offered languages, no `ListLanguages`");
         let older = LanguageServiceClient::new(transport(unserved.clone()), config)
             .list_languages(Empty::default())
             .await
@@ -105,9 +106,9 @@ async fn without_the_marker_the_device_answers_as_a_bmc_application_without_lang
 }
 
 #[tokio::test]
-async fn with_the_marker_setting_the_language_needs_a_session() {
+async fn with_a_list_setting_the_language_needs_a_session() {
     let (dir, router) = production_router(Product::Bmc100).await;
-    std::fs::write(dir.path().join(I18N_MARKER), "").expect("BUG: a writable tempdir");
+    std::fs::write(dir.path().join(OWN_LIST), "").expect("BUG: a writable tempdir");
 
     let error = ConfigurationServiceClient::new(transport(router), grpc())
         .set_language(set_language("zh"))
@@ -117,9 +118,9 @@ async fn with_the_marker_setting_the_language_needs_a_session() {
 }
 
 #[tokio::test]
-async fn with_the_marker_a_set_language_is_the_one_the_settings_report() {
+async fn with_a_list_a_set_language_is_the_one_the_settings_report() {
     let (dir, router) = production_router(Product::Bmc100).await;
-    std::fs::write(dir.path().join(I18N_MARKER), "").expect("BUG: a writable tempdir");
+    std::fs::write(dir.path().join(OWN_LIST), "").expect("BUG: a writable tempdir");
     let client = ConfigurationServiceClient::new(transport(with_session(router)), grpc());
 
     client
@@ -139,7 +140,7 @@ async fn setting_the_language_in_effect_saves_nothing() {
     use std::os::unix::fs::MetadataExt as _;
 
     let (dir, router) = production_router(Product::Bmc100).await;
-    std::fs::write(dir.path().join(I18N_MARKER), "").expect("BUG: a writable tempdir");
+    std::fs::write(dir.path().join(OWN_LIST), "").expect("BUG: a writable tempdir");
     let client = ConfigurationServiceClient::new(transport(with_session(router)), grpc());
     let config = dir.path().join("config.json");
     let inode = || {
@@ -162,7 +163,7 @@ async fn setting_the_language_in_effect_saves_nothing() {
 }
 
 #[tokio::test]
-async fn without_the_marker_the_settings_name_no_language_and_none_is_set() {
+async fn without_a_list_the_settings_name_no_language_and_none_is_set() {
     let (_dir, router) = production_router(Product::Bmc100).await;
     let client = ConfigurationServiceClient::new(transport(with_session(router)), grpc());
 
@@ -175,7 +176,7 @@ async fn without_the_marker_the_settings_name_no_language_and_none_is_set() {
     let error = client
         .set_language(set_language("en-US"))
         .await
-        .expect_err("no marker, no setting");
+        .expect_err("no list of offered languages, no setting");
     assert_eq!(error.code, ErrorCode::Unimplemented);
 }
 
@@ -188,7 +189,7 @@ async fn while_the_setup_pages_are_served_the_setup_sets_the_language_without_a_
     ] {
         let (dir, router) =
             production_router_with_manager(Product::Bmc100, manager_in(state).await).await;
-        std::fs::write(dir.path().join(I18N_MARKER), "").expect("BUG: a writable tempdir");
+        std::fs::write(dir.path().join(OWN_LIST), "").expect("BUG: a writable tempdir");
 
         InitialSetupServiceClient::new(transport(router.clone()), grpc())
             .set_language(set_language("en-US"))
@@ -208,7 +209,7 @@ async fn an_operational_device_sets_no_language_through_the_setup() {
     let (dir, router) =
         production_router_with_manager(Product::Bmc100, manager_in(BmcState::Operational).await)
             .await;
-    std::fs::write(dir.path().join(I18N_MARKER), "").expect("BUG: a writable tempdir");
+    std::fs::write(dir.path().join(OWN_LIST), "").expect("BUG: a writable tempdir");
 
     let error = InitialSetupServiceClient::new(transport(router), grpc())
         .set_language(set_language("en-US"))
@@ -222,7 +223,7 @@ async fn an_operational_device_sets_no_language_through_the_setup() {
 }
 
 #[tokio::test]
-async fn without_the_marker_the_setup_sets_no_language() {
+async fn without_a_list_the_setup_sets_no_language() {
     let (_dir, router) =
         production_router_with_manager(Product::Bmc100, manager_in(BmcState::FactoryDefault).await)
             .await;
@@ -230,7 +231,7 @@ async fn without_the_marker_the_setup_sets_no_language() {
     let error = InitialSetupServiceClient::new(transport(router), grpc())
         .set_language(set_language("en-US"))
         .await
-        .expect_err("no marker, no setting");
+        .expect_err("no list of offered languages, no setting");
     assert_eq!(error.code, ErrorCode::Unimplemented);
 }
 
@@ -261,7 +262,7 @@ fn set_language(tag: &str) -> SetLanguageRequest {
 }
 
 #[test]
-fn the_marker_gates_the_language_list_and_setting_alone() {
+fn only_the_language_apis_need_a_list() {
     let gated_procedures = [
         "/braiins.bmc.web.LanguageService/ListLanguages",
         "/braiins.bmc.web.LanguageService/GetWebCatalog",

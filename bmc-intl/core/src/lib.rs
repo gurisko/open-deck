@@ -158,6 +158,12 @@ fn built_in_english(language: Language) -> Option<&'static BuiltInEnglish> {
         .find(|english| english.language == language)
 }
 
+/// Whether `language` is an English that needs no pack.
+#[must_use]
+pub fn is_built_in_english(language: Language) -> bool {
+    built_in_english(language).is_some()
+}
+
 /// Word a [`Message`] declared elsewhere in `intl`'s language,
 /// its translation by id or its English default, as `format_message!` does.
 #[must_use]

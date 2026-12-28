@@ -320,6 +320,13 @@ core-version-stamp:
   script:
     - nix build -L .#checks.x86_64-linux.core-version-stamp
 
+core-offered-languages:
+  stage: check
+  needs:
+    - workspace-deps-armv7
+  script:
+    - nix build -L .#checks.x86_64-linux.core-offered-languages
+
 factory-copy-activation:
   stage: check
   needs:

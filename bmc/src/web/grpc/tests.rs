@@ -276,10 +276,8 @@ fn the_access_refusals_are_worded() {
 
 #[test]
 fn the_refusals_inside_handlers_are_worded() {
-    let (translations, _) = Translations::load(&[]);
     assert_worded(|intl| {
-        let unavailable =
-            offered_language(intl, &translations, "1").expect_err("BUG: no language is called 1");
+        let unavailable = offered_language(intl, &[], "1").expect_err("BUG: nothing is offered");
         vec![
             the_reason(field_violations(&unavailable)),
             the_reason(field_violations(&invalid_timezone(intl))),
