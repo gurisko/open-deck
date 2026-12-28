@@ -140,7 +140,7 @@ pub(super) fn fees(intl: &Intl) -> String {
     format_message!(
         intl,
         default_message: "Fees (144 Blocks)",
-        description: "Miner Info widgets, the label above the share of the block reward that transaction fees made over the last 144 blocks, a day's worth; about 130 pixels wide at most",
+        description: "Miner Info widgets, the label above the share of the block reward that transaction fees made over the last 144 blocks, a count of blocks, not a time span; about 130 pixels wide at most",
     )
 }
 

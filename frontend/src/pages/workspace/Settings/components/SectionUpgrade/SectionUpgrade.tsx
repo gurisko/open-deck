@@ -497,7 +497,13 @@ class View extends Component<Props, State> {
 
         return (
             <section className={css.root}>
-                <FieldSet title={formatMessage({ defaultMessage: 'Upgrade the System' })}>
+                <FieldSet
+                    title={formatMessage({
+                        defaultMessage: 'Upgrade the System',
+                        description:
+                            'Settings page, the heading of the section over Automatic Updates and the system upgrade box; a heading, not a button',
+                    })}
+                >
                     <Field
                         title={formatMessage({
                             defaultMessage: 'Automatic Updates',

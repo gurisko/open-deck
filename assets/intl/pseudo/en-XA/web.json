@@ -97,6 +97,11 @@
     "translation": "[Ƥīƈķḗḗḓ ŭŭƥ {widget}.]",
     "description": "Screen-reader announcement on starting to drag a widget in the scene editor"
   },
+  "07IqtAza9C": {
+    "source": "Picked up {item}, position {position} of {count}.",
+    "translation": "[Ƥīƈķḗḗḓ ŭŭƥ {item}, ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]",
+    "description": "Screen-reader announcement on picking up an item to reorder a list; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
+  },
   "0AZnHGMEYf": {
     "source": "Sunday",
     "translation": "[Şŭŭƞḓȧȧẏ]",
@@ -167,10 +172,6 @@
   "1eJ3yKy9wd": {
     "source": "Install a Third-Party Widget",
     "translation": "[Īƞşŧȧȧŀŀ ȧȧ Ŧħīřḓ-Ƥȧȧřŧẏ Ẇīḓɠḗḗŧ]"
-  },
-  "1r9uaKTER1": {
-    "source": "Clone {scene}",
-    "translation": "[Ƈŀǿǿƞḗḗ {scene}]"
   },
   "1z9Wn8gnFk": {
     "source": "Download Support Archive",
@@ -379,6 +380,11 @@
     "translation": "[Şẏşŧḗḗḿ Ŧīḿḗḗẑǿǿƞḗḗ]",
     "description": "Option of an optional timezone field in the widget settings dialog: follow the timezone set for the whole device"
   },
+  "6i1PotiAdw": {
+    "source": "Remove Password",
+    "translation": "[Řḗḗḿǿǿṽḗḗ Ƥȧȧşşẇǿǿřḓ]",
+    "description": "Title of the dialog that removes the device password"
+  },
   "6pFt8xDblI": {
     "source": "Timezone changed",
     "translation": "[Ŧīḿḗḗẑǿǿƞḗḗ ƈħȧȧƞɠḗḗḓ]"
@@ -429,10 +435,6 @@
     "translation": "[Ǿƞ, {duration}, {limit}]",
     "description": "An alarm's snooze setting while snoozing is turned on, in the alarms table and the delete confirmation; duration is a snooze duration such as 5 minutes, limit a snooze limit such as 3 snoozes or Forever"
   },
-  "8GCvb689bL": {
-    "source": "Delete {scene}",
-    "translation": "[Ḓḗḗŀḗḗŧḗḗ {scene}]"
-  },
   "8GOiJst7oC": {
     "source": "Combined Scene",
     "translation": "[Ƈǿǿḿƀīƞḗḗḓ Şƈḗḗƞḗḗ]"
@@ -467,6 +469,11 @@
     "source": "Media",
     "translation": "[Ḿḗḗḓīȧȧ]",
     "description": "Widget category, a filter button and section heading in the add-widget picker: pictures, photos and media playback"
+  },
+  "968wzRjVou": {
+    "source": "{widget} could not go there and is back in place.",
+    "translation": "[{widget} ƈǿǿŭŭŀḓ ƞǿǿŧ ɠǿǿ ŧħḗḗřḗḗ ȧȧƞḓ īş ƀȧȧƈķ īƞ ƥŀȧȧƈḗḗ.]",
+    "description": "Screen-reader announcement on dropping a widget where it cannot go: an occupied slot, one it does not fit, or outside the grid"
   },
   "96E5NhacPF": {
     "source": "— None —",
@@ -531,6 +538,11 @@
     "source": "Widget Package Installed",
     "translation": "[Ẇīḓɠḗḗŧ Ƥȧȧƈķȧȧɠḗḗ Īƞşŧȧȧŀŀḗḗḓ]"
   },
+  "ALfaVZf4fD": {
+    "source": "Edit {scene}",
+    "translation": "[Ḗḓīŧ {scene}]",
+    "description": "Display page, a scene row's Edit button for screen readers; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none"
+  },
   "AOpaouJV7E": {
     "source": "WPA2",
     "translation": "[ẆƤȦ2]"
@@ -542,10 +554,6 @@
   "AmRwcWcZAS": {
     "source": "Allowed destinations (optional)",
     "translation": "[Ȧŀŀǿǿẇḗḗḓ ḓḗḗşŧīƞȧȧŧīǿǿƞş (ǿǿƥŧīǿǿƞȧȧŀ)]"
-  },
-  "AniU1R459l": {
-    "source": "Upgrade the System",
-    "translation": "[Ŭƥɠřȧȧḓḗḗ ŧħḗḗ Şẏşŧḗḗḿ]"
   },
   "AxkJv1TcEW": {
     "source": "Failed to upgrade the system!",
@@ -564,10 +572,6 @@
   "BOXNKj1bEj": {
     "source": "Mining Pool",
     "translation": "[Ḿīƞīƞɠ Ƥǿǿǿǿŀ]"
-  },
-  "BRdveaWxa+": {
-    "source": "{item} is outside the list.",
-    "translation": "[{item} īş ǿǿŭŭŧşīḓḗḗ ŧħḗḗ ŀīşŧ.]"
   },
   "BeT3j933EU": {
     "source": "WPA3",
@@ -635,6 +639,11 @@
     "source": "WPA2 / WPA3",
     "translation": "[ẆƤȦ2 / ẆƤȦ3]"
   },
+  "Cvq5fZ8sWI": {
+    "source": "{item} dropped at position {position} of {count}.",
+    "translation": "[{item} ḓřǿǿƥƥḗḗḓ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]",
+    "description": "Screen-reader announcement on dropping an item dragged to reorder a list; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
+  },
   "DBlQxoolzd": {
     "source": "Forever",
     "translation": "[Ƒǿǿřḗḗṽḗḗř]",
@@ -668,6 +677,11 @@
   "DY1jOLKpiw": {
     "source": "New firmware version available",
     "translation": "[Ƞḗḗẇ ƒīřḿẇȧȧřḗḗ ṽḗḗřşīǿǿƞ ȧȧṽȧȧīŀȧȧƀŀḗḗ]"
+  },
+  "DsYt3pRRk7": {
+    "source": "Reboot Device",
+    "translation": "[Řḗḗƀǿǿǿǿŧ Ḓḗḗṽīƈḗḗ]",
+    "description": "Title of the dialog asking to reboot the device"
   },
   "DuOxNPp/me": {
     "source": "{count, plural, one {{count} package update available} other {{count} package updates available}}",
@@ -740,10 +754,6 @@
     "translation": "[Şŧǿǿƥ ŧħḗḗ şǿǿŭŭƞḓ]",
     "description": "Screen-reader name of the button previewing an alarm sound, while the sound plays"
   },
-  "Fg65lXT4B2": {
-    "source": "Move cancelled, {item} is back at position {position} of {count}.",
-    "translation": "[Ḿǿǿṽḗḗ ƈȧȧƞƈḗḗŀŀḗḗḓ, {item} īş ƀȧȧƈķ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
-  },
   "FisvEjN5Ld": {
     "source": "Account",
     "translation": "[Ȧƈƈǿǿŭŭƞŧ]",
@@ -775,6 +785,11 @@
   "GbD/jtYw9J": {
     "source": "Reset to Defaults",
     "translation": "[Řḗḗşḗḗŧ ŧǿǿ Ḓḗḗƒȧȧŭŭŀŧş]"
+  },
+  "GcAlEpvqjG": {
+    "source": "Clone {scene}",
+    "translation": "[Ƈŀǿǿƞḗḗ {scene}]",
+    "description": "Display page, a scene row's duplicate button, its tooltip; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none"
   },
   "GdpfD84R4f": {
     "source": "None",
@@ -828,10 +843,6 @@
     "source": "Upgrade",
     "translation": "[Ŭƥɠřȧȧḓḗḗ]",
     "description": "Confirm button of the dialog starting an upgrade that only restarts the app"
-  },
-  "HRnS4bKmua": {
-    "source": "Reload {scene}",
-    "translation": "[Řḗḗŀǿǿȧȧḓ {scene}]"
   },
   "HVe69RMKpZ": {
     "source": "The device did not answer in time. The install may still finish; check the widget list in a moment.",
@@ -965,11 +976,6 @@
     "source": "Please follow up instructions on the device screen to continue.",
     "translation": "[Ƥŀḗḗȧȧşḗḗ ƒǿǿŀŀǿǿẇ ŭŭƥ īƞşŧřŭŭƈŧīǿǿƞş ǿǿƞ ŧħḗḗ ḓḗḗṽīƈḗḗ şƈřḗḗḗḗƞ ŧǿǿ ƈǿǿƞŧīƞŭŭḗḗ.]"
   },
-  "Ko0DWMeQuP": {
-    "source": "Add New Account",
-    "translation": "[Ȧḓḓ Ƞḗḗẇ Ȧƈƈǿǿŭŭƞŧ]",
-    "description": "Button on the connected accounts page, and the title and submit button of the dialog that adds an account"
-  },
   "KqAL/eLWqS": {
     "source": "Settings",
     "translation": "[Şḗḗŧŧīƞɠş]",
@@ -1072,11 +1078,6 @@
   "NOryR7jM7l": {
     "source": "Alarm has been successfully toggled.",
     "translation": "[Ȧŀȧȧřḿ ħȧȧş ƀḗḗḗḗƞ şŭŭƈƈḗḗşşƒŭŭŀŀẏ ŧǿǿɠɠŀḗḗḓ.]"
-  },
-  "NqihMEPE7t": {
-    "source": "{widget} could not go there and is back in place.",
-    "translation": "[{widget} ƈǿǿŭŭŀḓ ƞǿǿŧ ɠǿǿ ŧħḗḗřḗḗ ȧȧƞḓ īş ƀȧȧƈķ īƞ ƥŀȧȧƈḗḗ.]",
-    "description": "Screen-reader announcement on dropping a widget where it does not fit"
   },
   "Ntl/klCbsN": {
     "source": "{name} (optional)",
@@ -1372,6 +1373,11 @@
     "translation": "[Ŭŧīŀīŧẏ]",
     "description": "Widget category, a filter button and section heading in the add-widget picker: practical tools, such as smart-home controls"
   },
+  "VVcU7RvvfD": {
+    "source": "Full Screen",
+    "translation": "[Ƒŭŭŀŀ Şƈřḗḗḗḗƞ]",
+    "description": "Add New menu on the Display page: adds a full-screen scene, one widget on the whole screen; beside Combined Scene where the device offers it"
+  },
   "VgRqDfT2QO": {
     "source": "Copied!",
     "translation": "[Ƈǿǿƥīḗḗḓ!]",
@@ -1385,6 +1391,11 @@
     "source": "Thursday",
     "translation": "[Ŧħŭŭřşḓȧȧẏ]",
     "description": "Day of the week, in full: an option of the first-day-of-the-week setting"
+  },
+  "Vz1RwmURxm": {
+    "source": "{item} dropped outside the list, back at position {position} of {count}.",
+    "translation": "[{item} ḓřǿǿƥƥḗḗḓ ǿǿŭŭŧşīḓḗḗ ŧħḗḗ ŀīşŧ, ƀȧȧƈķ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]",
+    "description": "Screen-reader announcement on dropping an item dragged to reorder a list outside it, which puts it back; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
   },
   "W66n8e/vb1": {
     "source": "The device is restarting…",
@@ -1437,6 +1448,21 @@
     "translation": "[Şḗḗŀḗḗƈŧ Ẇī-Ƒī]",
     "description": "Title of the setup step listing the Wi-Fi networks around the device"
   },
+  "Woh21b+vdh": {
+    "source": "Change Password",
+    "translation": "[Ƈħȧȧƞɠḗḗ Ƥȧȧşşẇǿǿřḓ]",
+    "description": "Title of the dialog that changes the device password"
+  },
+  "WsfwJT4zpO": {
+    "source": "Move {scene}",
+    "translation": "[Ḿǿǿṽḗḗ {scene}]",
+    "description": "Display page, a scene row's drag handle for screen readers; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none"
+  },
+  "XBccdt5trq": {
+    "source": "Create Password",
+    "translation": "[Ƈřḗḗȧȧŧḗḗ Ƥȧȧşşẇǿǿřḓ]",
+    "description": "Title of the dialog that creates a device password"
+  },
   "XGOpYiYCX+": {
     "source": "Failed to load initial values!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ īƞīŧīȧȧŀ ṽȧȧŀŭŭḗḗş!]"
@@ -1477,13 +1503,19 @@
     "translation": "[Ƈħǿǿǿǿşḗḗ ȧȧ ƒḗḗẇ ƀȧȧşīƈ şḗḗŧŧīƞɠş ŧǿǿ ɠḗḗŧ ẏǿǿŭŭř ḓḗḗṽīƈḗḗ řḗḗȧȧḓẏ.]",
     "description": "Introduction under the title of the setup page where the device's basic settings are chosen"
   },
+  "Y5U3t6WP6G": {
+    "source": "Reload {scene}",
+    "translation": "[Řḗḗŀǿǿȧȧḓ {scene}]",
+    "description": "Display page, a scene row's reload button, its tooltip; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none"
+  },
   "YEeUZJzlqw": {
     "source": "Failed to install the widget package!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ īƞşŧȧȧŀŀ ŧħḗḗ ẇīḓɠḗḗŧ ƥȧȧƈķȧȧɠḗḗ!]"
   },
-  "YKWofizr24": {
-    "source": "Picked up {item}, position {position} of {count}.",
-    "translation": "[Ƥīƈķḗḗḓ ŭŭƥ {item}, ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
+  "YInTv1CLuS": {
+    "source": "Delete {scene}",
+    "translation": "[Ḓḗḗŀḗḗŧḗḗ {scene}]",
+    "description": "Display page, a scene row's delete button, its tooltip; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none"
   },
   "YbfzLCuVxg": {
     "source": "Warning",
@@ -1540,10 +1572,6 @@
     "source": "Time Format",
     "translation": "[Ŧīḿḗḗ Ƒǿǿřḿȧȧŧ]"
   },
-  "aY+gjepQSQ": {
-    "source": "Times alarm can be snoozed before dismissal",
-    "translation": "[Ŧīḿḗḗş ȧȧŀȧȧřḿ ƈȧȧƞ ƀḗḗ şƞǿǿǿǿẑḗḗḓ ƀḗḗƒǿǿřḗḗ ḓīşḿīşşȧȧŀ]"
-  },
   "aYeJ0vJsCu": {
     "source": "Building",
     "translation": "[Ɓŭŭīŀḓīƞɠ]",
@@ -1594,10 +1622,6 @@
     "source": "Failed to load the network configuration!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŀǿǿȧȧḓ ŧħḗḗ ƞḗḗŧẇǿǿřķ ƈǿǿƞƒīɠŭŭřȧȧŧīǿǿƞ!]",
     "description": "Network page error when its settings cannot be read, such as with the device unreachable"
-  },
-  "bRjypXFEXV": {
-    "source": "Full Screen",
-    "translation": "[Ƒŭŭŀŀ Şƈřḗḗḗḗƞ]"
   },
   "bWjdfaXOzU": {
     "source": "URL",
@@ -1738,6 +1762,11 @@
     "source": "No widget uses this account. You can safely delete {name} now.",
     "translation": "[Ƞǿǿ ẇīḓɠḗḗŧ ŭŭşḗḗş ŧħīş ȧȧƈƈǿǿŭŭƞŧ. Ẏǿǿŭŭ ƈȧȧƞ şȧȧƒḗḗŀẏ ḓḗḗŀḗḗŧḗḗ {name} ƞǿǿẇ.]"
   },
+  "e7lIXSP4kx": {
+    "source": "Move cancelled, {item} is back at position {position} of {count}.",
+    "translation": "[Ḿǿǿṽḗḗ ƈȧȧƞƈḗḗŀŀḗḗḓ, {item} īş ƀȧȧƈķ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]",
+    "description": "Screen-reader announcement on cancelling the move of an item dragged to reorder a list; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
+  },
   "e9e1PcPTbC": {
     "source": "3 snoozes",
     "translation": "[3 şƞǿǿǿǿẑḗḗş]",
@@ -1851,6 +1880,11 @@
     "source": "Sound volume saved",
     "translation": "[Şǿǿŭŭƞḓ ṽǿǿŀŭŭḿḗḗ şȧȧṽḗḗḓ]"
   },
+  "fupgRRqx9E": {
+    "source": "Times alarm can be snoozed before dismissal",
+    "translation": "[Ŧīḿḗḗş ȧȧŀȧȧřḿ ƈȧȧƞ ƀḗḗ şƞǿǿǿǿẑḗḗḓ ƀḗḗƒǿǿřḗḗ ḓīşḿīşşȧȧŀ]",
+    "description": "Help under the alarm form's Snooze Limit field; after the last snooze it can no longer be snoozed, only stopped, and stops by itself after 10 minutes"
+  },
   "g1WnkhGz7l": {
     "source": "Do you really want to reset the device to factory settings?",
     "translation": "[Ḓǿǿ ẏǿǿŭŭ řḗḗȧȧŀŀẏ ẇȧȧƞŧ ŧǿǿ řḗḗşḗḗŧ ŧħḗḗ ḓḗḗṽīƈḗḗ ŧǿǿ ƒȧȧƈŧǿǿřẏ şḗḗŧŧīƞɠş?]"
@@ -1915,6 +1949,11 @@
   "hNjc6nt/8q": {
     "source": "Scene deleted!",
     "translation": "[Şƈḗḗƞḗḗ ḓḗḗŀḗḗŧḗḗḓ!]"
+  },
+  "hVACMGjXYP": {
+    "source": "Add New Account",
+    "translation": "[Ȧḓḓ Ƞḗḗẇ Ȧƈƈǿǿŭŭƞŧ]",
+    "description": "Title of the dialog that adds an account"
   },
   "hXaVrxcpeH": {
     "source": "The picture could not be uploaded. Try again.",
@@ -1988,6 +2027,11 @@
     "source": "Enter your current password and a new password to update your credentials.",
     "translation": "[Ḗƞŧḗḗř ẏǿǿŭŭř ƈŭŭřřḗḗƞŧ ƥȧȧşşẇǿǿřḓ ȧȧƞḓ ȧȧ ƞḗḗẇ ƥȧȧşşẇǿǿřḓ ŧǿǿ ŭŭƥḓȧȧŧḗḗ ẏǿǿŭŭř ƈřḗḗḓḗḗƞŧīȧȧŀş.]"
   },
+  "jKzoWig8cO": {
+    "source": "{item} moved to position {position} of {count}.",
+    "translation": "[{item} ḿǿǿṽḗḗḓ ŧǿǿ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]",
+    "description": "Screen-reader announcement as an item dragged to reorder a list passes another position; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
+  },
   "jSiPp/ZPIO": {
     "source": "10 minutes",
     "translation": "[10 ḿīƞŭŭŧḗḗş]",
@@ -2022,6 +2066,11 @@
     "translation": "[Ŀȧȧƞɠŭŭȧȧɠḗḗ ƞǿǿ ŀǿǿƞɠḗḗř ȧȧṽȧȧīŀȧȧƀŀḗḗ]",
     "description": "Placeholder in a closed language dropdown, beside a warning icon, once the device no longer offers the language it is set to, such as after its language pack was removed. In the setup header only the icon shows, and the text is read out by screen readers and shown as a tooltip"
   },
+  "jwcomO13pF": {
+    "source": "{item} is outside the list.",
+    "translation": "[{item} īş ǿǿŭŭŧşīḓḗḗ ŧħḗḗ ŀīşŧ.]",
+    "description": "Screen-reader announcement as an item dragged to reorder a list leaves it; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
+  },
   "k0/uvWEOGb": {
     "source": "Boot sound enabled",
     "translation": "[Ɓǿǿǿǿŧ şǿǿŭŭƞḓ ḗḗƞȧȧƀŀḗḗḓ]"
@@ -2029,6 +2078,11 @@
   "k4qGTkAl2p": {
     "source": "Toggle changelog for {name}",
     "translation": "[Ŧǿǿɠɠŀḗḗ ƈħȧȧƞɠḗḗŀǿǿɠ ƒǿǿř {name}]"
+  },
+  "kLuGMovlYB": {
+    "source": "Add New Account",
+    "translation": "[Ȧḓḓ Ƞḗḗẇ Ȧƈƈǿǿŭŭƞŧ]",
+    "description": "Button on the connected accounts page, and the submit button of the dialog that adds an account"
   },
   "kaGZGE+DfW": {
     "source": "Open",
@@ -2099,10 +2153,6 @@
   "m7XV0a2lmd": {
     "source": "Failed to delete scene!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ḓḗḗŀḗḗŧḗḗ şƈḗḗƞḗḗ!]"
-  },
-  "mAkYaQQoNL": {
-    "source": "{item} moved to position {position} of {count}.",
-    "translation": "[{item} ḿǿǿṽḗḗḓ ŧǿǿ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
   },
   "mCj2N2O3gK": {
     "source": "Uploading {field}",
@@ -2189,14 +2239,15 @@
     "translation": "[Ḿŭŭşŧ ƀḗḗ ȧȧ ẇħǿǿŀḗḗ ƞŭŭḿƀḗḗř]",
     "description": "Error under a whole-number widget setting holding a fraction"
   },
-  "nnTDy2H+X0": {
-    "source": "Move {scene}",
-    "translation": "[Ḿǿǿṽḗḗ {scene}]"
-  },
   "nr0MsBOg3E": {
     "source": "Tue",
     "translation": "[Ŧŭŭḗḗ]",
     "description": "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days"
+  },
+  "nyHlfQNjbH": {
+    "source": "Upgrade the System",
+    "translation": "[Ŭƥɠřȧȧḓḗḗ ŧħḗḗ Şẏşŧḗḗḿ]",
+    "description": "Settings page, the heading of the section over Automatic Updates and the system upgrade box; a heading, not a button"
   },
   "o4UE9ZNe3H": {
     "source": "System Actions",
@@ -2438,10 +2489,6 @@
     "translation": "[Ƈǿǿƞƒīřḿ Ƈħȧȧƞɠḗḗş]",
     "description": "Alarm dialog button that saves the changes to an existing alarm"
   },
-  "tW6rkQ3J7V": {
-    "source": "{item} dropped at position {position} of {count}.",
-    "translation": "[{item} ḓřǿǿƥƥḗḗḓ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
-  },
   "tXOm5unmvT": {
     "source": "Delete Alarm",
     "translation": "[Ḓḗḗŀḗḗŧḗḗ Ȧŀȧȧřḿ]",
@@ -2497,10 +2544,6 @@
     "translation": "[Şḗḗƈŭŭřīŧẏ]",
     "description": "Tab of the settings page holding the device password"
   },
-  "v+ng25gutv": {
-    "source": "{item} dropped outside the list, back at position {position} of {count}.",
-    "translation": "[{item} ḓřǿǿƥƥḗḗḓ ǿǿŭŭŧşīḓḗḗ ŧħḗḗ ŀīşŧ, ƀȧȧƈķ ȧȧŧ ƥǿǿşīŧīǿǿƞ {position} ǿǿƒ {count}.]"
-  },
   "v0XvwhisFk": {
     "source": "Failed to turn the scene on or off!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ŧŭŭřƞ ŧħḗḗ şƈḗḗƞḗḗ ǿǿƞ ǿǿř ǿǿƒƒ!]"
@@ -2508,10 +2551,6 @@
   "v27vrZkq1S": {
     "source": "Night Mode Time Interval",
     "translation": "[Ƞīɠħŧ Ḿǿǿḓḗḗ Ŧīḿḗḗ Īƞŧḗḗřṽȧȧŀ]"
-  },
-  "v5J239jcRm": {
-    "source": "Edit {scene}",
-    "translation": "[Ḗḓīŧ {scene}]"
   },
   "v6p25nJZne": {
     "source": "Night mode: the first scene stays on screen, as scenes do not cycle at night.",

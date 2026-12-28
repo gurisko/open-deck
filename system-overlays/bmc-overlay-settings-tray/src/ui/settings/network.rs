@@ -191,7 +191,7 @@ impl NetworkPage<'_> {
             ReconfigureHint::SetupRunning => format_message!(
                 intl,
                 default_message: "Setup is on: close Settings to continue",
-                description: "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup already runs on the device's own screen, behind Settings",
+                description: "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup, the first setup or a reconfiguration, already runs on the device's own screen, behind Settings",
             ),
             ReconfigureHint::Unavailable => format_message!(
                 intl,

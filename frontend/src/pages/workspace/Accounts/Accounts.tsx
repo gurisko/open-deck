@@ -113,7 +113,11 @@ class View extends Component<Props, State> {
             add: formatMessage({
                 defaultMessage: 'Add New Account',
                 description:
-                    'Button on the connected accounts page, and the title and submit button of the dialog that adds an account',
+                    'Button on the connected accounts page, and the submit button of the dialog that adds an account',
+            }),
+            addTitle: formatMessage({
+                defaultMessage: 'Add New Account',
+                description: 'Title of the dialog that adds an account',
             }),
             edit: formatMessage({ defaultMessage: 'Edit Account' }),
             cancel: formatMessage({
@@ -429,7 +433,7 @@ class View extends Component<Props, State> {
                 id={$('account-modal')}
                 open
                 size="sm"
-                modalHeading={isEdit ? txt.edit : txt.add}
+                modalHeading={isEdit ? txt.edit : txt.addTitle}
                 selectorPrimaryFocus="input[type='radio'],input[type='text']"
                 onRequestSubmit={this.#submit}
                 primaryButtonText={isEdit ? txt.save : txt.add}

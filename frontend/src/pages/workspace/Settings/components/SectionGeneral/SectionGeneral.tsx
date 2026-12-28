@@ -160,7 +160,10 @@ class View extends Component<Props> {
 
         const response: boolean = await confirm({
             danger: true,
-            title: intl.formatMessage({ defaultMessage: 'Reboot Device' }),
+            title: intl.formatMessage({
+                defaultMessage: 'Reboot Device',
+                description: 'Title of the dialog asking to reboot the device',
+            }),
             message: intl.formatMessage({ defaultMessage: 'Do you really want to reboot the device?' }),
             confirmLabel: intl.formatMessage({
                 defaultMessage: 'Reboot',

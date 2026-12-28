@@ -295,6 +295,8 @@ class View extends Component<Props, State> {
                             label={formatMessage({ defaultMessage: 'Select snooze limit…' })}
                             helperText={formatMessage({
                                 defaultMessage: 'Times alarm can be snoozed before dismissal',
+                                description:
+                                    "Help under the alarm form's Snooze Limit field; after the last snooze it can no longer be snoozed, only stopped, and stops by itself after 10 minutes",
                             })}
                             items={pb.alarmSnoozeLimitOptions}
                             selectedItem={snoozeLimit.value ?? undefined}

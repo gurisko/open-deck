@@ -118,7 +118,14 @@ class View extends Component<Props> {
                 className={cn(css.dragHandle, dndDragHandleProps?.className)}
                 children={
                     <IconDraggable
-                        aria-label={intl.formatMessage({ defaultMessage: 'Move {scene}' }, { scene: name })}
+                        aria-label={intl.formatMessage(
+                            {
+                                defaultMessage: 'Move {scene}',
+                                description:
+                                    "Display page, a scene row's drag handle for screen readers; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none",
+                            },
+                            { scene: name },
+                        )}
                     />
                 }
             />
@@ -200,7 +207,14 @@ class View extends Component<Props> {
                         disabled={locked}
                         icon={IconRestart}
                         tooltipPosition="bottom"
-                        title={formatMessage({ defaultMessage: 'Reload {scene}' }, { scene: name })}
+                        title={formatMessage(
+                            {
+                                defaultMessage: 'Reload {scene}',
+                                description:
+                                    "Display page, a scene row's reload button, its tooltip; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none",
+                            },
+                            { scene: name },
+                        )}
                         onClick={this.#reload}
                     />
                 )}
@@ -212,7 +226,14 @@ class View extends Component<Props> {
                     disabled={locked}
                     icon={IconClone}
                     tooltipPosition="bottom"
-                    title={formatMessage({ defaultMessage: 'Clone {scene}' }, { scene: name })}
+                    title={formatMessage(
+                        {
+                            defaultMessage: 'Clone {scene}',
+                            description:
+                                "Display page, a scene row's duplicate button, its tooltip; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none",
+                        },
+                        { scene: name },
+                    )}
                     onClick={this.#clone}
                 />
                 <Button
@@ -223,7 +244,14 @@ class View extends Component<Props> {
                     disabled={locked}
                     icon={IconDelete}
                     tooltipPosition="bottom"
-                    title={formatMessage({ defaultMessage: 'Delete {scene}' }, { scene: name })}
+                    title={formatMessage(
+                        {
+                            defaultMessage: 'Delete {scene}',
+                            description:
+                                "Display page, a scene row's delete button, its tooltip; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none",
+                        },
+                        { scene: name },
+                    )}
                     onClick={this.#delete}
                 />
                 <Button
@@ -232,7 +260,14 @@ class View extends Component<Props> {
                     kind="primary"
                     disabled={locked}
                     tooltipPosition="bottom"
-                    aria-label={formatMessage({ defaultMessage: 'Edit {scene}' }, { scene: name })}
+                    aria-label={formatMessage(
+                        {
+                            defaultMessage: 'Edit {scene}',
+                            description:
+                                "Display page, a scene row's Edit button for screen readers; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none",
+                        },
+                        { scene: name },
+                    )}
                     children={formatMessage({
                         defaultMessage: 'Edit',
                         description: 'Button in a list row that opens its item for editing',

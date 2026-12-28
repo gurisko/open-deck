@@ -39,6 +39,11 @@
     "translation": "Cena BTC",
     "description": "Miner Info widgets, the label of the price of one bitcoin; about 130 pixels wide at most"
   },
+  "Foh/KyL02x": {
+    "source": "Fees (144 Blocks)",
+    "translation": "Popl. (144 bloků)",
+    "description": "Miner Info widgets, the label above the share of the block reward that transaction fees made over the last 144 blocks, a count of blocks, not a time span; about 130 pixels wide at most"
+  },
   "FpWp6u7dCG": {
     "source": "Miner Uptime",
     "translation": "Doba provozu",
@@ -158,11 +163,6 @@
     "source": "1 min",
     "translation": "1 min",
     "description": "Miner Info widgets, small text under the label “Hashrate” on a round screen: the hashrate is the average of the last minute"
-  },
-  "iKsaeXf2RO": {
-    "source": "Fees (144 Blocks)",
-    "translation": "Poplatky (24 h)",
-    "description": "Miner Info widgets, the label above the share of the block reward that transaction fees made over the last 144 blocks, a day's worth; about 130 pixels wide at most"
   },
   "irkS4wSwTn": {
     "source": "Current Hashrate",

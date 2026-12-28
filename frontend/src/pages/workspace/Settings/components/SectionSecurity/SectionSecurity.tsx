@@ -277,6 +277,7 @@ class View extends Component<Props, State> {
         const txt = this.#txt;
         let isDanger: boolean = false;
         let submitFn: undefined | Fn;
+        let title: string = '';
         let submitText: string = '';
         let globalErrors: Maybe<string[]>;
         let hasErrors: boolean = false;
@@ -285,6 +286,10 @@ class View extends Component<Props, State> {
         switch (openDialog) {
             case PasswordDialogKind.change:
                 submitFn = this.#passChangeSubmit;
+                title = formatMessage({
+                    defaultMessage: 'Change Password',
+                    description: 'Title of the dialog that changes the device password',
+                });
                 submitText = formatMessage({ defaultMessage: 'Change Password' });
                 globalErrors = passChange.errors?.global;
                 hasErrors = pb.hasFormErrors(passChange.errors);
@@ -321,6 +326,10 @@ class View extends Component<Props, State> {
 
             case PasswordDialogKind.create:
                 submitFn = this.#passCreateSubmit;
+                title = formatMessage({
+                    defaultMessage: 'Create Password',
+                    description: 'Title of the dialog that creates a device password',
+                });
                 submitText = formatMessage({ defaultMessage: 'Create Password' });
                 globalErrors = passCreate.errors?.global;
                 hasErrors = pb.hasFormErrors(passCreate.errors);
@@ -345,6 +354,10 @@ class View extends Component<Props, State> {
             case PasswordDialogKind.remove:
                 isDanger = true;
                 submitFn = this.#passRemoveSubmit;
+                title = formatMessage({
+                    defaultMessage: 'Remove Password',
+                    description: 'Title of the dialog that removes the device password',
+                });
                 submitText = formatMessage({ defaultMessage: 'Remove Password' });
                 globalErrors = passRemove.errors?.global;
                 hasErrors = pb.hasFormErrors(passRemove.errors);
@@ -377,7 +390,7 @@ class View extends Component<Props, State> {
                 size="md"
                 open={openDialog != null}
                 danger={isDanger}
-                modalHeading={submitText}
+                modalHeading={title}
                 // Submit
                 onRequestSubmit={submitFn}
                 primaryButtonText={submitText}

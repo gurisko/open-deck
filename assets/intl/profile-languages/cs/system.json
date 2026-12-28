@@ -144,6 +144,11 @@
     "translation": "Neplatný zvuk!",
     "description": "Error when playing a sound the device does not have"
   },
+  "1fYUEobjbp": {
+    "source": "Setup is on: close Settings to continue",
+    "translation": "Probíhá nastavování Wi-Fi: zavřete Nastavení a pokračujte",
+    "description": "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup, the first setup or a reconfiguration, already runs on the device's own screen, behind Settings"
+  },
   "1whICLmRUk": {
     "source": "Failed to apply the network settings!",
     "translation": "Nepodařilo se použít nastavení sítě!",
@@ -228,6 +233,11 @@
     "source": "Couldn't take the alarm off. Try again.",
     "translation": "Budík se nepodařilo vyřadit z plánu. Zkuste to znovu.",
     "description": "Asked before an alarm is deleted, in place of the question's explanation after deleting failed because the Deck could not stop the alarm from ringing"
+  },
+  "3ePiy3650Z": {
+    "source": "Line {line}: brackets can only open an IPv6 literal.",
+    "translation": "Řádek {line}: hranaté závorky patří jen kolem adresy IPv6 na začátku řádku.",
+    "description": "Error under an account's allowed hosts list on an entry holding a bracket that does not start with one, as foo[::1]; line is the entry's line number, a literal is an IPv6 address in brackets, as [::1]"
   },
   "3f9sYKx0sg": {
     "source": "This device does not support that transition effect.",
@@ -323,11 +333,6 @@
     "source": "Restarting…",
     "translation": "Restartování…",
     "description": "Asked before Settings restarts the Deck, the Restart button while the Deck goes down"
-  },
-  "6HtpeFGawJ": {
-    "source": "Wi-Fi setup is open on the screen",
-    "translation": "Změna Wi-Fi čeká na obrazovce",
-    "description": "Settings tray main page in Wi-Fi setup mode, under the SETUP badge: the setup waits on the device's own screen, behind Settings"
   },
   "6MAwmqzrHG": {
     "source": "Restart the device?",
@@ -778,6 +783,11 @@
     "source": "Widget package rejected: \"{path}\" is larger than the {size} limit.",
     "translation": "Balíček widgetu byl odmítnut: soubor „{path}“ přesahuje limit {size}.",
     "description": "Error when a file in an uploaded widget package is too big; path is its path in the package; size is the largest size allowed, a number with the unit symbol B for bytes, such as 4,096 B"
+  },
+  "JCr7Q2ibhY": {
+    "source": "Wi-Fi setup is open on the screen",
+    "translation": "Nastavování Wi-Fi čeká na obrazovce",
+    "description": "Settings tray main page in Wi-Fi setup mode, on the first setup as on a reconfiguration, under the SETUP badge: the setup waits on the device's own screen, behind Settings"
   },
   "JPfVIYKY5p": {
     "source": "Not available on this device",
@@ -1359,11 +1369,6 @@
     "translation": "Běží příliš mnoho widgetů. Limit je {max}.",
     "description": "Error when enabling more widgets than the device runs at once; max is a whole number"
   },
-  "YhMJTmrA8+": {
-    "source": "Line {line}: brackets can only open an IPv6 literal.",
-    "translation": "Řádek {line}: do hranatých závorek patří jen celá adresa IPv6.",
-    "description": "Error under an account's allowed hosts list; line is the entry's line number, a literal is an address written out in full"
-  },
   "YiRzWk65sa": {
     "source": "Widget not found!",
     "translation": "Widget nenalezen!",
@@ -1553,11 +1558,6 @@
     "source": "Widget package rejected: \"{path}\" is a symlink; the package may not contain symlinks.",
     "translation": "Balíček widgetu byl odmítnut: „{path}“ je symbolický odkaz; balíček nesmí obsahovat symbolické odkazy.",
     "description": "Error on an uploaded widget package with a symbolic link in it; path is its path in the package"
-  },
-  "ccL4Ft7EDs": {
-    "source": "Continue setup",
-    "translation": "Pokračovat ve změně Wi-Fi",
-    "description": "Settings tray main page in Wi-Fi setup mode, the button that closes Settings and goes back to the Wi-Fi setup screen"
   },
   "csfAr9c73Q": {
     "source": "Failed to get IP address!",
@@ -2384,11 +2384,6 @@
     "translation": "Nelze vyhledat aktualizace: aktualizaci balíčků nelze provést.",
     "description": "Error when checking for an upgrade and no package server offers some of the packages it needs"
   },
-  "xbmH97RPv1": {
-    "source": "Setup is on: close Settings to continue",
-    "translation": "Probíhá změna Wi-Fi: zavřete Nastavení a pokračujte",
-    "description": "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup already runs on the device's own screen, behind Settings"
-  },
   "xuufSH6v9I": {
     "source": "The setup then opens in its web browser",
     "translation": "Průvodce se pak otevře ve webovém prohlížeči",
@@ -2438,6 +2433,11 @@
     "source": "WPA / WPA2",
     "translation": "WPA / WPA2",
     "description": "Device-info Wi-Fi setup, a security type: WPA and WPA2 mixed; both are product names"
+  },
+  "z1AR2poqP8": {
+    "source": "Continue setup",
+    "translation": "Pokračovat v nastavování",
+    "description": "Settings tray main page in Wi-Fi setup mode, on the first setup as on a reconfiguration: the button that closes Settings and goes back to the Wi-Fi setup screen"
   },
   "zB4os7bt7q": {
     "source": "Initial Setup",

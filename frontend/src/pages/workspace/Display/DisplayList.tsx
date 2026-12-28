@@ -1306,7 +1306,11 @@ class View extends Component<Props, State> {
                 <MenuButton label={txt.addNew} kind="primary" id={$('add-scene')} disabled={this.#atCapacity}>
                     <MenuItem
                         id={$('add-fullscreen')}
-                        label={formatMessage({ defaultMessage: 'Full Screen' })}
+                        label={formatMessage({
+                            defaultMessage: 'Full Screen',
+                            description:
+                                'Add New menu on the Display page: adds a full-screen scene, one widget on the whole screen; beside Combined Scene where the device offers it',
+                        })}
                         className={css.addMenuButton}
                         onClick={this.#sceneAddChooseKind}
                     />

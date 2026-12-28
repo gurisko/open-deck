@@ -144,6 +144,11 @@
     "translation": "[Īƞṽȧȧŀīḓ şǿǿŭŭƞḓ!]",
     "description": "Error when playing a sound the device does not have"
   },
+  "1fYUEobjbp": {
+    "source": "Setup is on: close Settings to continue",
+    "translation": "[Şḗḗŧŭŭƥ īş ǿǿƞ: ƈŀǿǿşḗḗ Şḗḗŧŧīƞɠş ŧǿǿ ƈǿǿƞŧīƞŭŭḗḗ]",
+    "description": "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup, the first setup or a reconfiguration, already runs on the device's own screen, behind Settings"
+  },
   "1whICLmRUk": {
     "source": "Failed to apply the network settings!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ ȧȧƥƥŀẏ ŧħḗḗ ƞḗḗŧẇǿǿřķ şḗḗŧŧīƞɠş!]",
@@ -228,6 +233,11 @@
     "source": "Couldn't take the alarm off. Try again.",
     "translation": "[Ƈǿǿŭŭŀḓƞ'ŧ ŧȧȧķḗḗ ŧħḗḗ ȧȧŀȧȧřḿ ǿǿƒƒ. Ŧřẏ ȧȧɠȧȧīƞ.]",
     "description": "Asked before an alarm is deleted, in place of the question's explanation after deleting failed because the Deck could not stop the alarm from ringing"
+  },
+  "3ePiy3650Z": {
+    "source": "Line {line}: brackets can only open an IPv6 literal.",
+    "translation": "[Ŀīƞḗḗ {line}: ƀřȧȧƈķḗḗŧş ƈȧȧƞ ǿǿƞŀẏ ǿǿƥḗḗƞ ȧȧƞ ĪƤṽ6 ŀīŧḗḗřȧȧŀ.]",
+    "description": "Error under an account's allowed hosts list on an entry holding a bracket that does not start with one, as foo[::1]; line is the entry's line number, a literal is an IPv6 address in brackets, as [::1]"
   },
   "3f9sYKx0sg": {
     "source": "This device does not support that transition effect.",
@@ -323,11 +333,6 @@
     "source": "Restarting…",
     "translation": "[Řḗḗşŧȧȧřŧīƞɠ…]",
     "description": "Asked before Settings restarts the Deck, the Restart button while the Deck goes down"
-  },
-  "6HtpeFGawJ": {
-    "source": "Wi-Fi setup is open on the screen",
-    "translation": "[Ẇī-Ƒī şḗḗŧŭŭƥ īş ǿǿƥḗḗƞ ǿǿƞ ŧħḗḗ şƈřḗḗḗḗƞ]",
-    "description": "Settings tray main page in Wi-Fi setup mode, under the SETUP badge: the setup waits on the device's own screen, behind Settings"
   },
   "6MAwmqzrHG": {
     "source": "Restart the device?",
@@ -778,6 +783,11 @@
     "source": "Widget package rejected: \"{path}\" is larger than the {size} limit.",
     "translation": "[Ẇīḓɠḗḗŧ ƥȧȧƈķȧȧɠḗḗ řḗḗĵḗḗƈŧḗḗḓ: \"{path}\" īş ŀȧȧřɠḗḗř ŧħȧȧƞ ŧħḗḗ {size} ŀīḿīŧ.]",
     "description": "Error when a file in an uploaded widget package is too big; path is its path in the package; size is the largest size allowed, a number with the unit symbol B for bytes, such as 4,096 B"
+  },
+  "JCr7Q2ibhY": {
+    "source": "Wi-Fi setup is open on the screen",
+    "translation": "[Ẇī-Ƒī şḗḗŧŭŭƥ īş ǿǿƥḗḗƞ ǿǿƞ ŧħḗḗ şƈřḗḗḗḗƞ]",
+    "description": "Settings tray main page in Wi-Fi setup mode, on the first setup as on a reconfiguration, under the SETUP badge: the setup waits on the device's own screen, behind Settings"
   },
   "JPfVIYKY5p": {
     "source": "Not available on this device",
@@ -1359,11 +1369,6 @@
     "translation": "[Ŧǿǿǿǿ ḿȧȧƞẏ ẇīḓɠḗḗŧş ȧȧřḗḗ řŭŭƞƞīƞɠ. Ŧħḗḗ ŀīḿīŧ īş {max}.]",
     "description": "Error when enabling more widgets than the device runs at once; max is a whole number"
   },
-  "YhMJTmrA8+": {
-    "source": "Line {line}: brackets can only open an IPv6 literal.",
-    "translation": "[Ŀīƞḗḗ {line}: ƀřȧȧƈķḗḗŧş ƈȧȧƞ ǿǿƞŀẏ ǿǿƥḗḗƞ ȧȧƞ ĪƤṽ6 ŀīŧḗḗřȧȧŀ.]",
-    "description": "Error under an account's allowed hosts list; line is the entry's line number, a literal is an address written out in full"
-  },
   "YiRzWk65sa": {
     "source": "Widget not found!",
     "translation": "[Ẇīḓɠḗḗŧ ƞǿǿŧ ƒǿǿŭŭƞḓ!]",
@@ -1553,11 +1558,6 @@
     "source": "Widget package rejected: \"{path}\" is a symlink; the package may not contain symlinks.",
     "translation": "[Ẇīḓɠḗḗŧ ƥȧȧƈķȧȧɠḗḗ řḗḗĵḗḗƈŧḗḗḓ: \"{path}\" īş ȧȧ şẏḿŀīƞķ; ŧħḗḗ ƥȧȧƈķȧȧɠḗḗ ḿȧȧẏ ƞǿǿŧ ƈǿǿƞŧȧȧīƞ şẏḿŀīƞķş.]",
     "description": "Error on an uploaded widget package with a symbolic link in it; path is its path in the package"
-  },
-  "ccL4Ft7EDs": {
-    "source": "Continue setup",
-    "translation": "[Ƈǿǿƞŧīƞŭŭḗḗ şḗḗŧŭŭƥ]",
-    "description": "Settings tray main page in Wi-Fi setup mode, the button that closes Settings and goes back to the Wi-Fi setup screen"
   },
   "csfAr9c73Q": {
     "source": "Failed to get IP address!",
@@ -2384,11 +2384,6 @@
     "translation": "[Ƈȧȧƞƞǿǿŧ ƈħḗḗƈķ ƒǿǿř ŭŭƥɠřȧȧḓḗḗ: ƥȧȧƈķȧȧɠḗḗ ŭŭƥɠřȧȧḓḗḗ ƈȧȧƞƞǿǿŧ ƀḗḗ řḗḗȧȧŀīẑḗḗḓ.]",
     "description": "Error when checking for an upgrade and no package server offers some of the packages it needs"
   },
-  "xbmH97RPv1": {
-    "source": "Setup is on: close Settings to continue",
-    "translation": "[Şḗḗŧŭŭƥ īş ǿǿƞ: ƈŀǿǿşḗḗ Şḗḗŧŧīƞɠş ŧǿǿ ƈǿǿƞŧīƞŭŭḗḗ]",
-    "description": "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup already runs on the device's own screen, behind Settings"
-  },
   "xuufSH6v9I": {
     "source": "The setup then opens in its web browser",
     "translation": "[Ŧħḗḗ şḗḗŧŭŭƥ ŧħḗḗƞ ǿǿƥḗḗƞş īƞ īŧş ẇḗḗƀ ƀřǿǿẇşḗḗř]",
@@ -2438,6 +2433,11 @@
     "source": "WPA / WPA2",
     "translation": "[ẆƤȦ / ẆƤȦ2]",
     "description": "Device-info Wi-Fi setup, a security type: WPA and WPA2 mixed; both are product names"
+  },
+  "z1AR2poqP8": {
+    "source": "Continue setup",
+    "translation": "[Ƈǿǿƞŧīƞŭŭḗḗ şḗḗŧŭŭƥ]",
+    "description": "Settings tray main page in Wi-Fi setup mode, on the first setup as on a reconfiguration: the button that closes Settings and goes back to the Wi-Fi setup screen"
   },
   "zB4os7bt7q": {
     "source": "Initial Setup",

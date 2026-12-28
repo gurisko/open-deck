@@ -470,7 +470,8 @@ export function CombinedSceneView(props: CombinedSceneViewProps) {
                 : formatMessage(
                       {
                           defaultMessage: '{widget} could not go there and is back in place.',
-                          description: 'Screen-reader announcement on dropping a widget where it does not fit',
+                          description:
+                              'Screen-reader announcement on dropping a widget where it cannot go: an occupied slot, one it does not fit, or outside the grid',
                       },
                       { widget: widgetName(active.id) },
                   );

@@ -97,6 +97,11 @@
     "translation": "Widget {widget} zvednut.",
     "description": "Screen-reader announcement on starting to drag a widget in the scene editor"
   },
+  "07IqtAza9C": {
+    "source": "Picked up {item}, position {position} of {count}.",
+    "translation": "{item}: zvednuto, pozice {position} z {count}.",
+    "description": "Screen-reader announcement on picking up an item to reorder a list; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
+  },
   "0AZnHGMEYf": {
     "source": "Sunday",
     "translation": "Neděle",
@@ -167,10 +172,6 @@
   "1eJ3yKy9wd": {
     "source": "Install a Third-Party Widget",
     "translation": "Instalace widgetu třetí strany"
-  },
-  "1r9uaKTER1": {
-    "source": "Clone {scene}",
-    "translation": "Duplikovat scénu {scene}"
   },
   "1z9Wn8gnFk": {
     "source": "Download Support Archive",
@@ -379,6 +380,11 @@
     "translation": "Časové pásmo zařízení",
     "description": "Option of an optional timezone field in the widget settings dialog: follow the timezone set for the whole device"
   },
+  "6i1PotiAdw": {
+    "source": "Remove Password",
+    "translation": "Odebrání hesla",
+    "description": "Title of the dialog that removes the device password"
+  },
   "6pFt8xDblI": {
     "source": "Timezone changed",
     "translation": "Časové pásmo bylo změněno"
@@ -429,10 +435,6 @@
     "translation": "Zapnuto, {duration}, {limit}",
     "description": "An alarm's snooze setting while snoozing is turned on, in the alarms table and the delete confirmation; duration is a snooze duration such as 5 minutes, limit a snooze limit such as 3 snoozes or Forever"
   },
-  "8GCvb689bL": {
-    "source": "Delete {scene}",
-    "translation": "Smazat scénu {scene}"
-  },
   "8GOiJst7oC": {
     "source": "Combined Scene",
     "translation": "Kombinovaná scéna"
@@ -467,6 +469,11 @@
     "source": "Media",
     "translation": "Média",
     "description": "Widget category, a filter button and section heading in the add-widget picker: pictures, photos and media playback"
+  },
+  "968wzRjVou": {
+    "source": "{widget} could not go there and is back in place.",
+    "translation": "Widget {widget} tam nelze umístit a je zpět na svém místě.",
+    "description": "Screen-reader announcement on dropping a widget where it cannot go: an occupied slot, one it does not fit, or outside the grid"
   },
   "96E5NhacPF": {
     "source": "— None —",
@@ -531,6 +538,11 @@
     "source": "Widget Package Installed",
     "translation": "Balíček widgetu nainstalován"
   },
+  "ALfaVZf4fD": {
+    "source": "Edit {scene}",
+    "translation": "Upravit: {scene}",
+    "description": "Display page, a scene row's Edit button for screen readers; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none"
+  },
   "AOpaouJV7E": {
     "source": "WPA2",
     "translation": "WPA2"
@@ -542,10 +554,6 @@
   "AmRwcWcZAS": {
     "source": "Allowed destinations (optional)",
     "translation": "Povolené cíle (nepovinné)"
-  },
-  "AniU1R459l": {
-    "source": "Upgrade the System",
-    "translation": "Aktualizovat systém"
   },
   "AxkJv1TcEW": {
     "source": "Failed to upgrade the system!",
@@ -564,10 +572,6 @@
   "BOXNKj1bEj": {
     "source": "Mining Pool",
     "translation": "Pool"
-  },
-  "BRdveaWxa+": {
-    "source": "{item} is outside the list.",
-    "translation": "Položka {item} je mimo seznam."
   },
   "BeT3j933EU": {
     "source": "WPA3",
@@ -635,6 +639,11 @@
     "source": "WPA2 / WPA3",
     "translation": "WPA2 / WPA3"
   },
+  "Cvq5fZ8sWI": {
+    "source": "{item} dropped at position {position} of {count}.",
+    "translation": "{item}: umístěno na pozici {position} z {count}.",
+    "description": "Screen-reader announcement on dropping an item dragged to reorder a list; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
+  },
   "DBlQxoolzd": {
     "source": "Forever",
     "translation": "Bez omezení",
@@ -668,6 +677,11 @@
   "DY1jOLKpiw": {
     "source": "New firmware version available",
     "translation": "Je k dispozici nová verze firmwaru"
+  },
+  "DsYt3pRRk7": {
+    "source": "Reboot Device",
+    "translation": "Restartovat zařízení",
+    "description": "Title of the dialog asking to reboot the device"
   },
   "DuOxNPp/me": {
     "source": "{count, plural, one {{count} package update available} other {{count} package updates available}}",
@@ -740,10 +754,6 @@
     "translation": "Zastavit zvuk",
     "description": "Screen-reader name of the button previewing an alarm sound, while the sound plays"
   },
-  "Fg65lXT4B2": {
-    "source": "Move cancelled, {item} is back at position {position} of {count}.",
-    "translation": "Přesun zrušen, položka {item} je zpět na pozici {position} z {count}."
-  },
   "FisvEjN5Ld": {
     "source": "Account",
     "translation": "Účet",
@@ -775,6 +785,11 @@
   "GbD/jtYw9J": {
     "source": "Reset to Defaults",
     "translation": "Obnovit tovární nastavení"
+  },
+  "GcAlEpvqjG": {
+    "source": "Clone {scene}",
+    "translation": "Duplikovat: {scene}",
+    "description": "Display page, a scene row's duplicate button, its tooltip; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none"
   },
   "GdpfD84R4f": {
     "source": "None",
@@ -828,10 +843,6 @@
     "source": "Upgrade",
     "translation": "Aktualizovat",
     "description": "Confirm button of the dialog starting an upgrade that only restarts the app"
-  },
-  "HRnS4bKmua": {
-    "source": "Reload {scene}",
-    "translation": "Znovu načíst scénu {scene}"
   },
   "HVe69RMKpZ": {
     "source": "The device did not answer in time. The install may still finish; check the widget list in a moment.",
@@ -965,11 +976,6 @@
     "source": "Please follow up instructions on the device screen to continue.",
     "translation": "Pokračujte podle pokynů na obrazovce zařízení."
   },
-  "Ko0DWMeQuP": {
-    "source": "Add New Account",
-    "translation": "Přidat účet",
-    "description": "Button on the connected accounts page, and the title and submit button of the dialog that adds an account"
-  },
   "KqAL/eLWqS": {
     "source": "Settings",
     "translation": "Nastavení",
@@ -1072,11 +1078,6 @@
   "NOryR7jM7l": {
     "source": "Alarm has been successfully toggled.",
     "translation": "Stav budíku byl změněn."
-  },
-  "NqihMEPE7t": {
-    "source": "{widget} could not go there and is back in place.",
-    "translation": "Widget {widget} se tam nevešel a je zpět na svém místě.",
-    "description": "Screen-reader announcement on dropping a widget where it does not fit"
   },
   "Ntl/klCbsN": {
     "source": "{name} (optional)",
@@ -1372,6 +1373,11 @@
     "translation": "Nástroje",
     "description": "Widget category, a filter button and section heading in the add-widget picker: practical tools, such as smart-home controls"
   },
+  "VVcU7RvvfD": {
+    "source": "Full Screen",
+    "translation": "Scéna na celou obrazovku",
+    "description": "Add New menu on the Display page: adds a full-screen scene, one widget on the whole screen; beside Combined Scene where the device offers it"
+  },
   "VgRqDfT2QO": {
     "source": "Copied!",
     "translation": "Zkopírováno!",
@@ -1385,6 +1391,11 @@
     "source": "Thursday",
     "translation": "Čtvrtek",
     "description": "Day of the week, in full: an option of the first-day-of-the-week setting"
+  },
+  "Vz1RwmURxm": {
+    "source": "{item} dropped outside the list, back at position {position} of {count}.",
+    "translation": "{item}: umístěno mimo seznam, vráceno na pozici {position} z {count}.",
+    "description": "Screen-reader announcement on dropping an item dragged to reorder a list outside it, which puts it back; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
   },
   "W66n8e/vb1": {
     "source": "The device is restarting…",
@@ -1437,6 +1448,21 @@
     "translation": "Zvolte síť Wi-Fi",
     "description": "Title of the setup step listing the Wi-Fi networks around the device"
   },
+  "Woh21b+vdh": {
+    "source": "Change Password",
+    "translation": "Změna hesla",
+    "description": "Title of the dialog that changes the device password"
+  },
+  "WsfwJT4zpO": {
+    "source": "Move {scene}",
+    "translation": "Přesunout: {scene}",
+    "description": "Display page, a scene row's drag handle for screen readers; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none"
+  },
+  "XBccdt5trq": {
+    "source": "Create Password",
+    "translation": "Vytvoření hesla",
+    "description": "Title of the dialog that creates a device password"
+  },
   "XGOpYiYCX+": {
     "source": "Failed to load initial values!",
     "translation": "Nepodařilo se načíst nastavení zařízení!"
@@ -1477,13 +1503,19 @@
     "translation": "Zvolte několik základních nastavení a připravte zařízení k použití.",
     "description": "Introduction under the title of the setup page where the device's basic settings are chosen"
   },
+  "Y5U3t6WP6G": {
+    "source": "Reload {scene}",
+    "translation": "Znovu načíst: {scene}",
+    "description": "Display page, a scene row's reload button, its tooltip; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none"
+  },
   "YEeUZJzlqw": {
     "source": "Failed to install the widget package!",
     "translation": "Nepodařilo se nainstalovat balíček widgetu!"
   },
-  "YKWofizr24": {
-    "source": "Picked up {item}, position {position} of {count}.",
-    "translation": "Položka {item} zvednuta, pozice {position} z {count}."
+  "YInTv1CLuS": {
+    "source": "Delete {scene}",
+    "translation": "Smazat: {scene}",
+    "description": "Display page, a scene row's delete button, its tooltip; scene is the scene's title: its widget's name, Combined Scene, or N/A where it has none"
   },
   "YbfzLCuVxg": {
     "source": "Warning",
@@ -1540,10 +1572,6 @@
     "source": "Time Format",
     "translation": "Formát času"
   },
-  "aY+gjepQSQ": {
-    "source": "Times alarm can be snoozed before dismissal",
-    "translation": "Kolikrát lze budík odložit, než se vypne"
-  },
   "aYeJ0vJsCu": {
     "source": "Building",
     "translation": "Sestavování",
@@ -1594,10 +1622,6 @@
     "source": "Failed to load the network configuration!",
     "translation": "Nepodařilo se načíst nastavení sítě!",
     "description": "Network page error when its settings cannot be read, such as with the device unreachable"
-  },
-  "bRjypXFEXV": {
-    "source": "Full Screen",
-    "translation": "Scéna na celou obrazovku"
   },
   "bWjdfaXOzU": {
     "source": "URL",
@@ -1738,6 +1762,11 @@
     "source": "No widget uses this account. You can safely delete {name} now.",
     "translation": "Tento účet nepoužívá žádný widget. Účet {name} teď můžete bezpečně smazat."
   },
+  "e7lIXSP4kx": {
+    "source": "Move cancelled, {item} is back at position {position} of {count}.",
+    "translation": "Přesun zrušen, {item}: zpět na pozici {position} z {count}.",
+    "description": "Screen-reader announcement on cancelling the move of an item dragged to reorder a list; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
+  },
   "e9e1PcPTbC": {
     "source": "3 snoozes",
     "translation": "3 odložení",
@@ -1851,6 +1880,11 @@
     "source": "Sound volume saved",
     "translation": "Hlasitost byla uložena"
   },
+  "fupgRRqx9E": {
+    "source": "Times alarm can be snoozed before dismissal",
+    "translation": "Kolikrát lze budík odložit, než ho půjde už jen vypnout",
+    "description": "Help under the alarm form's Snooze Limit field; after the last snooze it can no longer be snoozed, only stopped, and stops by itself after 10 minutes"
+  },
   "g1WnkhGz7l": {
     "source": "Do you really want to reset the device to factory settings?",
     "translation": "Opravdu chcete obnovit tovární nastavení zařízení?"
@@ -1915,6 +1949,11 @@
   "hNjc6nt/8q": {
     "source": "Scene deleted!",
     "translation": "Scéna byla smazána!"
+  },
+  "hVACMGjXYP": {
+    "source": "Add New Account",
+    "translation": "Nový účet",
+    "description": "Title of the dialog that adds an account"
   },
   "hXaVrxcpeH": {
     "source": "The picture could not be uploaded. Try again.",
@@ -1988,6 +2027,11 @@
     "source": "Enter your current password and a new password to update your credentials.",
     "translation": "Heslo změníte zadáním současného a nového hesla."
   },
+  "jKzoWig8cO": {
+    "source": "{item} moved to position {position} of {count}.",
+    "translation": "{item}: přesunuto na pozici {position} z {count}.",
+    "description": "Screen-reader announcement as an item dragged to reorder a list passes another position; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
+  },
   "jSiPp/ZPIO": {
     "source": "10 minutes",
     "translation": "10 minut",
@@ -2022,6 +2066,11 @@
     "translation": "Jazyk už není k dispozici",
     "description": "Placeholder in a closed language dropdown, beside a warning icon, once the device no longer offers the language it is set to, such as after its language pack was removed. In the setup header only the icon shows, and the text is read out by screen readers and shown as a tooltip"
   },
+  "jwcomO13pF": {
+    "source": "{item} is outside the list.",
+    "translation": "{item}: mimo seznam.",
+    "description": "Screen-reader announcement as an item dragged to reorder a list leaves it; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'"
+  },
   "k0/uvWEOGb": {
     "source": "Boot sound enabled",
     "translation": "Zvuk při spuštění byl zapnut"
@@ -2029,6 +2078,11 @@
   "k4qGTkAl2p": {
     "source": "Toggle changelog for {name}",
     "translation": "Zobrazit nebo skrýt změny balíčku {name}"
+  },
+  "kLuGMovlYB": {
+    "source": "Add New Account",
+    "translation": "Přidat účet",
+    "description": "Button on the connected accounts page, and the submit button of the dialog that adds an account"
   },
   "kaGZGE+DfW": {
     "source": "Open",
@@ -2099,10 +2153,6 @@
   "m7XV0a2lmd": {
     "source": "Failed to delete scene!",
     "translation": "Nepodařilo se smazat scénu!"
-  },
-  "mAkYaQQoNL": {
-    "source": "{item} moved to position {position} of {count}.",
-    "translation": "Položka {item} přesunuta na pozici {position} z {count}."
   },
   "mCj2N2O3gK": {
     "source": "Uploading {field}",
@@ -2189,14 +2239,15 @@
     "translation": "Hodnota musí být celé číslo",
     "description": "Error under a whole-number widget setting holding a fraction"
   },
-  "nnTDy2H+X0": {
-    "source": "Move {scene}",
-    "translation": "Přesunout scénu {scene}"
-  },
   "nr0MsBOg3E": {
     "source": "Tue",
     "translation": "Út",
     "description": "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days"
+  },
+  "nyHlfQNjbH": {
+    "source": "Upgrade the System",
+    "translation": "Aktualizace systému",
+    "description": "Settings page, the heading of the section over Automatic Updates and the system upgrade box; a heading, not a button"
   },
   "o4UE9ZNe3H": {
     "source": "System Actions",
@@ -2438,10 +2489,6 @@
     "translation": "Uložit změny",
     "description": "Alarm dialog button that saves the changes to an existing alarm"
   },
-  "tW6rkQ3J7V": {
-    "source": "{item} dropped at position {position} of {count}.",
-    "translation": "Položka {item} umístěna na pozici {position} z {count}."
-  },
   "tXOm5unmvT": {
     "source": "Delete Alarm",
     "translation": "Smazat budík",
@@ -2497,10 +2544,6 @@
     "translation": "Zabezpečení",
     "description": "Tab of the settings page holding the device password"
   },
-  "v+ng25gutv": {
-    "source": "{item} dropped outside the list, back at position {position} of {count}.",
-    "translation": "Položka {item} umístěna mimo seznam, vrácena na pozici {position} z {count}."
-  },
   "v0XvwhisFk": {
     "source": "Failed to turn the scene on or off!",
     "translation": "Nepodařilo se zapnout nebo vypnout scénu!"
@@ -2508,10 +2551,6 @@
   "v27vrZkq1S": {
     "source": "Night Mode Time Interval",
     "translation": "Časový rozsah nočního režimu"
-  },
-  "v5J239jcRm": {
-    "source": "Edit {scene}",
-    "translation": "Upravit scénu {scene}"
   },
   "v6p25nJZne": {
     "source": "Night mode: the first scene stays on screen, as scenes do not cycle at night.",
