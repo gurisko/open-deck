@@ -186,6 +186,7 @@ fn op_success_keeps_last_ip_through_transient_probe_loss() {
         Screen::OpSuccess {
             since: start,
             ip: shown,
+            on_demand: true,
         },
         Mode::Operational,
         start + POLL,
@@ -195,7 +196,8 @@ fn op_success_keeps_last_ip_through_transient_probe_loss() {
         next,
         Screen::OpSuccess {
             since: start,
-            ip: shown
+            ip: shown,
+            on_demand: true
         }
     );
     assert!(!changed);

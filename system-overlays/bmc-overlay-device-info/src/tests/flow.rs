@@ -37,7 +37,13 @@ fn operational_runs_the_connect_flow() {
     let start = t0();
     let tick = overlay.tick(start);
     assert!(tick.visible);
-    assert!(matches!(overlay.screen, Screen::OpSuccess { .. }));
+    assert!(matches!(
+        overlay.screen,
+        Screen::OpSuccess {
+            on_demand: false,
+            ..
+        }
+    ));
 
     let tick2 = overlay.tick(start + SUCCESS_VISIBLE_FOR + POLL);
     assert!(!tick2.visible);

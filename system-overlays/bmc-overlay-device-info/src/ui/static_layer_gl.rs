@@ -88,6 +88,7 @@ fn a_screen_change_paints_as_a_full_paint_does() {
         screen(run, &mut state, &DeviceInfoView::TurningApOff);
         let success = DeviceInfoView::Success {
             ip: Ipv4Addr::new(10, 0, 0, 5),
+            on_demand: false,
         };
         screen(run, &mut state, &success);
         screen(

@@ -624,6 +624,11 @@
     "translation": "[Şƈḗḗƞḗḗş]",
     "description": "Settings, the scenes category: its entry in the category list and its page's title"
   },
+  "C8tpIrWC9p": {
+    "source": "or scan to edit this scene",
+    "translation": "[ǿǿř şƈȧȧƞ ŧǿǿ ḗḗḓīŧ ŧħīş şƈḗḗƞḗḗ]",
+    "description": "Device-info connect screen, under the address: the QR code beside it opens the web settings of the scene the Deck shows"
+  },
   "C9S9Si98Va": {
     "source": "Invalid ID!",
     "translation": "[Īƞṽȧȧŀīḓ ĪḒ!]",

@@ -152,9 +152,11 @@ pub enum DeviceInfoView {
     Connecting {
         link: Link,
     },
-    /// Operational-boot connect info.
+    /// Operational connect info, after a connect or on demand.
     Success {
         ip: Ipv4Addr,
+        /// The QR code leads to the scene on screen rather than to the device.
+        on_demand: bool,
     },
     Failed {
         link: Link,
@@ -1492,32 +1494,48 @@ fn connected_info_tree(
     switch: Option<Switch<'_>>,
     action: Option<Node>,
 ) -> Node {
+    let url = format!("http://{ip}/");
     connected_info_url_tree(
-        intl,
         tier,
         icon_id,
         title_text,
-        &format!("http://{ip}/"),
+        &ConnectLink::same(intl, &url),
         switch,
         action,
     )
 }
 
+/// The address a connect screen prints, and where its QR code leads.
+struct ConnectLink<'a> {
+    printed: &'a str,
+    scanned: &'a str,
+    scan_hint: String,
+}
+
+impl<'a> ConnectLink<'a> {
+    /// A QR code that opens the printed address.
+    fn same(intl: &Intl, url: &'a str) -> Self {
+        Self {
+            printed: url,
+            scanned: url,
+            scan_hint: format_message!(
+                intl,
+                default_message: "or scan the QR code",
+                description: "Device-info connect screen, under the address: the QR code beside it opens the same page",
+            ),
+        }
+    }
+}
+
 /// `action` goes under the lines, a control rather than another way to the page.
 fn connected_info_url_tree(
-    intl: &Intl,
     tier: Tier,
     icon_id: Icon,
     title_text: &str,
-    url: &str,
+    link: &ConnectLink<'_>,
     switch: Option<Switch<'_>>,
     action: Option<Node>,
 ) -> Node {
-    let or_scan = format_message!(
-        intl,
-        default_message: "or scan the QR code",
-        description: "Device-info connect screen, under the address: the QR code beside it opens the same page",
-    );
     // The action's lines take their room from the icon's margin,
     // keeping the column clear of the panel's edges.
     let icon_margin = if action.is_some() {
@@ -1539,8 +1557,8 @@ fn connected_info_url_tree(
         [
             logo,
             title(tier, title_text, TextAlign::Left),
-            subtitle(tier, url, TextAlign::Left),
-            title(tier, &or_scan, TextAlign::Left),
+            subtitle(tier, link.printed, TextAlign::Left),
+            title(tier, &link.scan_hint, TextAlign::Left),
         ]
         .into_iter()
         .chain(
@@ -1556,7 +1574,7 @@ fn connected_info_url_tree(
         ),
     );
 
-    let qr_section = col(PropsData::default(), [qr(url, tier.qr)]);
+    let qr_section = col(PropsData::default(), [qr(link.scanned, tier.qr)]);
 
     let tree = row(
         PropsData {
@@ -1662,11 +1680,10 @@ fn setup_start_tree(
         Some(ap) if ap.ssid.is_empty() => {
             let open_at = format_lazy(intl, &OPEN_BROWSER_AT);
             connected_info_url_tree(
-                intl,
                 tier,
                 device_icon,
                 &open_at,
-                &ap.setup_url,
+                &ConnectLink::same(intl, &ap.setup_url),
                 switch,
                 None,
             )
@@ -1935,14 +1952,32 @@ fn success_tree(
     device_icon: Icon,
     swipe_down: Icon,
     ip: Ipv4Addr,
+    on_demand: bool,
 ) -> Node {
     let title_text = format_message!(
         intl,
         default_message: "Access the device at",
         description: "Device-info connect-info title above the device address after boot",
     );
+    if !on_demand {
+        return overlaid(
+            connected_info_tree(intl, tier, device_icon, &title_text, ip, None, None),
+            tray_hint(intl, tier, swipe_down),
+        );
+    }
+    let printed = format!("http://{ip}/");
+    let scanned = format!("http://{ip}/scenes/current");
+    let link = ConnectLink {
+        printed: &printed,
+        scanned: &scanned,
+        scan_hint: format_message!(
+            intl,
+            default_message: "or scan to edit this scene",
+            description: "Device-info connect screen, under the address: the QR code beside it opens the web settings of the scene the Deck shows",
+        ),
+    };
     overlaid(
-        connected_info_tree(intl, tier, device_icon, &title_text, ip, None, None),
+        connected_info_url_tree(tier, device_icon, &title_text, &link, None, None),
         tray_hint(intl, tier, swipe_down),
     )
 }
@@ -2090,8 +2125,8 @@ pub fn build_device_info_tree(
         }
         DeviceInfoView::UpgradeSuccess => upgrade_success_tree(intl, tier, icons.success),
         DeviceInfoView::Connecting { link } => connecting_tree(intl, tier, icons, link),
-        DeviceInfoView::Success { ip } => {
-            success_tree(intl, tier, device_icon, icons.swipe_down, *ip)
+        DeviceInfoView::Success { ip, on_demand } => {
+            success_tree(intl, tier, device_icon, icons.swipe_down, *ip, *on_demand)
         }
         DeviceInfoView::Failed { link } => failed_tree(intl, tier, icons, link),
         DeviceInfoView::Done => return None,
@@ -2288,6 +2323,14 @@ mod tests {
     }
 
     const IP: Ipv4Addr = Ipv4Addr::new(10, 0, 0, 5);
+    const BOOT_SUCCESS: DeviceInfoView = DeviceInfoView::Success {
+        ip: IP,
+        on_demand: false,
+    };
+    const ON_DEMAND_SUCCESS: DeviceInfoView = DeviceInfoView::Success {
+        ip: IP,
+        on_demand: true,
+    };
     const SETUP_URL: &str = "http://10.0.0.21/";
     const SETUP_SSID: &str = "Deck setup";
     /// Wi-Fi and a cable.
@@ -2417,7 +2460,8 @@ mod tests {
             DeviceInfoView::UpgradeSuccess,
             DeviceInfoView::Connecting { link: wifi(None) },
             DeviceInfoView::Connecting { link: Link::Cable },
-            DeviceInfoView::Success { ip: IP },
+            BOOT_SUCCESS,
+            ON_DEMAND_SUCCESS,
             DeviceInfoView::Failed { link: wifi(None) },
             DeviceInfoView::Failed { link: Link::Cable },
             DeviceInfoView::Done,
@@ -2738,7 +2782,7 @@ mod tests {
                 &["Connecting to Wi-Fi...", "Wi-Fi SSID", "home"],
             ),
             (
-                DeviceInfoView::Success { ip: IP },
+                BOOT_SUCCESS,
                 &[
                     "Access the device at",
                     "http://10.0.0.5/",
@@ -2965,21 +3009,59 @@ mod tests {
         }
 
         let url = format!("http://{IP}/");
-        for view in [
-            DeviceInfoView::FirstRunConnectInfo {
-                ip: Some(IP),
-                link: wifi(None),
-                skip: SetupSkip::Unavailable,
-            },
-            DeviceInfoView::Success { ip: IP },
-        ] {
-            let tree = tree_for(&view);
-            assert_eq!(qr_payloads(&tree), [url.as_str()], "{view:?}");
-            assert!(
-                texts(&tree).iter().any(|line| line.contains(&url)),
-                "{view:?} prints the address it encodes"
-            );
-        }
+        let tree = tree_for(&DeviceInfoView::FirstRunConnectInfo {
+            ip: Some(IP),
+            link: wifi(None),
+            skip: SetupSkip::Unavailable,
+        });
+        assert_eq!(qr_payloads(&tree), [url.as_str()]);
+        assert!(
+            texts(&tree).iter().any(|line| line.contains(&url)),
+            "the first-run connect screen prints the address it encodes"
+        );
+    }
+
+    #[test]
+    fn the_boot_qr_code_opens_the_device() {
+        let tree = tree_for(&BOOT_SUCCESS);
+        let url = format!("http://{IP}/");
+        assert_eq!(qr_payloads(&tree), [url.as_str()]);
+    }
+
+    #[test]
+    fn the_boot_qr_code_says_it_opens_the_same_page() {
+        let tree = tree_for(&BOOT_SUCCESS);
+        assert!(
+            texts(&tree)
+                .iter()
+                .any(|line| line.contains("or scan the QR code")),
+            "the boot screen keeps its plain caption"
+        );
+    }
+
+    #[test]
+    fn the_on_demand_qr_code_opens_the_current_scene() {
+        let tree = tree_for(&ON_DEMAND_SUCCESS);
+        assert_eq!(
+            qr_payloads(&tree),
+            [format!("http://{IP}/scenes/current").as_str()]
+        );
+        let url = format!("http://{IP}/");
+        assert!(
+            texts(&tree).iter().any(|line| line.contains(&url)),
+            "the address stays printed beside the code"
+        );
+    }
+
+    #[test]
+    fn the_on_demand_qr_code_says_it_edits_the_scene() {
+        let tree = tree_for(&ON_DEMAND_SUCCESS);
+        assert!(
+            texts(&tree)
+                .iter()
+                .any(|line| line.contains("edit this scene")),
+            "the caption must say where the code leads"
+        );
     }
 
     #[test]
@@ -3048,7 +3130,7 @@ mod tests {
                 DeviceInfoView::Connecting { link: Link::Cable },
                 icons.ethernet,
             ),
-            (DeviceInfoView::Success { ip: IP }, icons.desktop_clock),
+            (BOOT_SUCCESS, icons.desktop_clock),
             (
                 DeviceInfoView::Failed { link: wifi(None) },
                 icons.wifi_error,
@@ -3238,9 +3320,10 @@ mod tests {
     #[test]
     fn a_screen_change_moves_the_static_key() {
         assert_ne!(
-            static_key(&tree_for(&DeviceInfoView::Success { ip: IP })),
+            static_key(&tree_for(&BOOT_SUCCESS)),
             static_key(&tree_for(&DeviceInfoView::Success {
                 ip: Ipv4Addr::new(10, 0, 0, 6),
+                on_demand: false,
             })),
         );
     }

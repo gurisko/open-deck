@@ -624,6 +624,11 @@
     "translation": "场景",
     "description": "Settings, the scenes category: its entry in the category list and its page's title"
   },
+  "C8tpIrWC9p": {
+    "source": "or scan to edit this scene",
+    "translation": "或扫码编辑此场景",
+    "description": "Device-info connect screen, under the address: the QR code beside it opens the web settings of the scene the Deck shows"
+  },
   "C9S9Si98Va": {
     "source": "Invalid ID!",
     "translation": "ID 无效！",

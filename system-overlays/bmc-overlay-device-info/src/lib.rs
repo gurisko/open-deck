@@ -191,6 +191,8 @@ enum Screen {
     OpSuccess {
         since: Instant,
         ip: Ipv4Addr,
+        /// Asked for by the IP report rather than raised by a connect.
+        on_demand: bool,
     },
     OpFailed {
         since: Instant,
@@ -200,6 +202,15 @@ enum Screen {
 }
 
 impl Screen {
+    /// The connect-info screen a connect raises, with the plain address in its QR code.
+    fn op_connected(since: Instant, ip: Ipv4Addr) -> Self {
+        Self::OpSuccess {
+            since,
+            ip,
+            on_demand: false,
+        }
+    }
+
     /// Whether a setup flow is live on screen. A restarting fatal counts:
     /// bmc is rebooting the device, and this is the last thing the user
     /// sees before it does. A dismissible fatal does not: that flow died there.
@@ -293,7 +304,7 @@ fn step(screen: Screen, mode: Mode, now: Instant, station_ip: Option<Ipv4Addr>) 
                 // and so has a reconfiguration begun mid-setup,
                 // whose join leaves the lifecycle on SetupPending.
                 if mode == Mode::Operational {
-                    station_ip.map_or(Screen::Done, |ip| Screen::OpSuccess { since: now, ip })
+                    station_ip.map_or(Screen::Done, |ip| Screen::op_connected(now, ip))
                 } else if mode.setup_done() {
                     Screen::Done
                 } else {
@@ -315,7 +326,7 @@ fn step(screen: Screen, mode: Mode, now: Instant, station_ip: Option<Ipv4Addr>) 
         }
         Screen::OpConnecting { since } => {
             if let Some(ip) = station_ip {
-                Screen::OpSuccess { since: now, ip }
+                Screen::op_connected(now, ip)
             } else if now.duration_since(since) >= WAIT_FOR_IP {
                 Screen::OpFailed { since: now }
             } else {
@@ -329,7 +340,11 @@ fn step(screen: Screen, mode: Mode, now: Instant, station_ip: Option<Ipv4Addr>) 
                 screen
             }
         }
-        Screen::OpSuccess { since, ip: shown } => {
+        Screen::OpSuccess {
+            since,
+            ip,
+            on_demand,
+        } => {
             if now.duration_since(since) >= SUCCESS_VISIBLE_FOR {
                 Screen::Done
             } else {
@@ -337,8 +352,11 @@ fn step(screen: Screen, mode: Mode, now: Instant, station_ip: Option<Ipv4Addr>) 
                 // through a transient DHCP loss so the screen does not flicker.
                 // A short acquire-then-lose can therefore show a stale IP
                 // for up to SUCCESS_VISIBLE_FOR; accepted.
-                let ip = station_ip.unwrap_or(shown);
-                Screen::OpSuccess { since, ip }
+                Screen::OpSuccess {
+                    since,
+                    ip: station_ip.unwrap_or(ip),
+                    on_demand,
+                }
             }
         }
         Screen::OpFailed { since } => {
@@ -728,7 +746,7 @@ impl DeviceInfoOverlay {
             Screen::OpConnecting { .. } => DeviceInfoView::Connecting {
                 link: self.link_for(self.station_ssid.clone()),
             },
-            Screen::OpSuccess { ip, .. } => DeviceInfoView::Success { ip },
+            Screen::OpSuccess { ip, on_demand, .. } => DeviceInfoView::Success { ip, on_demand },
             Screen::OpFailed { .. } => DeviceInfoView::Failed {
                 link: self.link_for(self.station_ssid.clone()),
             },
@@ -1039,7 +1057,11 @@ impl SystemOverlay for DeviceInfoOverlay {
         self.refresh_from_snapshot();
         let now = Instant::now();
         self.screen = match self.station_ip {
-            Some(ip) => Screen::OpSuccess { since: now, ip },
+            Some(ip) => Screen::OpSuccess {
+                since: now,
+                ip,
+                on_demand: true,
+            },
             None => Screen::OpFailed { since: now },
         };
         self.dirty = true;
