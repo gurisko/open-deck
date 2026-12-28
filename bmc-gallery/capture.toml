@@ -6,7 +6,7 @@ sheet = "sheet.png"
 report = "capture.json"
 settle = true
 
-# A device without languages, as one without the i18n marker;
+# A device that offers no languages;
 # the shots of the language switch opt into a language of their own.
 [globals]
 Language = "und"

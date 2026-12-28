@@ -424,7 +424,7 @@ it carries.
 | `first_day_of_week(day)` | event   | 2     | The `weekday` enum, Monday 1 to Sunday 7; on bind and on change      |
 | `time_zone(name)`        | event   | 2     | The IANA name; on bind and on change                                 |
 
-A device without the i18n marker (see [`docs/deployment.md`](../../deployment.md)) offers no languages: it sends no
-`languages`, need not send a `language` (an overlay then speaks English), and ignores `set_language`. Its clock, first
-day of the week and time zone are settings all the same, so the global is there. Before version 2 the compositor of such
-a device advertised none.
+A device that offers no languages (see [`docs/deployment.md`](../../deployment.md)) sends no `languages`, need not send
+a `language` (an overlay then speaks English), and ignores `set_language`. Its clock, first day of the week and time
+zone are settings all the same, so the global is there. Before version 2 the compositor of such a device advertised
+none.

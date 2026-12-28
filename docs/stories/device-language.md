@@ -9,8 +9,8 @@ The language the device speaks, for its display and its web UI.
 > As a device owner, I want to choose the language my device speaks, so that its display and its web UI are in a
 > language I read.
 
-- The general settings list English, as British or American, and every language the BMC application stack ships, each
-  named in itself and with its flag where it has one.
+- The general settings list English, as British or American, and every other language the device offers, each named in
+  itself and with its flag where it has one.
 - A pick is confirmed in the new language, and the display and the web UI switch to it at once.
 
 ### Read the device's own screens in it
@@ -65,7 +65,7 @@ The language the device speaks, for its display and its web UI.
 
 > As a new owner, I want to switch the language on the web setup pages, so that the rest of the setup is in it.
 
-- The header of the setup pages shows the current language's flag and lists every language, each named in itself.
+- The header of the setup pages shows the current language's flag and lists the same languages, each named in itself.
 - A pick sets the same setting as the general settings and the device's own switch.
 - The switch stays while a device redoes its Wi-Fi, though the device's own screen hides its switch then.
 
@@ -123,17 +123,30 @@ The language sets the rest:
 - The language survives reboots and upgrades; a fresh device offering languages starts in British English.
 - A device offering languages, upgraded from a BMC application stack without the setting, stays in English: American if
   its date layout was M/D/YYYY, British otherwise.
-- A device set to a language it no longer ships, as when an upgrade leaves out its pack, speaks English. The web UI's
-  language pickers mark the setting as no longer available and the device's own switch shows none selected, until
-  another language is picked.
+- A device first set up while no language was offered, as on 26.11 and 26.12, turns to British English once one is, even
+  if it writes dates as M/D/YYYY. Its owner can pick American in the settings.
+- A device set to a language it no longer offers, as when an upgrade takes it off the list or leaves out its pack,
+  speaks English. The web UI's language pickers mark the setting as no longer available and the device's own switch
+  shows none selected, until another language is picked.
+
+### Offer only the languages that are ready
+
+> As the maker of the device, I want to choose which of the shipped languages it offers, so that a finished one reaches
+> its owners while another still waits for review.
+
+- The build can carry a list of the languages that are ready. Offering another is one more entry on it.
+- A language off the list still ships but stays hidden: no picker shows it, and the API neither lists it nor sets it.
+- British and American English are offered beside any language on the list.
+- On a test device, the file `/etc/bmc/i18n` replaces the list. Empty, it offers every installed language, the hidden
+  ones included; with entries such as `cs, zh`, it offers those.
 
 ## Constraints
 
-- The languages sit behind the marker file `/etc/bmc/i18n`, which no device has by default. Without it the device and
-  its web UI speak American English as before, though the web UI still writes dates, times and figures by the device's
-  settings. Both write a 12-hour time as *9:41 PM*. No picker offers *Follow the language* then, and a device set to it
-  writes *24.12.2026* and *1 234 567,89*.
-- The web UI follows the marker at once, the device's screens after the device's application restarts.
+- Without a list, or with only English on it, the device and its web UI speak American English as before, though the web
+  UI still writes dates, times and figures by the device's settings. Both write a 12-hour time as *9:41 PM*. No picker
+  offers *Follow the language* then, and a device set to it writes *24.12.2026* and *1 234 567,89*.
+- The web UI follows a change of `/etc/bmc/i18n` at once, the device's screens after the device's application restarts.
+- An API client that names a hidden language in `Accept-Language` still reads errors and widget descriptions in it.
 - The message after a widget package is uploaded names the widget in English.
 - A widget not installed yet is named and described in English.
 - Dates, times and figures the device writes for a widget follow the language as far as they do on the device's own

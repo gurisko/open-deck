@@ -78,7 +78,7 @@ def walk(
             if offered:
                 print(f"offered languages: {', '.join(offered)}")
             else:
-                print("no languages offered: the device lacks its i18n marker (/etc/bmc/i18n)")
+                print("no languages offered: an empty /etc/bmc/i18n on the device offers them all")
 
             if language is not None and language not in offered:
                 console.error(f"{console.lit(language)} is not offered, nothing walked")

@@ -169,19 +169,20 @@ device writes it, which the branch shows: `{count, plural, one {{shown} day} oth
    web: new entries with `"translation": null`, gone entries dropped, `source` and `description` refreshed. Ids of
    untouched messages survive. A language is added by adding its pack: the directory named by `bmc_intl::pack_language`
    (`zh` for Simplified Chinese, never `zh-Hans`; the load report names the spelling when it skips another), its CLDR
-   data from `just intl::pack-data <dir>`, and empty translator files. `pack-data` also writes `LICENSE-unicode`, the
-   notice the CLDR data ships with, and `cldr.markers`, which names that data so that a device can refuse a pack lacking
-   some, while the flag's licence goes in a `LICENSE` of the pack's own. A regional pack (`zh-SG`) holds every entry, as
-   `extract` writes it, but fills only what differs from its parent (`zh`): a `null` there shows the parent's text. Its
-   CLDR data, unit patterns, name and flags are its own. `extract` also writes the `en-XA` pseudo-locale's pack in
-   `assets/intl/pseudo/en-XA/` whole, every entry respelled. Its CLDR data is English's, which `just intl::cldr-data`
-   copies in. A widget is a surface of its own. `extract widgets` rewrites each `lang/<key>.json` the widget has and
-   writes its en-XA file whole at `assets/intl/pseudo/en-XA/widgets/<crate>.<uid>.json`; a device files it by the uid
-   alone. A language is added by creating `lang/<key>.json` holding `{}`, the key spelt as a pack's directory is (`zh`).
-   A file a device does not read whole is passed over with a warning, and `intl verify` fails it with the device's
-   report. A device reads a widget's file only once it has that language's pack, so a file may wait for a pack a later
-   release brings. The other way round, a widget of `widgets-wasm` with no file for a shipped pack is counted as if it
-   had one, every entry `null`.
+   data from `just intl::pack-data <dir>`, and empty translator files. Naming it in the default of `offeredLanguages` in
+   `nix/pkgs/core/default.nix` releases it; to try it on one device, use that device's `/etc/bmc/i18n` (see
+   `docs/deployment.md`). `pack-data` also writes `LICENSE-unicode`, the notice the CLDR data ships with, and
+   `cldr.markers`, which names that data so that a device can refuse a pack lacking some, while the flag's licence goes
+   in a `LICENSE` of the pack's own. A regional pack (`zh-SG`) holds every entry, as `extract` writes it, but fills only
+   what differs from its parent (`zh`): a `null` there shows the parent's text. Its CLDR data, unit patterns, name and
+   flags are its own. `extract` also writes the `en-XA` pseudo-locale's pack in `assets/intl/pseudo/en-XA/` whole, every
+   entry respelled. Its CLDR data is English's, which `just intl::cldr-data` copies in. A widget is a surface of its
+   own. `extract widgets` rewrites each `lang/<key>.json` the widget has and writes its en-XA file whole at
+   `assets/intl/pseudo/en-XA/widgets/<crate>.<uid>.json`; a device files it by the uid alone. A language is added by
+   creating `lang/<key>.json` holding `{}`, the key spelt as a pack's directory is (`zh`). A file a device does not read
+   whole is passed over with a warning, and `intl verify` fails it with the device's report. A device reads a widget's
+   file only once it has that language's pack, so a file may wait for a pack a later release brings. The other way
+   round, a widget of `widgets-wasm` with no file for a shipped pack is counted as if it had one, every entry `null`.
 3. Fill the `null`s. Reuse the terms the files already use; leave product names as they are; match the register of
    neighbouring entries. One you cannot fill stays `null`, never `""`, which `intl verify` refuses. A `null` fails
    nothing: it shows the parent pack's text, if any, else the English. `just intl::untranslated` lists every one a

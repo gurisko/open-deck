@@ -97,7 +97,7 @@ pub(crate) fn spoken() -> Language {
 }
 
 /// The language the switcher currently shows;
-/// `None` for a device that offers no languages, as one without the i18n marker.
+/// `None` for a device that offers no languages.
 #[must_use]
 pub fn language() -> Option<Language> {
     let selected = *SELECTED.lock().unwrap_or_else(PoisonError::into_inner);

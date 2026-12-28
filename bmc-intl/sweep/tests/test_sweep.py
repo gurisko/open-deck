@@ -313,11 +313,11 @@ def test_a_scene_that_failed_to_delete_stays_a_failure(monkeypatch: pytest.Monke
     [
         (
             SetupSwitchMissing("no language switch"),
-            "no language switch, the device lacks its i18n marker",
+            "no language switch, no list on the device offers any language",
         ),
         (
             SetupLanguageMissing("en-XA not offered"),
-            "en-XA not offered, the device lacks its pack",
+            "en-XA not offered, the device's list leaves it out",
         ),
     ],
 )

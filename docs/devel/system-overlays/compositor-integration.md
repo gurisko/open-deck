@@ -275,8 +275,8 @@ tell them a new packages version. See [`protocols.md`](protocols.md) for the bit
 
 `localization.rs` takes its share of the settings bmc broadcasts to the widgets (`LocalizationState::on_setting`): the
 languages and the language, the clock, the first day of the week and the time zone. It caches each and replays it on
-bind. bmc broadcasts the languages only on a device with the i18n marker, and until it has, a `set_language` is dropped
-here, since bmc itself checks a tag only against the language packs it loaded.
+bind. bmc broadcasts the languages only on a device that offers some, and until it has, a `set_language` is dropped
+here. bmc checks the tag against the same languages, which `Compositor::offer` settles when the compositor starts.
 
 ## `deck_alarm_management_v1` dispatch
 
