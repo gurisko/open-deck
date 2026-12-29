@@ -74,7 +74,7 @@ impl ButtonState {
         };
     }
 
-    /// Setup confirmed in a question: at rest, or retried after a failure,
+    /// Setup started by a tap: at rest, or retried after a failure,
     /// the request goes out at once.
     pub fn confirm(&mut self, now: Instant) -> FsmAction {
         match *self {

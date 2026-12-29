@@ -23,14 +23,15 @@ use super::{
     ClientJoined, Destination, Publication, SETUP_AP_REFRESHES, SETUP_URL_CLEAR_AFTER,
     SetupPendingWait, alarm_ring_time, clear_setup_ap, current_access_point,
     forward_upgrade_run_status, packages_installed, post_upgrade_kind, relay_compositor_events,
-    running_setup_ap, runs_setup_ap, setup_ap_client, setup_pending_wait,
+    running_setup_ap, runs_setup_ap, setup_ap_client, setup_pending_wait, shown_state,
+    spawn_device_info_listener,
 };
 use crate::compositor::testing::RecordingCompositor;
 use crate::compositor::{
     AccessPointInfo, CompositorError, CompositorEvent, UpgradeGeneration, UpgradeKind,
     UpgradeRunSnapshot, UpgradeRunStatus,
 };
-use crate::manager::{BmcState, UpgradeMarker};
+use crate::manager::{BmcManager as _, BmcState, UpgradeMarker};
 use crate::system_manager::ScreenRequest;
 use bmc_net::mock::MockNetworkManager;
 use bmc_net::openwrt::SetupApOwner;
@@ -532,6 +533,92 @@ fn the_states_without_a_setup_screen_run_no_access_point() {
             "{state:?} joins a network as a station, so no AP is up to publish"
         );
     }
+}
+
+#[test]
+fn an_open_on_screen_setup_shows_the_wifi_setup() {
+    assert_eq!(
+        shown_state(BmcState::Operational, true),
+        BmcState::WifiReconfiguration
+    );
+}
+
+#[test]
+fn a_closed_on_screen_setup_shows_the_device_as_it_is() {
+    assert_eq!(
+        shown_state(BmcState::Operational, false),
+        BmcState::Operational
+    );
+}
+
+#[tokio::test]
+async fn leaving_operational_closes_the_on_screen_setup() {
+    let manager = Arc::new(
+        crate::test_support::StubManager::with_network(MockNetworkManager::with_provisioning(
+            false, false,
+        ))
+        .on(bmc_platform::BosPlatform::Bmc1),
+    );
+    let progress = crate::initial_setup::StateService::new();
+    let on_screen = crate::initial_setup::OnScreenSetup::opened_on("Home");
+    let mut staying_on = on_screen.subscribe();
+    spawn_device_info_listener(
+        Arc::new(RecordingCompositor::default()),
+        manager.clone(),
+        progress.subscribe(),
+        manager
+            .network_manager()
+            .provisioning()
+            .watch_setup_ap_active(),
+        on_screen,
+    );
+
+    manager
+        .network_manager()
+        .wifi()
+        .expect("BUG: the mock Deck has Wi-Fi")
+        .enter_wifi_reconfiguration()
+        .await
+        .expect("BUG: the mock enters the Wi-Fi setup");
+
+    tokio::time::timeout(Duration::from_secs(5), staying_on.wait_for(Option::is_none))
+        .await
+        .expect("the setup access point ends the on-screen setup")
+        .expect("BUG: the listener holds the on-screen setup");
+}
+
+#[tokio::test]
+async fn a_first_setup_on_the_screen_publishes_no_access_point() {
+    let manager = Arc::new(
+        crate::test_support::StubManager::with_network(
+            MockNetworkManager::with_provisioning(true, true).with_captive_portal_host("10.0.0.1"),
+        )
+        .on(bmc_platform::BosPlatform::Bmc1),
+    );
+    let compositor = Arc::new(RecordingCompositor::default());
+    spawn_device_info_listener(
+        compositor.clone(),
+        manager.clone(),
+        crate::initial_setup::StateService::new().subscribe(),
+        manager
+            .network_manager()
+            .provisioning()
+            .watch_setup_ap_active(),
+        crate::initial_setup::OnScreenSetup::opened_offline(),
+    );
+
+    // Past the listener's first refresh, which fires at once.
+    tokio::time::sleep(Duration::from_millis(200)).await;
+
+    assert!(
+        compositor
+            .access_points
+            .lock()
+            .expect("BUG: lock not poisoned")
+            .iter()
+            .all(Option::is_none),
+        "the list runs without the access point, which would otherwise be given up on"
+    );
 }
 
 #[test]

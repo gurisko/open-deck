@@ -24,7 +24,7 @@ export interface LoadedSettingsPageProps<T> {
     title: string;
     // Must keep its identity between renders, or every render loads again.
     load(signal: AbortSignal): Promise<T>;
-    children(data: T): ReactNode;
+    children(data: T, reload: () => void): ReactNode;
 }
 
 /** A settings section drawn from what the device answered, with a notice and a retry when it did not. */
@@ -35,7 +35,7 @@ export function LoadedSettingsPage<T>({ title, load, children }: LoadedSettingsP
     return (
         <SettingsPage title={title}>
             {loaded.state === 'done' ? (
-                children(loaded.data)
+                children(loaded.data, loaded.reload)
             ) : (
                 <LoadError
                     title={formatMessage({

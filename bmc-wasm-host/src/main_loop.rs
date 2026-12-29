@@ -815,6 +815,8 @@ fn run_loop(
             let now = Instant::now();
             overlay.tick(now);
             if overlay.needs_hide() {
+                // A tap that dismissed the overlay asked for something; it goes out with the hide.
+                overlay.forward_requests();
                 if let Err(e) = overlay.hide_with_target_cleanup(|target, client| {
                     shared.mutate_gl(|shared| target.free_for_hide(&shared.egl, client))
                 }) {
@@ -839,14 +841,7 @@ fn run_loop(
                 tracing::error!("overlay render error, dropping overlay: {e}");
                 overlay.mark_failed();
             }
-            overlay.forward_settings_requests();
-            overlay.forward_alarm_requests();
-            overlay.forward_alarm_management_requests();
-            overlay.forward_install_confirm_requests();
-            overlay.forward_scene_management_requests();
-            overlay.forward_wifi_setup_requests();
-            overlay.forward_localization_requests();
-            overlay.forward_device_info_requests();
+            overlay.forward_requests();
         }
 
         let now = Instant::now();

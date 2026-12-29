@@ -60,11 +60,28 @@ pub(crate) struct UciWirelessIface {
 /// An enabled station section as it stood before a join rewrote it.
 /// Joining the same SSID overwrites that section's key in place,
 /// so re-enabling the section by name would bring back the attempted key.
+#[derive(Clone)]
 pub(crate) struct SavedStation(UciWirelessIface);
 
 impl SavedStation {
     pub(crate) fn ssid(&self) -> &str {
         &self.0.ssid
+    }
+
+    /// The password and encryption the section joins with.
+    pub(crate) fn credentials(&self) -> (Option<String>, EncryptionType) {
+        let config = WifiConfiguration::from(self.0.clone());
+        let password = self.0.key.clone().filter(|key| !key.is_empty());
+        (password, config.encryption_type)
+    }
+
+    /// The values that write the section back as it was, under `device`.
+    fn kept_values(self, device: String) -> Result<Value> {
+        let Self(mut iface) = self;
+        iface.device = device;
+        iface.key.get_or_insert_with(String::new);
+        iface.disabled.get_or_insert_with(|| "0".to_owned());
+        Ok(serde_json::to_value(iface)?)
     }
 
     /// Whether joining `ssid` with `password` and `encryption` would write
@@ -183,6 +200,8 @@ enum UciCommand {
     Set,
     #[strum(serialize = "add")]
     Add,
+    #[strum(serialize = "delete")]
+    Delete,
     #[strum(serialize = "commit")]
     Commit,
 }
@@ -225,6 +244,13 @@ impl UciCommand {
             .get("section")
             .ok_or_else(|| anyhow!("Cannot parse new uci section name"))?
             .to_owned())
+    }
+
+    pub async fn delete(uci_section: String) -> Result<()> {
+        let ubus_param = json!({"config": Self::CONFIG, "section": uci_section});
+        _ = Self::call_ubus(Self::Delete, ubus_param).await?;
+
+        Ok(())
     }
 
     pub async fn commit() -> Result<()> {
@@ -338,6 +364,68 @@ impl UciHelper {
             .await
             .filter(|iface| iface.mode == WifiMode::Station.to_uci_mode())
             .map(SavedStation)
+    }
+
+    /// Every station section, each with its key: the networks the device remembers.
+    pub(crate) async fn stations(&self) -> Result<Vec<SavedStation>> {
+        Ok(self
+            .get_all_wifi_ifaces()
+            .await?
+            .into_iter()
+            .filter(|iface| iface.mode == WifiMode::Station.to_uci_mode())
+            .map(SavedStation)
+            .collect())
+    }
+
+    /// The station section saved for `ssid`.
+    pub(crate) async fn station(&self, ssid: &str) -> Result<Option<SavedStation>> {
+        Ok(self
+            .stations()
+            .await?
+            .into_iter()
+            .find(|station| station.ssid() == ssid))
+    }
+
+    /// Writes `stations` back as new sections of the radio, disabled,
+    /// after a reset of the config took them away.
+    pub(crate) async fn add_stations(&self, stations: Vec<SavedStation>) -> Result<()> {
+        let device = self.get_radio().await?.name;
+        for mut station in stations {
+            station.0.disabled = Some("1".to_owned());
+            let section = UciCommand::add(UciType::WifiIface).await?;
+            UciCommand::set(section, station.kept_values(device.clone())?).await?;
+        }
+        Ok(())
+    }
+
+    /// Puts the section for `ssid` back as `before` held it,
+    /// or deletes it where there was none before.
+    pub(crate) async fn put_back_station(
+        &self,
+        ssid: &str,
+        before: Option<SavedStation>,
+    ) -> Result<()> {
+        match before {
+            Some(before) => {
+                let device = self.get_radio().await?.name;
+                let section = before.0.name.clone();
+                UciCommand::set(section, before.kept_values(device)?).await
+            }
+            None => self.forget_station(ssid).await.map(|_| ()),
+        }
+    }
+
+    /// Deletes every station section saved for `ssid`.
+    /// Returns whether one of them was the enabled one.
+    pub(crate) async fn forget_station(&self, ssid: &str) -> Result<bool> {
+        let mut was_enabled = false;
+        for SavedStation(iface) in self.stations().await? {
+            if iface.ssid == ssid {
+                was_enabled |= uci_enabled(iface.disabled.as_deref());
+                UciCommand::delete(iface.name).await?;
+            }
+        }
+        Ok(was_enabled)
     }
 
     /// Makes `saved` the only enabled section again, with the values it had.

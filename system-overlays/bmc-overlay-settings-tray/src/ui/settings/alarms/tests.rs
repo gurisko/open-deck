@@ -31,7 +31,7 @@ use crate::alarm_list::{ADD_KEY, AlarmList, PAGE_DOWN_KEY, row_key, switch_key};
 use crate::ui::settings::clock::Weekday;
 use crate::ui::settings::system::SystemView;
 use crate::ui::settings::{
-    Category, Connection, ForgeIcons, NetworkPage, ReconfigureHint, SettingsScreen,
+    Category, ForgeIcons, NetworkPage, NetworkStatus, ReconfigureHint, SettingsScreen,
 };
 use crate::ui::test_support::{answers, paragraphs, shows, texts};
 
@@ -77,10 +77,15 @@ fn screen(data: &AlarmData, list: &AlarmListView) -> Node {
         icons: ForgeIcons::default(),
         press: None,
         network: NetworkPage {
-            connection: Connection::Wifi(Some("Home")),
+            saved: &[],
+            saved_page: 0,
+            manages_saved: true,
+            joinable: &[],
+            status: &NetworkStatus::Offline,
             ip: None,
             hostname: None,
             hint: ReconfigureHint::Rest,
+            hotspot_stops: false,
         },
         product_name: None,
         alarms: data,

@@ -26,8 +26,10 @@
 //! compositor loop drains and forwards to bmc. The cached state and request
 //! buffer are testable without live Wayland resources.
 
+use std::time::{Duration, Instant};
+
 use ::deck_settings_v1::server::deck_settings_v1::{self, Capability, DeckSettingsV1};
-use bmc::compositor::DeclineReason;
+use bmc::compositor::{DeclineReason, WifiState, WifiStatus};
 use bmc_platform::HardwareCapabilities;
 use smithay::reexports::wayland_server::{
     Client, DataInit, Dispatch, DisplayHandle, GlobalDispatch, New, Resource,
@@ -39,13 +41,18 @@ use super::wire_text::wire_text;
 
 /// A control request from the overlay, drained by the compositor loop and
 /// forwarded to bmc through the widget action channel.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SettingsAction {
     SetBrightness(u8),
     SetVolume(u8),
     ToggleNightMode,
     Restart,
     ReconfigureWifi,
+    ForgetWifi(String),
+    JoinWifi(String),
+    RetryWifiNow,
+    StopWifiHotspot,
+    StopWifiJoin,
 }
 
 /// Tracks bound settings resources and the values replayed to late binders.
@@ -58,7 +65,34 @@ pub struct SettingsState {
     pub last_volume: Option<u8>,
     pub last_wifi_ap: Option<String>,
     pub last_night_mode: Option<(bool, Option<String>)>,
+    pub last_wifi_status: Option<CachedWifiStatus>,
     pub pending_actions: Vec<SettingsAction>,
+}
+
+/// The Wi-Fi state last sent, its countdown kept as the moment it ends
+/// so a late binder is told the seconds left then.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CachedWifiStatus {
+    pub status: WifiStatus,
+    pub retry_due: Instant,
+}
+
+impl CachedWifiStatus {
+    fn new(status: WifiStatus, now: Instant) -> Self {
+        Self {
+            retry_due: now + status.retry_in,
+            status,
+        }
+    }
+
+    fn at(&self, now: Instant) -> WifiStatus {
+        let left = self.retry_due.saturating_duration_since(now);
+        let seconds = left.as_secs() + u64::from(left.subsec_nanos() > 0);
+        WifiStatus {
+            retry_in: Duration::from_secs(seconds),
+            ..self.status.clone()
+        }
+    }
 }
 
 /// The wl_seat-style capability set; sound comes from the hardware profile.
@@ -77,6 +111,7 @@ impl SettingsState {
             last_volume: None,
             last_wifi_ap: None,
             last_night_mode: None,
+            last_wifi_status: None,
             pending_actions: Vec::new(),
         }
     }
@@ -142,6 +177,15 @@ impl SettingsState {
         self.last_night_mode = Some((active, until));
     }
 
+    /// Record the Wi-Fi state and emit it to every live resource that knows the event.
+    pub fn set_wifi_status(&mut self, status: WifiStatus) {
+        self.prune();
+        for r in &self.resources {
+            send_wifi_status(r, &status);
+        }
+        self.last_wifi_status = Some(CachedWifiStatus::new(status, Instant::now()));
+    }
+
     /// One-shot decline notification: no cache, no bind replay.
     pub fn restart_declined(&mut self, reason: DeclineReason) {
         let reason = match reason {
@@ -158,6 +202,18 @@ impl SettingsState {
         }
     }
 
+    /// One-shot notice that the tray's join of `ssid` failed: no cache, no bind replay.
+    pub fn wifi_join_failed(&mut self, ssid: &str) {
+        self.prune();
+        for r in self
+            .resources
+            .iter()
+            .filter(|r| r.version() >= deck_settings_v1::EVT_WIFI_JOIN_FAILED_SINCE)
+        {
+            r.wifi_join_failed(wire_text(ssid));
+        }
+    }
+
     /// Tell every live v3 resource how the modal overlays changed, as the wire's flag:
     /// 1 when one maps over the scene, also over another, 0 once none is left.
     /// The tray retracts on 1. No cache, no bind replay.
@@ -168,6 +224,22 @@ impl SettingsState {
             r.preempted(active);
         }
     }
+}
+
+fn send_wifi_status(resource: &DeckSettingsV1, status: &WifiStatus) {
+    if resource.version() < deck_settings_v1::EVT_WIFI_STATUS_SINCE {
+        return;
+    }
+    let state = match status.state {
+        WifiState::Connected => deck_settings_v1::WifiState::Connected,
+        WifiState::Joining => deck_settings_v1::WifiState::Joining,
+        WifiState::Retrying => deck_settings_v1::WifiState::Retrying,
+        WifiState::Offline => deck_settings_v1::WifiState::Offline,
+        WifiState::Hotspot => deck_settings_v1::WifiState::Hotspot,
+        WifiState::Looking => deck_settings_v1::WifiState::Looking,
+    };
+    let retry_in = u32::try_from(status.retry_in.as_secs()).unwrap_or(u32::MAX);
+    resource.wifi_status(state, wire_text(status.ssid.clone()), retry_in);
 }
 
 impl GlobalDispatch<DeckSettingsV1, ()> for CompositorState {
@@ -206,6 +278,9 @@ impl GlobalDispatch<DeckSettingsV1, ()> for CompositorState {
         resource.wifi_ap(wire_text(
             state.settings.last_wifi_ap.clone().unwrap_or_default(),
         ));
+        if let Some(cached) = &state.settings.last_wifi_status {
+            send_wifi_status(&resource, &cached.at(Instant::now()));
+        }
         state.settings.resources.push(resource);
     }
 }
@@ -263,6 +338,56 @@ impl Dispatch<DeckSettingsV1, ()> for CompositorState {
                     .settings
                     .pending_actions
                     .push(SettingsAction::ReconfigureWifi);
+            }
+            deck_settings_v1::Request::ForgetWifi { ssid } => {
+                if !state.settings.caps.contains(Capability::WifiSetup) {
+                    tracing::warn!("ignoring forget_wifi: no wifi_setup capability");
+                    return;
+                }
+                state
+                    .settings
+                    .pending_actions
+                    .push(SettingsAction::ForgetWifi(ssid));
+            }
+            deck_settings_v1::Request::JoinWifi { ssid } => {
+                if !state.settings.caps.contains(Capability::WifiSetup) {
+                    tracing::warn!("ignoring join_wifi: no wifi_setup capability");
+                    return;
+                }
+                state
+                    .settings
+                    .pending_actions
+                    .push(SettingsAction::JoinWifi(ssid));
+            }
+            deck_settings_v1::Request::RetryWifiNow => {
+                if !state.settings.caps.contains(Capability::WifiSetup) {
+                    tracing::warn!("ignoring retry_wifi_now: no wifi_setup capability");
+                    return;
+                }
+                state
+                    .settings
+                    .pending_actions
+                    .push(SettingsAction::RetryWifiNow);
+            }
+            deck_settings_v1::Request::StopWifiHotspot => {
+                if !state.settings.caps.contains(Capability::WifiSetup) {
+                    tracing::warn!("ignoring stop_wifi_hotspot: no wifi_setup capability");
+                    return;
+                }
+                state
+                    .settings
+                    .pending_actions
+                    .push(SettingsAction::StopWifiHotspot);
+            }
+            deck_settings_v1::Request::StopWifiJoin => {
+                if !state.settings.caps.contains(Capability::WifiSetup) {
+                    tracing::warn!("ignoring stop_wifi_join: no wifi_setup capability");
+                    return;
+                }
+                state
+                    .settings
+                    .pending_actions
+                    .push(SettingsAction::StopWifiJoin);
             }
             deck_settings_v1::Request::Destroy => {
                 // Remove this session by resource identity, mirroring
@@ -357,6 +482,18 @@ mod tests {
             Capability::Brightness | Capability::Sound | Capability::WifiSetup
         );
     }
+
+    #[test]
+    fn caches_last_wifi_status_for_late_bind() {
+        let mut s = SettingsState::new(deck_caps());
+        let status = WifiStatus {
+            state: WifiState::Retrying,
+            ssid: "Home".to_owned(),
+            retry_in: std::time::Duration::from_secs(12),
+        };
+        s.set_wifi_status(status.clone());
+        assert_eq!(s.last_wifi_status.map(|cached| cached.status), Some(status));
+    }
 }
 
 /// Drives a real in-process Wayland client/server pair
@@ -369,13 +506,16 @@ mod bind_wire_test {
     use std::sync::Arc;
 
     use ::deck_settings_v1::client::deck_settings_v1::{self as client_api, DeclineReason};
-    use bmc::compositor::DeclineReason as BmcDeclineReason;
+    use std::time::Duration;
+
+    use bmc::compositor::{DeclineReason as BmcDeclineReason, WifiState, WifiStatus};
     use bmc_platform::{HardwareProfile, Product};
     use smithay::reexports::wayland_server::Display;
     use wayland_client::backend::WaylandError;
     use wayland_client::protocol::wl_registry;
     use wayland_client::{Connection, Dispatch, EventQueue, QueueHandle, WEnum};
 
+    use super::SettingsState;
     use crate::compositor::state::{ClientState, CompositorState};
 
     #[derive(Default)]
@@ -384,6 +524,8 @@ mod bind_wire_test {
         settings: Option<client_api::DeckSettingsV1>,
         sentences: Vec<String>,
         reasons: Vec<WEnum<DeclineReason>>,
+        retry_in: Vec<u32>,
+        join_failures: Vec<String>,
     }
 
     impl Dispatch<wl_registry::WlRegistry, ()> for TestClient {
@@ -425,12 +567,31 @@ mod bind_wire_test {
                 state.sentences.push(reason);
             } else if let client_api::Event::RestartDeclinedReason { reason } = event {
                 state.reasons.push(reason);
+            } else if let client_api::Event::WifiStatus { retry_in, .. } = event {
+                state.retry_in.push(retry_in);
+            } else if let client_api::Event::WifiJoinFailed { ssid } = event {
+                state.join_failures.push(ssid);
             }
         }
     }
 
     /// What a tray bound at `bind_version` hears of a restart declined for an upgrade in progress.
     fn decline_as_seen_at(bind_version: u32) -> TestClient {
+        bound_at(
+            bind_version,
+            |_| {},
+            |settings| {
+                settings.restart_declined(BmcDeclineReason::UpgradeInProgress);
+            },
+        )
+    }
+
+    /// What a tray bound at `bind_version` hears: `before` runs before it binds, `after` once it has.
+    fn bound_at(
+        bind_version: u32,
+        before: impl FnOnce(&mut SettingsState),
+        after: impl FnOnce(&mut SettingsState),
+    ) -> TestClient {
         let mut display: Display<CompositorState> =
             Display::new().expect("BUG: test Wayland display should initialize");
         let mut compositor = CompositorState::new(
@@ -443,6 +604,7 @@ mod bind_wire_test {
             "test-seat",
             &HardwareProfile::for_product(Product::Bmc100),
         );
+        before(&mut compositor.settings);
         let (server_stream, client_stream) =
             UnixStream::pair().expect("BUG: unix socket pair should be creatable");
         display
@@ -478,9 +640,7 @@ mod bind_wire_test {
             "BUG: deck_settings_v1 global should have been advertised"
         );
 
-        compositor
-            .settings
-            .restart_declined(BmcDeclineReason::UpgradeInProgress);
+        after(&mut compositor.settings);
         display
             .flush_clients()
             .expect("BUG: test server flush should succeed on a live socket pair");
@@ -500,6 +660,27 @@ mod bind_wire_test {
     }
 
     #[test]
+    fn a_late_binder_is_told_the_seconds_left_of_the_countdown() {
+        let client = bound_at(
+            super::deck_settings_v1::EVT_WIFI_STATUS_SINCE,
+            |settings| {
+                settings.set_wifi_status(WifiStatus {
+                    state: WifiState::Retrying,
+                    ssid: "Home".to_owned(),
+                    retry_in: Duration::from_secs(12),
+                });
+                let cached = settings
+                    .last_wifi_status
+                    .as_mut()
+                    .expect("BUG: the status was just cached");
+                cached.retry_due -= Duration::from_secs(5);
+            },
+            |_| {},
+        );
+        assert_eq!(client.retry_in, [7]);
+    }
+
+    #[test]
     fn a_v3_tray_is_sent_the_english_sentence() {
         let client = decline_as_seen_at(3);
         assert_eq!(client.sentences, ["An upgrade is in progress"]);
@@ -514,5 +695,29 @@ mod bind_wire_test {
             [WEnum::Value(DeclineReason::UpgradeInProgress)]
         );
         assert!(client.sentences.is_empty(), "{:?}", client.sentences);
+    }
+
+    #[test]
+    fn a_tray_that_knows_the_event_is_told_a_join_failed() {
+        let client = bound_at(
+            super::deck_settings_v1::EVT_WIFI_JOIN_FAILED_SINCE,
+            |_| {},
+            |settings| settings.wifi_join_failed("Office"),
+        );
+        assert_eq!(client.join_failures, ["Office"]);
+    }
+
+    #[test]
+    fn an_older_tray_is_not_told_a_join_failed() {
+        let client = bound_at(
+            super::deck_settings_v1::EVT_WIFI_JOIN_FAILED_SINCE - 1,
+            |_| {},
+            |settings| settings.wifi_join_failed("Office"),
+        );
+        assert!(
+            client.join_failures.is_empty(),
+            "{:?}",
+            client.join_failures
+        );
     }
 }

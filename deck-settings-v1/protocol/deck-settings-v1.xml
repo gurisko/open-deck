@@ -10,7 +10,7 @@
     dismiss request is dropped: hide is owned by deck_screen_edge_v1.
   </copyright>
 
-  <interface name="deck_settings_v1" version="4">
+  <interface name="deck_settings_v1" version="5">
     <description summary="Deck settings control interface">
       Lightweight compositor-relayed IPC for the settings-tray overlay to control
       system state it must not touch directly. The target platform (OpenWrt/ARMv7)
@@ -29,10 +29,12 @@
 
     <request name="reconfigure_wifi">
       <description summary="enter WiFi setup mode">
-        Request the compositor to put the device into WiFi setup mode: an open
-        access point plus captive portal, the same flow used for factory-default
-        setup. One-way; the device leaves setup mode on its own once a network is
-        configured from the phone. Progress is reported via wifi_ap.
+        Request the compositor to put the device into WiFi setup mode. A Deck
+        on its Wi-Fi network opens the on-screen list of deck_wifi_setup_v1 and
+        stays on that network until a join or the phone's way is chosen. Any
+        other device opens an access point plus captive portal, the same flow
+        used for factory-default setup, and reports its progress via wifi_ap.
+        One-way; ignored while a join is in progress.
       </description>
     </request>
 
@@ -169,5 +171,87 @@
       </description>
       <arg name="reason" type="uint" enum="decline_reason" summary="why the restart was declined"/>
     </event>
+
+    <request name="forget_wifi" since="5">
+      <description summary="forget a saved WiFi network">
+        Request that the device forget the saved station network ssid and its
+        password, so it no longer joins it on its own. Forgetting the network
+        the device is on disconnects it, and the device then looks for another
+        saved network. One-way: the saved networks the overlay reads show the
+        outcome. Needs the wifi_setup capability.
+      </description>
+      <arg name="ssid" type="string" summary="the saved network to forget"/>
+    </request>
+
+    <request name="join_wifi" since="5">
+      <description summary="join a saved WiFi network">
+        Request that the device join the saved station network ssid with its
+        saved password, leaving the network it is on. A failed join puts the
+        previous network back. A join_wifi while another join runs replaces
+        it: that join is undone first, and reports no failure. wifi_status
+        reports the join while it runs, and wifi_join_failed a join that
+        failed or did not start. Needs the wifi_setup capability.
+      </description>
+      <arg name="ssid" type="string" summary="the saved network to join"/>
+    </request>
+    <enum name="wifi_state" since="5">
+      <description summary="what the device's Wi-Fi is doing"/>
+      <entry name="connected" value="0" summary="on a network with an address"/>
+      <entry name="joining" value="1" summary="a join is in progress"/>
+      <entry name="retrying" value="2" summary="offline, waiting for the next auto-join attempt"/>
+      <entry name="offline" value="3" summary="not on a network and no attempt is due"/>
+      <entry name="hotspot" value="4" summary="the setup hotspot is up"/>
+      <entry name="looking" value="5" summary="offline, an attempt asked for looks for a saved network in range"/>
+    </enum>
+
+    <event name="wifi_status" since="5">
+      <description summary="the device's Wi-Fi state">
+        The Wi-Fi state as the device sees it, sent whenever it changes and
+        replayed on bind once known. ssid is the network the state is about:
+        the one on, being joined, or tried next, or the hotspot's own name;
+        empty when there is none. retry_in counts whole seconds until the next
+        automatic join attempt while retrying, 0 otherwise. Sent only on
+        boards with the wifi_setup capability.
+      </description>
+      <arg name="state" type="uint" enum="wifi_state" summary="what the Wi-Fi is doing"/>
+      <arg name="ssid" type="string" summary="the network the state is about, or empty"/>
+      <arg name="retry_in" type="uint" summary="seconds until the next attempt while retrying"/>
+    </event>
+
+    <request name="retry_wifi_now" since="5">
+      <description summary="run the next automatic join attempt now">
+        Request that the device try its saved networks at once rather than
+        waiting for the next automatic attempt. One-way: wifi_status reports
+        the outcome. Needs the wifi_setup capability.
+      </description>
+    </request>
+
+    <request name="stop_wifi_hotspot" since="5">
+      <description summary="leave the setup hotspot">
+        Request that the device take the setup hotspot down and join one of
+        its saved networks. Ignored when no network is saved. One-way:
+        wifi_status reports the outcome. Needs the wifi_setup capability.
+      </description>
+    </request>
+
+    <event name="wifi_join_failed" since="5">
+      <description summary="a join_wifi request failed">
+        One-shot notification that the join a join_wifi request asked for
+        failed or did not start: the network is not saved, another join was
+        under way, or the device could not join it. The network the device
+        was on before is back, as wifi_status reports. Not state: never
+        replayed on bind.
+      </description>
+      <arg name="ssid" type="string" summary="the network the request asked to join"/>
+    </event>
+
+    <request name="stop_wifi_join" since="5">
+      <description summary="stop the WiFi join in progress">
+        Request that the device stop the join in progress, whoever asked for
+        it, and go back to the network it was on before. A stopped join
+        reports no wifi_join_failed. Ignored when no join runs. One-way:
+        wifi_status reports the outcome. Needs the wifi_setup capability.
+      </description>
+    </request>
   </interface>
 </protocol>

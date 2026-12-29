@@ -43,7 +43,9 @@ use super::{
     assert_worded, field_violations, no_session, reasons, status_text, the_reason,
     violation_fields, wire_request,
 };
-use crate::initial_setup::{InitSetupState, StateService, Uplink, WifiJoins, WifiSetupError};
+use crate::initial_setup::{
+    InitSetupState, JoinLock, OnScreenSetup, StateService, Uplink, WifiJoins, WifiSetupError,
+};
 use crate::web::grpc::network::{
     NetworkService, failed_wifi_join, failed_wifi_status, into_grpc_wifi_status,
     parse_network_config, try_into_encryption_type, try_into_wifi_network_config,
@@ -143,8 +145,9 @@ fn service(network: MockNetworkManager, progress: &StateService) -> NetworkServi
     let manager = Arc::new(StubBmcManager::with_network(network));
     let wifi_joins = WifiJoins::new(
         manager.clone(),
-        Arc::new(AtomicBool::new(false)),
+        JoinLock::new(Arc::new(AtomicBool::new(false))),
         progress.clone(),
+        OnScreenSetup::default(),
     );
     NetworkService::new(manager, wifi_joins)
 }

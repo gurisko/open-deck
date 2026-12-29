@@ -28,6 +28,7 @@ fn online_snapshot(signal_dbm: i32) -> Snapshot {
         ipv4: Some(Ipv4Addr::new(10, 0, 0, 7)),
         station_ipv4: Some(Ipv4Addr::new(10, 0, 0, 7)),
         station_ssid: Some("deck-net".to_owned()),
+        saved_ssids: Vec::new(),
         wifi_signal_dbm: Some(signal_dbm),
         cable_uplink: false,
     }
@@ -53,6 +54,7 @@ fn ssid_or_ip_change_projects_differently() {
     };
     let ssid_changed = Snapshot {
         station_ssid: Some("other-net".to_owned()),
+        saved_ssids: Vec::new(),
         ..base.clone()
     };
     assert_ne!(
@@ -73,6 +75,7 @@ fn offline_projects_empty_strings() {
         ipv4: None,
         station_ipv4: None,
         station_ssid: None,
+        saved_ssids: Vec::new(),
         wifi_signal_dbm: None,
         cable_uplink: false,
     };

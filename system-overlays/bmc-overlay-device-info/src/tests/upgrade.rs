@@ -134,10 +134,10 @@ fn a_late_upgrade_cannot_resurrect_a_dismissed_flow() {
 }
 
 #[test]
-fn setup_connect_info_keeps_its_address_through_a_probe_loss() {
+fn first_run_connect_info_keeps_its_address_through_a_probe_loss() {
     let shown = Ipv4Addr::new(10, 0, 0, 5);
     let (next, changed) = step(
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(shown),
             dialog: SkipDialog::Closed,
         },
@@ -147,7 +147,7 @@ fn setup_connect_info_keeps_its_address_through_a_probe_loss() {
     );
     assert_eq!(
         next,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(shown),
             dialog: SkipDialog::Closed
         },
@@ -157,10 +157,10 @@ fn setup_connect_info_keeps_its_address_through_a_probe_loss() {
 }
 
 #[test]
-fn setup_connect_info_picks_up_a_late_address() {
+fn first_run_connect_info_picks_up_a_late_address() {
     let ip = Ipv4Addr::new(10, 0, 0, 5);
     let (next, changed) = step(
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: None,
             dialog: SkipDialog::Closed,
         },
@@ -170,7 +170,7 @@ fn setup_connect_info_picks_up_a_late_address() {
     );
     assert_eq!(
         next,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         }

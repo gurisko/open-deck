@@ -40,7 +40,9 @@ pub(crate) fn ripples(key: &str) -> bool {
             | ui::NIGHT_MODE_KEY
             | ui::main_page::ALARMS_KEY
             | ui::main_page::CONTINUE_SETUP_KEY
-    ) || Category::from_key(key).is_some()
+    ) || key.starts_with(ui::settings::SAVED_KEY_PREFIX)
+        || key.starts_with(ui::settings::FORGET_KEY_PREFIX)
+        || Category::from_key(key).is_some()
         || alarms::Alarms::ripples(key)
         || crate::scenes::Scenes::ripples(key)
 }

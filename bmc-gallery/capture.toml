@@ -148,6 +148,15 @@ frames = 2
 Screen = "Refreshing"
 
 [[shot]]
+name = "wifi-setup-bmc100-loading-networks"
+scene = "bmc_gallery::overlays::wifi_setup_bmc100::Wi-Fi Setup"
+size = "1400x640"
+frames = 2
+
+[shot.knobs]
+Screen = "Loading networks"
+
+[[shot]]
 name = "wifi-setup-bmc100-nothing-found"
 scene = "bmc_gallery::overlays::wifi_setup_bmc100::Wi-Fi Setup"
 size = "1400x640"
@@ -166,6 +175,15 @@ frames = 2
 Screen = "Browser"
 
 [[shot]]
+name = "wifi-setup-bmc100-browser-starting"
+scene = "bmc_gallery::overlays::wifi_setup_bmc100::Wi-Fi Setup"
+size = "1400x640"
+frames = 2
+
+[shot.knobs]
+Screen = "Browser starting"
+
+[[shot]]
 name = "wifi-setup-bmc100-client-joined"
 scene = "bmc_gallery::overlays::wifi_setup_bmc100::Wi-Fi Setup"
 size = "1400x640"
@@ -182,6 +200,36 @@ frames = 2
 
 [shot.knobs]
 Screen = "AP pending"
+
+[[shot]]
+name = "wifi-setup-bmc100-staying-connected"
+scene = "bmc_gallery::overlays::wifi_setup_bmc100::Wi-Fi Setup"
+size = "1400x640"
+frames = 2
+
+[shot.knobs]
+Screen = "Staying connected"
+"Wi-Fi reconfiguration" = true
+
+[[shot]]
+name = "wifi-setup-bmc100-leave-question"
+scene = "bmc_gallery::overlays::wifi_setup_bmc100::Wi-Fi Setup"
+size = "1400x640"
+frames = 2
+
+[shot.knobs]
+Screen = "Leave the network?"
+"Wi-Fi reconfiguration" = true
+
+[[shot]]
+name = "wifi-setup-bmc100-saved-network"
+scene = "bmc_gallery::overlays::wifi_setup_bmc100::Wi-Fi Setup"
+size = "1400x640"
+frames = 2
+
+[shot.knobs]
+Screen = "Saved network"
+"Wi-Fi reconfiguration" = true
 
 [[shot]]
 name = "wifi-setup-bmc100-languages"
@@ -268,6 +316,15 @@ frames = 2
 
 [shot.knobs]
 Screen = "Security"
+
+[[shot]]
+name = "wifi-setup-bmc100-joining"
+scene = "bmc_gallery::overlays::wifi_setup_bmc100::Wi-Fi Setup"
+size = "1400x640"
+frames = 2
+
+[shot.knobs]
+Screen = "Joining"
 
 [[shot]]
 name = "wifi-setup-bmc100-connecting"
@@ -369,6 +426,11 @@ frames = 2
 [[shot]]
 name = "settings-tray-bmc100-settings"
 scene = "bmc_gallery::overlays::settings_tray_bmc100::Settings"
+frames = 2
+
+[[shot]]
+name = "settings-tray-bmc100-network"
+scene = "bmc_gallery::overlays::settings_tray_bmc100::Network"
 frames = 2
 
 [[shot]]

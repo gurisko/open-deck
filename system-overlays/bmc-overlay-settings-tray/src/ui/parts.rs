@@ -71,11 +71,3 @@ pub(super) fn hostname_label(intl: &Intl) -> String {
         description: "Settings tray, label of the device's host name",
     )
 }
-
-pub(super) fn connection_label(intl: &Intl) -> String {
-    format_message!(
-        intl,
-        default_message: "Connection",
-        description: "Settings tray, label of what the device is online through: a Wi-Fi network or its cable",
-    )
-}

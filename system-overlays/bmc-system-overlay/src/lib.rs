@@ -56,7 +56,8 @@ pub use overlay::{
     SetupStep, SlotGrid, SystemOverlay, TickOutcome, TimeSystem, TouchEvent, TreeFrameProfile,
     UpgradeKind, UpgradePhase, UpgradeSnapshot, UpgradeState, UpgradeUpdate, Weekday, WidgetSize,
     WifiConnectDeclineReason, WifiConnectDeclined, WifiJoinAnswer, WifiJoinTicket, WifiNetworkId,
-    WifiScanEntry, WifiSecurity, WifiSetupRequest, begin_surface_frame, paint_surface_frame,
+    WifiScanEntry, WifiSecurity, WifiSetupRequest, WifiState, WifiStatus, begin_surface_frame,
+    paint_surface_frame,
 };
 pub use standalone::run_standalone;
 pub use surface::{LayerSurfaceClient, TimedTouch, TouchStamp, TouchStampKind};

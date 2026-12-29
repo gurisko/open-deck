@@ -92,7 +92,7 @@ impl DeviceInfoOverlay {
 
     /// The settings step shows the button, so its touches are the tree's.
     pub(super) fn shows_skip_button(&self) -> bool {
-        if let Screen::SetupConnectInfo { ip, dialog } = self.screen {
+        if let Screen::FirstRunConnectInfo { ip, dialog } = self.screen {
             self.setup_skip(ip, dialog) != SetupSkip::Unavailable
         } else {
             false
@@ -101,7 +101,7 @@ impl DeviceInfoOverlay {
 
     /// Returns whether `key` changed anything.
     pub(super) fn tap_skip(&mut self, key: SkipKey) -> bool {
-        let Screen::SetupConnectInfo { ip, dialog } = self.screen else {
+        let Screen::FirstRunConnectInfo { ip, dialog } = self.screen else {
             return false;
         };
         if self.setup_skip(ip, dialog) == SetupSkip::Unavailable {
@@ -120,13 +120,13 @@ impl DeviceInfoOverlay {
             | (SkipDialog::Closed, SkipKey::Back | SkipKey::Confirm | SkipKey::Outside)
             | (SkipDialog::Finishing, _) => return false,
         };
-        self.screen = Screen::SetupConnectInfo { ip, dialog: next };
+        self.screen = Screen::FirstRunConnectInfo { ip, dialog: next };
         true
     }
 
     /// Returns whether the screen changes.
     pub(super) fn finish_setup_failed(&mut self) -> bool {
-        if let Screen::SetupConnectInfo { dialog, .. } = &mut self.screen
+        if let Screen::FirstRunConnectInfo { dialog, .. } = &mut self.screen
             && *dialog == SkipDialog::Finishing
         {
             *dialog = SkipDialog::Failed;
@@ -134,7 +134,7 @@ impl DeviceInfoOverlay {
         }
         // The browser finished the setup while the request was on its way:
         // its success arrived first, and bmc then refused the request.
-        if let Screen::SetupCompleted { finish, .. } = &mut self.screen
+        if let Screen::FirstRunCompleted { finish, .. } = &mut self.screen
             && *finish == SetupFinish::OnDevice
         {
             *finish = SetupFinish::InBrowser;
@@ -145,7 +145,7 @@ impl DeviceInfoOverlay {
 
     /// Where the setup just finished: on this device if the settings step sent the request.
     pub(super) fn finished_where(&self) -> SetupFinish {
-        if let Screen::SetupConnectInfo {
+        if let Screen::FirstRunConnectInfo {
             dialog: SkipDialog::Finishing,
             ..
         } = self.screen

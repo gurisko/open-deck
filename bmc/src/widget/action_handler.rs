@@ -22,9 +22,13 @@
 //!
 use std::collections::BTreeSet;
 use std::str::FromStr;
+use std::sync::Arc;
 
+use bmc_net::JoinCancelled;
+use bmc_upgrade::firmware::FirmwareIndex;
 use bmc_widget_protocol::ActionPayload;
 use tokio::sync::{broadcast, mpsc, watch};
+use tokio::task::JoinHandle;
 use tokio::time::sleep_until;
 use tracing::{info, warn};
 
@@ -36,8 +40,10 @@ use crate::compositor::{
     WidgetReply,
 };
 use crate::config::LanguageSave;
+use crate::initial_setup::{InitialSetup, JoinSource, OnScreenSetup, WifiJoins};
 use crate::led_coordinator::LedCoordinatorHandle;
 use crate::manager::BmcManager;
+use crate::manager::BmcState;
 use crate::sound::{SoundController, Sounds};
 use crate::system_manager::SystemManager;
 use crate::system_upgrade::SystemUpgradeState;
@@ -63,7 +69,7 @@ pub(crate) struct CompositorIo {
     reason = "the handler collects independent subsystem handles; bundling them \
               into a wrapper struct just to satisfy the lint would hurt clarity"
 )]
-pub(crate) fn spawn_action_handler<T, U>(
+pub(crate) fn spawn_action_handler<T, U, F>(
     io: CompositorIo,
     sound_controller: SoundController,
     led_coordinator: LedCoordinatorHandle,
@@ -71,11 +77,13 @@ pub(crate) fn spawn_action_handler<T, U>(
     mut scenes_rx: broadcast::Receiver<crate::config::WidgetSceneMap>,
     system_manager: SystemManager<U>,
     manager: std::sync::Arc<T>,
+    initial_setup: InitialSetup<T, F>,
     compositor: std::sync::Arc<dyn Compositor>,
     store: Box<dyn WidgetStore>,
 ) where
     T: BmcManager,
     U: crate::backlight::DisplayBacklightDriver,
+    F: FirmwareIndex,
 {
     let CompositorIo {
         mut action_rx,
@@ -133,6 +141,7 @@ pub(crate) fn spawn_action_handler<T, U>(
                         cmd,
                         &system_manager,
                         &manager,
+                        &initial_setup,
                         &night_mode_active_rx,
                         &upgrade_state_rx,
                         &compositor,
@@ -171,6 +180,109 @@ pub(crate) fn spawn_action_handler<T, U>(
     });
 }
 
+/// Starts joining the saved network `ssid` with its saved password, for the tray,
+/// which shows the join on its Network page and hears from `compositor` of one that fails.
+/// `None` when the device has not saved it, or cannot start the join:
+/// outside Operational, where the setup owns the radio, or while the on-screen setup is open.
+async fn join_saved_wifi<T: BmcManager>(
+    manager: &T,
+    joins: &WifiJoins<T>,
+    on_screen: &OnScreenSetup,
+    compositor: &Arc<dyn Compositor>,
+    ssid: &str,
+) -> Option<JoinHandle<anyhow::Result<()>>> {
+    let joining = start_saved_join(manager, joins, on_screen, ssid).await;
+    let Some(joining) = joining else {
+        report_join_failed(&**compositor, ssid);
+        return None;
+    };
+    let compositor = Arc::clone(compositor);
+    let ssid = ssid.to_owned();
+    Some(tokio::spawn(async move {
+        let joined = joining
+            .await
+            .unwrap_or_else(|e| Err(anyhow::anyhow!("the Wi-Fi join task failed: {e}")));
+        // A join stopped or replaced on purpose did not fail.
+        if let Err(err) = &joined
+            && JoinCancelled::of(err).is_none()
+        {
+            report_join_failed(&*compositor, &ssid);
+        }
+        joined
+    }))
+}
+
+async fn start_saved_join<T: BmcManager>(
+    manager: &T,
+    joins: &WifiJoins<T>,
+    on_screen: &OnScreenSetup,
+    ssid: &str,
+) -> Option<JoinHandle<anyhow::Result<()>>> {
+    let network = manager.network_manager();
+    let state = network.provisioning().device_state().await;
+    if state != BmcState::Operational {
+        warn!(
+            ?state,
+            "settings overlay join_wifi refused outside Operational"
+        );
+        return None;
+    }
+    if on_screen.is_open() {
+        warn!("settings overlay join_wifi refused while the on-screen setup is open");
+        return None;
+    }
+    let Some(wifi) = network.wifi() else {
+        warn!("settings overlay join_wifi: no WiFi on this platform");
+        return None;
+    };
+    let config = match wifi.saved_network_config(ssid).await {
+        Ok(Some(config)) => config,
+        Ok(None) => {
+            warn!(%ssid, "settings overlay join_wifi: the network is not saved");
+            return None;
+        }
+        Err(e) => {
+            warn!(%ssid, "settings overlay join_wifi cannot read the network: {e:#}");
+            return None;
+        }
+    };
+    joins
+        .join(config, JoinSource::Tray)
+        .inspect_err(|e| warn!(%ssid, "settings overlay join_wifi refused: {e}"))
+        .ok()
+}
+
+fn report_join_failed(compositor: &dyn Compositor, ssid: &str) {
+    if let Err(e) = compositor.broadcast_wifi_join_failed(ssid) {
+        warn!("broadcast_wifi_join_failed failed: {e}");
+    }
+}
+
+/// Reboots the device unless an upgrade blocks it, telling the tray why one did not happen.
+async fn restart(
+    manager: &impl BmcManager,
+    upgrade_state_rx: &watch::Receiver<Option<SystemUpgradeState>>,
+    compositor: &dyn Compositor,
+) {
+    let blocked = upgrade_state_rx
+        .borrow()
+        .as_ref()
+        .is_some_and(SystemUpgradeState::blocks_restart);
+    if blocked {
+        info!("settings overlay restart declined: upgrade in progress");
+        if let Err(e) = compositor.broadcast_restart_declined(DeclineReason::UpgradeInProgress) {
+            warn!("broadcast_restart_declined failed: {e}");
+        }
+    } else if let Err(e) = manager.reboot().await {
+        // Never leave the overlay hanging in its pending state: a
+        // failed reboot call must surface as a decline.
+        warn!("settings overlay restart failed: {e:#}");
+        if let Err(e) = compositor.broadcast_restart_declined(DeclineReason::RestartFailed) {
+            warn!("broadcast_restart_declined failed: {e}");
+        }
+    }
+}
+
 /// Dispatch a settings command to the appropriate system handle.
 ///
 /// `SystemManager::set_brightness` persists config AND notifies the
@@ -181,16 +293,18 @@ pub(crate) fn spawn_action_handler<T, U>(
 /// must persist to the night config via `set_night_mode_brightness`; otherwise
 /// it persists to the day config via `set_brightness`. The same day/night split
 /// applies to volume via `set_sound_volume_night_mode` / `set_sound_volume`.
-async fn dispatch_settings_command<T, U>(
+async fn dispatch_settings_command<T, U, F>(
     cmd: SettingsCommand,
     system_manager: &SystemManager<U>,
     manager: &std::sync::Arc<T>,
+    initial_setup: &InitialSetup<T, F>,
     night_mode_active_rx: &watch::Receiver<bool>,
     upgrade_state_rx: &watch::Receiver<Option<SystemUpgradeState>>,
     compositor: &std::sync::Arc<dyn Compositor>,
 ) where
     T: BmcManager,
     U: crate::backlight::DisplayBacklightDriver,
+    F: FirmwareIndex,
 {
     match cmd {
         SettingsCommand::SetBrightness(value) => {
@@ -220,36 +334,34 @@ async fn dispatch_settings_command<T, U>(
                 warn!("settings overlay toggle_night_mode failed: {e}");
             }
         }
-        SettingsCommand::Restart => {
-            let blocked = upgrade_state_rx
-                .borrow()
-                .as_ref()
-                .is_some_and(SystemUpgradeState::blocks_restart);
-            if blocked {
-                info!("settings overlay restart declined: upgrade in progress");
-                if let Err(e) =
-                    compositor.broadcast_restart_declined(DeclineReason::UpgradeInProgress)
-                {
-                    warn!("broadcast_restart_declined failed: {e}");
-                }
-            } else if let Err(e) = manager.reboot().await {
-                // Never leave the overlay hanging in its pending state: a
-                // failed reboot call must surface as a decline.
-                warn!("settings overlay restart failed: {e:#}");
-                if let Err(e) = compositor.broadcast_restart_declined(DeclineReason::RestartFailed)
-                {
-                    warn!("broadcast_restart_declined failed: {e}");
-                }
+        SettingsCommand::Restart => restart(&**manager, upgrade_state_rx, &**compositor).await,
+        SettingsCommand::ReconfigureWifi => {
+            initial_setup
+                .reconfigure_wifi(compositor.wifi_setup_offers_staying_on())
+                .await;
+        }
+        SettingsCommand::ForgetWifi(ssid) => {
+            // Not awaited: a forget waits for any join under way, and the tray's other commands should not.
+            drop(initial_setup.wifi_joins().forget(ssid));
+        }
+        SettingsCommand::JoinWifi(ssid) => {
+            join_saved_wifi(
+                &**manager,
+                &initial_setup.wifi_joins(),
+                initial_setup.on_screen_setup(),
+                compositor,
+                &ssid,
+            )
+            .await;
+        }
+        SettingsCommand::StopWifiJoin => {
+            if initial_setup.wifi_joins().stop().is_none() {
+                info!("settings overlay stop_wifi_join: no join under way");
             }
         }
-        SettingsCommand::ReconfigureWifi => {
-            if let Some(wifi) = manager.network_manager().wifi() {
-                if let Err(e) = wifi.enter_wifi_reconfiguration().await {
-                    warn!("settings overlay reconfigure_wifi failed: {e}");
-                }
-            } else {
-                warn!("settings overlay reconfigure_wifi: no WiFi on this platform");
-            }
+        SettingsCommand::RetryWifiNow => initial_setup.wifi_activity().request_retry_now(),
+        SettingsCommand::StopWifiHotspot => {
+            drop(initial_setup.stop_hotspot(compositor.wifi_setup_offers_staying_on()));
         }
         SettingsCommand::SetLanguage(tag) => {
             let translations = bmc_intl::Translations::shared();
@@ -385,4 +497,208 @@ fn spawn_sound_manager(mut rx: mpsc::UnboundedReceiver<SoundCommand>, controller
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+    use std::sync::atomic::AtomicBool;
+
+    use bmc_net::mock::MockNetworkManager;
+
+    use super::join_saved_wifi;
+    use crate::compositor::Compositor;
+    use crate::compositor::testing::RecordingCompositor;
+    use crate::initial_setup::{InitSetupState, JoinLock, OnScreenSetup, StateService, WifiJoins};
+    use crate::test_support::StubManager;
+
+    /// A Deck that saved Office, with the setup screens' feed and the compositor the tray hears from.
+    struct Deck {
+        manager: Arc<StubManager>,
+        joins: WifiJoins<StubManager>,
+        progress: StateService,
+        recording: Arc<RecordingCompositor>,
+        compositor: Arc<dyn Compositor>,
+    }
+
+    impl Deck {
+        fn office_saved() -> Self {
+            Self::office_saved_on(MockNetworkManager::default(), false)
+        }
+
+        fn office_saved_on(network: MockNetworkManager, another_joins: bool) -> Self {
+            let manager = Arc::new(StubManager::with_network(
+                network.with_saved_station("Office"),
+            ));
+            let progress = StateService::new();
+            let joins = WifiJoins::new(
+                manager.clone(),
+                JoinLock::new(Arc::new(AtomicBool::new(another_joins))),
+                progress.clone(),
+                OnScreenSetup::default(),
+            );
+            let recording = Arc::new(RecordingCompositor::default());
+            Self {
+                manager,
+                joins,
+                progress,
+                compositor: recording.clone(),
+                recording,
+            }
+        }
+
+        /// Joins `ssid` as the tray asks, waiting for the outcome of a join that starts.
+        async fn join(&self, ssid: &str, on_screen: &OnScreenSetup) -> Option<anyhow::Result<()>> {
+            let joining = join_saved_wifi(
+                &*self.manager,
+                &self.joins,
+                on_screen,
+                &self.compositor,
+                ssid,
+            )
+            .await?;
+            Some(joining.await.expect("BUG: the join does not panic"))
+        }
+
+        fn join_failures(&self) -> Vec<String> {
+            self.recording
+                .wifi_join_failures
+                .lock()
+                .expect("BUG: Wi-Fi join failure lock must not be poisoned")
+                .clone()
+        }
+    }
+
+    #[tokio::test]
+    async fn a_saved_network_is_joined() {
+        let deck = Deck::office_saved();
+
+        let joined = deck.join("Office", &OnScreenSetup::default()).await;
+
+        assert!(matches!(joined, Some(Ok(()))), "{joined:?}");
+    }
+
+    #[tokio::test]
+    async fn a_tray_join_tells_the_setup_screens_nothing() {
+        let deck = Deck::office_saved();
+        let feed = deck.progress.subscribe();
+
+        deck.join("Office", &OnScreenSetup::default()).await;
+
+        assert_eq!(*feed.borrow(), None::<InitSetupState>);
+    }
+
+    #[tokio::test]
+    async fn a_tray_join_that_succeeds_reports_no_failure() {
+        let deck = Deck::office_saved();
+
+        deck.join("Office", &OnScreenSetup::default()).await;
+
+        assert!(
+            deck.join_failures().is_empty(),
+            "{:?}",
+            deck.join_failures()
+        );
+    }
+
+    #[tokio::test]
+    async fn a_tray_join_that_fails_is_reported_to_the_tray() {
+        let deck = Deck::office_saved_on(MockNetworkManager::default().with_failing_join(), false);
+
+        deck.join("Office", &OnScreenSetup::default()).await;
+
+        assert_eq!(deck.join_failures(), ["Office"]);
+    }
+
+    #[tokio::test]
+    async fn a_tray_join_that_fails_tells_the_setup_screens_nothing() {
+        let deck = Deck::office_saved_on(MockNetworkManager::default().with_failing_join(), false);
+        let feed = deck.progress.subscribe();
+
+        deck.join("Office", &OnScreenSetup::default()).await;
+
+        assert_eq!(*feed.borrow(), None::<InitSetupState>);
+    }
+
+    #[tokio::test]
+    async fn a_network_that_is_not_saved_is_not_joined() {
+        let deck = Deck::office_saved();
+
+        assert!(deck.join("Cafe", &OnScreenSetup::default()).await.is_none());
+    }
+
+    #[tokio::test]
+    async fn a_network_that_is_not_saved_is_reported_to_the_tray() {
+        let deck = Deck::office_saved();
+
+        deck.join("Cafe", &OnScreenSetup::default()).await;
+
+        assert_eq!(deck.join_failures(), ["Cafe"]);
+    }
+
+    #[tokio::test]
+    async fn a_device_still_in_its_setup_joins_nothing() {
+        let deck = Deck::office_saved_on(MockNetworkManager::with_provisioning(false, true), false);
+
+        assert!(
+            deck.join("Office", &OnScreenSetup::default())
+                .await
+                .is_none()
+        );
+    }
+
+    #[tokio::test]
+    async fn a_join_refused_while_another_runs_is_reported_to_the_tray() {
+        let deck = Deck::office_saved_on(MockNetworkManager::default(), true);
+
+        deck.join("Office", &OnScreenSetup::default()).await;
+
+        assert_eq!(deck.join_failures(), ["Office"]);
+    }
+
+    #[tokio::test]
+    async fn a_join_refused_while_another_runs_tells_the_setup_screens_nothing() {
+        let deck = Deck::office_saved_on(MockNetworkManager::default(), true);
+        let feed = deck.progress.subscribe();
+
+        deck.join("Office", &OnScreenSetup::default()).await;
+
+        assert_eq!(*feed.borrow(), None::<InitSetupState>);
+    }
+
+    #[tokio::test]
+    async fn a_tray_join_stopped_reports_no_failure() {
+        let gate = Arc::new(tokio::sync::Notify::new());
+        let deck = Deck::office_saved_on(MockNetworkManager::default().with_join_gate(gate), false);
+        let joining = join_saved_wifi(
+            &*deck.manager,
+            &deck.joins,
+            &OnScreenSetup::default(),
+            &deck.compositor,
+            "Office",
+        )
+        .await
+        .expect("BUG: the saved network's join starts");
+
+        deck.joins.stop();
+        let joined = joining.await.expect("BUG: the join does not panic");
+
+        assert!(joined.is_err(), "a stopped join is no success");
+        assert!(
+            deck.join_failures().is_empty(),
+            "{:?}",
+            deck.join_failures()
+        );
+    }
+
+    #[tokio::test]
+    async fn an_open_on_screen_setup_joins_nothing() {
+        let deck = Deck::office_saved();
+
+        assert!(
+            deck.join("Office", &OnScreenSetup::opened_on("Home"))
+                .await
+                .is_none()
+        );
+    }
 }

@@ -70,7 +70,7 @@ fn wired_connect_info(uplinks: Uplinks, ip: Ipv4Addr) -> (DeviceInfoOverlay, Pro
     let _ = overlay.tick(t0());
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         }
@@ -88,7 +88,7 @@ fn a_wired_board_drops_a_connect_info_address_the_cable_lost() {
     let _ = overlay.tick(start + POLL);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         },
@@ -106,7 +106,7 @@ fn a_wired_board_drops_a_connect_info_address_the_cable_lost() {
     let _ = overlay.tick(start + POLL + ADDRESS_LOSS_GRACE + POLL);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         },
@@ -120,7 +120,7 @@ fn a_loss_before_the_lifecycle_advances_waits_for_it() {
     let (mut overlay, prober) = overlay_with_prober(Some(ip));
     overlay.on_platform_capabilities(platform_with(BOTH));
     overlay.on_device_state(DeviceState::FactoryDefault, false);
-    overlay.screen = Screen::SetupConnectInfo {
+    overlay.screen = Screen::FirstRunConnectInfo {
         ip: Some(ip),
         dialog: SkipDialog::Closed,
     };
@@ -131,7 +131,7 @@ fn a_loss_before_the_lifecycle_advances_waits_for_it() {
     let _ = overlay.tick(start + ADDRESS_LOSS_GRACE + POLL);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         },
@@ -165,7 +165,7 @@ fn a_loss_shorter_than_the_grace_starts_the_count_over() {
     let _ = overlay.tick(start + half + POLL + half);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         },
@@ -185,7 +185,7 @@ fn the_deck_keeps_its_connect_info_address_through_a_loss() {
     let _ = overlay.tick(start + ADDRESS_LOSS_GRACE);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         }
@@ -202,7 +202,7 @@ fn a_board_with_a_port_keeps_an_address_its_wifi_join_produced() {
     let _ = overlay.tick(t0());
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         }
@@ -214,7 +214,7 @@ fn a_board_with_a_port_keeps_an_address_its_wifi_join_produced() {
     let _ = overlay.tick(start + ADDRESS_LOSS_GRACE);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         },
@@ -250,7 +250,7 @@ fn skipping_wifi_over_a_cable_lands_on_the_connect_info() {
     let _ = overlay.tick(t0());
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         },

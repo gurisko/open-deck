@@ -181,6 +181,7 @@ mod tests {
             ipv4: None,
             station_ipv4: None,
             station_ssid: None,
+            saved_ssids: Vec::new(),
             wifi_signal_dbm: None,
             cable_uplink: false,
         });
@@ -188,6 +189,7 @@ mod tests {
             ipv4: Some(Ipv4Addr::new(10, 0, 0, 5)),
             station_ipv4: Some(Ipv4Addr::new(10, 0, 0, 5)),
             station_ssid: Some("Office WiFi".to_owned()),
+            saved_ssids: Vec::new(),
             wifi_signal_dbm: Some(-52),
             cable_uplink: false,
         });
@@ -197,6 +199,7 @@ mod tests {
                 ipv4: Some(Ipv4Addr::new(10, 0, 0, 5)),
                 station_ipv4: Some(Ipv4Addr::new(10, 0, 0, 5)),
                 station_ssid: Some("Office WiFi".to_owned()),
+                saved_ssids: Vec::new(),
                 wifi_signal_dbm: Some(-52),
                 cable_uplink: false,
             })
@@ -219,6 +222,7 @@ mod tests {
             ipv4: Some(Ipv4Addr::new(10, 0, 0, 5)),
             station_ipv4: Some(Ipv4Addr::new(10, 0, 0, 5)),
             station_ssid: Some("Office WiFi".to_owned()),
+            saved_ssids: Vec::new(),
             wifi_signal_dbm: Some(-52),
             cable_uplink: false,
         };
@@ -239,6 +243,7 @@ mod tests {
             ipv4: None,
             station_ipv4: None,
             station_ssid: None,
+            saved_ssids: Vec::new(),
             wifi_signal_dbm: None,
             cable_uplink: false,
         };
@@ -246,6 +251,7 @@ mod tests {
             ipv4: Some(Ipv4Addr::new(10, 0, 0, 5)),
             station_ipv4: Some(Ipv4Addr::new(10, 0, 0, 5)),
             station_ssid: Some("Office WiFi".to_owned()),
+            saved_ssids: Vec::new(),
             wifi_signal_dbm: Some(-52),
             cable_uplink: false,
         };

@@ -342,6 +342,7 @@ fn online_snapshot(ssid: &str, last_octet: u8, signal_dbm: i32) -> Snapshot {
         ipv4: Some(Ipv4Addr::new(10, 0, 0, last_octet)),
         station_ipv4: Some(Ipv4Addr::new(10, 0, 0, last_octet)),
         station_ssid: Some(ssid.to_owned()),
+        saved_ssids: Vec::new(),
         wifi_signal_dbm: Some(signal_dbm),
         cable_uplink: false,
     }

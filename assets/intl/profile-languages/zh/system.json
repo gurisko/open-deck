@@ -19,6 +19,11 @@
     "translation": "暂时无法重启：{reason}",
     "description": "Settings › System, under Restart for a few seconds after the Deck refused to restart; reason is the Deck's own sentence, such as An upgrade is in progress"
   },
+  "+f/wbF8Rx2": {
+    "source": "Set up from your phone?",
+    "translation": "用手机设置？",
+    "description": "Device-info Wi-Fi setup, the title of a question over the network list after 'Set up in a web browser' was tapped while the device is still on its current network"
+  },
   "+oTfHJv+oS": {
     "source": "Choose the first day of the week",
     "translation": "请选择每周首日",
@@ -94,6 +99,11 @@
     "translation": "必须是数字",
     "description": "Error under a numeric widget setting"
   },
+  "/rJTSM/yOt": {
+    "source": "{page}/{count}",
+    "translation": "{page}/{count}",
+    "description": "Settings › Network, between the saved networks' up and down arrows: the page shown and how many there are, such as 2/3; page and count are whole numbers"
+  },
   "/v4AZ72mDI": {
     "source": "{package_name} is installed already.",
     "translation": "{package_name} 已安装。",
@@ -159,6 +169,11 @@
     "translation": "铃声无效！",
     "description": "Error when playing a sound the device does not have"
   },
+  "1v3Ut3pX3U": {
+    "source": "Couldn't start Wi-Fi setup. Try again.",
+    "translation": "无法启动 Wi-Fi 设置，请重试。",
+    "description": "Settings › Network, under Reconfigure Wi-Fi for a few seconds after the Deck's Wi-Fi setup network failed to come up"
+  },
   "1whICLmRUk": {
     "source": "Failed to apply the network settings!",
     "translation": "应用网络设置失败！",
@@ -168,6 +183,11 @@
     "source": "{device_name} keeps its default settings. You can change them later in a web browser.",
     "translation": "{device_name} 将保留默认设置。您稍后可以在浏览器中更改。",
     "description": "Device-info setup, the text of the dialog that asks before finishing the setup with the settings the device has; device_name is the product name"
+  },
+  "1yyp4JC1ZT": {
+    "source": "Forget",
+    "translation": "忘记",
+    "description": "Asked before Settings forgets a saved Wi-Fi network, the button that forgets it; the verb of the question above it, Forget Home?"
   },
   "1zPq8QNmAQ": {
     "source": "Discard changes?",
@@ -184,6 +204,11 @@
     "translation": "保存",
     "description": "Alarm editor, the button that saves the changes to an alarm"
   },
+  "27U3/3Rjgs": {
+    "source": "Couldn't join",
+    "translation": "无法加入",
+    "description": "Settings › Network, in a saved Wi-Fi network's row for a few seconds after joining this network failed"
+  },
   "2D5xRkSeHq": {
     "source": "Verifying firmware",
     "translation": "正在校验固件",
@@ -193,6 +218,11 @@
     "source": "{label} {percent}%...",
     "translation": "{label} {percent}%…",
     "description": "Upgrade overlay title during a download; label is the phase title (e.g. Downloading firmware), percent a whole number"
+  },
+  "2QuRIbKT+M": {
+    "source": "Cancel",
+    "translation": "取消",
+    "description": "Asked before Settings restarts the Deck or forgets a Wi-Fi network, the button that closes the question without acting"
   },
   "2afFIUI02s": {
     "source": "Snoozed · in {duration}",
@@ -214,15 +244,20 @@
     "translation": "更新完成",
     "description": "Device-info title on the first boot after a firmware upgrade"
   },
+  "2w4GzKWNfW": {
+    "source": "Saved",
+    "translation": "已保存",
+    "description": "Device-info Wi-Fi list, a quiet note at the end of a network's row: the device has this network's password saved and joins it without asking; keep it as short as the English"
+  },
   "33QD0tiSvb": {
     "source": "Invalid field name: {key}!",
     "translation": "字段名称无效：{key}！",
     "description": "Error on a widget setting with a malformed field; key is the field's name"
   },
-  "35tQ81W9Zc": {
-    "source": "Start",
-    "translation": "启动",
-    "description": "Asked before Settings starts Wi-Fi setup, the button that starts it; the verb of the question above it, Start Wi-Fi setup?"
+  "3GxQWZcBjv": {
+    "source": "Starting Wi-Fi setup…",
+    "translation": "正在启动 Wi-Fi 设置…",
+    "description": "Settings › Network, under Reconfigure Wi-Fi while the Deck brings up its Wi-Fi setup network, which takes a while"
   },
   "3KMjhU/aZV": {
     "source": "Restarting {device_name}...",
@@ -269,10 +304,15 @@
     "translation": "WPA",
     "description": "Device-info Wi-Fi setup, a security type; WPA is a product name"
   },
-  "5/oCa8j/dS": {
-    "source": "Reconfigure Wi-Fi",
-    "translation": "重新配置 Wi-Fi",
-    "description": "Settings › Network, the title of the row that asks before it starts Wi-Fi setup over"
+  "4Vm2MnJxKK": {
+    "source": "No network in range",
+    "translation": "附近没有网络",
+    "description": "Settings › Network, the status card's title while the Deck is on no network and none of its saved networks is around"
+  },
+  "4rzLDOZXtl": {
+    "source": "The Deck will leave {network} and open its own network for your phone to join.",
+    "translation": "Deck 将断开 {network}，并开启自己的网络供您的手机加入。",
+    "description": "Device-info Wi-Fi setup, the body of the question titled 'Set up from your phone?': setting the device up from a phone takes it off its current network and starts its own setup network. Deck is the product name; network is the current network's name"
   },
   "5E2DQVd7xu": {
     "source": "This widget has been stopped",
@@ -354,6 +394,11 @@
     "translation": "Wi-Fi 设置已在屏幕上打开",
     "description": "Settings tray main page in Wi-Fi setup mode, under the SETUP badge: the setup waits on the device's own screen, behind Settings"
   },
+  "6QnSiNeebi": {
+    "source": "Looking for your networks…",
+    "translation": "正在查找已保存的网络…",
+    "description": "Settings › Network, the status card's title while the Deck, asked to try now, looks for its saved Wi-Fi networks in range before joining one"
+  },
   "6bnJYkdHsy": {
     "source": "Delete alarm?",
     "translation": "删除闹钟？",
@@ -383,6 +428,11 @@
     "source": "Same as item {position}!",
     "translation": "与第 {position} 项相同！",
     "description": "Error on a widget list row's field; position is the earlier row's number"
+  },
+  "7XD5pdoTwG": {
+    "source": "Close",
+    "translation": "关闭",
+    "description": "Device-info Wi-Fi setup, a button that leaves the setup screen while the device is still on its current network, which it stays on; keep it short"
   },
   "7eLl7jEfOp": {
     "source": "{page}/{count}",
@@ -429,6 +479,11 @@
     "translation": "在浏览器中打开设置",
     "description": "Device-info Wi-Fi setup over the Ethernet cable, headline beside the QR code that opens the device's setup page"
   },
+  "8Z3TBFtnsS": {
+    "source": "Retrying",
+    "translation": "正在重试",
+    "description": "Settings › Network, in a saved Wi-Fi network's row: the Deck waits to try this network again"
+  },
   "8ZWH4IGPC2": {
     "source": "Invalid password!",
     "translation": "密码无效！",
@@ -473,6 +528,11 @@
     "source": "Hostname",
     "translation": "主机名",
     "description": "Settings tray, label of the device's host name"
+  },
+  "9MfmznWnG7": {
+    "source": "Stop",
+    "translation": "停止",
+    "description": "Device-info Wi-Fi list, at the end of the row of the network the device is joining: a tap stops the join, and the device goes back to the network it was on; keep it as short as the English"
   },
   "9N98hvEj3B": {
     "source": "Alarms",
@@ -553,6 +613,11 @@
     "source": "Couldn't restart. Try again.",
     "translation": "无法重启，请重试。",
     "description": "Asked before Settings restarts the Deck, in place of the text under the question once the Deck did not restart"
+  },
+  "C8oa/dgtJq": {
+    "source": "None, open network",
+    "translation": "无，开放网络",
+    "description": "Settings › Network, the setup hotspot's password: it has none, anyone can join it"
   },
   "C8rl1w9kda": {
     "source": "Scenes",
@@ -754,6 +819,11 @@
     "translation": "已连接但没有反应？",
     "description": "Device-info setup, first line of the headline above the QR code"
   },
+  "GodNWbkwJL": {
+    "source": "Couldn't join {network}",
+    "translation": "无法加入 {network}",
+    "description": "Settings, under Network in the category list for a few seconds after joining a saved Wi-Fi network failed; network is the network's name"
+  },
   "GrFrYi63i6": {
     "source": "Full screen",
     "translation": "全屏",
@@ -804,11 +874,6 @@
     "translation": "离线",
     "description": "Small chip in the screen corner while the device has no network connection; shown in capitals where the script has them"
   },
-  "IA55l4u9ci": {
-    "source": "Wi-Fi",
-    "translation": "Wi-Fi",
-    "description": "Settings › Network, label of the Wi-Fi network the Deck is on"
-  },
   "ILISe8xgOW": {
     "source": "Can't restart now: {reason}",
     "translation": "暂时无法重启：{reason}",
@@ -838,6 +903,11 @@
     "source": "Choose a transition effect",
     "translation": "请选择过渡效果",
     "description": "Error when saving widget cycling with no transition between widgets"
+  },
+  "J/JoKCQfec": {
+    "source": "Retrying in {time}",
+    "translation": "{time}后重试",
+    "description": "Settings › Network, the small heading over the network's name on the status card, shown in capitals: the Deck tries that network again after a wait; time is the seconds left, counting down, abbreviated as the device writes them, such as 12s"
   },
   "J2yn46B7o8": {
     "source": "{page} / {count}",
@@ -899,6 +969,11 @@
     "translation": "{at} 处的值没有类型！",
     "description": "Error on a widget setting's nested value sent without its kind; at is its position, such as [3]"
   },
+  "JwfFDSXjB0": {
+    "source": "Not connected",
+    "translation": "未连接",
+    "description": "Settings › Network, the small heading on the status card, shown in capitals: the Deck is on no network"
+  },
   "KBEVLkL2TJ": {
     "source": "Continue with defaults?",
     "translation": "使用默认设置继续？",
@@ -919,10 +994,20 @@
     "translation": "设备上已没有这张图片。请重新上传。",
     "description": "Error on saving a widget whose picture the device has deleted, e.g. after the settings stayed open for a day"
   },
+  "LCsR2RKEKK": {
+    "source": "Stop the hotspot",
+    "translation": "关闭热点",
+    "description": "Settings › Network, the row under the Wi-Fi status while the Deck runs its setup hotspot: a tap turns the hotspot off and the Deck goes back to its saved networks"
+  },
   "LDBHp/p81S": {
     "source": "Invalid time format!",
     "translation": "时间格式无效！",
     "description": "Error when a time of day, such as when night mode starts, is not in hours and minutes"
+  },
+  "LQJwC9T/Vx": {
+    "source": "The Deck will leave this network and join another saved one in range, or else open its setup network.",
+    "translation": "Deck 将断开此网络，并加入范围内其他已保存的网络；若没有，则开启其设置网络。",
+    "description": "Asked before Settings forgets the Wi-Fi network the Deck is on, under the question"
   },
   "LdJ3IbQFiJ": {
     "source": "Line {line}: brackets must hold an IPv6 address.",
@@ -969,10 +1054,20 @@
     "translation": "无法检查升级：没有软件包服务器提供“{package}”。",
     "description": "Error when checking for an upgrade that was to install a package no package server offers; package is its name"
   },
+  "MHGRT2TgWU": {
+    "source": "Choose a network",
+    "translation": "选择网络",
+    "description": "Settings › Network, the row under the Wi-Fi status while the Deck is on no network: a tap opens the list of Wi-Fi networks on the device's screen"
+  },
   "MKzfvLJWUZ": {
     "source": "This is only available while the device's Wi-Fi is being set up.",
     "translation": "此功能仅在设置设备 Wi-Fi 时可用。",
     "description": "Error when the setup's Wi-Fi step is used while the device is not waiting for Wi-Fi settings"
+  },
+  "MZOOS+w5yi": {
+    "source": "Retrying",
+    "translation": "正在重试",
+    "description": "Settings, under Network in the category list while the Deck waits to try a saved Wi-Fi network again"
   },
   "Mqtr+zrQRo": {
     "source": "Line {line}: only \":port\" may follow the \"]\".",
@@ -1094,6 +1189,11 @@
     "translation": "小 · 1×1",
     "description": "Scene editor, under a placed widget's name in the drawing of the screen: its size, one slot across and one down"
   },
+  "QdOadlsFg0": {
+    "source": "Setup hotspot on",
+    "translation": "设置热点已开启",
+    "description": "Settings › Network, the small heading over the hotspot's name on the status card, shown in capitals: the Deck runs its own Wi-Fi network for setting it up from a phone"
+  },
   "QwaVGAL8KH": {
     "source": "Reconfigure Wi-Fi",
     "translation": "重新配置 Wi-Fi",
@@ -1184,6 +1284,11 @@
     "translation": "归档必须以 {content_type} 格式发送。",
     "description": "Error when a widget package upload does not say it is an archive; content_type is a technical name"
   },
+  "T/S6rkaBj8": {
+    "source": "Couldn't join",
+    "translation": "无法加入",
+    "description": "Settings › Network, the small heading over the network's name on the status card, shown in capitals for a few seconds: joining that network failed, and the Deck went back to the network it was on"
+  },
   "T5TLaa0vPb": {
     "source": "Must be a finite number",
     "translation": "必须是有限的数字",
@@ -1194,10 +1299,20 @@
     "translation": "系统正在升级。",
     "description": "Error when an upgrade is asked for while another is running"
   },
+  "T7WNROKwX9": {
+    "source": "Try now",
+    "translation": "立即重试",
+    "description": "Settings › Network, the row under the Wi-Fi status while the Deck waits to try a saved network again: a tap tries it at once"
+  },
   "T8w3QvnUMe": {
     "source": "Failed to verify downloaded firmware!",
     "translation": "校验已下载的固件失败！",
     "description": "Error when a downloaded firmware image cannot be checked against its expected hash"
+  },
+  "TAzTrq5uvR": {
+    "source": "The Deck will no longer join this network on its own.",
+    "translation": "Deck 将不再自动加入此网络。",
+    "description": "Asked before Settings forgets a saved Wi-Fi network the Deck is not on, under the question"
   },
   "TDA31Tk5dv": {
     "source": "This credential type already sets where its secret may go.",
@@ -1349,6 +1464,11 @@
     "translation": "请输入网络名称。",
     "description": "Device-info Wi-Fi setup, the body of the dialog when a network typed in by hand was given no name"
   },
+  "WUwSbT3bQ6": {
+    "source": "Not connected",
+    "translation": "未连接",
+    "description": "Settings, under Network in the category list while the Deck is on no network"
+  },
   "WjT+LdMYru": {
     "source": "Some of the fields are invalid.",
     "translation": "部分字段无效。",
@@ -1429,6 +1549,11 @@
     "translation": "运行中的小组件过多，上限为 {max} 个。",
     "description": "Error when enabling more widgets than the device runs at once; max is a whole number"
   },
+  "YcPxGOzv7C": {
+    "source": "Connected",
+    "translation": "已连接",
+    "description": "Device-info Wi-Fi list, a quiet note at the end of a network's row: the device is on this network now, and stays on it while the list is open; keep it as short as the English"
+  },
   "YhMJTmrA8+": {
     "source": "Line {line}: brackets can only open an IPv6 literal.",
     "translation": "第 {line} 行：方括号只能用于开头的 IPv6 地址。",
@@ -1474,15 +1599,20 @@
     "translation": "正在写入固件",
     "description": "Upgrade overlay title while the firmware is written"
   },
+  "ZqzWRm5zXj": {
+    "source": "Connected",
+    "translation": "已连接",
+    "description": "Settings › Network, in a saved Wi-Fi network's row: the Deck is on this network now"
+  },
+  "ZsMHS5fnfC": {
+    "source": "Trying now",
+    "translation": "正在尝试",
+    "description": "Settings › Network, the small heading on the status card, shown in capitals: the Deck, asked to try now, is trying its saved Wi-Fi networks"
+  },
   "Zufrn9swhC": {
     "source": "Choose a snooze limit",
     "translation": "请选择贪睡次数上限",
     "description": "Error under an alarm's snooze limit field when nothing is chosen"
-  },
-  "ZxWpIsL7nl": {
-    "source": "Starting...",
-    "translation": "正在启动…",
-    "description": "Device-info Wi-Fi setup, shown with the switch segment 'Set up in a web browser' while the device's own setup network is still coming up, so that way cannot be picked yet: under its name, or in its place on a small screen; keep it as short as the English"
   },
   "ZxZt5SFxDI": {
     "source": "Couldn't restart. Try again.",
@@ -1554,11 +1684,6 @@
     "translation": "正在下载软件包",
     "description": "Upgrade overlay title during the package download"
   },
-  "bUqfVTl83G": {
-    "source": "Cancel",
-    "translation": "取消",
-    "description": "Asked before Settings restarts the Deck or starts Wi-Fi setup, the button that closes the question without acting"
-  },
   "bZW/Dljxnk": {
     "source": "This is only available once the device has finished its setup.",
     "translation": "设备完成初始设置后才能使用此功能。",
@@ -1573,11 +1698,6 @@
     "source": "{first}, {second} {more, plural, other {+{more} more}}",
     "translation": "{first}、{second} {more, plural, other {等另外 {more} 个}}",
     "description": "Settings › Scenes, the title of a scene row with four widgets or more: the names of the first two, then how many more it holds; more is a whole number"
-  },
-  "bmLXPGi651": {
-    "source": "Wi-Fi setup will open on the screen, where you can choose another network.",
-    "translation": "屏幕上将打开 Wi-Fi 设置，您可以在那里选择其他网络。",
-    "description": "Asked before Settings starts Wi-Fi setup, under the question"
   },
   "bnaWI/VxIK": {
     "source": "We",
@@ -1639,6 +1759,11 @@
     "translation": "继续 Wi-Fi 设置",
     "description": "Settings tray main page in Wi-Fi setup mode, the button that closes Settings and goes back to the Wi-Fi setup screen"
   },
+  "ceHuNUfmiN": {
+    "source": "Start",
+    "translation": "开始",
+    "description": "Device-info Wi-Fi setup, a button of the question 'Set up from your phone?': leave the current network and start the device's own setup network for the phone; keep it short"
+  },
   "ci1nZHQeQD": {
     "source": "Saving…",
     "translation": "正在保存…",
@@ -1669,11 +1794,6 @@
     "translation": "此设备不支持该尺寸。",
     "description": "Error when placing a widget at a size the display has no slot for"
   },
-  "dLoYGRR8T9": {
-    "source": "Couldn't start setup. Try again.",
-    "translation": "无法启动 Wi-Fi 设置，请重试。",
-    "description": "Settings › Network, under Reconfigure Wi-Fi for a few seconds after Wi-Fi setup failed to start"
-  },
   "ddjBqgy8qw": {
     "source": "Not available on this Deck",
     "translation": "此 Deck 不支持",
@@ -1699,10 +1819,10 @@
     "translation": "此项为必填项！",
     "description": "Error under a required form field left empty"
   },
-  "eEe1/2UczJ": {
-    "source": "Starting setup…",
-    "translation": "正在启动 Wi-Fi 设置…",
-    "description": "Settings › Network, under Reconfigure Wi-Fi while the Deck starts Wi-Fi setup"
+  "eT5OlIhGBm": {
+    "source": "Stop joining",
+    "translation": "停止加入",
+    "description": "Settings › Network, the row under the Wi-Fi status while the Deck joins a network: a tap stops the join, and the Deck goes back to the network it was on"
   },
   "eZrOynbkr2": {
     "source": "None",
@@ -1874,6 +1994,11 @@
     "translation": "WPA2 / WPA3",
     "description": "Device-info Wi-Fi setup, a security type: WPA2 and WPA3 mixed; both are product names"
   },
+  "ifa65u6XTb": {
+    "source": "Joining {network}",
+    "translation": "正在加入 {network}",
+    "description": "Settings, under Network in the category list while the Deck joins a Wi-Fi network; network is the network's name"
+  },
   "iuzEJ36wJ5": {
     "source": "Must be a whole number",
     "translation": "必须是整数",
@@ -1914,11 +2039,6 @@
     "translation": "{duration}前",
     "description": "Relative time label for a moment behind; duration is 7m 30s or 7m"
   },
-  "jy7RGjwZhS": {
-    "source": "Connection",
-    "translation": "连接方式",
-    "description": "Settings tray, label of what the device is online through: a Wi-Fi network or its cable"
-  },
   "kAWtX4VRJ3": {
     "source": "Choose a time format",
     "translation": "请选择时间格式",
@@ -1944,15 +2064,15 @@
     "translation": "设备无法验证密码。",
     "description": "Error on the login page when the check itself failed, so the password may well be right"
   },
+  "kPodTiKYzX": {
+    "source": "Setup hotspot on",
+    "translation": "设置热点已开启",
+    "description": "Settings, under Network in the category list while the Deck runs its own Wi-Fi network for setting it up from a phone"
+  },
   "kaQBLjcQ8F": {
     "source": "Failed to save the LED notifications setting!",
     "translation": "保存 LED 通知设置失败！",
     "description": "Error when the device could not store whether its LEDs show notifications"
-  },
-  "ke9bTwS59P": {
-    "source": "Start Wi-Fi setup?",
-    "translation": "启动 Wi-Fi 设置？",
-    "description": "Asked before Settings starts Wi-Fi setup, the question; the button that confirms it repeats its verb, Start"
   },
   "kjA+R4gGe6": {
     "source": "Failed to get Wi-Fi status!",
@@ -1989,6 +2109,11 @@
     "translation": "无法连接到 {network}",
     "description": "Device-info Wi-Fi setup, the title of a dialog over the network list after joining a network did not work; network is the network's name"
   },
+  "lhdCNXuZmQ": {
+    "source": "Joining…",
+    "translation": "正在加入…",
+    "description": "Settings › Network, in a saved Wi-Fi network's row: the Deck is joining this network now"
+  },
   "llnktRk313": {
     "source": "Cannot check for upgrade: no enabled package servers are configured.",
     "translation": "无法检查升级：未配置已启用的软件包服务器。",
@@ -2003,6 +2128,11 @@
     "source": "Failed to set the night mode brightness!",
     "translation": "设置夜间模式亮度失败！",
     "description": "Error when the device could not apply the screen brightness setting for night mode"
+  },
+  "lyKAM0H3QU": {
+    "source": "Reconfigure Wi-Fi",
+    "translation": "重新配置 Wi-Fi",
+    "description": "Settings › Network, the title of the row that starts Wi-Fi setup over on the device's screen"
   },
   "m3MD9fZXiB": {
     "source": "Invalid firmware image!",
@@ -2189,6 +2319,11 @@
     "translation": "删除闹钟失败！",
     "description": "Error when the device could not delete an alarm"
   },
+  "q9iGwM+JCX": {
+    "source": "The Deck is still on {network}. Check the password and that the network is in range, then try again.",
+    "translation": "Deck 仍连接在 {network}。请检查密码，并确认网络在范围内，然后重试。",
+    "description": "Device-info Wi-Fi setup, the body of the dialog after the device tried to join a network and could not, while it stayed on the network it was on; it cannot tell a wrong password from a weak signal. Deck is the product name; network is the name of the network it is still on"
+  },
   "qBRFBymcul": {
     "source": "Ethernet",
     "translation": "以太网",
@@ -2213,6 +2348,11 @@
     "source": "Took too long",
     "translation": "响应超时",
     "description": "Settings › Alarms, in an alarm's row for a few seconds after its switch flipped back because the Deck did not answer in time"
+  },
+  "qcUWEl0lbx": {
+    "source": "Connected",
+    "translation": "已连接",
+    "description": "Settings › Network, the small heading over the network's name on the status card, shown in capitals: the Deck is online"
   },
   "qiQbGTKfBS": {
     "source": "Widget package rejected: \"{name}\" is not a UTF-8 name.",
@@ -2264,6 +2404,11 @@
     "translation": "必须是列表",
     "description": "Error under a widget list setting"
   },
+  "rKX4L08n7S": {
+    "source": "Failed to forget the Wi-Fi network!",
+    "translation": "无法忘记该 Wi-Fi 网络！",
+    "description": "Error when the device could not drop a saved Wi-Fi network"
+  },
   "rYe1Be9pBK": {
     "source": "Failed to save the accounts!",
     "translation": "保存账户失败！",
@@ -2273,6 +2418,11 @@
     "source": "Failed to switch night mode!",
     "translation": "切换夜间模式失败！",
     "description": "Error when the device could not apply the night mode switch"
+  },
+  "rshqA+tDo3": {
+    "source": "Connecting…",
+    "translation": "正在连接…",
+    "description": "Device-info Wi-Fi list, a quiet note in a network's row beside a spinner, before Stop: the device is joining this network now; keep it as short as the English"
   },
   "rxVHUrUPnA": {
     "source": "{page}/{count}",
@@ -2359,6 +2509,11 @@
     "translation": "无法保存更改，请重试。",
     "description": "Scene editor, in the bar for a few seconds after the Deck failed to save a change to the scene"
   },
+  "u1t4aQw32K": {
+    "source": "Password",
+    "translation": "密码",
+    "description": "Settings › Network, under the status card while the Deck runs its setup hotspot: label of the hotspot's password"
+  },
   "uDS7/RsopS": {
     "source": "Preparing update",
     "translation": "正在准备更新",
@@ -2373,6 +2528,11 @@
     "source": "{page}/{count}",
     "translation": "{page}/{count}",
     "description": "Scene editor, the widget picker: between its up and down arrows, the page shown and how many there are, such as 2/3; page and count are whole numbers"
+  },
+  "uTaImJ9phK": {
+    "source": "Joining",
+    "translation": "正在加入",
+    "description": "Settings › Network, the small heading over the network's name on the status card, shown in capitals: the Deck is joining that network"
   },
   "uXBrrdcdSV": {
     "source": "On",
@@ -2398,11 +2558,6 @@
     "source": "Widget package rejected: \"{path}\" is not the launcher wrapper the widget SDK generates.",
     "translation": "小组件软件包被拒绝：“{path}”不是小组件 SDK 生成的启动包装器。",
     "description": "Error on an uploaded widget package with a launcher someone changed; path is its path in the package; SDK is a technology name"
-  },
-  "use2cvhUyf": {
-    "source": "Couldn't start Wi-Fi setup. Try again.",
-    "translation": "无法启动 Wi-Fi 设置，请重试。",
-    "description": "Asked before Settings starts Wi-Fi setup, in place of the text under the question once setup did not start"
   },
   "v8yqe1Qm2t": {
     "source": "Stop Alarm",
@@ -2464,6 +2619,11 @@
     "translation": "无法检查升级：无法读取软件包清单。",
     "description": "Error when checking for an upgrade and the description of a package cannot be read"
   },
+  "x5TywHPEN2": {
+    "source": "Saved networks",
+    "translation": "已保存的网络",
+    "description": "Settings › Network, above the list of Wi-Fi networks the Deck remembers and joins on its own"
+  },
   "x9J9zK7kyz": {
     "source": "The install was not allowed on the device.",
     "translation": "此次安装未在设备上获得允许。",
@@ -2484,11 +2644,6 @@
     "translation": "出现问题",
     "description": "Device-info screen title when setup failed and the device must restart"
   },
-  "xDRbGpbDzj": {
-    "source": "Starting…",
-    "translation": "正在启动…",
-    "description": "Asked before Settings starts Wi-Fi setup, the Start button while the Deck starts it"
-  },
   "xLzURb5gae": {
     "source": "Could not verify the credential.",
     "translation": "无法验证凭据。",
@@ -2498,6 +2653,11 @@
     "source": "This can't be undone.",
     "translation": "此操作无法撤销。",
     "description": "Asked before an alarm is deleted, under the question"
+  },
+  "xURZ+SwxKo": {
+    "source": "Try now",
+    "translation": "立即重试",
+    "description": "Settings › Network, the row under the Wi-Fi status, greyed out while the Deck already tries its saved networks after a tap on it"
   },
   "xVRIE0Ki/r": {
     "source": "Couldn't turn off",
@@ -2514,10 +2674,20 @@
     "translation": "Wi-Fi 设置进行中：关闭“设置”即可继续",
     "description": "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup already runs on the device's own screen, behind Settings"
   },
+  "xoKqourfyC": {
+    "source": "Starting the setup Wi-Fi…",
+    "translation": "正在启动设置 Wi-Fi…",
+    "description": "Device-info Wi-Fi setup, a line beside the empty space for a QR code after 'Set up in a web browser' was picked while the device's own setup network is still coming up; the code and the network's name replace it once the network is up"
+  },
   "xoyxfgsoKu": {
     "source": "This widget does not exist.",
     "translation": "此小组件不存在。",
     "description": "Error for a request naming a widget by a malformed ID"
+  },
+  "xsgu+LDgcp": {
+    "source": "Cancel",
+    "translation": "取消",
+    "description": "Device-info Wi-Fi setup, a button of the question 'Set up from your phone?': close the question, the device staying on its network; keep it short"
   },
   "xuufSH6v9I": {
     "source": "The setup then opens in its web browser",
@@ -2574,6 +2744,11 @@
     "translation": "WPA / WPA2",
     "description": "Device-info Wi-Fi setup, a security type: WPA and WPA2 mixed; both are product names"
   },
+  "zAcY6uH+5f": {
+    "source": "Looking for networks…",
+    "translation": "正在查找网络…",
+    "description": "Settings, under Network in the category list while the Deck, asked to try now, looks for its saved Wi-Fi networks before joining one"
+  },
   "zB4os7bt7q": {
     "source": "Initial Setup",
     "translation": "初始设置",
@@ -2598,6 +2773,11 @@
     "source": "This device already has a password. Change it instead of creating a new one.",
     "translation": "此设备已设置密码。请更改现有密码，无需新建。",
     "description": "Error when creating a password on a device that already has one"
+  },
+  "zMEfrW2mC3": {
+    "source": "Forget {network}?",
+    "translation": "忘记 {network}？",
+    "description": "Asked before Settings forgets a saved Wi-Fi network, the question; network is the network's name, such as Home; the button that confirms it repeats its verb, Forget"
   },
   "zanL+Zjh0V": {
     "source": "WEP",

@@ -6727,6 +6727,10 @@ pub type OwnedSetWifiRequestView = ::buffa::view::OwnedView<
 pub type OwnedScanWifiResponseView = ::buffa::view::OwnedView<
     crate::proto::braiins::bmc::web::__buffa::view::ScanWifiResponseView<'static>,
 >;
+///Shorthand for `OwnedView<ForgetWifiRequestView<'static>>`.
+pub type OwnedForgetWifiRequestView = ::buffa::view::OwnedView<
+    crate::proto::braiins::bmc::web::__buffa::view::ForgetWifiRequestView<'static>,
+>;
 impl ::connectrpc::Encodable<crate::proto::braiins::bmc::web::NetworkInfoResponse>
 for crate::proto::braiins::bmc::web::__buffa::view::NetworkInfoResponseView<'_> {
     fn encode(
@@ -6943,6 +6947,12 @@ pub const NETWORK_SERVICE_SCAN_WIFI_SPEC: ::connectrpc::Spec = ::connectrpc::Spe
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `ForgetWifi` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const NETWORK_SERVICE_FORGET_WIFI_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/braiins.bmc.web.NetworkService/ForgetWifi",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
 /// Server trait for NetworkService.
 ///
 /// # Implementing handlers
@@ -7137,6 +7147,30 @@ pub trait NetworkService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::braiins::bmc::web::ScanWifiResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Drops a saved network, leaving it first when the device is on it.
+    /// Returns UNIMPLEMENTED on boser_managed platforms.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn forget_wifi<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::braiins::bmc::web::ForgetWifiRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                ::buffa_types::google::protobuf::Empty,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -7371,6 +7405,33 @@ impl<S: NetworkService> NetworkServiceExt for S {
                 },
             )
             .with_spec(NETWORK_SERVICE_SCAN_WIFI_SPEC)
+            .route_view(
+                NETWORK_SERVICE_SERVICE_NAME,
+                "ForgetWifi",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::braiins::bmc::web::__buffa::view::ForgetWifiRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::braiins::bmc::web::ForgetWifiRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.forget_wifi(ctx, sreq)
+                                .await?
+                                .encode::<::buffa_types::google::protobuf::Empty>(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(NETWORK_SERVICE_FORGET_WIFI_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -7465,6 +7526,12 @@ impl<T: NetworkService> ::connectrpc::Dispatcher for NetworkServiceServer<T> {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
                         .with_spec(NETWORK_SERVICE_SCAN_WIFI_SPEC),
+                )
+            }
+            "ForgetWifi" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(NETWORK_SERVICE_FORGET_WIFI_SPEC),
                 )
             }
             _ => None,
@@ -7628,6 +7695,26 @@ impl<T: NetworkService> ::connectrpc::Dispatcher for NetworkServiceServer<T> {
                         .encode::<
                             crate::proto::braiins::bmc::web::ScanWifiResponse,
                         >(format)
+                })
+            }
+            "ForgetWifi" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::braiins::bmc::web::ForgetWifiRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::braiins::bmc::web::__buffa::view::ForgetWifiRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::braiins::bmc::web::ForgetWifiRequest,
+                    >::from_parts(&req, &body);
+                    svc.forget_wifi(ctx, req)
+                        .await?
+                        .encode::<::buffa_types::google::protobuf::Empty>(format)
                 })
             }
             _ => ::connectrpc::dispatcher::codegen::unimplemented_unary(path),
@@ -8058,6 +8145,47 @@ where
                 &self.transport,
                 &self.config,
                 NETWORK_SERVICE_SCAN_WIFI_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ForgetWifi RPC. Sends a request to /braiins.bmc.web.NetworkService/ForgetWifi.
+    pub async fn forget_wifi(
+        &self,
+        request: crate::proto::braiins::bmc::web::ForgetWifiRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                ::buffa_types::google::protobuf::__buffa::view::EmptyView<'static>,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.forget_wifi_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ForgetWifi RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn forget_wifi_with_options(
+        &self,
+        request: crate::proto::braiins::bmc::web::ForgetWifiRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                ::buffa_types::google::protobuf::__buffa::view::EmptyView<'static>,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                NETWORK_SERVICE_FORGET_WIFI_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

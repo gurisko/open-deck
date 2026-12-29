@@ -41,7 +41,7 @@ use crate::command::{
     call_command_to_string, call_command_unbounded, run_sourced, run_sourced_to_string,
 };
 use crate::provisioning::{ProvisioningState, UciProvisioningState};
-use crate::{NetworkConfig, NetworkManager, SetupApClient, WifiControl};
+use crate::{JoinCancel, JoinCancelled, NetworkConfig, NetworkManager, SetupApClient, WifiControl};
 
 const WIFI_EVENTS_CAPACITY: usize = 10;
 
@@ -330,7 +330,9 @@ impl UciNetworkManager {
         ))
     }
 
-    async fn configure_wifi_ap(&self) -> Result<(), InitialSetupError> {
+    /// Raises the setup AP over a fresh Wi-Fi config.
+    /// `keep_saved` keeps the remembered networks; a factory-default board must forget them.
+    async fn configure_wifi_ap(&self, keep_saved: bool) -> Result<(), InitialSetupError> {
         let ssid = self
             .calculate_wifi_ssid()
             .await
@@ -339,7 +341,7 @@ impl UciNetworkManager {
 
         let to_err = |e: anyhow::Error| InitialSetupError::UnexpectedFailure(e.to_string());
         let wifi = self.wifi_driver().map_err(to_err)?;
-        wifi.reset_config().await.map_err(to_err)?;
+        wifi.reset_config(keep_saved).await.map_err(to_err)?;
         wifi.configure_ap_mode(ssid, None, EncryptionType::None)
             .await
             .map_err(to_err)?;
@@ -591,6 +593,23 @@ impl WifiControl for UciNetworkManager {
             .collect())
     }
 
+    async fn saved_network_config(&self, ssid: &str) -> Result<Option<WifiNetworkConfig>> {
+        Ok(self
+            .wifi_driver()?
+            .station_credentials(ssid)
+            .await?
+            .map(|(password, encryption)| WifiNetworkConfig {
+                ssid: ssid.to_owned(),
+                password,
+                encryption,
+            }))
+    }
+
+    async fn forget_network(&self, ssid: &str) -> Result<()> {
+        info!(%ssid, "Forgetting a saved WiFi network");
+        self.wifi_driver()?.forget_station(ssid).await
+    }
+
     async fn ap_ssid(&self) -> Option<String> {
         self.wifi_driver().ok()?.ap_ssid().await
     }
@@ -613,9 +632,10 @@ impl WifiControl for UciNetworkManager {
         ssid: String,
         password: Option<String>,
         encryption: EncryptionType,
+        cancel: JoinCancel,
     ) -> Result<()> {
         self.wifi_driver()?
-            .save_and_connect(ssid, password, encryption)
+            .save_and_connect(ssid, password, encryption, cancel)
             .await
     }
 
@@ -629,7 +649,8 @@ impl WifiControl for UciNetworkManager {
             state,
             BmcState::FactoryDefault | BmcState::WifiReconfiguration
         ) {
-            self.configure_wifi_ap().await?;
+            self.configure_wifi_ap(state == BmcState::WifiReconfiguration)
+                .await?;
         }
         // Factory default has the captive portal pre-configured; reconfig needs it enabled.
         if state == BmcState::WifiReconfiguration {
@@ -666,13 +687,20 @@ impl WifiControl for UciNetworkManager {
         Ok(())
     }
 
-    async fn wifi_initial_setup(&self, config: WifiNetworkConfig) -> Result<(), InitialSetupError> {
+    async fn wifi_initial_setup(
+        &self,
+        config: WifiNetworkConfig,
+        cancel: JoinCancel,
+    ) -> Result<(), InitialSetupError> {
         info!(ssid = %config.ssid, "Connecting to WiFi for initial setup");
         self.wifi_driver()
             .map_err(|e| InitialSetupError::WifiConnectionFailure(e.to_string()))?
-            .save_and_connect(config.ssid, config.password, config.encryption)
+            .save_and_connect(config.ssid, config.password, config.encryption, cancel)
             .await
-            .map_err(|e| InitialSetupError::WifiConnectionFailure(e.to_string()))?;
+            .map_err(|e| match JoinCancelled::of(&e) {
+                Some(how) => InitialSetupError::Cancelled(how),
+                None => InitialSetupError::WifiConnectionFailure(e.to_string()),
+            })?;
         self.disable_captive_portal().await?;
         self.provisioning
             .advance()
@@ -684,7 +712,7 @@ impl WifiControl for UciNetworkManager {
         if !self.provisioning.is_factory_default().await {
             return Err(InitialSetupError::NotSupported);
         }
-        self.configure_wifi_ap().await?;
+        self.configure_wifi_ap(false).await?;
         self.provisioning.publish_setup_ap_active(true);
         Ok(())
     }
@@ -695,7 +723,7 @@ impl WifiControl for UciNetworkManager {
             .mark_wifi_reconfig()
             .await
             .map_err(|e| InitialSetupError::UnexpectedFailure(e.to_string()))?;
-        self.configure_wifi_ap().await?;
+        self.configure_wifi_ap(true).await?;
         self.enable_captive_portal().await?;
         // Announce setup mode last. Watchers resolve the AP SSID the moment
         // this flips and do not poll again, so publishing before the AP is

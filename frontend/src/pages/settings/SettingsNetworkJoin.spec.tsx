@@ -24,21 +24,34 @@ afterEach(() => {
 
 type Join = Pick<pb.SetWifiRequest, 'ssid' | 'encryptionType' | 'password'>;
 
-function setup(path: string, answer: (req: pb.SetWifiRequest) => unknown = () => ({})) {
+function setup(
+    path: string,
+    answer: (req: pb.SetWifiRequest) => unknown = () => ({}),
+    confirmed = true,
+    forgetAnswer: () => unknown = () => ({}),
+) {
     store.setHardwareCapabilities(deckCapabilities());
-    const device = { joined: [] as Join[] };
+    const device = { joined: [] as Join[], forgotten: [] as string[] };
     registerMocks(pb.NetworkService, {
         setWifi: ({ req }) => {
             device.joined.push({ ssid: req.ssid, encryptionType: req.encryptionType, password: req.password });
             return answer(req) as never;
         },
+        forgetWifi: ({ req }) => {
+            device.forgotten.push(req.ssid);
+            return forgetAnswer() as never;
+        },
     });
-    renderAt(path, [
-        { path: '/settings/network/join', Component: SettingsNetworkJoin },
-        { path: '*', Component: Landed },
-    ]);
+    const { confirm } = renderAt(
+        path,
+        [
+            { path: '/settings/network/join', Component: SettingsNetworkJoin },
+            { path: '*', Component: Landed },
+        ],
+        confirmed,
+    );
     render(<RawIntlProvider value={intlFor({ tag: 'en' })} children={<Toaster />} />);
-    return device;
+    return { ...device, confirm };
 }
 
 const home = URLS.pages.settings.networkJoin({ ssid: 'Home', encryptionType: pb.EncryptionType.WPA2 });
@@ -197,5 +210,46 @@ describe('joining a network by its name', () => {
         setup(URLS.pages.settings.networkJoin({ ssid: 'Cabin', encryptionType: pb.EncryptionType.UNSPECIFIED }));
 
         expect(screen.getByLabelText<HTMLInputElement>('Network name (SSID)').value).toBe('Cabin');
+    });
+});
+
+describe('forgetting a saved network', () => {
+    const saved = URLS.pages.settings.networkJoin({ ssid: 'Home', encryptionType: pb.EncryptionType.WPA2 }, true);
+    const forget = async () => fireEvent.click(await screen.findByRole('button', { name: 'Forget this network' }));
+
+    test('forgets it once confirmed, then shows the network settings', async () => {
+        const device = setup(saved);
+
+        await forget();
+
+        await screen.findByText('at /settings/network');
+        expect(device.forgotten).toEqual(['Home']);
+    });
+
+    test('keeps it when the forget is declined', async () => {
+        const device = setup(saved, undefined, false);
+
+        await forget();
+
+        await waitFor(() => expect(device.confirm).toHaveBeenCalled());
+        await new Promise(settled => setTimeout(settled, 0));
+        expect([device.forgotten, screen.queryByText('at /settings/network')]).toEqual([[], null]);
+    });
+
+    test('a forget the Deck refuses says so and stays on the page', async () => {
+        setup(saved, undefined, true, () => {
+            throw new ConnectError('The network could not be forgotten.', Code.Internal);
+        });
+
+        await forget();
+
+        expect(await screen.findByText(/The network could not be forgotten/)).toBeTruthy();
+        expect(screen.queryByText('at /settings/network')).toBeNull();
+    });
+
+    test('a network the Deck has not saved offers no forget', () => {
+        setup(home);
+
+        expect(screen.queryByRole('button', { name: 'Forget this network' })).toBeNull();
     });
 });

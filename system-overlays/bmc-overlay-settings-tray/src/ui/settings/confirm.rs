@@ -37,19 +37,23 @@ pub const CANCEL_KEY: &str = "settings_confirm_cancel";
 pub const OUTSIDE_KEY: &str = "settings_confirm_outside";
 
 /// What a Settings page asks before it acts.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Question {
     Restart,
-    ReconfigureWifi,
+    /// Forget a saved Wi-Fi network; `connected` while the Deck is on it.
+    ForgetWifi {
+        ssid: String,
+        connected: bool,
+    },
 }
 
 impl Question {
     /// The page the question belongs to.
     #[must_use]
-    pub fn category(self) -> Category {
+    pub fn category(&self) -> Category {
         match self {
             Self::Restart => Category::System,
-            Self::ReconfigureWifi => Category::Network,
+            Self::ForgetWifi { .. } => Category::Network,
         }
     }
 }
@@ -67,20 +71,21 @@ struct Words {
     title: String,
     body: String,
     confirm: String,
-    pending: String,
+    /// The confirm button while bmc acts, for a question that waits on it.
+    pending: Option<String>,
 }
 
 /// `page` with `confirm` asked over it.
 pub(super) fn dialog(screen: &SettingsScreen<'_>, confirm: &ConfirmView, page: Node) -> Node {
     let intl = screen.intl;
-    let words = match confirm.question {
+    let words = match &confirm.question {
         Question::Restart => restart_words(intl, &confirm.answer),
-        Question::ReconfigureWifi => reconfigure_words(intl, &confirm.answer),
+        Question::ForgetWifi { ssid, connected } => forget_words(intl, ssid, *connected),
     };
     let cancel = format_message!(
         intl,
         default_message: "Cancel",
-        description: "Asked before Settings restarts the Deck or starts Wi-Fi setup, the button that closes the question without acting",
+        description: "Asked before Settings restarts the Deck or forgets a Wi-Fi network, the button that closes the question without acting",
     );
     let viewport = Viewport {
         width: screen.width,
@@ -99,7 +104,10 @@ pub(super) fn dialog(screen: &SettingsScreen<'_>, confirm: &ConfirmView, page: N
             },
             PillButton {
                 emphasis: Emphasis::Filled,
-                pending: (confirm.answer == RequestView::Pending).then_some(words.pending.as_str()),
+                pending: words
+                    .pending
+                    .as_deref()
+                    .filter(|_| confirm.answer == RequestView::Pending),
                 ripple: screen.ripple(CONFIRM_KEY),
                 ..PillButton::new(&words.confirm, CONFIRM_KEY)
             },
@@ -140,43 +148,41 @@ fn restart_words(intl: &Intl, answer: &RequestView<Option<String>>) -> Words {
             default_message: "Restart",
             description: "Asked before Settings restarts the Deck, the button that restarts it",
         ),
-        pending: format_message!(
+        pending: Some(format_message!(
             intl,
             default_message: "Restarting…",
             description: "Asked before Settings restarts the Deck, the Restart button while the Deck goes down",
-        ),
+        )),
     }
 }
 
-fn reconfigure_words(intl: &Intl, answer: &RequestView<Option<String>>) -> Words {
-    let body = match answer {
-        RequestView::Idle | RequestView::Pending => format_message!(
+fn forget_words(intl: &Intl, ssid: &str, connected: bool) -> Words {
+    let body = if connected {
+        format_message!(
             intl,
-            default_message: "Wi-Fi setup will open on the screen, where you can choose another network.",
-            description: "Asked before Settings starts Wi-Fi setup, under the question",
-        ),
-        RequestView::Failed(_) => format_message!(
+            default_message: "The Deck will leave this network and join another saved one in range, or else open its setup network.",
+            description: "Asked before Settings forgets the Wi-Fi network the Deck is on, under the question",
+        )
+    } else {
+        format_message!(
             intl,
-            default_message: "Couldn't start Wi-Fi setup. Try again.",
-            description: "Asked before Settings starts Wi-Fi setup, in place of the text under the question once setup did not start",
-        ),
+            default_message: "The Deck will no longer join this network on its own.",
+            description: "Asked before Settings forgets a saved Wi-Fi network the Deck is not on, under the question",
+        )
     };
     Words {
         title: format_message!(
             intl,
-            default_message: "Start Wi-Fi setup?",
-            description: "Asked before Settings starts Wi-Fi setup, the question; the button that confirms it repeats its verb, Start",
+            default_message: "Forget {network}?",
+            description: "Asked before Settings forgets a saved Wi-Fi network, the question; network is the network's name, such as Home; the button that confirms it repeats its verb, Forget",
+            values: { network: ssid },
         ),
         body,
         confirm: format_message!(
             intl,
-            default_message: "Start",
-            description: "Asked before Settings starts Wi-Fi setup, the button that starts it; the verb of the question above it, Start Wi-Fi setup?",
+            default_message: "Forget",
+            description: "Asked before Settings forgets a saved Wi-Fi network, the button that forgets it; the verb of the question above it, Forget Home?",
         ),
-        pending: format_message!(
-            intl,
-            default_message: "Starting…",
-            description: "Asked before Settings starts Wi-Fi setup, the Start button while the Deck starts it",
-        ),
+        pending: None,
     }
 }

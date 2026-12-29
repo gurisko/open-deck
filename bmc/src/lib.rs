@@ -60,8 +60,11 @@ mod uploads;
 pub mod utils;
 mod web;
 pub mod widget;
+mod wifi_autojoin;
 mod wifi_setup;
+mod wifi_status;
 
+pub use initial_setup::first_setup_on_screen;
 pub use led_coordinator::{Layer, LedCoordinatorHandle, spawn_led_coordinator};
 pub use manager::{BmcManager, UpgradeError, UpgradeMarker};
 pub use startup::{App, Configuration};

@@ -116,7 +116,7 @@ fn reconfig_success_mid_setup_returns_to_the_connect_info_in_either_order() {
         let _ = overlay.tick(t0());
         assert_eq!(
             overlay.screen,
-            Screen::SetupConnectInfo {
+            Screen::FirstRunConnectInfo {
                 ip: Some(old_ip),
                 dialog: SkipDialog::Closed
             }
@@ -161,7 +161,7 @@ fn reconfig_success_mid_setup_returns_to_the_connect_info_in_either_order() {
         let tick = overlay.tick(start + HOLD);
         assert_eq!(
             overlay.screen,
-            Screen::SetupConnectInfo {
+            Screen::FirstRunConnectInfo {
                 ip: Some(new_ip),
                 dialog: SkipDialog::Closed
             },
@@ -188,7 +188,7 @@ fn reconfig_resumed_from_a_reboot_mid_setup_ends_on_the_connect_info() {
     let tick = overlay.tick(start + HOLD);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         }
@@ -221,7 +221,7 @@ fn a_lifecycle_broadcast_after_the_hold_brings_the_wizard_back() {
     let tick = overlay.tick(start + HOLD);
     assert_eq!(
         overlay.screen,
-        Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo {
             ip: Some(ip),
             dialog: SkipDialog::Closed
         }

@@ -21,14 +21,15 @@
 // contact us at opensource@braiins.com.
 
 //! Synchronous, read-only network observation shared by OS-driven overlays and
-//! diagnostics: hostname, primary routable IPv4, saved station SSID, and WiFi
+//! diagnostics: hostname, primary routable IPv4, station SSID, and WiFi
 //! signal. Intentionally observational — nothing here starts, retries, or
 //! reconfigures networking, and it pulls no async runtime.
 //!
 //! [`probe`] does one pass (a `getifaddrs(3)` walk, one `uci -q show wireless`
 //! spawn, one `ubus call network.wireless status` spawn for the netdev-to-mode
-//! mapping, a sysfs `carrier` read per wired candidate, one `/proc/net/wireless`
-//! read) and returns a [`Snapshot`]; callers
+//! mapping, one `iw dev <station> link` spawn for the network the station is on,
+//! a sysfs `carrier` read per wired candidate, one `/proc/net/wireless` read)
+//! and returns a [`Snapshot`]; callers
 //! that want a single field can use [`hostname`], [`primary_ipv4`],
 //! [`configured_station_ssid`], or [`wifi_signal_dbm`].
 
@@ -278,6 +279,28 @@ fn station_ssid_from_sections(sections: &[WifiIfaceSection]) -> Option<String> {
         })
 }
 
+/// Every station-mode SSID in `sections`, once each, the enabled one first, then by name.
+#[must_use]
+fn saved_ssids_from_sections(sections: &[WifiIfaceSection]) -> Vec<String> {
+    let mut saved: Vec<(bool, &str)> = sections
+        .iter()
+        .filter(|s| s.mode == WifiMode::Station)
+        .filter_map(|s| Some((s.disabled, s.ssid.as_deref().filter(|v| !v.is_empty())?)))
+        .collect();
+    saved.sort_by(|(a_off, a), (b_off, b)| {
+        a_off
+            .cmp(b_off)
+            .then_with(|| a.to_lowercase().cmp(&b.to_lowercase()))
+    });
+    let mut ssids: Vec<String> = Vec::with_capacity(saved.len());
+    for (_, ssid) in saved {
+        if !ssids.iter().any(|seen| seen == ssid) {
+            ssids.push(ssid.to_owned());
+        }
+    }
+    ssids
+}
+
 /// Map each WiFi netdev to its mode, from `ubus call network.wireless status`.
 ///
 /// The uci sections cannot answer this: `wifi-iface.ifname` is optional and
@@ -352,6 +375,49 @@ fn uci_show_wireless_sections() -> Vec<WifiIfaceSection> {
     wifi_iface_sections_from_uci_show(&text)
 }
 
+/// SSID of the association `iw dev <device> link` reports, as the bytes iw
+/// escaped through `print_ssid_escaped`; `None` while the station is not
+/// connected (`Not connected.`) or the SSID line is missing.
+#[must_use]
+pub fn parse_iw_link_ssid(output: &str) -> Option<Vec<u8>> {
+    output
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("SSID:"))
+        .map(|ssid| decode_printf(ssid.trim()))
+        .filter(|ssid| !ssid.is_empty())
+}
+
+/// Undoes the escaping wpa_supplicant's `printf_encode` and iw's
+/// `print_ssid_escaped` apply to an SSID: `\xNN` for every byte neither prints
+/// as is, and the supplicant's `\"`, `\\`, `\e`, `\n`, `\r` and `\t`.
+#[must_use]
+pub fn decode_printf(field: &str) -> Vec<u8> {
+    let mut out = Vec::with_capacity(field.len());
+    let mut bytes = field.bytes();
+    while let Some(byte) = bytes.next() {
+        if byte != b'\\' {
+            out.push(byte);
+            continue;
+        }
+        match bytes.next() {
+            Some(b'x') => {
+                let hex: String = bytes.by_ref().take(2).map(char::from).collect();
+                match u8::from_str_radix(&hex, 16) {
+                    Ok(value) => out.push(value),
+                    Err(_) => out.extend_from_slice(format!("\\x{hex}").as_bytes()),
+                }
+            }
+            Some(b'e') => out.push(0x1b),
+            Some(b'n') => out.push(b'\n'),
+            Some(b'r') => out.push(b'\r'),
+            Some(b't') => out.push(b'\t'),
+            Some(other) => out.push(other),
+            None => out.push(b'\\'),
+        }
+    }
+    out
+}
+
 /// WiFi signal level (dBm) of the first wireless interface in
 /// `/proc/net/wireless` content. The "level" column may carry a trailing dot.
 #[must_use]
@@ -376,8 +442,12 @@ pub struct Snapshot {
     /// Like `ipv4` but never the setup AP's own address, so a setup flow can
     /// watch for a real uplink (see `pick_station_ipv4`).
     pub station_ipv4: Option<Ipv4Addr>,
-    /// First enabled station-mode SSID from the saved UCI wireless config.
+    /// The network the station is associated with, `None` while it is on none.
+    /// Where the radio cannot be asked, the enabled station-mode SSID of the saved config.
     pub station_ssid: Option<String>,
+    /// Every station-mode SSID the UCI wireless config saves: the networks the
+    /// device remembers, the enabled one first, then by name.
+    pub saved_ssids: Vec<String>,
     /// Signal level of the first interface in `/proc/net/wireless`.
     pub wifi_signal_dbm: Option<i32>,
     /// Whether `ipv4` is the cable's. A plugged-in cable outranks every other uplink,
@@ -391,13 +461,22 @@ fn snapshot_from(
     interfaces: &[Interface],
     sections: &[WifiIfaceSection],
     wireless_status: Option<&str>,
+    station_link: Option<&str>,
     proc_net_wireless: Option<&str>,
 ) -> Snapshot {
     let modes = wireless_status.map(modes_map_from_ubus).unwrap_or_default();
+    // The saved config names the network a join is heading to before the radio gets there.
+    let station_ssid = match station_link {
+        Some(link) => {
+            parse_iw_link_ssid(link).map(|ssid| String::from_utf8_lossy(&ssid).into_owned())
+        }
+        None => station_ssid_from_sections(sections),
+    };
     Snapshot {
         ipv4: pick_ipv4(interfaces, &modes),
         station_ipv4: pick_station_ipv4(interfaces, &modes),
-        station_ssid: station_ssid_from_sections(sections),
+        station_ssid,
+        saved_ssids: saved_ssids_from_sections(sections),
         wifi_signal_dbm: proc_net_wireless.and_then(wifi_signal_from_proc_net_wireless),
         cable_uplink: picks_the_cable(interfaces, &modes),
     }
@@ -418,13 +497,35 @@ pub fn probe() -> Option<Snapshot> {
         .map(modes_map_from_ubus)
         .unwrap_or_default();
     let interfaces = drop_unplugged_wired(interfaces, &modes, carrier_up);
+    let station_link = station_netdev(&modes).and_then(iw_link);
     let proc_net_wireless = std::fs::read_to_string(PROC_NET_WIRELESS_PATH).ok();
     Some(snapshot_from(
         &interfaces,
         &sections,
         wireless_status.as_deref(),
+        station_link.as_deref(),
         proc_net_wireless.as_deref(),
     ))
+}
+
+/// The netdev the wireless status runs in station mode.
+fn station_netdev(modes: &HashMap<String, WifiMode>) -> Option<&str> {
+    modes
+        .iter()
+        .find(|(_, mode)| **mode == WifiMode::Station)
+        .map(|(name, _)| name.as_str())
+}
+
+/// Raw `iw dev <device> link` output, or `None` where iw does not answer.
+fn iw_link(device: &str) -> Option<String> {
+    let output = std::process::Command::new("iw")
+        .args(["dev", device, "link"])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    String::from_utf8(output.stdout).ok()
 }
 
 /// System hostname from procfs, trimmed. `None` if unreadable or empty.
@@ -711,6 +812,35 @@ wireless.new.ssid='New WiFi'
     }
 
     #[test]
+    fn saved_ssids_list_every_station_the_enabled_one_first() {
+        let output = "\
+wireless.ap=wifi-iface
+wireless.ap.mode='ap'
+wireless.ap.ssid='Deck setup'
+wireless.office=wifi-iface
+wireless.office.mode='sta'
+wireless.office.disabled='1'
+wireless.office.ssid='office'
+wireless.cafe=wifi-iface
+wireless.cafe.mode='sta'
+wireless.cafe.disabled='1'
+wireless.cafe.ssid='Cafe'
+wireless.home=wifi-iface
+wireless.home.mode='sta'
+wireless.home.ssid='Home'
+wireless.twin=wifi-iface
+wireless.twin.mode='sta'
+wireless.twin.disabled='1'
+wireless.twin.ssid='Cafe'
+";
+        let sections = wifi_iface_sections_from_uci_show(output);
+        assert_eq!(
+            saved_ssids_from_sections(&sections),
+            ["Home", "Cafe", "office"]
+        );
+    }
+
+    #[test]
     fn none_when_only_ap_mode_in_uci_show() {
         let output = "\
 wireless.ap=wifi-iface
@@ -755,11 +885,18 @@ header
  wlan0: 0000   70.  -52.  -256        0      0      0      0      0        0
 ";
         assert_eq!(
-            snapshot_from(&interfaces, &sections, Some(UBUS_STATION), Some(wireless)),
+            snapshot_from(
+                &interfaces,
+                &sections,
+                Some(UBUS_STATION),
+                None,
+                Some(wireless)
+            ),
             Snapshot {
                 ipv4: Some(Ipv4Addr::new(10, 0, 0, 5)),
                 station_ipv4: Some(Ipv4Addr::new(10, 0, 0, 5)),
                 station_ssid: Some("Office WiFi".to_owned()),
+                saved_ssids: vec!["Office WiFi".to_owned()],
                 wifi_signal_dbm: Some(-52),
                 cable_uplink: false,
             }
@@ -769,15 +906,65 @@ header
     #[test]
     fn snapshot_from_is_all_none_when_offline_and_unconfigured() {
         assert_eq!(
-            snapshot_from(&[], &[], None, None),
+            snapshot_from(&[], &[], None, None, None),
             Snapshot {
                 ipv4: None,
                 station_ipv4: None,
                 station_ssid: None,
+                saved_ssids: Vec::new(),
                 wifi_signal_dbm: None,
                 cable_uplink: false,
             }
         );
+    }
+
+    fn office_station() -> Vec<WifiIfaceSection> {
+        wifi_iface_sections_from_uci_show(
+            "wireless.sta=wifi-iface\nwireless.sta.mode='sta'\nwireless.sta.ssid='Office WiFi'\n",
+        )
+    }
+
+    #[test]
+    fn the_station_ssid_is_the_network_the_radio_is_on() {
+        let link = "Connected to 11:22:33:44:55:66 (on wlan0)\n\tSSID: Guests\n\tfreq: 2412\n";
+
+        let snapshot = snapshot_from(&[], &office_station(), None, Some(link), None);
+
+        assert_eq!(
+            snapshot.station_ssid.as_deref(),
+            Some("Guests"),
+            "a join to the configured network has not reached it yet"
+        );
+    }
+
+    #[test]
+    fn a_station_on_no_network_has_no_ssid() {
+        let snapshot = snapshot_from(&[], &office_station(), None, Some("Not connected.\n"), None);
+
+        assert_eq!(snapshot.station_ssid, None);
+    }
+
+    #[test]
+    fn the_station_ssid_decodes_what_iw_escapes() {
+        let link = "Connected to 11:22:33:44:55:66 (on wlan0)\n\tSSID: Dom\\xc5\\xaf\n";
+
+        let snapshot = snapshot_from(&[], &office_station(), None, Some(link), None);
+
+        assert_eq!(snapshot.station_ssid.as_deref(), Some("Domů"));
+    }
+
+    #[test]
+    fn without_a_link_reading_the_configured_ssid_stands() {
+        let snapshot = snapshot_from(&[], &office_station(), None, None, None);
+
+        assert_eq!(snapshot.station_ssid.as_deref(), Some("Office WiFi"));
+    }
+
+    #[test]
+    fn the_station_netdev_is_the_one_in_station_mode() {
+        let modes = modes_map_from_ubus(UBUS_STATION);
+
+        assert_eq!(station_netdev(&modes), Some("wlan0"));
     }
 
     #[test]

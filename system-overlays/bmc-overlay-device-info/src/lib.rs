@@ -41,8 +41,8 @@ mod wifi_setup;
 
 pub use ui::{
     BrowserSetup, DeviceInfoRenderState, DeviceInfoView, FailedJoin, FlowKind, JoinFailure,
-    LanguageSwitch, Link, ManualScreen, ManualTap, ManualWifi, SECURITY_CHOICES, SetupFinish,
-    SetupMode, SetupSkip, SetupWays, Uplinks, WifiTap, render_device_info,
+    LanguageSwitch, Leaving, Link, ManualScreen, ManualTap, ManualWifi, SECURITY_CHOICES,
+    SetupFinish, SetupMode, SetupSkip, SetupWays, Uplinks, WifiTap, render_device_info,
 };
 
 use std::net::Ipv4Addr;
@@ -55,11 +55,12 @@ use bmc_system_overlay::{
     LocalizationRequest, NextFrame, OverlayFrame, OverlayViewport, PlatformCaps, RenderOutcome,
     SetupStep, SnapshotVersion, SystemOverlay, TickOutcome, TouchEvent, TreeUi, UpgradeKind,
     UpgradeSnapshot, UpgradeState, VersionedSnapshot, WifiJoinAnswer, WifiJoinTicket,
-    WifiScanEntry, WifiSetupRequest,
+    WifiNetworkId, WifiScanEntry, WifiSetupRequest,
 };
 
 use skip_flow::{OnDeviceFinish, SkipDialog};
 pub use text_entry::{TextEntry, TextFrame, Typing, render_text_entry};
+use wifi_list::WifiList;
 use wifi_setup::WifiSetup;
 
 /// Generic screen hold (legacy `SCREEN_DURATION`): connected, completed,
@@ -147,6 +148,9 @@ enum Screen {
     /// The setup AP is being torn down and the device continues over its wired uplink.
     SetupSwitching,
     SetupConnecting,
+    /// A join the network list asked for, under way on its row.
+    /// A network the list does not show joins on [`Screen::SetupConnecting`]'s screen instead.
+    SetupJoining,
     SetupConnected {
         since: Instant,
     },
@@ -154,11 +158,11 @@ enum Screen {
     /// live, so a momentary loss cannot drop the screen back to connect progress.
     /// A wired SetupPending boot does drop it after `ADDRESS_LOSS_GRACE`
     /// (see `drop_lost_address`).
-    SetupConnectInfo {
+    FirstRunConnectInfo {
         ip: Option<Ipv4Addr>,
         dialog: SkipDialog,
     },
-    SetupCompleted {
+    FirstRunCompleted {
         since: Instant,
         finish: SetupFinish,
     },
@@ -205,9 +209,10 @@ impl Screen {
             Screen::SetupStart
                 | Screen::SetupSwitching
                 | Screen::SetupConnecting
+                | Screen::SetupJoining
                 | Screen::SetupConnected { .. }
-                | Screen::SetupConnectInfo { .. }
-                | Screen::SetupCompleted { .. }
+                | Screen::FirstRunConnectInfo { .. }
+                | Screen::FirstRunCompleted { .. }
                 | Screen::SetupError { .. }
                 | Screen::SetupFatal {
                     restarting: true,
@@ -230,11 +235,14 @@ fn flow_kind(screen: Screen, mode: Mode) -> FlowKind {
     match mode {
         Mode::WifiReconfiguration => FlowKind::WifiReconfiguration,
         Mode::Operational => match screen {
-            Screen::SetupConnectInfo { .. } | Screen::SetupCompleted { .. } => FlowKind::FirstBoot,
+            Screen::FirstRunConnectInfo { .. } | Screen::FirstRunCompleted { .. } => {
+                FlowKind::FirstBoot
+            }
             Screen::Hidden
             | Screen::SetupStart
             | Screen::SetupSwitching
             | Screen::SetupConnecting
+            | Screen::SetupJoining
             | Screen::SetupConnected { .. }
             | Screen::SetupError { .. }
             | Screen::SetupFatal { .. }
@@ -263,11 +271,11 @@ fn step(screen: Screen, mode: Mode, now: Instant, station_ip: Option<Ipv4Addr>) 
                 Mode::FactoryDefault | Mode::WifiReconfiguration | Mode::Unknown => screen,
             }
         }
-        Screen::SetupConnecting => {
+        Screen::SetupConnecting | Screen::SetupJoining => {
             // Only a SetupPending boot self-advances on the address:
             // in AP mode the join outcome arrives as an explicit setup event.
             if mode == Mode::SetupPending && station_ip.is_some() {
-                Screen::SetupConnectInfo {
+                Screen::FirstRunConnectInfo {
                     ip: station_ip,
                     dialog: SkipDialog::Closed,
                 }
@@ -289,7 +297,7 @@ fn step(screen: Screen, mode: Mode, now: Instant, station_ip: Option<Ipv4Addr>) 
                 } else if mode.setup_done() {
                     Screen::Done
                 } else {
-                    Screen::SetupConnectInfo {
+                    Screen::FirstRunConnectInfo {
                         ip: station_ip,
                         dialog: SkipDialog::Closed,
                     }
@@ -298,7 +306,7 @@ fn step(screen: Screen, mode: Mode, now: Instant, station_ip: Option<Ipv4Addr>) 
                 screen
             }
         }
-        Screen::SetupCompleted { since, .. } => {
+        Screen::FirstRunCompleted { since, .. } => {
             if now.duration_since(since) >= HOLD {
                 Screen::Done
             } else {
@@ -340,7 +348,7 @@ fn step(screen: Screen, mode: Mode, now: Instant, station_ip: Option<Ipv4Addr>) 
                 screen
             }
         }
-        Screen::SetupConnectInfo { ip: shown, dialog } => Screen::SetupConnectInfo {
+        Screen::FirstRunConnectInfo { ip: shown, dialog } => Screen::FirstRunConnectInfo {
             ip: station_ip.or(shown),
             dialog,
         },
@@ -383,14 +391,14 @@ enum NextWake {
 /// `None` when only external events can move it.
 fn next_deadline(screen: Screen, mode: Mode) -> Option<NextWake> {
     match screen {
-        Screen::SetupConnecting | Screen::SetupSwitching => {
+        Screen::SetupConnecting | Screen::SetupJoining | Screen::SetupSwitching => {
             (mode == Mode::SetupPending).then_some(NextWake::Poll)
         }
         Screen::SetupConnected { since }
-        | Screen::SetupCompleted { since, .. }
+        | Screen::FirstRunCompleted { since, .. }
         | Screen::OpUpgraded { since } => Some(NextWake::At(since + HOLD)),
         // The shown address may still change (late DHCP), so keep polling.
-        Screen::SetupConnectInfo { .. }
+        Screen::FirstRunConnectInfo { .. }
         | Screen::OpConnecting { .. }
         | Screen::OpSuccess { .. } => Some(NextWake::Poll),
         Screen::OpFailed { since } => Some(NextWake::At(since + FAILURE_VISIBLE_FOR)),
@@ -407,6 +415,16 @@ fn next_deadline(screen: Screen, mode: Mode) -> Option<NextWake> {
     }
 }
 
+/// Whose join an operational device's screens follow.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+enum JoinOrigin {
+    /// The device's own, asked for in its settings or the web UI.
+    #[default]
+    Operational,
+    /// The Wi-Fi reconfiguration the lifecycle left for operational with its flow on screen.
+    Reconfiguration,
+}
+
 pub struct DeviceInfoOverlay {
     screen: Screen,
     mode: Mode,
@@ -414,6 +432,7 @@ pub struct DeviceInfoOverlay {
     /// Target SSID from the `connecting_to_wifi` event;
     /// preferred over the prober's saved-network SSID while set.
     target_ssid: Option<String>,
+    join_origin: JoinOrigin,
     station_ip: Option<Ipv4Addr>,
     station_ssid: Option<String>,
     /// When the prober stopped seeing the address a connect-info screen shows;
@@ -482,6 +501,7 @@ impl Default for DeviceInfoOverlay {
             mode: Mode::Unknown,
             ap: None,
             target_ssid: None,
+            join_origin: JoinOrigin::Operational,
             station_ip: None,
             station_ssid: None,
             address_lost_since: None,
@@ -543,9 +563,10 @@ impl DeviceInfoOverlay {
             | Screen::SetupStart
             | Screen::SetupSwitching
             | Screen::SetupConnecting
+            | Screen::SetupJoining
             | Screen::SetupConnected { .. }
-            | Screen::SetupConnectInfo { .. }
-            | Screen::SetupCompleted { .. }
+            | Screen::FirstRunConnectInfo { .. }
+            | Screen::FirstRunCompleted { .. }
             | Screen::SetupFatal { .. }
             | Screen::OpConnecting { .. }
             | Screen::OpUpgraded { .. }
@@ -580,6 +601,7 @@ impl DeviceInfoOverlay {
                 // so its touches are all its controls'.
                 let route = if self.language_switch() == LanguageSwitch::Hidden
                     && !self.shows_wifi_list()
+                    && self.joining_on_list().is_none()
                     && !self.shows_skip_button()
                 {
                     TouchRoute::Screen
@@ -643,11 +665,15 @@ impl DeviceInfoOverlay {
                 ..drawn.outcome
             };
         }
-        let tapped = drawn.wifi_tap.is_some();
-        if let Some(tap) = drawn.wifi_tap {
-            self.wifi.act_on(tap);
+        let wifi_tap = drawn.wifi_tap.filter(|&tap| self.list_takes(tap));
+        let tapped = wifi_tap.is_some();
+        if let Some(tap) = wifi_tap {
+            self.wifi.act_on(self.tap_on_ways(tap));
             if self.wifi.typing() {
                 self.render_state.tree.restart();
+            }
+            if tap == WifiTap::StopJoin {
+                self.leave_join();
             }
             self.follow_join();
         }
@@ -667,32 +693,30 @@ impl DeviceInfoOverlay {
             Screen::Hidden | Screen::Done => DeviceInfoView::Done,
             Screen::SetupStart if self.shows_wifi_list() => match self.wifi.manual() {
                 Some(manual) => DeviceInfoView::ManualWifi(manual),
-                None => DeviceInfoView::ChooseWifi {
-                    networks: self.wifi.list(self.ap.as_ref().map(|ap| ap.ssid.as_str())),
-                    page: self.wifi.page(),
-                    refreshing: self.wifi.refreshing(),
-                    ways: self.setup_ways(),
-                    uplinks: self.uplinks,
-                    failure: self.wifi.failure().cloned(),
-                },
+                None => self.list_view(None),
             },
             Screen::SetupStart => DeviceInfoView::SetupStart {
                 ap: self.ap.clone(),
                 uplinks: self.uplinks,
             },
             Screen::SetupSwitching => DeviceInfoView::TurningApOff,
-            Screen::SetupConnecting => DeviceInfoView::SetupConnecting {
+            Screen::SetupJoining if let Some(ssid) = self.joining_on_list() => {
+                self.list_view(Some(ssid))
+            }
+            Screen::SetupConnecting | Screen::SetupJoining => DeviceInfoView::SetupConnecting {
                 link: self.link_for(self.setup_ssid()),
             },
             Screen::SetupConnected { .. } => DeviceInfoView::SetupConnected {
                 ssid: self.setup_ssid(),
             },
-            Screen::SetupConnectInfo { ip, dialog } => DeviceInfoView::SetupConnectInfo {
+            Screen::FirstRunConnectInfo { ip, dialog } => DeviceInfoView::FirstRunConnectInfo {
                 ip,
                 link: self.link_for(self.setup_ssid()),
                 skip: self.setup_skip(ip, dialog),
             },
-            Screen::SetupCompleted { finish, .. } => DeviceInfoView::SetupCompleted { finish },
+            Screen::FirstRunCompleted { finish, .. } => {
+                DeviceInfoView::FirstRunCompleted { finish }
+            }
             Screen::SetupError { .. } => DeviceInfoView::SetupError {
                 dismissible: self.failure_dismissible(),
             },
@@ -711,6 +735,32 @@ impl DeviceInfoOverlay {
         }
     }
 
+    /// The network list, with the join to `joining` under way on its row.
+    fn list_view(&self, joining: Option<String>) -> DeviceInfoView {
+        DeviceInfoView::ChooseWifi {
+            networks: self.listed_networks(),
+            page: self.wifi.page(),
+            refreshing: self.wifi.refreshing(),
+            loading: !self.wifi.scanned(),
+            ways: self.setup_ways(),
+            uplinks: self.uplinks,
+            failure: self.wifi.failure().cloned(),
+            joining,
+        }
+    }
+
+    fn listed_networks(&self) -> WifiList {
+        self.wifi.list(self.ap.as_ref().map(|ap| ap.ssid.as_str()))
+    }
+
+    /// The network a join the list asked for is under way to,
+    /// while the list has a row to show it on.
+    fn joining_on_list(&self) -> Option<String> {
+        let ssid = self.target_ssid.as_ref()?;
+        (self.screen == Screen::SetupJoining && self.listed_networks().lists(ssid))
+            .then(|| ssid.clone())
+    }
+
     /// Take a setup connect-info address off the screen
     /// once a board running on its cable has gone [`ADDRESS_LOSS_GRACE`]
     /// without it: that is a pulled cable, and the URL it advertised is dead.
@@ -724,7 +774,7 @@ impl DeviceInfoOverlay {
     /// is what the address on display came over.
     /// Returns whether the screen changed.
     fn drop_lost_address(&mut self, now: Instant) -> bool {
-        let shown = matches!(self.screen, Screen::SetupConnectInfo { ip: Some(_), .. });
+        let shown = matches!(self.screen, Screen::FirstRunConnectInfo { ip: Some(_), .. });
         let on_a_cable = matches!(self.link_for(self.setup_ssid()), Link::Cable);
         let pending = self.mode == Mode::SetupPending;
         if !(shown && pending && on_a_cable && self.station_ip.is_none()) {
@@ -831,6 +881,7 @@ impl SystemOverlay for DeviceInfoOverlay {
                         ..
                     }
                 );
+                self.join_origin = JoinOrigin::Operational;
                 if !same_flow && !awaiting_restart {
                     self.screen = Screen::SetupStart;
                     self.wifi.start_flow();
@@ -843,9 +894,12 @@ impl SystemOverlay for DeviceInfoOverlay {
             // Over a cable that address is already there, and `step` moves the
             // screen on to it before the first frame, so no connect progress
             // describing a join that never happens is ever drawn.
+            // A join on the list moves to the connect flow's screen too: the list is gone.
             Mode::SetupPending => {
-                if matches!(self.screen, Screen::SetupStart | Screen::SetupSwitching)
-                    || !self.screen.setup_in_progress()
+                if matches!(
+                    self.screen,
+                    Screen::SetupStart | Screen::SetupSwitching | Screen::SetupJoining
+                ) || !self.screen.setup_in_progress()
                 {
                     self.screen = Screen::SetupConnecting;
                 }
@@ -855,8 +909,24 @@ impl SystemOverlay for DeviceInfoOverlay {
             // Only a cold start is therefore still `Hidden` here.
             // The session flag covers a restarted overlay, `Hidden` again,
             // which must not replay a boot sequence the user already dismissed.
+            // A list still showing was left without a join, by Close or by bmc.
+            // A reconfiguration whose success came first is done with its screens too.
             Mode::Operational => {
-                if self.screen == Screen::Hidden && !boot_flow_delivered {
+                self.wifi.leave_network();
+                let from_reconfiguration = previous == Mode::WifiReconfiguration
+                    && matches!(
+                        self.screen,
+                        Screen::SetupConnecting
+                            | Screen::SetupJoining
+                            | Screen::SetupConnected { .. }
+                    );
+                let reconfigured =
+                    from_reconfiguration && matches!(self.screen, Screen::SetupConnected { .. });
+                if self.shows_wifi_list() || reconfigured {
+                    self.screen = Screen::Done;
+                } else if from_reconfiguration {
+                    self.join_origin = JoinOrigin::Reconfiguration;
+                } else if self.screen == Screen::Hidden && !boot_flow_delivered {
                     self.screen = operational_entry(self.post_upgrade, Instant::now());
                 }
             }
@@ -869,13 +939,31 @@ impl SystemOverlay for DeviceInfoOverlay {
         if step != SetupStep::Idle {
             self.wifi.follow_progress();
         }
+        // Any step past the join ends the reconfiguration it belonged to.
+        let join_origin = if matches!(step, SetupStep::ConnectingToWifi | SetupStep::Idle) {
+            self.join_origin
+        } else {
+            std::mem::take(&mut self.join_origin)
+        };
         // Any real step (re)enters the setup flow, including from a dismissed reconfiguration screen (`Done`).
         // Mirrors the legacy listener, which set the screen unconditionally.
         self.screen = match step {
+            // Idle mid-join is a join the user stopped.
+            SetupStep::Idle
+                if matches!(self.screen, Screen::SetupConnecting | Screen::SetupJoining) =>
+            {
+                self.leave_join();
+                self.dirty = true;
+                return;
+            }
             SetupStep::Idle => return,
             SetupStep::ConnectingToWifi => {
                 self.target_ssid = Some(wifi_ssid.to_owned());
-                Screen::SetupConnecting
+                if self.screen == Screen::SetupJoining {
+                    Screen::SetupJoining
+                } else {
+                    Screen::SetupConnecting
+                }
             }
             // Both leave the join behind: a later screen that names the network
             // would otherwise name one the device gave up on.
@@ -883,8 +971,14 @@ impl SystemOverlay for DeviceInfoOverlay {
                 self.target_ssid = None;
                 Screen::SetupSwitching
             }
+            // Settings › Network shows the network a set-up device joined,
+            // so a reconfiguration the lifecycle has left goes back to the clock.
             SetupStep::WifiConnectionSuccess | SetupStep::WifiReconfigSuccess => {
-                Screen::SetupConnected { since: now }
+                if self.mode == Mode::Operational && join_origin == JoinOrigin::Reconfiguration {
+                    Screen::Done
+                } else {
+                    Screen::SetupConnected { since: now }
+                }
             }
             SetupStep::WifiConnectionFailed => {
                 let ssid = self.target_ssid.take();
@@ -893,14 +987,17 @@ impl SystemOverlay for DeviceInfoOverlay {
                         ssid,
                         why: JoinFailure::Failed,
                     });
-                    // bmc brings the AP back after it reports the failure.
-                    self.wifi.wait_for_ap();
+                    // bmc brings the AP back after it reports the failure,
+                    // or the network it stayed on, or leaves the list as it was.
+                    if self.wifi.staying_on().is_none() && !self.sets_up_offline() {
+                        self.wifi.wait_for_ap();
+                    }
                     Screen::SetupStart
                 } else {
                     Screen::SetupError { since: now }
                 }
             }
-            SetupStep::DeviceSetupSuccess => Screen::SetupCompleted {
+            SetupStep::DeviceSetupSuccess => Screen::FirstRunCompleted {
                 since: now,
                 finish: self.finished_where(),
             },
@@ -915,6 +1012,8 @@ impl SystemOverlay for DeviceInfoOverlay {
     fn on_access_point(&mut self, ap: Option<&AccessPoint>) {
         self.ap = ap.cloned();
         if self.ap.is_some() {
+            // The setup AP takes the device off the network it stayed on.
+            self.wifi.leave_network();
             self.wifi.ap_back();
             if matches!(self.screen, Screen::SetupError { .. }) {
                 self.screen = Screen::SetupStart;
@@ -977,13 +1076,21 @@ impl SystemOverlay for DeviceInfoOverlay {
         let screen_changed = stepped | self.drop_lost_address(now);
         let scans = self.wifi.tick_scans(self.scans_on_its_own(), now);
         self.dirty |= scans.changed;
+        let idle_close = self.wifi.tick_idle(self.on_screen_setup_in_sight(), now);
+        let (ap_start, ap_given_up) = self.wifi.tick_ap_start(now);
+        self.dirty |= ap_given_up;
         let visible = self.screen.visible();
         let next_wake = match next_deadline(self.screen, self.mode) {
             Some(NextWake::At(deadline)) => Some(deadline),
             Some(NextWake::Poll) => Some(now + POLL),
             None => None,
         };
-        let next_wake = next_wake.into_iter().chain(scans.wake).min();
+        let next_wake = next_wake
+            .into_iter()
+            .chain(scans.wake)
+            .chain(idle_close)
+            .chain(ap_start)
+            .min();
         let dirty = std::mem::take(&mut self.dirty);
         TickOutcome {
             visible,
@@ -1003,7 +1110,7 @@ impl SystemOverlay for DeviceInfoOverlay {
         // ahead of the device's answer, and still speak its language once the switch is gone.
         self.localized
             .set(self.chosen.or(self.language).unwrap_or_default());
-        if !self.shows_wifi_list() {
+        if !self.shows_wifi_list() && self.joining_on_list().is_none() {
             self.wifi.close_over_list();
         }
         if self.wifi.typing() {
@@ -1059,6 +1166,14 @@ impl SystemOverlay for DeviceInfoOverlay {
         self.wifi.add_entry(entry);
     }
 
+    fn on_wifi_network_remembered(&mut self, id: WifiNetworkId) {
+        self.wifi.remember(id);
+    }
+
+    fn on_wifi_staying_on(&mut self, ssid: Option<String>) {
+        self.dirty |= self.wifi.set_staying_on(ssid);
+    }
+
     fn on_wifi_scan_done(&mut self) {
         self.dirty |= self.wifi.finish_scan();
     }
@@ -1093,6 +1208,7 @@ impl SystemOverlay for DeviceInfoOverlay {
     }
 
     fn on_touch(&mut self, event: TouchEvent) {
+        self.wifi.touched();
         if self.touch_route(event) == Some(TouchRoute::Tree) {
             // A render hit-tests every touch pushed since the last one.
             // The switch shows no press, so it waits for the end of the gesture.

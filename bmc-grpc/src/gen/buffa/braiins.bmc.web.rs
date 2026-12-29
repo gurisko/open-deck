@@ -10947,6 +10947,87 @@ impl ::buffa::Message for WifiSavedNetworksResponse {
     }
 }
 #[derive(Clone, PartialEq, Default)]
+pub struct ForgetWifiRequest {
+    /// Field 1: `ssid`
+    pub ssid: ::buffa::alloc::string::String,
+}
+impl ::core::fmt::Debug for ForgetWifiRequest {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ForgetWifiRequest").field("ssid", &self.ssid).finish()
+    }
+}
+impl ForgetWifiRequest {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/braiins.bmc.web.ForgetWifiRequest";
+}
+::buffa::impl_default_instance!(ForgetWifiRequest);
+impl ::buffa::MessageName for ForgetWifiRequest {
+    const PACKAGE: &'static str = "braiins.bmc.web";
+    const NAME: &'static str = "ForgetWifiRequest";
+    const FULL_NAME: &'static str = "braiins.bmc.web.ForgetWifiRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/braiins.bmc.web.ForgetWifiRequest";
+}
+impl ::buffa::Message for ForgetWifiRequest {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if !self.ssid.is_empty() {
+            size += 1u64 + ::buffa::types::string_encoded_len(&self.ssid) as u64;
+        }
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if !self.ssid.is_empty() {
+            ::buffa::types::put_string_field(1u32, &self.ssid, buf);
+        }
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(&mut self.ssid, buf)?;
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, buf, ctx.depth())?;
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.ssid.clear();
+    }
+}
+#[derive(Clone, PartialEq, Default)]
 pub struct SettingsRequest {
     /// Field 1: `time_format`
     pub time_format: ::buffa::EnumValue<TimeFormat>,
@@ -40948,6 +41029,229 @@ pub mod __buffa {
             type ViewHandle = WifiSavedNetworksResponseOwnedView;
         }
         #[derive(Clone, Debug, Default)]
+        pub struct ForgetWifiRequestView<'a> {
+            /// Field 1: `ssid`
+            pub ssid: &'a str,
+        }
+        impl<'a> ::buffa::MessageView<'a> for ForgetWifiRequestView<'a> {
+            type Owned = super::super::ForgetWifiRequest;
+            fn decode_view(
+                buf: &'a [u8],
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                let __limit = ::core::cell::Cell::new(
+                    ::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT,
+                );
+                let __elem = ::core::cell::Cell::new(
+                    ::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT,
+                );
+                <Self as ::buffa::MessageView>::decode_view_ctx(
+                    buf,
+                    ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                        .with_element_memory(&__elem),
+                )
+            }
+            fn decode_view_with_ctx(
+                buf: &'a [u8],
+                ctx: ::buffa::DecodeContext<'_>,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+            }
+            #[inline]
+            fn merge_view_field(
+                &mut self,
+                tag: ::buffa::encoding::Tag,
+                cur: &'a [u8],
+                _before_tag: &'a [u8],
+                ctx: ::buffa::DecodeContext<'_>,
+            ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+                let _ = ctx;
+                #[allow(unused_variables)]
+                let view = self;
+                let mut cur = cur;
+                match tag.field_number() {
+                    1u32 => {
+                        ::buffa::encoding::check_wire_type(
+                            tag,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )?;
+                        view.ssid = ::buffa::types::borrow_str(&mut cur)?;
+                    }
+                    _ => {
+                        ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                    }
+                }
+                ::core::result::Result::Ok(cur)
+            }
+            fn to_owned_message(
+                &self,
+            ) -> ::core::result::Result<
+                super::super::ForgetWifiRequest,
+                ::buffa::DecodeError,
+            > {
+                self.to_owned_from_source(None)
+            }
+            #[allow(clippy::useless_conversion, clippy::needless_update)]
+            fn to_owned_from_source(
+                &self,
+                __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+            ) -> ::core::result::Result<
+                super::super::ForgetWifiRequest,
+                ::buffa::DecodeError,
+            > {
+                #[allow(unused_imports)]
+                use ::buffa::alloc::string::ToString as _;
+                let _ = __buffa_src;
+                ::core::result::Result::Ok(super::super::ForgetWifiRequest {
+                    ssid: self.ssid.to_string(),
+                    ..::core::default::Default::default()
+                })
+            }
+        }
+        impl<'a> ::buffa::ViewEncode<'a> for ForgetWifiRequestView<'a> {
+            #[allow(clippy::needless_borrow, clippy::let_and_return)]
+            fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                let mut size = 0u64;
+                if !self.ssid.is_empty() {
+                    size += 1u64 + ::buffa::types::string_encoded_len(&self.ssid) as u64;
+                }
+                ::buffa::saturate_size(size)
+            }
+            #[allow(clippy::needless_borrow)]
+            fn write_to(
+                &self,
+                _cache: &mut ::buffa::SizeCache,
+                buf: &mut impl ::buffa::EncodeSink,
+            ) {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                if !self.ssid.is_empty() {
+                    ::buffa::types::put_string_field(1u32, &self.ssid, buf);
+                }
+            }
+        }
+        impl<'a> ::buffa::MessageName for ForgetWifiRequestView<'a> {
+            const PACKAGE: &'static str = "braiins.bmc.web";
+            const NAME: &'static str = "ForgetWifiRequest";
+            const FULL_NAME: &'static str = "braiins.bmc.web.ForgetWifiRequest";
+            const TYPE_URL: &'static str = "type.googleapis.com/braiins.bmc.web.ForgetWifiRequest";
+        }
+        ::buffa::impl_default_view_instance!(ForgetWifiRequestView);
+        ::buffa::impl_view_reborrow!(ForgetWifiRequestView);
+        /** Self-contained, `'static` owned view of a `ForgetWifiRequest` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ForgetWifiRequestView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ForgetWifiRequestView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+        #[derive(Clone, Debug)]
+        pub struct ForgetWifiRequestOwnedView(
+            ::buffa::OwnedView<ForgetWifiRequestView<'static>>,
+        );
+        impl ForgetWifiRequestOwnedView {
+            /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+            ///
+            /// The view borrows directly from the buffer's data; the buffer is
+            /// retained inside the returned handle.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+            /// protobuf data.
+            pub fn decode(
+                bytes: ::buffa::bytes::Bytes,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ForgetWifiRequestOwnedView(::buffa::OwnedView::decode(bytes)?),
+                )
+            }
+            /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+            /// max message size).
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+            /// exceeds the configured limits.
+            pub fn decode_with_options(
+                bytes: ::buffa::bytes::Bytes,
+                opts: &::buffa::DecodeOptions,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ForgetWifiRequestOwnedView(
+                        ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+                    ),
+                )
+            }
+            /// Build from an owned message via an encode → decode round-trip.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+            /// message's encoded size exceeds the 2 GiB protobuf limit, or
+            /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+            /// somehow invalid (should not happen for well-formed messages).
+            pub fn from_owned(
+                msg: &super::super::ForgetWifiRequest,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ForgetWifiRequestOwnedView(::buffa::OwnedView::from_owned(msg)?),
+                )
+            }
+            /// Borrow the full [`ForgetWifiRequestView`] with its lifetime tied to `&self`.
+            #[must_use]
+            pub fn view(&self) -> &ForgetWifiRequestView<'_> {
+                self.0.reborrow()
+            }
+            /// Convert to the owned message type.
+            ///
+            /// Infallible: this type's constructors wire-decode their
+            /// buffer, and a view produced by wire decoding always
+            /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+            /// whose contract also governs handles converted from a raw
+            /// [`::buffa::OwnedView`].
+            #[must_use]
+            pub fn to_owned_message(&self) -> super::super::ForgetWifiRequest {
+                self.0.to_owned_message()
+            }
+            /// The underlying bytes buffer.
+            #[must_use]
+            pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+                self.0.bytes()
+            }
+            /// Consume the handle, returning the underlying bytes buffer.
+            #[must_use]
+            pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+                self.0.into_bytes()
+            }
+            /// Field 1: `ssid`
+            #[must_use]
+            pub fn ssid(&self) -> &'_ str {
+                self.0.reborrow().ssid
+            }
+        }
+        impl ::core::convert::From<::buffa::OwnedView<ForgetWifiRequestView<'static>>>
+        for ForgetWifiRequestOwnedView {
+            fn from(inner: ::buffa::OwnedView<ForgetWifiRequestView<'static>>) -> Self {
+                ForgetWifiRequestOwnedView(inner)
+            }
+        }
+        impl ::core::convert::From<ForgetWifiRequestOwnedView>
+        for ::buffa::OwnedView<ForgetWifiRequestView<'static>> {
+            fn from(wrapper: ForgetWifiRequestOwnedView) -> Self {
+                wrapper.0
+            }
+        }
+        impl ::core::convert::AsRef<::buffa::OwnedView<ForgetWifiRequestView<'static>>>
+        for ForgetWifiRequestOwnedView {
+            fn as_ref(&self) -> &::buffa::OwnedView<ForgetWifiRequestView<'static>> {
+                &self.0
+            }
+        }
+        impl ::buffa::HasMessageView for super::super::ForgetWifiRequest {
+            type View<'a> = ForgetWifiRequestView<'a>;
+            type ViewHandle = ForgetWifiRequestOwnedView;
+        }
+        #[derive(Clone, Debug, Default)]
         pub struct SettingsRequestView<'a> {
             /// Field 1: `time_format`
             pub time_format: ::buffa::EnumValue<super::super::TimeFormat>,
@@ -59620,6 +59924,10 @@ pub use self::__buffa::view::WifiStatusResponseOwnedView;
 pub use self::__buffa::view::WifiSavedNetworksResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::WifiSavedNetworksResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ForgetWifiRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ForgetWifiRequestOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::SettingsRequestView;
 #[doc(inline)]

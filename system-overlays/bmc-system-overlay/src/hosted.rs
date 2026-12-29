@@ -189,6 +189,12 @@ impl HostedOverlay {
             if let Some(ap) = self.client.take_wifi_ap() {
                 self.overlay.on_wifi_ap(ap.as_deref());
             }
+            if let Some(status) = self.client.take_wifi_status() {
+                self.overlay.on_wifi_status(status);
+            }
+            if let Some(ssid) = self.client.take_wifi_join_failed() {
+                self.overlay.on_wifi_join_failed(&ssid);
+            }
             if let Some(v) = self.client.take_volume() {
                 self.overlay.on_volume(v);
             }
@@ -713,7 +719,7 @@ impl HostedOverlay {
     /// requests (a brightness slider drag reads `TreeResult.drags` in `render`)
     /// go out the same pass they were created. No-op unless the overlay opted
     /// into `deck_settings_v1`.
-    pub fn forward_settings_requests(&mut self) {
+    fn forward_settings_requests(&mut self) {
         if !self.overlay.uses_settings() {
             return;
         }
@@ -727,7 +733,7 @@ impl HostedOverlay {
     /// Forward the overlay's accumulated alarm requests (dismiss/snooze) to the
     /// compositor. Runs after render, same pass as they were produced. No-op
     /// unless the overlay opted into `deck_alarm_v1`.
-    pub fn forward_alarm_requests(&mut self) {
+    fn forward_alarm_requests(&mut self) {
         if !self.overlay.uses_alarm() {
             return;
         }
@@ -744,7 +750,7 @@ impl HostedOverlay {
     /// while rendering goes out the same pass.
     ///
     /// No-op unless the overlay opted into `deck_alarm_management_v1`.
-    pub fn forward_alarm_management_requests(&mut self) {
+    fn forward_alarm_management_requests(&mut self) {
         if !self.overlay.uses_alarm_management() {
             return;
         }
@@ -757,7 +763,7 @@ impl HostedOverlay {
 
     /// Forward the user's answers to install prompts. No-op unless the overlay
     /// opted into `deck_widget_confirm_v1`.
-    pub fn forward_install_confirm_requests(&mut self) {
+    fn forward_install_confirm_requests(&mut self) {
         if !self.overlay.uses_install_confirm() {
             return;
         }
@@ -771,7 +777,7 @@ impl HostedOverlay {
     /// Forward the overlay's requests about the device's scenes to the compositor.
     ///
     /// No-op unless the overlay opted into `deck_scene_management_v1`.
-    pub fn forward_scene_management_requests(&mut self) {
+    fn forward_scene_management_requests(&mut self) {
         if !self.overlay.uses_scene_management() {
             return;
         }
@@ -788,7 +794,7 @@ impl HostedOverlay {
     /// while rendering goes out the same pass.
     ///
     /// No-op unless the overlay opted into `deck_wifi_setup_v1`.
-    pub fn forward_wifi_setup_requests(&mut self) {
+    fn forward_wifi_setup_requests(&mut self) {
         if !self.overlay.uses_wifi_setup() {
             return;
         }
@@ -801,7 +807,7 @@ impl HostedOverlay {
 
     /// Forward the overlay's device-info requests to the compositor.
     /// No-op unless the overlay opted into `deck_device_info_v1`.
-    pub fn forward_device_info_requests(&mut self) {
+    fn forward_device_info_requests(&mut self) {
         if !self.overlay.uses_device_info() {
             return;
         }
@@ -813,11 +819,29 @@ impl HostedOverlay {
     }
 
     /// Forward the overlay's accumulated language requests to the compositor.
-    pub fn forward_localization_requests(&mut self) {
+    fn forward_localization_requests(&mut self) {
         for req in self.overlay.drain_localization_requests() {
             if let Err(e) = self.client.send_localization_request(req) {
                 tracing::warn!("localization request failed: {e}");
             }
+        }
+    }
+
+    /// Sends every request the overlay has queued and flushes them to the compositor.
+    /// The host flushes a connection only when it next dispatches it, after its poll,
+    /// so an overlay that has stopped drawing would otherwise hold a tap's request
+    /// until something unrelated wakes the host.
+    pub fn forward_requests(&mut self) {
+        self.forward_settings_requests();
+        self.forward_alarm_requests();
+        self.forward_alarm_management_requests();
+        self.forward_install_confirm_requests();
+        self.forward_scene_management_requests();
+        self.forward_wifi_setup_requests();
+        self.forward_localization_requests();
+        self.forward_device_info_requests();
+        if let Err(e) = self.client.flush() {
+            tracing::warn!("overlay request flush failed: {e}");
         }
     }
 }

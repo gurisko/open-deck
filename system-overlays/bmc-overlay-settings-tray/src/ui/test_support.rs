@@ -85,3 +85,17 @@ pub(super) fn shows(node: &Node, text: &str) -> bool {
 pub(super) fn answers(node: &Node, key: &str) -> bool {
     interaction_keys(node).iter().any(|found| found == key)
 }
+
+/// The style of the paragraph holding `needle`.
+pub(super) fn style_of(node: &Node, needle: &str) -> Option<TextStyle> {
+    if let Node::Paragraph {
+        base_style, spans, ..
+    } = node
+        && spans.iter().any(|span| span.text == needle)
+    {
+        return Some(*base_style);
+    }
+    children(node)?
+        .iter()
+        .find_map(|child| style_of(child, needle))
+}

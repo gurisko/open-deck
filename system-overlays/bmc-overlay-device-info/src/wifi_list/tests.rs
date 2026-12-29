@@ -43,6 +43,14 @@ fn networks(count: u32) -> impl Iterator<Item = WifiScanEntry> {
     })
 }
 
+fn listed(networks: Vec<WifiScanEntry>) -> WifiList {
+    WifiList {
+        networks,
+        saved: Vec::new(),
+        connected: None,
+    }
+}
+
 fn names(list: &WifiList) -> Vec<&str> {
     list.page(0, NonZeroUsize::MAX)
         .networks
@@ -61,7 +69,7 @@ fn a_name_seen_twice_is_listed_once_as_its_strongest_entry() {
         ],
         None,
     );
-    assert_eq!(list, WifiList(vec![network(2, "Home", -50, true)]));
+    assert_eq!(list, listed(vec![network(2, "Home", -50, true)]));
 }
 
 #[test]
@@ -76,7 +84,7 @@ fn a_louder_open_network_does_not_hide_a_secured_one_of_its_name() {
     );
     assert_eq!(
         list,
-        WifiList(vec![
+        listed(vec![
             network(2, "Home", -40, false),
             network(1, "Home", -70, true),
         ])
@@ -94,7 +102,7 @@ fn twins_of_equal_signal_list_the_secured_one_first() {
     );
     assert_eq!(
         list,
-        WifiList(vec![
+        listed(vec![
             network(2, "Home", -50, true),
             network(1, "Home", -50, false),
         ])
@@ -163,4 +171,23 @@ fn the_first_page_turns_only_forward() {
     let list = WifiList::new(networks(9), None);
     let first = list.page(0, FOUR);
     assert_eq!((first.previous(), first.next()), (None, Some(1)));
+}
+
+#[test]
+fn only_the_saved_networks_row_reads_as_saved() {
+    let list = WifiList::new(
+        [
+            network(1, "Home", -50, true),
+            network(2, "Home", -60, false),
+        ],
+        None,
+    )
+    .remembering([super::SavedNetwork::of(&network(1, "Home", -50, true))]);
+    let page = list.page(0, NonZeroUsize::MAX);
+    let saved: Vec<bool> = page
+        .networks
+        .iter()
+        .map(|network| page.is_saved(network))
+        .collect();
+    assert_eq!(saved, [true, false], "its open twin is another network");
 }

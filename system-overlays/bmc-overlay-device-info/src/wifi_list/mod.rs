@@ -24,7 +24,7 @@
 use std::collections::HashMap;
 use std::num::NonZeroUsize;
 
-use bmc_system_overlay::WifiScanEntry;
+use bmc_system_overlay::{WifiNetworkId, WifiScanEntry};
 
 /// A scan as the picker lists it: each name and lock state once, at its strongest signal,
 /// strongest first and then by name, without the device's own setup network.
@@ -34,7 +34,38 @@ use bmc_system_overlay::WifiScanEntry;
 /// An open network never stands in for a secured one of the same name:
 /// its row would drop the lock, and a tap would join it without a password.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct WifiList(Vec<WifiScanEntry>);
+pub struct WifiList {
+    networks: Vec<WifiScanEntry>,
+    saved: Vec<SavedNetwork>,
+    /// The network the device is on, which a row names but does not join.
+    connected: Option<String>,
+}
+
+/// A scanned network the device has saved.
+/// Its row may show a louder sighting of the same name, but a join asks for this one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SavedNetwork {
+    pub id: WifiNetworkId,
+    pub ssid: String,
+    pub secured: bool,
+}
+
+impl SavedNetwork {
+    #[must_use]
+    pub fn of(network: &WifiScanEntry) -> Self {
+        Self {
+            id: network.id,
+            ssid: network.ssid.clone(),
+            secured: network.secured,
+        }
+    }
+
+    /// Whether the row `network` describes stands for this network.
+    #[must_use]
+    pub fn listed_as(&self, network: &WifiScanEntry) -> bool {
+        self.ssid == network.ssid && self.secured == network.secured
+    }
+}
 
 impl WifiList {
     #[must_use]
@@ -59,12 +90,39 @@ impl WifiList {
                 .then_with(|| a.ssid.cmp(&b.ssid))
                 .then_with(|| b.secured.cmp(&a.secured))
         });
-        Self(networks)
+        Self {
+            networks,
+            saved: Vec::new(),
+            connected: None,
+        }
+    }
+
+    /// The same list, with the rows of the networks in `saved` marked saved.
+    #[must_use]
+    pub fn remembering(self, saved: impl IntoIterator<Item = SavedNetwork>) -> Self {
+        Self {
+            saved: saved.into_iter().collect(),
+            ..self
+        }
+    }
+
+    /// The same list, with the row named `ssid` marked as the network the device is on.
+    #[must_use]
+    pub fn connected_to(self, ssid: Option<String>) -> Self {
+        Self {
+            connected: ssid,
+            ..self
+        }
     }
 
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
+        self.networks.is_empty()
+    }
+
+    #[must_use]
+    pub fn lists(&self, ssid: &str) -> bool {
+        self.networks.iter().any(|network| network.ssid == ssid)
     }
 
     /// Page `index` of `rows` networks each, the last one if `index` runs past it:
@@ -72,12 +130,14 @@ impl WifiList {
     #[must_use]
     pub fn page(&self, index: usize, rows: NonZeroUsize) -> Page<'_> {
         let rows = rows.get();
-        let count = self.0.len().div_ceil(rows).max(1);
+        let count = self.networks.len().div_ceil(rows).max(1);
         let index = index.min(count - 1);
         let start = index * rows;
-        let end = (start + rows).min(self.0.len());
+        let end = (start + rows).min(self.networks.len());
         Page {
-            networks: &self.0[start..end],
+            networks: &self.networks[start..end],
+            saved: &self.saved,
+            connected: self.connected.as_deref(),
             index,
             count,
         }
@@ -88,11 +148,25 @@ impl WifiList {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Page<'a> {
     pub networks: &'a [WifiScanEntry],
+    saved: &'a [SavedNetwork],
+    connected: Option<&'a str>,
     pub index: usize,
     pub count: usize,
 }
 
 impl Page<'_> {
+    /// Whether the device has `network` saved, and joins it without asking for its password.
+    #[must_use]
+    pub fn is_saved(&self, network: &WifiScanEntry) -> bool {
+        self.saved.iter().any(|saved| saved.listed_as(network))
+    }
+
+    /// Whether `network` is the one the device is on.
+    #[must_use]
+    pub fn is_connected(&self, network: &WifiScanEntry) -> bool {
+        self.connected == Some(network.ssid.as_str())
+    }
+
     /// The page before this one, if it is not the first.
     #[must_use]
     pub fn previous(&self) -> Option<usize> {

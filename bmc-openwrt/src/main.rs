@@ -177,8 +177,10 @@ async fn run(args: Args, linear_pe: LinearPe) -> Result<()> {
     let profile = bmc_platform::HardwareProfile::for_product(manager.platform().product());
     info!(product = ?profile.product, "resolved hardware profile");
 
+    // A first boot on the screen raises its access point only once asked.
     if let Some(wifi) = manager.network_manager().wifi()
         && !wifi.cable_parks_setup_ap()
+        && !bmc::first_setup_on_screen(&manager).await
         && let Err(err) = wifi.init_wifi_ap().await
     {
         error!(?err, "Failed to setup init WiFi AP");

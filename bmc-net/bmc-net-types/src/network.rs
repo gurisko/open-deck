@@ -107,6 +107,8 @@ pub enum InitialSetupError {
     UnexpectedFailure(String),
     #[error("Connection to wifi was not successful. {0}")]
     WifiConnectionFailure(String),
+    #[error("The join was cancelled before it ended: {0:?}")]
+    Cancelled(crate::wifi::JoinStop),
 }
 
 /// The first RFC 1123 rule a hostname breaks.

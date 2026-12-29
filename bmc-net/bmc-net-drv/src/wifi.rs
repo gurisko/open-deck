@@ -32,6 +32,7 @@ use tokio::time::{Duration, Instant};
 
 // One directory per WiFi driver; add a sibling module to plug in a new one.
 // `nl80211` stays public for callers that construct it directly.
+pub mod join;
 #[cfg(target_os = "linux")]
 pub mod nl80211;
 // Shared building blocks used by every driver.
@@ -72,11 +73,14 @@ pub trait WifiDriver: Debug + Send + Sync {
     /// Status of every configured WiFi interface.
     async fn status_all(&self) -> Result<Vec<WifiStatus>>;
     /// Saves station credentials and connects to the network.
+    /// A join `cancel` stops while it waits for the network is undone like a failed one,
+    /// and ends in [`JoinCancelled`](join::JoinCancelled).
     async fn save_and_connect(
         &self,
         ssid: String,
         password: Option<String>,
         encryption: EncryptionType,
+        cancel: join::JoinCancel,
     ) -> Result<()>;
     /// Brings up an access point.
     ///
@@ -108,7 +112,18 @@ pub trait WifiDriver: Debug + Send + Sync {
     /// [`configure_ap_mode`]: WifiDriver::configure_ap_mode
     async fn wait_for_ap_active(&self) -> Result<()>;
     /// Resets the WiFi configuration to defaults.
-    async fn reset_config(&self) -> Result<()>;
+    /// With `keep_stations`, `nl80211` keeps the saved station networks, disabled;
+    /// `esp32` always starts over.
+    async fn reset_config(&self, keep_stations: bool) -> Result<()>;
+    /// The password and encryption saved for the station network `ssid`,
+    /// `None` when the device does not remember it.
+    async fn station_credentials(
+        &self,
+        ssid: &str,
+    ) -> Result<Option<(Option<String>, EncryptionType)>>;
+    /// Deletes the station network `ssid` and its password.
+    /// Forgetting the network the station is on disconnects it.
+    async fn forget_station(&self, ssid: &str) -> Result<()>;
     /// SSID currently advertised in AP mode, if any.
     async fn ap_ssid(&self) -> Option<String>;
     /// Whether a client is associated with the access point,
@@ -137,6 +152,11 @@ where
             timeout,
             value_with_timestamp: None,
         }
+    }
+
+    /// Drops the cached value, so the next read asks again.
+    pub(crate) fn clear(&mut self) {
+        self.value_with_timestamp = None;
     }
 
     pub async fn cached_or_else<E>(&mut self, update: AsyncUpdate<Result<T, E>>) -> Result<T, E> {

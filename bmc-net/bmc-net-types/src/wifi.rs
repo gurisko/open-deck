@@ -217,3 +217,13 @@ mod tests {
         }
     }
 }
+
+/// Why a station join was cancelled before it ended, which decides what comes back.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JoinStop {
+    /// The user stopped it: the station from before the join comes back on the air.
+    Stop,
+    /// Another join replaces it and reconfigures the radio right after,
+    /// so the station from before is saved back but not brought up.
+    Switch,
+}

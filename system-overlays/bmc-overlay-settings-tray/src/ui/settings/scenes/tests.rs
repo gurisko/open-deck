@@ -27,7 +27,7 @@ use crate::scenes::switch_key;
 use crate::ui::settings::alarms::{AlarmData, AlarmListView};
 use crate::ui::settings::system::SystemView;
 use crate::ui::settings::{
-    Category, Connection, ForgeIcons, NetworkPage, ReconfigureHint, SettingsScreen,
+    Category, ForgeIcons, NetworkPage, NetworkStatus, ReconfigureHint, SettingsScreen,
 };
 use crate::ui::test_support::{answers, shows};
 
@@ -72,10 +72,15 @@ fn screen(scenes: Vec<ListedScene>, list: SceneListView) -> Node {
         icons: ForgeIcons::default(),
         press: None,
         network: NetworkPage {
-            connection: Connection::Wifi(Some("Home")),
+            status: &NetworkStatus::Connected("Home".to_owned()),
+            saved: &[],
+            saved_page: 0,
+            manages_saved: false,
+            joinable: &[],
             ip: None,
             hostname: None,
             hint: ReconfigureHint::Rest,
+            hotspot_stops: false,
         },
         product_name: None,
         alarms: &AlarmData::default(),

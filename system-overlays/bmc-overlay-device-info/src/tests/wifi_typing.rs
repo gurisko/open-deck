@@ -243,7 +243,7 @@ fn tap_manual(overlay: &mut DeviceInfoOverlay, target: ui::ManualKey) {
 }
 
 /// Type `text` on the open keyboard and confirm it.
-fn type_and_confirm(overlay: &mut DeviceInfoOverlay, text: &str) {
+pub(super) fn type_and_confirm(overlay: &mut DeviceInfoOverlay, text: &str) {
     use bmc_render_keyboard::KeyCode;
     let _ = overlay.render(
         &mut recorder_for(PANEL),

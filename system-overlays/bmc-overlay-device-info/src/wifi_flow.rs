@@ -25,8 +25,8 @@ use bmc_render::renderer::Renderer;
 use bmc_system_overlay::{FrameKind, OverlayFrame, OverlayViewport, RenderOutcome, WifiJoinTicket};
 
 use crate::{
-    BrowserSetup, DeviceInfoOverlay, FailedJoin, JoinFailure, Mode, Screen, SetupMode, SetupWays,
-    TextFrame, render_text_entry,
+    BrowserSetup, DeviceInfoOverlay, FailedJoin, JoinFailure, Leaving, Mode, Screen, SetupMode,
+    SetupWays, TextFrame, WifiTap, render_text_entry,
 };
 
 impl DeviceInfoOverlay {
@@ -37,20 +37,67 @@ impl DeviceInfoOverlay {
 
     /// The ways the list screen offers, as the owner last switched them.
     pub(super) fn setup_ways(&self) -> SetupWays {
-        match &self.ap {
-            None => SetupWays::DeviceOnly,
-            Some(ap) => SetupWays::Both {
+        match (&self.ap, self.wifi.staying_on()) {
+            (Some(ap), _) => SetupWays::Both {
                 browser: BrowserSetup::through(ap, self.wifi.client_joined()),
                 shown: self.wifi.mode(),
+            },
+            (None, Some(network)) if self.wifi.leaving() != Leaving::ApStarting => {
+                SetupWays::StayingOn {
+                    network: network.to_owned(),
+                    leaving: self.wifi.leaving(),
+                }
+            }
+            (None, None)
+                if self.sets_up_offline()
+                    && !self.wifi.awaiting_ap()
+                    && self.wifi.leaving() != Leaving::ApStarting =>
+            {
+                SetupWays::Offline
+            }
+            (None, staying_on) => SetupWays::ApStarting {
+                shown: self.wifi.mode(),
+                staying_on: staying_on.map(str::to_owned),
             },
         }
     }
 
+    /// The setup runs on the list alone, the device on no network and with no setup AP
+    /// until the owner asks for one: on a board with only Wi-Fi, whose AP has not served this setup.
+    /// A board with a port, and a setup the AP has served, has the AP coming up behind it.
+    pub(super) fn sets_up_offline(&self) -> bool {
+        self.ap.is_none()
+            && self.wifi.staying_on().is_none()
+            && !self.uplinks.ethernet
+            && !self.wifi.ap_served()
+    }
+
+    /// With no network to leave, the browser's way starts the setup AP at once.
+    pub(super) fn tap_on_ways(&self, tap: WifiTap) -> WifiTap {
+        if tap == WifiTap::ShowMode(SetupMode::Browser) && self.setup_ways() == SetupWays::Offline {
+            WifiTap::LeaveNetwork
+        } else {
+            tap
+        }
+    }
+
+    /// The setup opened while the device stays on its network is in sight,
+    /// and not on its way to the setup AP.
+    pub(super) fn on_screen_setup_in_sight(&self) -> bool {
+        self.shows_wifi_list()
+            && self.wifi.staying_on().is_some()
+            && self.wifi.leaving() != Leaving::ApStarting
+    }
+
     /// Only while the list is in sight and nothing relies
-    /// on the setup AP, which a scan takes off the air.
+    /// on the setup AP, which a scan takes off the air,
+    /// or is about to come up.
     pub(super) fn scans_on_its_own(&self) -> bool {
         let list_in_use = match self.setup_ways() {
-            SetupWays::DeviceOnly => true,
+            SetupWays::Offline | SetupWays::StayingOn { .. } => true,
+            SetupWays::ApStarting { shown, .. } => {
+                shown == SetupMode::OnDevice && self.wifi.leaving() != Leaving::ApStarting
+            }
             SetupWays::Both { shown, .. } => shown == SetupMode::OnDevice,
         };
         self.shows_wifi_list()
@@ -61,11 +108,16 @@ impl DeviceInfoOverlay {
             && !self.wifi.client_joined()
     }
 
-    /// Shows a join under way at once, ahead of bmc's progress.
+    /// Shows a join under way at once, ahead of bmc's progress:
+    /// on the list, where a failure returns to it.
     pub(super) fn follow_join(&mut self) {
         if let Some(ssid) = self.wifi.take_started() {
             self.target_ssid = Some(ssid);
-            self.screen = Screen::SetupConnecting;
+            self.screen = if self.fails_onto_the_list() {
+                Screen::SetupJoining
+            } else {
+                Screen::SetupConnecting
+            };
             self.dirty = true;
         }
     }
@@ -76,7 +128,9 @@ impl DeviceInfoOverlay {
         let Some(ssid) = self.wifi.take_pending(ticket) else {
             return;
         };
-        if self.screen != Screen::SetupConnecting || !self.fails_onto_the_list() {
+        if !matches!(self.screen, Screen::SetupConnecting | Screen::SetupJoining)
+            || !self.fails_onto_the_list()
+        {
             return;
         }
         self.target_ssid = None;
@@ -86,6 +140,35 @@ impl DeviceInfoOverlay {
         });
         self.screen = Screen::SetupStart;
         self.dirty = true;
+    }
+
+    /// While a join runs on the list, only another network, the pager and Stop take a tap.
+    pub(super) fn list_takes(&self, tap: WifiTap) -> bool {
+        match tap {
+            _ if self.shows_wifi_list() => tap != WifiTap::StopJoin,
+            WifiTap::Network { .. } | WifiTap::ShowPage(_) | WifiTap::StopJoin => {
+                self.joining_on_list().is_some()
+            }
+            WifiTap::Refresh
+            | WifiTap::ShowMode(_)
+            | WifiTap::DismissFailure
+            | WifiTap::OtherNetwork
+            | WifiTap::Manual(_)
+            | WifiTap::Close
+            | WifiTap::KeepNetwork
+            | WifiTap::LeaveNetwork => false,
+        }
+    }
+
+    /// A join stopped: no failure, back to the list where it leads the setup.
+    pub(super) fn leave_join(&mut self) {
+        self.target_ssid = None;
+        self.wifi.follow_progress();
+        self.screen = if self.fails_onto_the_list() || self.mode != Mode::Operational {
+            Screen::SetupStart
+        } else {
+            Screen::Done
+        };
     }
 
     /// Only in a setup the list leads, not a join from Settings.
