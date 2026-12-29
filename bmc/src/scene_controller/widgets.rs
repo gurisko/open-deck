@@ -34,7 +34,7 @@ use super::{
 use crate::compositor::{CompositorError, WidgetInstanceKey};
 use crate::data::{Account, AccountId};
 use crate::scene::{Scene, SceneId, Widget, WidgetId, WidgetPlacement, WidgetPosition};
-use crate::widget::WidgetInfo;
+use crate::widget::{WidgetInfo, setup_card};
 
 /// What a write of a widget does to the record of the settings a preview tried out.
 #[derive(Debug, Clone, Copy)]
@@ -386,26 +386,25 @@ impl SceneController {
                 )
                 .await?;
             // Under the locks that wrote it, so no other write slips between the two.
-            match write {
-                WidgetWrite::Preview if *preview == Some(scene_id) => {
-                    if let Some(before) = &replaced {
-                        self.previewed
-                            .lock()
-                            .await
-                            .entry((scene_id, widget_id))
-                            .or_insert_with(|| before.clone());
-                    }
-                }
-                WidgetWrite::Save if edits_settings => {
-                    self.previewed.lock().await.remove(&(scene_id, widget_id));
-                }
-                WidgetWrite::Preview | WidgetWrite::Save | WidgetWrite::PutBack => {}
-            }
+            self.note_previewed(
+                write,
+                *preview == Some(scene_id),
+                edits_settings,
+                (scene_id, widget_id),
+                replaced.as_ref(),
+            )
+            .await;
+            // The setup card and the widget it stands in for are two programs: one takes over from the other.
+            let swaps_program = replaced.as_ref().is_some_and(|before| {
+                self.coordinator.shows_setup_card(before)
+                    != self.coordinator.shows_setup_card(&update.widget)
+            });
+            let restarts = update.placement_changed || swaps_program;
             if let Some(replaced) = replaced {
                 self.upload_store
                     .restart_dropped(&replaced.params, &update.widget.params);
             }
-            let replacement = if showing && update.placement_changed {
+            let replacement = if showing && restarts {
                 Some(
                     self.coordinator
                         .enqueue_widget_replacement(WidgetInstanceKey::new(widget_id.as_uuid()))
@@ -414,7 +413,7 @@ impl SceneController {
             } else {
                 None
             };
-            let registration = if update.placement_changed {
+            let registration = if restarts {
                 self.coordinator.enqueue_configured_widget_registration(
                     &config,
                     accounts.accounts(),
@@ -424,14 +423,15 @@ impl SceneController {
             } else {
                 None
             };
-            let (retry_params, live_error) = if replacement.is_none() && update.params_changed {
-                match self.coordinator.update_widget_params(&update.widget) {
-                    Ok(()) => (true, None),
-                    Err(error) => (false, Some(error)),
-                }
-            } else {
-                (false, None)
-            };
+            let (retry_params, live_error) =
+                if replacement.is_none() && !swaps_program && update.params_changed {
+                    match self.coordinator.update_widget_params(&update.widget) {
+                        Ok(()) => (true, None),
+                        Err(error) => (false, Some(error)),
+                    }
+                } else {
+                    (false, None)
+                };
             (replacement, registration, retry_params, live_error)
         };
         if let Some(cutoff) = replacement {
@@ -548,6 +548,41 @@ impl SceneController {
         self.registry
             .get(&uid)
             .ok_or(SceneError::WidgetNotInstalled(uid))
+    }
+
+    /// Keeps the settings `before` a preview of the widget `key` on the previewed scene first tried out,
+    /// and forgets them once a save edits its settings.
+    async fn note_previewed(
+        &self,
+        write: WidgetWrite,
+        on_preview: bool,
+        edits_settings: bool,
+        key: (SceneId, WidgetId),
+        before: Option<&Widget>,
+    ) {
+        match write {
+            WidgetWrite::Preview if on_preview => {
+                if let Some(before) = before {
+                    self.previewed
+                        .lock()
+                        .await
+                        .entry(key)
+                        .or_insert_with(|| before.clone());
+                }
+            }
+            WidgetWrite::Save if edits_settings => {
+                self.previewed.lock().await.remove(&key);
+            }
+            WidgetWrite::Preview | WidgetWrite::Save | WidgetWrite::PutBack => {}
+        }
+    }
+
+    /// Whether `widget` waits for a required setting its owner has yet to give;
+    /// a type no longer installed waits for nothing it could name.
+    pub(crate) fn needs_setup(&self, widget: &Widget) -> bool {
+        self.registry
+            .get(&widget.widget_type_id)
+            .is_some_and(|installed| setup_card::needs_setup(widget, &installed.manifest))
     }
 
     /// Refuses `params` naming a picture the device no longer holds, as [`missing_pictures`] finds them.

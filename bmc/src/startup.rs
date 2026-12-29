@@ -677,6 +677,66 @@ fn spawn_device_info_listener<T: BmcManager + 'static>(
     });
 }
 
+/// Let the setup card stand in for widgets waiting for a setting once the device's own setup is done:
+/// now, for a device set up before this boot, else when its setup finishes.
+fn spawn_setup_card_gate<T: BmcManager + 'static>(
+    coordinator: Arc<Coordinator>,
+    config_handle: Arc<RwLock<ConfigHandle>>,
+    manager: Arc<T>,
+    state: BmcState,
+    setup_rx: watch::Receiver<Option<InitSetupState>>,
+) {
+    if setup_done(state) {
+        coordinator.allow_setup_cards();
+        return;
+    }
+    tokio::spawn(async move {
+        let device_state = || {
+            let manager = Arc::clone(&manager);
+            async move {
+                manager
+                    .network_manager()
+                    .provisioning()
+                    .device_state()
+                    .await
+            }
+        };
+        if wait_for_device_setup(device_state, setup_rx).await {
+            coordinator.show_setup_cards(&config_handle).await;
+        }
+    });
+}
+
+/// Whether the device's own setup got done, `device_state` read afresh on each setup notice
+/// rather than trusting the one notice of success a `watch` may coalesce away;
+/// `false` once the notices end first.
+async fn wait_for_device_setup<F, Fut>(
+    device_state: F,
+    mut setup_rx: watch::Receiver<Option<InitSetupState>>,
+) -> bool
+where
+    F: Fn() -> Fut,
+    Fut: Future<Output = BmcState>,
+{
+    loop {
+        if setup_done(device_state().await) {
+            return true;
+        }
+        if setup_rx.changed().await.is_err() {
+            return false;
+        }
+    }
+}
+
+/// Whether the device has finished its own setup, `state` being where it stands:
+/// a reconfiguration of its Wi-Fi comes after it.
+fn setup_done(state: BmcState) -> bool {
+    match state {
+        BmcState::Operational | BmcState::WifiReconfiguration | BmcState::Unsupported => true,
+        BmcState::FactoryDefault | BmcState::SetupPending => false,
+    }
+}
+
 fn spawn_upgrade_run_listener(
     compositor: Arc<dyn Compositor>,
     receiver: watch::Receiver<Option<UpgradeRunSnapshot>>,
@@ -956,8 +1016,12 @@ where
         )
         .await;
 
-        let widget_manager =
-            WidgetManager::init(config.widgets_paths.clone(), config.capture_widget_output).await;
+        let widget_manager = WidgetManager::init_with_system(
+            config.widgets_paths.clone(),
+            config.system_widgets_paths.clone(),
+            config.capture_widget_output,
+        )
+        .await;
         let widget_registry = widget_manager.registry();
         let widget_coordinator = Arc::new(Coordinator::new(
             widget_manager,
@@ -1261,6 +1325,17 @@ where
                 tracing::warn!(error = %err, "failed to configure scene cycling");
             }
             drop(config_guard);
+            spawn_setup_card_gate(
+                widget_coordinator.clone(),
+                config_handle.clone(),
+                Arc::clone(&manager),
+                manager
+                    .network_manager()
+                    .provisioning()
+                    .device_state()
+                    .await,
+                initial_setup.subscribe(),
+            );
             widget_coordinator
                 .spawn_initial_widgets(
                     &config_handle,
@@ -1300,6 +1375,11 @@ where
             config_handle.clone(),
             schedule_change_rx,
             localization_rx,
+        );
+        crate::widget::coordinator::start_setup_card_language_listener(
+            widget_coordinator.clone(),
+            config_handle.clone(),
+            config_handle.read().await.subscribe_localization_change(),
         );
         crate::widget::coordinator::start_wifi_reconfig_listener(
             compositor.clone(),
@@ -1423,6 +1503,8 @@ pub struct Configuration {
     pub sounds_dir: PathBuf,
     pub crontab_path: Option<PathBuf>,
     pub widgets_paths: Vec<PathBuf>,
+    /// Where the system widgets the core ships are found, such as the setup card.
+    pub system_widgets_paths: Vec<PathBuf>,
     pub capture_widget_output: bool,
     pub nix_servers_config_path: PathBuf,
     pub nix_gc_config_path: PathBuf,
@@ -1473,6 +1555,7 @@ impl Default for Configuration {
             sounds_dir: PathBuf::from(Self::SOUNDS_DIR),
             crontab_path: Some(Self::CRONTAB_PATH.into()),
             widgets_paths: vec![],
+            system_widgets_paths: vec![],
             capture_widget_output: false,
             nix_servers_config_path: PathBuf::from(Self::NIX_SERVERS_CONFIG_PATH),
             nix_gc_config_path: PathBuf::from(Self::NIX_GC_CONFIG_PATH),

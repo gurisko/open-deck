@@ -21,7 +21,8 @@
 use std::collections::BTreeMap;
 
 use bmc_platform::Product;
-use bmc_widget_manifest::{ParamKey, ParamValue};
+use bmc_widget_manifest::{Manifest, ParamKey, ParamValue};
+use bmc_widget_protocol::{DisplayInfo, ViewportShape};
 use uuid::Uuid;
 
 use crate::config::widget_uuids::{CLOCK_UID, WEATHER_UID};
@@ -54,14 +55,80 @@ pub fn default_widgets() -> Vec<DefaultWidget> {
 }
 
 #[must_use]
-pub fn widget_uids() -> [(&'static str, Uuid); 2] {
-    [("clock", CLOCK_UID), ("weather", WEATHER_UID)]
+pub fn widget_uids() -> [(&'static str, Uuid); 3] {
+    [
+        ("clock", CLOCK_UID),
+        ("weather", WEATHER_UID),
+        ("setup-card", crate::widget::setup_card::SETUP_CARD_UID),
+    ]
+}
+
+/// How a weather widget saved with `stored` params, stamped `params_version`,
+/// comes up under the package `manifest` describes:
+/// its migrator, run as `migrate` from its stdin to its stdout, first has its say
+/// if the stamp predates the package, as at boot.
+#[derive(Debug, PartialEq)]
+pub struct WeatherLaunch {
+    pub location: Option<ParamValue>,
+    /// Still owed a run of the migrator, as after one the merge refused.
+    pub owes_migration: bool,
+    pub needs_setup: bool,
+}
+
+/// See [`WeatherLaunch`].
+#[must_use]
+pub fn weather_launch(
+    manifest: &Manifest,
+    params_version: Option<semver::Version>,
+    stored: BTreeMap<ParamKey, ParamValue>,
+    migrate: impl FnOnce(&[u8]) -> Vec<u8>,
+) -> WeatherLaunch {
+    use crate::widget::params_migration;
+
+    let mut scene = crate::scene::Scene::fullscreen(WEATHER_UID, stored);
+    let widget = scene
+        .widgets
+        .values_mut()
+        .next()
+        .expect("BUG: a full screen scene holds one widget");
+    widget.params_version = params_version;
+    if params_migration::migration_owed(widget, manifest) {
+        let input = params_migration::migrator_input(
+            widget.params_version.as_ref(),
+            &manifest.version,
+            &widget.params,
+            &params_migration::MigratorViewport {
+                width: DisplayInfo::BMC100.width,
+                height: DisplayInfo::BMC100.height,
+                viewport_shape: ViewportShape::Rectangular,
+                display: DisplayInfo::BMC100,
+            },
+        );
+        // A refused merge keeps the stored params and stamp, as the commit does.
+        if let Ok(migrated) =
+            params_migration::migrated_params(manifest, &widget.params, &migrate(&input))
+        {
+            widget.params = migrated;
+            widget.params_version = Some(manifest.version.clone());
+        }
+    }
+    let location = ParamKey::try_new("location".to_owned()).expect("BUG: a valid key");
+    WeatherLaunch {
+        location: params_migration::launch_params(widget, manifest).remove(&location),
+        owes_migration: params_migration::migration_owed(widget, manifest),
+        needs_setup: crate::widget::setup_card::needs_setup(widget, manifest),
+    }
+}
+
+/// Every param the Deck hands the setup card.
+#[must_use]
+pub fn setup_card_params() -> [&'static str; 6] {
+    crate::widget::setup_card::CARD_PARAMS
 }
 
 #[derive(Debug)]
 pub struct MigrationManifestExpectations {
     pub clock_font: &'static str,
-    pub weather_location: &'static str,
     pub weather_time_zone: &'static str,
     pub translated_font_styles: [&'static str; 3],
 }

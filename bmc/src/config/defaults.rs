@@ -60,7 +60,7 @@ fn clock_params(style: &str) -> BTreeMap<ParamKey, ParamValue> {
 
 fn weather_params() -> BTreeMap<ParamKey, ParamValue> {
     params(&[
-        ("location", ParamValue::String("Prague".into())),
+        ("location", ParamValue::String(String::new())),
         ("time_zone", ParamValue::String("location".into())),
     ])
 }

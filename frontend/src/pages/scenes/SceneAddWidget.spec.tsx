@@ -5,6 +5,7 @@ import { Code, ConnectError } from '@connectrpc/connect';
 import { deckCapabilities } from '@/lib/capabilities.fixture';
 import * as pb from '@/proto';
 import { mocks } from '@/proto/transport';
+import { sceneWidgets } from '@/lib/scenes';
 import { store } from '@/store';
 import {
     CLOCK_UID,
@@ -37,7 +38,8 @@ const scene = combinedScene('s2', [
     pb.create(pb.WidgetSchema, { ...placedWidget('w1', CLOCK_UID), size: pb.WidgetSize.LARGE }),
 ]);
 
-function setup({ refuseAdd }: { refuseAdd?: Error } = {}) {
+// `needsSetup`: whether the widget added waits for a setting.
+function setup({ refuseAdd, needsSetup = false }: { refuseAdd?: Error; needsSetup?: boolean } = {}) {
     const device = { added: [] as pb.AddWidgetRequest[] };
     registerMocks(pb.services.UpgradeService, {
         listInstalledWidgets: () => installedList([clock, weather]),
@@ -52,7 +54,11 @@ function setup({ refuseAdd }: { refuseAdd?: Error } = {}) {
     registerMocks(pb.services.SceneManagementService, {
         getScene: ({ req }) => {
             if (req.value !== 's2') throw new ConnectError('no such scene', Code.NotFound);
-            return { scene, runningWidgetCount: 1, maxRunningWidgetCount: 6 };
+            const added = device.added.map(() =>
+                pb.create(pb.WidgetSchema, { ...placedWidget('w9', WEATHER_UID, { row: 1, col: 2 }), needsSetup }),
+            );
+            const withAdded = combinedScene('s2', [...sceneWidgets(scene), ...added]);
+            return { scene: withAdded, runningWidgetCount: 1, maxRunningWidgetCount: 6 };
         },
         getAvailableWidgets: () =>
             pb.create(pb.GetAvailableWidgetsResponseSchema, {
@@ -74,6 +80,7 @@ const routes = [
     { path: '/scenes/:id', Component: Landed },
     { path: '/scenes/:id/add', Component: SceneAddWidget },
     { path: '/widgets/add', Component: Landed },
+    { path: '/widgets/:uid/instances/:widgetId', Component: Landed },
 ];
 
 test('offers the installed widgets that fit the space', async () => {
@@ -129,6 +136,13 @@ test('adds the widget at the picked size and opens the scene', async () => {
     expect(device.added).toMatchObject([
         { sceneId: 's2', size: pb.WidgetSize.MEDIUM, position: { row: 1, col: 2 }, config: { widgetUid: WEATHER_UID } },
     ]);
+});
+
+test('opens the settings of a widget that waits for one, once it is added', async () => {
+    setup({ needsSetup: true });
+    renderAt(`/scenes/s2/add?row=2&column=4&widget=${WEATHER_UID}`, routes);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add to scene' }));
+    expect(await screen.findByText(`at /widgets/${WEATHER_UID}/instances/w9`)).toBeTruthy();
 });
 
 test('says why the device refused the widget', async () => {

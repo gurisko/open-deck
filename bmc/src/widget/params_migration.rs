@@ -298,6 +298,8 @@ async fn read_capped(
 
 /// Stored params minus keys the manifest no longer declares, the overlay
 /// on top, validated with defaults filling what is still missing.
+/// A stored value equal to its param's default is left to that filling, the one path defaults take:
+/// a new instance is seeded with a required string's empty default, which no edit could save.
 pub(crate) fn merge_overlay(
     manifest: &Manifest,
     stored: &BTreeMap<ParamKey, ParamValue>,
@@ -305,7 +307,11 @@ pub(crate) fn merge_overlay(
 ) -> Result<BTreeMap<ParamKey, ParamValue>, MigrationFailure> {
     let mut values: BTreeMap<String, Result<ParamValue, UnreadableValue>> = stored
         .iter()
-        .filter(|(key, _)| manifest.params.contains_key(key.as_str()))
+        .filter(|(key, value)| {
+            manifest.params.get(key.as_str()).is_some_and(|definition| {
+                ParamValue::from_param_kind_default(&definition.kind) != **value
+            })
+        })
         .map(|(key, value)| (key.as_str().to_owned(), Ok(value.clone())))
         .collect();
     for (key, value) in overlay {
@@ -324,6 +330,12 @@ pub(crate) fn params_predate(stamp: Option<&semver::Version>, installed: &semver
     stamp.is_none_or(|stamp| stamp < installed)
 }
 
+/// Whether the package `manifest` describes still owes `widget` a run of its migrator.
+pub(crate) fn migration_owed(widget: &Widget, manifest: &Manifest) -> bool {
+    manifest.programs.params_migrator.is_some()
+        && params_predate(widget.params_version.as_ref(), &manifest.version)
+}
+
 /// The params `widget` launches with: the stored ones read through `manifest`
 /// as the settings form reads them, so undeclared keys drop and missing ones take their defaults.
 /// The config keeps only what the user or a migrator wrote.
@@ -333,9 +345,7 @@ pub(crate) fn launch_params(
     widget: &Widget,
     manifest: &Manifest,
 ) -> BTreeMap<ParamKey, ParamValue> {
-    let migration_owed = manifest.programs.params_migrator.is_some()
-        && params_predate(widget.params_version.as_ref(), &manifest.version);
-    if migration_owed {
+    if migration_owed(widget, manifest) {
         return widget.params.clone();
     }
     merge_overlay(manifest, &widget.params, &serde_json::Map::new()).unwrap_or_else(|failure| {

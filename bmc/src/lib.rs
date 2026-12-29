@@ -59,6 +59,7 @@ pub(crate) mod test_support;
 mod uploads;
 pub mod utils;
 mod web;
+mod web_links;
 pub mod widget;
 mod wifi_autojoin;
 mod wifi_setup;

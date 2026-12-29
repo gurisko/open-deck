@@ -46,8 +46,8 @@ The uplinks decide the wording of every screen that waits on a connection: a WiF
 network to name (the target from `connecting_to_wifi`, or the saved station network), else the cable. Until the
 compositor has said what the board has, it reads as the Deck.
 
-A fourth event, `report_ip`, is the IP-report button reaching the overlay: it raises the operational connect-info screen
-on demand, on the same timer a boot uses. See "IP-report button" below.
+A fourth event, `report_ip`, is the IP report reaching the overlay, from the IP-report button or a touch hold: it raises
+the operational connect-info screen on demand, on the same timer a boot uses. See "IP-report button" below.
 
 The three state events replay on bind, but the overlay is careful about what a replay is allowed to start, because a
 restarted overlay binds with no memory of what it already showed. The **setup** screens reflect a standing condition —
@@ -166,6 +166,15 @@ list has a scene of its own, `Overlays / Wi-Fi Setup / BMC100`.
 A `report_ip` event puts the device address back on screen after the boot sequence is long gone: the overlay raises the
 operational connect-info screen for its usual 10 s, or the failure screen where the device has no address, since a press
 deserves an answer either way.
+
+On demand, the QR code encodes `http://<ip>/scenes/current`, captioned "or scan to edit this scene", and the web UI
+sends that link on to the scene on screen. The boot, rejoin and upgrade screens keep the plain address.
+
+The compositor sends it on a touch hold: a finger resting within the 15 px drag dead zone for 800 ms
+(`LONG_PRESS_DURATION`, `bmc-openwrt/src/compositor/touch_gesture.rs`). The hold takes the touch from the widget under
+it and keeps the rest of it until the lift. An overlay keeps its touch, so a held key goes on repeating. Where the
+overlay declines the report (setup, a boot still connecting, the upgrade screen), the hold is swallowed with nothing
+shown.
 
 bmc sends it on a short press of the IP-report button (`ButtonId::IpReport`, `bmc/src/button_manager.rs`). The button
 arrives from the kernel as `BTN_0` and is handled wherever the kernel reports it; the Deck is not wired with one today.

@@ -14,6 +14,7 @@ import PageHome from './pages/home/Home';
 import PageAlarm from './pages/alarms/AlarmEdit';
 import PageAlarms from './pages/alarms/AlarmList';
 import PageSceneAddWidget from './pages/scenes/SceneAddWidget';
+import { sceneCurrentRoute } from './pages/scenes/SceneCurrentLink';
 import PageScene from './pages/scenes/SceneDetail';
 import PageScenes from './pages/scenes/SceneList';
 import PageSceneNew from './pages/scenes/SceneNew';
@@ -34,6 +35,7 @@ import PageWidget from './pages/widgets/WidgetDetail';
 import PageWidgetInstallFile from './pages/widgets/WidgetInstallFile';
 import PageWidgetInstance from './pages/widgets/WidgetInstance';
 import PageWidgets from './pages/widgets/WidgetList';
+import { setupLinkRoute } from './pages/widgets/WidgetSetupLink';
 import { legacyRedirects } from './pages/redirects';
 
 export const routes: RouteObject[] = [
@@ -58,9 +60,11 @@ export const routes: RouteObject[] = [
                     { path: 'widgets/add/file', Component: PageWidgetInstallFile },
                     { path: 'widgets/:uid', Component: PageWidget },
                     { path: 'widgets/:uid/instances/:widgetId', Component: PageWidgetInstance },
+                    setupLinkRoute,
 
                     { path: 'scenes', Component: PageScenes },
                     { path: 'scenes/new', Component: PageSceneNew },
+                    sceneCurrentRoute,
                     { path: 'scenes/:id', Component: PageScene },
                     { path: 'scenes/:id/add', Component: PageSceneAddWidget },
                     { path: 'scenes/:id/widgets/:widgetId', Component: PageScenePlacement },

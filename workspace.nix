@@ -345,24 +345,29 @@ let
   #
   # A widget is anything with `Cargo.toml` in a subdir of one of the roots;
   # per-entry flags drive which downstream consumer picks it up:
-  #   - `isShippable` (has manifest.json): nix/packages.nix deck packages
+  #   - `isShippable` (has manifest.json, not core): nix/packages.nix deck packages
   #   - `hasCaptureConfig`: nix/wasm-regression.nix regression reports
+  #   - `isCore`: built into the core package rather than shipped on its own
+  #     (the setup card, which the Deck runs in a widget's tile)
   #
   # Regression-only crates (e.g. stress-test) have no manifest.
   wasmWidgetCatalog =
     let
+      coreWidgets = [ "setup-card" ];
       mkEntry = root: name:
         let
           crateDir = root.src + "/${name}";
           manifestPath = crateDir + "/manifest.json";
           captureConfigPath = crateDir + "/capture/config.toml";
-          isShippable = builtins.pathExists manifestPath;
+          hasManifest = builtins.pathExists manifestPath;
+          isCore = builtins.elem name coreWidgets;
         in
         lib.nameValuePair name {
-          inherit name isShippable;
+          inherit name isCore;
+          isShippable = hasManifest && !isCore;
           inherit (root) workspaceName workspace;
           src = crateDir;
-          manifest = if isShippable then manifestPath else null;
+          manifest = if hasManifest then manifestPath else null;
           wasmFile = (builtins.replaceStrings [ "-" ] [ "_" ] name) + ".wasm";
           hasCaptureConfig = builtins.pathExists captureConfigPath;
         };

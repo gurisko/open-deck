@@ -22,20 +22,25 @@
 //! so a scene can name the Wi-Fi to join and the Deck's reachable address.
 
 /// The connected network's name and the Deck's own address;
-/// either is empty when unknown (no Wi-Fi, or before an address is assigned).
+/// each is empty when unknown (no Wi-Fi, or before an address is assigned).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NetworkInfo {
     pub ssid: String,
+    /// The active address, which is the setup access point's while it runs.
     pub ip: String,
+    /// The address on the owner's network, never the setup access point's.
+    pub station_ip: String,
 }
 
-/// Encode as `ssid_len:u16 | ssid | ip_len:u16 | ip`.
-/// The SDK's `host_network_info` getter parses this shape into a `NetworkInfo`.
+/// Encode as `ssid_len:u16 | ssid | ip_len:u16 | ip | station_ip_len:u16 | station_ip`.
+/// The SDK's `host_network_info` getter parses this shape into a `NetworkInfo`;
+/// a field goes only at the end, so an older SDK still reads the ones it knows.
 #[must_use]
 pub fn encode(info: &NetworkInfo) -> Vec<u8> {
     let mut out = Vec::new();
     push_str(&mut out, &info.ssid);
     push_str(&mut out, &info.ip);
+    push_str(&mut out, &info.station_ip);
     out
 }
 
@@ -43,4 +48,25 @@ fn push_str(out: &mut Vec<u8>, s: &str) {
     let len = u16::try_from(s.len()).expect("BUG: SSID/IP length must fit in u16");
     out.extend_from_slice(&len.to_le_bytes());
     out.extend_from_slice(s.as_bytes());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{NetworkInfo, encode};
+
+    #[test]
+    fn the_station_address_follows_the_fields_an_older_sdk_reads() {
+        let info = NetworkInfo {
+            ssid: "home".to_owned(),
+            ip: "10.0.0.7".to_owned(),
+            station_ip: "10.0.0.8".to_owned(),
+        };
+        let mut expected = Vec::new();
+        for field in ["home", "10.0.0.7", "10.0.0.8"] {
+            let len = u16::try_from(field.len()).expect("BUG: a test field fits u16");
+            expected.extend_from_slice(&len.to_le_bytes());
+            expected.extend_from_slice(field.as_bytes());
+        }
+        assert_eq!(encode(&info), expected);
+    }
 }

@@ -41,7 +41,14 @@ fn the_button_brings_the_address_back_after_the_boot_flow_is_spent() {
     let tick = overlay.tick(start);
 
     assert!(tick.visible);
-    assert_eq!(overlay.view(), DeviceInfoView::Success { ip });
+    assert_eq!(
+        overlay.view(),
+        DeviceInfoView::Success {
+            ip,
+            on_demand: true
+        },
+        "a press asks for the code, so it leads to the scene on screen"
+    );
     assert!(
         !overlay.tick(start + SUCCESS_VISIBLE_FOR + POLL).visible,
         "the screen must hand back to the scenes on its own timer"
@@ -94,7 +101,14 @@ fn the_button_leaves_a_boot_still_waiting_for_its_address_alone() {
     let ip = Ipv4Addr::new(10, 0, 0, 5);
     prober.publish(Some(ip));
     let _ = overlay.tick(start + POLL);
-    assert_eq!(overlay.view(), DeviceInfoView::Success { ip });
+    assert_eq!(
+        overlay.view(),
+        DeviceInfoView::Success {
+            ip,
+            on_demand: false
+        },
+        "the boot's own screen keeps the plain address"
+    );
 }
 
 #[test]
@@ -147,7 +161,8 @@ fn the_button_sends_a_dismissible_fatal_away_like_a_touch_would() {
     assert_eq!(
         overlay.view(),
         DeviceInfoView::Success {
-            ip: Ipv4Addr::new(10, 0, 0, 5)
+            ip: Ipv4Addr::new(10, 0, 0, 5),
+            on_demand: true
         }
     );
 }

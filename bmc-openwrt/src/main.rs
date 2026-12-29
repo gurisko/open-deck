@@ -93,6 +93,9 @@ async fn run(args: Args, linear_pe: LinearPe) -> Result<()> {
         widgets_paths: args
             .widgets_paths
             .unwrap_or_else(|| vec![PathBuf::from("/run/current-profile/lib/bmc-widgets")]),
+        system_widgets_paths: args
+            .system_widgets_paths
+            .unwrap_or_else(|| vec![PathBuf::from("/run/current-profile/lib/bmc-system-widgets")]),
         capture_widget_output: args.log_to_file,
         ..Configuration::default()
     };

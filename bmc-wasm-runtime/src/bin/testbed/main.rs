@@ -484,6 +484,7 @@ fn stub_network() -> bmc_wasm_runtime::NetworkInfo {
     bmc_wasm_runtime::NetworkInfo {
         ssid: "Braiins-Guest".to_owned(),
         ip: "192.168.1.42".to_owned(),
+        station_ip: "192.168.1.42".to_owned(),
     }
 }
 

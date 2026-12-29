@@ -73,6 +73,7 @@ members = [
     "deck-upgrade-v1",
     "deck-widget-confirm-v1",
     "deck-wifi-setup-v1",
+    "migrators/weather",
     "system-overlays/bmc-overlay-alarm",
     "system-overlays/bmc-overlay-device-info",
     "system-overlays/bmc-overlay-install-confirm",
@@ -497,6 +498,7 @@ wayland-protocols = { version = "0.32", features = ["client", "server", "staging
 wayland-protocols-wlr = { version = "0.3.12", default-features = false }
 wayland-scanner = "0.31.10"
 wayland-server = "0.31"
+weather-migrate-params = { path = "migrators/weather" }
 webpki-roots = "1.0.6"
 winit = "0.30"
 wl-nl80211 = "0.3.2"

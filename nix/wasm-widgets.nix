@@ -164,7 +164,9 @@ let
 
   # Native programs a widget package ships beside its wrapper,
   # built for the host profile like the thin.
-  widgetPrograms = { };
+  widgetPrograms = {
+    weather = [ crates.weather-migrate-params ];
+  };
 
   # Per-widget packaging. Produces:
   #   $out/lib/bmc-widgets/<name>/bin/<name>          (shell wrapper)

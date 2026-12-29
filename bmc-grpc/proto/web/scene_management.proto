@@ -121,6 +121,9 @@ message Widget {
   WidgetPosition position = 2;
   WidgetSize size = 3;
   WidgetConfig config = 4;
+  // The widget waits for a required setting its owner has yet to give.
+  // Once the device's own setup is done, it shows a setup card in the widget's place.
+  bool needs_setup = 5;
 }
 
 message AddWidgetRequest {

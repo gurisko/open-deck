@@ -32,7 +32,7 @@
 //! sourced from libinput event `time_msec()`, so this module knows
 //! nothing about libinput itself.
 
-use std::collections::VecDeque;
+use std::{collections::VecDeque, time::Duration};
 
 use smithay::utils::{Logical, Point};
 
@@ -59,6 +59,9 @@ pub const TAP_MAX_DURATION_MS: u32 = 300;
 
 /// Default maximum movement (logical pixels) for a tap gesture.
 pub const TAP_MAX_MOVEMENT: f64 = 30.0;
+
+/// How long a finger rests within the drag dead zone before the touch counts as a long press.
+pub const LONG_PRESS_DURATION: Duration = Duration::from_millis(800);
 
 /// Tuning knobs for the gesture state machine.
 ///
@@ -170,6 +173,8 @@ pub struct GestureState {
     current: Point<f64, Logical>,
     start_time_ms: u32,
     drag_active: bool,
+    /// The touch claimed its long press or left the drag dead zone; either way it has none left.
+    long_press_spent: bool,
     top_edge: EdgeState,
     bottom_edge: EdgeState,
     /// Recent `(x_logical, time_ms)` samples for velocity estimation.
@@ -197,6 +202,7 @@ impl GestureState {
         self.current = location;
         self.start_time_ms = time_ms;
         self.drag_active = false;
+        self.long_press_spent = false;
         self.top_edge = if self.top_edge_contains(location.y) {
             EdgeState::Candidate
         } else {
@@ -217,8 +223,34 @@ impl GestureState {
             return MotionActivation::None;
         }
         self.current = location;
+        self.long_press_spent |= !self.within_dead_zone();
         self.push_velocity_sample(location.x, time_ms);
         self.update_motion_activation()
+    }
+
+    /// Claim the touch as a long press once held for [`LONG_PRESS_DURATION`], at most once per touch.
+    ///
+    /// Only a finger that has rested within the drag dead zone since it landed qualifies,
+    /// never one that started a drag or an edge reveal.
+    pub fn claim_long_press(&mut self, held_for: Duration) -> bool {
+        let edge_revealed = matches!(self.top_edge, EdgeState::Active)
+            || matches!(self.bottom_edge, EdgeState::Active);
+        if !self.active
+            || self.long_press_spent
+            || self.drag_active
+            || edge_revealed
+            || held_for < LONG_PRESS_DURATION
+        {
+            return false;
+        }
+        self.long_press_spent = true;
+        true
+    }
+
+    fn within_dead_zone(&self) -> bool {
+        let dx = (self.current.x - self.start.x).abs();
+        let dy = (self.current.y - self.start.y).abs();
+        dx <= self.config.drag_dead_zone && dy <= self.config.drag_dead_zone
     }
 
     /// Finalize the touch. Returns the detected gesture, if any.
@@ -402,10 +434,13 @@ fn compute_velocity(samples: &VecDeque<(f64, u32)>) -> f32 {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use smithay::utils::{Logical, Point};
 
     use super::{
-        DragInfo, GestureBorder, GestureConfig, GestureState, MotionActivation, TouchGesture,
+        DragInfo, GestureBorder, GestureConfig, GestureState, LONG_PRESS_DURATION,
+        MotionActivation, TouchGesture,
     };
 
     fn p(x: f64, y: f64) -> Point<f64, Logical> {
@@ -662,5 +697,115 @@ mod tests {
             g.on_motion(p(108.0, 60.0), 16),
             MotionActivation::RevealEdge(GestureBorder::Top)
         );
+    }
+
+    #[test]
+    fn a_finger_held_still_for_the_duration_is_a_long_press() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        assert!(g.claim_long_press(LONG_PRESS_DURATION));
+    }
+
+    #[test]
+    fn a_hold_short_of_the_duration_is_not_a_long_press() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        let just_short = LONG_PRESS_DURATION.saturating_sub(Duration::from_millis(1));
+        assert!(!g.claim_long_press(just_short));
+    }
+
+    #[test]
+    fn jitter_inside_the_dead_zone_keeps_the_long_press() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        g.on_motion(p(110.0, 190.0), 300);
+        assert!(g.claim_long_press(LONG_PRESS_DURATION));
+    }
+
+    #[test]
+    fn a_vertical_move_past_the_dead_zone_rules_out_the_long_press() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        g.on_motion(p(100.0, 220.0), 300);
+        assert!(!g.claim_long_press(LONG_PRESS_DURATION));
+    }
+
+    #[test]
+    fn a_vertical_move_past_the_dead_zone_rules_out_the_long_press_even_back_where_it_began() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        g.on_motion(p(100.0, 260.0), 200);
+        g.on_motion(p(100.0, 200.0), 400);
+        assert!(!g.claim_long_press(LONG_PRESS_DURATION));
+    }
+
+    #[test]
+    fn a_swipe_rules_out_the_long_press_even_back_where_it_began() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        assert_eq!(
+            g.on_motion(p(200.0, 200.0), 100),
+            MotionActivation::SceneDrag
+        );
+        g.on_motion(p(100.0, 200.0), 200);
+        assert!(!g.claim_long_press(LONG_PRESS_DURATION));
+    }
+
+    #[test]
+    fn a_revealed_edge_rules_out_the_long_press_even_back_where_it_began() {
+        let mut g = edge_aware();
+        g.on_down(p(100.0, 10.0), 0);
+        assert_eq!(
+            g.on_motion(p(100.0, 60.0), 16),
+            MotionActivation::RevealEdge(GestureBorder::Top)
+        );
+        g.confirm_edge_reveal();
+        g.on_motion(p(100.0, 10.0), 100);
+        assert!(!g.claim_long_press(LONG_PRESS_DURATION));
+    }
+
+    #[test]
+    fn a_lifted_tap_is_not_a_long_press() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        assert_eq!(g.on_up(100), Some(TouchGesture::Tap));
+        assert!(!g.claim_long_press(LONG_PRESS_DURATION));
+    }
+
+    #[test]
+    fn a_cancelled_touch_is_not_a_long_press() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        g.on_cancel();
+        assert!(!g.claim_long_press(LONG_PRESS_DURATION));
+    }
+
+    #[test]
+    fn a_long_press_is_claimed_once_per_touch() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        assert!(g.claim_long_press(LONG_PRESS_DURATION));
+        assert!(
+            !g.claim_long_press(LONG_PRESS_DURATION * 2),
+            "the same touch must not fire twice"
+        );
+    }
+
+    #[test]
+    fn the_next_touch_can_long_press_again() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        assert!(g.claim_long_press(LONG_PRESS_DURATION));
+        g.on_up(1000);
+        g.on_down(p(100.0, 200.0), 2000);
+        assert!(g.claim_long_press(LONG_PRESS_DURATION));
+    }
+
+    #[test]
+    fn a_long_press_held_on_is_not_a_tap() {
+        let mut g = GestureState::default();
+        g.on_down(p(100.0, 200.0), 0);
+        assert!(g.claim_long_press(LONG_PRESS_DURATION));
+        assert_eq!(g.on_up(900), None);
     }
 }

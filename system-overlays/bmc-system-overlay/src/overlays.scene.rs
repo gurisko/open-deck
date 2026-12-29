@@ -1162,7 +1162,10 @@ fn device_info_screens(ctx: &mut SceneCtx, ui: &mut Ui, product: Product) {
     stage(
         "Success",
         "IP acquired",
-        DeviceInfoView::Success { ip },
+        DeviceInfoView::Success {
+            ip,
+            on_demand: false,
+        },
         &DI_SUCCESS,
     );
     if wifi {

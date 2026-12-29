@@ -33,6 +33,10 @@ pub struct Args {
     #[clap(long = "widgets-path")]
     pub widgets_paths: Option<Vec<PathBuf>>,
 
+    /// Path to the system widget directories the core ships (can be specified multiple times)
+    #[clap(long = "system-widgets-path")]
+    pub system_widgets_paths: Option<Vec<PathBuf>>,
+
     /// Run compositor without EGL/DRM — Wayland protocol loop only.
     /// Required for rr time-travel debugging (rr hides /dev/dri devices).
     #[clap(long)]

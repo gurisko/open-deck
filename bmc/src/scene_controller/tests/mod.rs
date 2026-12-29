@@ -24,6 +24,7 @@ mod layout;
 mod placed_widget;
 mod platform;
 mod remove_everywhere;
+mod setup_card;
 
 use std::sync::Arc;
 
@@ -77,6 +78,23 @@ fn write_package(
     widget_uid
 }
 
+/// The setup card's package, in every tile the fixture's widget takes.
+fn write_setup_card(package: &std::path::Path) {
+    std::fs::create_dir_all(package).expect("BUG: create the setup card package");
+    let mut manifest = widget_manifest(
+        crate::widget::setup_card::SETUP_CARD_UID,
+        WIDGET_VERSION,
+        317,
+        238,
+    );
+    manifest.supported_viewports.push(exact_viewport(1280, 480));
+    write_manifest(package, &manifest);
+    crate::test_support::write_executable(
+        &package.join("widget"),
+        crate::test_support::SLEEPING_WIDGET,
+    );
+}
+
 /// The Deck's capabilities with `grid` as its slot grid.
 pub(crate) fn deck_caps(grid: Option<SlotGrid>) -> HardwareCapabilities {
     HardwareCapabilities {
@@ -108,6 +126,21 @@ pub(crate) async fn fixture_seeded(
     params: impl IntoIterator<Item = (ParamKey, ParamDefinition)>,
     seed: impl FnOnce(&std::path::Path),
 ) -> (tempfile::TempDir, Fixture) {
+    fixture_built(params, seed, false).await
+}
+
+/// [`fixture_with`], with the setup card installed as the core ships it.
+pub(crate) async fn fixture_with_setup_card(
+    params: impl IntoIterator<Item = (ParamKey, ParamDefinition)>,
+) -> (tempfile::TempDir, Fixture) {
+    fixture_built(params, |_| (), true).await
+}
+
+async fn fixture_built(
+    params: impl IntoIterator<Item = (ParamKey, ParamDefinition)>,
+    seed: impl FnOnce(&std::path::Path),
+    setup_card: bool,
+) -> (tempfile::TempDir, Fixture) {
     let temp = tempfile::tempdir().expect("BUG: tempdir");
     let widget_uid = write_package(&temp.path().join("widget-package"), params);
     seed(temp.path());
@@ -127,8 +160,16 @@ pub(crate) async fn fixture_seeded(
     let secret_store = Arc::new(RwLock::new(
         SecretStoreHandle::init(&secrets_dir.join("config.json")).await,
     ));
-    let widget_manager =
-        crate::widget::WidgetManager::init(vec![temp.path().to_path_buf()], false).await;
+    let system = temp.path().join("system");
+    if setup_card {
+        write_setup_card(&system.join("setup-card"));
+    }
+    let widget_manager = crate::widget::WidgetManager::init_with_system(
+        vec![temp.path().to_path_buf()],
+        vec![system],
+        false,
+    )
+    .await;
     let registry = widget_manager.registry();
     let upload_store = Arc::new(crate::uploads::UploadStore::new(
         uploads_dir.clone(),

@@ -23,8 +23,8 @@ use super::{
     ClientJoined, Destination, Publication, SETUP_AP_REFRESHES, SETUP_URL_CLEAR_AFTER,
     SetupPendingWait, alarm_ring_time, clear_setup_ap, current_access_point,
     forward_upgrade_run_status, packages_installed, post_upgrade_kind, relay_compositor_events,
-    running_setup_ap, runs_setup_ap, setup_ap_client, setup_pending_wait, shown_state,
-    spawn_device_info_listener,
+    running_setup_ap, runs_setup_ap, setup_ap_client, setup_done, setup_pending_wait, shown_state,
+    spawn_device_info_listener, wait_for_device_setup,
 };
 use crate::compositor::testing::RecordingCompositor;
 use crate::compositor::{
@@ -767,4 +767,71 @@ fn a_ringing_alarm_reads_in_the_language_the_display_speaks() {
     let offered = [bmc_intl::Language::EN_GB, bmc_intl::Language::EN_US];
     let (_, period) = alarm_ring_time(&localization, Some(&offered), time);
     assert_eq!(period, "am", "offered, the stored British");
+}
+
+#[test]
+fn the_setup_card_waits_for_the_devices_own_setup() {
+    let done = [
+        BmcState::FactoryDefault,
+        BmcState::SetupPending,
+        BmcState::Operational,
+        BmcState::WifiReconfiguration,
+        BmcState::Unsupported,
+    ]
+    .map(|state| (state, setup_done(state)));
+    assert_eq!(
+        done,
+        [
+            (BmcState::FactoryDefault, false),
+            (BmcState::SetupPending, false),
+            (BmcState::Operational, true),
+            (BmcState::WifiReconfiguration, true),
+            (BmcState::Unsupported, true),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn the_setup_card_gate_opens_on_any_notice_once_the_device_is_set_up() {
+    let (setup_tx, setup_rx) = tokio::sync::watch::channel(None);
+    let state = Arc::new(Mutex::new(BmcState::SetupPending));
+    let read = Arc::clone(&state);
+    let gate = tokio::spawn(wait_for_device_setup(
+        move || {
+            let state = *read.lock().expect("BUG: state lock");
+            async move { state }
+        },
+        setup_rx,
+    ));
+
+    *state.lock().expect("BUG: state lock") = BmcState::Operational;
+    setup_tx.send_replace(Some(
+        crate::initial_setup::InitSetupState::WifiConnectionSuccess,
+    ));
+
+    let opened = tokio::time::timeout(std::time::Duration::from_secs(5), gate)
+        .await
+        .expect("the gate opens")
+        .expect("BUG: gate task");
+    assert!(opened);
+}
+
+#[tokio::test]
+async fn the_setup_card_gate_stays_shut_while_the_device_is_not_set_up() {
+    let (setup_tx, setup_rx) = tokio::sync::watch::channel(None);
+    let gate = tokio::spawn(wait_for_device_setup(
+        || async { BmcState::SetupPending },
+        setup_rx,
+    ));
+
+    setup_tx.send_replace(Some(
+        crate::initial_setup::InitSetupState::WifiConnectionSuccess,
+    ));
+    drop(setup_tx);
+
+    let opened = tokio::time::timeout(std::time::Duration::from_secs(5), gate)
+        .await
+        .expect("the gate settles once notices end")
+        .expect("BUG: gate task");
+    assert!(!opened);
 }

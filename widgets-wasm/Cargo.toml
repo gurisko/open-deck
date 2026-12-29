@@ -15,6 +15,7 @@ resolver = "3"
 members = [
     "clock",
     "lib/clocks",
+    "setup-card",
     "weather",
 ]
 

@@ -1976,7 +1976,9 @@ dependencies = [
  "bmc-widget-manifest",
  "jsonschema",
  "roxmltree 0.20.0",
+ "semver",
  "serde_json",
+ "weather-migrate-params",
 ]
 
 [[package]]
@@ -10057,6 +10059,15 @@ dependencies = [
  "memoffset 0.9.1",
  "once_cell",
  "pkg-config",
+]
+
+[[package]]
+name = "weather-migrate-params"
+version = "0.1.0"
+dependencies = [
+ "semver",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

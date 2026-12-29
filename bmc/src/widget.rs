@@ -30,6 +30,7 @@ mod led_state;
 mod manager;
 pub(crate) mod params_migration;
 mod registry;
+pub(crate) mod setup_card;
 mod signals;
 mod spawner;
 pub(crate) mod store;

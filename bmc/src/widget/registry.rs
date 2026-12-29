@@ -234,6 +234,10 @@ pub fn slot_span_descriptor(columns: u32, rows: u32) -> Option<ViewportDescripto
 #[derive(Debug)]
 pub struct WidgetRegistry {
     widgets: RwLock<HashMap<Uuid, WidgetInfo>>,
+    /// Widgets the core ships for the device's own use, such as the setup card:
+    /// spawned as any other, but neither listed nor found by [`Self::get`],
+    /// so nothing offers them to the owner. Fixed for the process, as the core is.
+    system: HashMap<Uuid, WidgetInfo>,
     /// Discovery paths to re-scan on `refresh`. `None` marks a static
     /// registry built from an explicit widget set (tests); its `refresh`
     /// is a no-op so it is never wiped.
@@ -250,6 +254,7 @@ impl WidgetRegistry {
     pub fn new(widgets: impl IntoIterator<Item = WidgetInfo>) -> Self {
         Self {
             widgets: RwLock::new(Self::build_map(widgets)),
+            system: HashMap::new(),
             paths: None,
             swapped: watch::channel(()).0,
         }
@@ -261,9 +266,46 @@ impl WidgetRegistry {
         let widgets = PathDiscovery::new(paths.clone()).discover().await;
         Self {
             widgets: RwLock::new(Self::build_map(widgets)),
+            system: HashMap::new(),
             paths: Some(paths),
             swapped: watch::channel(()).0,
         }
+    }
+
+    /// The registry with `system` as its system widgets.
+    /// An installed widget claiming a system widget's uid is dropped, now and on every refresh.
+    #[must_use]
+    pub fn with_system(mut self, system: impl IntoIterator<Item = WidgetInfo>) -> Self {
+        self.system = Self::build_map(system);
+        let installed = std::mem::take(
+            self.widgets
+                .get_mut()
+                .expect("BUG: widget registry lock poisoned"),
+        );
+        let kept = self.without_system(installed);
+        *self
+            .widgets
+            .get_mut()
+            .expect("BUG: widget registry lock poisoned") = kept;
+        self
+    }
+
+    /// `widgets` less any claiming a system widget's uid.
+    fn without_system(&self, widgets: HashMap<Uuid, WidgetInfo>) -> HashMap<Uuid, WidgetInfo> {
+        widgets
+            .into_iter()
+            .filter(|(uid, info)| {
+                let claims_system = self.system.contains_key(uid);
+                if claims_system {
+                    warn!(
+                        %uid,
+                        dir = %info.widget_dir.display(),
+                        "an installed widget claims a system widget's UID; ignoring it"
+                    );
+                }
+                !claims_system
+            })
+            .collect()
     }
 
     /// Re-scan the discovery paths and replace the widget set with the result.
@@ -276,7 +318,7 @@ impl WidgetRegistry {
             return Ok(());
         };
         let widgets = PathDiscovery::new(paths).discover_generation().await?;
-        let map = Self::build_map(widgets);
+        let map = self.without_system(Self::build_map(widgets));
         *self
             .widgets
             .write()
@@ -341,6 +383,17 @@ impl WidgetRegistry {
             .expect("BUG: widget registry lock poisoned")
             .get(uid)
             .cloned()
+    }
+
+    /// A widget the device may spawn: an installed one, or a system widget.
+    #[must_use]
+    pub fn get_launchable(&self, uid: &Uuid) -> Option<WidgetInfo> {
+        self.system.get(uid).cloned().or_else(|| self.get(uid))
+    }
+
+    #[must_use]
+    pub fn system_widget(&self, uid: &Uuid) -> Option<WidgetInfo> {
+        self.system.get(uid).cloned()
     }
 
     /// The manifest name of the widget `uid`.
@@ -925,5 +978,58 @@ mod tests {
 
         assert_eq!(first.version, second.version);
         assert_ne!(first.canonical_dir, second.canonical_dir);
+    }
+
+    const SYSTEM_UID: &str = "00000000-0000-0000-0000-0000000000aa";
+
+    fn registry_with_a_system_widget() -> WidgetRegistry {
+        WidgetRegistry::new([make_widget_info(
+            "00000000-0000-0000-0000-000000000004",
+            "clock",
+            vec![],
+        )])
+        .with_system([make_widget_info(SYSTEM_UID, "setup-card", vec![])])
+    }
+
+    fn system_uid() -> Uuid {
+        Uuid::parse_str(SYSTEM_UID).expect("BUG: a valid test UUID")
+    }
+
+    #[test]
+    fn a_system_widget_is_launchable() {
+        let found = registry_with_a_system_widget()
+            .get_launchable(&system_uid())
+            .map(|info| info.manifest.name);
+        assert_eq!(found, Some("setup-card".to_owned()));
+    }
+
+    #[test]
+    fn a_system_widget_is_not_an_installed_one() {
+        assert!(registry_with_a_system_widget().get(&system_uid()).is_none());
+    }
+
+    #[test]
+    fn a_system_widget_is_not_listed() {
+        let listed: Vec<_> = registry_with_a_system_widget()
+            .list()
+            .into_iter()
+            .map(|info| info.manifest.name)
+            .collect();
+        assert_eq!(listed, ["clock"]);
+    }
+
+    #[test]
+    fn an_installed_widget_cannot_claim_a_system_widgets_uid() {
+        let registry = WidgetRegistry::new([make_widget_info(SYSTEM_UID, "impostor", vec![])])
+            .with_system([make_widget_info(SYSTEM_UID, "setup-card", vec![])]);
+        assert_eq!(
+            (
+                registry.get(&system_uid()).is_none(),
+                registry
+                    .get_launchable(&system_uid())
+                    .map(|info| info.manifest.name),
+            ),
+            (true, Some("setup-card".to_owned()))
+        );
     }
 }

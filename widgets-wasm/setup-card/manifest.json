@@ -1,0 +1,67 @@
+{
+  "$schema": "../../bmc-widget-manifest/manifest.schema.json",
+  "uid": "85c5472d-3eaa-421d-9d99-502fc5a22028",
+  "version": "0.1.0",
+  "name": "Setup card",
+  "description": "Stands in for a widget that needs a setting, with a QR code to its settings in the web app",
+  "author": {
+    "name": "Braiins Forge",
+    "url": "https://braiinsforge.com"
+  },
+  "binary": "bin/setup-card",
+  "settings": [],
+  "supported_viewports": [
+    {
+      "type": "rectangular",
+      "min_width": 317,
+      "max_width": 1280,
+      "min_height": 238,
+      "max_height": 480
+    },
+    {
+      "type": "round",
+      "min_width": 480,
+      "max_width": 480,
+      "min_height": 480,
+      "max_height": 480
+    }
+  ],
+  "params": {
+    "widget_name": {
+      "name": "Widget name",
+      "description": "The name of the widget the card stands in for",
+      "type": "string",
+      "default_value": ""
+    },
+    "link_path": {
+      "name": "Link path",
+      "description": "The path of the widget's settings in the web app",
+      "type": "string",
+      "default_value": ""
+    },
+    "scan_hint": {
+      "name": "Scan hint",
+      "description": "The words beside the QR code, in the device language",
+      "type": "string",
+      "default_value": ""
+    },
+    "scan_hint_compact": {
+      "name": "Compact scan hint",
+      "description": "The one line beside the QR code on the smallest tile, saying to scan on the Deck's Wi-Fi, in the device language",
+      "type": "string",
+      "default_value": ""
+    },
+    "network_hint": {
+      "name": "Network hint",
+      "description": "The line telling the user to scan with a phone on the Deck's Wi-Fi, in the device language",
+      "type": "string",
+      "default_value": ""
+    },
+    "offline_hint": {
+      "name": "Offline hint",
+      "description": "The words in place of the QR code while the Deck is on no network, in the device language",
+      "type": "string",
+      "default_value": ""
+    }
+  }
+}

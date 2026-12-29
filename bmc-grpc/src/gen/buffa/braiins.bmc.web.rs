@@ -14608,6 +14608,11 @@ pub struct Widget {
     pub size: ::buffa::EnumValue<WidgetSize>,
     /// Field 4: `config`
     pub config: ::buffa::MessageField<WidgetConfig, ::buffa::Inline<WidgetConfig>>,
+    /// The widget waits for a required setting its owner has yet to give.
+    /// Once the device's own setup is done, it shows a setup card in the widget's place.
+    ///
+    /// Field 5: `needs_setup`
+    pub needs_setup: bool,
 }
 impl ::core::fmt::Debug for Widget {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
@@ -14616,6 +14621,7 @@ impl ::core::fmt::Debug for Widget {
             .field("position", &self.position)
             .field("size", &self.size)
             .field("config", &self.config)
+            .field("needs_setup", &self.needs_setup)
             .finish()
     }
 }
@@ -14671,6 +14677,9 @@ impl ::buffa::Message for Widget {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if self.needs_setup {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         ::buffa::saturate_size(size)
     }
     fn write_to(
@@ -14704,6 +14713,9 @@ impl ::buffa::Message for Widget {
                 buf,
             );
             self.config.write_to(__cache, buf);
+        }
+        if self.needs_setup {
+            ::buffa::types::put_bool_field(5u32, self.needs_setup, buf);
         }
     }
     fn merge_field(
@@ -14753,6 +14765,13 @@ impl ::buffa::Message for Widget {
                     ctx,
                 )?;
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.needs_setup = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, buf, ctx.depth())?;
             }
@@ -14764,6 +14783,7 @@ impl ::buffa::Message for Widget {
         self.position = ::buffa::MessageField::none();
         self.size = ::buffa::EnumValue::from(0);
         self.config = ::buffa::MessageField::none();
+        self.needs_setup = false;
     }
 }
 #[derive(Clone, PartialEq, Default)]
@@ -48361,6 +48381,11 @@ pub mod __buffa {
             pub config: ::buffa::MessageFieldView<
                 super::super::__buffa::view::WidgetConfigView<'a>,
             >,
+            /// The widget waits for a required setting its owner has yet to give.
+            /// Once the device's own setup is done, it shows a setup card in the widget's place.
+            ///
+            /// Field 5: `needs_setup`
+            pub needs_setup: bool,
         }
         impl<'a> ::buffa::MessageView<'a> for WidgetView<'a> {
             type Owned = super::super::Widget;
@@ -48464,6 +48489,13 @@ pub mod __buffa {
                             }
                         }
                     }
+                    5u32 => {
+                        ::buffa::encoding::check_wire_type(
+                            tag,
+                            ::buffa::encoding::WireType::Varint,
+                        )?;
+                        view.needs_setup = ::buffa::types::decode_bool(&mut cur)?;
+                    }
                     _ => {
                         ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                     }
@@ -48504,6 +48536,7 @@ pub mod __buffa {
                         }
                         None => ::buffa::MessageField::none(),
                     },
+                    needs_setup: self.needs_setup,
                     ..::core::default::Default::default()
                 })
             }
@@ -48539,6 +48572,9 @@ pub mod __buffa {
                         += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                             + inner_size as u64;
                 }
+                if self.needs_setup {
+                    size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+                }
                 ::buffa::saturate_size(size)
             }
             #[allow(clippy::needless_borrow)]
@@ -48573,6 +48609,9 @@ pub mod __buffa {
                         buf,
                     );
                     self.config.write_to(__cache, buf);
+                }
+                if self.needs_setup {
+                    ::buffa::types::put_bool_field(5u32, self.needs_setup, buf);
                 }
             }
         }
@@ -48693,6 +48732,14 @@ pub mod __buffa {
                 super::super::__buffa::view::WidgetConfigView<'_>,
             > {
                 &self.0.reborrow().config
+            }
+            /// The widget waits for a required setting its owner has yet to give.
+            /// Once the device's own setup is done, it shows a setup card in the widget's place.
+            ///
+            /// Field 5: `needs_setup`
+            #[must_use]
+            pub fn needs_setup(&self) -> bool {
+                self.0.reborrow().needs_setup
             }
         }
         impl ::core::convert::From<::buffa::OwnedView<WidgetView<'static>>>

@@ -2662,6 +2662,11 @@
     "translation": "[Ƈǿǿŭŭŀḓ ƞǿǿŧ ŀǿǿɠ īƞ.]",
     "description": "Login form error when logging in fails, such as with the device unreachable"
   },
+  "nKzSu6hugI": {
+    "source": "That widget is no longer on the Deck.",
+    "translation": "[Ŧħȧȧŧ ẇīḓɠḗḗŧ īş ƞǿǿ ŀǿǿƞɠḗḗř ǿǿƞ ŧħḗḗ Ḓḗḗƈķ.]",
+    "description": "Notice after a phone scanned the QR code the Deck showed for a widget that needed a setting, when no scene shows that widget any more"
+  },
   "nRcPOLhC3o": {
     "source": "Accounts not loaded",
     "translation": "[Ȧƈƈǿǿŭŭƞŧş ƞǿǿŧ ŀǿǿȧȧḓḗḗḓ]"
@@ -2719,6 +2724,11 @@
     "source": "{name} was removed.",
     "translation": "[{name} ẇȧȧş řḗḗḿǿǿṽḗḗḓ.]",
     "description": "Toast after a widget was removed from the Deck"
+  },
+  "o6RC4f0yHG": {
+    "source": "The scene on the Deck could not be found",
+    "translation": "[Ŧħḗḗ şƈḗḗƞḗḗ ǿǿƞ ŧħḗḗ Ḓḗḗƈķ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƒǿǿŭŭƞḓ]",
+    "description": "Notice after a phone scanned the QR code on the Deck’s connect-info screen, when the device did not answer"
   },
   "o8iaahOp1R": {
     "source": "Scan again",
@@ -3324,6 +3334,11 @@
     "source": "Reset to factory settings",
     "translation": "[Řḗḗşḗḗŧ ŧǿǿ ƒȧȧƈŧǿǿřẏ şḗḗŧŧīƞɠş]",
     "description": "Button resetting the Deck to its factory settings, after a confirmation"
+  },
+  "zUwQqUb/yX": {
+    "source": "The widget could not be found",
+    "translation": "[Ŧħḗḗ ẇīḓɠḗḗŧ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƒǿǿŭŭƞḓ]",
+    "description": "Notice after a phone scanned the QR code the Deck showed for a widget that needed a setting, when the device did not answer"
   },
   "zbqAmKfC/1": {
     "source": "Your changes will be lost.",

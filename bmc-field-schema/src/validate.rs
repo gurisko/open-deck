@@ -295,6 +295,33 @@ pub fn validate_values(
     }
 }
 
+/// Whether `values` leave a required field without a value,
+/// at any depth: missing, `Null` or empty text,
+/// each a [`ViolationKind::Required`] that [`validate_values`] reports under [`MissingValues::Reject`].
+/// A missing optional param is unset, and another violation does not count:
+/// neither is a value the owner has yet to give.
+#[must_use]
+pub fn lacks_required_value(
+    fields: &IndexMap<ParamKey, ParamDefinition>,
+    values: &BTreeMap<ParamKey, ParamValue>,
+) -> bool {
+    let wire = fields
+        .iter()
+        .filter_map(|(key, def)| {
+            let value = values
+                .get(key)
+                .cloned()
+                .or_else(|| def.is_optional.then_some(ParamValue::Null))?;
+            Some((key.as_str().to_owned(), Ok(value)))
+        })
+        .collect();
+    validate_values(fields, &wire, MissingValues::Reject).is_err_and(|violations| {
+        violations
+            .iter()
+            .any(|violation| violation.kind == ViolationKind::Required)
+    })
+}
+
 /// Null, or the empty text the operator UI reads as no value:
 /// either way, what a required value refuses.
 fn lacks_value(value: &ParamValue) -> bool {
@@ -976,5 +1003,70 @@ mod tests {
                 ViolationKind::AboveMax(Bound::Double(2.0))
             )],
         );
+    }
+
+    fn location_fields() -> IndexMap<ParamKey, ParamDefinition> {
+        serde_json::from_value(json!({
+            "location": { "name": "Location", "type": "string", "default_value": "" },
+            "units": { "name": "Units", "type": "integer", "default_value": 1, "min": 1, "max": 2 },
+            "note": { "name": "Note", "type": "string", "optional": true },
+        }))
+        .expect("BUG: the location schema parses")
+    }
+
+    fn typed(entries: &[(&str, ParamValue)]) -> BTreeMap<ParamKey, ParamValue> {
+        entries
+            .iter()
+            .map(|(key, value)| {
+                (
+                    ParamKey::try_new((*key).to_owned()).expect("BUG: a test key is valid"),
+                    value.clone(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn an_empty_required_string_lacks_a_required_value() {
+        let values = typed(&[
+            ("location", ParamValue::String(String::new())),
+            ("units", ParamValue::Integer(1)),
+        ]);
+        assert!(lacks_required_value(&location_fields(), &values));
+    }
+
+    #[test]
+    fn a_missing_required_value_lacks_one() {
+        let values = typed(&[("units", ParamValue::Integer(1))]);
+        assert!(lacks_required_value(&location_fields(), &values));
+    }
+
+    #[test]
+    fn filled_required_values_lack_none() {
+        let values = typed(&[
+            ("location", ParamValue::String("Prague".to_owned())),
+            ("units", ParamValue::Integer(1)),
+        ]);
+        assert!(!lacks_required_value(&location_fields(), &values));
+    }
+
+    #[test]
+    fn a_value_out_of_range_is_no_missing_value() {
+        let values = typed(&[
+            ("location", ParamValue::String("Prague".to_owned())),
+            ("units", ParamValue::Integer(7)),
+        ]);
+        assert!(!lacks_required_value(&location_fields(), &values));
+    }
+
+    #[test]
+    fn an_empty_required_field_of_a_list_row_lacks_a_required_value() {
+        let fields: IndexMap<ParamKey, ParamDefinition> = serde_json::from_value(json!({
+            "links": { "name": "Links", "type": "array", "items": links(), "max_items": 5 },
+        }))
+        .expect("BUG: the links schema parses");
+        let row = ParamValue::try_from(&json!([{ "label": "", "url": null }]))
+            .expect("BUG: the row converts");
+        assert!(lacks_required_value(&fields, &typed(&[("links", row)])));
     }
 }

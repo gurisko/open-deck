@@ -1,7 +1,7 @@
 {
   "$schema": "../../bmc-widget-manifest/manifest.schema.json",
   "uid": "2379712a-e573-46db-8e9c-94f6ed75d92c",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Weather",
   "description": "Current conditions and forecast for a chosen location",
   "author": {
@@ -10,6 +10,12 @@
   },
   "binary": "bin/weather",
   "icon": "assets/icon.svg",
+  "programs": {
+    "params_migrator": {
+      "path": "bin/weather-migrate-params",
+      "protocol": 0
+    }
+  },
   "category": "weather",
   "settings": [
     "localization",
@@ -29,7 +35,7 @@
       "name": "Location",
       "description": "City name for the weather forecast",
       "type": "string",
-      "default_value": "Prague"
+      "default_value": ""
     },
     "time_zone": {
       "name": "Time zone",

@@ -1,0 +1,95 @@
+# The card at every tile a widget is placed in, on Wi-Fi and off it,
+# the round face, and a name too long for its tile.
+# The small tile's code, the densest, draws 4.4 px a module
+# at the longest station address.
+
+size = "1280x560"
+sheet = "sheet.png"
+report = "capture.json"
+settle = true
+
+[[shot]]
+name = "online-full"
+scene = "bmc_gallery::setup_card::Online"
+frames = 2
+
+[shot.knobs]
+Size = "Fullscreen"
+
+[[shot]]
+name = "online-large"
+scene = "bmc_gallery::setup_card::Online"
+frames = 2
+
+[shot.knobs]
+Size = "Large"
+
+[[shot]]
+name = "online-medium"
+scene = "bmc_gallery::setup_card::Online"
+frames = 2
+
+[shot.knobs]
+Size = "Medium"
+
+[[shot]]
+name = "online-small"
+scene = "bmc_gallery::setup_card::Online"
+frames = 2
+
+[shot.knobs]
+Size = "Small"
+
+[[shot]]
+name = "offline-full"
+scene = "bmc_gallery::setup_card::Offline"
+frames = 2
+
+[shot.knobs]
+Size = "Fullscreen"
+
+[[shot]]
+name = "offline-large"
+scene = "bmc_gallery::setup_card::Offline"
+frames = 2
+
+[shot.knobs]
+Size = "Large"
+
+[[shot]]
+name = "offline-medium"
+scene = "bmc_gallery::setup_card::Offline"
+frames = 2
+
+[shot.knobs]
+Size = "Medium"
+
+[[shot]]
+name = "offline-small"
+scene = "bmc_gallery::setup_card::Offline"
+frames = 2
+
+[shot.knobs]
+Size = "Small"
+
+[[shot]]
+name = "online-medium-long-name"
+scene = "bmc_gallery::setup_card::Online"
+frames = 2
+
+[shot.knobs]
+Size = "Medium"
+"Widget name" = "A widget with a name far too long for a medium tile"
+
+[[shot]]
+name = "round"
+scene = "bmc_gallery::setup_card::Round"
+frames = 2
+
+[[shot]]
+name = "round-offline"
+scene = "bmc_gallery::setup_card::Round"
+frames = 2
+
+[shot.knobs]
+Offline = true

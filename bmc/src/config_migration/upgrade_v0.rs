@@ -77,7 +77,9 @@ const BRAIINSFORGE_URL_PREFIX: &str = "https://widgets.braiinsforge.com/";
 
 /// Clock `numbers_font_style` fallback — clock manifest `default_value`.
 const CLOCK_FONT_DEFAULT: &str = "semi-bold";
-/// Weather `location` fallback — weather manifest `default_value`.
+/// Weather `location` fallback, the city a v0 Deck showed by default.
+/// Unlike the others it is not the manifest's: that default is empty, which
+/// asks a new widget's owner for a city, and an upgraded Deck keeps its forecast.
 const DEFAULT_WEATHER_LOCATION: &str = "Prague";
 /// Weather `time_zone` fallback — weather manifest `default_value`.
 const DEFAULT_WEATHER_TIME_ZONE: &str = "location";
@@ -87,7 +89,6 @@ pub(crate) fn manifest_test_expectations()
 -> crate::manifest_test_support::MigrationManifestExpectations {
     crate::manifest_test_support::MigrationManifestExpectations {
         clock_font: CLOCK_FONT_DEFAULT,
-        weather_location: DEFAULT_WEATHER_LOCATION,
         weather_time_zone: DEFAULT_WEATHER_TIME_ZONE,
         translated_font_styles: ["light", "medium", "bold"].map(|style| {
             translate_font_style(style).expect("BUG: known v0 font style must translate")
@@ -372,8 +373,8 @@ fn translate_font_style(font_style: &str) -> Option<&'static str> {
 /// v0 stored only a `location` string. The current manifest requires
 /// both `location` and `time_zone`; since the widget applies no
 /// defaults of its own on the boot-load path, this fills both. An
-/// absent, non-string, or empty `location` falls back to the manifest
-/// default `Prague`, and `time_zone` — which v0 had no concept of —
+/// absent, non-string, or empty `location` falls back to
+/// [`DEFAULT_WEATHER_LOCATION`], and `time_zone` — which v0 had no concept of —
 /// is pinned to the manifest default `location`.
 fn dispatch_weather_widget_params(params: &Value) -> Value {
     let location = params
