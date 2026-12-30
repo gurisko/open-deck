@@ -27,7 +27,7 @@ use std::sync::{Arc, LazyLock};
 
 use base64::Engine as _;
 use bmc::installable_widgets::{
-    InstallableCategory, InstallablePreview, InstallableWidget, from_packages,
+    InstallableCategory, InstallablePreview, InstallableWidget, StoreListing, from_packages,
 };
 use bmc_nix::index::merge_indexes;
 use bmc_nix::service_orchestrator::publish_upgraded_service_marker;
@@ -37,10 +37,10 @@ use bmc_nix::upgrade::{UpgradePhase, UpgradeProgress};
 use bmc_shared_utils::include_png;
 use bmc_upgrade::offers::PackageOffer;
 use bmc_upgrade::packages::{
-    ApplyError, BUILTIN_PACKAGES, EstimateMode, InstallablePackage, InstalledWidget,
-    PackageBackend, PackageGcError, PackageGcOutcome, PackageGcRequest, PackageProbe,
-    PackageProbeError, PackagesPreview, SavedUpload, StagingArea, SystemPackageChange,
-    WidgetInstallError, WidgetInstallOutcome, installable_packages_from,
+    ApplyError, BUILTIN_PACKAGES, CataloguePackage, EstimateMode, InstallablePackage,
+    InstalledWidget, PackageBackend, PackageGcError, PackageGcOutcome, PackageGcRequest,
+    PackageProbe, PackageProbeError, PackagesPreview, SavedUpload, StagingArea,
+    SystemPackageChange, WidgetInstallError, WidgetInstallOutcome, installable_packages_from,
 };
 use bmc_upgrade::widget_package::{
     UploadPreview, WASM_PROTOCOL_MAJOR, WidgetPackage, WidgetUpload,
@@ -94,6 +94,46 @@ static PLACEHOLDER_PREVIEWS: LazyLock<Vec<InstallablePreview>> = LazyLock::new(|
         })
         .collect()
 });
+
+/// The App Store listings the mock gives the widgets of these packages,
+/// so the store widget has screenshots, a source and a shelf to show.
+/// A widget not named here stands for one no store lists.
+/// The screenshots are the placeholder weather art: the full one is 1280×480,
+/// the card a small preview rather than the store's 320×120.
+fn mock_store_listing(package: &str) -> Option<serde_json::Value> {
+    let (source, changes, featured, category) = match package {
+        "widget-weather" => (
+            "https://github.com/gurisko/open-deck/tree/master/widgets-wasm/weather",
+            "Hourly forecast for the next two days",
+            serde_json::json!(1),
+            "weather",
+        ),
+        "widget-clock" => (
+            "https://github.com/gurisko/open-deck/tree/master/widgets-wasm/clock",
+            "Sharper digits on the analog face",
+            serde_json::Value::Null,
+            "clock",
+        ),
+        _ => return None,
+    };
+    let image = |bytes: &[u8]| {
+        format!(
+            "data:image/png;base64,{}",
+            base64::engine::general_purpose::STANDARD.encode(bytes)
+        )
+    };
+    Some(serde_json::json!({
+        "screenshots": [{
+            "full": image(include_png!("../../assets/mock-widget-previews/weather-full.png")),
+            "card": image(include_png!("../../assets/mock-widget-previews/weather-small_left.png")),
+        }],
+        "source": source,
+        "changes": changes,
+        "featured": featured,
+        "category": category,
+        "size_bytes": 1_450_000,
+    }))
+}
 
 /// Cap on a package-index file the mock will read, mirroring bmc-nix's
 /// index fetch. A package index is small; this bounds memory on a stray or
@@ -176,6 +216,11 @@ impl MockPackageBackend {
     }
 
     fn prepare_catalog_package(&self, mut package: InstallablePackage) -> InstallablePackage {
+        if let Some(listing) = mock_store_listing(&package.name)
+            && !package.metadata.contains_key("store")
+        {
+            package.metadata.insert("store".to_owned(), listing);
+        }
         if let Some(widget) = from_packages(vec![package.clone()]).pop() {
             let widget = if self.index_path.is_some() {
                 inline_widget_icon(widget)
@@ -502,6 +547,7 @@ fn widget_from_manifest(root: &Path, widget_dir: &Path) -> Option<InstallableWid
         icon,
         previews: Vec::new(),
         supported_viewports: manifest.supported_viewports,
+        store: StoreListing::default(),
     }))
 }
 
@@ -768,6 +814,40 @@ impl PackageBackend for MockPackageBackend {
         _firmware: Option<&str>,
     ) -> Result<Vec<InstallablePackage>, PackageProbeError> {
         let scenario = scenario::read(&self.scenario_path);
+        Ok(self
+            .catalog_packages(&scenario)?
+            .into_iter()
+            .filter(|package| scenario.shadowed_packages.contains(&package.name))
+            .collect())
+    }
+
+    async fn list_catalogue_packages(
+        &self,
+        _firmware: Option<&str>,
+    ) -> Result<Vec<CataloguePackage>, PackageProbeError> {
+        let scenario = scenario::read(&self.scenario_path);
+        let installed = self.installed_profile(&scenario);
+        Ok(self
+            .catalog_packages(&scenario)?
+            .into_iter()
+            .map(|package| CataloguePackage {
+                installed_version: installed
+                    .packages
+                    .get(&package.name)
+                    .map(|installed| installed.version.clone()),
+                package,
+            })
+            .collect())
+    }
+}
+
+impl MockPackageBackend {
+    /// Every package the mock's catalog holds, installed or not:
+    /// the widget tree's, or the package index's when one is given.
+    fn catalog_packages(
+        &self,
+        scenario: &scenario::UpgradeScenario,
+    ) -> Result<Vec<InstallablePackage>, PackageProbeError> {
         if scenario.packages == PackagesScenario::FetchFailed {
             return Err(PackageProbeError::IndexFetchFailed(
                 "mock: index fetch failed".to_owned(),
@@ -780,7 +860,6 @@ impl PackageBackend for MockPackageBackend {
                 .map(installable_widgets_from_dir)
                 .unwrap_or_default()
                 .into_iter()
-                .filter(|w| scenario.shadowed_packages.contains(&w.package_name))
                 .map(package_from_widget)
                 .collect(),
             Some(path) => {
@@ -829,9 +908,6 @@ impl PackageBackend for MockPackageBackend {
                     index,
                 }]);
                 installable_packages_from(&merged, &BTreeSet::new())
-                    .into_iter()
-                    .filter(|package| scenario.shadowed_packages.contains(&package.name))
-                    .collect()
             }
         };
         Ok(packages
@@ -1201,6 +1277,64 @@ mod tests {
                 .previews
                 .iter()
                 .all(|p| p.image.starts_with("data:image/png;base64,") && !p.size.is_empty())
+        );
+    }
+
+    #[tokio::test]
+    async fn the_catalogue_lists_installed_and_shadowed_widgets_with_their_versions() {
+        let dir = tempfile::tempdir().expect("BUG: tempdir");
+        let widgets = write_widget_tree(dir.path(), &["flip-clock", "weather"]);
+        let path = write_scenario(
+            dir.path(),
+            r#"{"packages": "available", "shadowed_packages": ["widget-flip-clock"]}"#,
+        );
+        let backend = MockPackageBackend::new(path, UpgradePacing::Instant, notifier())
+            .with_widgets_path(Some(widgets));
+
+        let mut catalogue: Vec<(String, Option<String>)> = backend
+            .list_catalogue_packages(None)
+            .await
+            .expect("BUG: the catalogue lists")
+            .into_iter()
+            .map(|entry| (entry.package.name, entry.installed_version))
+            .collect();
+        catalogue.sort();
+
+        assert_eq!(
+            catalogue,
+            vec![
+                ("widget-flip-clock".to_owned(), None),
+                ("widget-weather".to_owned(), Some("1.0.0".to_owned())),
+            ]
+        );
+    }
+
+    #[tokio::test]
+    async fn the_catalogue_gives_listed_widgets_their_store_listing() {
+        let dir = tempfile::tempdir().expect("BUG: tempdir");
+        let widgets = write_widget_tree(dir.path(), &["flip-clock", "weather"]);
+        let path = write_scenario(dir.path(), r#"{"packages": "available"}"#);
+        let backend = MockPackageBackend::new(path, UpgradePacing::Instant, notifier())
+            .with_widgets_path(Some(widgets));
+
+        let listings: BTreeMap<String, bmc::installable_widgets::StoreListing> = backend
+            .list_catalogue_packages(None)
+            .await
+            .expect("BUG: the catalogue lists")
+            .into_iter()
+            .filter_map(|entry| from_packages(vec![entry.package]).pop())
+            .map(|widget| (widget.package_name, widget.store))
+            .collect();
+
+        let weather = &listings["widget-weather"];
+        assert_eq!(
+            (
+                weather.category.as_deref(),
+                weather.featured,
+                weather.screenshots.len(),
+                listings["widget-flip-clock"] == StoreListing::default(),
+            ),
+            (Some("weather"), Some(1), 1, true)
         );
     }
 

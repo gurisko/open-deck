@@ -4,7 +4,9 @@
 use bmc_upgrade::firmware::FirmwareIndex;
 use bmc_upgrade::packages::{InstalledWidget, WidgetInstallError};
 use bmc_upgrade::widget_package::{UploadPreview, WidgetUpload};
-use bmc_widget_protocol::{InstallableWidgetEntry, PackageFile, WidgetInstallStatus};
+use bmc_widget_protocol::{
+    InstallableWidgetEntry, PackageFile, StoreScreenshot, WidgetInstallStatus,
+};
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex as StdMutex};
@@ -77,7 +79,7 @@ impl<T: FirmwareIndex, U: BmcManager> WidgetStore for UpgradeWidgetStore<T, U> {
                         .collect();
                     let entries: Vec<_> = widgets
                         .into_iter()
-                        .map(|(widget, installed)| entry(widget, installed))
+                        .map(|(widget, installed_version)| entry(widget, installed_version))
                         .collect();
                     (entries, catalogued)
                 }
@@ -561,10 +563,10 @@ async fn installable_widget<T: FirmwareIndex, U: BmcManager>(
     instance_id: &InstanceId,
     package: &str,
 ) -> Result<InstallableWidget, WidgetInstallStatus> {
-    let offered = |widgets: Vec<(InstallableWidget, bool)>| {
+    let offered = |widgets: Vec<(InstallableWidget, Option<String>)>| {
         widgets
             .into_iter()
-            .find(|(widget, installed)| widget.package_name == package && !installed)
+            .find(|(widget, installed)| widget.package_name == package && installed.is_none())
             .map(|(widget, _)| widget)
     };
     let listing_failed = |error: &SystemUpgradeError| warn!(%error, widget = %instance_id, "listing catalogue widgets failed");
@@ -675,16 +677,16 @@ fn uploaded_entries(
             InstallableWidgetEntry {
                 package,
                 name,
-                description: String::new(),
-                category: String::new(),
+                installed_version: version.clone(),
                 version,
                 installed: true,
+                ..InstallableWidgetEntry::default()
             }
         })
         .collect()
 }
 
-fn entry(widget: InstallableWidget, installed: bool) -> InstallableWidgetEntry {
+fn entry(widget: InstallableWidget, installed_version: Option<String>) -> InstallableWidgetEntry {
     let category = match widget.category {
         InstallableCategory::Known(category) => serde_json::to_value(category)
             .ok()
@@ -692,13 +694,45 @@ fn entry(widget: InstallableWidget, installed: bool) -> InstallableWidgetEntry {
             .unwrap_or_default(),
         InstallableCategory::Unknown => String::new(),
     };
+    let store = widget.store;
+    let update_available = installed_version
+        .as_deref()
+        .is_some_and(|installed| is_newer(&widget.version, installed));
     InstallableWidgetEntry {
         package: widget.package_name,
         name: widget.display_name,
         description: widget.description.unwrap_or_default(),
         category,
         version: widget.version,
-        installed,
+        installed: installed_version.is_some(),
+        screenshots: store
+            .screenshots
+            .into_iter()
+            .map(|shot| StoreScreenshot {
+                full: shot.full,
+                card: shot.card,
+            })
+            .collect(),
+        source: store.source.unwrap_or_default(),
+        changes: store.changes.unwrap_or_default(),
+        featured: store.featured,
+        installed_version: installed_version.unwrap_or_default(),
+        size_bytes: store.size_bytes,
+        store_category: store.category.unwrap_or_default(),
+        update_available,
+    }
+}
+
+/// Whether `offered` is a newer version than `installed`;
+/// never for a version that does not parse, which no update would move to.
+fn is_newer(offered: &str, installed: &str) -> bool {
+    use bmc_nix::index::parse_package_version;
+    match (
+        parse_package_version(offered),
+        parse_package_version(installed),
+    ) {
+        (Some(offered), Some(installed)) => offered > installed,
+        _ => false,
     }
 }
 

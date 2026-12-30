@@ -483,6 +483,11 @@
         in the sealed-memfd form the params event uses: a JSON array of
         {"package", "name", "description", "category", "version", "installed"} objects.
         An empty array when the catalogue cannot be read.
+        Newer compositors append keys to each object, which a widget ignores
+        until it knows them: "screenshots" (a list of {"full", "card"} URLs),
+        "source", "changes", "featured" (a rank or null), "installed_version"
+        (empty when not installed), "size_bytes" (or null), "store_category"
+        and "update_available" (true when "version" is newer than "installed_version").
       </description>
       <arg name="fd" type="fd" summary="sealed memfd holding the JSON array"/>
       <arg name="size" type="uint" summary="byte length of the JSON"/>

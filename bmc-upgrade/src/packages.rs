@@ -240,7 +240,8 @@ pub enum ApplyError {
 #[derive(Clone, Debug)]
 pub struct CataloguePackage {
     pub package: InstallablePackage,
-    pub installed: bool,
+    /// The version the profile holds, `None` when the package is not installed.
+    pub installed_version: Option<String>,
 }
 
 /// How an uploaded widget package ended up in the profile.
@@ -391,7 +392,7 @@ pub trait PackageBackend: Send + Sync + std::fmt::Debug + 'static {
             .into_iter()
             .map(|package| CataloguePackage {
                 package,
-                installed: false,
+                installed_version: None,
             })
             .collect())
     }
@@ -859,7 +860,10 @@ impl<N: bmc_nix::store::StoreOperations> PackageBackend for PackageUpgrader<N> {
             installable_packages_from(&merged, &std::collections::BTreeSet::new())
                 .into_iter()
                 .map(|package| CataloguePackage {
-                    installed: base.packages.contains_key(&package.name),
+                    installed_version: base
+                        .packages
+                        .get(&package.name)
+                        .map(|installed| installed.version.clone()),
                     package,
                 })
                 .collect(),

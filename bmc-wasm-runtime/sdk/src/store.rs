@@ -45,6 +45,9 @@ pub use bmc_wasm_protocol::system::{WidgetInstallStatus, WidgetInstallView};
 use crate::json::JsonDoc;
 
 /// One widget the catalogue offers.
+///
+/// The fields after `installed` come from the App Store's listing,
+/// and read empty for a widget no store lists or from a device that predates them.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct InstallableWidget {
     /// The name [`install`] takes.
@@ -52,8 +55,31 @@ pub struct InstallableWidget {
     pub name: String,
     pub description: String,
     pub category: String,
+    /// The version the catalogue offers.
     pub version: String,
     pub installed: bool,
+    pub screenshots: Vec<Screenshot>,
+    /// Where the widget's source lives, at the revision the store built.
+    pub source: String,
+    /// What [`Self::version`] changed.
+    pub changes: String,
+    /// Rank on the Featured shelf, lower first; `None` when not featured.
+    pub featured: Option<u32>,
+    /// The version installed, empty when not installed.
+    pub installed_version: String,
+    pub size_bytes: Option<u64>,
+    /// The store shelf; empty when no store lists the widget,
+    /// which then shelves under [`Self::category`].
+    pub store_category: String,
+    /// The catalogue offers a newer version than the installed one.
+    pub update_available: bool,
+}
+
+/// One screenshot of a store widget: URLs of a 1280×480 image and its 320×120 card.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Screenshot {
+    pub full: String,
+    pub card: String,
 }
 
 /// Ask for the catalogue; the answer arrives as [`installable`].
@@ -129,6 +155,7 @@ fn parse(json: &str) -> Vec<InstallableWidget> {
                 path
             };
             let field = |name: &str| doc.str(&path(name));
+            let number = |name: &str| doc.i64(&path(name));
             Some(InstallableWidget {
                 package: field("package")?,
                 name: field("name").unwrap_or_default(),
@@ -136,6 +163,33 @@ fn parse(json: &str) -> Vec<InstallableWidget> {
                 category: field("category").unwrap_or_default(),
                 version: field("version").unwrap_or_default(),
                 installed: doc.bool(&path("installed")).unwrap_or(false),
+                screenshots: screenshots(&doc, &path("screenshots")),
+                source: field("source").unwrap_or_default(),
+                changes: field("changes").unwrap_or_default(),
+                featured: number("featured").and_then(|rank| u32::try_from(rank).ok()),
+                installed_version: field("installed_version").unwrap_or_default(),
+                size_bytes: number("size_bytes").and_then(|bytes| u64::try_from(bytes).ok()),
+                store_category: field("store_category").unwrap_or_default(),
+                update_available: doc.bool(&path("update_available")).unwrap_or(false),
+            })
+        })
+        .collect()
+}
+
+/// The screenshots at `path`, skipping any without both sizes.
+fn screenshots(doc: &JsonDoc, path: &str) -> Vec<Screenshot> {
+    let count = doc.len(path).unwrap_or(0);
+    (0..count)
+        .filter_map(|index| {
+            let size = |name: &str| {
+                let mut at = String::new();
+                ufmt::uwrite!(&mut at, "{}/{}/{}", path, index, name)
+                    .expect("BUG: String uWrite cannot fail");
+                doc.str(&at)
+            };
+            Some(Screenshot {
+                full: size("full")?,
+                card: size("card")?,
             })
         })
         .collect()
@@ -171,8 +225,50 @@ mod tests {
                 category: "weather".to_owned(),
                 version: "1.2.0".to_owned(),
                 installed: true,
+                ..InstallableWidget::default()
             }]
         );
+    }
+
+    #[test]
+    fn a_store_listing_reads_back_with_its_fields() {
+        let widgets = parse(
+            r#"[{"package":"widget-formula-1","name":"Formula 1","description":"Races",
+                "category":"info","version":"1.1.0","installed":true,
+                "screenshots":[{"full":"https://example.test/f.png","card":"https://example.test/c.png"},
+                               {"full":"https://example.test/no-card.png"}],
+                "source":"https://example.test/src","changes":"2027 calendar","featured":2,
+                "installed_version":"1.0.0","size_bytes":1450000,"store_category":"sport",
+                "update_available":true}]"#,
+        );
+        assert_eq!(
+            widgets,
+            vec![InstallableWidget {
+                package: "widget-formula-1".to_owned(),
+                name: "Formula 1".to_owned(),
+                description: "Races".to_owned(),
+                category: "info".to_owned(),
+                version: "1.1.0".to_owned(),
+                installed: true,
+                screenshots: vec![Screenshot {
+                    full: "https://example.test/f.png".to_owned(),
+                    card: "https://example.test/c.png".to_owned(),
+                }],
+                source: "https://example.test/src".to_owned(),
+                changes: "2027 calendar".to_owned(),
+                featured: Some(2),
+                installed_version: "1.0.0".to_owned(),
+                size_bytes: Some(1_450_000),
+                store_category: "sport".to_owned(),
+                update_available: true,
+            }]
+        );
+    }
+
+    #[test]
+    fn an_absent_rank_and_size_read_as_none() {
+        let widgets = parse(r#"[{"package":"weather","featured":null,"size_bytes":-1}]"#);
+        assert_eq!((widgets[0].featured, widgets[0].size_bytes), (None, None));
     }
 
     #[test]

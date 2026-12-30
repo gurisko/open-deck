@@ -1001,11 +1001,16 @@ impl<T: FirmwareIndex, U: BmcManager> SystemUpgradeService<T, U> {
             .map_err(SystemUpgradeError::PackageCheckFailed)
     }
 
-    /// Every widget the catalogue offers, each with whether it is installed.
+    /// Every widget the catalogue offers, each with the version installed, if any.
     pub(crate) async fn list_catalogue_widgets(
         &self,
-    ) -> Result<Vec<(crate::installable_widgets::InstallableWidget, bool)>, SystemUpgradeError>
-    {
+    ) -> Result<
+        Vec<(
+            crate::installable_widgets::InstallableWidget,
+            Option<String>,
+        )>,
+        SystemUpgradeError,
+    > {
         let firmware = self.probe_firmware().await?;
         self.catalogue_widgets(
             firmware
@@ -1018,16 +1023,26 @@ impl<T: FirmwareIndex, U: BmcManager> SystemUpgradeService<T, U> {
     /// Every widget the running firmware's index offers: the one an install resolves against.
     pub(crate) async fn list_running_catalogue_widgets(
         &self,
-    ) -> Result<Vec<(crate::installable_widgets::InstallableWidget, bool)>, SystemUpgradeError>
-    {
+    ) -> Result<
+        Vec<(
+            crate::installable_widgets::InstallableWidget,
+            Option<String>,
+        )>,
+        SystemUpgradeError,
+    > {
         self.catalogue_widgets(None).await
     }
 
     async fn catalogue_widgets(
         &self,
         firmware: Option<&str>,
-    ) -> Result<Vec<(crate::installable_widgets::InstallableWidget, bool)>, SystemUpgradeError>
-    {
+    ) -> Result<
+        Vec<(
+            crate::installable_widgets::InstallableWidget,
+            Option<String>,
+        )>,
+        SystemUpgradeError,
+    > {
         let packages = self
             .package_backend
             .list_catalogue_packages(firmware)
@@ -1038,7 +1053,7 @@ impl<T: FirmwareIndex, U: BmcManager> SystemUpgradeService<T, U> {
             .filter_map(|catalogue| {
                 crate::installable_widgets::from_packages(vec![catalogue.package])
                     .pop()
-                    .map(|widget| (widget, catalogue.installed))
+                    .map(|widget| (widget, catalogue.installed_version))
             })
             .collect())
     }

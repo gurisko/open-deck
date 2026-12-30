@@ -104,8 +104,8 @@ pub use types::{
     InstallableWidgetEntry, LED_REQUEST_ID_ALL, LedEffect, LedRequestId, LedRequestStatus,
     LedScope, Localization, MAX_PACKAGE_FILE_BYTES, NextAlarm, PackageFile,
     ParseWidgetInstanceKeyError, ParseWidgetUidError, RgbColor, SecretsShapeError, SettingUpdate,
-    Settings, ViewportShape, WidgetInitialConfig, WidgetInstallStatus, WidgetInstanceKey,
-    WidgetUid,
+    Settings, StoreScreenshot, ViewportShape, WidgetInitialConfig, WidgetInstallStatus,
+    WidgetInstanceKey, WidgetUid,
 };
 pub use wayland_client;
 

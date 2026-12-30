@@ -198,6 +198,7 @@ fn weather() -> InstallableWidget {
         icon: None,
         previews: Vec::new(),
         supported_viewports: Vec::new(),
+        store: crate::installable_widgets::StoreListing::default(),
     }
 }
 
@@ -758,10 +759,10 @@ fn an_uploaded_widget_is_listed_as_installed() {
         vec![InstallableWidgetEntry {
             package: "widget-uploaded".to_owned(),
             name: "Uploaded".to_owned(),
-            description: String::new(),
-            category: String::new(),
             version: "0.3.1".to_owned(),
             installed: true,
+            installed_version: "0.3.1".to_owned(),
+            ..InstallableWidgetEntry::default()
         }]
     );
 }
@@ -862,4 +863,64 @@ async fn a_package_file_of_a_new_uid_is_asked_about() {
     let (answer, ()) = tokio::join!(asking, answering);
 
     assert!(answer.is_ok() && prompted.load(Ordering::Relaxed));
+}
+
+#[test]
+fn a_catalogue_entry_carries_its_store_listing() {
+    let listed = InstallableWidget {
+        store: crate::installable_widgets::StoreListing {
+            screenshots: vec![crate::installable_widgets::StoreScreenshot {
+                full: "https://example.test/full.png".to_owned(),
+                card: "https://example.test/card.png".to_owned(),
+            }],
+            source: Some("https://example.test/source".to_owned()),
+            changes: Some("Faster".to_owned()),
+            featured: Some(1),
+            category: Some("sport".to_owned()),
+            size_bytes: Some(42),
+        },
+        ..weather()
+    };
+
+    assert_eq!(
+        entry(listed, Some("1.1.0".to_owned())),
+        InstallableWidgetEntry {
+            package: "widget-weather".to_owned(),
+            name: "Weather".to_owned(),
+            version: "1.2.0".to_owned(),
+            installed: true,
+            screenshots: vec![StoreScreenshot {
+                full: "https://example.test/full.png".to_owned(),
+                card: "https://example.test/card.png".to_owned(),
+            }],
+            source: "https://example.test/source".to_owned(),
+            changes: "Faster".to_owned(),
+            featured: Some(1),
+            installed_version: "1.1.0".to_owned(),
+            size_bytes: Some(42),
+            store_category: "sport".to_owned(),
+            update_available: true,
+            ..InstallableWidgetEntry::default()
+        }
+    );
+}
+
+#[test]
+fn an_installed_widget_newer_than_the_catalogue_has_no_update() {
+    assert!(!entry(weather(), Some("1.3.0".to_owned())).update_available);
+}
+
+#[test]
+fn a_widget_at_the_catalogue_version_has_no_update() {
+    assert!(!entry(weather(), Some("1.2.0".to_owned())).update_available);
+}
+
+#[test]
+fn a_catalogue_entry_not_installed_has_no_installed_version() {
+    let entry = entry(weather(), None);
+
+    assert_eq!(
+        (entry.installed, entry.installed_version.as_str()),
+        (false, "")
+    );
 }
