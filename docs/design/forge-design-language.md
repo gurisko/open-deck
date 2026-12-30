@@ -924,6 +924,26 @@ locale's first day of the week and passes the names; the chips know nothing abou
 Not used on its own: the rounded body that tiles, nav tiles, round buttons, category items, list rows and day chips are
 drawn on, with the ripple clipped to its corners and the hold ring around its icon.
 
+### Shelf
+
+A titled row of cards a finger swipes sideways, as the store's Discover screen shows widgets. The title in `title` type
+sits on a 32 px line, a screen margin in, with the page in view at its right end, localised by the caller ("1 / 3",
+`body_small` in `on_surface_variant`); a shelf that shows all its cards has no page number. The cards stand 8 px under
+it, 16 px apart, the first a screen margin in. The shelf runs the whole width of its viewport, so the card after the
+last whole one is cut off at the edge, which shows there is more; there is no fade.
+
+- **Swipe:** the cards follow the finger one to one and never pass either end. On the lift they settle onto the nearest
+  card's start, ease-out cubic over 350 ms, aiming where the finger's speed would carry them in 200 ms, so a flick moves
+  on a card though it covers little ground. The far end is a stop too, where the last card ends a screen margin from the
+  edge.
+- **Page:** the page of the first whole card, as many cards to a page as show whole, and the last page once the shelf
+  reaches its end.
+- **Card:** a store card is the widget's picture, 320 × 120 with 20 px corners, its name in `title` type and a line
+  under it in `caption` type, in `on_surface_variant` or, for a state such as "Installed", in the light accent. Pressed,
+  the ripple spreads over the picture, clipped to its corners.
+- One touch area lies over the cards. A move past 8 px decides the axis, so a shelf inside an upright list takes only
+  the sideways drags; a lift within 8 px taps the card under it.
+
 ### Remote image
 
 A picture the caller fetched, such as a widget's screenshot, decoded by the device (the SDK's `Picture::decode` reads

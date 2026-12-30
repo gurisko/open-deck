@@ -233,6 +233,22 @@ Alarms = "skeleton"
 "Pressed for (ms)" = 0
 
 [[shot]]
+name = "shelf"
+scene = "bmc_gallery::shelf::Shelf"
+frames = 4
+
+[shot.knobs]
+"Scrolled (cards)" = 0
+
+[[shot]]
+name = "shelf-scrolled"
+scene = "bmc_gallery::shelf::Shelf"
+frames = 4
+
+[shot.knobs]
+"Scrolled (cards)" = 1.5
+
+[[shot]]
 name = "remote-image"
 scene = "bmc_gallery::remote_image::Remote Image"
 frames = 4
