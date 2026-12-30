@@ -970,6 +970,13 @@ PNG, JPEG and WebP) and drawn at the size the caller gives, with rounded corners
 row's thumbnail. Until it arrives, or when it fails, a static placeholder of the same shape in
 `surface_container_highest` holds its place. Pressed, the ripple stays inside its corners.
 
+### Keyboard
+
+The on-screen keyboard text is typed on: the Wi-Fi password and the store's search. It takes the whole viewport, with a
+title, the field, and Cancel and OK over the keys of the device's layout, a long press bringing up a key's alternates
+and Backspace and the arrows repeating while held. Its look is still the older Carbon one, not yet Forge Material; the
+host measures its text and registers its icons.
+
 ## The library
 
 Forge Material on the device is the crate [`bmc-forge-ui`](../../bmc-render/forge-ui/), in `bmc-render/forge-ui/`. It
