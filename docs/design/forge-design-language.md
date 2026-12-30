@@ -924,6 +924,13 @@ locale's first day of the week and passes the names; the chips know nothing abou
 Not used on its own: the rounded body that tiles, nav tiles, round buttons, category items, list rows and day chips are
 drawn on, with the ripple clipped to its corners and the hold ring around its icon.
 
+### Remote image
+
+A picture the caller fetched, such as a widget's screenshot, decoded by the device (the SDK's `Picture::decode` reads
+PNG, JPEG and WebP) and drawn at the size the caller gives, with rounded corners: 20 px on a shelf card, 6 px as a list
+row's thumbnail. Until it arrives, or when it fails, a static placeholder of the same shape in
+`surface_container_highest` holds its place. Pressed, the ripple stays inside its corners.
+
 ## The library
 
 Forge Material on the device is the crate [`bmc-forge-ui`](../../bmc-render/forge-ui/), in `bmc-render/forge-ui/`. It

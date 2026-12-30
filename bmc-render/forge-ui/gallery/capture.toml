@@ -231,3 +231,11 @@ frames = 4
 [shot.knobs]
 Alarms = "skeleton"
 "Pressed for (ms)" = 0
+
+[[shot]]
+name = "remote-image"
+scene = "bmc_gallery::remote_image::Remote Image"
+frames = 4
+
+[shot.knobs]
+"Pressed for (ms)" = 300

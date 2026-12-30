@@ -5,10 +5,11 @@ edition = "2024"
 license = "GPL-3.0-or-later"
 description = "Forge Material: the Forge design language's components, drawn from bmc-ui primitives."
 
-# The icons are compiled in by `include_svg!`, the keyboard's layout XML read by build.rs
-# and its key sounds by `include_lfs!`; the nix source filter keeps only rust/toml/lock otherwise.
+# The icons are compiled in by `include_svg!`, the keyboard's layout XML read by build.rs,
+# its key sounds by `include_lfs!` and the scenes' widget pictures by `include_bitmap!`;
+# the nix source filter keeps only rust/toml/lock otherwise.
 [package.metadata.nix]
-include = ["assets/**"]
+include = ["assets/**", "../../assets/mock-widget-previews/*"]
 
 [features]
 # The keyboard's key sounds as OGG bytes, for a host that plays them;
