@@ -249,6 +249,15 @@ frames = 4
 "Scrolled (cards)" = 1.5
 
 [[shot]]
+name = "scroll-area"
+scene = "bmc_gallery::scroll_area::Scroll Area"
+frames = 4
+
+[shot.knobs]
+"Scrolled (px)" = 120
+Indicator = true
+
+[[shot]]
 name = "remote-image"
 scene = "bmc_gallery::remote_image::Remote Image"
 frames = 4

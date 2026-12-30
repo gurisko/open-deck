@@ -944,6 +944,15 @@ last whole one is cut off at the edge, which shows there is more; there is no fa
 - One touch area lies over the cards. A move past 8 px decides the axis, so a shelf inside an upright list takes only
   the sideways drags; a lift within 8 px taps the card under it.
 
+### Scroll area
+
+An upright area whose content is taller than it: a stack of shelves, a list of updates. The content follows the finger
+one to one between its ends and coasts on after the lift as a shelf does, coming to rest wherever it stops. While it is
+held or coasting, a 4 px indicator in `outline_variant` stands 4 px from the trailing edge, as long as the share of the
+content in view, at least 32 px. A widget cannot measure its layout, so the caller adds up the content's height from the
+components' fixed heights and leaves out what is out of view. The host clips nothing but a canvas, so what lies above
+the area is laid after it on an opaque background, for the content to pass under.
+
 ### Remote image
 
 A picture the caller fetched, such as a widget's screenshot, decoded by the device (the SDK's `Picture::decode` reads
