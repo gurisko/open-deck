@@ -1,0 +1,45 @@
+# App Store publishing: check the store list and build it locally without publishing.
+
+import '../common.justfile'
+
+set working-directory := '..'
+
+root := parent_directory(source_directory())
+dry_run := root / ".tmp/app-store-dry-run"
+
+# Validate the store list and its screenshots
+check STORE="app-store/store.toml":
+    cargo run --quiet --profile fast -p bmc-store-publish -- check --store {{ STORE }}
+
+# Build the store into .tmp/app-store-dry-run/ with throwaway keys and file:// URLs, then sign it; publishes nothing
+dry-run STORE="app-store/store.toml" *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    rm -rf "{{ dry_run }}/out" "{{ dry_run }}/work/cache"
+    mkdir -p "{{ dry_run }}/keys"
+    [ -s "{{ dry_run }}/keys/index" ] || nix key generate-secret --key-name dry-run-index-1 > "{{ dry_run }}/keys/index"
+    [ -s "{{ dry_run }}/keys/cache" ] || nix key generate-secret --key-name dry-run-cache-1 > "{{ dry_run }}/keys/cache"
+    tag="app-store-$(date -u +%Y.%m.%d).1"
+    commit="$(git rev-parse HEAD)"
+    publish() { cargo run --quiet --profile fast -p bmc-store-publish -- "$@"; }
+    publish build \
+        --store "{{ STORE }}" \
+        --work "{{ dry_run }}/work" \
+        --out "{{ dry_run }}/out" \
+        --tag "$tag" \
+        --release-base "file://{{ dry_run }}/out" \
+        --cache-public-key "$(nix key convert-secret-to-public < "{{ dry_run }}/keys/cache")" \
+        --commit "$commit" \
+        {{ ARGS }}
+    chmod -R u+w "{{ dry_run }}/work/unpacked" 2>/dev/null || true
+    rm -rf "{{ dry_run }}/work/unpacked" "{{ dry_run }}/work/screenshots"
+    publish sign \
+        --store "{{ STORE }}" \
+        --work "{{ dry_run }}/work" \
+        --tag "$tag" \
+        --release-base "file://{{ dry_run }}/out" \
+        --commit "$commit" \
+        --snapshot "{{ dry_run }}/out/$tag" \
+        --pointer "{{ dry_run }}/out/app-store" \
+        --index-secret-key "{{ dry_run }}/keys/index" \
+        --cache-secret-key "{{ dry_run }}/keys/cache"

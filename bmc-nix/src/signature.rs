@@ -18,14 +18,15 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-//! Nix-style Ed25519 signatures for init tarballs.
+//! Nix-style Ed25519 signatures for init tarballs and package indexes.
 //!
 //! Keys and signatures use the nix `name:base64` line format: the
 //! factory entry's `known_public_key` is the trust anchor, the feed
 //! entry carries the signature, and the publisher signs with a secret
 //! key in the `nix key generate-secret` layout (base64 of seed ‖
 //! public key). Ed25519 signs a short domain-separated fingerprint of
-//! the tarball's SHA-256 digest, never the tarball bytes.
+//! the file's SHA-256 digest, never the file bytes; each kind of file
+//! has its own domain, so a signature over one never verifies as the other.
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
@@ -34,6 +35,9 @@ const ED25519_PUBLIC_KEY_LEN: usize = 32;
 const ED25519_SIGNATURE_LEN: usize = 64;
 /// `nix key generate-secret` layout: 32-byte seed ‖ 32-byte public key.
 const ED25519_SECRET_KEY_LEN: usize = 64;
+
+const INIT_TARBALL_DOMAIN: &str = "bmc-init-tarball-1";
+const PACKAGE_INDEX_DOMAIN: &str = "bmc-package-index-1";
 
 /// Failure to parse a key or signature line, or a failed verification.
 #[derive(Debug, thiserror::Error)]
@@ -61,6 +65,24 @@ pub enum SignatureError {
 ///
 /// Returns [`SignatureError`] when the secret key line is malformed.
 pub fn sign(secret_key: &str, digest: &[u8; 32]) -> Result<String, SignatureError> {
+    sign_in_domain(INIT_TARBALL_DOMAIN, secret_key, digest)
+}
+
+/// Sign the fingerprint of a package index's SHA-256 `digest`, as
+/// [`sign`] does for an init tarball.
+///
+/// # Errors
+///
+/// Returns [`SignatureError`] when the secret key line is malformed.
+pub fn sign_package_index(secret_key: &str, digest: &[u8; 32]) -> Result<String, SignatureError> {
+    sign_in_domain(PACKAGE_INDEX_DOMAIN, secret_key, digest)
+}
+
+fn sign_in_domain(
+    domain: &str,
+    secret_key: &str,
+    digest: &[u8; 32],
+) -> Result<String, SignatureError> {
     let (name, bytes) = decode_line(secret_key, ED25519_SECRET_KEY_LEN)
         .map_err(SignatureError::MalformedSecretKey)?;
     let (seed, public_key) = bytes.split_at(ED25519_PUBLIC_KEY_LEN);
@@ -70,7 +92,7 @@ pub fn sign(secret_key: &str, digest: &[u8; 32]) -> Result<String, SignatureErro
                 "seed and public key halves do not form a consistent Ed25519 key pair".to_owned(),
             )
         })?;
-    let signature = key_pair.sign(fingerprint(digest).as_bytes());
+    let signature = key_pair.sign(fingerprint(domain, digest).as_bytes());
     Ok(format!("{name}:{}", BASE64.encode(signature.as_ref())))
 }
 
@@ -88,6 +110,30 @@ pub fn verify(
     digest: &[u8; 32],
     signature: &str,
 ) -> Result<(), SignatureError> {
+    verify_in_domain(INIT_TARBALL_DOMAIN, trusted_public_key, digest, signature)
+}
+
+/// Verify a package index signature made by [`sign_package_index`],
+/// under the same rules as [`verify`].
+///
+/// # Errors
+///
+/// Returns [`SignatureError`] when either line is malformed, the key
+/// names differ, or the Ed25519 verification fails.
+pub fn verify_package_index(
+    trusted_public_key: &str,
+    digest: &[u8; 32],
+    signature: &str,
+) -> Result<(), SignatureError> {
+    verify_in_domain(PACKAGE_INDEX_DOMAIN, trusted_public_key, digest, signature)
+}
+
+fn verify_in_domain(
+    domain: &str,
+    trusted_public_key: &str,
+    digest: &[u8; 32],
+    signature: &str,
+) -> Result<(), SignatureError> {
     let (trusted_name, key_bytes) = decode_line(trusted_public_key, ED25519_PUBLIC_KEY_LEN)
         .map_err(SignatureError::MalformedPublicKey)?;
     let (signature_name, signature_bytes) = decode_line(signature, ED25519_SIGNATURE_LEN)
@@ -99,7 +145,7 @@ pub fn verify(
         });
     }
     ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, &key_bytes)
-        .verify(fingerprint(digest).as_bytes(), &signature_bytes)
+        .verify(fingerprint(domain, digest).as_bytes(), &signature_bytes)
         .map_err(|_| SignatureError::VerificationFailed {
             key_name: trusted_name.to_owned(),
         })
@@ -117,6 +163,20 @@ pub fn validate_public_key(line: &str) -> Result<(), SignatureError> {
     decode_line(line, ED25519_PUBLIC_KEY_LEN)
         .map(|_| ())
         .map_err(SignatureError::MalformedPublicKey)
+}
+
+/// The `name:base64(public key)` line of a `name:base64(seed ‖ public
+/// key)` secret key, for a publisher that holds only the secret.
+///
+/// # Errors
+///
+/// Returns [`SignatureError::MalformedSecretKey`] when the line is not
+/// a well-formed secret key.
+pub fn public_key_from_secret(secret_key: &str) -> Result<String, SignatureError> {
+    let (name, bytes) = decode_line(secret_key, ED25519_SECRET_KEY_LEN)
+        .map_err(SignatureError::MalformedSecretKey)?;
+    let (_, public_key) = bytes.split_at(ED25519_PUBLIC_KEY_LEN);
+    Ok(format!("{name}:{}", BASE64.encode(public_key)))
 }
 
 /// Split a nix-format `name:base64` line and decode its payload,
@@ -138,13 +198,14 @@ fn decode_line(line: &str, expected_len: usize) -> Result<(&str, Vec<u8>), Strin
 }
 
 /// The domain-separated ASCII string Ed25519 actually signs:
-/// `bmc-init-tarball-1;sha256:<64 lowercase hex chars>`. The prefix
+/// `<domain>;sha256:<64 lowercase hex chars>`, the domain being
+/// `bmc-init-tarball-1` or `bmc-package-index-1`. The prefix
 /// separates these signatures from anything else the key might sign;
 /// its `-1` suffix versions the format.
-fn fingerprint(digest: &[u8; 32]) -> String {
+fn fingerprint(domain: &str, digest: &[u8; 32]) -> String {
     use std::fmt::Write as _;
 
-    let mut line = String::from("bmc-init-tarball-1;sha256:");
+    let mut line = format!("{domain};sha256:");
     for byte in digest {
         write!(line, "{byte:02x}").expect("BUG: writing to a String cannot fail");
     }
@@ -302,12 +363,45 @@ mod tests {
     }
 
     #[test]
+    fn package_index_sign_verify_round_trip() {
+        let (secret, public) = test_keypair("app-store-index-1");
+        let signature = sign_package_index(&secret, &[3; 32]).expect("BUG: valid secret key");
+        verify_package_index(&public, &[3; 32], &signature)
+            .expect("BUG: a package index signature must verify as one");
+    }
+
+    #[test]
+    fn init_tarball_signature_does_not_verify_as_package_index() {
+        let (secret, public) = test_keypair("k");
+        let signature = sign(&secret, &[3; 32]).expect("BUG: valid secret key");
+        let err = verify_package_index(&public, &[3; 32], &signature)
+            .expect_err("BUG: a signature over another domain must not verify");
+        assert!(matches!(err, SignatureError::VerificationFailed { .. }));
+    }
+
+    #[test]
+    fn public_key_from_secret_is_the_key_that_verifies() {
+        let (secret, public) = test_keypair("k");
+        assert_eq!(
+            public_key_from_secret(&secret).expect("BUG: valid secret key"),
+            public
+        );
+    }
+
+    #[test]
+    fn public_key_from_secret_rejects_malformed_secret_keys() {
+        let err = public_key_from_secret("k:!!!not-base64!!!")
+            .expect_err("BUG: a malformed secret key must be rejected");
+        assert!(matches!(err, SignatureError::MalformedSecretKey(_)));
+    }
+
+    #[test]
     fn fingerprint_is_domain_separated_and_versioned() {
         let mut digest = [0_u8; 32];
         digest[0] = 0xab;
         digest[31] = 0x01;
         assert_eq!(
-            fingerprint(&digest),
+            fingerprint(INIT_TARBALL_DOMAIN, &digest),
             "bmc-init-tarball-1;sha256:\
              ab00000000000000000000000000000000000000000000000000000000000001"
         );

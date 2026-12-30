@@ -1,0 +1,32 @@
+# The App Store's widgets. Curating means a PR that edits this file.
+#
+# package     the Nix package name the Deck installs (widget-<name>)
+# repository  a repository the publisher has a builder for (app-store/publish)
+# rev         a full commit hash, so a moved tag cannot change what gets built
+# directory   the widget's folder in the repository, for its source link
+# category    the store shelf it sits on
+# featured    optional; lower comes first on the Featured shelf
+# changes     what the build at this rev changed, shown under Updates
+# screenshots 1280×480 PNGs under screenshots/<package>/; the first is the card
+#
+# Name, description and version come from the built widget's own manifest.
+
+[[widget]]
+package = "widget-formula-1"
+repository = "https://github.com/BraiinsForge/bmc-main"
+rev = "db346af5f7428ce70f749c65de43a10502cea18b"
+directory = "widgets-wasm/formula-1"
+category = "sport"
+featured = 1
+changes = "First release in the store"
+screenshots = ["race.png", "next-race.png", "driver.png"]
+
+[[widget]]
+package = "widget-nameday"
+repository = "https://github.com/BraiinsForge/bmc-main"
+rev = "db346af5f7428ce70f749c65de43a10502cea18b"
+directory = "widgets-wasm/nameday"
+category = "calendar"
+featured = 2
+changes = "First release in the store"
+screenshots = ["names.png"]

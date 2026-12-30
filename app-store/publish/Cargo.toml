@@ -1,0 +1,35 @@
+[package]
+name = "bmc-store-publish"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Builds the App Store's widgets from pinned source and writes its signed index and flat binary cache"
+
+[[bin]]
+name = "bmc-store-publish"
+path = "src/main.rs"
+
+# A test parses the checked-in store list.
+[package.metadata.nix]
+include = ["../store.toml"]
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+bmc-nix.workspace = true
+bmc-upgrade.workspace = true
+clap.workspace = true
+hex.workspace = true
+image = { workspace = true, default-features = false, features = ["png"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+ring.workspace = true
+tempfile.workspace = true

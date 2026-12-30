@@ -10,6 +10,7 @@ exclude = [
     "widgets-wasm-examples",
 ]
 members = [
+    "app-store/publish",
     "bmc",
     "bmc-audio",
     "bmc-button",
