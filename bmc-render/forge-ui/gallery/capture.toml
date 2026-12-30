@@ -258,6 +258,15 @@ frames = 4
 Indicator = true
 
 [[shot]]
+name = "progress-ring"
+scene = "bmc_gallery::progress_ring::Progress Ring"
+frames = 4
+
+[shot.knobs]
+Done = 0.4
+"Turned for (ms)" = 300
+
+[[shot]]
 name = "remote-image"
 scene = "bmc_gallery::remote_image::Remote Image"
 frames = 4

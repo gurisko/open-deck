@@ -731,7 +731,9 @@ Selection is a state too, but not a motion: a selected category sits on the sele
 - **What a finger scrolls follows it one to one** and never passes an end. On a lift it coasts for as far as the
   finger's speed would carry it in 200 ms: a shelf settles onto a card, ease-out cubic over 350 ms, and a scroll area
   stops where the coast ends. A finger resting 100 ms before the lift throws nothing.
-- **Nothing moves on its own.** There is no idle animation, no shimmer on a loading row, no springy settle.
+- **Nothing moves on its own.** There is no idle animation, no shimmer on a loading row, no springy settle. The one
+  exception is the [progress ring](#progress-ring) while an action with no share to show runs: something must say the
+  device is still at work.
 
 ### In code
 
@@ -746,7 +748,7 @@ and opacity; the ring's share; the shake's offset) and only draws it.
 ### Not decided yet
 
 - **A loading indicator.** Alternatives are drawn and stored, but none is picked until a screen needs one; a late list
-  shows its skeleton rows meanwhile.
+  shows its skeleton rows meanwhile. The progress ring stands in for a button's action until one is.
 - **The time wheel's feel on the Deck:** how far it coasts, how fast it settles, and whether its arrows are visible
   enough at rest.
 - **The slider while dragged:** today the state layer covers the whole track, a choice made while building the library
@@ -952,6 +954,14 @@ held or coasting, a 4 px indicator in `outline_variant` stands 4 px from the tra
 content in view, at least 32 px. A widget cannot measure its layout, so the caller adds up the content's height from the
 components' fixed heights and leaves out what is out of view. The host clips nothing but a canvas, so what lies above
 the area is laid after it on an opaque background, for the content to pass under.
+
+### Progress ring
+
+What a button turns into while its action runs, such as Install while a widget installs. A tonal body of the button's
+height and width, a pill, or a 48 px circle where only the host knows the button's width, with a 26 px ring at its
+middle: a 4 px track in `surface_container` and the accent's fill over it, round-capped. With a share to show, the fill
+runs clockwise from the top; with none, as during an install, a quarter of the ring turns once every 1.2 s, drawn from
+the spin the caller samples. A tap does nothing.
 
 ### Remote image
 
