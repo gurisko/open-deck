@@ -1,0 +1,233 @@
+# Builds every widget in app-store/store.toml from its pinned source,
+# publishes the binary cache and screenshots as a snapshot release,
+# then replaces the signed index on the rolling `app-store` release.
+#
+# The `plan` job picks the snapshot tag.
+# The `build` job runs upstream code (each widget's flake) with a read-only
+# token and no secrets, and hands its unsigned output on as an artifact.
+# The `publish` job runs no upstream code: it signs that output and writes
+# the releases. Its keys live in the protected `app-store` environment,
+# limited to master, each one line from `nix key generate-secret --key-name <name>`:
+#   APP_STORE_INDEX_SECRET_KEY  signs the index;
+#                               its public key is the Deck's `known_public_key` for the store.
+#   APP_STORE_CACHE_SECRET_KEY  signs every narinfo;
+#                               its public key lands in the index's `cache_key`.
+# The repository variable APP_STORE_CACHE_PUBLIC_KEY holds that public key,
+# so the build can write the index before anything is signed.
+#
+# Every store release is a pre-release created with make_latest false,
+# so "latest" stays with a firmware release.
+name: App Store
+
+on:
+  push:
+    branches: [master]
+    paths: ["app-store/**"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: app-store
+  cancel-in-progress: false
+
+env:
+  WORK: .tmp/app-store
+  CORE_FEED: https://downloads.braiinsforge.com/feeds/braiins-deck/nix-package-feed.v1.json
+  KEEP_SNAPSHOTS: "5"
+
+jobs:
+  # Apart from the build, so no upstream code chooses the release publish writes to.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Build the publisher
+        run: |
+          nix develop --command cargo install --locked --path app-store/publish --root "$RUNNER_TEMP/publisher"
+          echo "$RUNNER_TEMP/publisher/bin" >> "$GITHUB_PATH"
+
+      - name: Pick the snapshot tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags.txt"
+          echo "tag=$(bmc-store-publish next-tag --date "$(date -u +%Y.%m.%d)" --existing "$RUNNER_TEMP/tags.txt")" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Make room for the widget builds
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Build the publisher
+        run: |
+          nix develop --command cargo install --locked --path app-store/publish --root "$RUNNER_TEMP/publisher"
+          echo "$RUNNER_TEMP/publisher/bin" >> "$GITHUB_PATH"
+
+      - name: Check the store list against the core server's indexes
+        run: |
+          mkdir -p "$WORK/feed" "$WORK/core"
+          curl -fsSL "$CORE_FEED" -o "$WORK/feed/feed.json"
+          jq -r '.entries[].index_url // empty' "$WORK/feed/feed.json" | sort -u | while read -r url; do
+            curl -fsSL "$url" -o "$WORK/core/$(printf '%s' "$url" | sha256sum | cut -c1-16).json"
+          done
+          bmc-store-publish check --store app-store/store.toml $(printf -- '--core-index %s ' "$WORK"/core/*.json)
+
+      - name: Build the snapshot and the index, unsigned
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          APP_STORE_CACHE_PUBLIC_KEY: ${{ vars.APP_STORE_CACHE_PUBLIC_KEY }}
+        run: |
+          test -n "$APP_STORE_CACHE_PUBLIC_KEY" || { echo "the APP_STORE_CACHE_PUBLIC_KEY variable is not set" >&2; exit 1; }
+          bmc-store-publish build \
+            --store app-store/store.toml \
+            --work "$WORK/work" \
+            --out "$WORK/out" \
+            --tag "$TAG" \
+            --release-base "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download" \
+            --cache-public-key "$APP_STORE_CACHE_PUBLIC_KEY" \
+            --commit "$GITHUB_SHA"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-store-unsigned
+          path: ${{ env.WORK }}/out
+          # WORK sits under the hidden .tmp/, which upload-artifact skips by default.
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [plan, build]
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: app-store
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # Built again from this checkout: a binary out of the build job
+      # shared its runner with upstream code.
+      - name: Build the publisher
+        run: |
+          nix develop --command cargo install --locked --path app-store/publish --root "$RUNNER_TEMP/publisher"
+          echo "$RUNNER_TEMP/publisher/bin" >> "$GITHUB_PATH"
+
+      - name: Check the snapshot tag
+        run: bmc-store-publish check-tag --tag "$TAG"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app-store-unsigned
+          path: ${{ env.WORK }}/out
+
+      - name: Sign the narinfos and the index
+        env:
+          APP_STORE_INDEX_SECRET_KEY: ${{ secrets.APP_STORE_INDEX_SECRET_KEY }}
+          APP_STORE_CACHE_SECRET_KEY: ${{ secrets.APP_STORE_CACHE_SECRET_KEY }}
+        run: |
+          test -n "$APP_STORE_INDEX_SECRET_KEY" || { echo "APP_STORE_INDEX_SECRET_KEY is not set" >&2; exit 1; }
+          test -n "$APP_STORE_CACHE_SECRET_KEY" || { echo "APP_STORE_CACHE_SECRET_KEY is not set" >&2; exit 1; }
+          keys="$RUNNER_TEMP/keys"
+          trap 'rm -rf "$keys"' EXIT
+          (umask 077 && mkdir -p "$keys" \
+            && printf '%s\n' "$APP_STORE_INDEX_SECRET_KEY" > "$keys/index" \
+            && printf '%s\n' "$APP_STORE_CACHE_SECRET_KEY" > "$keys/cache")
+          bmc-store-publish sign \
+            --store app-store/store.toml \
+            --work "$RUNNER_TEMP/verify" \
+            --tag "$TAG" \
+            --release-base "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download" \
+            --commit "$GITHUB_SHA" \
+            --snapshot "$WORK/out/$TAG" \
+            --pointer "$WORK/out/app-store" \
+            --index-secret-key "$keys/index" \
+            --cache-secret-key "$keys/cache"
+
+      - name: Publish the snapshot release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A re-run reuses the release its first attempt created, and nothing else.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json tagName,name,isPrerelease,targetCommitish > "$RUNNER_TEMP/release.json"; then
+            bmc-store-publish check-tag --tag "$TAG" --release "$RUNNER_TEMP/release.json" --commit "$GITHUB_SHA"
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "App Store snapshot $TAG" \
+              --notes "Binary cache and screenshots for the App Store index built from $GITHUB_SHA." \
+              --prerelease --latest=false
+          fi
+          gh release upload "$TAG" "$WORK/out/$TAG"/* --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Point the store at the new snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view app-store --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create app-store \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "App Store" \
+              --notes "The App Store's signed package index. Its assets are replaced on every publish." \
+              --prerelease --latest=false
+          fi
+          # The signature goes first: a Deck reading in between sees a new
+          # signature on the old index, fails to verify and retries.
+          gh release upload app-store "$WORK/out/app-store/nix-package-index.v1.json.sig" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload app-store "$WORK/out/app-store/nix-package-index.v1.json" --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Delete old snapshots
+        # An explicit bash runs with pipefail, so a failing prune fails the step.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags-after.txt"
+          bmc-store-publish prune --existing "$RUNNER_TEMP/tags-after.txt" --current "$TAG" --keep "$KEEP_SNAPSHOTS" \
+            | while read -r old; do
+                gh release delete "$old" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+              done
