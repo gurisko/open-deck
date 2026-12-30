@@ -1,5 +1,5 @@
 //! Lets a widget browse the signed catalogue and, once the user allows it,
-//! install from it or uninstall a widget.
+//! install from it, uninstall a widget or update installed ones.
 
 use bmc_upgrade::firmware::FirmwareIndex;
 use bmc_upgrade::packages::{InstalledWidget, WidgetInstallError};
@@ -19,7 +19,9 @@ use crate::BmcManager;
 use crate::compositor::{InstallOrigin, InstanceId, WidgetChange, WidgetReply};
 use crate::installable_widgets::{InstallableCategory, InstallableWidget};
 use crate::scene_controller::{SceneController, SceneError};
-use crate::system_upgrade::{CatalogueChangeError, SystemUpgradeError, SystemUpgradeService};
+use crate::system_upgrade::{
+    CatalogueChangeError, SystemUpgradeError, SystemUpgradeService, WidgetUpdate, WidgetUpdateCheck,
+};
 
 pub(crate) trait WidgetStore: Send + Sync {
     /// Answers with one `WidgetReply::InstallableWidgets`,
@@ -34,6 +36,10 @@ pub(crate) trait WidgetStore: Send + Sync {
 
     /// Answers like [`WidgetStore::install`].
     fn uninstall(&self, instance_id: InstanceId, request_id: u32, package: String);
+
+    /// Updates the user's widgets `packages` names, every one when empty.
+    /// Answers like [`WidgetStore::install`].
+    fn update(&self, instance_id: InstanceId, request_id: u32, packages: Vec<String>);
 }
 
 pub(crate) struct UpgradeWidgetStore<T: FirmwareIndex, U: BmcManager> {
@@ -226,6 +232,145 @@ impl<T: FirmwareIndex, U: BmcManager> WidgetStore for UpgradeWidgetStore<T, U> {
             uninstall(&profile, &confirm, report, &instance_id, package).await;
         });
     }
+
+    fn update(&self, instance_id: InstanceId, request_id: u32, packages: Vec<String>) {
+        let Some(running) = start_change(&self.running, &self.reply_tx, &instance_id, request_id)
+        else {
+            return;
+        };
+        let profile = Profile {
+            service: self.service.clone(),
+            scenes: self.scenes.clone(),
+        };
+        let confirm = Arc::clone(&self.confirm);
+        let reply_tx = self.reply_tx.clone();
+        tokio::spawn(async move {
+            let _running = running;
+            info!(widget = %instance_id, ?packages, "widget asked to update packages");
+            let report = reporter(&reply_tx, &instance_id, request_id);
+            update(&profile, &confirm, report, &instance_id, packages).await;
+        });
+    }
+}
+
+/// What a widget update finds to do.
+enum UpdateCheck<U> {
+    /// `updated` names the packages whose version changes.
+    Available { updated: Vec<String>, update: U },
+    /// Nothing to update; `needs_system_update` when an update waits for a newer core.
+    UpToDate { needs_system_update: bool },
+}
+
+/// What an update reads and changes.
+trait WidgetUpdater {
+    type Update: Send;
+    async fn requester(&self, instance_id: &InstanceId) -> Option<Requester>;
+    async fn check(
+        &self,
+        only: Vec<String>,
+    ) -> Result<UpdateCheck<Self::Update>, SystemUpgradeError>;
+    /// The name the prompt shows for the installed widget `package`.
+    fn widget_name(&self, package: &str) -> String;
+    async fn run(&self, update: Self::Update) -> Result<(), SystemUpgradeError>;
+}
+
+impl<T: FirmwareIndex, U: BmcManager> WidgetUpdater for Profile<T, U> {
+    type Update = WidgetUpdate;
+
+    async fn requester(&self, instance_id: &InstanceId) -> Option<Requester> {
+        self.scenes.requester(instance_id).await
+    }
+
+    async fn check(
+        &self,
+        only: Vec<String>,
+    ) -> Result<UpdateCheck<WidgetUpdate>, SystemUpgradeError> {
+        Ok(match self.service.check_widget_update(only).await? {
+            WidgetUpdateCheck::Available(update) => UpdateCheck::Available {
+                updated: update.updated.clone(),
+                update: *update,
+            },
+            WidgetUpdateCheck::UpToDate {
+                needs_system_update,
+            } => UpdateCheck::UpToDate {
+                needs_system_update,
+            },
+        })
+    }
+
+    fn widget_name(&self, package: &str) -> String {
+        self.scenes
+            .installed_widget(package)
+            .map_or_else(|| package.to_owned(), |(_, name)| name)
+    }
+
+    async fn run(&self, update: WidgetUpdate) -> Result<(), SystemUpgradeError> {
+        self.service.run_widget_update(update).await
+    }
+}
+
+/// Update the user's widgets `packages` names for the widget `instance_id`
+/// once the user allows it. Nothing to update asks the user nothing.
+async fn update<P: WidgetUpdater>(
+    updater: &P,
+    confirm: &Arc<InstallConfirm>,
+    report: impl Fn(WidgetInstallStatus),
+    instance_id: &InstanceId,
+    packages: Vec<String>,
+) {
+    let Some(requester) = updater.requester(instance_id).await else {
+        return report(WidgetInstallStatus::Unavailable);
+    };
+    if confirm.is_blocked(requester.uid) {
+        return report(WidgetInstallStatus::Blocked);
+    }
+    let (updated, prepared) = match updater.check(packages).await {
+        Ok(UpdateCheck::Available { updated, update }) => (updated, update),
+        Ok(UpdateCheck::UpToDate {
+            needs_system_update,
+        }) => {
+            info!(widget = %instance_id, needs_system_update, "nothing to update");
+            return report(if needs_system_update {
+                WidgetInstallStatus::NeedsFirmware
+            } else {
+                WidgetInstallStatus::Unavailable
+            });
+        }
+        Err(SystemUpgradeError::UpgradeInProgress) => return report(WidgetInstallStatus::Busy),
+        Err(error) => {
+            warn!(%error, widget = %instance_id, "checking for widget updates failed");
+            return report(WidgetInstallStatus::Unavailable);
+        }
+    };
+    let turn = match take_turn(confirm, Some(requester)) {
+        Ok(turn) => turn,
+        Err(refused) => return report(refused),
+    };
+    report(WidgetInstallStatus::Accepted);
+    let name = match updated.as_slice() {
+        [only] => updater.widget_name(only),
+        _ => String::new(),
+    };
+    if !turn
+        .ask(
+            name,
+            WidgetChange::Update {
+                widgets: updated.len(),
+            },
+        )
+        .await
+    {
+        return report(WidgetInstallStatus::Declined);
+    }
+    info!(widget = %instance_id, ?updated, "the user allowed the update");
+    report(match updater.run(prepared).await {
+        Ok(()) => WidgetInstallStatus::Succeeded,
+        Err(SystemUpgradeError::UpgradeInProgress) => WidgetInstallStatus::Busy,
+        Err(error) => {
+            warn!(%error, widget = %instance_id, "widget update failed");
+            WidgetInstallStatus::Failed
+        }
+    });
 }
 
 /// What an uninstall reads and changes.
@@ -428,7 +573,7 @@ fn uninstall_status(removed: Result<(), CatalogueChangeError>) -> WidgetInstallS
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Errand {
     List,
-    /// An install, from the catalogue or a package file, or an uninstall.
+    /// An install, from the catalogue or a package file, an uninstall or an update.
     Change,
 }
 

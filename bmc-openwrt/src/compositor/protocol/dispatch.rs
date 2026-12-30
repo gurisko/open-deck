@@ -422,6 +422,32 @@ where
                     },
                 );
             }
+            deck_widget_surface_v2::Request::UpdateWidgets {
+                request_id,
+                packages,
+            } => {
+                tracing::info!(
+                    "Widget {} update_widgets: req={request_id} packages={packages:?}",
+                    instance_id
+                );
+                match update_list(&packages) {
+                    Some(packages) => queue_package_request(
+                        state.deck_widget_state(),
+                        instance_id,
+                        request_id,
+                        bmc_widget_protocol::ActionPayload::UpdateWidgets {
+                            request_id,
+                            packages,
+                        },
+                    ),
+                    None => answer_package_request(
+                        state.deck_widget_state(),
+                        &instance_id,
+                        request_id,
+                        bmc_widget_protocol::WidgetInstallStatus::Unavailable,
+                    ),
+                }
+            }
             other => {
                 // `deck_widget_surface_v2::Request` is `#[non_exhaustive]`,
                 // so the compiler cannot guarantee exhaustiveness. Any
@@ -445,6 +471,20 @@ where
     }
 }
 
+/// The package names an `update_widgets` request holds, one per line;
+/// an empty list for all, `None` when its lines name nothing.
+fn update_list(packages: &str) -> Option<Vec<String>> {
+    if packages.is_empty() {
+        return Some(Vec::new());
+    }
+    let named: Vec<String> = packages
+        .split('\n')
+        .filter(|package| !package.is_empty())
+        .map(str::to_owned)
+        .collect();
+    (!named.is_empty()).then_some(named)
+}
+
 /// Queue `action`, unless `request_id` names the widget's package file install:
 /// the action's last status would end that install early.
 fn queue_package_request(
@@ -453,16 +493,40 @@ fn queue_package_request(
     request_id: u32,
     action: bmc_widget_protocol::ActionPayload,
 ) {
-    if protocol_state.is_file_install(&instance_id, request_id) {
-        tracing::warn!("refused {instance_id} reusing its package file's request id");
-        protocol_state.emit_widget_install_status(
-            &instance_id,
-            request_id,
-            bmc_widget_protocol::WidgetInstallStatus::Busy,
-        );
+    if refuses_reused_request_id(protocol_state, &instance_id, request_id) {
         return;
     }
     protocol_state.add_action(instance_id, action);
+}
+
+/// Answer `request_id` with `status` at once, under the same id guard as a queued request.
+fn answer_package_request(
+    protocol_state: &mut DeckWidgetProtocolState,
+    instance_id: &InstanceId,
+    request_id: u32,
+    status: bmc_widget_protocol::WidgetInstallStatus,
+) {
+    if refuses_reused_request_id(protocol_state, instance_id, request_id) {
+        return;
+    }
+    protocol_state.emit_widget_install_status(instance_id, request_id, status);
+}
+
+fn refuses_reused_request_id(
+    protocol_state: &DeckWidgetProtocolState,
+    instance_id: &InstanceId,
+    request_id: u32,
+) -> bool {
+    let reused = protocol_state.is_file_install(instance_id, request_id);
+    if reused {
+        tracing::warn!("refused {instance_id} reusing its package file's request id");
+        protocol_state.emit_widget_install_status(
+            instance_id,
+            request_id,
+            bmc_widget_protocol::WidgetInstallStatus::Busy,
+        );
+    }
+    reused
 }
 
 pub fn create_global<D>(display: &DisplayHandle)
@@ -511,6 +575,27 @@ mod tests {
             state.drain_actions(),
             vec![("widget-1".to_owned(), uninstall)]
         );
+    }
+
+    #[test]
+    fn an_update_list_holds_one_package_per_line() {
+        assert_eq!(
+            update_list("widget-weather\nwidget-formula-1"),
+            Some(vec![
+                "widget-weather".to_owned(),
+                "widget-formula-1".to_owned()
+            ])
+        );
+    }
+
+    #[test]
+    fn an_empty_update_list_names_no_package() {
+        assert_eq!(update_list(""), Some(Vec::new()), "it updates every widget");
+    }
+
+    #[test]
+    fn an_update_list_of_blank_lines_names_nothing_to_update() {
+        assert_eq!(update_list("\n"), None, "it must not update every widget");
     }
 
     #[test]

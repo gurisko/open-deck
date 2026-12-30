@@ -809,6 +809,15 @@ impl DeckWidgetSurfaceClient {
                 }
                 surface.uninstall_widget(*request_id, wayland_string(package)?);
             }
+            ActionPayload::UpdateWidgets {
+                request_id,
+                packages,
+            } => {
+                if surface.version() < deck_widget_surface_v2::REQ_UPDATE_WIDGETS_SINCE {
+                    return Ok(());
+                }
+                surface.update_widgets(*request_id, wayland_string(&packages.join("\n"))?);
+            }
         }
         self.conn.flush().context("Wayland flush after action")?;
         Ok(())
@@ -933,8 +942,9 @@ impl Dispatch<wl_registry::WlRegistry, ()> for DeckWidgetSurfaceState {
                 }
                 "deck_widget_manager_v3" => {
                     // Version 3 adds the `files` event, version 4 `follow_language`
-                    // in `date_format` and `number_format`, and the widget store.
-                    let version = version.min(4);
+                    // in `date_format` and `number_format`, and the widget store,
+                    // version 5 `update_widgets`.
+                    let version = version.min(5);
                     let widget_manager =
                         registry.bind::<DeckWidgetManagerV3, _, _>(name, version, qh, ());
                     tracing::debug!("Bound deck_widget_manager_v3 v{version}");

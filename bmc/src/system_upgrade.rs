@@ -38,8 +38,8 @@ use bmc_upgrade::firmware::{FirmwareDownloadError, FirmwareIndex, UpgradeDetail}
 use bmc_upgrade::offers::{UpgradeOffer, UpgradeOfferCache, UpgradePreparation, prepare};
 pub(crate) use bmc_upgrade::packages::InstalledWidgetPackage;
 use bmc_upgrade::packages::{
-    EstimateMode, InstalledWidget, PackageBackend, PackageGcRequest, PackageProbe,
-    PackageProbeError, UpgradeScope, WidgetInstallError,
+    BUILTIN_PACKAGES, EstimateMode, InstalledWidget, PackageBackend, PackageGcRequest,
+    PackageProbe, PackageProbeError, UpgradeScope, WidgetInstallError,
 };
 pub(crate) use bmc_upgrade::packages::{PackagesPreview, SystemPackageChange};
 use bmc_upgrade::upgrader::{
@@ -136,6 +136,23 @@ fn store_unpacked_size_bytes(upgrade: &AvailableSystemUpgrade) -> Option<u64> {
     upgrade
         .package_preview()
         .and_then(|preview| preview.unpacked_size_bytes)
+}
+
+/// What a widget-scope update a widget asked for would do.
+#[derive(Debug)]
+pub(crate) enum WidgetUpdateCheck {
+    Available(Box<WidgetUpdate>),
+    /// Nothing to update; `needs_system_update` when an update waits for a newer core.
+    UpToDate {
+        needs_system_update: bool,
+    },
+}
+
+#[derive(Debug)]
+pub(crate) struct WidgetUpdate {
+    /// The packages whose version changes.
+    pub(crate) updated: Vec<String>,
+    upgrade: AvailableSystemUpgrade,
 }
 
 #[derive(Debug)]
@@ -598,6 +615,15 @@ async fn automatic_gc_preflight(
     store_space_preflight(gate, package_backend, unpacked_size_bytes)
 }
 
+/// A change to a newer version; a rebuild at the same version is no update.
+fn is_version_increase(change: &SystemPackageChange) -> bool {
+    let parse = |version: Option<&str>| version.and_then(bmc_nix::index::parse_package_version);
+    matches!(
+        (parse(change.version_from.as_deref()), parse(change.version_to.as_deref())),
+        (Some(from), Some(to)) if to > from
+    )
+}
+
 /// Fail only on a certain "will not fit". Either side missing — the probe
 /// estimate timed out, or free space cannot be measured — leaves nothing
 /// to compare, and the realization itself fails loudly when space runs out.
@@ -984,6 +1010,85 @@ impl<T: FirmwareIndex, U: BmcManager> SystemUpgradeService<T, U> {
             }
         })
         .await
+    }
+
+    /// What updating the user's widgets `only` names would change, every one when empty.
+    /// The offer stays out of the offer cache, so it never takes the place of one the web app holds.
+    pub(crate) async fn check_widget_update(
+        &self,
+        only: Vec<String>,
+    ) -> Result<WidgetUpdateCheck, SystemUpgradeError> {
+        let _gate = self
+            .run_gate
+            .try_lock()
+            .map_err(|_| SystemUpgradeError::UpgradeInProgress)?;
+        let prepared = self
+            .prepare_upgrade(Vec::new(), UpgradeScope::Widgets { only })
+            .await?;
+        let updated: Vec<String> = prepared
+            .packages
+            .as_ref()
+            .map(|preview| {
+                preview
+                    .changes
+                    .iter()
+                    .filter(|change| {
+                        is_version_increase(change)
+                            && !BUILTIN_PACKAGES.contains(&change.name.as_str())
+                    })
+                    .map(|change| change.name.clone())
+                    .collect()
+            })
+            .unwrap_or_default();
+        match prepared.upgrade {
+            Some(AvailableSystemUpgrade::Packages {
+                mut packages,
+                install,
+            }) if !updated.is_empty() => {
+                // The run replans against the profile as it is then;
+                // naming the packages keeps a widget installed meanwhile out of what the user allowed.
+                packages.scope = UpgradeScope::Widgets {
+                    only: updated.clone(),
+                };
+                Ok(WidgetUpdateCheck::Available(Box::new(WidgetUpdate {
+                    updated,
+                    upgrade: AvailableSystemUpgrade::Packages { packages, install },
+                })))
+            }
+            Some(_) | None => Ok(WidgetUpdateCheck::UpToDate {
+                needs_system_update: prepared
+                    .packages
+                    .is_some_and(|preview| !preview.widgets_need_system_update.is_empty()),
+            }),
+        }
+    }
+
+    /// Runs an update [`Self::check_widget_update`] prepared, to its end.
+    pub(crate) async fn run_widget_update(
+        &self,
+        update: WidgetUpdate,
+    ) -> Result<(), SystemUpgradeError> {
+        let gate = Arc::clone(&self.run_gate)
+            .try_lock_owned()
+            .map_err(|_| SystemUpgradeError::UpgradeInProgress)?;
+        // The run changes the profile every cached offer was planned against.
+        self.system_upgrades.lock().await.invalidate();
+        let mut run = match store_space_preflight(
+            gate,
+            &self.package_backend,
+            store_unpacked_size_bytes(&update.upgrade),
+        ) {
+            Ok(gate) => self.dispatch_claimed_upgrade(gate, None, update.upgrade),
+            Err(refused) => refused,
+        };
+        while let Some(state) = run.next().await {
+            match state {
+                UpgradeRunState::Phase(_) | UpgradeRunState::Progress { .. } => {}
+                UpgradeRunState::Finished => return Ok(()),
+                UpgradeRunState::Failed(error) => return Err(error),
+            }
+        }
+        Err(SystemUpgradeError::UpgradeFailed)
     }
 
     pub(crate) async fn list_installable_widgets(
@@ -3003,6 +3108,7 @@ mod tests {
         mod scope;
         mod widget_install;
         mod widget_uninstall;
+        mod widget_update;
 
         const UNREACHABLE: &str = "BUG: a gated auto-upgrade must not reach the service's stubs";
 

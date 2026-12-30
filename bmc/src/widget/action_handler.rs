@@ -462,6 +462,10 @@ fn dispatch_widget_action(
             request_id,
             package,
         } => store.uninstall(action.instance_id, request_id, package),
+        ActionPayload::UpdateWidgets {
+            request_id,
+            packages,
+        } => store.update(action.instance_id, request_id, packages),
     }
 }
 

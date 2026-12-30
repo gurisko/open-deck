@@ -1382,7 +1382,8 @@ fn unsent_reply(req: &StoreRequest) -> Option<StoreReply> {
         }),
         StoreRequest::ListInstallable
         | StoreRequest::Install { .. }
-        | StoreRequest::Uninstall { .. } => None,
+        | StoreRequest::Uninstall { .. }
+        | StoreRequest::Update { .. } => None,
     }
 }
 
@@ -1409,6 +1410,13 @@ fn store_request_to_action(req: StoreRequest) -> ActionPayload {
         } => ActionPayload::UninstallWidget {
             request_id,
             package,
+        },
+        StoreRequest::Update {
+            request_id,
+            packages,
+        } => ActionPayload::UpdateWidgets {
+            request_id,
+            packages,
         },
     }
 }

@@ -1,7 +1,8 @@
 //! Browse the device's signed widget catalogue and install its widgets,
-//! install a widget package file the widget fetched, or uninstall an installed widget.
+//! install a widget package file the widget fetched, uninstall an installed widget,
+//! or update installed widgets.
 //!
-//! The device asks its user before each install or uninstall, and one prompt shows at a time.
+//! The device asks its user before each install, uninstall or update, and one prompt shows at a time.
 //!
 //! A widget asks only in answer to its user: each tap on one of its elements allows one request,
 //! made in the frame that reads the tap's click, or from the callback of a fetch started there.
@@ -35,6 +36,15 @@
 //! - [`WidgetInstallStatus::Busy`] may also come after the user allowed it,
 //!   when an upgrade, an install or a scene edit holds the device meanwhile.
 //!   It leaves everything as it was, so asking again is safe.
+//!
+//! An update may also end in:
+//!
+//! - [`WidgetInstallStatus::Unavailable`]: nothing it names has an update, and no prompt shows.
+//! - [`WidgetInstallStatus::NeedsFirmware`]: an update it names needs a newer core first, and no prompt shows.
+//! - [`WidgetInstallStatus::Failed`]: the user allowed it, but it could not be installed;
+//!   the widgets stay at the versions they had.
+//! - [`WidgetInstallStatus::Busy`] may also come after the user allowed it,
+//!   when another upgrade or install took the device meanwhile. Asking again is safe.
 //!
 //! Every request answers later, as system snapshot fields.
 //! Read [`installable`] and [`latest_install`] in `on_system_update`,
@@ -71,7 +81,7 @@ pub struct InstallableWidget {
     /// The store shelf; empty when no store lists the widget,
     /// which then shelves under [`Self::category`].
     pub store_category: String,
-    /// The catalogue offers a newer version than the installed one.
+    /// The catalogue offers a newer version than the installed one, which [`update`] takes.
     pub update_available: bool,
 }
 
@@ -131,13 +141,44 @@ pub fn uninstall(package: &str) -> Option<u32> {
     (request_id != 0).then_some(request_id)
 }
 
+/// Update the installed widgets `packages` names, as [`installable`] names them,
+/// to the versions the catalogue offers, in answer to a tap;
+/// an empty list updates every widget the user installed.
+/// The user is asked once for the whole list, and widgets the device ships are left as they are.
+/// When nothing named has an update, the request ends [`WidgetInstallStatus::Unavailable`]
+/// without a prompt, or [`WidgetInstallStatus::NeedsFirmware`] when an update waits for a newer core.
+/// Returns the id [`latest_install`] reports under,
+/// `None` when the host has no store or no tap to answer,
+/// or a name is empty or holds a line break.
+#[cfg(target_arch = "wasm32")]
+#[must_use]
+pub fn update(packages: &[&str]) -> Option<u32> {
+    let list = update_list(packages)?;
+    let len = u32::try_from(list.len()).ok()?;
+    let request_id = unsafe { wasm::host_store_update(list.as_ptr(), len) };
+    (request_id != 0).then_some(request_id)
+}
+
+/// `packages` one per line, as the host reads them;
+/// `None` for a name a line cannot hold, which an empty one would read as "all".
+#[cfg(any(target_arch = "wasm32", test))]
+fn update_list(packages: &[&str]) -> Option<String> {
+    if packages
+        .iter()
+        .any(|package| package.is_empty() || package.contains('\n'))
+    {
+        return None;
+    }
+    Some(packages.join("\n"))
+}
+
 /// The catalogue from the latest answer, `None` until one arrives.
 #[must_use]
 pub fn installable() -> Option<Vec<InstallableWidget>> {
     Some(parse(crate::system::current().installable_widgets()?))
 }
 
-/// The latest status of the latest install or uninstall.
+/// The latest status of the latest install, uninstall or update.
 #[must_use]
 pub fn latest_install() -> Option<WidgetInstallView> {
     crate::system::current().widget_install()
@@ -203,6 +244,7 @@ mod wasm {
         pub(super) fn host_store_install(package_ptr: *const u8, package_len: u32) -> u32;
         pub(super) fn host_store_install_fetched(fetch_request_id: u32) -> u32;
         pub(super) fn host_store_uninstall(package_ptr: *const u8, package_len: u32) -> u32;
+        pub(super) fn host_store_update(list_ptr: *const u8, list_len: u32) -> u32;
     }
 }
 
@@ -269,6 +311,33 @@ mod tests {
     fn an_absent_rank_and_size_read_as_none() {
         let widgets = parse(r#"[{"package":"weather","featured":null,"size_bytes":-1}]"#);
         assert_eq!((widgets[0].featured, widgets[0].size_bytes), (None, None));
+    }
+
+    #[test]
+    fn an_update_list_puts_one_package_per_line() {
+        assert_eq!(
+            update_list(&["widget-weather", "widget-f1"]).as_deref(),
+            Some("widget-weather\nwidget-f1")
+        );
+    }
+
+    #[test]
+    fn an_update_of_nothing_named_asks_for_every_widget() {
+        assert_eq!(update_list(&[]).as_deref(), Some(""));
+    }
+
+    #[test]
+    fn an_update_naming_an_empty_package_is_refused() {
+        assert_eq!(
+            update_list(&[""]),
+            None,
+            "an empty list on the wire means every widget"
+        );
+    }
+
+    #[test]
+    fn an_update_naming_a_line_break_is_refused() {
+        assert_eq!(update_list(&["widget-weather\nwidget-f1"]), None);
     }
 
     #[test]
