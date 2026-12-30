@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <protocol name="deck_widget_confirm_v1">
-  <interface name="deck_widget_confirm_v1" version="1">
+  <interface name="deck_widget_confirm_v1" version="2">
     <description summary="Deck widget change confirmation interface">
       Compositor-relayed IPC for the overlay that asks the person at the device
       to confirm a change to the installed widgets that a widget requested,
@@ -60,7 +60,7 @@
       <description summary="the prompt no longer stands">
         Sent when the prompt ends without an answer from this overlay:
         it timed out, or another overlay answered it. The overlay unmaps.
-        It ends an uninstall_requested prompt as well.
+        It ends an uninstall_requested or update_requested prompt as well.
       </description>
       <arg name="request_id" type="uint" summary="id from install_requested or uninstall_requested"/>
     </event>
@@ -78,6 +78,25 @@
       <arg name="request_id" type="uint" summary="id the answer carries"/>
       <arg name="name" type="string" summary="display name of the widget to remove"/>
       <arg name="scenes" type="uint" summary="how many scenes the widget is on; they lose it"/>
+      <arg name="requester" type="string" summary="display name of the widget that asks"/>
+      <arg name="timeout_ms" type="uint" summary="milliseconds before the prompt counts as declined"/>
+      <arg name="span_ms" type="uint" summary="the prompt's whole deadline in milliseconds, which timeout_ms counts down from"/>
+      <arg name="offer_block" type="uint" summary="1 to offer decline_and_block, 0 not to"/>
+    </event>
+
+    <event name="update_requested" since="2">
+      <description summary="a widget asks to update installed widgets">
+        The overlay maps a full-screen prompt asking to update `count`
+        installed widgets, naming the widget when `count` is 1,
+        and is answered and withdrawn as install_requested is;
+        on accept, each moves to the version the catalogue offers.
+        A newly bound overlay receives the standing prompt at once,
+        with timeout_ms counting only the time the prompt has left
+        and span_ms still its whole deadline.
+      </description>
+      <arg name="request_id" type="uint" summary="id the answer carries"/>
+      <arg name="name" type="string" summary="display name of the widget to update when count is 1, else empty"/>
+      <arg name="count" type="uint" summary="how many widgets the update changes, at least 1"/>
       <arg name="requester" type="string" summary="display name of the widget that asks"/>
       <arg name="timeout_ms" type="uint" summary="milliseconds before the prompt counts as declined"/>
       <arg name="span_ms" type="uint" summary="the prompt's whole deadline in milliseconds, which timeout_ms counts down from"/>

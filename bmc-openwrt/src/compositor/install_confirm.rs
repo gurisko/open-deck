@@ -32,9 +32,14 @@ struct StandingPrompt {
 impl InstallConfirmState {
     /// Show the prompt, asked at `now`, on every overlay.
     /// With no overlay to show it, the prompt is declined at once: nobody can allow it.
+    /// An overlay bound below the version that carries the prompt's event cannot show it either.
     pub fn ask(&mut self, prompt: InstallPrompt, now: Instant) {
         self.resources.retain(Resource::is_alive);
-        if self.resources.is_empty() {
+        if !self
+            .resources
+            .iter()
+            .any(|resource| shows(resource, &prompt.change))
+        {
             tracing::warn!(
                 prompt.request_id,
                 "no install confirmation overlay; declining the prompt"
@@ -108,7 +113,20 @@ impl InstallConfirmState {
     }
 }
 
+/// Whether `resource` is bound at a version that carries `change`'s event.
+fn shows(resource: &DeckWidgetConfirmV1, change: &WidgetChange) -> bool {
+    match change {
+        WidgetChange::Install { .. } | WidgetChange::Uninstall { .. } => true,
+        WidgetChange::Update { .. } => {
+            resource.version() >= deck_widget_confirm_v1::EVT_UPDATE_REQUESTED_SINCE
+        }
+    }
+}
+
 fn send_prompt(resource: &DeckWidgetConfirmV1, prompt: &InstallPrompt, timeout: Duration) {
+    if !shows(resource, &prompt.change) {
+        return;
+    }
     let name = wire_text(prompt.name.as_str());
     let requester = wire_text(prompt.requester.as_str());
     let offer_block = u32::from(prompt.offer_block);
@@ -129,6 +147,15 @@ fn send_prompt(resource: &DeckWidgetConfirmV1, prompt: &InstallPrompt, timeout: 
             prompt.request_id,
             name,
             u32::try_from(*scenes).unwrap_or(u32::MAX),
+            requester,
+            millis(timeout),
+            millis(prompt.timeout),
+            offer_block,
+        ),
+        WidgetChange::Update { widgets } => resource.update_requested(
+            prompt.request_id,
+            name,
+            u32::try_from(*widgets).unwrap_or(u32::MAX),
             requester,
             millis(timeout),
             millis(prompt.timeout),
@@ -268,7 +295,7 @@ mod wire_test {
     };
     use smithay::reexports::wayland_server::Display;
     use wayland_client::protocol::{wl_callback, wl_registry};
-    use wayland_client::{Connection, Dispatch, EventQueue, QueueHandle};
+    use wayland_client::{Connection, Dispatch, EventQueue, Proxy as _, QueueHandle};
 
     use crate::compositor::state::{ClientState, CompositorState};
 
@@ -292,11 +319,33 @@ mod wire_test {
         span_ms: u32,
     }
 
-    #[derive(Default)]
+    /// The `update_requested` arguments these tests check.
+    #[derive(Debug, PartialEq, Eq)]
+    struct UpdateRequested {
+        request_id: u32,
+        name: String,
+        count: u32,
+    }
+
     struct TestClient {
+        /// The highest version the overlay binds at.
+        understands: u32,
         confirm: Option<client_api::DeckWidgetConfirmV1>,
         requested: Vec<Requested>,
         uninstalls: Vec<UninstallRequested>,
+        updates: Vec<UpdateRequested>,
+    }
+
+    impl Default for TestClient {
+        fn default() -> Self {
+            Self {
+                understands: client_api::DeckWidgetConfirmV1::interface().version,
+                confirm: None,
+                requested: Vec::new(),
+                uninstalls: Vec::new(),
+                updates: Vec::new(),
+            }
+        }
     }
 
     impl Dispatch<wl_registry::WlRegistry, ()> for TestClient {
@@ -317,7 +366,7 @@ mod wire_test {
             {
                 state.confirm = Some(registry.bind::<client_api::DeckWidgetConfirmV1, _, _>(
                     name,
-                    version.min(1),
+                    version.min(state.understands),
                     qh,
                     (),
                 ));
@@ -375,6 +424,16 @@ mod wire_test {
                     timeout_ms,
                     span_ms,
                 }),
+                client_api::Event::UpdateRequested {
+                    request_id,
+                    name,
+                    count,
+                    ..
+                } => state.updates.push(UpdateRequested {
+                    request_id,
+                    name,
+                    count,
+                }),
                 client_api::Event::InstallWithdrawn { .. } => {}
                 other => panic!("BUG: unexpected event {other:?}"),
             }
@@ -423,6 +482,14 @@ mod wire_test {
     }
 
     fn bind(display: &mut Display<CompositorState>, compositor: &mut CompositorState) -> Bound {
+        bind_at(display, compositor, TestClient::default().understands)
+    }
+
+    fn bind_at(
+        display: &mut Display<CompositorState>,
+        compositor: &mut CompositorState,
+        understands: u32,
+    ) -> Bound {
         let (server_stream, client_stream) =
             UnixStream::pair().expect("BUG: unix socket pair should be creatable");
         display
@@ -436,7 +503,10 @@ mod wire_test {
         let mut bound = Bound {
             conn,
             queue,
-            client: TestClient::default(),
+            client: TestClient {
+                understands,
+                ..TestClient::default()
+            },
         };
         pump(display, compositor, &mut bound);
         assert!(
@@ -486,6 +556,60 @@ mod wire_test {
             change: WidgetChange::Uninstall { scenes: 2 },
             ..weather()
         }
+    }
+
+    fn update_widgets(widgets: usize) -> InstallPrompt {
+        InstallPrompt {
+            name: String::new(),
+            change: WidgetChange::Update { widgets },
+            ..weather()
+        }
+    }
+
+    #[test]
+    fn an_update_prompt_is_sent_as_update_requested() {
+        let (mut display, mut compositor) = compositor();
+        let mut overlay = bind(&mut display, &mut compositor);
+
+        compositor
+            .install_confirm
+            .ask(update_widgets(3), Instant::now());
+        overlay.round(&mut display, &mut compositor);
+
+        assert_eq!(
+            overlay.client.updates,
+            vec![UpdateRequested {
+                request_id: 7,
+                name: String::new(),
+                count: 3,
+            }]
+        );
+    }
+
+    #[test]
+    fn an_overlay_that_predates_updates_declines_an_update_prompt() {
+        let (mut display, mut compositor) = compositor();
+        let mut overlay = bind_at(&mut display, &mut compositor, 1);
+
+        compositor
+            .install_confirm
+            .ask(update_widgets(1), Instant::now());
+        overlay.round(&mut display, &mut compositor);
+
+        assert_eq!(
+            (
+                overlay.client.updates.len(),
+                compositor.install_confirm.drain_answers()
+            ),
+            (
+                0,
+                vec![InstallConfirmAnswer {
+                    request_id: 7,
+                    answer: InstallAnswer::Decline,
+                }]
+            ),
+            "nobody could allow a prompt no overlay shows"
+        );
     }
 
     #[test]

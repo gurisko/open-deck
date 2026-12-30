@@ -1425,7 +1425,7 @@ impl State {
             }
             "deck_widget_confirm_v1" if self.wants_install_confirm => {
                 let confirm =
-                    registry.bind::<DeckWidgetConfirmV1, _, _>(name, version.min(1), qh, ());
+                    registry.bind::<DeckWidgetConfirmV1, _, _>(name, version.min(2), qh, ());
                 self.install_confirm = Some(confirm);
             }
             // Not opt-in like the protocols around it: every overlay renders copy.
@@ -1736,6 +1736,25 @@ fn install_confirm_event(event: deck_widget_confirm_v1::Event) -> Option<Install
             name,
             kind: ConfirmKind::Uninstall {
                 scenes: usize::try_from(scenes).unwrap_or(usize::MAX),
+            },
+            requester,
+            timeout: Duration::from_millis(u64::from(timeout_ms)),
+            span: Duration::from_millis(u64::from(span_ms)),
+            offer_block: offer_block != 0,
+        })),
+        deck_widget_confirm_v1::Event::UpdateRequested {
+            request_id,
+            name,
+            count,
+            requester,
+            timeout_ms,
+            span_ms,
+            offer_block,
+        } => Some(InstallConfirmEvent::Requested(InstallRequested {
+            request_id,
+            name,
+            kind: ConfirmKind::Update {
+                widgets: usize::try_from(count).unwrap_or(usize::MAX),
             },
             requester,
             timeout: Duration::from_millis(u64::from(timeout_ms)),
@@ -3235,6 +3254,32 @@ mod tests {
                 timeout: Duration::from_millis(4_500),
                 span: Duration::from_secs(10),
                 offer_block: false,
+            }))
+        );
+    }
+
+    #[test]
+    fn an_update_request_decodes_with_its_widget_count() {
+        let event = install_confirm_event(deck_widget_confirm_v1::Event::UpdateRequested {
+            request_id: 7,
+            name: String::new(),
+            count: 3,
+            requester: "App Store".to_owned(),
+            timeout_ms: 4_500,
+            span_ms: 10_000,
+            offer_block: 1,
+        });
+
+        assert_eq!(
+            event,
+            Some(InstallConfirmEvent::Requested(InstallRequested {
+                request_id: 7,
+                name: String::new(),
+                kind: ConfirmKind::Update { widgets: 3 },
+                requester: "App Store".to_owned(),
+                timeout: Duration::from_millis(4_500),
+                span: Duration::from_secs(10),
+                offer_block: true,
             }))
         );
     }
