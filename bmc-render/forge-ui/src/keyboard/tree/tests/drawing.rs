@@ -115,7 +115,7 @@ fn a_blink_leaves_the_static_layer_as_it_was() {
     let mut state = state();
     apply(&mut state, KeyboardInput::default());
     let shown = keyboard().build(&state, None);
-    for _ in 0..frames(crate::CURSOR_BLINK_MS) {
+    for _ in 0..frames(crate::keyboard::CURSOR_BLINK_MS) {
         apply(&mut state, KeyboardInput::default());
     }
     assert!(

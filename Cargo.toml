@@ -29,7 +29,6 @@ members = [
     "bmc-platform",
     "bmc-render",
     "bmc-render/forge-ui",
-    "bmc-render/keyboard",
     "bmc-render/macros",
     "bmc-render/ui",
     "bmc-scheduler",

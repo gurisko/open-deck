@@ -20,7 +20,7 @@
 
 //! Modal on-screen keyboard, built as a node tree the host renders — see [`KeyboardTree`].
 //!
-//! See `README.md` next to this crate for its use, theming and the layout pipeline.
+//! See `README.md` beside this module for its use, theming and the layout pipeline.
 
 pub mod icons;
 pub mod layout;
@@ -41,7 +41,7 @@ use std::time::Instant;
 
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::tree::{FieldDrag, FieldView, KeyRepeat, LongPressState, ReleaseFade, Thumb};
+use crate::keyboard::tree::{FieldDrag, FieldView, KeyRepeat, LongPressState, ReleaseFade, Thumb};
 
 /// How long the blinking cursor stays shown, and then hidden.
 const CURSOR_BLINK_MS: u32 = 600;
@@ -70,7 +70,7 @@ pub(crate) enum EnterBehavior {
 pub(crate) enum Kind {
     Text,
     #[cfg_attr(
-        not(test),
+        not(all(test, not(target_arch = "wasm32"))),
         expect(dead_code, reason = "held back until the field draws its lines")
     )]
     MultilineText,
@@ -405,7 +405,7 @@ impl KeyboardState {
     /// Only the crate's tests can make one: the field draws its text as one line
     /// scrolled sideways, so a newline never starts a new line. Offering the kind
     /// takes a field that wraps, scrolls down and moves the cursor between lines.
-    #[cfg(test)]
+    #[cfg(all(test, not(target_arch = "wasm32")))]
     #[must_use]
     pub(crate) fn for_multiline_text(initial_text: &str, title: &str, placeholder: &str) -> Self {
         Self::new(Kind::MultilineText, initial_text, title, placeholder)

@@ -20,13 +20,13 @@
 
 use std::cell::RefCell;
 
-use bmc_gallery::prelude::*;
-use bmc_render_keyboard::layout::{ALL_LAYOUTS, KeyboardLayout, PhoneDigit};
-use bmc_render_keyboard::sound::SilentSink;
-use bmc_render_keyboard::{
+use bmc_forge_ui::keyboard::layout::{ALL_LAYOUTS, KeyboardLayout, PhoneDigit};
+use bmc_forge_ui::keyboard::sound::SilentSink;
+use bmc_forge_ui::keyboard::{
     KeyCode, KeySet, KeyboardIcons, KeyboardInput, KeyboardResult, KeyboardState, KeyboardTheme,
     KeyboardTree, MASK, letters_touch_key, multi_tap_touch_key, number_pad_touch_key,
 };
+use bmc_gallery::prelude::*;
 use bmc_system_overlay::{
     FrameKind, OverlayFrame, RendererWidths, TreeUi, keyboard_strokes, register_keyboard_icons,
 };
@@ -36,9 +36,10 @@ use gallery::matchers::{any, contains_substring, ends_with, not, starts_with};
 scene_meta! { title: "Components / Controls / Keyboard" }
 
 /// Llama skin — bundled 9-patch assets with a classic media player aesthetic.
-static LLAMA_SKIN: Skin = include_skin!("bmc-render/assets/skins/keyboard_llama/");
+static LLAMA_SKIN: Skin = include_skin!("bmc-render/forge-ui/assets/gallery/keyboard_llama/");
 /// Hyperfuse skin — GMK Hyperfuse-inspired colorway with per-key overrides.
-static HYPERFUSE_SKIN: Skin = include_skin!("bmc-render/assets/skins/keyboard_hyperfuse/");
+static HYPERFUSE_SKIN: Skin =
+    include_skin!("bmc-render/forge-ui/assets/gallery/keyboard_hyperfuse/");
 
 static LLAMA_THEME: std::sync::OnceLock<KeyboardTheme> = std::sync::OnceLock::new();
 static HYPERFUSE_THEME: std::sync::OnceLock<KeyboardTheme> = std::sync::OnceLock::new();
@@ -213,7 +214,7 @@ fn keyboard_frame(
                 strokes: &strokes,
             };
             let mut silent = SilentSink;
-            let audio: &mut dyn bmc_render_keyboard::AudioSink =
+            let audio: &mut dyn bmc_forge_ui::keyboard::AudioSink =
                 if sound { &mut scene.audio } else { &mut silent };
             if !matches!(
                 keyboard

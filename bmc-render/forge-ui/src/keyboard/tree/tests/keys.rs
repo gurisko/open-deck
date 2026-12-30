@@ -263,7 +263,7 @@ fn enter_confirms_a_line_of_text() {
 #[test]
 fn a_confirm_that_needs_text_does_nothing_on_an_empty_field() {
     let mut state = KeyboardState {
-        confirm_rule: crate::ConfirmRule::NeedsText,
+        confirm_rule: crate::keyboard::ConfirmRule::NeedsText,
         ..password()
     };
     let enter = id_of(|code| code == KeyCode::Enter);
@@ -286,7 +286,7 @@ fn a_confirm_that_needs_text_wears_the_plain_keys_colours_until_there_is_some() 
         key_fill(&keyboard().build(state, None), &enter).expect("BUG: the Enter key is drawn")
     };
     let mut state = KeyboardState {
-        confirm_rule: crate::ConfirmRule::NeedsText,
+        confirm_rule: crate::keyboard::ConfirmRule::NeedsText,
         ..password()
     };
     let blocked = enter_fill(&state);

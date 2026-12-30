@@ -8,11 +8,11 @@ description = "Framework for privileged wlr-layer-shell system overlays"
 
 [dependencies]
 anyhow.workspace = true
+bmc-forge-ui.workspace = true
 bmc-intl.workspace = true
 bmc-net-observe.workspace = true
 bmc-platform.workspace = true
 bmc-render.workspace = true
-bmc-render-keyboard = { path = "../../bmc-render/keyboard" }
 bmc-shared-utils = { workspace = true, features = ["language"] }
 bmc-widget = { workspace = true, features = ["gpu"] }
 deck-alarm-management-v1 = { workspace = true }

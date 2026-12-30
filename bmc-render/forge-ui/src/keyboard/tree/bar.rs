@@ -27,9 +27,9 @@ use super::{
     FRect, Geometry, KeyboardInput, KeyboardTree, LONG_PRESS_MS, LongPressState, POPUP_PAD_RATIO,
     PlacedKey, Scale, StrokeEnd, TAP_SLOP, key_id, phone_key_case, placed, text_style,
 };
-use crate::layout::{Key, KeyCode, LayerId};
-use crate::sound::AudioSink;
-use crate::{Case, KeyboardState};
+use crate::keyboard::layout::{Key, KeyCode, LayerId};
+use crate::keyboard::sound::AudioSink;
+use crate::keyboard::{Case, KeyboardState};
 
 impl KeyboardTree<'_> {
     /// The long-press bar of alternate characters, while it is up.
@@ -160,7 +160,7 @@ impl KeyboardTree<'_> {
             && end != StrokeEnd::Cancelled
         {
             state.insert_char(ch);
-            crate::sound::play(audio, crate::KeySound::Standard);
+            crate::keyboard::sound::play(audio, crate::keyboard::KeySound::Standard);
         }
         // A key slid onto starts its own wait at once:
         // no frame follows a held finger to start it later.
@@ -189,7 +189,7 @@ impl KeyboardTree<'_> {
             (LongPressState::Active { .. }, None) => {
                 if let Some(ch) = state.long_press.close_bar() {
                     state.insert_char(ch);
-                    crate::sound::play(audio, crate::KeySound::Standard);
+                    crate::keyboard::sound::play(audio, crate::keyboard::KeySound::Standard);
                 }
             }
             (
@@ -247,7 +247,7 @@ impl KeyboardTree<'_> {
             .cycle()
             .chars()
             .filter(|ch| ch.is_alphabetic())
-            .map(|ch| crate::cased(ch, case))
+            .map(|ch| crate::keyboard::cased(ch, case))
             .collect();
         let letter_keys = self
             .layout
@@ -276,7 +276,7 @@ impl KeyboardTree<'_> {
     #[must_use]
     pub(crate) fn long_press_due_in_ms(state: &KeyboardState) -> Option<u32> {
         match state.long_press {
-            LongPressState::Waiting { start_ms, .. } => Some(crate::remaining_ms(
+            LongPressState::Waiting { start_ms, .. } => Some(crate::keyboard::remaining_ms(
                 LONG_PRESS_MS,
                 start_ms,
                 state.monotonic_ms,

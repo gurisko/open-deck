@@ -22,14 +22,14 @@
 
 use std::time::Instant;
 
-use bmc_intl::{Intl, format_message};
-use bmc_render::renderer::Renderer;
-use bmc_render_keyboard::layout::QWERTY_US;
-use bmc_render_keyboard::sound::SilentSink;
-use bmc_render_keyboard::{
+use bmc_forge_ui::keyboard::layout::QWERTY_US;
+use bmc_forge_ui::keyboard::sound::SilentSink;
+use bmc_forge_ui::keyboard::{
     ConfirmRule, KeyboardIcons, KeyboardInput, KeyboardResult, KeyboardState, KeyboardTheme,
     KeyboardTree,
 };
+use bmc_intl::{Intl, format_message};
+use bmc_render::renderer::Renderer;
 use bmc_system_overlay::{
     FrameKind, OverlayFrame, RenderOutcome, RendererWidths, TreeUi, WifiNetworkId,
     keyboard_strokes, register_keyboard_icons,

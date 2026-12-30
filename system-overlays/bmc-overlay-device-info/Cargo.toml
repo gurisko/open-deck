@@ -42,7 +42,6 @@ bmc-forge-ui.workspace = true
 bmc-intl.workspace = true
 bmc-net-types.workspace = true
 bmc-render.workspace = true
-bmc-render-keyboard = { path = "../../bmc-render/keyboard" }
 bmc-system-overlay.workspace = true
 tracing.workspace = true
 unicode-script.workspace = true

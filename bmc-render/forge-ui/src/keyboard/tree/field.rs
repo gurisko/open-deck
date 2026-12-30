@@ -30,7 +30,7 @@ use super::{
     THUMB_ARC_STEPS, THUMB_KEY, THUMB_W, Thumb, ThumbDrag, kept_dynamic, placed, text_style,
     text_width,
 };
-use crate::KeyboardState;
+use crate::keyboard::KeyboardState;
 
 impl KeyboardTree<'_> {
     /// The typed text scrolled by [`super::FieldView::scroll`], with the cursor after the text before it.

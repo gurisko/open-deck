@@ -39,8 +39,8 @@ use bmc_ui::colors::{
 };
 use bmc_ui::{Color, NinePatch, Skin, SkinEntry};
 
-use crate::Shift;
-use crate::layout::KeyCode;
+use crate::keyboard::Shift;
+use crate::keyboard::layout::KeyCode;
 
 /// Accent color used for confirm button and popup selection highlight.
 const CONFIRM_COLOR: Color = Color::from_hex(0x0F_62_FE);
@@ -531,8 +531,8 @@ mod tests {
     use bmc_ui::Color;
 
     use super::{KeyStyle, KeyboardTheme, resolve_key_style};
-    use crate::Shift;
-    use crate::layout::KeyCode;
+    use crate::keyboard::Shift;
+    use crate::keyboard::layout::KeyCode;
 
     fn shift_key_bg(shift: Shift) -> Color {
         bg(resolve_key_style(&KeyboardTheme::CARBON_DARK, KeyCode::Shift, shift).0)

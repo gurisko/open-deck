@@ -25,7 +25,7 @@ use std::collections::HashMap;
 use std::io::Cursor;
 use std::sync::Arc;
 
-use bmc_render_keyboard::sound::{AudioSink, KeySound};
+use bmc_forge_ui::keyboard::sound::{AudioSink, KeySound};
 use rodio::source::Source;
 
 /// Pre-decoded PCM samples for instant playback.

@@ -36,6 +36,7 @@ pub mod dialog;
 pub mod header_bar;
 pub mod icon_button;
 pub mod icons;
+pub mod keyboard;
 mod layout;
 pub mod list;
 pub mod motion;

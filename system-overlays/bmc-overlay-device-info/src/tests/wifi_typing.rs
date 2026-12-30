@@ -35,8 +35,8 @@ fn keyboard_key(overlay: &DeviceInfoOverlay, key: &str) -> (f64, f64) {
     (f64::from(x), f64::from(y))
 }
 
-fn letter_key(code: bmc_render_keyboard::KeyCode) -> String {
-    bmc_render_keyboard::letters_touch_key(&bmc_render_keyboard::layout::QWERTY_US, |key| {
+fn letter_key(code: bmc_forge_ui::keyboard::KeyCode) -> String {
+    bmc_forge_ui::keyboard::letters_touch_key(&bmc_forge_ui::keyboard::layout::QWERTY_US, |key| {
         key == code
     })
     .unwrap_or_else(|| panic!("{code:?} is on the letters layer"))
@@ -99,7 +99,7 @@ fn an_idle_keyboard_asks_for_its_next_frame_by_the_cursors_blink() {
 
 #[test]
 fn connect_on_an_empty_password_keeps_the_keyboard_and_joins_nothing() {
-    use bmc_render_keyboard::KeyCode;
+    use bmc_forge_ui::keyboard::KeyCode;
     let mut overlay = typing_for_home_net();
     let connect = keyboard_key(&overlay, &letter_key(KeyCode::Enter));
     let _ = tap(&mut overlay, connect);
@@ -112,7 +112,7 @@ fn connect_on_an_empty_password_keeps_the_keyboard_and_joins_nothing() {
 
 #[test]
 fn typing_a_password_and_connecting_asks_to_join_with_it() {
-    use bmc_render_keyboard::KeyCode;
+    use bmc_forge_ui::keyboard::KeyCode;
     let mut overlay = typing_for_home_net();
     for letter in ['p', 'w'] {
         let key = keyboard_key(&overlay, &letter_key(KeyCode::Char(letter)));
@@ -133,7 +133,7 @@ fn typing_a_password_and_connecting_asks_to_join_with_it() {
 
 #[test]
 fn a_small_panel_types_a_password_on_the_phone_pad() {
-    use bmc_render_keyboard::{KeyCode, multi_tap_touch_key};
+    use bmc_forge_ui::keyboard::{KeyCode, multi_tap_touch_key};
     let phone_key = |code| {
         multi_tap_touch_key(|key| key == code)
             .unwrap_or_else(|| panic!("{code:?} is on the phone pad"))
@@ -142,7 +142,7 @@ fn a_small_panel_types_a_password_on_the_phone_pad() {
     let two = keyboard_key(
         &overlay,
         &phone_key(KeyCode::MultiTap(
-            bmc_render_keyboard::layout::PhoneDigit::Two,
+            bmc_forge_ui::keyboard::layout::PhoneDigit::Two,
         )),
     );
     for _ in 0..2 {
@@ -244,7 +244,7 @@ fn tap_manual(overlay: &mut DeviceInfoOverlay, target: ui::ManualKey) {
 
 /// Type `text` on the open keyboard and confirm it.
 pub(super) fn type_and_confirm(overlay: &mut DeviceInfoOverlay, text: &str) {
-    use bmc_render_keyboard::KeyCode;
+    use bmc_forge_ui::keyboard::KeyCode;
     let _ = overlay.render(
         &mut recorder_for(PANEL),
         PANEL,
@@ -412,7 +412,7 @@ fn the_name_keyboard_opens_on_the_name_already_typed() {
 
 #[test]
 fn the_keyboards_back_returns_to_the_form_unchanged() {
-    use bmc_render_keyboard::KeyCode;
+    use bmc_forge_ui::keyboard::KeyCode;
     let mut overlay = form_named("hid");
     tap_manual(&mut overlay, ui::ManualKey::Name);
     let _ = overlay.render(

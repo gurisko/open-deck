@@ -35,13 +35,13 @@ use bmc_ui::{
     TextAlign, TextOverflow, TextStyle,
 };
 
-use crate::icons;
-use crate::layout::{
+use crate::keyboard::icons;
+use crate::keyboard::layout::{
     Key, KeyCode, KeyboardLayout, LayerId, MULTI_TAP, MULTI_TAP_DIGITS, NUMBER_PAD,
 };
-use crate::sound::AudioSink;
-use crate::theme::{KeyStyle, resolve_key_style};
-use crate::{Case, EnterBehavior, KeyboardResult, KeyboardState, KeyboardTheme, Press};
+use crate::keyboard::sound::AudioSink;
+use crate::keyboard::theme::{KeyStyle, resolve_key_style};
+use crate::keyboard::{Case, EnterBehavior, KeyboardResult, KeyboardState, KeyboardTheme, Press};
 
 mod bar;
 mod field;
@@ -228,7 +228,7 @@ impl Thumb {
     /// A finger held on it touches it every frame,
     /// so the delay runs only once the finger is gone.
     fn hides_in_ms(self, now_ms: u32) -> u32 {
-        crate::remaining_ms(THUMB_HIDE_MS, self.touched_ms, now_ms)
+        crate::keyboard::remaining_ms(THUMB_HIDE_MS, self.touched_ms, now_ms)
     }
 }
 
@@ -1057,7 +1057,7 @@ impl KeyboardTree<'_> {
             Some(SHOW_KEY) if state.kind.masked() => {
                 state.show_button = state.show_button.toggled();
                 state.reveal = None;
-                crate::sound::play(audio, crate::KeySound::Standard);
+                crate::keyboard::sound::play(audio, crate::keyboard::KeySound::Standard);
                 redraw = true;
             }
             Some(_) | None => {}
@@ -1228,7 +1228,7 @@ fn multi_tap_caption(code: KeyCode, case: Case) -> Option<String> {
         .chars()
         .filter(|ch| !ch.is_ascii_digit() && !ch.is_whitespace())
         .take(4)
-        .map(|ch| crate::cased(ch, case))
+        .map(|ch| crate::keyboard::cased(ch, case))
         .collect();
     (!caption.is_empty()).then_some(caption)
 }
@@ -1411,5 +1411,5 @@ fn text_style(size: f32, color: Color, align: TextAlign) -> TextStyle {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests;

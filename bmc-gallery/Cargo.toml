@@ -99,7 +99,7 @@ harness = false
 # resolve through, and a scene API moves under us otherwise.
 gallery = { git = "https://github.com/kubijo/rs-gallery.git", tag = "v0.17.2" }
 
-bmc-forge-ui = { path = "../bmc-render/forge-ui" }
+bmc-forge-ui = { path = "../bmc-render/forge-ui", features = ["keyboard-sounds"] }
 # The languages the window-bar switcher offers, read from the same packs a device reads.
 bmc-intl = { path = "../bmc-intl/core" }
 bmc-overlay-alarm = { path = "../system-overlays/bmc-overlay-alarm" }
@@ -111,7 +111,6 @@ bmc-overlay-upgrade = { path = "../system-overlays/bmc-overlay-upgrade" }
 # The per-product display geometry the overlay scenes stage at.
 bmc-platform = { path = "../bmc-platform" }
 bmc-render = { path = "../bmc-render", features = ["deferred-mesh-errors"] }
-bmc-render-keyboard = { path = "../bmc-render/keyboard", features = ["sounds"] }
 # The alarm scene's time system, which `bmc-intl` takes but does not re-export.
 bmc-shared-time = { path = "../bmc-shared/time" }
 # The figures scene's fixed number formats, which `bmc-intl` takes but does not re-export.
@@ -128,8 +127,8 @@ weather = { path = "../widgets-wasm/weather" }
 
 # Keep in step with the root manifest; see it for why the fork exists.
 femtovg = { git = "https://github.com/BraiinsForge/femtovg.git", rev = "45047b19d18b0b444aca195a3fd13b2fb83bc525" }
-# Matches the workspace pin; the default features carry the output backends
-# the sink opens, which bmc-render-keyboard's own dependency does not need.
+# Matches the workspace pin, which turns the default features off:
+# they carry the output backends the sink opens.
 rodio = "0.20"
 # The window-bar globals are stored and restored by the gallery.
 serde = { version = "1", features = ["derive"] }

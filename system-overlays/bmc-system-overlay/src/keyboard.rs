@@ -2,10 +2,10 @@
 
 use std::fmt;
 
+use bmc_forge_ui::keyboard::{KeyboardIcons, MeasureText};
 use bmc_render::interaction::Stroke;
 use bmc_render::renderer::Renderer;
 use bmc_render::ui::{TextSpan, TextStyle};
-use bmc_render_keyboard::{KeyboardIcons, MeasureText};
 
 use crate::register_icon;
 
@@ -37,12 +37,12 @@ pub fn register_keyboard_icons(renderer: &mut dyn Renderer) -> KeyboardIcons {
 
 /// The frame's strokes, as the keyboard takes them.
 #[must_use]
-pub fn keyboard_strokes(strokes: &[Stroke]) -> Vec<bmc_render_keyboard::Stroke> {
+pub fn keyboard_strokes(strokes: &[Stroke]) -> Vec<bmc_forge_ui::keyboard::Stroke> {
     strokes
         .iter()
-        .map(|stroke| bmc_render_keyboard::Stroke {
+        .map(|stroke| bmc_forge_ui::keyboard::Stroke {
             key: stroke.key.clone(),
-            bounds: bmc_render_keyboard::Rect {
+            bounds: bmc_forge_ui::keyboard::Rect {
                 x: stroke.bounds.x,
                 y: stroke.bounds.y,
                 w: stroke.bounds.w,
@@ -51,15 +51,15 @@ pub fn keyboard_strokes(strokes: &[Stroke]) -> Vec<bmc_render_keyboard::Stroke> 
             began: stroke.began,
             path: stroke.path.clone(),
             end: match stroke.end {
-                bmc_render::interaction::StrokeEnd::Held => bmc_render_keyboard::StrokeEnd::Held,
+                bmc_render::interaction::StrokeEnd::Held => bmc_forge_ui::keyboard::StrokeEnd::Held,
                 bmc_render::interaction::StrokeEnd::LiftedOn => {
-                    bmc_render_keyboard::StrokeEnd::LiftedOn
+                    bmc_forge_ui::keyboard::StrokeEnd::LiftedOn
                 }
                 bmc_render::interaction::StrokeEnd::LiftedOff => {
-                    bmc_render_keyboard::StrokeEnd::LiftedOff
+                    bmc_forge_ui::keyboard::StrokeEnd::LiftedOff
                 }
                 bmc_render::interaction::StrokeEnd::Cancelled => {
-                    bmc_render_keyboard::StrokeEnd::Cancelled
+                    bmc_forge_ui::keyboard::StrokeEnd::Cancelled
                 }
             },
         })

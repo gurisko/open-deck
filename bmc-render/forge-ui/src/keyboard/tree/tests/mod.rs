@@ -34,10 +34,12 @@ use super::{
     StrokeEnd, THUMB_HIDE_MS, THUMB_KEY, key_id, letters_touch_key, multi_tap_touch_key,
     number_pad_touch_key, text_width,
 };
-use crate::layout::{ALL_LAYOUTS, KeyCode, LayerId, NUMBER_PAD, PhoneDigit};
-use crate::sound::SilentSink;
-use crate::theme::KeyStyle;
-use crate::{KeyboardResult, KeyboardState, KeyboardTheme, MASK, MULTI_TAP_MS, REVEAL_MS};
+use crate::keyboard::layout::{ALL_LAYOUTS, KeyCode, LayerId, NUMBER_PAD, PhoneDigit};
+use crate::keyboard::sound::SilentSink;
+use crate::keyboard::theme::KeyStyle;
+use crate::keyboard::{
+    KeyboardResult, KeyboardState, KeyboardTheme, MASK, MULTI_TAP_MS, REVEAL_MS,
+};
 // Reached as `super::…` from the topic modules below.
 use super::bar::BarFill;
 use super::{BarLayout, LongPressState, MAX_REPEATS_PER_FRAME, POPUP_PAD_RATIO};

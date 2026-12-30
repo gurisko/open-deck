@@ -22,7 +22,7 @@
 //!
 //! The keyboard names the sound a key makes and hands it to the host-provided [`AudioSink`].
 //! The sounds themselves (compiled from AOSP ogg files, Apache 2.0) come with the
-//! `sounds` feature, so only a host that plays them carries their bytes.
+//! `keyboard-sounds` feature, so only a host that plays them carries their bytes.
 
 /// Stable identifier for a sound asset, opaque to the [`AudioSink`].
 ///
@@ -52,7 +52,7 @@ impl KeySound {
     }
 
     /// The sound as an OGG file.
-    #[cfg(feature = "sounds")]
+    #[cfg(feature = "keyboard-sounds")]
     #[must_use]
     pub fn ogg(self) -> &'static [u8] {
         match self {
@@ -77,16 +77,18 @@ impl AudioSink for SilentSink {
     fn play_sound(&mut self, _sound: KeySound) {}
 }
 
-#[cfg(feature = "sounds")]
+#[cfg(feature = "keyboard-sounds")]
 static SOUND_STANDARD: &[u8] =
-    bmc_shared_utils::include_lfs!("../assets/sounds/KeypressStandard.ogg");
-#[cfg(feature = "sounds")]
-static SOUND_DELETE: &[u8] = bmc_shared_utils::include_lfs!("../assets/sounds/KeypressDelete.ogg");
-#[cfg(feature = "sounds")]
-static SOUND_RETURN: &[u8] = bmc_shared_utils::include_lfs!("../assets/sounds/KeypressReturn.ogg");
-#[cfg(feature = "sounds")]
+    bmc_shared_utils::include_lfs!("../../assets/keyboard/sounds/KeypressStandard.ogg");
+#[cfg(feature = "keyboard-sounds")]
+static SOUND_DELETE: &[u8] =
+    bmc_shared_utils::include_lfs!("../../assets/keyboard/sounds/KeypressDelete.ogg");
+#[cfg(feature = "keyboard-sounds")]
+static SOUND_RETURN: &[u8] =
+    bmc_shared_utils::include_lfs!("../../assets/keyboard/sounds/KeypressReturn.ogg");
+#[cfg(feature = "keyboard-sounds")]
 static SOUND_SPACEBAR: &[u8] =
-    bmc_shared_utils::include_lfs!("../assets/sounds/KeypressSpacebar.ogg");
+    bmc_shared_utils::include_lfs!("../../assets/keyboard/sounds/KeypressSpacebar.ogg");
 
 /// Play the appropriate sound for a key action.
 pub fn play(sink: &mut dyn AudioSink, sound: KeySound) {

@@ -21,7 +21,7 @@
 //! Keyboard icon assets compiled from Carbon Design System SVGs (Apache 2.0).
 //!
 //! The caller registers them, with the renderer or the widget SDK,
-//! through [`KeyboardIcons::register`](crate::KeyboardIcons::register).
+//! through [`KeyboardIcons::register`](crate::keyboard::KeyboardIcons::register).
 //! A failed registration leaves the function key's icon spot blank:
 //! function keys (Shift / Backspace / Enter) carry an empty `key.label`,
 //! so the keyboard stays operable and only the visual cue is missing.
@@ -37,10 +37,10 @@ pub type Icon = bmc_ui::Svg<bmc_ui::EmbeddedSource>;
 
 // Carbon Design System icons (Apache 2.0).
 // TODO(kubijo): manually clean up SVGs — remove padding, scale to 24, union paths.
-pub const SHIFT: Icon = include_svg!(bmc_ui, "assets/icons/shift.svg");
-pub const BACKSPACE: Icon = include_svg!(bmc_ui, "assets/icons/backspace.svg");
-pub const ENTER: Icon = include_svg!(bmc_ui, "assets/icons/enter.svg");
-pub const ARROW_LEFT: Icon = include_svg!(bmc_ui, "assets/icons/arrow-left.svg");
-pub const ARROW_RIGHT: Icon = include_svg!(bmc_ui, "assets/icons/arrow-right.svg");
-pub const VIEW: Icon = include_svg!(bmc_ui, "assets/icons/view.svg");
-pub const VIEW_OFF: Icon = include_svg!(bmc_ui, "assets/icons/view-off.svg");
+pub const SHIFT: Icon = include_svg!(bmc_ui, "assets/keyboard/icons/shift.svg");
+pub const BACKSPACE: Icon = include_svg!(bmc_ui, "assets/keyboard/icons/backspace.svg");
+pub const ENTER: Icon = include_svg!(bmc_ui, "assets/keyboard/icons/enter.svg");
+pub const ARROW_LEFT: Icon = include_svg!(bmc_ui, "assets/keyboard/icons/arrow-left.svg");
+pub const ARROW_RIGHT: Icon = include_svg!(bmc_ui, "assets/keyboard/icons/arrow-right.svg");
+pub const VIEW: Icon = include_svg!(bmc_ui, "assets/keyboard/icons/view.svg");
+pub const VIEW_OFF: Icon = include_svg!(bmc_ui, "assets/keyboard/icons/view-off.svg");

@@ -276,7 +276,7 @@ fn form_rows(
         description: "Device-info Wi-Fi setup, the label of the form's row for the password of the network typed in by hand",
     );
     // As the password keyboard masks it.
-    let masked = bmc_render_keyboard::MASK.repeat(PASSWORD_MASKS);
+    let masked = bmc_forge_ui::keyboard::MASK.repeat(PASSWORD_MASKS);
     let password = if manual.password_set {
         (masked.as_str(), INK)
     } else {
