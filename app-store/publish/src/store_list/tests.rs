@@ -226,3 +226,9 @@ fn package_attr_comes_from_the_repository_builder() {
         "deck-packages.widget-formula-1"
     );
 }
+
+#[test]
+fn the_checked_in_store_list_is_valid() {
+    StoreList::parse(include_str!("../../../store.toml"))
+        .expect("app-store/store.toml must pass validation");
+}

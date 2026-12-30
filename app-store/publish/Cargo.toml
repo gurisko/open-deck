@@ -9,6 +9,10 @@ description = "Builds the App Store's widgets from pinned source and writes its 
 name = "bmc-store-publish"
 path = "src/main.rs"
 
+# A test parses the checked-in store list.
+[package.metadata.nix]
+include = ["../store.toml"]
+
 [lints]
 workspace = true
 
