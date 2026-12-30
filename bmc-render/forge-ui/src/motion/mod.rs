@@ -18,7 +18,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-//! The press and hold feedback a control shows, sampled each frame.
+//! The press and hold feedback a control shows, and the motion of what a finger scrolls, sampled each frame.
 //!
 //! The caller owns these values and draws every frame from them;
 //! the renderer is never handed an animation.
@@ -28,14 +28,20 @@
 //! Each value says whether it still moves, so the caller knows to ask for another frame.
 
 mod hold;
+mod pan;
 mod ripple;
+mod scroll;
 mod shake;
+mod spin;
 
 use std::time::Duration;
 
 pub use hold::{Hold, HoldLength, HoldSample};
+pub use pan::{Axis, Pan, PanEvent, TAP_SLOP};
 pub use ripple::{Ripple, RippleSample};
+pub use scroll::{Scroll, Stops};
 pub use shake::{Shake, ShakeSample};
+pub use spin::Spin;
 
 /// How far an animation `duration` long, started at `since`, has got by `now`, from 0 to 1.
 fn progress(since: Duration, now: Duration, duration: Duration) -> f32 {

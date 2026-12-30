@@ -728,16 +728,20 @@ Selection is a state too, but not a motion: a selected category sits on the sele
 - **Dialogs open and close at once**, with no fade; the page behind sinks under the scrim in the same frame.
 - **The time wheel follows the finger one to one.** On a lift it coasts and settles onto a row, ease-out cubic; a tap on
   a faded row rolls to it; its arrows step by one, and held they repeat. Its motion lives with the caller.
+- **What a finger scrolls follows it one to one** and never passes an end. On a lift it coasts for as far as the
+  finger's speed would carry it in 200 ms: a shelf settles onto a card, ease-out cubic over 350 ms, and a scroll area
+  stops where the coast ends. A finger resting 100 ms before the lift throws nothing.
 - **Nothing moves on its own.** There is no idle animation, no shimmer on a loading row, no springy settle.
 
 ### In code
 
-[`bmc_forge_ui::motion`](../../bmc-render/forge-ui/src/motion/mod.rs): `Ripple`, `Hold` and `Shake` hold each motion's
-state. Each keeps when it started and is sampled at the `now` the caller passes, a `Duration` on the caller's monotonic
-clock, so a frame arriving late after an idle stretch draws only the time that really passed. An overlay reads its
-`Instant`; a widget has no clock to read until the host offers one, and adds up its frames' time meanwhile. Each says
-whether it still moves, so the caller knows to ask for another frame. A component takes the motion as a sampled value
-(the ripple's centre, radius and opacity; the ring's share; the shake's offset) and only draws it.
+[`bmc_forge_ui::motion`](../../bmc-render/forge-ui/src/motion/mod.rs): `Ripple`, `Hold`, `Shake`, `Scroll` and `Spin`
+hold each motion's state, and `Pan` reads a finger off a touch area into taps and drags along one axis. Each keeps when
+it started and is sampled at the `now` the caller passes, a `Duration` on the caller's monotonic clock, so a frame
+arriving late after an idle stretch draws only the time that really passed. An overlay reads its `Instant`; a widget has
+no clock to read until the host offers one, and adds up its frames' time meanwhile. Each says whether it still moves, so
+the caller knows to ask for another frame. A component takes the motion as a sampled value (the ripple's centre, radius
+and opacity; the ring's share; the shake's offset) and only draws it.
 
 ### Not decided yet
 
