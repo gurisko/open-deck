@@ -19,7 +19,7 @@
 // the grant above.
 
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -165,6 +165,15 @@ impl std::fmt::Display for PackageProbeError {
 }
 
 impl std::error::Error for PackageProbeError {}
+
+/// The read-only shipped registry beside `servers_config_path`, under a literal
+/// `.default` suffix, as the CLI derives it.
+#[must_use]
+pub fn default_servers_config_path(servers_config_path: &Path) -> PathBuf {
+    let mut derived = servers_config_path.as_os_str().to_owned();
+    derived.push(".default");
+    PathBuf::from(derived)
+}
 
 /// Classify a dry-run estimate failure. An unsubstitutable store path means
 /// the upgrade could never realize, so the probe must fail loud instead of
@@ -589,13 +598,7 @@ impl<N> PackageUpgrader<N> {
         &self,
         firmware: Option<&str>,
     ) -> Result<bmc_nix::types::MergedIndex, PackageProbeError> {
-        // Same convention as the CLI: the read-only shipped default lives
-        // next to the runtime config under a literal ".default" suffix.
-        let default_path = {
-            let mut derived = self.config.servers_config_path.as_os_str().to_owned();
-            derived.push(".default");
-            PathBuf::from(derived)
-        };
+        let default_path = default_servers_config_path(&self.config.servers_config_path);
         let config = bmc_nix::servers_config::load_servers_config(
             &self.config.servers_config_path,
             &default_path,

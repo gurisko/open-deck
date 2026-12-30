@@ -217,6 +217,15 @@ async fn run(args: Args, linear_pe: LinearPe) -> Result<()> {
         .expect("BUG: failed to start EGL compositor");
     info!("Compositor started on {}", wayland_display);
 
+    let servers_config_path = config.nix_servers_config_path.clone();
+    if let Err(error) = tokio::task::spawn_blocking(move || {
+        bmc_upgrade::app_store::ensure_app_store_server(&servers_config_path);
+    })
+    .await
+    {
+        warn!(%error, "App Store registration task died");
+    }
+
     let package_backend = Arc::new(PackageUpgrader::new(NixUpgradeConfig {
         servers_config_path: config.nix_servers_config_path.clone(),
         gc_config_path: config.nix_gc_config_path.clone(),

@@ -19,6 +19,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
+pub mod app_store;
 pub mod arbitration;
 pub mod autoupgrade;
 pub mod bmc_index;
