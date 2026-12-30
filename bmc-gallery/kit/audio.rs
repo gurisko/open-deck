@@ -25,7 +25,7 @@ use std::collections::HashMap;
 use std::io::Cursor;
 use std::sync::Arc;
 
-use bmc_render_keyboard::sound::{AudioSink, SoundTag};
+use bmc_forge_ui::keyboard::sound::{AudioSink, KeySound};
 use rodio::source::Source;
 
 /// Pre-decoded PCM samples for instant playback.
@@ -82,8 +82,7 @@ impl Source for SharedSamplesSource {
 
 /// Desktop audio sink backed by rodio.
 ///
-/// Decodes each sound on first play and caches it under the consumer-provided
-/// [`SoundTag`] for subsequent plays.
+/// Decodes each sound on first play and caches it under its tag for subsequent plays.
 ///
 /// If the host has no default audio backend (rodio's `try_default` fails), the
 /// sink falls back to silent — `play_sound` becomes a no-op, and construction
@@ -125,12 +124,12 @@ impl Default for RodioSink {
 }
 
 impl AudioSink for RodioSink {
-    fn play_sound(&mut self, tag: SoundTag, bytes: &[u8]) {
+    fn play_sound(&mut self, key_sound: KeySound) {
         let Some(handle) = self.handle.as_ref() else {
             return;
         };
-        let sound = self.cache.entry(tag.0).or_insert_with(|| {
-            let cursor = Cursor::new(bytes.to_vec());
+        let sound = self.cache.entry(key_sound.tag().0).or_insert_with(|| {
+            let cursor = Cursor::new(key_sound.ogg());
             let decoder = rodio::Decoder::new(cursor).expect("BUG: failed to decode sound");
             let sample_rate = decoder.sample_rate();
             let channels = decoder.channels();

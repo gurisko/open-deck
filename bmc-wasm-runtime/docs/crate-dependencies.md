@@ -4,7 +4,7 @@ Path dependencies among the wasm-side crates, dependant → dependencies. Shared
 `bmc-platform`, `bmc-shared-time`, the widget manifest crates) are omitted.
 
 ```text
-bmc-gallery          → bmc-render, bmc-wasm-sdk, bmc-render-keyboard, the overlays and widgets it stages
+bmc-gallery          → bmc-render, bmc-wasm-sdk, bmc-forge-ui, the overlays and widgets it stages
 bmc-wasm-test-runner → bmc-render, bmc-wasm-runtime, bmc-wasm-test-abi
 bmc-wasm-runtime     → bmc-render, bmc-ui, bmc-wasm-assets, bmc-wasm-protocol
 bmc-render           → bmc-ui, bmc-render-macros, bmc-wasm-protocol; at build time bmc-svg-compiler

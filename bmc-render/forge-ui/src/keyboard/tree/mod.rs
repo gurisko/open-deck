@@ -29,21 +29,19 @@
 
 use std::time::Instant;
 
-use bmc_render::interaction::Stroke;
-use bmc_render::renderer::Renderer;
-use bmc_render::tree::TouchHit;
-use bmc_render::ui::{
+use bmc_ui::tree::TouchHit;
+use bmc_ui::{
     AnimProperty, Color, CrossAlign, Draw, Easing, LoopMode, Node, PropsData, Span, SvgId,
-    TextAlign, TextOverflow, TextSpan, TextStyle,
+    TextAlign, TextOverflow, TextStyle,
 };
 
-use crate::icons;
-use crate::layout::{
+use crate::keyboard::icons;
+use crate::keyboard::layout::{
     Key, KeyCode, KeyboardLayout, LayerId, MULTI_TAP, MULTI_TAP_DIGITS, NUMBER_PAD,
 };
-use crate::sound::AudioSink;
-use crate::theme::{KeyStyle, resolve_key_style};
-use crate::{Case, EnterBehavior, KeyboardResult, KeyboardState, KeyboardTheme, Press};
+use crate::keyboard::sound::AudioSink;
+use crate::keyboard::theme::{KeyStyle, resolve_key_style};
+use crate::keyboard::{Case, EnterBehavior, KeyboardResult, KeyboardState, KeyboardTheme, Press};
 
 mod bar;
 mod field;
@@ -116,7 +114,7 @@ const BUTTON_FONT: f32 = 20.0;
 const BUTTON_PAD: f32 = 16.0;
 const BAR_GAP: f32 = 4.0;
 
-/// What the bar needs measured through the renderer, which `build`
+/// What the bar needs measured by the host, which `build`
 /// has no access to, so [`KeyboardTree::apply`] keeps it here.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub(crate) struct FieldView {
@@ -230,7 +228,7 @@ impl Thumb {
     /// A finger held on it touches it every frame,
     /// so the delay runs only once the finger is gone.
     fn hides_in_ms(self, now_ms: u32) -> u32 {
-        crate::remaining_ms(THUMB_HIDE_MS, self.touched_ms, now_ms)
+        crate::keyboard::remaining_ms(THUMB_HIDE_MS, self.touched_ms, now_ms)
     }
 }
 
@@ -330,8 +328,7 @@ fn blend_color(a: Color, b: Color, t: f32) -> Color {
     )
 }
 
-/// Icons the keys draw, registered with the renderer
-/// ahead of a build, which has none at hand.
+/// Icons the keys draw, registered ahead of a build, which has none at hand.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct KeyboardIcons {
     shift: Option<SvgId>,
@@ -344,18 +341,70 @@ pub struct KeyboardIcons {
 }
 
 impl KeyboardIcons {
+    /// Registers each key icon through `register`,
+    /// which hands back the id the renderer or the widget SDK gave it.
     #[must_use]
-    pub fn register(renderer: &mut dyn Renderer) -> Self {
+    pub fn register(mut register: impl FnMut(&icons::Icon) -> Option<SvgId>) -> Self {
         Self {
-            shift: icons::shift_id(renderer),
-            backspace: icons::backspace_id(renderer),
-            enter: icons::enter_id(renderer),
-            cursor_left: icons::arrow_left_id(renderer),
-            cursor_right: icons::arrow_right_id(renderer),
-            show: icons::view_id(renderer),
-            hide: icons::view_off_id(renderer),
+            shift: register(&icons::SHIFT),
+            backspace: register(&icons::BACKSPACE),
+            enter: register(&icons::ENTER),
+            cursor_left: register(&icons::ARROW_LEFT),
+            cursor_right: register(&icons::ARROW_RIGHT),
+            show: register(&icons::VIEW),
+            hide: register(&icons::VIEW_OFF),
         }
     }
+}
+
+/// Measures how wide a line of text is drawn, which only the host can:
+/// the field lays its cursor and scroll out by it.
+pub trait MeasureText {
+    fn width(&mut self, style: &TextStyle, text: &str) -> f32;
+}
+
+impl<F: FnMut(&TextStyle, &str) -> f32> MeasureText for F {
+    fn width(&mut self, style: &TextStyle, text: &str) -> f32 {
+        self(style, text)
+    }
+}
+
+/// A region on screen, as the host hit-tested it.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Rect {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
+/// How a [`Stroke`] stands at the end of the events it covers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StrokeEnd {
+    /// The finger is still down.
+    Held,
+    /// It lifted on the region it went down on,
+    /// which clicks that region.
+    LiftedOn,
+    /// It lifted anywhere else.
+    LiftedOff,
+    /// The touch was cancelled, or a new one
+    /// went down without it lifting.
+    Cancelled,
+}
+
+/// One finger's contact through the frame's events, on the region it went down on.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Stroke {
+    pub key: String,
+    pub bounds: Rect,
+    /// Whether it went down in these events,
+    /// rather than in an earlier frame's.
+    pub began: bool,
+    /// Where the finger was in order, relative to the region's top-left corner,
+    /// from where it went down or where the last frame left it.
+    pub path: Vec<(f32, f32)>,
+    pub end: StrokeEnd,
 }
 
 /// What the touches since the last frame did,
@@ -957,27 +1006,27 @@ impl KeyboardTree<'_> {
         input: KeyboardInput<'_>,
         now: Instant,
         audio: &mut dyn AudioSink,
-        renderer: &mut dyn Renderer,
+        widths: &mut dyn MeasureText,
     ) -> Applied {
         let delta_ms = state.last_frame.map_or(0, |last| {
             u32::try_from(now.saturating_duration_since(last).as_millis()).unwrap_or(u32::MAX)
         });
         state.last_frame = Some(state.last_frame.map_or(now, |last| last.max(now)));
-        self.apply(state, input, delta_ms, audio, renderer)
+        self.apply(state, input, delta_ms, audio, widths)
     }
 
     /// Fold `input` into `state` before the frame that shows it is built:
     /// advance its clock by `delta_ms`, type what was tapped, and run
     /// the long press of the held key.
     ///
-    /// `renderer` measures the bar's text, which the build lays out by.
+    /// `widths` measures the bar's text, which the build lays out by.
     pub fn apply(
         &self,
         state: &mut KeyboardState,
         input: KeyboardInput<'_>,
         delta_ms: u32,
         audio: &mut dyn AudioSink,
-        renderer: &mut dyn Renderer,
+        widths: &mut dyn MeasureText,
     ) -> Applied {
         let cursor_was_shown = state.cursor_shown();
         let thumb_was_shown = state.thumb.is_some();
@@ -1008,7 +1057,7 @@ impl KeyboardTree<'_> {
             Some(SHOW_KEY) if state.kind.masked() => {
                 state.show_button = state.show_button.toggled();
                 state.reveal = None;
-                crate::sound::play(audio, crate::KeySound::Standard);
+                crate::keyboard::sound::play(audio, crate::keyboard::KeySound::Standard);
                 redraw = true;
             }
             Some(_) | None => {}
@@ -1050,9 +1099,9 @@ impl KeyboardTree<'_> {
         let long_press_before = state.long_press.clone();
         self.long_press(state, &keys, &geometry, input, audio);
         let field_before = state.field.clone();
-        self.field_touch(state, input, renderer);
-        self.thumb_touch(state, input, renderer);
-        self.measure_field(state, renderer);
+        self.field_touch(state, input, widths);
+        self.thumb_touch(state, input, widths);
+        self.measure_field(state, widths);
         Applied {
             result: KeyboardResult::Editing,
             redraw: redraw
@@ -1179,7 +1228,7 @@ fn multi_tap_caption(code: KeyCode, case: Case) -> Option<String> {
         .chars()
         .filter(|ch| !ch.is_ascii_digit() && !ch.is_whitespace())
         .take(4)
-        .map(|ch| crate::cased(ch, case))
+        .map(|ch| crate::keyboard::cased(ch, case))
         .collect();
     (!caption.is_empty()).then_some(caption)
 }
@@ -1263,7 +1312,7 @@ enum Lit {
     Fading,
 }
 
-/// `draw` held at its look but counted dynamic, as [`bmc_render::ui::partition::draw_is_dynamic`]
+/// `draw` held at its look but counted dynamic, as [`bmc_ui::partition::draw_is_dynamic`]
 /// counts any draw with an animation, so changing it never patches the static layer.
 fn kept_dynamic(draw: Draw) -> Draw {
     draw.animate(
@@ -1341,11 +1390,8 @@ fn placed(rect: FRect) -> PropsData {
 }
 
 /// How wide `text` is at `size`, as the field draws it.
-fn text_width(renderer: &mut dyn Renderer, text: &str, size: f32) -> f32 {
-    let style = text_style(size, Color::default(), TextAlign::Left);
-    renderer
-        .measure_paragraph(&style, &[TextSpan::new(text)], None)
-        .0
+fn text_width(widths: &mut dyn MeasureText, text: &str, size: f32) -> f32 {
+    widths.width(&text_style(size, Color::default(), TextAlign::Left), text)
 }
 
 fn text_style(size: f32, color: Color, align: TextAlign) -> TextStyle {
@@ -1365,5 +1411,5 @@ fn text_style(size: f32, color: Color, align: TextAlign) -> TextStyle {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests;

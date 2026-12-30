@@ -20,19 +20,26 @@
 
 use std::cell::RefCell;
 
-use bmc_gallery::prelude::*;
-use bmc_render_keyboard::layout::{ALL_LAYOUTS, KeyboardLayout, PhoneDigit};
-use bmc_render_keyboard::sound::SilentSink;
-use bmc_render_keyboard::theme::{HYPERFUSE_SKIN, LLAMA_SKIN};
-use bmc_render_keyboard::{
+use bmc_forge_ui::keyboard::layout::{ALL_LAYOUTS, KeyboardLayout, PhoneDigit};
+use bmc_forge_ui::keyboard::sound::SilentSink;
+use bmc_forge_ui::keyboard::{
     KeyCode, KeySet, KeyboardIcons, KeyboardInput, KeyboardResult, KeyboardState, KeyboardTheme,
     KeyboardTree, MASK, letters_touch_key, multi_tap_touch_key, number_pad_touch_key,
 };
-use bmc_system_overlay::{FrameKind, OverlayFrame, TreeUi};
+use bmc_gallery::prelude::*;
+use bmc_system_overlay::{
+    FrameKind, OverlayFrame, RendererWidths, TreeUi, keyboard_strokes, register_keyboard_icons,
+};
 use gallery::eframe::egui::{self, Sense};
 use gallery::matchers::{any, contains_substring, ends_with, not, starts_with};
 
 scene_meta! { title: "Components / Controls / Keyboard" }
+
+/// Llama skin — bundled 9-patch assets with a classic media player aesthetic.
+static LLAMA_SKIN: Skin = include_skin!("bmc-render/forge-ui/assets/gallery/keyboard_llama/");
+/// Hyperfuse skin — GMK Hyperfuse-inspired colorway with per-key overrides.
+static HYPERFUSE_SKIN: Skin =
+    include_skin!("bmc-render/forge-ui/assets/gallery/keyboard_hyperfuse/");
 
 static LLAMA_THEME: std::sync::OnceLock<KeyboardTheme> = std::sync::OnceLock::new();
 static HYPERFUSE_THEME: std::sync::OnceLock<KeyboardTheme> = std::sync::OnceLock::new();
@@ -182,7 +189,7 @@ fn keyboard_frame(
                 theme,
                 icons: *stage
                     .icons
-                    .get_or_insert_with(|| KeyboardIcons::register(renderer)),
+                    .get_or_insert_with(|| register_keyboard_icons(renderer)),
                 width,
                 height,
             };
@@ -197,20 +204,21 @@ fn keyboard_frame(
             if let Some((key, _)) = &touches.click {
                 action(key);
             }
+            let strokes = keyboard_strokes(&touches.strokes);
             let input = KeyboardInput {
                 click: touches
                     .click
                     .as_ref()
                     .map(|(key, hit)| (key.as_str(), *hit)),
                 held: touches.held.as_ref().map(|(key, hit)| (key.as_str(), *hit)),
-                strokes: &touches.strokes,
+                strokes: &strokes,
             };
             let mut silent = SilentSink;
-            let audio: &mut dyn bmc_render_keyboard::AudioSink =
+            let audio: &mut dyn bmc_forge_ui::keyboard::AudioSink =
                 if sound { &mut scene.audio } else { &mut silent };
             if !matches!(
                 keyboard
-                    .apply(state, input, delta_ms, audio, renderer)
+                    .apply(state, input, delta_ms, audio, &mut RendererWidths(renderer),)
                     .result,
                 KeyboardResult::Editing
             ) {
@@ -254,8 +262,12 @@ fn layouts(ctx: &mut SceneCtx, ui: &mut Ui) {
         .get()
     {
         1 => &KeyboardTheme::CARBON_LIGHT,
-        2 => LLAMA_THEME.get_or_init(|| KeyboardTheme::from_skin(&LLAMA_SKIN)),
-        3 => HYPERFUSE_THEME.get_or_init(|| KeyboardTheme::from_skin(&HYPERFUSE_SKIN)),
+        2 => LLAMA_THEME.get_or_init(|| {
+            KeyboardTheme::from_skin(&LLAMA_SKIN, |name| LLAMA_SKIN.get_nine_patch(name))
+        }),
+        3 => HYPERFUSE_THEME.get_or_init(|| {
+            KeyboardTheme::from_skin(&HYPERFUSE_SKIN, |name| HYPERFUSE_SKIN.get_nine_patch(name))
+        }),
         _ => &KeyboardTheme::CARBON_DARK,
     };
 

@@ -20,9 +20,9 @@
 
 //! Modal on-screen keyboard, built as a node tree the host renders — see [`KeyboardTree`].
 //!
-//! See `README.md` next to this crate for its use, theming and the layout pipeline.
+//! See `README.md` beside this module for its use, theming and the layout pipeline.
 
-mod icons;
+pub mod icons;
 pub mod layout;
 pub mod theme;
 mod tree;
@@ -33,15 +33,15 @@ pub use layout::{Key, KeyCode, KeyboardLayout, LayerId};
 pub use sound::{AudioSink, KeySound, SoundTag};
 pub use theme::{InputStyle, KeyDefaults, KeyOverride, KeyStyle, KeyboardTheme, PopupStyle};
 pub use tree::{
-    Applied, KeySet, KeyboardIcons, KeyboardInput, KeyboardTree, letters_touch_key,
-    multi_tap_touch_key, number_pad_touch_key,
+    Applied, KeySet, KeyboardIcons, KeyboardInput, KeyboardTree, MeasureText, Rect, Stroke,
+    StrokeEnd, letters_touch_key, multi_tap_touch_key, number_pad_touch_key,
 };
 
 use std::time::Instant;
 
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::tree::{FieldDrag, FieldView, KeyRepeat, LongPressState, ReleaseFade, Thumb};
+use crate::keyboard::tree::{FieldDrag, FieldView, KeyRepeat, LongPressState, ReleaseFade, Thumb};
 
 /// How long the blinking cursor stays shown, and then hidden.
 const CURSOR_BLINK_MS: u32 = 600;
@@ -51,7 +51,7 @@ const CURSOR_BLINK_MS: u32 = 600;
 pub(crate) const REVEAL_MS: u32 = 1_500;
 
 /// What a masked field shows for each character.
-pub const MASK: &str = bmc_render::ui::typography::BLACK_STAR;
+pub const MASK: &str = bmc_ui::typography::BLACK_STAR;
 
 /// What the in-grid Enter slot is, and so where the keyboard confirms.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,7 +70,7 @@ pub(crate) enum EnterBehavior {
 pub(crate) enum Kind {
     Text,
     #[cfg_attr(
-        not(test),
+        not(all(test, not(target_arch = "wasm32"))),
         expect(dead_code, reason = "held back until the field draws its lines")
     )]
     MultilineText,
@@ -405,7 +405,7 @@ impl KeyboardState {
     /// Only the crate's tests can make one: the field draws its text as one line
     /// scrolled sideways, so a newline never starts a new line. Offering the kind
     /// takes a field that wraps, scrolls down and moves the cursor between lines.
-    #[cfg(test)]
+    #[cfg(all(test, not(target_arch = "wasm32")))]
     #[must_use]
     pub(crate) fn for_multiline_text(initial_text: &str, title: &str, placeholder: &str) -> Self {
         Self::new(Kind::MultilineText, initial_text, title, placeholder)

@@ -28,6 +28,7 @@ use std::sync::Once;
 use std::time::Instant;
 
 use bmc_forge_ui::dialog::Viewport;
+use bmc_forge_ui::keyboard::KeySet;
 use bmc_forge_ui::spacing::BLOCK_GAP;
 use bmc_forge_ui::{Dialog, RippleSample};
 use bmc_intl::{Intl, Message, format_lazy, format_message, message_descriptor};
@@ -37,7 +38,6 @@ use bmc_render::ui::{
     FontFamily, FontWeight, GRAY_40, GRAY_60, Justify, Node, PropsData, QrStyle, Span, TRANSPARENT,
     TextAlign, TextStyle, VIOLET_50, ViewportShape, WHITE, col, fixed_height, paragraph, row, text,
 };
-use bmc_render_keyboard::KeySet;
 use bmc_system_overlay::{
     AccessPoint, Language, NextFrame, OverlayFrame, RenderOutcome, TouchEvent, TreeUi,
     WifiConnectDeclined, WifiNetworkId, WifiSecurity,

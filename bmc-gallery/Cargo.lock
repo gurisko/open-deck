@@ -824,9 +824,12 @@ name = "bmc-forge-ui"
 version = "0.1.0"
 dependencies = [
  "bmc-render-macros",
+ "bmc-shared-utils",
  "bmc-ui",
  "palette",
  "qrcodegen",
+ "roxmltree 0.20.0",
+ "unicode-segmentation",
 ]
 
 [[package]]
@@ -843,7 +846,6 @@ dependencies = [
  "bmc-overlay-upgrade",
  "bmc-platform",
  "bmc-render",
- "bmc-render-keyboard",
  "bmc-shared-time",
  "bmc-shared-utils",
  "bmc-system-overlay",
@@ -984,7 +986,6 @@ dependencies = [
  "bmc-intl",
  "bmc-net-types",
  "bmc-render",
- "bmc-render-keyboard",
  "bmc-system-overlay",
  "tracing",
  "unicode-script",
@@ -1082,17 +1083,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bmc-render-keyboard"
-version = "0.1.0"
-dependencies = [
- "bmc-render",
- "bmc-shared-utils",
- "roxmltree 0.20.0",
- "tracing",
- "unicode-segmentation",
-]
-
-[[package]]
 name = "bmc-render-macros"
 version = "0.1.0"
 dependencies = [
@@ -1144,6 +1134,7 @@ name = "bmc-system-overlay"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bmc-forge-ui",
  "bmc-intl",
  "bmc-net-observe",
  "bmc-platform",

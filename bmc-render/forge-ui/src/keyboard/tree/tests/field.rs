@@ -38,7 +38,7 @@ fn a_frame_a_blink_after_the_last_one_hides_the_cursor() {
         })
     };
     at(&mut state, start);
-    let blink = Duration::from_millis(u64::from(crate::CURSOR_BLINK_MS));
+    let blink = Duration::from_millis(u64::from(crate::keyboard::CURSOR_BLINK_MS));
 
     let blinked = at(&mut state, start + blink);
     let next = at(&mut state, start + blink + Duration::from_millis(16));
@@ -54,7 +54,7 @@ fn a_frame_a_blink_after_the_last_one_hides_the_cursor() {
 fn the_cursor_blinks_and_typing_shows_it_again() {
     let mut state = state();
     let mut flipped = false;
-    for _ in 0..frames(crate::CURSOR_BLINK_MS) {
+    for _ in 0..frames(crate::keyboard::CURSOR_BLINK_MS) {
         flipped |= apply(&mut state, KeyboardInput::default()).redraw;
     }
     let hidden = !state.cursor_shown();
@@ -247,7 +247,7 @@ fn a_tap_on_the_field_redraws_with_the_cursor_where_it_landed() {
 #[test]
 fn a_tap_on_the_field_shows_the_cursor_again() {
     let mut state = long_text();
-    for _ in 0..frames(crate::CURSOR_BLINK_MS) {
+    for _ in 0..frames(crate::keyboard::CURSOR_BLINK_MS) {
         apply(&mut state, KeyboardInput::default());
     }
     let hidden = !state.cursor_shown();

@@ -5,22 +5,38 @@ edition = "2024"
 license = "GPL-3.0-or-later"
 description = "Forge Material: the Forge design language's components, drawn from bmc-ui primitives."
 
-# The icons are compiled in by `include_svg!`;
+# The icons are compiled in by `include_svg!`, the keyboard's layout XML read by build.rs,
+# its key sounds by `include_lfs!` and the scenes' widget pictures by `include_bitmap!`;
 # the nix source filter keeps only rust/toml/lock otherwise.
 [package.metadata.nix]
-include = ["assets/**"]
+include = ["assets/**", "../../assets/mock-widget-previews/*"]
+
+[features]
+# The keyboard's key sounds as OGG bytes, for a host that plays them;
+# off, so a widget's wasm carries none.
+keyboard-sounds = ["dep:bmc-shared-utils"]
 
 [dependencies]
 bmc-render-macros = { path = "../macros" }
+bmc-shared-utils = { workspace = true, optional = true }
 bmc-ui.workspace = true
 palette.workspace = true
 # The encoder the host's own QR draws with, so the card encodes the same code.
 qrcodegen.workspace = true
+unicode-segmentation.workspace = true
 
 [dev-dependencies]
 # A QR decoder from outside qrcodegen: the tests scan the drawn card like a phone would,
 # so a bug in the encoder can't vouch for itself.
 rqrr.workspace = true
+
+# The keyboard's tests lay its tree out and shape its text the way the host does.
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+bmc-intl.workspace = true
+bmc-render = { path = "..", features = ["test-support"] }
+
+[build-dependencies]
+roxmltree.workspace = true
 
 [lints]
 workspace = true

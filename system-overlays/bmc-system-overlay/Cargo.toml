@@ -8,6 +8,7 @@ description = "Framework for privileged wlr-layer-shell system overlays"
 
 [dependencies]
 anyhow.workspace = true
+bmc-forge-ui.workspace = true
 bmc-intl.workspace = true
 bmc-net-observe.workspace = true
 bmc-platform.workspace = true

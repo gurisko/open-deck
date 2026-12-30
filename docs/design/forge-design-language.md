@@ -728,21 +728,27 @@ Selection is a state too, but not a motion: a selected category sits on the sele
 - **Dialogs open and close at once**, with no fade; the page behind sinks under the scrim in the same frame.
 - **The time wheel follows the finger one to one.** On a lift it coasts and settles onto a row, ease-out cubic; a tap on
   a faded row rolls to it; its arrows step by one, and held they repeat. Its motion lives with the caller.
-- **Nothing moves on its own.** There is no idle animation, no shimmer on a loading row, no springy settle.
+- **What a finger scrolls follows it one to one** and never passes an end. On a lift it coasts for as far as the
+  finger's speed would carry it in 200 ms: a shelf settles onto a card, ease-out cubic over 350 ms, and a scroll area
+  stops where the coast ends. A finger resting 100 ms before the lift throws nothing.
+- **Nothing moves on its own.** There is no idle animation, no shimmer on a loading row, no springy settle. The one
+  exception is the [progress ring](#progress-ring) while an action with no share to show runs: something must say the
+  device is still at work.
 
 ### In code
 
-[`bmc_forge_ui::motion`](../../bmc-render/forge-ui/src/motion/mod.rs): `Ripple`, `Hold` and `Shake` hold each motion's
-state. Each keeps when it started and is sampled at the `now` the caller passes, a `Duration` on the caller's monotonic
-clock, so a frame arriving late after an idle stretch draws only the time that really passed. An overlay reads its
-`Instant`; a widget has no clock to read until the host offers one, and adds up its frames' time meanwhile. Each says
-whether it still moves, so the caller knows to ask for another frame. A component takes the motion as a sampled value
-(the ripple's centre, radius and opacity; the ring's share; the shake's offset) and only draws it.
+[`bmc_forge_ui::motion`](../../bmc-render/forge-ui/src/motion/mod.rs): `Ripple`, `Hold`, `Shake`, `Scroll` and `Spin`
+hold each motion's state, and `Pan` reads a finger off a touch area into taps and drags along one axis. Each keeps when
+it started and is sampled at the `now` the caller passes, a `Duration` on the caller's monotonic clock, so a frame
+arriving late after an idle stretch draws only the time that really passed. An overlay reads its `Instant`; a widget has
+no clock to read until the host offers one, and adds up its frames' time meanwhile. Each says whether it still moves, so
+the caller knows to ask for another frame. A component takes the motion as a sampled value (the ripple's centre, radius
+and opacity; the ring's share; the shake's offset) and only draws it.
 
 ### Not decided yet
 
 - **A loading indicator.** Alternatives are drawn and stored, but none is picked until a screen needs one; a late list
-  shows its skeleton rows meanwhile.
+  shows its skeleton rows meanwhile. The progress ring stands in for a button's action until one is.
 - **The time wheel's feel on the Deck:** how far it coasts, how fast it settles, and whether its arrows are visible
   enough at rest.
 - **The slider while dragged:** today the state layer covers the whole track, a choice made while building the library
@@ -919,6 +925,57 @@ locale's first day of the week and passes the names; the chips know nothing abou
 
 Not used on its own: the rounded body that tiles, nav tiles, round buttons, category items, list rows and day chips are
 drawn on, with the ripple clipped to its corners and the hold ring around its icon.
+
+### Shelf
+
+A titled row of cards a finger swipes sideways, as the store's Discover screen shows widgets. The title in `title` type
+sits on a 32 px line, a screen margin in, with the page in view at its right end, localised by the caller ("1 / 3",
+`body_small` in `on_surface_variant`); a shelf that shows all its cards has no page number. The cards stand 8 px under
+it, 16 px apart, the first a screen margin in. The shelf runs the whole width of its viewport, so the card after the
+last whole one is cut off at the edge, which shows there is more; there is no fade.
+
+- **Swipe:** the cards follow the finger one to one and never pass either end. On the lift they settle onto the nearest
+  card's start, ease-out cubic over 350 ms, aiming where the finger's speed would carry them in 200 ms, so a flick moves
+  on a card though it covers little ground. The far end is a stop too, where the last card ends a screen margin from the
+  edge.
+- **Page:** the page of the first whole card, as many cards to a page as show whole, and the last page once the shelf
+  reaches its end.
+- **Card:** a store card is the widget's picture, 320 × 120 with 20 px corners, its name in `title` type and a line
+  under it in `caption` type, in `on_surface_variant` or, for a state such as "Installed", in the light accent. Pressed,
+  the ripple spreads over the picture, clipped to its corners.
+- One touch area lies over the cards. A move past 8 px decides the axis, so a shelf inside an upright list takes only
+  the sideways drags; a lift within 8 px taps the card under it.
+
+### Scroll area
+
+An upright area whose content is taller than it: a stack of shelves, a list of updates. The content follows the finger
+one to one between its ends and coasts on after the lift as a shelf does, coming to rest wherever it stops. While it is
+held or coasting, a 4 px indicator in `outline_variant` stands 4 px from the trailing edge, as long as the share of the
+content in view, at least 32 px. A widget cannot measure its layout, so the caller adds up the content's height from the
+components' fixed heights and leaves out what is out of view. The host clips nothing but a canvas, so what lies above
+the area is laid after it on an opaque background, for the content to pass under.
+
+### Progress ring
+
+What a button turns into while its action runs, such as Install while a widget installs. A tonal body of the button's
+height and width, a pill, or a 48 px circle where only the host knows the button's width, with a 26 px ring at its
+middle: a 4 px track in `surface_container` and the accent's fill over it, round-capped. With a share to show, the fill
+runs clockwise from the top; with none, as during an install, a quarter of the ring turns once every 1.2 s, drawn from
+the spin the caller samples. A tap does nothing.
+
+### Remote image
+
+A picture the caller fetched, such as a widget's screenshot, decoded by the device (the SDK's `Picture::decode` reads
+PNG, JPEG and WebP) and drawn at the size the caller gives, with rounded corners: 20 px on a shelf card, 6 px as a list
+row's thumbnail. Until it arrives, or when it fails, a static placeholder of the same shape in
+`surface_container_highest` holds its place. Pressed, the ripple stays inside its corners.
+
+### Keyboard
+
+The on-screen keyboard text is typed on: the Wi-Fi password and the store's search. It takes the whole viewport, with a
+title, the field, and Cancel and OK over the keys of the device's layout, a long press bringing up a key's alternates
+and Backspace and the arrows repeating while held. Its look is still the older Carbon one, not yet Forge Material; the
+host measures its text and registers its icons.
 
 ## The library
 

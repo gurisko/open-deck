@@ -20,16 +20,14 @@
 
 //! Audio playback abstraction for keyboard sounds.
 //!
-//! The keyboard owns its sound assets (compiled from AOSP ogg files, Apache 2.0)
-//! and hands them to the host-provided [`AudioSink`] on each play. The sink is
-//! responsible for any caching it wants to do — the keyboard never holds a
-//! sink-specific handle, so the host is free to swap or rebuild its backend
-//! without coordinating with the keyboard.
+//! The keyboard names the sound a key makes and hands it to the host-provided [`AudioSink`].
+//! The sounds themselves (compiled from AOSP ogg files, Apache 2.0) come with the
+//! `keyboard-sounds` feature, so only a host that plays them carries their bytes.
 
 /// Stable identifier for a sound asset, opaque to the [`AudioSink`].
 ///
-/// The keyboard hands the same tag every time it asks the sink to play a given
-/// sound, so the sink can use it as a cache key for its decoded form.
+/// The same tag names a given sound every time,
+/// so the sink can use it as a cache key for its decoded form.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SoundTag(pub &'static str);
 
@@ -43,22 +41,32 @@ pub enum KeySound {
 }
 
 impl KeySound {
-    fn asset(self) -> (SoundTag, &'static [u8]) {
+    #[must_use]
+    pub const fn tag(self) -> SoundTag {
         match self {
-            Self::Standard => (SoundTag("kb.standard"), SOUND_STANDARD),
-            Self::Delete => (SoundTag("kb.delete"), SOUND_DELETE),
-            Self::Return => (SoundTag("kb.return"), SOUND_RETURN),
-            Self::Spacebar => (SoundTag("kb.spacebar"), SOUND_SPACEBAR),
+            Self::Standard => SoundTag("kb.standard"),
+            Self::Delete => SoundTag("kb.delete"),
+            Self::Return => SoundTag("kb.return"),
+            Self::Spacebar => SoundTag("kb.spacebar"),
+        }
+    }
+
+    /// The sound as an OGG file.
+    #[cfg(feature = "keyboard-sounds")]
+    #[must_use]
+    pub fn ogg(self) -> &'static [u8] {
+        match self {
+            Self::Standard => SOUND_STANDARD,
+            Self::Delete => SOUND_DELETE,
+            Self::Return => SOUND_RETURN,
+            Self::Spacebar => SOUND_SPACEBAR,
         }
     }
 }
 
 /// Host-provided audio playback capability.
-///
-/// The sink receives a stable [`SoundTag`] together with the raw asset bytes on
-/// every call and decides for itself whether to decode-and-cache or replay.
 pub trait AudioSink {
-    fn play_sound(&mut self, tag: SoundTag, bytes: &[u8]);
+    fn play_sound(&mut self, sound: KeySound);
 }
 
 /// No-op sink that silently discards all sounds.
@@ -66,20 +74,23 @@ pub trait AudioSink {
 pub struct SilentSink;
 
 impl AudioSink for SilentSink {
-    fn play_sound(&mut self, _tag: SoundTag, _bytes: &[u8]) {}
+    fn play_sound(&mut self, _sound: KeySound) {}
 }
 
-// ── Sound assets ────────────────────────────────────────────────────
-
+#[cfg(feature = "keyboard-sounds")]
 static SOUND_STANDARD: &[u8] =
-    bmc_shared_utils::include_lfs!("../assets/sounds/KeypressStandard.ogg");
-static SOUND_DELETE: &[u8] = bmc_shared_utils::include_lfs!("../assets/sounds/KeypressDelete.ogg");
-static SOUND_RETURN: &[u8] = bmc_shared_utils::include_lfs!("../assets/sounds/KeypressReturn.ogg");
+    bmc_shared_utils::include_lfs!("../../assets/keyboard/sounds/KeypressStandard.ogg");
+#[cfg(feature = "keyboard-sounds")]
+static SOUND_DELETE: &[u8] =
+    bmc_shared_utils::include_lfs!("../../assets/keyboard/sounds/KeypressDelete.ogg");
+#[cfg(feature = "keyboard-sounds")]
+static SOUND_RETURN: &[u8] =
+    bmc_shared_utils::include_lfs!("../../assets/keyboard/sounds/KeypressReturn.ogg");
+#[cfg(feature = "keyboard-sounds")]
 static SOUND_SPACEBAR: &[u8] =
-    bmc_shared_utils::include_lfs!("../assets/sounds/KeypressSpacebar.ogg");
+    bmc_shared_utils::include_lfs!("../../assets/keyboard/sounds/KeypressSpacebar.ogg");
 
 /// Play the appropriate sound for a key action.
 pub fn play(sink: &mut dyn AudioSink, sound: KeySound) {
-    let (tag, bytes) = sound.asset();
-    sink.play_sound(tag, bytes);
+    sink.play_sound(sound);
 }
