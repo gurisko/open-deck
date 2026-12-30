@@ -26,7 +26,8 @@
 //! Container:    [type][props][child_count:u16][children...]
 //! Paragraph:    [type][props][text_style][span_count:u16][spans...]
 //!   each span:  [flags:u16][extra_flags:u8][len:u16][text...]
-//!               [color:u32 if has_color][size:u32 if has_size]
+//!               [color:u32 if has_color][size:u32 if has_size][live text if has_live]
+//!   live text:  [kind:u8], then for a relative time [anchor:i64][format:u8][clamp:u8]
 //! Button:       [type][id_len:u16][id...][style:u8][size:u8][icon_id:u16]
 //!               [disabled:u8][stretch:u8][label_len:u16][label...]
 //!               [has_skin:u8][normal nine-patch][has_pressed:u8][pressed nine-patch]
@@ -74,6 +75,7 @@ use crate::arc::{
 use crate::colors::Color;
 use crate::fill::{Dash, Fill, PathPaint, decode_fill, encode_fill};
 use crate::ids::{BitmapId, MeshId, SvgId};
+use crate::live_text::{LiveText, LiveTextKind};
 use crate::mesh::{MeshDrawArgs, MeshHighlight, MeshLighting, MeshTransform};
 use crate::nodes::{
     ButtonSize, ButtonStyle, DRAW_ARC, DRAW_AUTOFIT_TEXT, DRAW_BITMAP, DRAW_CENTERED, DRAW_CIRCLE,
@@ -91,7 +93,7 @@ use crate::skin::{ButtonSkin, NinePatch, SliderSkin};
 use crate::text::{ArcAnchor, ArcTextFacing, AutoFit, PropsData, SpanFlags, TextStyle};
 use crate::tree::{
     AnimationDef, Draw, Interpolation, Node, NotificationKind, ProgressMode, QrStyle, SkeletonData,
-    Span, SwitcherTab, TagIcon, TransitionDef,
+    Span, SpanContent, SwitcherTab, TagIcon, TransitionDef,
 };
 use crate::wire::{self, Writer};
 
@@ -190,6 +192,25 @@ impl Writer<'_> {
         self.bytes(&style.to_bytes());
     }
 
+    fn live_text(&mut self, live: LiveText) {
+        self.u8(live.kind() as u8);
+        match live {
+            LiveText::RelTime {
+                anchor,
+                format,
+                clamp,
+            } => self.rel_time(anchor, format, clamp),
+        }
+    }
+
+    /// A relative time's anchor, format and clamp, as a live span
+    /// and the older `RelTime` node both carry them.
+    fn rel_time(&mut self, anchor: i64, format: RelTimeFormat, clamp: RelTimeClamp) {
+        self.i64(anchor);
+        self.u8(u8::from(format));
+        self.u8(u8::from(clamp));
+    }
+
     fn nine_patch(&mut self, np: &NinePatch) {
         self.bitmap_id(np.bitmap_id);
         self.u16(np.left);
@@ -229,12 +250,18 @@ impl Writer<'_> {
                     let (flags, extra_flags) = span.wire_flags();
                     self.u16(flags);
                     self.u8(extra_flags);
-                    self.str(&span.text, "span text exceeds u16::MAX bytes");
+                    self.str(
+                        span.text().unwrap_or_default(),
+                        "span text exceeds u16::MAX bytes",
+                    );
                     if let Some(color) = span.color {
                         self.color(color);
                     }
                     if let Some(size) = span.size {
                         self.u32(size);
+                    }
+                    if let Some(live) = span.live_text() {
+                        self.live_text(live);
                     }
                 }
             }
@@ -245,9 +272,7 @@ impl Writer<'_> {
                 style,
             } => {
                 self.u8(NODE_RELTIME);
-                self.i64(*anchor);
-                self.u8(u8::from(*format));
-                self.u8(u8::from(*clamp));
+                self.rel_time(*anchor, *format, *clamp);
                 self.text_style(style);
             }
             Node::Tag {
@@ -1072,9 +1097,14 @@ impl<'a> Reader<'a> {
 
         let color = flags.has_color.then(|| self.color()).transpose()?;
         let size = flags.has_size.then(|| self.u32()).transpose()?;
+        let content = if flags.has_live {
+            SpanContent::Live(self.live_text()?)
+        } else {
+            SpanContent::Text(text)
+        };
 
         Ok(Span {
-            text,
+            content,
             weight: flags.weight,
             color,
             size,
@@ -1083,6 +1113,30 @@ impl<'a> Reader<'a> {
             strikethrough: flags.strikethrough,
             text_transform: flags.text_transform,
         })
+    }
+
+    fn live_text(&mut self) -> Result<LiveText, DecodeError> {
+        let kind: LiveTextKind = self.discriminant("live text kind")?;
+        match kind {
+            LiveTextKind::RelTime => {
+                let (anchor, format, clamp) = self.rel_time()?;
+                Ok(LiveText::RelTime {
+                    anchor,
+                    format,
+                    clamp,
+                })
+            }
+        }
+    }
+
+    /// A relative time's anchor, format and clamp, as a live
+    /// span and the older `RelTime` node both carry them.
+    fn rel_time(&mut self) -> Result<(i64, RelTimeFormat, RelTimeClamp), DecodeError> {
+        Ok((
+            self.i64()?,
+            self.discriminant("relative-time format")?,
+            self.discriminant("relative-time clamp")?,
+        ))
     }
 
     fn node(&mut self) -> Result<Node, DecodeError> {
@@ -1283,9 +1337,7 @@ impl<'a> Reader<'a> {
                 })
             }
             NODE_RELTIME => {
-                let anchor = self.i64()?;
-                let format: RelTimeFormat = self.discriminant("relative-time format")?;
-                let clamp: RelTimeClamp = self.discriminant("relative-time clamp")?;
+                let (anchor, format, clamp) = self.rel_time()?;
                 let style = self.text_style()?;
                 Ok(Node::RelTime {
                     anchor,
@@ -2101,7 +2153,7 @@ mod tests {
             .span()
             .expect("BUG: test buffer encodes a valid span");
 
-        assert_eq!(span.text, text);
+        assert_eq!(span.text(), Some(text));
         assert_eq!(span.weight, Some(FontWeight::BOLD));
         assert_eq!(
             span.color,
@@ -2153,7 +2205,7 @@ mod tests {
             .span()
             .expect("BUG: test buffer encodes a valid span");
 
-        assert_eq!(span.text, text);
+        assert_eq!(span.text(), Some(text));
         assert_eq!(span.weight, Some(FontWeight::BOLD));
         assert_eq!(span.color, Some(Color::from_raw(COLOR_RAW)));
         assert!(span.strikethrough);
@@ -2270,6 +2322,75 @@ mod tests {
                 breaks: RelTimeBreaks::Anywhere,
             })
         );
+    }
+
+    /// A paragraph of one span, coloured and sized, whose extra byte
+    /// is `extra` and whose tail is followed by `live`.
+    fn live_span_wire(extra: u8, live: &[u8]) -> Vec<u8> {
+        let mut bytes = vec![NODE_PARAGRAPH];
+        bytes.extend_from_slice(&PropsData::default().to_bytes());
+        bytes.extend_from_slice(&TextStyle::default().to_bytes());
+        bytes.extend_from_slice(&1_u16.to_le_bytes());
+        // has_color is bit 13 of the flag word
+        bytes.extend_from_slice(&0x2000_u16.to_le_bytes());
+        bytes.push(extra);
+        bytes.extend_from_slice(&0_u16.to_le_bytes());
+        bytes.extend_from_slice(&WHITE.to_u32().to_le_bytes());
+        bytes.extend_from_slice(&12_u32.to_le_bytes());
+        bytes.extend_from_slice(live);
+        bytes
+    }
+
+    /// Byte by byte, since the round trip moves both ends
+    /// together and cannot see the payload change places.
+    #[test]
+    fn a_live_text_follows_its_spans_colour_and_size_on_the_wire() {
+        let format = RelTimeFormat {
+            length: RelTimeLength::Long,
+            segments: RelTimeSegments::Single,
+            breaks: RelTimeBreaks::Anywhere,
+        };
+        // the relative-time kind, its anchor, format and clamp
+        let mut live = vec![0];
+        live.extend_from_slice(&1_700_000_000_i64.to_le_bytes());
+        live.push(u8::from(format));
+        live.push(u8::from(RelTimeClamp::RemainingOnly));
+        // has_size is bit 1 of the extra byte, has_live bit 5
+        let bytes = live_span_wire(1 << 1 | 1 << 5, &live);
+
+        let node = decode(&bytes).expect("BUG: a live span should decode").root;
+        let Node::Paragraph { spans, .. } = node else {
+            panic!("a paragraph should decode as one, got {node:?}");
+        };
+        let [span] = spans.as_slice() else {
+            panic!("one span should decode, got {spans:?}");
+        };
+        assert_eq!(
+            (span.color, span.size, span.live_text()),
+            (
+                Some(WHITE),
+                Some(12),
+                Some(LiveText::RelTime {
+                    anchor: 1_700_000_000,
+                    format,
+                    clamp: RelTimeClamp::RemainingOnly,
+                })
+            )
+        );
+    }
+
+    #[test]
+    fn a_live_text_of_an_unknown_kind_is_refused() {
+        let bytes = live_span_wire(1 << 1 | 1 << 5, &[0xFF]);
+
+        assert!(matches!(
+            decode(&bytes),
+            Err(DecodeError::InvalidDiscriminant {
+                what: "live text kind",
+                value: 0xFF,
+                ..
+            })
+        ));
     }
 
     fn tag_wire(kind: TagKind, icon_mode: u8, icon: u16) -> Vec<u8> {
@@ -2517,7 +2638,7 @@ mod tests {
                     spans: vec![
                         Span::plain("plain "),
                         Span {
-                            text: "styled".to_owned(),
+                            content: SpanContent::Text("styled".to_owned()),
                             weight: Some(FontWeight::BOLD),
                             color: Some(WHITE),
                             size: Some(24),
@@ -2525,6 +2646,19 @@ mod tests {
                             underline: true,
                             strikethrough: true,
                             text_transform: Some(TextTransform::Uppercase),
+                        },
+                        Span {
+                            color: Some(WHITE),
+                            size: Some(12),
+                            ..Span::live(LiveText::RelTime {
+                                anchor: -1_700_000_000,
+                                format: RelTimeFormat {
+                                    length: RelTimeLength::Long,
+                                    segments: RelTimeSegments::Double,
+                                    breaks: RelTimeBreaks::Never,
+                                },
+                                clamp: RelTimeClamp::ElapsedOnly,
+                            })
                         },
                     ],
                 },

@@ -47,11 +47,11 @@ fn only_size(ctx: &mut SceneCtx) -> Option<SizeBucket> {
 /// The widget's own params, as a knob group.
 fn widget_params(ctx: &mut SceneCtx) -> Params {
     ctx.group("Widget settings");
-    let labels: Vec<&str> = TimeZone::ALL
+    let values: Vec<&str> = TimeZone::ALL
         .iter()
-        .map(|zone| zone.as_manifest_label())
+        .map(|zone| zone.as_manifest_value())
         .collect();
-    let zone = ctx.select("Time zone", &labels, 0).get();
+    let zone = ctx.select("Time zone", &values, 0).get();
     Params {
         time_zone: TimeZone::ALL[zone],
         ..fixtures::default_params()
@@ -70,7 +70,9 @@ fn state_stages(ctx: &mut SceneCtx, ui: &mut Ui, state: StateFixture) {
             .filter(|(bucket, _)| only.is_none_or(|wanted| wanted == *bucket))
             .map(|(bucket, label)| {
                 let view = state(fixtures::at_bucket(bucket), params.clone());
-                titled(label, bucket.design_size(), move || weather_view(&view))
+                titled(label, bucket.design_size(), move || {
+                    weather_view(&weather::intl(), &view)
+                })
             }),
     );
 }

@@ -26,7 +26,7 @@ use std::io::{self, Write};
 use std::os::fd::{AsRawFd, BorrowedFd, FromRawFd, OwnedFd};
 use std::os::unix::net::UnixStream;
 
-pub const FRAME_VERSION: u16 = 3;
+pub const FRAME_VERSION: u16 = 4;
 const FRAME_HEADER_LEN: usize = 6; // u16 version + u32 frame_len, both little-endian
 pub const MAX_FRAME_LEN: u32 = 128 * 1024; // upper bound that bounds peer memory commitment
 
@@ -89,6 +89,9 @@ pub enum HelloMsg {
         widget_key: String,
         wasm_path: String,
         asset_root: Option<String>,
+        /// The uid of the widget's manifest, which a language pack
+        /// files its translations of the widget under.
+        widget_uid: Option<String>,
     },
 }
 

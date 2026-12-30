@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
-# The capture report askama template, the WAT guest fixtures the test suites
+# The capture report's templates, the WAT guest fixtures the test suites
 # embed, and the toolbar icons the testbed `include_bytes!`s; the nix source
 # filter keeps only rust/toml/lock otherwise.
 [package.metadata.nix]
@@ -17,13 +17,13 @@ include = [
 [dependencies]
 anyhow.workspace = true
 bmc-intl.workspace = true
-bmc-intl-pseudo = { workspace = true, optional = true }
 bmc-led.workspace = true
 bmc-platform.workspace = true
 bmc-render = { path = "../bmc-render" }
 bmc-shared-time = { path = "../bmc-shared/time" }
 bmc-shared-utils = { workspace = true }
 bmc-ui = { path = "../bmc-render/ui", features = ["widget-protocol"] }
+bmc-wasm-assets = { path = "../bmc-wasm-assets", default-features = false }
 bmc-wasm-protocol = { path = "protocol", features = ["host", "id-pool", "serde"] }
 bmc-widget-manifest.workspace = true
 bmc-widget-protocol.workspace = true
@@ -82,7 +82,6 @@ notify = { workspace = true, optional = true }
 resvg = { workspace = true, optional = true }
 
 # Prepared widget
-bmc-wasm-assets = { path = "../bmc-wasm-assets", optional = true }
 tempfile = { workspace = true, optional = true }
 
 # Hermetic host
@@ -116,9 +115,9 @@ frame-timings = ["bmc-render/frame-timings"]
 profiling = ["ii-stopwatch/enabled", "bmc-render/profiling", "frame-timings"]
 audio = ["rodio"]
 host = ["glutin", "glutin-winit", "raw-window-handle", "tracing-subscriber", "winit"]
-prepared-widget = ["bmc-wasm-assets", "tempfile"]
+prepared-widget = ["bmc-wasm-assets/extractor", "tempfile"]
 hermetic-host = ["prepared-widget", "bmc-wasm-thin-protocol"]
-fixtures = ["host", "prepared-widget", "base64", "bmc-intl-pseudo", "flate2", "owo-colors", "toml", "toml_edit"]
+fixtures = ["host", "prepared-widget", "base64", "flate2", "owo-colors", "toml", "toml_edit"]
 testbed = ["host", "perf-overlay", "notify", "fixtures", "audio", "binpack2d", "egui", "egui_autocomplete", "egui_glow", "egui_sgr", "resvg", "clap", "bmc-led/apa102_spi", "bmc-ui/egui"]
 capture = ["host", "askama", "base64", "clap", "console", "khronos-egl", "libc", "fixtures", "rayon", "sevenz-rust2", "tempfile", "wasm-encoder"]
 

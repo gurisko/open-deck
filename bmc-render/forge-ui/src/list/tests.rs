@@ -169,7 +169,7 @@ fn a_disabled_row_fades_its_title_towards_the_surface() {
 fn words(list_row: ListRow<'static>) -> Vec<(bmc_ui::TextStyle, String)> {
     paragraphs(&group(vec![list_row]))
         .into_iter()
-        .map(|(style, spans)| (style, spans.into_iter().map(|span| span.text).collect()))
+        .map(|(style, spans)| (style, spans.iter().filter_map(bmc_ui::Span::text).collect()))
         .collect()
 }
 

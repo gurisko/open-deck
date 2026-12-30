@@ -101,7 +101,7 @@ pub fn shown(value: &str) -> String {
     strum_discriminants(derive(strum::EnumIter))
 )]
 pub enum WidgetPackageError {
-    #[error("archive is larger than the {MAX_ARCHIVE_MIB} MiB limit")]
+    #[error("archive is larger than the {MAX_ARCHIVE_MIB}\u{a0}MiB limit")]
     TooLarge,
     #[error("not a valid NAR archive: {}", shown(.0))]
     Archive(String),
@@ -113,7 +113,7 @@ pub enum WidgetPackageError {
         #[source]
         source: std::io::Error,
     },
-    #[error("\"{}\" is larger than the {limit}-byte limit", shown(.path))]
+    #[error("\"{}\" is larger than the {limit}\u{a0}B limit", shown(.path))]
     FileTooLarge { path: String, limit: usize },
     #[error("{}", not_one_widget(.0))]
     NotOneWidget(String),
@@ -236,7 +236,7 @@ impl UploadPreview {
         Self {
             package_name: package.package_name(),
             uid: package.manifest().uid,
-            display_name: package.manifest().name.clone(),
+            display_name: package.manifest().name.to_string(),
         }
     }
 }
@@ -442,7 +442,7 @@ impl WidgetPackage {
             version: self.manifest.version.to_string(),
             store_path,
             category: Some("widget".to_owned()),
-            description: Some(self.manifest.description.clone()),
+            description: Some(self.manifest.description.to_string()),
             upgrade_strategy: None,
             install_strategy: None,
             installed_by: InstalledBy::User,

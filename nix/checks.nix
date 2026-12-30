@@ -55,6 +55,18 @@ let
           (lib.splitString "\n" (builtins.readFile config)));
     in
     if sizes == [ ] then null else lib.toInt (lib.head (lib.head sizes));
+
+  # A phase of its own, as `mkCargoDeny` judges the empty root package alone.
+  mkCargoDenyWasm = profile: (profile.mkCargoDeny { }).overrideAttrs (old: {
+    nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.python3 ];
+    buildPhase = ''
+      runHook preBuild
+      cargo --offline deny --workspace --config ${../deny-wasm.toml} check sources
+      # A build log is no terminal; Nix strips the color where its own output is none.
+      FORCE_COLOR=1 python3 ${../scripts/check_wasm_crates.py} ${../wasm-crate-bans.toml} Cargo.toml
+      runHook postBuild
+    '';
+  });
   publicAsset = import ./public-asset.nix { inherit lib; };
   publicAssetManifest = ./test-data/public-assets/manifest.json;
   publicJpg = publicAsset.mkPublicIcon publicAssetManifest "icon.jpg";
@@ -285,15 +297,9 @@ in
 
   intl-cldr-data = pkgs.callPackage ./intl/cldr-data.nix { inherit intl-cldr-blob intl-tools cldr-json; };
 
-  cargo-deny-wasm = profiles.wasm-widgets-debug.mkCargoDeny {
-    config = ../deny-wasm.toml;
-    checks = [ "bans" "sources" ];
-  };
+  cargo-deny-wasm = mkCargoDenyWasm profiles.wasm-widgets-debug;
 
-  cargo-deny-wasm-examples = profiles.wasm-examples-debug.mkCargoDeny {
-    config = ../deny-wasm.toml;
-    checks = [ "bans" "sources" ];
-  };
+  cargo-deny-wasm-examples = mkCargoDenyWasm profiles.wasm-examples-debug;
 
   gallery-lints = pkgs.runCommand "gallery-lints"
     {
@@ -372,6 +378,11 @@ in
     CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER = "${wasm-test-runner}/bin/wasm-test";
   });
 
+  # The example widgets' unit tests, run as `test-wasm-widgets` runs the widgets'.
+  test-wasm-examples = profiles.wasm-examples-debug.nextest.overrideAttrs (_: {
+    CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER = "${wasm-test-runner}/bin/wasm-test";
+  });
+
   # The SDK's `#[wasm_test]`s, built in the widget workspace
   # that depends on it: the root workspace has no wasm32 profile.
   test-wasm-sdk = profiles.wasm-widgets-debug.nextest.overrideAttrs (old: {
@@ -388,6 +399,18 @@ in
       rewritten;
   });
 
+  # The capture report's CSS and scripts, by the Biome and TypeScript the frontend pins.
+  capture-report-lint = pkgs.runCommand "capture-report-lint"
+    {
+      # The `node_modules/.bin` shims call `node` from PATH.
+      nativeBuildInputs = [ pkgs.nodejsFrontend ];
+    } ''
+    cp -r --no-preserve=mode ${../bmc-wasm-runtime/templates/report} report
+    cd report
+    ${frontendNodeModules}/node_modules/.bin/biome ci --error-on-warnings .
+    ${frontendNodeModules}/node_modules/.bin/tsc --project .
+    touch $out
+  '';
   python-lint = pkgs.runCommand "python-lint"
     {
       nativeBuildInputs = [ pkgs.ruff pkgs.basedpyright pkgs.python3 ];
@@ -476,6 +499,35 @@ in
       entry widget-clock | jq -e '.metadata.widget.example == false'
       entry widget-hello-widget | jq -e '.metadata.widget.example == true'
       entry core | jq -e '.metadata.wasm_protocol_major | type == "number"'
+      touch $out
+    '';
+
+  core-offered-languages =
+    let
+      core = deckPackages.core;
+      listing = offeredLanguages: core.override { inherit offeredLanguages; };
+      several = listing [ "cs" "zh" ];
+      none = listing null;
+      defaultInit = (mkInitArtifacts { }).init-index-armv7;
+      severalInit = (mkInitArtifacts { offeredLanguages = [ "cs" "zh" ]; }).init-index-armv7;
+      noneInit = (mkInitArtifacts { offeredLanguages = null; }).init-index-armv7;
+    in
+    assert (lib.functionArgs core.override) ? offeredLanguages;
+    assert rejects (listing [ ]).pkg.drvPath;
+    assert rejects (listing [ "" ]).pkg.drvPath;
+    assert rejects (listing [ "cs" "cz" ]).pkg.drvPath;
+    pkgs.runCommand "core-offered-languages" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      test "$(cat ${several.pkg}/languages/offered)" = "cs, zh"
+      test -f ${several.pkg}/languages/cs/info.json
+      test ! -e ${none.pkg}/languages/offered
+
+      test -e ${several.pkg.tests.compositor-service}
+      test -e ${none.pkg.tests.compositor-service}
+
+      core() { jq -re '.packages[] | select(.name == "core") | .store_path' "$1/nix-package-index.v1.json"; }
+      test "$(core ${severalInit})" = '${several.pkg}'
+      test "$(core ${noneInit})" = '${none.pkg}'
+      test "$(core ${defaultInit})" = '${core.pkg}'
       touch $out
     '';
 

@@ -34,7 +34,7 @@ use taffy::prelude::*;
 
 use crate::renderer::RenderTarget;
 use crate::renderer::prelude::*;
-use crate::tree::{Span, min_content_paragraph_width};
+use crate::tree::{TextSpan, min_content_paragraph_width};
 
 // ── Constants ────────────────────────────────────────────────────────
 
@@ -85,8 +85,8 @@ fn notification_subtitle_style() -> TextStyle {
     }
 }
 
-fn plain_spans(text: &str) -> [Span; 1] {
-    [Span::plain(text)]
+fn plain_spans(text: &str) -> [TextSpan; 1] {
+    [TextSpan::new(text)]
 }
 
 // ── Measurement ──────────────────────────────────────────────────────

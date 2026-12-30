@@ -1051,7 +1051,7 @@ impl<N: bmc_nix::store::StoreOperations> PackageBackend for PackageUpgrader<N> {
         Ok(InstalledWidget {
             package_name,
             uid: package.manifest().uid,
-            display_name: package.manifest().name.clone(),
+            display_name: package.manifest().name.to_string(),
             version: package.manifest().version.to_string(),
             outcome,
         })

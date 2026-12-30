@@ -196,7 +196,7 @@ mod tests {
         .view(&Theme::default());
         let lines: Vec<String> = paragraphs(&node)
             .into_iter()
-            .map(|(_, spans)| spans.iter().map(|span| span.text.as_str()).collect())
+            .map(|(_, spans)| spans.iter().filter_map(bmc_ui::Span::text).collect())
             .collect();
         assert_eq!(lines, ["Alarms"], "no empty line to push the title up");
     }

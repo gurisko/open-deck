@@ -1285,6 +1285,7 @@ mod tests {
     use std::process::Stdio;
 
     use bmc_widget_manifest::{Manifest, ViewportShape, WidgetCategory, WidgetViewportConstraint};
+    use indoc::formatdoc;
     use tokio::time::timeout;
 
     use super::*;
@@ -1391,16 +1392,16 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn widget_process_receives_its_stable_key() {
+    async fn widget_process_receives_its_stable_key_and_uid() {
         let temp = tempfile::TempDir::new().expect("BUG: tempdir");
         let output = temp.path().join("widget-key");
         let widget_dir = temp.path().join("widget");
         write_widget(
             &widget_dir,
-            &format!(
-                "#!/bin/sh\nprintf '%s' \"$BMC_WIDGET_KEY\" > {}\n",
-                output.display()
-            ),
+            &formatdoc! {r#"
+                #!/bin/sh
+                printf '%s %s' "$BMC_WIDGET_KEY" "$BMC_WIDGET_UID" > {output}
+            "#, output = output.display()},
         );
         let manager = WidgetManager::init(vec![temp.path().to_path_buf()], false).await;
         let widget_uid =
@@ -1419,8 +1420,12 @@ mod tests {
             .await
             .expect("BUG: test spawn failed");
         assert!(
-            await_file_content(&output, &expected_key).await,
-            "the widget must record its complete launch key"
+            await_file_content(
+                &output,
+                &format!("{expected_key} 550e8400-e29b-41d4-a716-446655440000")
+            )
+            .await,
+            "the widget must record its complete launch key and its manifest's uid"
         );
         manager.stop_widget(&expected_key).await.join().await;
     }
@@ -1431,9 +1436,9 @@ mod tests {
         let manifest = Manifest {
             uid,
             version: semver::Version::new(1, 0, 0),
-            name: "test-widget".to_owned(),
+            name: "test-widget".into(),
             subname: None,
-            description: "Test widget".to_owned(),
+            description: "Test widget".into(),
             config_help: None,
             author: None,
             binary: PathBuf::from("bin/widget"),

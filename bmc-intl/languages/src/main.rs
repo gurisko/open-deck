@@ -119,7 +119,9 @@ fn check(roots: &[PathBuf]) -> Result<ExitCode, String> {
         .map(|(language, reason)| format!("{}: {reason}", console::name(&language.tag())))
         .collect();
     let left_out = refused.len() + report.skipped.len() + report.invalid.len();
-    console::error(&format!("{} left out", console::lit(&left_out.to_string())));
+    if left_out > 0 {
+        console::error(&format!("{} left out", console::lit(&left_out.to_string())));
+    }
     for (heading, lines) in [
         ("refused", &refused),
         ("skipped", &report.skipped),
@@ -128,6 +130,13 @@ fn check(roots: &[PathBuf]) -> Result<ExitCode, String> {
         if !lines.is_empty() {
             console::details(heading, lines);
         }
+    }
+    if !report.incomplete.is_empty() {
+        console::error(&format!(
+            "{} kept short of a plural branch, those numbers reading in the `other` form",
+            console::lit(&report.incomplete.len().to_string())
+        ));
+        console::details("incomplete", &report.incomplete);
     }
     Ok(ExitCode::FAILURE)
 }

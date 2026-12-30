@@ -151,7 +151,8 @@ The generated file contains:
 - `Params::current()` for the latest typed snapshot.
 - `Params::previous()` for the snapshot before the latest update, or `None` before the first runtime update.
 - `Params::changed_keys(&previous)` for update-hook diffing.
-- Enum wrapper types for manifest `enum_values`.
+- Enum wrapper types for manifest `enum_values`. Their `manifest_label(&intl)` is the option's label in the device
+  language.
 - For an `array` param `links`, a `LinksItem` type when its items need one: an enum for items with `enum_values`, or a
   struct with one field per object field. An enum-valued object field gets its own enum, such as `LinksItemTone`.
 

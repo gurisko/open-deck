@@ -79,8 +79,12 @@ fn examples(ctx: &mut SceneCtx, ui: &mut Ui) {
             "footer",
             "Confirm action",
             Some(ModalFooter {
-                primary: ModalAction { label: "Confirm" },
-                secondary: Some(ModalAction { label: "Cancel" }),
+                primary: ModalAction {
+                    label: "Confirm".into(),
+                },
+                secondary: Some(ModalAction {
+                    label: "Cancel".into(),
+                }),
                 danger: false,
             }),
         ),
@@ -89,8 +93,12 @@ fn examples(ctx: &mut SceneCtx, ui: &mut Ui) {
             "danger",
             "Delete item",
             Some(ModalFooter {
-                primary: ModalAction { label: "Delete" },
-                secondary: Some(ModalAction { label: "Cancel" }),
+                primary: ModalAction {
+                    label: "Delete".into(),
+                },
+                secondary: Some(ModalAction {
+                    label: "Cancel".into(),
+                }),
                 danger: true,
             }),
         ),

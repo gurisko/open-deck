@@ -148,14 +148,14 @@ pub(super) fn summary(screen: &SettingsScreen<'_>) -> Option<String> {
             screen.intl,
             default_message: "{count, plural, one {{count} scene in rotation} other {All {count} in rotation}}",
             description: "Settings, under Scenes in the category list when every scene takes its turn on screen; count is how many scenes the Deck has",
-            values: { count: whole(count) },
+            values: { count: count },
         )
     } else {
         format_message!(
             screen.intl,
-            default_message: "{count, plural, other {{on} of {count} in rotation}}",
+            default_message: "{count, plural, one {{on} of {count} in rotation} other {{on} of {count} in rotation}}",
             description: "Settings, under Scenes in the category list: how many of the Deck's scenes take their turn on screen; on and count are whole numbers",
-            values: { on: whole(on), count: whole(count) },
+            values: { on: on, count: count },
         )
     })
 }
@@ -373,9 +373,9 @@ pub(super) fn scene_label(intl: &Intl, widgets: &[String]) -> String {
         ),
         [first, second, rest @ ..] => format_message!(
             intl,
-            default_message: "{first}, {second} {more, plural, other {+{more} more}}",
+            default_message: "{first}, {second} {more, plural, one {+{more} more} other {+{more} more}}",
             description: "Settings › Scenes, the title of a scene row with four widgets or more: the names of the first two, then how many more it holds; more is a whole number",
-            values: { first: first.as_str(), second: second.as_str(), more: whole(rest.len()) },
+            values: { first: first.as_str(), second: second.as_str(), more: rest.len() },
         ),
     }
 }
@@ -664,11 +664,6 @@ fn refused_style(screen: &SettingsScreen<'_>) -> TextStyle {
     let mut style = TypeRole::CAPTION.style(screen.theme.scheme.on_surface);
     style.weight = FontWeight::BOLD;
     style
-}
-
-/// A count as a message takes it.
-pub(super) fn whole(count: usize) -> u64 {
-    u64::try_from(count).unwrap_or(u64::MAX)
 }
 
 pub(super) fn over_the_whole() -> PropsData {

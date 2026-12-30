@@ -27,7 +27,7 @@ use super::*;
 use crate::renderer::{FrameBackground, FrameClear, RendererAssetResolver};
 use crate::{PrevDrawValues, TransitionStateKey};
 use bmc_ui::*;
-use bmc_ui::{AutoFit, Span};
+use bmc_ui::{AutoFit, TextSpan};
 
 mod dash;
 mod dispatch;
@@ -247,7 +247,7 @@ impl RenderText for RecordingRenderer {
     fn measure_paragraph(
         &mut self,
         _style: &TextStyle,
-        _spans: &[Span],
+        _spans: &[TextSpan],
         _max_width: Option<f32>,
     ) -> (f32, f32) {
         (0.0, 0.0)
@@ -256,7 +256,7 @@ impl RenderText for RecordingRenderer {
     fn draw_paragraph(
         &mut self,
         _style: &TextStyle,
-        _spans: &[Span],
+        _spans: &[TextSpan],
         _x: f32,
         _y: f32,
         _max_width: f32,
@@ -266,7 +266,7 @@ impl RenderText for RecordingRenderer {
     fn draw_paragraph_clipped(
         &mut self,
         _style: &TextStyle,
-        _spans: &[Span],
+        _spans: &[TextSpan],
         _x: f32,
         _y: f32,
         _max_width: f32,

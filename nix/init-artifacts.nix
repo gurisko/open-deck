@@ -61,16 +61,20 @@ let
   ];
 
   mkInitArtifacts =
-    { bosVersion ? defaultBosVersion
+    args@{ bosVersion ? defaultBosVersion
     , packageBump ? null
     , initPackageNames ? defaultInitPackageNames
     , profilePath ? defaultProfilePath
     , bmcVersion ? null
+    , offeredLanguages ? null
     }:
     let
-      stampedPackages =
-        if bmcVersion == null then packages
-        else packages // { core = packages.core.override { inherit bmcVersion; }; };
+      # Not given, the list is core's own default; `null` is no list.
+      coreOverrides = lib.optionalAttrs (bmcVersion != null) { inherit bmcVersion; }
+        // lib.optionalAttrs (args ? offeredLanguages) { inherit offeredLanguages; };
+      overriddenPackages =
+        if coreOverrides == { } then packages
+        else packages // { core = packages.core.override coreOverrides; };
 
       bump = p:
         if packageBump == null || p.name != packageBump.name then p
@@ -88,7 +92,7 @@ let
 
       # Select init packages and convert to the list format mkIndex/mkTarball expect
       initPackages = map
-        (name: bump (stampedPackages.${name} // { inherit name; }))
+        (name: bump (overriddenPackages.${name} // { inherit name; }))
         initPackageNames;
     in
     {

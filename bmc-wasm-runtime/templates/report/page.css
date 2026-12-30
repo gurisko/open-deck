@@ -1,0 +1,675 @@
+:root {
+    color-scheme: light dark;
+
+    --page: light-dark(#e3e7ee, #121317);
+    --raised: light-dark(#ffffff, #1a1c21);
+    --heading: light-dark(#f2f4f8, #1a1c21);
+    --sunken: light-dark(#e6eaf1, #0c0d10);
+    --edge: light-dark(#c6ccd8, #2c2f37);
+    --shade: light-dark(#1b254026, transparent);
+    --text: light-dark(#1b1d22, #e4e6eb);
+    --aside: light-dark(#4c5260, #8e95a3);
+    --link: light-dark(#1f5fbf, #7fb2ff);
+    /* Behind a capture, in either scheme. */
+    --mat: #202329;
+
+    --matching: light-dark(#17723d, #5cc98b);
+    --changed: light-dark(#c22f36, #ff6a62);
+    --missing: light-dark(#8a5800, #f0b455);
+    --new: light-dark(#1f5fbf, #7fb2ff);
+    --tolerated: light-dark(#6f6a00, #d4c95a);
+
+    --mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --size-small: 13px;
+
+    --space-xs: 4px;
+    --space-s: 8px;
+    --space-m: 12px;
+    --space-l: 24px;
+
+    --radius-s: 4px;
+    --radius-m: 6px;
+
+    --header: var(--header-height, 60px);
+    --sidebar: 260px;
+
+    --border: 1px solid var(--edge);
+    --shadow: 0 1px 2px var(--shade), 0 4px 16px var(--shade);
+    --focus: 2px solid var(--link);
+    --chosen-edge: color-mix(in srgb, var(--link) 60%, transparent);
+    --chosen-fill: color-mix(in srgb, var(--link) 12%, transparent);
+}
+
+/* Elements */
+
+* {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+}
+
+html {
+    scroll-padding-top: calc(var(--header) + var(--space-m));
+
+    &:has(#lightbox[open]) {
+        overflow: hidden;
+    }
+}
+
+body {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) var(--sidebar);
+    column-gap: var(--space-l);
+    margin: 0;
+    padding: 0 var(--space-l) calc(2 * var(--space-l));
+    background: var(--page);
+    color: var(--text);
+    font:
+        15px / 1.5 system-ui,
+        sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+fieldset {
+    margin: 0;
+}
+
+h1 {
+    font-size: 18px;
+}
+
+h2 {
+    font-size: 16px;
+}
+
+h3 {
+    font-size: 14px;
+    font-weight: normal;
+}
+
+a {
+    color: var(--link);
+}
+
+code,
+kbd {
+    font: var(--size-small) / 1.5 var(--mono);
+}
+
+code {
+    padding: 2px 6px;
+    background: var(--sunken);
+    border: var(--border);
+    border-radius: var(--radius-s);
+}
+
+kbd {
+    padding: 1px 5px;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    border-radius: var(--radius-s);
+    color: var(--aside);
+    font-size: 11px;
+}
+
+button {
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+a,
+button,
+label,
+summary {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+fieldset {
+    padding: 0;
+    border: 0;
+}
+
+:focus-visible {
+    outline: var(--focus);
+    outline-offset: 2px;
+}
+
+/* Utilities */
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-s);
+}
+
+.push {
+    margin-left: auto;
+}
+
+.panel {
+    background: var(--raised);
+    border: var(--border);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow);
+}
+
+.small,
+.aside {
+    font-size: var(--size-small);
+}
+
+.aside {
+    color: var(--aside);
+}
+
+.digits {
+    font-variant-numeric: tabular-nums;
+}
+
+.unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+[aria-pressed="true"],
+[aria-current="true"] {
+    --edge: var(--chosen-edge);
+    --fill: var(--chosen-fill);
+    color: var(--link);
+}
+
+/* Statuses. A widget or scenario carries every one among its frames,
+   so the gravest comes last to win. */
+
+.matching {
+    --status: var(--matching);
+    --mark: "✓";
+}
+
+.tolerated {
+    --status: var(--tolerated);
+    --mark: "≈";
+}
+
+.new {
+    --status: var(--new);
+    --mark: "+";
+}
+
+.missing {
+    --status: var(--missing);
+    --mark: "?";
+}
+
+.no-baseline {
+    --status: var(--missing);
+    --mark: "–";
+}
+
+.changed {
+    --status: var(--changed);
+    --mark: "×";
+}
+
+.mark {
+    flex: none;
+    width: 1.2em;
+    text-align: center;
+    font-family: var(--mono);
+    color: var(--status);
+
+    &::before {
+        content: var(--mark);
+    }
+}
+
+.verdict {
+    color: var(--status);
+}
+
+/* Header */
+
+header {
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    /* To the window's edges, over the body's padding. */
+    margin: 0 calc(-1 * var(--space-l));
+    padding: var(--space-m) var(--space-l);
+    background: light-dark(var(--raised), var(--page));
+    border-bottom: var(--border);
+    box-shadow: var(--shadow);
+
+    &.row {
+        align-items: center;
+        column-gap: var(--space-l);
+    }
+}
+
+.filter {
+    label {
+        padding: 3px var(--space-m);
+        background: var(--fill, var(--heading));
+        border: 1px solid var(--edge);
+        border-radius: 999px;
+        cursor: pointer;
+    }
+
+    b {
+        color: var(--status, inherit);
+    }
+
+    input {
+        position: absolute;
+        opacity: 0;
+
+        &:checked + label {
+            --edge: var(--chosen-edge);
+            --fill: var(--chosen-fill);
+            --status: var(--link);
+            color: var(--link);
+        }
+
+        &:focus-visible + label {
+            outline: var(--focus);
+            outline-offset: 2px;
+        }
+    }
+}
+
+/* Widgets and their scenarios */
+
+main {
+    padding-top: var(--space-l);
+}
+
+summary {
+    padding: var(--space-s) var(--space-m);
+    background: var(--heading);
+    border-radius: var(--radius-m);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--sunken);
+    }
+
+    /* Safari's own arrow. */
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &::after {
+        content: "▸";
+        color: var(--aside);
+    }
+}
+
+.widget {
+    margin-bottom: var(--space-s);
+    border-left: 3px solid var(--status);
+
+    &[open] {
+        margin-bottom: calc(2 * var(--space-s));
+
+        > summary {
+            border-bottom: var(--border);
+            border-radius: var(--radius-m) var(--radius-m) 0 0;
+
+            &::after {
+                content: "▾";
+            }
+        }
+    }
+}
+
+.scenario {
+    padding: var(--space-s) var(--space-m);
+
+    & + & {
+        border-top: var(--border);
+    }
+
+    &:target > h3 {
+        background: color-mix(in srgb, var(--link) 12%, transparent);
+    }
+}
+
+.hint {
+    padding: var(--space-s) var(--space-m);
+}
+
+.tallies {
+    column-gap: var(--space-m);
+
+    > * {
+        color: var(--status);
+    }
+
+    > .matching {
+        color: var(--aside);
+    }
+}
+
+/* Frames */
+
+.strip {
+    gap: var(--space-m);
+    padding: var(--space-s) 0;
+}
+
+.frame {
+    padding: var(--space-xs);
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-m);
+
+    &:hover {
+        background: var(--sunken);
+        border-color: var(--edge);
+    }
+
+    img {
+        /* Its size before it loads, or links would land short of what they point at. */
+        --scale: min(1, 260 / var(--width), 150 / var(--height));
+        display: none;
+        width: calc(var(--width) * var(--scale) * 1px);
+        height: calc(var(--height) * var(--scale) * 1px);
+        background: var(--mat);
+        border-radius: 3px;
+
+        &:is([data-shot="Current"], :only-child) {
+            display: block;
+        }
+
+        /* A look at what changed, before opening it.
+           Laid over the thumbnail, so that showing it moves nothing. */
+        &[data-shot="Diff"] {
+            display: block;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            visibility: hidden;
+        }
+    }
+
+    &:is(:hover, :focus-visible) img[data-shot="Diff"] {
+        visibility: visible;
+    }
+}
+
+.thumb {
+    display: block;
+    position: relative;
+    width: fit-content;
+}
+
+.caption {
+    display: block;
+    padding: 2px 2px 0;
+}
+
+/* Minimap */
+
+nav {
+    position: sticky;
+    top: calc(var(--header) + var(--space-m));
+    align-self: start;
+    max-height: calc(100vh - var(--header) - 2 * var(--space-m));
+    margin-top: var(--space-l);
+    padding: var(--space-s);
+    overflow-y: auto;
+
+    a {
+        display: flex;
+        gap: var(--space-s);
+        padding: 3px var(--space-xs);
+        border-radius: var(--radius-s);
+        text-decoration: none;
+
+        &:hover {
+            background: var(--sunken);
+        }
+    }
+
+    .to-widget {
+        color: inherit;
+
+        &:not(.changed, .missing, .new, .no-baseline) {
+            color: var(--aside);
+        }
+    }
+
+    .to-scenario {
+        padding-left: 28px;
+        color: var(--aside);
+    }
+
+    .name {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+/* Lightbox */
+
+#lightbox {
+    color-scheme: dark;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--raised);
+    color: var(--text);
+
+    &[open] {
+        display: grid;
+        grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+    }
+
+    button {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: var(--space-s);
+        padding: 3px var(--space-s);
+        overflow: hidden;
+        background: var(--fill, var(--page));
+        border: 1px solid var(--edge);
+        border-radius: var(--radius-m);
+
+        &:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        /* Fills the button's end, over its padding. */
+        kbd {
+            display: grid;
+            place-items: center;
+            align-self: stretch;
+            margin: -3px calc(-1 * var(--space-s)) -3px 0;
+            padding: 0 var(--space-s);
+            border-radius: 0;
+        }
+
+        &[aria-pressed="true"] kbd {
+            color: inherit;
+        }
+    }
+
+    .bar {
+        align-items: center;
+        column-gap: var(--space-m);
+        padding: var(--space-s) var(--space-m);
+    }
+
+    .place {
+        /* Of its own width, or the buttons would move from frame to frame. */
+        flex: 0 1 30em;
+        row-gap: 0;
+    }
+
+    .path {
+        flex-basis: 100%;
+    }
+
+    .zoom {
+        min-width: 6ch;
+    }
+
+    .group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-s);
+        padding-left: var(--space-m);
+        border-left: var(--border);
+    }
+
+    /* One switch, of which one part is on. */
+    .versions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-xs);
+        min-width: 0;
+        padding: 3px;
+        background: var(--sunken);
+        border: var(--border);
+        border-radius: calc(var(--radius-m) + 3px);
+    }
+
+    /* On or off by itself, as its light tells. */
+    .toggle {
+        &::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+        }
+
+        &[aria-pressed="true"]::before {
+            background: currentColor;
+        }
+    }
+
+    .stage {
+        position: relative;
+        overflow: hidden;
+        background: var(--mat);
+        cursor: grab;
+        touch-action: none;
+
+        &:focus {
+            outline: none;
+        }
+
+        &:active {
+            cursor: grabbing;
+        }
+    }
+
+    .picture {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: flex;
+        align-items: start;
+        gap: var(--space-s);
+        width: max-content;
+        transform-origin: 0 0;
+        -webkit-user-select: none;
+        user-select: none;
+
+        &.wide {
+            flex-direction: column;
+        }
+
+        &.close-up {
+            image-rendering: pixelated;
+        }
+
+        img {
+            flex: none;
+        }
+    }
+
+    .film {
+        display: flex;
+        gap: var(--space-s);
+        padding: var(--space-s) var(--space-m);
+        overflow-x: auto;
+
+        /* Centred, and yet scrolled from its start when too wide. */
+        > :first-child {
+            margin-left: auto;
+        }
+
+        > :last-child {
+            margin-right: auto;
+        }
+
+        button {
+            padding: 3px;
+            line-height: 0;
+        }
+
+        img {
+            height: 56px;
+            max-width: 160px;
+            object-fit: contain;
+        }
+    }
+
+    .keys {
+        justify-content: center;
+        gap: var(--space-xs) calc(1.5 * var(--space-l));
+        padding: var(--space-xs) var(--space-m) var(--space-m);
+
+        > span {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        b {
+            margin-left: var(--space-xs);
+            font-weight: normal;
+            color: var(--text);
+        }
+    }
+}
+
+@media (max-width: 900px) {
+    :root {
+        --header: 0px;
+    }
+
+    body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    header {
+        position: static;
+    }
+
+    nav {
+        display: none;
+    }
+}

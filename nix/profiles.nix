@@ -124,9 +124,11 @@ in
     # python3: the wasm capture/verify recipes — and the capture binary's
     # local-build wasm path — shell out to tools/widget_*.py.
     # git and formatjs: the `intl` tool's tests run both.
+    # node: the capture binary's tests run those of its report's script.
     nativeDeps = pkgs: with pkgs; [
       util-linux
       python3
+      nodejsFrontend
       git
       (callPackage ./intl/formatjs-cli.nix { })
     ];

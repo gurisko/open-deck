@@ -23,6 +23,8 @@
 use core::fmt;
 use core::str::FromStr;
 
+use crate::wire::{Reader, Writer};
+
 pub const PACKAGE_ASSET_ID_LEN: usize = 32;
 pub const PACKAGE_ASSET_ID_HEX_LEN: usize = PACKAGE_ASSET_ID_LEN * 2;
 pub const PACKAGE_ASSET_REF_MAGIC: [u8; 8] = *b"BMCREFV1";
@@ -193,6 +195,63 @@ pub struct Audio<S> {
     pub name: &'static str,
 }
 
+/// A widget's translator file for one language
+/// (one of those `include_translator_files!` gives).
+///
+/// `language` is spelt as the file was named, `zh` for `zh.json`,
+/// and what `source` leads to is a [`TranslatorAsset`].
+#[derive(Debug)]
+pub struct Translation<S> {
+    pub source: S,
+    pub language: &'static str,
+}
+
+/// A translator file as a package carries it:
+/// a length byte, its language, then the file as its translator left it.
+///
+/// An extracted asset is named by its digest alone,
+/// so the language rides in the bytes
+/// for whoever finds one without its [`Translation`].
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TranslatorAsset<'a> {
+    pub language: &'a str,
+    pub file: &'a [u8],
+}
+
+impl<'a> TranslatorAsset<'a> {
+    /// The longest language a translator asset carries:
+    /// what its length byte counts.
+    pub const MAX_LANGUAGE_LEN: usize = 255;
+
+    /// `None` for no language, or one longer
+    /// than its length byte counts.
+    #[must_use]
+    pub fn to_bytes(&self) -> Option<Vec<u8>> {
+        if self.language.is_empty() {
+            return None;
+        }
+        let mut bytes = Vec::new();
+        let mut out = Writer::new(&mut bytes);
+        out.str_u8(
+            self.language,
+            "a translator file's language is longer than its length byte counts",
+        );
+        out.bytes(self.file);
+        out.overflow().is_none().then_some(bytes)
+    }
+
+    /// `None` for bytes cut short of the language their length byte counts,
+    /// and for a language that is empty or not UTF-8.
+    #[must_use]
+    pub fn from_bytes(bytes: &'a [u8]) -> Option<Self> {
+        let mut bytes = Reader::new(bytes);
+        let language_len = bytes.u8().ok()?;
+        let language = core::str::from_utf8(bytes.bytes(usize::from(language_len)).ok()?).ok()?;
+        let file = bytes.bytes(bytes.remaining()).ok()?;
+        (!language.is_empty()).then_some(Self { language, file })
+    }
+}
+
 impl fmt::Display for PackageAssetId {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&hex::encode(self.0))
@@ -246,6 +305,7 @@ pub enum PackageAssetKind {
     Bitmap,
     Mesh,
     Audio,
+    TranslatorFile,
 }
 
 impl PackageAssetKind {
@@ -256,6 +316,7 @@ impl PackageAssetKind {
             Self::Bitmap => 2,
             Self::Mesh => 3,
             Self::Audio => 4,
+            Self::TranslatorFile => 5,
         }
     }
 
@@ -265,6 +326,7 @@ impl PackageAssetKind {
             2 => Ok(Self::Bitmap),
             3 => Ok(Self::Mesh),
             4 => Ok(Self::Audio),
+            5 => Ok(Self::TranslatorFile),
             other => Err(UnknownPackageAssetKind(other)),
         }
     }
@@ -276,6 +338,7 @@ impl PackageAssetKind {
             Self::Bitmap => "bitmap",
             Self::Mesh => "mesh",
             Self::Audio => "audio",
+            Self::TranslatorFile => "lang",
         }
     }
 }
@@ -295,7 +358,7 @@ mod tests {
 
     use super::{
         PACKAGE_ASSET_ID_LEN, PACKAGE_ASSET_REF_LEN, PackageAssetId, PackageAssetKind,
-        PackageAssetRef, PackageAssetRefError, ParsePackageAssetIdError,
+        PackageAssetRef, PackageAssetRefError, ParsePackageAssetIdError, TranslatorAsset,
     };
 
     #[test]
@@ -305,6 +368,7 @@ mod tests {
             PackageAssetKind::Bitmap,
             PackageAssetKind::Mesh,
             PackageAssetKind::Audio,
+            PackageAssetKind::TranslatorFile,
         ] {
             assert_eq!(PackageAssetKind::from_wire(kind.to_wire()), Ok(kind));
         }
@@ -313,7 +377,64 @@ mod tests {
     #[test]
     fn unknown_package_asset_kind_is_rejected() {
         assert!(PackageAssetKind::from_wire(0).is_err());
-        assert!(PackageAssetKind::from_wire(5).is_err());
+        assert!(PackageAssetKind::from_wire(6).is_err());
+    }
+
+    #[test]
+    fn a_translator_asset_is_a_length_byte_its_language_then_its_file() {
+        let asset = TranslatorAsset {
+            language: "zh-SG",
+            file: b"{\"probe\": {}}\n",
+        };
+        let bytes = asset.to_bytes().expect("BUG: the language fits its length");
+        assert_eq!(bytes, b"\x05zh-SG{\"probe\": {}}\n");
+        assert_eq!(TranslatorAsset::from_bytes(&bytes), Some(asset));
+    }
+
+    #[test]
+    fn a_translator_asset_keeps_a_file_of_nothing_and_one_that_is_not_text() {
+        for file in [&b""[..], b"\xFF\x00\n"] {
+            let asset = TranslatorAsset {
+                language: "zh",
+                file,
+            };
+            let bytes = asset.to_bytes().expect("BUG: the language fits its length");
+            assert_eq!(TranslatorAsset::from_bytes(&bytes), Some(asset), "{file:?}");
+        }
+    }
+
+    #[test]
+    fn a_translator_asset_carries_a_language_up_to_what_its_length_byte_counts() {
+        assert_eq!(TranslatorAsset::MAX_LANGUAGE_LEN, usize::from(u8::MAX));
+        let longest = "x".repeat(TranslatorAsset::MAX_LANGUAGE_LEN);
+        let too_long = "x".repeat(TranslatorAsset::MAX_LANGUAGE_LEN + 1);
+        let of = |language| TranslatorAsset {
+            language,
+            file: b"{}",
+        };
+        let at_the_limit = of(&longest)
+            .to_bytes()
+            .expect("BUG: a length byte counts 255");
+        assert_eq!(
+            TranslatorAsset::from_bytes(&at_the_limit),
+            Some(of(&longest)),
+            "what a length byte counts, read back"
+        );
+        assert_eq!(of(&too_long).to_bytes(), None, "one byte more");
+        assert_eq!(of("").to_bytes(), None, "no language");
+    }
+
+    #[test]
+    fn bytes_that_carry_no_language_are_no_translator_asset() {
+        let no_language: [(&str, &[u8]); 4] = [
+            ("nothing", b""),
+            ("a language of no length", b"\x00{}"),
+            ("a language cut short of its length", b"\x03zh"),
+            ("a language that is not UTF-8", b"\x01\xFF{}"),
+        ];
+        for (what, bytes) in no_language {
+            assert_eq!(TranslatorAsset::from_bytes(bytes), None, "{what}");
+        }
     }
 
     #[test]

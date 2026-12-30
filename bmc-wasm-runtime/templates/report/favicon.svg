@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 16 16">
+    {% if failed %}
+    <rect width="16" height="16" fill="#c22f36" stroke="none" rx="4"/>
+    <path d="m5 5 6 6m0-6-6 6"/>
+    {% else %}
+    <rect width="16" height="16" fill="#1a7a42" stroke="none" rx="4"/>
+    <path d="m4 8.5 3 3L12 5"/>
+    {% endif %}
+</svg>

@@ -245,29 +245,16 @@ pub fn duration_label(intl: &Intl, minutes: u64) -> String {
             minutes.div_euclid(DAY),
             minutes.rem_euclid(DAY).div_euclid(60),
         );
-        let days_part = intl.time_count(days, TimeUnit::Day);
-        if hours == 0 {
-            return days_part;
-        }
-        return format_message!(
-            intl,
-            default_message: "{days} {hours}",
-            description: "A span of days and hours, both abbreviated, such as 1d 8h; the order may change",
-            values: { days: days_part, hours: intl.time_count(hours, TimeUnit::Hour) },
-        );
+        return match hours {
+            0 => intl.time_count(days, TimeUnit::Day),
+            _ => intl.time_span(&[(days, TimeUnit::Day), (hours, TimeUnit::Hour)]),
+        };
     }
     let (hours, minutes) = (minutes.div_euclid(60), minutes.rem_euclid(60));
-    let hours_part = intl.time_count(hours, TimeUnit::Hour);
-    let minutes_part = intl.time_count(minutes, TimeUnit::Minute);
     match (hours, minutes) {
-        (0, _) => minutes_part,
-        (_, 0) => hours_part,
-        _ => format_message!(
-            intl,
-            default_message: "{hours} {minutes}",
-            description: "A span of hours and minutes, both abbreviated, such as 9h 30m; the order may change",
-            values: { hours: hours_part, minutes: minutes_part },
-        ),
+        (0, _) => intl.time_count(minutes, TimeUnit::Minute),
+        (_, 0) => intl.time_count(hours, TimeUnit::Hour),
+        _ => intl.time_span(&[(hours, TimeUnit::Hour), (minutes, TimeUnit::Minute)]),
     }
 }
 
@@ -277,7 +264,7 @@ mod tests {
         Days, HourFormat, Weekday, day_periods, duration_label, next_ring_label, time_label,
     };
     use crate::ui::test_support::english;
-    use bmc_shared_utils::typography::NARROW_NBSP;
+    use bmc_shared_utils::typography::{NARROW_NBSP, NBSP};
 
     #[test]
     fn the_next_ring_names_its_day() {
@@ -348,12 +335,15 @@ mod tests {
 
     #[test]
     fn a_longer_span_names_hours_then_minutes() {
-        assert_eq!(duration_label(&english(), 570), "9h 30m");
+        assert_eq!(duration_label(&english(), 570), format!("9h{NBSP}30m"));
     }
 
     #[test]
     fn a_day_or_more_counts_days_and_hours() {
-        assert_eq!(duration_label(&english(), 32 * 60 + 15), "1d 8h");
+        assert_eq!(
+            duration_label(&english(), 32 * 60 + 15),
+            format!("1d{NBSP}8h")
+        );
     }
 
     #[test]

@@ -33,6 +33,7 @@ mod json;
 mod tz;
 mod wasm_test;
 mod widget;
+mod widget_uid;
 
 use proc_macro::TokenStream;
 
@@ -133,7 +134,54 @@ pub fn wasm_test(attr: TokenStream, item: TokenStream) -> TokenStream {
 ///     fn render(&mut self, _delta_ms: u32) { /* … */ }
 /// }
 /// ```
+///
+/// `intl` hands out, as `me.intl()`, the handle the crate's `intl_handle!()` keeps,
+/// so the widget and the gallery scenes drawing its views word through one catalog.
+///
+/// ```ignore
+/// use bmc_wasm_sdk::{Building, Intl, Widget, format_message, request_frame, widget};
+///
+/// bmc_wasm_sdk::intl_handle!();
+///
+/// struct RandomFact { intl: Intl, fact: Option<String> }
+///
+/// #[widget(intl)]
+/// impl Widget for RandomFact {
+///     fn init(me: &Building<Self>) -> Self {
+///         Self { intl: me.intl(), fact: None }
+///     }
+///     fn render(&mut self, _delta_ms: u32) {
+///         let waiting = format_message!(self.intl, default_message: "No fact yet",
+///             description: "Random facts widget, shown before the first fact arrives");
+///         /* … */
+///     }
+///     // Without a frame here, a change of language could leave the old words on screen.
+///     fn on_system_update(&mut self) {
+///         request_frame();
+///     }
+/// }
+/// ```
 #[proc_macro_attribute]
 pub fn widget(attr: TokenStream, item: TokenStream) -> TokenStream {
     widget::expand(attr.into(), item.into()).into()
+}
+
+/// The uid the crate's `manifest.json` gives the widget,
+/// as `Some("…")` in canonical form, the form a language
+/// pack files the widget's translations under.
+/// `None` for a crate with no manifest.
+///
+/// A manifest that is there but gives no uid fails the build.
+#[doc(hidden)]
+#[proc_macro]
+pub fn widget_uid(input: TokenStream) -> TokenStream {
+    if !input.is_empty() {
+        return syn::Error::new(
+            proc_macro2::Span::call_site(),
+            "`widget_uid!` takes nothing",
+        )
+        .to_compile_error()
+        .into();
+    }
+    widget_uid::expand().into()
 }

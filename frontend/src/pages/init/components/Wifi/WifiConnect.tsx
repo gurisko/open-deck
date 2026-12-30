@@ -95,7 +95,7 @@ class View extends Component<Props, State> {
                 description: 'Title of the setup step listing the Wi-Fi networks around the device',
             }),
             selectWifiNote: formatMessage({
-                defaultMessage: 'Select Wi-Fi you want to connect',
+                defaultMessage: 'Choose the network the device should join',
                 description: 'Line under the title of the setup step listing the Wi-Fi networks',
             }),
             otherNetworks: formatMessage({
@@ -116,7 +116,7 @@ class View extends Component<Props, State> {
         const { intl } = this.props;
         const notAvailable = pb.notAvailable(intl);
         if (!type) return notAvailable;
-        return pb.wifiEncryptionTypeToString(intl, type) || notAvailable;
+        return pb.wifiEncryptionTypeToString(intl, type);
     };
     #netloadingEntries = Array.from({ length: 5 }, (_, i) => <WifiNetworkLine.Skeleton variant="inline" key={i} />);
 

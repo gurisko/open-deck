@@ -18,7 +18,7 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
-use bmc_intl::{Intl, Message, format_lazy, format_message, message_descriptor};
+use bmc_intl::{Intl, format_lazy, format_message};
 use bmc_render::ui::{
     AnimProperty, AnimationDef, BLACK, Color, ColorSpace, Draw, Easing, Fill, FontFamily,
     FontWeight, GRAY_50, GRAY_70, LoopMode, Node, PropsData, SvgId, TRANSPARENT, TextAlign,
@@ -29,10 +29,6 @@ use bmc_system_overlay::{DownloadProgress, UpgradeKind, UpgradePhase};
 use crate::icons::UpgradeIcons;
 use crate::{SurfaceTier, UpgradeView};
 
-const SAFETY_TEXT: Message = message_descriptor!(
-    default_message: "Keep the device plugged in and online during the update",
-    description: "Firmware upgrade overlay, below the title: warning not to unplug or disconnect the device",
-);
 const ACTIVE_BAR_TRAVEL_MS: u32 = 800;
 /// Divider along the compact card's top and left edges. Both the card and the
 /// widgets behind it are black, so without it the card has no visible extent.
@@ -256,6 +252,16 @@ fn active_bar(draws: &mut Vec<Draw>, x: f32, y: f32, width: f32, height: f32) {
     });
 }
 
+/// `{br}` is for a screen that wraps the line, which the Deck's never does.
+fn safety_text(intl: &Intl) -> String {
+    format_message!(
+        intl,
+        default_message: "Keep the device plugged in{br}and online during the update",
+        description: "Firmware upgrade overlay, below the title: warning not to unplug or disconnect the device; {br} breaks the line where the small screen wraps it in two, and is a space elsewhere; a translation that needs no break may leave it out",
+        values: { br: " " },
+    )
+}
+
 #[expect(
     clippy::cast_precision_loss,
     reason = "overlay dimensions fit exactly in f32"
@@ -336,7 +342,7 @@ pub fn build_upgrade_tree(
                     let percent = format!("{:.0}", (fraction * 100.0).round());
                     let caption = format_message!(
                         intl,
-                        default_message: "{label} {percent}%...",
+                        default_message: "{label} {percent}%…",
                         description: "Upgrade overlay title during a download; label is the phase title (e.g. Downloading firmware), percent a whole number",
                         values: { label: label, percent: percent },
                     );
@@ -412,7 +418,7 @@ pub fn build_upgrade_tree(
                         draws.push(text_draw(
                             width / 2.0,
                             below_title_y + body_size as f32 / 2.0,
-                            format_lazy(intl, &SAFETY_TEXT),
+                            safety_text(intl),
                             body_size,
                             GRAY_50,
                             FontWeight::REGULAR,
@@ -474,9 +480,7 @@ mod tests {
         bmc_intl::formatter(bmc_intl::Language::default())
     }
 
-    fn safety_text() -> String {
-        format_lazy(&english(), &SAFETY_TEXT)
-    }
+    const SAFETY_LINE: &str = "Keep the device plugged in and online during the update";
 
     fn test_icons() -> UpgradeIcons {
         let id = |raw| SvgId::from_wire(raw).expect("BUG: test SVG id must be non-zero");
@@ -633,7 +637,7 @@ mod tests {
         assert!(matches!(
             &draws[3],
             Draw::Text { text, style, .. }
-                if *text == safety_text()
+                if text == SAFETY_LINE
                     && style.size == 18
                     && style.weight == FontWeight::REGULAR
                     && style.color == GRAY_50
@@ -657,7 +661,7 @@ mod tests {
         assert!(matches!(
             &draws[3],
             Draw::Text { x: 650.0, text, style, .. }
-                if text == "Downloading firmware 54%..."
+                if text == "Downloading firmware 54%…"
                     && style.size == 24
                     && style.weight == FontWeight::BOLD
         ));
@@ -922,7 +926,7 @@ mod tests {
 
         assert!(matches!(
             &draws[2],
-            Draw::Text { text, .. } if text == "Downloading packages 54%..."
+            Draw::Text { text, .. } if text == "Downloading packages 54%…"
         ));
         assert!(draws.iter().any(|draw| matches!(
             draw,
@@ -942,7 +946,7 @@ mod tests {
         );
         assert!(matches!(
             &draws[3],
-            Draw::Text { text, .. } if *text == safety_text()
+            Draw::Text { text, .. } if text == SAFETY_LINE
         ));
     }
 

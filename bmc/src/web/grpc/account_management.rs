@@ -631,7 +631,7 @@ fn entry_problem(intl: &Intl, line: usize, problem: EntryProblem) -> String {
         EntryProblem::MisplacedBracket => format_message!(
             intl,
             default_message: "Line {line}: brackets can only open an IPv6 literal.",
-            description: "Error under an account's allowed hosts list; line is the entry's line number, a literal is an address written out in full",
+            description: "Error under an account's allowed hosts list on an entry holding a bracket that does not start with one, as foo[::1]; line is the entry's line number, a literal is an IPv6 address in brackets, as [::1]",
             values: { line: line },
         ),
         EntryProblem::UnclosedBracket => format_message!(

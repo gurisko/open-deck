@@ -64,6 +64,12 @@ describe('CredentialTypeForm egress disclosure', () => {
         expect(queryByText('It is only ever sent to api.braiins.com.')).toBeTruthy();
     });
 
+    test('lists several pinned hosts as the language lists things', () => {
+        const { queryByText } = renderForm(credentialType(['api.braiins.com', 'pool.braiins.com']));
+
+        expect(queryByText('It is only ever sent to api.braiins.com and pool.braiins.com.')).toBeTruthy();
+    });
+
     test('says so when a type is unpinned', () => {
         const { queryByText } = renderForm(credentialType([]));
 

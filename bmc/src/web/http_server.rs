@@ -53,11 +53,7 @@ use tracing::info;
 use uuid::Uuid;
 
 use crate::{
-    BmcManager,
-    config::ConfigHandle,
-    i18n::{I18nMarker, Languages},
-    manager::BmcState,
-    widget::WidgetRegistry,
+    BmcManager, config::ConfigHandle, i18n::OfferedLists, manager::BmcState, widget::WidgetRegistry,
 };
 
 use super::{ServerConfig, captive_portal::CaptivePortalLayer, grpc::listed_tag};
@@ -88,17 +84,16 @@ pub(crate) struct HttpServer<T: BmcManager> {
 #[derive(Clone)]
 struct SystemScriptState {
     capabilities: HardwareCapabilities,
-    i18n: I18nMarker,
+    i18n: OfferedLists,
     device_config: Arc<RwLock<ConfigHandle>>,
 }
 
 #[derive(Serialize)]
 struct SystemInfo {
     capabilities: HardwareCapabilities,
-    /// Written only with the [`I18nMarker`], so without it `system.js` is what it was before the languages.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     i18n: bool,
-    /// Absent without the [`I18nMarker`] and once the setting is no longer offered: the web boots in English.
+    /// Without it the web boots in English.
     #[serde(skip_serializing_if = "Option::is_none")]
     language: Option<BootLanguage>,
 }
@@ -113,10 +108,13 @@ struct BootLanguage {
     messages: Option<BTreeMap<String, String>>,
 }
 
-/// `None` once the device no longer offers `language`,
-/// so the web boots in English rather than in a language it has no catalog for.
-fn boot_language(translations: &Translations, language: Language) -> Option<BootLanguage> {
-    listed_tag(translations, language).map(|tag| BootLanguage {
+/// `None` while the device does not offer `language`.
+fn boot_language(
+    translations: &Translations,
+    offered: &[Language],
+    language: Language,
+) -> Option<BootLanguage> {
+    listed_tag(offered, language).map(|tag| BootLanguage {
         tag,
         messages: translations
             .web(language)
@@ -201,13 +199,9 @@ impl<T: BmcManager> HttpServer<T> {
             .route(Self::SYSTEM_SCRIPT, get(Self::handle_system))
             .with_state(SystemScriptState {
                 capabilities: self.hardware_capabilities,
-                i18n: self.i18n(),
+                i18n: self.config.i18n(),
                 device_config: self.device_config.clone(),
             })
-    }
-
-    fn i18n(&self) -> I18nMarker {
-        I18nMarker::new(self.config.i18n_marker.clone())
     }
 
     async fn handle_system(
@@ -217,16 +211,17 @@ impl<T: BmcManager> HttpServer<T> {
             device_config,
         }): State<SystemScriptState>,
     ) -> impl IntoResponse {
-        let i18n = i18n.languages() == Languages::Offered;
-        let language = if i18n {
+        let translations = Translations::shared();
+        let offered = i18n.offered(&translations);
+        let language = if let Some(offered) = &offered {
             let language = device_config.read().await.localization_config().language();
-            boot_language(&Translations::shared(), language)
+            boot_language(&translations, offered, language)
         } else {
             None
         };
         let json = serde_json::to_string(&SystemInfo {
             capabilities,
-            i18n,
+            i18n: offered.is_some(),
             language,
         })
         .expect("BUG: hardware capabilities contain only JSON-serializable values");
@@ -594,7 +589,8 @@ mod tests {
 
     #[test]
     fn the_web_boots_in_a_pack_language_with_its_catalog() {
-        let boot = boot_language(&profile_translations(), Language::ZH)
+        let translations = profile_translations();
+        let boot = boot_language(&translations, &translations.languages(), Language::ZH)
             .expect("BUG: the profile offers zh");
         assert_eq!(boot.tag, "zh");
         assert!(
@@ -605,7 +601,8 @@ mod tests {
 
     #[test]
     fn the_web_boots_in_a_built_in_english_without_a_catalog() {
-        let boot = boot_language(&profile_translations(), Language::EN_US)
+        let translations = profile_translations();
+        let boot = boot_language(&translations, &translations.languages(), Language::EN_US)
             .expect("BUG: every device offers en-US");
         assert_eq!(boot.tag, "en-US");
         assert!(boot.messages.is_none(), "the web is written in English");
@@ -613,8 +610,8 @@ mod tests {
 
     #[test]
     fn a_language_no_longer_offered_boots_the_web_in_english() {
-        let gone = Language::parse("cs").expect("BUG: `cs` is a tag");
-        assert!(boot_language(&profile_translations(), gone).is_none());
+        let offered = [Language::EN_GB, Language::EN_US];
+        assert!(boot_language(&profile_translations(), &offered, Language::ZH).is_none());
     }
 
     #[tokio::test]
@@ -819,7 +816,7 @@ mod tests {
             Arc::new(RwLock::new(handle))
         }
 
-        /// The device config lives in the `www` root too, and so does the i18n marker once a test writes it.
+        /// The device config lives in the `www` root too, as does its own language list once a test writes it.
         async fn server_for<M: BmcManager>(
             product: bmc_platform::Product,
             manager: M,
@@ -835,7 +832,8 @@ mod tests {
                 www_root_path: www.path().to_path_buf(),
                 www_assets_path: www.path().join("assets"),
                 www_var_path: www.path().join("var"),
-                i18n_marker: www.path().join("i18n"),
+                own_language_list: www.path().join("i18n"),
+                shipped_language_list: www.path().join("offered"),
             };
             let server = HttpServer::new(
                 config,
@@ -882,7 +880,8 @@ mod tests {
                     www_root_path: www.path().to_path_buf(),
                     www_assets_path: www.path().join("assets"),
                     www_var_path: www.path().join("var"),
-                    i18n_marker: www.path().join("i18n"),
+                    own_language_list: www.path().join("i18n"),
+                    shipped_language_list: www.path().join("offered"),
                 },
                 Arc::new(StubManager::default()),
                 Arc::new(WidgetRegistry::new(Vec::new())),
@@ -942,7 +941,7 @@ mod tests {
         }
 
         #[tokio::test]
-        async fn the_system_script_names_the_languages_only_with_the_marker() {
+        async fn the_system_script_names_the_languages_only_with_a_list() {
             async fn system(router: &Router) -> serde_json::Value {
                 let (_, _, body) = send(router, request("GET", "/system.js", "")).await;
                 let script = String::from_utf8(body).expect("BUG: the script is UTF-8");
@@ -963,10 +962,10 @@ mod tests {
             assert_eq!(
                 String::from_utf8(before).expect("BUG: the script is UTF-8"),
                 format!("window.SYSTEM = {{\"capabilities\":{capabilities}}};\n"),
-                "without the marker, as before the languages"
+                "without a list, as before the languages"
             );
 
-            std::fs::write(www.path().join("i18n"), "").expect("BUG: write the marker");
+            std::fs::write(www.path().join("i18n"), "").expect("BUG: write the list");
             let fresh = system(&router).await;
             assert_eq!(fresh["i18n"], serde_json::Value::Bool(true));
             assert_eq!(
@@ -985,6 +984,22 @@ mod tests {
                 serde_json::json!({ "tag": "en-US" }),
                 "the setting at request time"
             );
+        }
+
+        #[tokio::test(start_paused = true)]
+        async fn without_languages_the_system_script_waits_for_no_config_save() {
+            let (server, _www) =
+                server_for(bmc_platform::Product::Bmc100, StubManager::default()).await;
+            let router = server.routes();
+
+            let _saving = server.device_config.write().await;
+            let (status, _, _) = tokio::time::timeout(
+                std::time::Duration::from_secs(1),
+                send(&router, request("GET", "/system.js", "")),
+            )
+            .await
+            .expect("the script needs nothing from the config");
+            assert_eq!(status, StatusCode::OK);
         }
 
         #[tokio::test]

@@ -727,8 +727,10 @@ dependencies = [
  "bmc-scheduler",
  "bmc-shared-time",
  "bmc-shared-utils",
+ "bmc-ui",
  "bmc-upgrade",
  "bmc-upgrade-types",
+ "bmc-wasm-assets",
  "bmc-widget",
  "bmc-widget-manifest",
  "bmc-widget-protocol",
@@ -796,6 +798,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "bmc-shared-time",
+ "bmc-shared-utils",
  "indexmap",
  "ipnet",
  "schemars",
@@ -842,6 +845,7 @@ dependencies = [
  "bmc-intl-date",
  "bmc-intl-figure",
  "bmc-intl-message",
+ "bmc-intl-pattern",
  "bmc-intl-pseudo",
  "bmc-intl-units",
  "bmc-shared-time",
@@ -872,6 +876,7 @@ dependencies = [
  "strum_macros",
  "tempfile",
  "tracing",
+ "uuid",
  "writeable",
  "zerovec",
 ]
@@ -923,6 +928,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "bmc-intl-pattern"
+version = "0.1.0"
+dependencies = [
+ "formatjs_icu_messageformat",
+ "formatjs_icu_messageformat_parser",
+]
+
+[[package]]
 name = "bmc-intl-pseudo"
 version = "0.1.0"
 dependencies = [
@@ -936,11 +949,14 @@ dependencies = [
 name = "bmc-intl-tools"
 version = "0.1.0"
 dependencies = [
+ "bmc-intl",
  "bmc-intl-console",
  "bmc-intl-message",
+ "bmc-intl-pattern",
  "bmc-intl-pseudo",
  "bmc-intl-units",
  "bmc-shared-utils",
+ "bmc-widget-manifest",
  "clap",
  "clap-cargo",
  "console",
@@ -1759,6 +1775,7 @@ dependencies = [
  "rrule",
  "serde",
  "serde_json",
+ "strum",
 ]
 
 [[package]]
@@ -1770,7 +1787,6 @@ dependencies = [
  "base64 0.22.1",
  "binpack2d",
  "bmc-intl",
- "bmc-intl-pseudo",
  "bmc-led",
  "bmc-platform",
  "bmc-render",
@@ -1840,10 +1856,12 @@ name = "bmc-wasm-sdk"
 version = "0.2.0"
 dependencies = [
  "bmc-intl",
+ "bmc-intl-message",
  "bmc-led",
  "bmc-render-macros",
  "bmc-shared-utils",
  "bmc-ui",
+ "bmc-wasm-assets",
  "bmc-wasm-protocol",
  "bmc-wasm-sdk-macros",
  "bmc-wasm-test-abi",
@@ -1861,7 +1879,11 @@ dependencies = [
  "bmc-wasm-test-abi",
  "proc-macro2",
  "quote",
+ "serde",
+ "serde_json",
  "syn 2.0.119",
+ "tempfile",
+ "uuid",
 ]
 
 [[package]]
@@ -1935,6 +1957,7 @@ name = "bmc-widget-codegen"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bmc-intl-pattern",
  "bmc-widget-manifest",
  "clap",
  "console",
@@ -1953,13 +1976,16 @@ dependencies = [
 name = "bmc-widget-manifest"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "bmc-field-schema",
+ "bmc-shared-utils",
  "indexmap",
  "jsonschema",
  "schemars",
  "semver",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "tempfile",
  "thiserror 1.0.69",
  "uuid",
@@ -9597,9 +9623,9 @@ checksum = "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
 
 [[package]]
 name = "uuid"
-version = "1.28.0"
+version = "1.29.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7cc1186384beb7dd8eedea376413fd654937285ea6c9cfbb928dc3043ea4b606"
+checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
 dependencies = [
  "getrandom 0.4.3",
  "js-sys",

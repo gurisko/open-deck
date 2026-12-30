@@ -23,7 +23,7 @@ use crate::BmcManager;
 use crate::alarm::AlarmController;
 use crate::backlight::DisplayBacklightDriver;
 use crate::config::ConfigHandle;
-use crate::i18n::{I18nMarker, Languages};
+use crate::i18n::{Languages, OfferedLists};
 use crate::initial_setup::InitialSetup;
 use crate::led::LedController;
 use crate::led_coordinator::LedCoordinatorHandle;
@@ -80,7 +80,7 @@ fn is_public(service: &str) -> bool {
     )
 }
 
-/// The procedures a device without the [`I18nMarker`] does not serve.
+/// The procedures a device whose languages are off does not serve.
 fn needs_i18n(path: &str) -> bool {
     matches!(
         split_procedure(path),
@@ -100,7 +100,7 @@ fn needs_i18n(path: &str) -> bool {
 pub(crate) struct AccessGate<S> {
     router: Arc<Router>,
     session_manager: Arc<S>,
-    i18n: I18nMarker,
+    i18n: OfferedLists,
 }
 
 impl<S> Clone for AccessGate<S> {
@@ -178,7 +178,7 @@ pub(crate) struct GrpcWeb<
     sound_controller: SoundController,
     alarm_controller: Option<AlarmController>,
     hardware_capabilities: HardwareCapabilities,
-    i18n: I18nMarker,
+    i18n: OfferedLists,
 }
 
 impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriver>
@@ -199,7 +199,7 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
         sound_controller: SoundController,
         alarm_controller: Option<AlarmController>,
         hardware_capabilities: HardwareCapabilities,
-        i18n: I18nMarker,
+        i18n: OfferedLists,
     ) -> Self {
         Self {
             manager,
@@ -222,6 +222,10 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
     /// The services behind the access gate; the session and cookie layers go on top.
     pub(crate) fn build(self) -> axum::Router {
         let wifi_joins = self.initial_setup.wifi_joins();
+        let formats = intl::FormatsSource::Config {
+            config_handle: self.config_handle.clone(),
+            i18n: self.i18n.clone(),
+        };
         let mut router = Router::new()
             .add_service(Arc::new(authentication::AuthenticationService::new(
                 self.session_manager.clone(),
@@ -229,7 +233,7 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
             .add_service(Arc::new(metadata::MetadataService::new(
                 self.manager.clone(),
             )))
-            .add_service(Arc::new(language::LanguageService))
+            .add_service(Arc::new(language::LanguageService::new(self.i18n.clone())))
             .add_service(Arc::new(initial_setup::InitialSetupService::new(
                 self.manager.clone(),
                 self.initial_setup,
@@ -258,6 +262,7 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
             .add_service(Arc::new(scene_management::SceneManagementService::new(
                 self.scene_controller,
                 self.led_coordinator,
+                formats.clone(),
             )))
             .add_service(Arc::new(account_management::AccountManagementService::new(
                 self.config_handle,
@@ -266,7 +271,10 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
             .add_service(Arc::new(credential_management::CredentialManagementService))
             .add_service(Arc::new(led_test::LedTestService::new(self.led_controller)));
         if let Some(alarm_controller) = self.alarm_controller {
-            router = router.add_service(Arc::new(alarm::AlarmService::new(alarm_controller)));
+            router = router.add_service(Arc::new(alarm::AlarmService::new(
+                alarm_controller,
+                formats,
+            )));
         }
 
         gated(router, self.session_manager, self.i18n)
@@ -277,7 +285,7 @@ impl<T: BmcManager, S: SessionManager, U: FirmwareIndex, V: DisplayBacklightDriv
 fn gated<S: SessionManager>(
     router: Router,
     session_manager: Arc<S>,
-    i18n: I18nMarker,
+    i18n: OfferedLists,
 ) -> axum::Router {
     let router = Arc::new(router);
     let gate = AccessGate {

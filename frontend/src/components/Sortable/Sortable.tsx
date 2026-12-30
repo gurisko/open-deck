@@ -255,7 +255,11 @@ function useAnnouncements<D extends Datum>(items: Array<D>, getItemLabel: (item:
         onDragStart: ({ active }) => {
             lastOver.current = active.id;
             return formatMessage(
-                { defaultMessage: 'Picked up {item}, position {position} of {count}.' },
+                {
+                    defaultMessage: 'Picked up {item}, position {position} of {count}.',
+                    description:
+                        "Screen-reader announcement on picking up an item to reorder a list; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'",
+                },
                 { item: label(active.id), position: position(active.id), count },
             );
         },
@@ -265,24 +269,47 @@ function useAnnouncements<D extends Datum>(items: Array<D>, getItemLabel: (item:
             lastOver.current = overId;
             return overId !== null
                 ? formatMessage(
-                      { defaultMessage: '{item} moved to position {position} of {count}.' },
+                      {
+                          defaultMessage: '{item} moved to position {position} of {count}.',
+                          description:
+                              "Screen-reader announcement as an item dragged to reorder a list passes another position; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'",
+                      },
                       { item: label(active.id), position: position(overId), count },
                   )
-                : formatMessage({ defaultMessage: '{item} is outside the list.' }, { item: label(active.id) });
+                : formatMessage(
+                      {
+                          defaultMessage: '{item} is outside the list.',
+                          description:
+                              "Screen-reader announcement as an item dragged to reorder a list leaves it; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'",
+                      },
+                      { item: label(active.id) },
+                  );
         },
         onDragEnd: ({ active, over }) =>
             over
                 ? formatMessage(
-                      { defaultMessage: '{item} dropped at position {position} of {count}.' },
+                      {
+                          defaultMessage: '{item} dropped at position {position} of {count}.',
+                          description:
+                              "Screen-reader announcement on dropping an item dragged to reorder a list; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'",
+                      },
                       { item: label(active.id), position: position(over.id), count },
                   )
                 : formatMessage(
-                      { defaultMessage: '{item} dropped outside the list, back at position {position} of {count}.' },
+                      {
+                          defaultMessage: '{item} dropped outside the list, back at position {position} of {count}.',
+                          description:
+                              "Screen-reader announcement on dropping an item dragged to reorder a list outside it, which puts it back; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'",
+                      },
                       { item: label(active.id), position: position(active.id), count },
                   ),
         onDragCancel: ({ active }) =>
             formatMessage(
-                { defaultMessage: 'Move cancelled, {item} is back at position {position} of {count}.' },
+                {
+                    defaultMessage: 'Move cancelled, {item} is back at position {position} of {count}.',
+                    description:
+                        "Screen-reader announcement on cancelling the move of an item dragged to reorder a list; item is a scene's title (N/A where it has none), or a list field's '<field>, item <n>'",
+                },
                 { item: label(active.id), position: position(active.id), count },
             ),
     };

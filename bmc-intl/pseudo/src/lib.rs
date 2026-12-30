@@ -30,9 +30,6 @@ use formatjs_icu_messageformat_parser::MessageFormatElement;
 use formatjs_icu_messageformat_parser::parser::{Parser, ParserOptions};
 use serde::Deserialize;
 
-/// Where the pseudo-locale's pack lives, relative to the repository root.
-pub const PACK_ROOT: &str = "assets/intl/pseudo";
-
 #[derive(Deserialize)]
 struct Descriptor {
     brackets: [String; 2],

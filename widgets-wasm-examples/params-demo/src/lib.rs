@@ -52,6 +52,8 @@ use manifest_params::Params;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
+bmc_wasm_sdk::intl_handle!();
+
 thread_local! {
     /// Per-key milliseconds-remaining on the change-decay highlight.
     /// Bumped to `DECAY_MS` inside `on_params_update` for every key whose value differs
@@ -283,6 +285,8 @@ const SIZES_MEDIUM: Sizes = Sizes {
     footer_size: 9,
 };
 
+type Layout = fn(&Intl, u32, u32, &Params, &Sizes);
+
 #[unsafe(no_mangle)]
 pub extern "C" fn render(delta_ms: u32) {
     let size = widget_size();
@@ -295,7 +299,7 @@ pub extern "C" fn render(delta_ms: u32) {
     // below stays identical across variants — only the (function pointer, sizes)
     // pair differs. A future widget adopting the same scaled-layout pattern
     // can copy this shape verbatim.
-    let (render_layout, sizes): (fn(u32, u32, &Params, &Sizes), &Sizes) = match size.variant {
+    let (render_layout, sizes): (Layout, &Sizes) = match size.variant {
         // Small (317×238): single-column compact — narrow tile,
         // can only afford one stream of rows.
         SizeVariant::Small => (render_compact, &SIZES_SMALL),
@@ -308,7 +312,7 @@ pub extern "C" fn render(delta_ms: u32) {
         // Full (1280×480): three-column grid with key + hint subtitle.
         SizeVariant::Full => (render_grid, &SIZES_FULL),
     };
-    render_layout(w, h, &p, sizes);
+    render_layout(&intl(), w, h, &p, sizes);
 
     // Advance the per-key decay-highlight counters and keep requesting frames
     // while any cell is still mid-fade. The host caps the cadence
@@ -325,9 +329,9 @@ pub extern "C" fn render(delta_ms: u32) {
 /// width is available for values, so URLs and longer strings
 /// don't wrap. The params stack with `timezone` + `next_alarm`
 /// appended as a teaser of the System snapshot.
-fn render_compact(w: u32, h: u32, p: &Params, sizes: &Sizes) {
+fn render_compact(intl: &Intl, w: u32, h: u32, p: &Params, sizes: &Sizes) {
     let sys = system::current();
-    let mut rows = params_rows(p, sizes);
+    let mut rows = params_rows(intl, p, sizes);
     rows.extend(geometry_rows(sizes));
     rows.push(kv_line(
         "timezone",
@@ -350,7 +354,7 @@ fn render_compact(w: u32, h: u32, p: &Params, sizes: &Sizes) {
 /// Left pane: every param; right pane: the system snapshot.
 /// `Sizes` controls scale so the same shape works at MEDIUM (cramped)
 /// and LARGE (breathing room).
-fn render_two_pane(w: u32, h: u32, p: &Params, sizes: &Sizes) {
+fn render_two_pane(intl: &Intl, w: u32, h: u32, p: &Params, sizes: &Sizes) {
     let pane_props =
         props!(flex: 1.0, gap: sizes.cell_gap, background: PANE_BG, padding: sizes.col_padding);
     let mut right_rows = system_rows(sizes);
@@ -362,7 +366,7 @@ fn render_two_pane(w: u32, h: u32, p: &Params, sizes: &Sizes) {
         row(
             props!(background: BG_COLOR, gap: sizes.col_gap / 2.0, flex: 1.0),
             [
-                col(pane_props, params_rows(p, sizes)),
+                col(pane_props, params_rows(intl, p, sizes)),
                 col(pane_props, right_rows),
             ],
         ),
@@ -371,7 +375,7 @@ fn render_two_pane(w: u32, h: u32, p: &Params, sizes: &Sizes) {
 
 /// One `kv_line` per manifest param, lists last.
 /// Shared by [`render_compact`] (Small) and [`render_two_pane`] (Medium / Large).
-fn params_rows(p: &Params, sizes: &Sizes) -> Vec<Node> {
+fn params_rows(intl: &Intl, p: &Params, sizes: &Sizes) -> Vec<Node> {
     let mut rows = vec![
         kv_line("free_string", &p.free_string, sizes),
         kv_line(
@@ -379,7 +383,7 @@ fn params_rows(p: &Params, sizes: &Sizes) -> Vec<Node> {
             fmt!(
                 "{} ({})",
                 p.string_enum.as_manifest_value(),
-                p.string_enum.as_manifest_label()
+                p.string_enum.manifest_label(intl)
             ),
             sizes,
         ),
@@ -391,7 +395,7 @@ fn params_rows(p: &Params, sizes: &Sizes) -> Vec<Node> {
             fmt!(
                 "{} ({})",
                 p.integer_enum.as_manifest_value(),
-                p.integer_enum.as_manifest_label()
+                p.integer_enum.manifest_label(intl)
             ),
             sizes,
         ),
@@ -401,7 +405,7 @@ fn params_rows(p: &Params, sizes: &Sizes) -> Vec<Node> {
             fmt!(
                 "{} ({})",
                 format_f64_fixed(p.double_enum.as_manifest_value(), 2),
-                p.double_enum.as_manifest_label(),
+                p.double_enum.manifest_label(intl),
             ),
             sizes,
         ),
@@ -416,12 +420,12 @@ fn params_rows(p: &Params, sizes: &Sizes) -> Vec<Node> {
         kv_line_opt_f64("optional_double", p.optional_double, sizes),
         kv_line_opt_bool("optional_boolean", p.optional_boolean, sizes),
     ];
-    rows.extend(list_entries(p).map(|(key, _, value)| kv_line(key, value, sizes)));
+    rows.extend(list_entries(intl, p).map(|(key, _, value)| kv_line(key, value, sizes)));
     rows
 }
 
 /// Each list param as `(key, hint, items on one line)`.
-fn list_entries(p: &Params) -> [(&'static str, &'static str, String); 7] {
+fn list_entries(intl: &Intl, p: &Params) -> [(&'static str, &'static str, String); 7] {
     [
         ("string_list", "items: string", joined(&p.string_list)),
         (
@@ -443,12 +447,12 @@ fn list_entries(p: &Params) -> [(&'static str, &'static str, String); 7] {
         (
             "enum_list",
             "items: enum",
-            joined(p.enum_list.iter().map(|e| e.as_manifest_label())),
+            joined(p.enum_list.iter().map(|e| e.manifest_label(intl))),
         ),
         (
             "links",
             "items: object",
-            joined(p.links.iter().map(link_text)),
+            joined(p.links.iter().map(|link| link_text(intl, link))),
         ),
     ]
 }
@@ -465,8 +469,8 @@ fn joined<S: AsRef<str>>(items: impl IntoIterator<Item = S>) -> String {
         .join(", ")
 }
 
-fn link_text(link: &manifest_params::LinksItem) -> String {
-    let tone = link.tone.as_manifest_label();
+fn link_text(intl: &Intl, link: &manifest_params::LinksItem) -> String {
+    let tone = link.tone.manifest_label(intl);
     match &link.url {
         Some(url) => fmt!("{} · {} · {}", link.label, url, tone),
         None => fmt!("{} · {}", link.label, tone),
@@ -698,7 +702,7 @@ fn kv_line_opt_bool(key: &str, value: Option<bool>, sizes: &Sizes) -> Node {
 /// the cell structure (label column with hint subtitle,
 /// value to the right) stays identical across variants
 /// so the small view differs from the others only in pixels, not shape.
-fn render_grid(w: u32, h: u32, p: &Params, sizes: &Sizes) {
+fn render_grid(intl: &Intl, w: u32, h: u32, p: &Params, sizes: &Sizes) {
     let required = col(
         props!(flex: 1.0, gap: sizes.cell_gap, background: PANE_BG, padding: sizes.col_padding),
         [
@@ -710,7 +714,7 @@ fn render_grid(w: u32, h: u32, p: &Params, sizes: &Sizes) {
                 fmt!(
                     "{} ({})",
                     p.string_enum.as_manifest_value(),
-                    p.string_enum.as_manifest_label()
+                    p.string_enum.manifest_label(intl)
                 ),
                 sizes,
             ),
@@ -728,7 +732,7 @@ fn render_grid(w: u32, h: u32, p: &Params, sizes: &Sizes) {
                 fmt!(
                     "{} ({})",
                     p.integer_enum.as_manifest_value(),
-                    p.integer_enum.as_manifest_label()
+                    p.integer_enum.manifest_label(intl)
                 ),
                 sizes,
             ),
@@ -744,7 +748,7 @@ fn render_grid(w: u32, h: u32, p: &Params, sizes: &Sizes) {
                 fmt!(
                     "{} ({})",
                     format_f64_fixed(p.double_enum.as_manifest_value(), 2),
-                    p.double_enum.as_manifest_label(),
+                    p.double_enum.manifest_label(intl),
                 ),
                 sizes,
             ),
@@ -852,7 +856,7 @@ fn render_grid(w: u32, h: u32, p: &Params, sizes: &Sizes) {
     );
 
     let mut list_cells = vec![section_header("Lists (array params)", sizes)];
-    list_cells.extend(list_entries(p).map(|(key, hint, value)| kv(key, hint, value, sizes)));
+    list_cells.extend(list_entries(intl, p).map(|(key, hint, value)| kv(key, hint, value, sizes)));
     list_cells.extend([
         section_header("Geometry", sizes),
         kv(

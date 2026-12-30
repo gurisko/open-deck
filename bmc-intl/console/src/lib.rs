@@ -112,6 +112,11 @@ pub fn ok(message: &str) {
     line(format_args!("{} {message}", style("✓").green().bright()));
 }
 
+/// Work still to do, which fails nothing.
+pub fn warn(message: &str) {
+    err_line(format_args!("{} {message}", style("⚠").yellow().bold()));
+}
+
 /// A failure; what explains it follows through [`details`].
 pub fn error(message: &str) {
     err_line(format_args!("{} {message}", style("✗").red().bold()));

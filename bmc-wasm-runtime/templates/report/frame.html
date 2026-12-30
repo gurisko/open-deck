@@ -1,0 +1,8 @@
+<button type="button" class="frame {{ frame.status }}" title="{{ frame.rel }}" data-number="{{ frame.number }}" data-status="{{ frame.status }}" data-note="{{ frame.note }}">
+    <span class="thumb">
+        {%- for image in &frame.images -%}
+        <img loading="lazy" decoding="sync" src="{{ image.uri }}" alt="" data-shot="{{ image.shot }}" style="--width: {{ image.width }}; --height: {{ image.height }}">
+        {%- endfor -%}
+    </span>
+    <span class="caption small digits"><span class="unseen">frame</span> <b>{{ frame.number }}</b> <span class="verdict">{{ frame.status }}</span> <span class="aside">{{ frame.note }}</span></span>
+</button>

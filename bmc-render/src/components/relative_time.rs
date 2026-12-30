@@ -165,7 +165,8 @@ pub fn rel_parts(delta_secs: i64, format: RelTimeFormat, clamp: RelTimeClamp) ->
 ///
 /// A single segment takes CLDR's relative-time pattern, declined as the language needs.
 /// CLDR has none for two: spelled out, each pair is a whole message its translator declines;
-/// abbreviated, the counts go into a message, even while the smaller is hidden,
+/// abbreviated, the counts are joined as the language joins units
+/// and go into one message, even while the smaller is hidden,
 /// so the label keeps one form as it ticks.
 #[must_use]
 pub fn format_rel(intl: &Intl, parts: RelParts) -> String {
@@ -196,18 +197,9 @@ fn abbreviated(
     smaller: Option<(u64, TimeUnit)>,
     direction: Direction,
 ) -> String {
-    let primary = intl.time_count(count, unit);
     let duration = match smaller {
-        None => primary,
-        Some((smaller, smaller_unit)) => {
-            let secondary = intl.time_count(smaller, smaller_unit);
-            format_message!(
-                intl,
-                default_message: "{primary} {secondary}",
-                description: "Relative time, the two segments side by side: 7m 30s",
-                values: { primary: primary, secondary: secondary },
-            )
-        }
+        None => intl.time_count(count, unit),
+        Some(smaller) => intl.time_span(&[(count, unit), smaller]),
     };
     match direction {
         Direction::Past => format_message!(
@@ -370,6 +362,7 @@ pub fn next_change_delay_ms(
 #[cfg(test)]
 mod tests {
     use super::{next_change_delay_ms, rel_parts};
+    use bmc_ui::typography::NBSP;
     use bmc_ui::{RelTimeBreaks, RelTimeClamp, RelTimeFormat, RelTimeLength, RelTimeSegments};
 
     /// The label as English words it.
@@ -446,10 +439,22 @@ mod tests {
 
     #[test]
     fn short_double_shows_two_segments() {
-        assert_eq!(format_rel(90, SHORT_DOUBLE, AUTO), "1m 30s ago");
-        assert_eq!(format_rel(3_660, SHORT_DOUBLE, AUTO), "1h 1m ago");
-        assert_eq!(format_rel(200_000, SHORT_DOUBLE, AUTO), "2d 7h ago");
-        assert_eq!(format_rel(-90, SHORT_DOUBLE, AUTO), "in 1m 30s");
+        assert_eq!(
+            format_rel(90, SHORT_DOUBLE, AUTO),
+            format!("1m{NBSP}30s ago")
+        );
+        assert_eq!(
+            format_rel(3_660, SHORT_DOUBLE, AUTO),
+            format!("1h{NBSP}1m ago")
+        );
+        assert_eq!(
+            format_rel(200_000, SHORT_DOUBLE, AUTO),
+            format!("2d{NBSP}7h ago")
+        );
+        assert_eq!(
+            format_rel(-90, SHORT_DOUBLE, AUTO),
+            format!("in 1m{NBSP}30s")
+        );
     }
 
     #[test]
@@ -521,7 +526,7 @@ mod tests {
             )),
             [
                 "1200d ago",
-                "1200d 1h ago",
+                &format!("1200d{NBSP}1h ago"),
                 "1200 days ago",
                 "1200 days 1 hour ago"
             ]

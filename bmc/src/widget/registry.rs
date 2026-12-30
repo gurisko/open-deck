@@ -21,8 +21,9 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::RwLock;
+use std::sync::{Arc, RwLock};
 
+use bmc_intl::{Language, Translations, WidgetCatalog};
 use bmc_widget_manifest::{Manifest, ManifestError, ViewportShape, WidgetViewportConstraint};
 use semver::Version;
 use tokio::sync::watch;
@@ -75,10 +76,21 @@ pub struct WidgetInfo {
     /// The manifest's params migrator, resolved at discovery;
     /// `None` when the manifest declares none.
     pub params_migrator: Option<ParamsMigrator>,
+    /// The widget's translations,
+    /// its package's and the language packs'.
+    pub catalog: Arc<WidgetCatalog>,
     pub identity: WidgetIdentity,
 }
 
 impl WidgetInfo {
+    /// The manifest with the texts a person reads in `language`.
+    /// One that nothing translates stays English.
+    #[must_use]
+    pub fn manifest_in(&self, translations: &Translations, language: Language) -> Manifest {
+        self.manifest
+            .translated(|text| self.catalog.translation(translations, language, &text.id()))
+    }
+
     #[must_use]
     pub fn supports_viewport(&self, descriptor: &ViewportDescriptor) -> bool {
         self.manifest
@@ -115,6 +127,7 @@ impl WidgetInfo {
             binary_path,
             icon_path,
             params_migrator,
+            catalog: Arc::new(WidgetCatalog::of_no_package()),
             identity,
         }
     }
@@ -403,7 +416,7 @@ impl WidgetRegistry {
             .read()
             .expect("BUG: widget registry lock poisoned")
             .get(uid)
-            .map(|widget| widget.manifest.name.clone())
+            .map(|widget| widget.manifest.name.to_string())
     }
 
     /// List all available widgets.
@@ -503,9 +516,9 @@ mod tests {
         let manifest = Manifest {
             uid: Uuid::parse_str(uid).expect("BUG: invalid test UUID"),
             version: semver::Version::new(1, 0, 0),
-            name: name.to_owned(),
+            name: name.into(),
             subname: None,
-            description: "Test widget".to_owned(),
+            description: "Test widget".into(),
             config_help: None,
             author: None,
             binary: PathBuf::from("bin/widget"),
@@ -540,7 +553,7 @@ mod tests {
 
         let found = registry
             .installed_by_package("widget-weather")
-            .map(|info| info.manifest.name);
+            .map(|info| info.manifest.name.to_string());
 
         assert_eq!(found, Some("weather".to_owned()));
     }
@@ -999,7 +1012,7 @@ mod tests {
     fn a_system_widget_is_launchable() {
         let found = registry_with_a_system_widget()
             .get_launchable(&system_uid())
-            .map(|info| info.manifest.name);
+            .map(|info| info.manifest.name.to_string());
         assert_eq!(found, Some("setup-card".to_owned()));
     }
 
@@ -1027,7 +1040,7 @@ mod tests {
                 registry.get(&system_uid()).is_none(),
                 registry
                     .get_launchable(&system_uid())
-                    .map(|info| info.manifest.name),
+                    .map(|info| info.manifest.name.to_string()),
             ),
             (true, Some("setup-card".to_owned()))
         );

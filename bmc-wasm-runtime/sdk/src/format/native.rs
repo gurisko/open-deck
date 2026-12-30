@@ -137,11 +137,7 @@ impl FormatTextProvider for Host {
 
 /// The device language's formatter, as the host holds it.
 fn intl() -> std::sync::Arc<bmc_intl::Intl> {
-    let language = crate::system::current()
-        .language()
-        .and_then(|tag| bmc_intl::Language::parse(tag).ok())
-        .unwrap_or_default();
-    bmc_intl::shared_formatter(language)
+    bmc_intl::shared_formatter(crate::system::device_language())
 }
 
 fn date_layout() -> date_text::DateLayout {

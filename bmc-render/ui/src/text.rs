@@ -349,6 +349,11 @@ pub enum FontFamily {
 /// of the language the device words its copy in.
 /// The text itself stays as written.
 /// A script without case is left alone.
+/// Only words of that language take its case.
+/// A span that is not one, such as a symbol, a code or a name, keeps its text
+/// as written with [`Span::text_transform`](crate::Span::text_transform)
+/// `(TextTransform::None)`, and where the design wants it in capitals,
+/// the widget writes it so.
 ///
 /// A paragraph's upper or lower case applies to each span on its own,
 /// so keep a word in one span: `ΟΣ` split in two lowers to `οσ`, not `ος`.
@@ -405,6 +410,7 @@ impl TextTransform {
 ///             1    a size follows the colour
 ///             2-4  the span's own letter case: 0 the paragraph's,
 ///                  1 none, 2 first letter, 3 upper case, 4 lower case
+///             5    a live text follows the size
 /// ```
 #[expect(
     clippy::struct_excessive_bools,
@@ -421,6 +427,7 @@ pub struct SpanFlags {
     pub strikethrough: bool,
     /// `None` takes the paragraph's.
     pub text_transform: Option<TextTransform>,
+    pub has_live: bool,
 }
 
 impl SpanFlags {
@@ -434,6 +441,7 @@ impl SpanFlags {
     const HAS_SIZE: u8 = 1 << 1;
     const TEXT_TRANSFORM_SHIFT: u8 = 2;
     const TEXT_TRANSFORM_MASK: u8 = 0x7;
+    const HAS_LIVE: u8 = 1 << 5;
 
     #[must_use]
     pub fn pack(self) -> (u16, u8) {
@@ -460,6 +468,9 @@ impl SpanFlags {
         }
         let text_transform = self.text_transform.map_or(0, |case| case.bits() + 1);
         extra |= text_transform << Self::TEXT_TRANSFORM_SHIFT;
+        if self.has_live {
+            extra |= Self::HAS_LIVE;
+        }
 
         (flags, extra)
     }
@@ -479,6 +490,7 @@ impl SpanFlags {
             )
             .checked_sub(1)
             .and_then(TextTransform::from_bits),
+            has_live: extra & Self::HAS_LIVE != 0,
         }
     }
 }

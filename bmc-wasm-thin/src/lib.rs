@@ -27,7 +27,7 @@ pub mod signal;
 pub mod wayland_fd;
 
 use anyhow::Result;
-use bmc_widget_protocol::widget_key_from_env;
+use bmc_widget_protocol::{widget_key_from_env, widget_uid_from_env};
 
 use crate::args::Config;
 
@@ -37,9 +37,11 @@ use crate::args::Config;
 )]
 pub fn run(config: Config) -> Result<()> {
     let widget_key = widget_key_from_env()?;
+    let widget_uid = widget_uid_from_env()?;
     tracing::info!(
         wasm = %config.wasm.display(),
         asset_root = ?config.asset_root,
+        widget_uid = ?widget_uid,
         host_socket = %config.host_socket.display(),
         host_wait_ms = config.host_wait.as_millis(),
         ack_wait_ms = config.ack_wait.as_millis(),
@@ -54,6 +56,7 @@ pub fn run(config: Config) -> Result<()> {
         &config.wasm,
         config.asset_root.as_deref(),
         widget_key,
+        widget_uid,
         wayland,
         config.ack_wait,
     )?;

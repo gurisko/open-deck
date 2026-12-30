@@ -103,7 +103,14 @@ function CredentialSlotField(props: CredentialSlotFieldProps) {
     const { formatMessage } = useIntl();
 
     const labelText = slot.required
-        ? formatMessage({ defaultMessage: '{label} (required)' }, { label: slot.label })
+        ? formatMessage(
+              {
+                  defaultMessage: '{label} (required)',
+                  description:
+                      "Label of an account picker in the widget settings dialog when the widget needs that account to work; label is the account picker's name, given by the widget",
+              },
+              { label: slot.label },
+          )
         : slot.label;
 
     // Judged against a list that has not arrived, every bound slot would read as invalid.
@@ -113,7 +120,11 @@ function CredentialSlotField(props: CredentialSlotFieldProps) {
                 <BoundDropdown<pb.Account>
                     id={$(`credential-${slot.key}`)}
                     labelText={labelText}
-                    placeholderText={formatMessage({ defaultMessage: 'Accounts not loaded' })}
+                    placeholderText={formatMessage({
+                        defaultMessage: 'Accounts not loaded',
+                        description:
+                            'Placeholder of an account picker in the widget settings dialog when the list of accounts could not be loaded',
+                    })}
                     helperText={slot.description}
                     items={[]}
                     value={null}
@@ -129,7 +140,13 @@ function CredentialSlotField(props: CredentialSlotFieldProps) {
         );
     }
 
-    const none = { ...UNBOUND, name: formatMessage({ defaultMessage: '— None —' }) };
+    const none = {
+        ...UNBOUND,
+        name: formatMessage({
+            defaultMessage: '— None —',
+            description: 'Option of an account picker in the widget settings dialog: bind no account',
+        }),
+    };
     const eligible = accounts.filter(a => a.typeId === slot.typeId);
     const icon = credentialTypes.get(slot.typeId)?.icon;
     const typeName = credentialTypes.get(slot.typeId)?.name ?? slot.typeId;
@@ -140,7 +157,15 @@ function CredentialSlotField(props: CredentialSlotFieldProps) {
     // The mismatched id needs an item of its own, or selecting `— None —`
     // would re-select the object already showing, onChange would never fire,
     // and the stale id would save — which the server then rejects.
-    const mismatched = { ...UNBOUND, id: boundAccountId, name: formatMessage({ defaultMessage: '— Invalid —' }) };
+    const mismatched = {
+        ...UNBOUND,
+        id: boundAccountId,
+        name: formatMessage({
+            defaultMessage: '— Invalid —',
+            description:
+                'Option of an account picker in the widget settings dialog standing for a bound account that no longer exists or is of the wrong type',
+        }),
+    };
     const items = isMismatched ? [none, mismatched, ...eligible] : [none, ...eligible];
 
     // On the control rather than in a notification below it:
@@ -189,7 +214,11 @@ function CredentialSlotField(props: CredentialSlotFieldProps) {
                     theme="inverse"
                     stretch
                     hideCloseButton
-                    title={formatMessage({ defaultMessage: 'No account bound' })}
+                    title={formatMessage({
+                        defaultMessage: 'No account bound',
+                        description:
+                            'Warning title in the widget settings dialog when an account picker the widget needs is left empty',
+                    })}
                     children={formatMessage(
                         { defaultMessage: 'Bind a {label} for this widget to work.' },
                         { label: slot.label },

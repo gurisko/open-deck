@@ -174,8 +174,7 @@ def in_setup(probe: Probe) -> bool:
 
 def offered_languages(probe: Probe) -> list[str]:
     """The tags the language picker offers.
-    Empty when the device offers no languages, as one without its i18n marker (`/etc/bmc/i18n`),
-    which then shows no picker."""
+    Empty when the device offers no languages, as it then shows no picker."""
     probe.visit(_LANGUAGE_PATH)
     picker = probe.page.locator(_LANGUAGE)
     if picker.count() == 0:

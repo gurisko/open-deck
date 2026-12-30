@@ -34,6 +34,7 @@ use anyhow::{Context as _, Result, anyhow};
 use bmc_render::renderer::Renderer;
 use bmc_render::renderer::test_support::ShapingRecorder;
 use bmc_wasm_runtime::hermetic_host::HermeticHost;
+use bmc_wasm_runtime::hermetic_languages;
 use bmc_wasm_runtime::platform_catalog::{self, Target};
 use bmc_wasm_runtime::{EntryPolicy, GuestLogSink, GuestPanic, TestExportError};
 use indoc::formatdoc;
@@ -81,11 +82,14 @@ fn target() -> Target {
 }
 
 fn trials(test_binary: &std::path::Path, nocapture: bool) -> Result<Vec<Trial>> {
+    hermetic_languages::install(&hermetic_languages::intl_dir())?;
     let wasm =
         std::fs::read(test_binary).with_context(|| format!("read {}", test_binary.display()))?;
     let tests = list_tests(&wasm)
         .with_context(|| format!("list the tests in {}", test_binary.display()))?;
-    let host = Arc::new(HermeticHost::prepare(test_binary)?);
+    // `cargo test` sets it for the test it runs, and so for its runner.
+    let crate_dir = std::env::var_os("CARGO_MANIFEST_DIR").map(PathBuf::from);
+    let host = Arc::new(HermeticHost::prepare(test_binary, crate_dir.as_deref())?);
     let target = target();
     if tests.is_empty() {
         eprintln!(

@@ -418,7 +418,11 @@ fn an_uninstall_prompt_on_one_scene_says_scene() {
 fn texts(node: &Node) -> Vec<String> {
     let mut out = Vec::new();
     if let Node::Paragraph { spans, .. } = node {
-        out.extend(spans.iter().map(|span| span.text.clone()));
+        out.extend(
+            spans
+                .iter()
+                .map(|span| span.text().unwrap_or_default().to_owned()),
+        );
     }
     out.extend(children(node).iter().flat_map(texts));
     out

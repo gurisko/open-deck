@@ -49,6 +49,15 @@
 //! let intl = bmc_intl::formatter(bmc_intl::Language::EN);
 //! bmc_intl::format_message!(intl, default_message: "Connect", values: { ssid: "deck" });
 //! ```
+//!
+//! And so does a plural counted by anything but a whole number:
+//!
+//! ```compile_fail
+//! let intl = bmc_intl::formatter(bmc_intl::Language::EN);
+//! bmc_intl::format_message!(intl,
+//!     default_message: "{n, plural, one {{n} probe} other {{n} probes}}",
+//!     values: { n: f64::NAN });
+//! ```
 
 mod data;
 mod date;
@@ -56,8 +65,10 @@ mod figures;
 mod formatter;
 mod localized;
 pub mod packs;
+mod prose;
 mod text_case;
 mod time;
+mod widget;
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -70,21 +81,20 @@ pub use bmc_intl_date::{
     Clock, DateShape, DayPeriod, NameWidth, Side, TimePart, TimePiece, TimePrecision,
 };
 pub use bmc_intl_figure as figure;
-use bmc_intl_message::BOLD_MARKS;
+#[doc(hidden)]
+pub use bmc_intl_message::__check_message_value;
 pub use bmc_intl_message::{Message, message_descriptor};
+pub use bmc_intl_pattern::{MAX_PATTERN_BYTES_FILED, MAX_PATTERN_BYTES_SENT, MAX_PATTERN_OPENERS};
+pub(crate) use bmc_intl_pattern::{caught, check_translation, pattern_refusal};
 pub use bmc_intl_units as units;
 pub use bmc_shared_utils::language::Language;
 pub use bmc_shared_utils::number_format::NumberStyle;
 pub use data::Data;
 use date::DateTimeFormats;
 pub use date::NamesOrder;
-use formatjs_icu_messageformat::{Options, Part};
-pub use formatjs_icu_messageformat::{Value, Values};
-use formatjs_icu_messageformat_parser::error::ParserError;
-use formatjs_icu_messageformat_parser::parser::Parser;
-use formatjs_icu_messageformat_parser::{MessageFormatElement, message_arguments};
+pub use formatjs_icu_messageformat::{Part, Value, Values};
+pub use formatjs_intl::Messages;
 use formatjs_intl::{IntlContext, MessageCatalog, MessageDescriptorRef};
-pub use formatjs_intl::{Messages, format_message};
 pub use formatter::Intl;
 use icu_experimental::dimension::provider::currency::essentials::{
     CurrencyEssentials, CurrencyEssentialsV1,
@@ -94,11 +104,30 @@ use icu_locale_core::LanguageIdentifier;
 use icu_provider::{DataMarkerAttributes, DataPayload};
 pub use localized::Localized;
 pub use packs::{LanguageInfo, LoadReport, TextDirection};
+pub use prose::Prose;
+#[doc(hidden)]
+pub use prose::{__Format, __IntoValue, __Piece, __argument_types};
 pub use text_case::holds_first_letter;
 use time::QuantityFormats;
 pub use time::{Direction, TimeUnit, TimeWidth};
+pub use widget::{Digest, TranslatorFile, WidgetCatalog};
 
 const DEFAULT_LOCALE: &str = "en";
+
+/// Why [`Intl::over`] cannot fail on a catalog
+/// built in this crate: one clause per error it has.
+const INTL_OVER_SOURCE_CATALOG: &str = "BUG: `en` is in the catalog, a Language's tag parses, \
+     and only a precompiled catalog, which this is not, can find the cache poisoned";
+
+/// A catalog holding English as [`Intl::over`] needs it,
+/// its entry empty: the English is the code's own.
+fn english_catalog() -> MessageCatalog {
+    let mut catalog = MessageCatalog::new();
+    catalog
+        .insert(DEFAULT_LOCALE, Messages::new())
+        .expect("BUG: the default locale is a valid BCP-47 tag");
+    catalog
+}
 
 /// An English the device speaks without a pack, the source's words in it.
 struct BuiltInEnglish {
@@ -129,49 +158,10 @@ fn built_in_english(language: Language) -> Option<&'static BuiltInEnglish> {
         .find(|english| english.language == language)
 }
 
-/// `pattern` parsed exactly as the runtime parses it.
-fn parse_pattern(pattern: &str) -> Result<Vec<MessageFormatElement>, ParserError> {
-    Parser::new(pattern, Options::default_parser_options()).parse()
-}
-
-/// Whether `translation` names exactly the arguments its `source` names, across every branch:
-/// one it adds goes unfilled when the message formats, and one it drops loses a value.
-///
-/// A source that is not a pattern cannot be compared and passes.
-fn same_arguments(source: &str, translation: &[MessageFormatElement]) -> Result<(), String> {
-    let Ok(source) = parse_pattern(source) else {
-        return Ok(());
-    };
-    let names = |ast: &[MessageFormatElement]| -> BTreeSet<String> {
-        message_arguments(ast).into_keys().collect()
-    };
-    let (wanted, given) = (names(&source), names(translation));
-    if wanted == given {
-        return Ok(());
-    }
-    let braced = |names: &BTreeSet<String>| {
-        names
-            .iter()
-            .map(|name| format!("{{{name}}}"))
-            .collect::<Vec<_>>()
-            .join(", ")
-    };
-    Err(format!(
-        "the source's arguments are [{}], the translation's [{}]",
-        braced(&wanted),
-        braced(&given)
-    ))
-}
-
-/// A pack's translation as the runtime will take it: ICU MessageFormat that parses,
-/// with the same arguments as the `source` beside it when the entry carries one,
-/// and none of the [`BOLD_MARKS`] that [`runs`] would read as a bold stretch.
-pub(crate) fn check_translation(source: Option<&str>, translation: &str) -> Result<(), String> {
-    if translation.contains(BOLD_MARKS) {
-        return Err("carries a character reserved for marking a bold stretch".to_owned());
-    }
-    let parsed = parse_pattern(translation).map_err(|error| error.to_string())?;
-    source.map_or(Ok(()), |source| same_arguments(source, &parsed))
+/// Whether `language` is an English that needs no pack.
+#[must_use]
+pub fn is_built_in_english(language: Language) -> bool {
+    built_in_english(language).is_some()
 }
 
 /// Word a [`Message`] declared elsewhere in `intl`'s language,
@@ -183,58 +173,6 @@ pub fn format_lazy(intl: &Intl, message: &Message) -> String {
         descriptor = descriptor.with_description(description);
     }
     intl.format_message_to_string_or_default_ref(descriptor, &Values::new())
-}
-
-/// A stretch of a formatted message, bold where the message wraps it in `<b>…</b>`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Run {
-    pub text: String,
-    pub bold: bool,
-}
-
-/// The value of a message's `<b>` tag, `format_message!(…, values: { b: bmc_intl::bold })`,
-/// for a sentence with a bold stretch that a translation is free to move;
-/// [`runs`] splits the formatted text back into its stretches.
-/// Translations cannot carry the [`BOLD_MARKS`] it brackets the stretch in, but a value can,
-/// so keep its message free of values that hold arbitrary text, such as a network's name.
-///
-/// # Errors
-///
-/// Never: the signature is the one a tag's value must have.
-pub fn bold(children: Vec<Part<String>>) -> formatjs_icu_messageformat::Result<Vec<Part<String>>> {
-    let [open, close] = BOLD_MARKS;
-    let mut parts = Vec::with_capacity(children.len() + 2);
-    parts.push(Part::Literal(open.into()));
-    parts.extend(children);
-    parts.push(Part::Literal(close.into()));
-    Ok(parts)
-}
-
-/// `text`, formatted with [`bold`] as its `<b>` tag, as its plain and bold [`Run`]s.
-#[must_use]
-pub fn runs(text: &str) -> Vec<Run> {
-    let [open, close] = BOLD_MARKS;
-    let mut runs: Vec<Run> = Vec::new();
-    let mut depth = 0_usize;
-    for character in text.chars() {
-        if character == open {
-            depth += 1;
-            continue;
-        }
-        if character == close {
-            depth = depth.saturating_sub(1);
-            continue;
-        }
-        let bold = depth > 0;
-        match runs.last_mut() {
-            Some(last) if last.bold == bold => last.text.push(character),
-            _ => runs.push(Run {
-                text: character.into(),
-                bold,
-            }),
-        }
-    }
-    runs
 }
 
 /// A formatter over the translations in effect for `language`.
@@ -281,15 +219,14 @@ fn fallback_chain(language: Language) -> Vec<Language> {
     chain
 }
 
-/// The directories of the packs `language`'s pack layers over, farthest first.
-fn layers(dirs: &BTreeMap<Language, Vec<PathBuf>>, language: Language) -> Vec<PathBuf> {
+/// The packs `language`'s pack layers over, farthest first, each directory with its pack.
+fn layers(dirs: &BTreeMap<Language, Vec<PathBuf>>, language: Language) -> Vec<(Language, PathBuf)> {
     fallback_chain(language)
-        .iter()
+        .into_iter()
         .skip(1)
         .rev()
-        .filter_map(|step| dirs.get(step))
-        .flatten()
-        .cloned()
+        .filter_map(|step| Some((step, dirs.get(&step)?)))
+        .flat_map(|(step, its_dirs)| its_dirs.iter().map(move |dir| (step, dir.clone())))
         .collect()
 }
 
@@ -334,7 +271,7 @@ impl fmt::Debug for Translations {
 
 struct Pack {
     dirs: Vec<PathBuf>,
-    layers: Vec<PathBuf>,
+    layers: Vec<(Language, PathBuf)>,
     /// Those of `dirs` whose blob is not known to hold
     /// all the data this BMC application reads.
     stale_blobs: BTreeSet<PathBuf>,
@@ -355,6 +292,9 @@ struct PackContents {
     web: Option<Messages>,
     /// By widget uid.
     widgets: BTreeMap<String, Messages>,
+    /// The plural categories a widget's own files are held to,
+    /// as the device words them in this pack's language.
+    plurals: Option<packs::PluralCheck>,
 }
 
 /// What formatters over a catalog share: CLDR data, the parse cache
@@ -369,20 +309,42 @@ struct Formatting {
 }
 
 impl Formatting {
+    /// Over `catalog`, which holds English
+    /// as [`english_catalog`] gives it.
     fn new(
-        mut catalog: MessageCatalog,
+        catalog: MessageCatalog,
         context: IntlContext,
         quantities: Arc<QuantityFormats>,
     ) -> Self {
-        catalog
-            .insert(DEFAULT_LOCALE, HashMap::new())
-            .expect("BUG: the default locale is a valid BCP-47 tag");
         Self {
             catalog: Arc::new(catalog),
             context,
             quantities,
             date_times: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// A formatter in `language`, written in `written`,
+    /// over `catalog` and the parse cache of `context`,
+    /// with the amounts, dates and times shared here.
+    fn intl(
+        &self,
+        language: Language,
+        written: Language,
+        version: u64,
+        catalog: Arc<MessageCatalog>,
+        context: &IntlContext,
+    ) -> Intl {
+        Intl::over(
+            language,
+            written,
+            version,
+            catalog,
+            context,
+            self.quantities.clone(),
+            self.date_times(written),
+        )
+        .expect(INTL_OVER_SOURCE_CATALOG)
     }
 
     /// Built on first use, then shared by every formatter that spells dates and times in `language`.
@@ -397,7 +359,11 @@ impl Formatting {
 }
 
 impl Pack {
-    fn new(dirs: Vec<PathBuf>, layers: Vec<PathBuf>, stale_blobs: BTreeSet<PathBuf>) -> Self {
+    fn new(
+        dirs: Vec<PathBuf>,
+        layers: Vec<(Language, PathBuf)>,
+        stale_blobs: BTreeSet<PathBuf>,
+    ) -> Self {
         Self {
             dirs,
             layers,
@@ -432,24 +398,22 @@ impl Pack {
 /// Refused when its CLDR data lacks its own locale, as it would format with root data.
 fn load_pack(
     language: Language,
-    layers: &[PathBuf],
+    layers: &[(Language, PathBuf)],
     dirs: &[PathBuf],
     stale_blobs: &BTreeSet<PathBuf>,
 ) -> Loaded {
     let mut report = LoadReport::default();
-    let contents = packs::read_contents(layers, dirs, stale_blobs, &mut report);
+    let cldr = packs::read_cldr(dirs, stale_blobs, &mut report);
     // Over the base data and this pack's blob alone:
     // a pack carries its own language's data, as it must on a device that holds no other pack.
     let data = Arc::new(Data::with_packs(
-        contents
-            .blob
-            .into_iter()
-            .map(|blob| (language, blob))
-            .collect(),
+        cldr.blob.into_iter().map(|blob| (language, blob)).collect(),
     ));
+    let plurals = packs::PluralCheck::of(language, &data, &mut report);
+    let contents = packs::read_contents(language, layers, dirs, plurals.as_ref(), &mut report);
     let context = data.context();
 
-    let mut catalog = MessageCatalog::new();
+    let mut catalog = english_catalog();
     let refusal = catalog
         .insert(language.tag(), contents.system)
         .and_then(|()| context.check_catalog(&catalog))
@@ -473,7 +437,7 @@ fn load_pack(
     if let Some(problem) = currency_problem(&data, language) {
         report.skipped.push(format!("{language}: {problem}"));
     }
-    let quantities = Arc::new(QuantityFormats::new(data, language, contents.units));
+    let quantities = Arc::new(QuantityFormats::new(data, language, cldr.units));
     if let Some(problem) = figures::signed_currency_problem(&quantities) {
         report.skipped.push(format!("{language}: {problem}"));
     }
@@ -483,6 +447,7 @@ fn load_pack(
             formatting: Formatting::new(catalog, context, quantities),
             web: contents.web,
             widgets: contents.widgets,
+            plurals,
         }),
     }
 }
@@ -691,9 +656,20 @@ impl Translations {
     /// The first pack along `language`'s fallback chain the load does not refuse,
     /// as negotiation passes a language with no catalog.
     fn contents_for(&self, language: Language) -> Option<&PackContents> {
-        fallback_chain(language)
-            .into_iter()
-            .find_map(|step| self.packs.get(&step)?.loaded(step, true).contents.as_ref())
+        self.pack_contents(language).map(|(_, contents)| contents)
+    }
+
+    /// As [`Self::contents_for`], with the language the pack is filed under.
+    fn pack_contents(&self, language: Language) -> Option<(Language, &PackContents)> {
+        fallback_chain(language).into_iter().find_map(|step| {
+            let contents = self
+                .packs
+                .get(&step)?
+                .loaded(step, true)
+                .contents
+                .as_ref()?;
+            Some((step, contents))
+        })
     }
 
     /// The `info.json` of the pack it resolves to, else the tag as the name.
@@ -757,6 +733,19 @@ impl Translations {
 
     #[must_use]
     pub fn formatter(&self, language: Language) -> Intl {
+        let (written, formatting) = self.formatting(language);
+        formatting.intl(
+            language,
+            written,
+            self.version,
+            formatting.catalog.clone(),
+            &formatting.context,
+        )
+    }
+
+    /// The language `language`'s copy is written in,
+    /// and what formatters over it share.
+    fn formatting(&self, language: Language) -> (Language, &Formatting) {
         let contents = self.contents_for(language);
         // A language without a pack words its copy in English,
         // so its dates and letter case are English's too.
@@ -770,7 +759,7 @@ impl Translations {
             || {
                 self.english.get_or_init(|| {
                     Formatting::new(
-                        MessageCatalog::new(),
+                        english_catalog(),
                         Data::builtin().context(),
                         QuantityFormats::english(),
                     )
@@ -778,17 +767,7 @@ impl Translations {
             },
             |contents| &contents.formatting,
         );
-        // FormatJS's third refusal, a poisoned cache, takes a precompiled catalog; none here is.
-        Intl::over(
-            language,
-            written,
-            self.version,
-            formatting.catalog.clone(),
-            &formatting.context,
-            formatting.quantities.clone(),
-            formatting.date_times(written),
-        )
-        .expect("BUG: `en` is in every catalog and a Language's tag parses")
+        (written, formatting)
     }
 
     /// How many times `language`'s pack has loaded.

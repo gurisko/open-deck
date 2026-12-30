@@ -865,7 +865,7 @@ fn pager(intl: &Intl, theme: Theme, page: Page<'_>, pressed: Option<&str>, heigh
         intl,
         default_message: "{page} / {count}",
         description: "Device-info Wi-Fi list, between the pager's arrows: the page shown and how many pages there are",
-        values: { page: (page.index + 1) as u64, count: page.count as u64 },
+        values: { page: page.index + 1, count: page.count },
     );
     let arrow = |which| arrow(theme, page, which, pressed);
     col(

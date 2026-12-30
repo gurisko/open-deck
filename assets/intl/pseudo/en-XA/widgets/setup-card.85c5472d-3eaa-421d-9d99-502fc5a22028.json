@@ -1,0 +1,72 @@
+{
+  "1I83SE9xj4": {
+    "source": "The words beside the QR code, in the device language",
+    "translation": "[Ŧħḗḗ ẇǿǿřḓş ƀḗḗşīḓḗḗ ŧħḗḗ ɊŘ ƈǿǿḓḗḗ, īƞ ŧħḗḗ ḓḗḗṽīƈḗḗ ŀȧȧƞɠŭŭȧȧɠḗḗ]",
+    "description": "Setup card widget, the help for the setting “Scan hint” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "1JJo2eiYoX": {
+    "source": "The path of the widget''s settings in the web app",
+    "translation": "[Ŧħḗḗ ƥȧȧŧħ ǿǿƒ ŧħḗḗ ẇīḓɠḗḗŧ''ş şḗḗŧŧīƞɠş īƞ ŧħḗḗ ẇḗḗƀ ȧȧƥƥ]",
+    "description": "Setup card widget, the help for the setting “Link path” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "2qEAsQn3p8": {
+    "source": "Scan hint",
+    "translation": "[Şƈȧȧƞ ħīƞŧ]",
+    "description": "Setup card widget, the name of a setting in the web app"
+  },
+  "2wAM2pQetR": {
+    "source": "Offline hint",
+    "translation": "[Ǿƒƒŀīƞḗḗ ħīƞŧ]",
+    "description": "Setup card widget, the name of a setting in the web app"
+  },
+  "4E673z+vJe": {
+    "source": "Stands in for a widget that needs a setting, with a QR code to its settings in the web app",
+    "translation": "[Şŧȧȧƞḓş īƞ ƒǿǿř ȧȧ ẇīḓɠḗḗŧ ŧħȧȧŧ ƞḗḗḗḗḓş ȧȧ şḗḗŧŧīƞɠ, ẇīŧħ ȧȧ ɊŘ ƈǿǿḓḗḗ ŧǿǿ īŧş şḗḗŧŧīƞɠş īƞ ŧħḗḗ ẇḗḗƀ ȧȧƥƥ]",
+    "description": "Setup card widget, the one-line description of it in the web app"
+  },
+  "AmTPFEzu0i": {
+    "source": "Setup card",
+    "translation": "[Şḗḗŧŭŭƥ ƈȧȧřḓ]",
+    "description": "Setup card widget, its name in the web app"
+  },
+  "C12kvYiIB6": {
+    "source": "The line telling the user to scan with a phone on the Deck''s Wi-Fi, in the device language",
+    "translation": "[Ŧħḗḗ ŀīƞḗḗ ŧḗḗŀŀīƞɠ ŧħḗḗ ŭŭşḗḗř ŧǿǿ şƈȧȧƞ ẇīŧħ ȧȧ ƥħǿǿƞḗḗ ǿǿƞ ŧħḗḗ Ḓḗḗƈķ''ş Ẇī-Ƒī, īƞ ŧħḗḗ ḓḗḗṽīƈḗḗ ŀȧȧƞɠŭŭȧȧɠḗḗ]",
+    "description": "Setup card widget, the help for the setting “Network hint” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "ILli0cs3ou": {
+    "source": "Network hint",
+    "translation": "[Ƞḗḗŧẇǿǿřķ ħīƞŧ]",
+    "description": "Setup card widget, the name of a setting in the web app"
+  },
+  "TYrXegLnK4": {
+    "source": "Widget name",
+    "translation": "[Ẇīḓɠḗḗŧ ƞȧȧḿḗḗ]",
+    "description": "Setup card widget, the name of a setting in the web app"
+  },
+  "aESn1RExvq": {
+    "source": "The words in place of the QR code while the Deck is on no network, in the device language",
+    "translation": "[Ŧħḗḗ ẇǿǿřḓş īƞ ƥŀȧȧƈḗḗ ǿǿƒ ŧħḗḗ ɊŘ ƈǿǿḓḗḗ ẇħīŀḗḗ ŧħḗḗ Ḓḗḗƈķ īş ǿǿƞ ƞǿǿ ƞḗḗŧẇǿǿřķ, īƞ ŧħḗḗ ḓḗḗṽīƈḗḗ ŀȧȧƞɠŭŭȧȧɠḗḗ]",
+    "description": "Setup card widget, the help for the setting “Offline hint” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "bFgXc0/e4Z": {
+    "source": "Link path",
+    "translation": "[Ŀīƞķ ƥȧȧŧħ]",
+    "description": "Setup card widget, the name of a setting in the web app"
+  },
+  "hU6bFG6ZIt": {
+    "source": "The one line beside the QR code on the smallest tile, saying to scan on the Deck''s Wi-Fi, in the device language",
+    "translation": "[Ŧħḗḗ ǿǿƞḗḗ ŀīƞḗḗ ƀḗḗşīḓḗḗ ŧħḗḗ ɊŘ ƈǿǿḓḗḗ ǿǿƞ ŧħḗḗ şḿȧȧŀŀḗḗşŧ ŧīŀḗḗ, şȧȧẏīƞɠ ŧǿǿ şƈȧȧƞ ǿǿƞ ŧħḗḗ Ḓḗḗƈķ''ş Ẇī-Ƒī, īƞ ŧħḗḗ ḓḗḗṽīƈḗḗ ŀȧȧƞɠŭŭȧȧɠḗḗ]",
+    "description": "Setup card widget, the help for the setting “Compact scan hint” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "qSNeNo3RRh": {
+    "source": "The name of the widget the card stands in for",
+    "translation": "[Ŧħḗḗ ƞȧȧḿḗḗ ǿǿƒ ŧħḗḗ ẇīḓɠḗḗŧ ŧħḗḗ ƈȧȧřḓ şŧȧȧƞḓş īƞ ƒǿǿř]",
+    "description": "Setup card widget, the help for the setting “Widget name” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "qT5KT8C3rG": {
+    "source": "Compact scan hint",
+    "translation": "[Ƈǿǿḿƥȧȧƈŧ şƈȧȧƞ ħīƞŧ]",
+    "description": "Setup card widget, the name of a setting in the web app"
+  }
+}

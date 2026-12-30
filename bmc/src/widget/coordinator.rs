@@ -588,7 +588,7 @@ pub fn start_night_mode_listener<U>(
             let active = *night_mode_rx.borrow_and_update();
             let config = system_manager.night_mode_config().await;
             let localization = config_handle.read().await.localization_config().clone();
-            let offered = crate::i18n::offered_by(&*compositor);
+            let offered = crate::i18n::offered_by(&*compositor, &bmc_intl::Translations::shared());
             let until = night_mode_until(active, &config, &localization, offered.as_deref());
             if let Err(e) = compositor.broadcast_night_mode(active, until.as_deref()) {
                 warn!("broadcast_night_mode failed: {e}");
@@ -838,7 +838,7 @@ impl Coordinator {
     }
 
     fn setup_card_intl(&self, config: &ConfigHandle) -> Arc<bmc_intl::Intl> {
-        let offered = crate::i18n::offered_by(&*self.compositor);
+        let offered = crate::i18n::offered_by(&*self.compositor, &bmc_intl::Translations::shared());
         bmc_intl::shared_formatter(
             config
                 .localization_config()
@@ -925,8 +925,11 @@ impl Coordinator {
                 tokio::select! {
                     res = localization_rx.recv() => match res {
                         Ok(config) => {
-                            let updates =
-                                Self::localization_updates(&config, crate::i18n::offered_by(&*compositor));
+                            let offered = crate::i18n::offered_by(
+                                &*compositor,
+                                &bmc_intl::Translations::shared(),
+                            );
+                            let updates = Self::localization_updates(&config, offered);
                             for update in updates {
                                 if let Err(e) = compositor.broadcast_setting(update.clone()) {
                                     warn!(error = %e, "failed to broadcast {update:?} to widgets");
@@ -1238,9 +1241,8 @@ impl Coordinator {
         let _ = self
             .compositor
             .broadcast_setting(SettingUpdate::NextAlarm(next_alarm));
-        for setting in
-            Self::localization_updates(localization, crate::i18n::offered_by(&*self.compositor))
-        {
+        let offered = crate::i18n::offered_by(&*self.compositor, &bmc_intl::Translations::shared());
+        for setting in Self::localization_updates(localization, offered) {
             let _ = self.compositor.broadcast_setting(setting);
         }
 
@@ -4604,9 +4606,9 @@ mod support_tests {
         let manifest = Manifest {
             uid,
             version: semver::Version::new(1, 0, 0),
-            name: "test-widget".to_owned(),
+            name: "test-widget".into(),
             subname: None,
-            description: "Test widget".to_owned(),
+            description: "Test widget".into(),
             config_help: None,
             author: None,
             binary: PathBuf::from("bin/widget"),

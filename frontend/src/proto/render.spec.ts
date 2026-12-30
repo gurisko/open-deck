@@ -42,9 +42,9 @@ describe('weekdaysFrom', () => {
 
 describe('weekdayListToString', () => {
     test.each([
-        [MONDAY, 'Mon, Wed, Sun'],
-        [SUNDAY, 'Sun, Mon, Wed'],
-        [WEDNESDAY, 'Wed, Sun, Mon'],
+        [MONDAY, 'Mon, Wed, and Sun'],
+        [SUNDAY, 'Sun, Mon, and Wed'],
+        [WEDNESDAY, 'Wed, Sun, and Mon'],
     ])('a list under first day %i reads %s', (first, expected) => {
         expect(pb.weekdayListToString(intl, [SUNDAY, MONDAY, WEDNESDAY], first)).toBe(expected);
     });

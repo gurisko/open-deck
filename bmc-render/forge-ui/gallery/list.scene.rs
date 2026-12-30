@@ -183,7 +183,7 @@ fn supporting() -> ListGroup<'static> {
         rows: vec![ListRow {
             icon: ensure_registered(&icons::RESTART),
             title: "Restart",
-            supporting: Some("Not available on this Deck"),
+            supporting: Some("Not available on this device"),
             availability: Availability::Disabled,
             key: "supporting",
             ..BASE

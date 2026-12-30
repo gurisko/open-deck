@@ -73,7 +73,7 @@ attributes and enforced by any JSON Schema validator. Examples:
 - `supported_viewports` has at least one entry — the compositor cannot add a widget when no declared constraint matches
   the active viewport.
 - `ParamKey` matches `^[A-Za-z][A-Za-z0-9_-]*$` — keys must be stable identifiers safe to translate into Rust field
-  names in generated typed accessors.
+  names in generated typed accessors. Renaming one changes the ids its texts are translated under.
 - `ParamKind::Integer.step` and `ParamKind::Double.step` are strictly positive — a zero step makes the operator UI's
   stepper meaningless.
 - `default_value` literal types match the declared `ParamKind` — `default_value: 3.14` on a `boolean` is a typo, not a

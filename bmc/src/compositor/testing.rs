@@ -78,6 +78,7 @@ pub(crate) enum SceneMessage {
 #[derive(Default)]
 pub(crate) struct RecordingCompositor {
     hardware_capabilities: Option<HardwareCapabilities>,
+    offer: Option<Offer>,
     pub(crate) scene_cycling_configs: Mutex<Vec<SceneCycling>>,
     pub(crate) scene_cycling_lists: Mutex<Vec<Vec<SceneLayout>>>,
     pub(crate) parameter_pushes: Mutex<Vec<ParameterPush>>,
@@ -178,6 +179,13 @@ impl RecordingCompositor {
     pub(crate) fn with_hardware_capabilities(hardware_capabilities: HardwareCapabilities) -> Self {
         Self {
             hardware_capabilities: Some(hardware_capabilities),
+            ..Self::default()
+        }
+    }
+
+    pub(crate) fn with_offer(offer: Offer) -> Self {
+        Self {
+            offer: Some(offer),
             ..Self::default()
         }
     }
@@ -442,6 +450,10 @@ impl Compositor for RecordingCompositor {
     fn hardware_capabilities(&self) -> HardwareCapabilities {
         self.hardware_capabilities
             .unwrap_or_else(|| HardwareProfile::for_product(Product::Bmc100).capabilities())
+    }
+
+    fn offer(&self) -> Offer {
+        self.offer.clone().unwrap_or(Offer::Nothing)
     }
 
     fn enqueue_register_widget(

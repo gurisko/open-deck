@@ -53,11 +53,48 @@ impl std::str::FromStr for WidgetInstanceKey {
     type Err = ParseWidgetInstanceKeyError;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        let uuid = Uuid::parse_str(value).map_err(|_| ParseWidgetInstanceKeyError)?;
-        if uuid.to_string() != value {
-            return Err(ParseWidgetInstanceKeyError);
-        }
-        Ok(Self(uuid))
+        parse_canonical_uuid(value)
+            .map(Self)
+            .ok_or(ParseWidgetInstanceKeyError)
+    }
+}
+
+/// `None` for any spelling but the lowercase hyphenated one.
+fn parse_canonical_uuid(value: &str) -> Option<Uuid> {
+    Uuid::parse_str(value)
+        .ok()
+        .filter(|uuid| uuid.to_string() == value)
+}
+
+/// The uid of a widget's manifest, shared by all its instances,
+/// which a language pack files its translations of the widget under.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WidgetUid(Uuid);
+
+impl WidgetUid {
+    #[must_use]
+    pub const fn new(value: Uuid) -> Self {
+        Self(value)
+    }
+}
+
+impl std::fmt::Display for WidgetUid {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("widget uid must be a canonical lowercase hyphenated UUID")]
+pub struct ParseWidgetUidError;
+
+impl std::str::FromStr for WidgetUid {
+    type Err = ParseWidgetUidError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        parse_canonical_uuid(value)
+            .map(Self)
+            .ok_or(ParseWidgetUidError)
     }
 }
 

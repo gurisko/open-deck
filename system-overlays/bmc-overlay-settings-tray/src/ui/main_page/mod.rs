@@ -349,12 +349,12 @@ impl MainPage<'_> {
         let status = format_message!(
             self.intl,
             default_message: "Wi-Fi setup is open on the screen",
-            description: "Settings tray main page in Wi-Fi setup mode, under the SETUP badge: the setup waits on the device's own screen, behind Settings",
+            description: "Settings tray main page in Wi-Fi setup mode, on the first setup as on a reconfiguration, under the SETUP badge: the setup waits on the device's own screen, behind Settings",
         );
         let resume = format_message!(
             self.intl,
             default_message: "Continue setup",
-            description: "Settings tray main page in Wi-Fi setup mode, the button that closes Settings and goes back to the Wi-Fi setup screen",
+            description: "Settings tray main page in Wi-Fi setup mode, on the first setup as on a reconfiguration: the button that closes Settings and goes back to the Wi-Fi setup screen",
         );
         let children = vec![
             text(

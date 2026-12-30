@@ -70,7 +70,7 @@ test('each alarm links to its page, named by its time and described by its days,
     const link = (await list()).getByRole('link', { name: '19:30' });
     expect(link.getAttribute('href')).toBe('/alarms/a1');
     expect(document.getElementById(link.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
-        'Mon, Wed · Wake up · Bells',
+        'Mon and Wed · Wake up · Bells',
     );
 });
 

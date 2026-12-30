@@ -470,7 +470,7 @@ fn a_deck_that_cannot_start_setup_says_so() {
             ..network()
         },
     );
-    assert!(shows(&tree, "Not available on this Deck"));
+    assert!(shows(&tree, "Not available on this device"));
 }
 
 #[test]
@@ -559,15 +559,15 @@ fn a_failed_restart_asks_to_try_again() {
 #[test]
 fn a_compositor_that_cannot_restart_says_so() {
     let tree = system_page(&restart(RestartHint::Unavailable));
-    assert!(shows(&tree, "Not available on this Deck"));
+    assert!(shows(&tree, "Not available on this device"));
 }
 
 #[test]
 fn the_restart_question_says_what_will_happen() {
     let tree = asking(Question::Restart, RequestView::Idle);
     for text in [
-        "Restart the Deck?",
-        "The Deck will shut down and start again.",
+        "Restart the device?",
+        "The device will shut down and start again.",
     ] {
         assert!(shows(&tree, text), "{text} missing from {:?}", texts(&tree));
     }

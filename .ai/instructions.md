@@ -134,6 +134,12 @@ runs as a shell line, so `just bounded 'cmd && other | filter'` works too.
 - Work handed to `nix-daemon` (`nix build`, `nix run .#bmc-tui -- deploy`) runs outside the scope, so wrapping those
   bounds only the client.
 
+### Long-running jobs
+
+`just notified <command>` runs a command the same way, then raises a desktop notification saying whether it passed and
+in which checkout, and exits with the command's status. When handing the developer a long run such as
+`just validate && just check nextest`, give it wrapped: `just notified 'just validate && just check nextest'`.
+
 ### CI/Nix Checks
 
 No CI runs yet. The checks are flake outputs (`nix/checks.nix`); run them locally with `just validate` and
@@ -416,6 +422,9 @@ When multiple valid approaches exist, choose based on:
 - **NEVER** Make assumptions - verify with existing code
 - **NEVER** introduce new tools without strong justification
 - **NEVER** settle a standardised-format parser on your own — surface the choice and let the developer decide
+- **NEVER** update capture baselines (`just wasm::update-baselines`, or any other way of rewriting a `baselines.7z`)
+  unless the developer explicitly and clearly tells you to. Approval of the change that alters the render is not that:
+  report that the baselines no longer match and stop
 
 **ALWAYS**:
 
@@ -437,6 +446,7 @@ When multiple valid approaches exist, choose based on:
 - treat `bmc-netsim` profiles as deliberate **subsets** of the upstream APIs they simulate (today the Nexus weather API)
   — a field missing from them does not mean upstream lacks it; verify against the upstream API spec before concluding a
   field is unavailable
+- write an ellipsis in user-facing copy as the one character "…", never three dots, in every language
 - check the winding of every SVG icon you add: outlines counter-clockwise, holes clockwise. A clockwise outline renders
   a pixel fatter all round and closes small cutouts, so reverse its path. The reason is on `include_svg!`.
 - ask the developer which parser a standardised format should use — see below

@@ -30,18 +30,17 @@ use std::process::{Child, Command, Stdio};
 use std::time::Instant;
 
 use anyhow::{Context as _, Result, bail};
-use askama::Template;
-use base64::Engine;
 use owo_colors::OwoColorize;
 
+use super::outcome::{Comparison, Drift, FrameResult, Outcome, PixelDiff, Status, WidgetReport};
 use super::tools::resolve_tool;
 
 // ── Public interface ────────────────────────────────────────────────
 
 pub struct DiffArgs {
     /// Workspace prefix for status-line / report display.
-    /// Empty when the caller has no workspace context (standalone `diff`).
-    pub workspace: String,
+    /// `None` when the caller has no workspace context (standalone `diff`).
+    pub workspace: Option<String>,
     /// Path to the `capture/` directory containing `baselines.7z`.
     pub capture_dir: PathBuf,
     /// Path to the widget's output directory (contains `current/`, `diff/`).
@@ -88,8 +87,7 @@ fn diff_one_widget(
             WidgetReport {
                 workspace: args.workspace.clone(),
                 widget: widget_name,
-                no_baseline: true,
-                ..Default::default()
+                comparison: Comparison::NoBaseline,
             },
             None,
         ));
@@ -107,7 +105,7 @@ fn diff_one_widget(
     // A video the previous run left reads exactly like a fresh one.
     let _ = std::fs::remove_dir_all(args.output.join(super::media::Media::Comparison.dir()));
 
-    let report = diff_directories(
+    let frames = diff_directories(
         tmp.path(),
         &current_dir,
         &diff_dir,
@@ -115,29 +113,22 @@ fn diff_one_widget(
             threshold: args.threshold,
             max_diff_pixels: args.max_diff_pixels,
         },
-        WidgetLabel {
-            workspace: &args.workspace,
-            widget: &widget_name,
-        },
         odiff_bin,
         quiet,
     )?;
+    let report = WidgetReport {
+        workspace: args.workspace.clone(),
+        widget: widget_name,
+        comparison: Comparison::Frames(frames),
+    };
 
     Ok((report, Some(tmp)))
 }
 
 // ── Directory comparison ────────────────────────────────────────────
 
-/// Display labels for one widget — `<workspace>/<widget>`
-/// shows up in status lines and the HTML report.
-#[derive(Copy, Clone)]
-struct WidgetLabel<'a> {
-    workspace: &'a str,
-    widget: &'a str,
-}
-
 /// What a frame may differ by: colour distance per pixel, and the pixels
-/// [`verdict`] absorbs on top of it.
+/// [`is_tolerated`] absorbs on top of it.
 #[derive(Copy, Clone)]
 struct Limits {
     threshold: f64,
@@ -149,22 +140,17 @@ fn diff_directories(
     current_dir: &Path,
     diff_dir: &Path,
     limits: Limits,
-    label: WidgetLabel<'_>,
     odiff_bin: &Path,
     quiet: bool,
-) -> Result<WidgetReport> {
-    let mut report = WidgetReport {
-        workspace: label.workspace.to_owned(),
-        widget: label.widget.to_owned(),
-        ..Default::default()
-    };
+) -> Result<Vec<FrameResult>> {
+    let mut frames = Vec::new();
 
     // Collect baseline PNGs
     let baseline_pngs = collect_pngs(baseline_dir);
     let mut baseline_rels = HashSet::new();
 
     if baseline_pngs.is_empty() {
-        return Ok(report);
+        return Ok(frames);
     }
 
     // Spawn odiff server
@@ -184,13 +170,12 @@ fn diff_directories(
         }
 
         if !current_file.exists() {
-            report.results.push(DiffResult {
+            frames.push(FrameResult {
                 rel: rel_str,
-                status: "missing".into(),
-                baseline_file: Some(baseline_file.clone()),
-                ..Default::default()
+                outcome: Outcome::Missing {
+                    baseline: baseline_file.clone(),
+                },
             });
-            report.missing += 1;
             continue;
         }
 
@@ -199,45 +184,30 @@ fn diff_directories(
             std::fs::create_dir_all(parent)?;
         }
 
-        let cmp = server.compare(baseline_file, &current_file, &diff_file)?;
-
-        match verdict(&cmp, limits.max_diff_pixels) {
-            Verdict::Pass => {
-                report.results.push(DiffResult {
-                    rel: rel_str,
-                    status: "pass".into(),
-                    baseline_file: Some(baseline_file.clone()),
-                    current_file: Some(current_file),
-                    ..Default::default()
-                });
-                report.passed += 1;
+        let outcome = match server.compare(baseline_file, &current_file, &diff_file)? {
+            None => {
                 // Clean up empty diff dirs (odiff doesn't write on pass)
                 cleanup_empty_parents(&diff_file, diff_dir);
+                Outcome::Matching
             }
-            // Keeps odiff's diff image, so tolerated drift can be looked at.
-            Verdict::Tolerated => {
-                report.results.push(DiffResult {
-                    rel: rel_str,
-                    status: "tolerated".into(),
-                    diff: cmp.diff,
-                    baseline_file: Some(baseline_file.clone()),
-                    current_file: Some(current_file),
-                    diff_file: Some(diff_file),
-                });
-                report.tolerated += 1;
+            Some(pixels) => {
+                let drift = Drift {
+                    pixels,
+                    baseline: baseline_file.clone(),
+                    current: current_file,
+                    diff: diff_file,
+                };
+                if is_tolerated(pixels, limits.max_diff_pixels) {
+                    Outcome::Tolerated(drift)
+                } else {
+                    Outcome::Changed(drift)
+                }
             }
-            Verdict::Fail => {
-                report.results.push(DiffResult {
-                    rel: rel_str,
-                    status: "diff".into(),
-                    diff: cmp.diff,
-                    baseline_file: Some(baseline_file.clone()),
-                    current_file: Some(current_file),
-                    diff_file: Some(diff_file),
-                });
-                report.failed += 1;
-            }
-        }
+        };
+        frames.push(FrameResult {
+            rel: rel_str,
+            outcome,
+        });
     }
 
     // Detect NEW files in current that have no baseline counterpart
@@ -246,20 +216,19 @@ fn diff_directories(
             .strip_prefix(current_dir)
             .unwrap_or(&current_file);
         if !baseline_rels.contains(rel) {
-            report.results.push(DiffResult {
+            frames.push(FrameResult {
                 rel: rel.to_string_lossy().into_owned(),
-                status: "new".into(),
-                current_file: Some(current_file),
-                ..Default::default()
+                outcome: Outcome::New {
+                    current: current_file,
+                },
             });
-            report.new_count += 1;
         }
     }
 
     if !quiet {
         clear_progress();
     }
-    Ok(report)
+    Ok(frames)
 }
 
 fn collect_pngs(dir: &Path) -> Vec<PathBuf> {
@@ -341,7 +310,8 @@ impl OdiffServer {
         })
     }
 
-    fn compare(&mut self, base: &Path, compare: &Path, output: &Path) -> Result<OdiffResult> {
+    /// How `compare` differs from `base`, if it does.
+    fn compare(&mut self, base: &Path, compare: &Path, output: &Path) -> Result<Option<PixelDiff>> {
         let id = self.next_id;
         self.next_id += 1;
 
@@ -375,7 +345,7 @@ impl OdiffServer {
     }
 }
 
-fn parse_odiff_response(line: &str) -> Result<OdiffResult> {
+fn parse_odiff_response(line: &str) -> Result<Option<PixelDiff>> {
     let parsed: serde_json::Value =
         serde_json::from_str(line).context("failed to parse odiff response")?;
     if let Some(error) = parsed.get("error") {
@@ -386,25 +356,23 @@ fn parse_odiff_response(line: &str) -> Result<OdiffResult> {
         .get("match")
         .and_then(serde_json::Value::as_bool)
         .context("odiff response has no \"match\" field")?;
-    let diff = if matched {
-        None
-    } else {
-        if parsed.get("reason").and_then(serde_json::Value::as_str) == Some("layout-diff") {
-            bail!("odiff returned unexpected layout-diff with failOnLayoutDiff disabled");
-        }
-        let count = parsed
-            .get("diffCount")
-            .and_then(serde_json::Value::as_u64)
-            .and_then(|count| usize::try_from(count).ok())
-            .context("odiff reported a mismatch without a usable diffCount")?;
-        let percentage = parsed
-            .get("diffPercentage")
-            .and_then(serde_json::Value::as_f64)
-            .context("odiff reported a mismatch without a diffPercentage")?;
-        Some(PixelDiff { count, percentage })
-    };
+    if matched {
+        return Ok(None);
+    }
 
-    Ok(OdiffResult { matched, diff })
+    if parsed.get("reason").and_then(serde_json::Value::as_str) == Some("layout-diff") {
+        bail!("odiff returned unexpected layout-diff with failOnLayoutDiff disabled");
+    }
+    let count = parsed
+        .get("diffCount")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|count| usize::try_from(count).ok())
+        .context("odiff reported a mismatch without a usable diffCount")?;
+    let percentage = parsed
+        .get("diffPercentage")
+        .and_then(serde_json::Value::as_f64)
+        .context("odiff reported a mismatch without a diffPercentage")?;
+    Ok(Some(PixelDiff { count, percentage }))
 }
 
 impl Drop for OdiffServer {
@@ -414,22 +382,6 @@ impl Drop for OdiffServer {
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
-}
-
-// ── odiff result ────────────────────────────────────────────────────
-
-struct OdiffResult {
-    matched: bool,
-    /// `None` exactly when the frames matched.
-    diff: Option<PixelDiff>,
-}
-
-#[derive(Debug, PartialEq, Eq)]
-enum Verdict {
-    Pass,
-    /// Differs, but by no more pixels than the budget.
-    Tolerated,
-    Fail,
 }
 
 /// Judge one frame against a budget of differing pixels.
@@ -447,245 +399,8 @@ enum Verdict {
 ///
 /// Only a colour difference reaches here — [`parse_odiff_response`] rejects a
 /// layout difference outright — so the budget can never absorb a size change.
-fn verdict(cmp: &OdiffResult, budget: usize) -> Verdict {
-    if cmp.matched {
-        return Verdict::Pass;
-    }
-    match cmp.diff {
-        Some(diff) if diff.count <= budget => Verdict::Tolerated,
-        // `parse_odiff_response` refuses a mismatch without measurements.
-        _ => Verdict::Fail,
-    }
-}
-
-// ── Report types (exported for verify orchestrator) ─────────────────
-
-#[derive(Default)]
-pub struct WidgetReport {
-    /// Last path component of the widget's workspace dir, e.g. `examples`,
-    /// `widgets-wasm`. Empty when produced by a standalone `diff` invocation
-    /// that has no workspace context.
-    pub workspace: String,
-    pub widget: String,
-    pub results: Vec<DiffResult>,
-    pub passed: u32,
-    /// Frames within the pixel budget — not failures, but reported.
-    pub tolerated: u32,
-    pub failed: u32,
-    pub missing: u32,
-    pub new_count: u32,
-    pub no_baseline: bool,
-}
-
-impl WidgetReport {
-    pub fn has_failures(&self) -> bool {
-        self.no_baseline || self.failed > 0 || self.missing > 0 || self.new_count > 0
-    }
-}
-
-/// How much of a frame changed. Carried only by frames that actually differ.
-#[derive(Clone, Copy)]
-pub struct PixelDiff {
-    pub count: usize,
-    pub percentage: f64,
-}
-
-#[derive(Default)]
-pub struct DiffResult {
-    pub rel: String,
-    pub status: String,
-    pub diff: Option<PixelDiff>,
-    pub baseline_file: Option<PathBuf>,
-    pub current_file: Option<PathBuf>,
-    pub diff_file: Option<PathBuf>,
-}
-
-// ── HTML report (exported for verify orchestrator) ──────────────────
-
-#[derive(Template)]
-#[template(path = "report.askama.html")]
-struct ReportTemplate<'a> {
-    reports: &'a [WidgetReportView],
-    total_pass: u32,
-    total_tolerated: u32,
-    total_fail: u32,
-    total_missing: u32,
-    total_new: u32,
-    no_baseline_count: u32,
-    has_failures: bool,
-    /// Absent when no capture ran in this process, as for a standalone `diff`.
-    renderer: Option<&'a str>,
-}
-
-/// View model for the template — owns the data URI strings.
-struct WidgetReportView {
-    workspace: String,
-    widget: String,
-    results: Vec<DiffResultView>,
-    passed: u32,
-    tolerated: u32,
-    failed: u32,
-    missing: u32,
-    new_count: u32,
-    no_baseline: bool,
-    /// Total comparable frames — the "n/total" headline on failing widgets.
-    total: u32,
-    /// True when nothing went wrong — used to decide whether the widget's
-    /// `<details>` opens by default.
-    is_clean: bool,
-    /// Status class for the minimap pill: `"pass"`, `"fail"`, or `"no-baseline"`.
-    minimap_status: &'static str,
-    /// Compact count label shown next to the pill.
-    minimap_count: String,
-    /// A/B media rendered for this widget, linked rather than embedded:
-    /// a video inlined as a data URI would dwarf the report around it.
-    comparisons: Vec<ComparisonLink>,
-}
-
-struct ComparisonLink {
-    label: String,
-    href: String,
-}
-
-/// The rendered media a report at `report_dir` can reach by relative path.
-///
-/// A report written outside the capture tree can reach none of it,
-/// and says nothing rather than point at files the reader does not have.
-fn comparison_links(rendered: &[Rendered], widget: &str, report_dir: &Path) -> Vec<ComparisonLink> {
-    rendered
-        .iter()
-        .filter(|media| media.widget == widget)
-        .filter_map(|media| {
-            let href = media.path.strip_prefix(report_dir).ok()?;
-            let tail = href.strip_prefix(widget).unwrap_or(href);
-            let label = tail
-                .strip_prefix(super::media::Media::Comparison.dir())
-                .unwrap_or(tail);
-            Some(ComparisonLink {
-                label: label.to_string_lossy().into_owned(),
-                href: href.to_string_lossy().into_owned(),
-            })
-        })
-        .collect()
-}
-
-struct DiffResultView {
-    rel: String,
-    status: String,
-    diff_count: usize,
-    diff_percentage: f64,
-    baseline_uri: Option<String>,
-    current_uri: Option<String>,
-    diff_uri: Option<String>,
-}
-
-fn img_to_data_uri(path: &Path) -> Option<String> {
-    let data = std::fs::read(path).ok()?;
-    let b64 = base64::engine::general_purpose::STANDARD.encode(&data);
-    Some(format!("data:image/png;base64,{b64}"))
-}
-
-pub fn generate_html_report(
-    reports: &[WidgetReport],
-    rendered: &[Rendered],
-    output: &Path,
-) -> Result<()> {
-    let report_dir = output.parent().unwrap_or(Path::new(""));
-    let total_pass: u32 = reports.iter().map(|r| r.passed).sum();
-    let total_tolerated: u32 = reports.iter().map(|r| r.tolerated).sum();
-    let total_fail: u32 = reports.iter().map(|r| r.failed).sum();
-    let total_missing: u32 = reports.iter().map(|r| r.missing).sum();
-    let total_new: u32 = reports.iter().map(|r| r.new_count).sum();
-    let no_baseline_count = reports.iter().filter(|r| r.no_baseline).count() as u32;
-    let has_failures =
-        total_fail > 0 || total_missing > 0 || total_new > 0 || no_baseline_count > 0;
-
-    // Build view models with embedded data URIs for non-pass results
-    let views: Vec<WidgetReportView> = reports
-        .iter()
-        .map(|r| {
-            let results = r
-                .results
-                .iter()
-                .map(|d| {
-                    let (baseline_uri, current_uri, diff_uri) = if d.status == "pass" {
-                        (None, None, None)
-                    } else {
-                        (
-                            d.baseline_file.as_deref().and_then(img_to_data_uri),
-                            d.current_file.as_deref().and_then(img_to_data_uri),
-                            d.diff_file.as_deref().and_then(img_to_data_uri),
-                        )
-                    };
-                    DiffResultView {
-                        rel: d.rel.clone(),
-                        status: d.status.clone(),
-                        diff_count: d.diff.map_or(0, |diff| diff.count),
-                        diff_percentage: d.diff.map_or(0.0, |diff| diff.percentage),
-                        baseline_uri,
-                        current_uri,
-                        diff_uri,
-                    }
-                })
-                .collect();
-
-            let total = r.passed + r.tolerated + r.failed + r.missing + r.new_count;
-            let is_clean = !r.no_baseline && r.failed == 0 && r.missing == 0 && r.new_count == 0;
-            let (minimap_status, minimap_count) = if r.no_baseline {
-                ("no-baseline", "—".to_owned())
-            } else if is_clean {
-                ("pass", total.to_string())
-            } else {
-                ("fail", format!("{}/{total}", r.failed))
-            };
-            WidgetReportView {
-                workspace: r.workspace.clone(),
-                widget: r.widget.clone(),
-                results,
-                passed: r.passed,
-                tolerated: r.tolerated,
-                failed: r.failed,
-                missing: r.missing,
-                new_count: r.new_count,
-                no_baseline: r.no_baseline,
-                total,
-                is_clean,
-                minimap_status,
-                minimap_count,
-                comparisons: comparison_links(rendered, &r.widget, report_dir),
-            }
-        })
-        .collect();
-
-    let template = ReportTemplate {
-        reports: &views,
-        total_pass,
-        total_tolerated,
-        total_fail,
-        total_missing,
-        total_new,
-        no_baseline_count,
-        has_failures,
-        renderer: super::run::renderer(),
-    };
-
-    let html = template.render().context("failed to render HTML report")?;
-
-    if let Some(parent) = output.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    // Write through a sibling and rename: the report's existence is taken as
-    // proof that a verdict was reached, so one truncated by a full disk would
-    // be read as a visual regression rather than the failure it is.
-    let staging = output.with_extension("html.part");
-    std::fs::write(&staging, html)
-        .with_context(|| format!("failed to write report to {}", staging.display()))?;
-    std::fs::rename(&staging, output)
-        .with_context(|| format!("failed to move report into {}", output.display()))?;
-
-    let abs_path = std::fs::canonicalize(output).unwrap_or_else(|_| output.to_owned());
-    eprintln!("\nHTML report: {}", abs_path.display());
-    Ok(())
+fn is_tolerated(pixels: PixelDiff, budget: usize) -> bool {
+    pixels.count <= budget
 }
 
 // ── A/B comparison media (exported for verify orchestrator) ─────────
@@ -716,7 +431,7 @@ impl Stack {
 
 /// The directory a frame was captured into: one dataset on one target,
 /// so every frame in it shares a size.
-fn frame_group(rel: &str) -> Option<&Path> {
+pub(super) fn frame_group(rel: &str) -> Option<&Path> {
     Path::new(rel)
         .parent()
         .filter(|dir| !dir.as_os_str().is_empty())
@@ -760,18 +475,11 @@ struct ComparisonJob<'a> {
 fn comparison_jobs<'a>(report: &'a WidgetReport, output_dir: &Path) -> Vec<ComparisonJob<'a>> {
     let mut groups: std::collections::BTreeMap<&Path, Vec<(&Path, &Path)>> =
         std::collections::BTreeMap::new();
-    for result in &report.results {
-        if result.status != "diff" {
-            continue;
+    for frame in report.frames() {
+        if let (Outcome::Changed(drift), Some(group)) = (&frame.outcome, frame_group(&frame.rel)) {
+            let pair = (drift.baseline.as_path(), drift.diff.as_path());
+            groups.entry(group).or_default().push(pair);
         }
-        let (Some(group), Some(baseline), Some(diff)) = (
-            frame_group(&result.rel),
-            result.baseline_file.as_deref(),
-            result.diff_file.as_deref(),
-        ) else {
-            continue;
-        };
-        groups.entry(group).or_default().push((baseline, diff));
     }
 
     let out_dir = output_dir.join(&report.widget);
@@ -803,6 +511,8 @@ fn render_comparison(ffmpeg: &Path, job: &ComparisonJob<'_>) -> Result<()> {
 /// A rendered comparison, for the report to point at.
 pub struct Rendered {
     pub widget: String,
+    /// The directory of the frames it compares, as [`frame_group`] gives it.
+    pub group: PathBuf,
     pub path: PathBuf,
 }
 
@@ -810,7 +520,10 @@ pub struct Rendered {
 pub fn generate_comparisons(reports: &[WidgetReport], output_dir: &Path) -> Result<Vec<Rendered>> {
     use rayon::prelude::*;
 
-    let failed_reports: Vec<_> = reports.iter().filter(|r| r.failed > 0).collect();
+    let failed_reports: Vec<_> = reports
+        .iter()
+        .filter(|report| report.counts().of(Status::Changed) > 0)
+        .collect();
     if failed_reports.is_empty() {
         return Ok(Vec::new());
     }
@@ -865,6 +578,7 @@ pub fn generate_comparisons(reports: &[WidgetReport], output_dir: &Path) -> Resu
         .filter(|job| job.out_path.is_file())
         .map(|job| Rendered {
             widget: job.widget.to_owned(),
+            group: job.group,
             path: job.out_path,
         })
         .collect())
@@ -1016,51 +730,30 @@ fn clear_progress() {
 }
 
 pub fn widget_status_line(report: &WidgetReport, elapsed: f64) -> String {
-    let total =
-        report.passed + report.tolerated + report.failed + report.missing + report.new_count;
-    let ok =
-        !report.no_baseline && report.failed == 0 && report.missing == 0 && report.new_count == 0;
+    let counts = report.counts();
+    let ok = !report.has_failures();
 
-    let tolerated_note = if report.tolerated > 0 {
-        format!(
-            "  {} tolerated ({})",
-            report.tolerated,
-            diff_totals(report, "tolerated")
-        )
-    } else {
-        String::new()
+    let tolerated_note = match counts.of(Status::Tolerated) {
+        0 => String::new(),
+        tolerated => format!(
+            "  {tolerated} tolerated ({})",
+            diff_totals(report, Status::Tolerated)
+        ),
     };
 
-    let (mark, right_text) = if report.no_baseline {
-        ("\u{2717}", "no baseline".to_owned())
-    } else if !ok {
-        let mut parts = Vec::new();
-        if report.failed > 0 {
-            parts.push(format!(
-                "{}Δ {}",
-                report.failed,
-                diff_totals(report, "diff")
-            ));
-        }
-        if report.missing > 0 {
-            parts.push(format!("{} missing", report.missing));
-        }
-        if report.new_count > 0 {
-            parts.push(format!("{} new", report.new_count));
-        }
-        ("\u{2717}", format!("{}{tolerated_note}", parts.join(", ")))
-    } else {
-        ("\u{2713}", format!("{total}{tolerated_note}"))
+    let right_text = match report.comparison {
+        Comparison::NoBaseline => "no baseline".to_owned(),
+        Comparison::Frames(_) if ok => format!("{}{tolerated_note}", counts.total()),
+        Comparison::Frames(_) => format!("{}{tolerated_note}", failures(report)),
     };
+    let mark = if ok { "\u{2713}" } else { "\u{2717}" };
 
     let time_str = format!("{elapsed:.1}s");
-    let ws = report.workspace.as_str();
+    let ws = report.workspace.as_deref();
     let name = report.widget.as_str();
-    let has_ws = !ws.is_empty();
-    let visible_label = if has_ws {
-        2 + 2 + ws.len() + 1 + name.len() + 1
-    } else {
-        2 + 2 + name.len() + 1
+    let visible_label = match ws {
+        Some(ws) => 2 + 2 + ws.len() + 1 + name.len() + 1,
+        None => 2 + 2 + name.len() + 1,
     };
     let visible_right = 1 + visible_len(&right_text) + 3 + time_str.len();
     let dots = COL_WIDTH
@@ -1068,10 +761,9 @@ pub fn widget_status_line(report: &WidgetReport, elapsed: f64) -> String {
         .max(1);
 
     if ok {
-        let label = if has_ws {
-            format!("{} {}/{}", mark.green(), ws.green().dimmed(), name.green())
-        } else {
-            format!("{} {}", mark.green(), name.green())
+        let label = match ws {
+            Some(ws) => format!("{} {}/{}", mark.green(), ws.green().dimmed(), name.green()),
+            None => format!("{} {}", mark.green(), name.green()),
         };
         format!(
             "  {label} {} {} · {}",
@@ -1080,10 +772,9 @@ pub fn widget_status_line(report: &WidgetReport, elapsed: f64) -> String {
             time_str.dimmed()
         )
     } else {
-        let label = if has_ws {
-            format!("{} {}/{}", mark.red(), ws.red().dimmed(), name.red())
-        } else {
-            format!("{} {}", mark.red(), name.red())
+        let label = match ws {
+            Some(ws) => format!("{} {}/{}", mark.red(), ws.red().dimmed(), name.red()),
+            None => format!("{} {}", mark.red(), name.red()),
         };
         format!(
             "  {label} {} {} · {}",
@@ -1099,12 +790,12 @@ const MAX_FRAME_LINES: usize = 10;
 
 /// Pixel totals across the frames of one status, so a tolerated frame's drift
 /// is never counted into the failure summary.
-fn diff_totals(report: &WidgetReport, status: &str) -> String {
+fn diff_totals(report: &WidgetReport, status: Status) -> String {
     let diffs: Vec<PixelDiff> = report
-        .results
+        .frames()
         .iter()
-        .filter(|r| r.status == status)
-        .filter_map(|r| r.diff)
+        .filter(|frame| frame.outcome.status() == status)
+        .filter_map(|frame| Some(frame.outcome.drift()?.pixels))
         .collect();
     let worst = diffs
         .iter()
@@ -1117,53 +808,51 @@ fn diff_totals(report: &WidgetReport, status: &str) -> String {
     }
 }
 
+/// The failing frames by status: `3Δ 900 px total, 1 missing`.
+fn failures(report: &WidgetReport) -> String {
+    let parts: Vec<_> = report
+        .counts()
+        .present()
+        .filter_map(|(status, count)| match status {
+            Status::Changed => Some(format!("{count}Δ {}", diff_totals(report, status))),
+            Status::Missing | Status::New => Some(format!("{count} {status}")),
+            Status::Tolerated | Status::Matching => None,
+        })
+        .collect();
+    parts.join(", ")
+}
+
 pub fn print_failure_details(reports: &[WidgetReport]) {
     let mut lines = Vec::new();
     for report in reports {
-        let label = if report.workspace.is_empty() {
-            report.widget.clone()
-        } else {
-            format!("{}/{}", report.workspace, report.widget)
+        let label = match &report.workspace {
+            Some(workspace) => format!("{workspace}/{}", report.widget),
+            None => report.widget.clone(),
         };
-        if report.no_baseline {
+        if matches!(report.comparison, Comparison::NoBaseline) {
             lines.push(format!(
                 "  {} {label} — run `capture set-baseline`",
                 "NO BASELINE:".red(),
             ));
             continue;
         }
-        let total = report.failed + report.missing + report.new_count;
-        if total == 0 {
+        if !report.has_failures() {
             continue;
-        }
-        let mut parts = Vec::new();
-        if report.failed > 0 {
-            parts.push(format!(
-                "Δ {} {}",
-                report.failed,
-                diff_totals(report, "diff")
-            ));
-        }
-        if report.missing > 0 {
-            parts.push(format!("{} missing", report.missing));
-        }
-        if report.new_count > 0 {
-            parts.push(format!("{} new", report.new_count));
         }
         lines.push(format!(
             "  {} {}",
             format!("{label}:").red(),
-            parts.join(", ").dimmed()
+            failures(report).dimmed()
         ));
 
         let diffs: Vec<_> = report
-            .results
+            .frames()
             .iter()
-            .filter_map(|result| result.diff.map(|diff| (result, diff)))
+            .filter_map(|frame| Some((frame, frame.outcome.drift()?.pixels)))
             .collect();
-        for (result, diff) in diffs.iter().take(MAX_FRAME_LINES) {
-            let detail = format!("{} px ({:.2}%)", diff.count, diff.percentage);
-            lines.push(format!("      {} {}", result.rel.dimmed(), detail.dimmed()));
+        for (frame, pixels) in diffs.iter().take(MAX_FRAME_LINES) {
+            let detail = format!("{} px ({:.2}%)", pixels.count, pixels.percentage);
+            lines.push(format!("      {} {}", frame.rel.dimmed(), detail.dimmed()));
         }
         if let Some(rest) = diffs
             .len()
@@ -1185,19 +874,32 @@ pub fn print_failure_details(reports: &[WidgetReport]) {
 mod tests {
     use super::*;
 
-    fn report_with_diff(diff: PixelDiff) -> WidgetReport {
-        WidgetReport {
-            workspace: "widgets".to_owned(),
-            widget: "clock".to_owned(),
-            results: vec![DiffResult {
-                rel: "bmc100/full/bmc100-full/frame_0000.png".to_owned(),
-                status: "diff".to_owned(),
-                diff: Some(diff),
-                ..Default::default()
-            }],
-            failed: 1,
-            ..Default::default()
+    fn drift(pixels: PixelDiff) -> Drift {
+        Drift {
+            pixels,
+            baseline: PathBuf::from("baseline.png"),
+            current: PathBuf::from("current.png"),
+            diff: PathBuf::from("diff.png"),
         }
+    }
+
+    fn frame(outcome: Outcome) -> FrameResult {
+        FrameResult {
+            rel: "bmc100/full/bmc100-full/frame_0000.png".to_owned(),
+            outcome,
+        }
+    }
+
+    fn report(frames: Vec<FrameResult>) -> WidgetReport {
+        WidgetReport {
+            workspace: Some("widgets".to_owned()),
+            widget: "clock".to_owned(),
+            comparison: Comparison::Frames(frames),
+        }
+    }
+
+    fn report_with_diff(pixels: PixelDiff) -> WidgetReport {
+        report(vec![frame(Outcome::Changed(drift(pixels)))])
     }
 
     #[test]
@@ -1205,8 +907,7 @@ mod tests {
         let result = parse_odiff_response(r#"{"match":true}"#)
             .expect("a matching odiff response should parse");
 
-        assert!(result.matched);
-        assert!(result.diff.is_none());
+        assert_eq!(result, None);
     }
 
     #[test]
@@ -1216,15 +917,12 @@ mod tests {
         )
         .expect("a complete pixel-diff response should parse");
 
-        assert!(!result.matched);
-        let diff = result
-            .diff
-            .expect("a pixel mismatch should carry its measurements");
-        assert_eq!(diff.count, 17);
-        assert!(
-            (diff.percentage - 0.01).abs() < f64::EPSILON,
-            "unexpected percentage: {}",
-            diff.percentage
+        assert_eq!(
+            result,
+            Some(PixelDiff {
+                count: 17,
+                percentage: 0.01,
+            })
         );
     }
 
@@ -1263,7 +961,7 @@ mod tests {
             percentage: 0.0,
         });
 
-        assert_eq!(diff_totals(&report, "diff"), "3 px total");
+        assert_eq!(diff_totals(&report, Status::Changed), "3 px total");
     }
 
     #[test]
@@ -1273,16 +971,24 @@ mod tests {
             percentage: 0.43,
         });
 
-        assert_eq!(diff_totals(&report, "diff"), "900 px total (↑0.43% worst)");
+        assert_eq!(
+            diff_totals(&report, Status::Changed),
+            "900 px total (↑0.43% worst)"
+        );
     }
 
     #[test]
     fn status_line_separates_nested_drift_summary_from_elapsed_time() {
-        let mut report = report_with_diff(PixelDiff {
+        let missing = || {
+            frame(Outcome::Missing {
+                baseline: PathBuf::from("baseline.png"),
+            })
+        };
+        let changed = frame(Outcome::Changed(drift(PixelDiff {
             count: 900,
             percentage: 0.43,
-        });
-        report.missing = 3;
+        })));
+        let report = report(vec![changed, missing(), missing(), missing()]);
 
         let styled_line = widget_status_line(&report, 0.9);
         let line = console::strip_ansi_codes(&styled_line);
@@ -1293,96 +999,59 @@ mod tests {
         );
     }
 
-    #[test]
-    fn html_report_shows_tiny_pixel_diff_without_zero_percentage() {
-        let report = report_with_diff(PixelDiff {
-            count: 3,
+    fn pixel_diff(count: usize) -> PixelDiff {
+        PixelDiff {
+            count,
             percentage: 0.0,
-        });
-        let temp = tempfile::tempdir().expect("temporary report directory should be created");
-        let output = temp.path().join("report.html");
-
-        generate_html_report(&[report], &[], &output).expect("HTML report should render");
-        let html = std::fs::read_to_string(output).expect("HTML report should be readable");
-
-        assert!(html.contains("<span class=\"hint\">3 px</span>"));
-        assert!(!html.contains("0.00%"));
-    }
-
-    fn pixel_diff(count: usize) -> OdiffResult {
-        OdiffResult {
-            matched: false,
-            diff: Some(PixelDiff {
-                count,
-                percentage: 0.0,
-            }),
         }
-    }
-
-    #[test]
-    fn a_match_passes_whatever_the_budget() {
-        let cmp = OdiffResult {
-            matched: true,
-            diff: None,
-        };
-        assert_eq!(verdict(&cmp, 0), Verdict::Pass);
     }
 
     #[test]
     fn pixels_up_to_the_budget_are_tolerated() {
-        assert_eq!(verdict(&pixel_diff(1), 8), Verdict::Tolerated);
-        assert_eq!(verdict(&pixel_diff(8), 8), Verdict::Tolerated);
+        assert!(is_tolerated(pixel_diff(1), 8));
+        assert!(is_tolerated(pixel_diff(8), 8));
     }
 
     #[test]
     fn one_pixel_past_the_budget_fails() {
-        assert_eq!(verdict(&pixel_diff(9), 8), Verdict::Fail);
+        assert!(!is_tolerated(pixel_diff(9), 8));
     }
 
     #[test]
     fn a_zero_budget_tolerates_nothing() {
-        assert_eq!(verdict(&pixel_diff(1), 0), Verdict::Fail);
+        assert!(!is_tolerated(pixel_diff(1), 0));
     }
 
     #[test]
     fn tolerated_pixels_stay_out_of_the_failure_totals() {
-        let mut report = report_with_diff(PixelDiff {
+        let changed = frame(Outcome::Changed(drift(PixelDiff {
             count: 900,
             percentage: 0.43,
-        });
-        report.results.push(DiffResult {
-            rel: "bmc100/full/bmc100-full/frame_0001.png".to_owned(),
-            status: "tolerated".to_owned(),
-            diff: Some(PixelDiff {
-                count: 4,
-                percentage: 0.0,
-            }),
-            ..Default::default()
-        });
-        report.tolerated = 1;
+        })));
+        let tolerated = frame(Outcome::Tolerated(drift(pixel_diff(4))));
+        let report = report(vec![changed, tolerated]);
 
-        assert_eq!(diff_totals(&report, "diff"), "900 px total (↑0.43% worst)");
-        assert_eq!(diff_totals(&report, "tolerated"), "4 px total");
+        assert_eq!(
+            diff_totals(&report, Status::Changed),
+            "900 px total (↑0.43% worst)"
+        );
+        assert_eq!(diff_totals(&report, Status::Tolerated), "4 px total");
     }
 
     // ── Comparison media ─────────────────────────────────────────────
 
-    fn drifted(rel: &str) -> DiffResult {
-        DiffResult {
+    fn drifted(rel: &str) -> FrameResult {
+        FrameResult {
             rel: rel.to_owned(),
-            status: "diff".to_owned(),
-            baseline_file: Some(PathBuf::from("baseline.png")),
-            diff_file: Some(PathBuf::from(rel)),
-            ..Default::default()
+            outcome: Outcome::Changed(Drift {
+                diff: PathBuf::from(rel),
+                ..drift(pixel_diff(900))
+            }),
         }
     }
 
     fn jobs_for(rels: &[&str]) -> Vec<PathBuf> {
-        let report = WidgetReport {
-            widget: "clock".to_owned(),
-            results: rels.iter().copied().map(drifted).collect(),
-            ..Default::default()
-        };
+        let report = report(rels.iter().copied().map(drifted).collect());
         comparison_jobs(&report, Path::new("out"))
             .iter()
             .map(|job| job.out_path.clone())
@@ -1435,44 +1104,6 @@ mod tests {
     #[test]
     fn a_frame_outside_any_directory_makes_no_comparison() {
         assert_eq!(jobs_for(&["frame_0000.png"]), [] as [PathBuf; 0]);
-    }
-
-    fn rendered_clock_media() -> [Rendered; 1] {
-        [Rendered {
-            widget: "clock".to_owned(),
-            path: PathBuf::from("captures/clock/comparison/bmc100-full/qualifying.mp4"),
-        }]
-    }
-
-    #[test]
-    fn a_report_beside_the_captures_links_their_media() {
-        let links = comparison_links(&rendered_clock_media(), "clock", Path::new("captures"));
-        let shown: Vec<_> = links
-            .iter()
-            .map(|link| (link.label.as_str(), link.href.as_str()))
-            .collect();
-        assert_eq!(
-            shown,
-            [(
-                "bmc100-full/qualifying.mp4",
-                "clock/comparison/bmc100-full/qualifying.mp4",
-            )],
-        );
-    }
-
-    #[test]
-    fn a_report_written_outside_the_captures_links_nothing() {
-        assert!(
-            comparison_links(&rendered_clock_media(), "clock", Path::new("/elsewhere")).is_empty(),
-            "a link the reader cannot follow is worse than no link",
-        );
-    }
-
-    #[test]
-    fn a_widget_is_not_offered_another_widgets_media() {
-        assert!(
-            comparison_links(&rendered_clock_media(), "calendar", Path::new("captures")).is_empty(),
-        );
     }
 
     #[test]

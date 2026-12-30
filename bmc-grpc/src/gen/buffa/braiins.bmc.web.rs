@@ -11739,7 +11739,7 @@ impl ::buffa::Message for LanguageInfo {
 }
 #[derive(Clone, PartialEq, Default)]
 pub struct ListLanguagesResponse {
-    /// British and American English first, then the language packs the device read.
+    /// British and American English first, then the other languages the device offers.
     ///
     /// Field 1: `languages`
     pub languages: ::buffa::alloc::vec::Vec<LanguageInfo>,
@@ -42453,7 +42453,7 @@ pub mod __buffa {
         }
         #[derive(Clone, Debug, Default)]
         pub struct ListLanguagesResponseView<'a> {
-            /// British and American English first, then the language packs the device read.
+            /// British and American English first, then the other languages the device offers.
             ///
             /// Field 1: `languages`
             pub languages: ::buffa::RepeatedView<
@@ -42678,7 +42678,7 @@ pub mod __buffa {
             pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
                 self.0.into_bytes()
             }
-            /// British and American English first, then the language packs the device read.
+            /// British and American English first, then the other languages the device offers.
             ///
             /// Field 1: `languages`
             #[must_use]

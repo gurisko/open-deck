@@ -128,8 +128,12 @@ mod tests {
             for ((key, field), def) in t.fields.iter().zip(&proto.fields) {
                 let at = format!("{}.{}", t.id, key.as_str());
                 assert_eq!(def.key, key.as_str(), "{at}");
-                assert_eq!(def.name, field.name, "{at}");
-                assert_eq!(def.description, field.description, "{at}");
+                assert_eq!(def.name, field.name.as_str(), "{at}");
+                assert_eq!(
+                    def.description.as_deref(),
+                    field.description.as_deref(),
+                    "{at}"
+                );
                 assert_eq!(def.is_optional, field.is_optional, "{at}");
             }
         }

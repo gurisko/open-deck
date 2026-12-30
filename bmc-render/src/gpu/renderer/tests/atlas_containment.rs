@@ -29,7 +29,7 @@ use crate::renderer::prelude::*;
 use crate::test_harness::{GlHarness, create_readback_fbo};
 use bmc_ui::text::{ArcAnchor, ArcTextFacing};
 use bmc_ui::{AutoFit, Color};
-use bmc_ui::{Span, TextStyle};
+use bmc_ui::{TextSpan, TextStyle};
 
 const W: u32 = 320;
 const H: u32 = 320;
@@ -55,16 +55,10 @@ fn styled(size: u32, italic: bool) -> TextStyle {
     }
 }
 
-fn span(text: &str) -> Span {
-    Span {
-        text: text.to_owned(),
-        weight: None,
+fn span(text: &str) -> TextSpan {
+    TextSpan {
         color: Some(WHITE),
-        size: None,
-        italic: false,
-        underline: false,
-        strikethrough: false,
-        text_transform: None,
+        ..TextSpan::new(text)
     }
 }
 

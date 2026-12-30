@@ -51,6 +51,8 @@
             sshpass
             openssh
           ];
+          # As in the root flake's dev shell: uv takes only a Python on PATH, this shell's python3.
+          env.UV_PYTHON_PREFERENCE = "only-system";
           env.LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
             pkgs.stdenv.cc.cc.lib # libstdc++.so.6 for numpy/matplotlib wheels
           ];

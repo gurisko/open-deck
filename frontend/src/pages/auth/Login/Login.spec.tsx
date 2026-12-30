@@ -56,7 +56,7 @@ describe('LoginPage', () => {
             </HelmetProvider>,
         );
 
-        fireEvent.click(screen.getByRole('button', { name: 'Login' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
         expect(await screen.findByText('Could not log in.')).toBeTruthy();
         expect(screen.queryByText(/Failed to fetch/)).toBeNull();

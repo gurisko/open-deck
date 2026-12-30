@@ -258,7 +258,7 @@ impl SceneController {
             .map(|info| InstalledWidget {
                 uid: info.manifest.uid,
                 sizes: platform.supported_sizes(&info.manifest.supported_viewports),
-                name: info.manifest.name,
+                name: info.manifest.name.into(),
             })
             .collect()
     }

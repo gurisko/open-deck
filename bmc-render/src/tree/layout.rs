@@ -23,7 +23,7 @@
 #![expect(clippy::cast_precision_loss)]
 
 use super::walk::TreeResult;
-use super::{Draw, Node, ProgressMode, SkeletonData, Span};
+use super::{Draw, Node, ProgressMode, SkeletonData, Span, SpanContent, TextSpan};
 use crate::components::modal::ModalInfo;
 use crate::components::notification::{NotificationData, measure_notification};
 use crate::components::progress_bar::ProgressBarData;
@@ -35,7 +35,7 @@ use crate::renderer::Renderer;
 use anyhow::Result;
 use bmc_intl::Intl;
 use bmc_ui::ButtonSkin;
-use bmc_ui::{BitmapId, Color, RelTimeBreaks, SvgId};
+use bmc_ui::{BitmapId, Color, LiveText, RelTimeBreaks, SvgId};
 use bmc_ui::{CrossAlign, Justify, PropsData, TextOverflow, TextStyle, TextTransform};
 use taffy::prelude::*;
 use taffy::{Overflow, Point};
@@ -45,7 +45,7 @@ use taffy::{Overflow, Point};
 pub(super) struct ParagraphData {
     /// Asks for no case: the spans hold their letters as drawn.
     pub(super) base_style: TextStyle,
-    pub(super) spans: Vec<Span>,
+    pub(super) spans: Vec<TextSpan>,
     /// Its narrowest width is its whole line, as a label that never breaks asks;
     /// only a set width or its style's `max_width` still bounds it.
     pub(super) never_breaks: bool,
@@ -259,6 +259,14 @@ fn build_taffy_node_inner(
             spans,
         } => {
             let is_abs = props.is_absolute();
+            let never_breaks = is_a_live_time_alone(spans)
+                && spans.iter().any(|span| {
+                    matches!(
+                        span.live_text(),
+                        Some(LiveText::RelTime { format, .. })
+                            if format.breaks == RelTimeBreaks::Never
+                    )
+                });
             // Don't pre-measure - use Taffy's measure callback with available width
             let style = Style {
                 position: if is_abs {
@@ -299,11 +307,11 @@ fn build_taffy_node_inner(
                             ..*base_style
                         },
                         spans: crate::text_case::cased_spans(
-                            spans,
+                            worded_spans(spans, now_unix_secs, intl, rel_time, result),
                             base_style.text_transform,
                             intl,
                         ),
-                        never_breaks: false,
+                        never_breaks,
                     }),
                     ..Default::default()
                 }),
@@ -317,31 +325,24 @@ fn build_taffy_node_inner(
             clamp,
             style,
         } => {
-            let delta = now_unix_secs.saturating_sub(*anchor);
-            let text = rel_time.word(intl, crate::components::rel_parts(delta, *format, *clamp));
-            // A pinned label yields no delay, so it never schedules a wake.
-            if let Some(delay) = crate::components::next_change_delay_ms(delta, *format, *clamp) {
-                result.next_frame_delay_ms =
-                    Some(result.next_frame_delay_ms.map_or(delay, |d| d.min(delay)));
-            }
-            let id = taffy.new_leaf(Style::default())?;
-            taffy.set_node_context(
-                id,
-                Some(NodeContext {
-                    dynamic: false,
-                    self_dynamic: false,
-                    paragraph: Some(ParagraphData {
-                        base_style: TextStyle {
-                            text_transform: TextTransform::None,
-                            ..*style
-                        },
-                        spans: vec![Span::plain(intl.cased(&text, style.text_transform))],
-                        never_breaks: matches!(format.breaks, RelTimeBreaks::Never),
-                    }),
-                    ..Default::default()
-                }),
-            )?;
-            Ok(id)
+            let paragraph = Node::Paragraph {
+                props: PropsData::default(),
+                base_style: *style,
+                spans: vec![Span::live(LiveText::RelTime {
+                    anchor: *anchor,
+                    format: *format,
+                    clamp: *clamp,
+                })],
+            };
+            build_taffy_node_inner(
+                taffy,
+                &paragraph,
+                now_unix_secs,
+                intl,
+                rel_time,
+                result,
+                modals,
+            )
         }
 
         Node::Tag {
@@ -736,28 +737,76 @@ fn build_taffy_node_inner(
     }
 }
 
+/// `spans` with each live text worded for `now_unix_secs`,
+/// the frame woken when the first of them next changes.
+fn worded_spans(
+    spans: &[Span],
+    now_unix_secs: i64,
+    intl: &Intl,
+    rel_time: &RelTimeWords,
+    result: &mut TreeResult,
+) -> Vec<TextSpan> {
+    spans
+        .iter()
+        .map(|span| match &span.content {
+            SpanContent::Text(text) => span.with_content(text.clone()),
+            SpanContent::Live(LiveText::RelTime {
+                anchor,
+                format,
+                clamp,
+            }) => {
+                let delta = now_unix_secs.saturating_sub(*anchor);
+                // A pinned label yields no delay,
+                // so it never schedules a wake.
+                if let Some(delay) = crate::components::next_change_delay_ms(delta, *format, *clamp)
+                {
+                    result.next_frame_delay_ms =
+                        Some(result.next_frame_delay_ms.map_or(delay, |d| d.min(delay)));
+                }
+                span.with_content(
+                    rel_time.word(intl, crate::components::rel_parts(delta, *format, *clamp)),
+                )
+            }
+        })
+        .collect()
+}
+
 /// Whitespace a line may break at. Non-breaking spaces glue their
 /// neighbors into one word, exactly as the wrapper treats them.
 fn is_breaking_whitespace(c: char) -> bool {
     c.is_whitespace() && !matches!(c, '\u{A0}' | '\u{2007}' | '\u{202F}')
 }
 
+/// Whether the spans are one live time, with at most text
+/// glued to it, such as a `~` and a no-break space.
+///
+/// A time inside a sentence is not:
+/// the sentence wraps as any other.
+fn is_a_live_time_alone(spans: &[Span]) -> bool {
+    spans
+        .iter()
+        .filter(|span| span.live_text().is_some())
+        .count()
+        == 1
+        && !spans
+            .iter()
+            .filter_map(Span::text)
+            .any(|text| text.contains(is_breaking_whitespace))
+}
+
 /// Split spans into words for min-content probing. A word ends only at
-/// breaking whitespace — it may cross span boundaries, so each word is
-/// a list of styled fragments preserving its parts' span styles.
-pub(super) fn split_min_content_words(spans: &[Span]) -> Vec<Vec<Span>> {
-    let mut words: Vec<Vec<Span>> = Vec::new();
-    let mut word: Vec<Span> = Vec::new();
+/// breaking whitespace — it may cross span boundaries, so each word
+/// is a list of styled fragments preserving its parts' span styles.
+pub(super) fn split_min_content_words(spans: &[TextSpan]) -> Vec<Vec<TextSpan>> {
+    let mut words: Vec<Vec<TextSpan>> = Vec::new();
+    let mut word: Vec<TextSpan> = Vec::new();
     for span in spans {
-        for (i, fragment) in span.text.split(is_breaking_whitespace).enumerate() {
+        for (i, fragment) in span.content.split(is_breaking_whitespace).enumerate() {
             if i > 0 && !word.is_empty() {
                 words.push(std::mem::take(&mut word));
             }
             if !fragment.is_empty() {
-                word.push(Span {
-                    text: fragment.to_owned(),
-                    ..span.clone()
-                });
+                word.push(span.with_content(fragment.to_owned()));
             }
         }
     }
@@ -773,7 +822,7 @@ pub(super) fn split_min_content_words(spans: &[Span]) -> Vec<Vec<Span>> {
 pub(crate) fn min_content_paragraph_width(
     renderer: &mut dyn Renderer,
     base_style: &TextStyle,
-    spans: &[Span],
+    spans: &[TextSpan],
 ) -> f32 {
     let mut min_width = 0.0_f32;
     for word in split_min_content_words(spans) {

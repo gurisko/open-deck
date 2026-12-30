@@ -87,7 +87,7 @@
           inherit pkgs commonDeps;
           inherit (workspace.bmc) profiles;
           inherit (workspace) wasmExamples wasmWidgetsBundle wasmStackSize;
-          inherit (workspace.deps) fonts;
+          inherit (workspace.deps) fonts intlPacks;
         };
         checks = import ./nix/checks.nix {
           inherit pkgs python-lint-venv intl-cldr-blob intl-tools cldr-json;
@@ -206,6 +206,9 @@
             uv
           ]);
         }).overrideAttrs (prev: {
+          # uv takes only a Python on PATH, the shell's python3 that CI and the uv2nix venvs use;
+          # a uv-managed 3.15, for which uv.lock has no pillow or grpcio wheels, broke `uv sync`.
+          UV_PYTHON_PREFERENCE = "only-system";
           # Reserved for artifacts we do not build ourselves: numpy/matplotlib,
           # pulled in by the harness Python tests via uv, dlopen libstdc++
           # and libz at import time — `just python` needs them on the loader path.
@@ -246,6 +249,16 @@
                '.' 'bmc-virt' 'bmc-wasm-runtime' 'widgets-wasm' 'bmc-field-schema' \
                'bmc-render' 'system-overlays' 'bmc-gallery' 'assets' \
                --exec-batch svgo --quiet --config svgo.config.js {}
+          '';
+        };
+
+        # Format the capture report's CSS and scripts.
+        fmt-capture-report = pkgs.writeShellApplication {
+          name = "fmt-capture-report";
+          runtimeInputs = [ pkgs.nodejsFrontend ];
+          text = ''
+            cd bmc-wasm-runtime/templates/report
+            ${workspace.packages.frontendNodeModules}/node_modules/.bin/biome format --write .
           '';
         };
 
@@ -364,6 +377,7 @@
             "cargo-deny-wasm-examples"
             "public-widget-assets"
             "docs-wasm"
+            "capture-report-lint"
           ]);
           deck-runtime-closure = checks.deck-runtime-closure;
           wasm-capture = capture.package;
@@ -395,6 +409,11 @@
         apps.fmt-svg = {
           type = "app";
           program = pkgs.lib.getExe fmt-svg;
+        };
+
+        apps.fmt-capture-report = {
+          type = "app";
+          program = pkgs.lib.getExe fmt-capture-report;
         };
 
         apps.fmt-images = {

@@ -87,7 +87,7 @@ fn a_widget_still_owed_a_migration_is_not_judged() {
 fn the_card_links_to_the_widget_and_names_it() {
     let widget = widget_with(&[]);
     let mut manifest = manifest_with_location("");
-    manifest.name = "Weather".to_owned();
+    manifest.name = "Weather".into();
     let params = card_params(
         &widget,
         &manifest,

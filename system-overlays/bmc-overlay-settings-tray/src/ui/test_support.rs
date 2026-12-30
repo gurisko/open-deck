@@ -60,7 +60,7 @@ pub(super) fn paragraphs(node: &Node) -> Vec<(String, TextStyle)> {
     {
         let text = spans
             .iter()
-            .map(|span| span.text.replace('\u{a0}', " "))
+            .map(|span| span.text().unwrap_or_default().replace('\u{a0}', " "))
             .collect();
         return vec![(text, *base_style)];
     }
@@ -91,7 +91,7 @@ pub(super) fn style_of(node: &Node, needle: &str) -> Option<TextStyle> {
     if let Node::Paragraph {
         base_style, spans, ..
     } = node
-        && spans.iter().any(|span| span.text == needle)
+        && spans.iter().any(|span| span.text() == Some(needle))
     {
         return Some(*base_style);
     }

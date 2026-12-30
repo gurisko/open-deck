@@ -34,8 +34,9 @@ use bmc_render::renderer::{RenderAssets, Renderer};
 use bmc_render::repaint::RepaintProfile;
 use bmc_wasm_protocol::system::{WidgetInstallStatus as WireInstallStatus, WidgetInstallView};
 use bmc_wasm_runtime::{
-    DiskCache, LedEffect, LedRequest, LedScope, NetworkInfo, NextAlarm as RuntimeNextAlarm,
-    RenderStatus, RuntimeConfig, StoreRequest, SystemSnapshot, WasmWidgetRuntime,
+    DiskCache, FetchAgent, LedEffect, LedRequest, LedScope, NetworkInfo,
+    NextAlarm as RuntimeNextAlarm, RenderStatus, RuntimeConfig, StoreRequest, SystemSnapshot,
+    WasmWidgetRuntime,
 };
 use bmc_wasm_thin_protocol::{WIDGET_CACHE_BUCKET_MAX_BYTES, WIDGET_CACHE_DIR};
 
@@ -354,6 +355,43 @@ fn release_runtime_and_module(runtime: WasmWidgetRuntime, module_lease: &mut Opt
     drop(module_lease.take());
 }
 
+/// What a widget's runtime starts from: the compositor's
+/// first configure, and the package its Hello named.
+fn runtime_config(
+    initial: &InitialState,
+    asset_root: Option<&Path>,
+    widget_uid: Option<bmc_widget_protocol::WidgetUid>,
+    fetch_agent: FetchAgent,
+    image_decode_lock_path: PathBuf,
+    led_tx: mpsc::Sender<LedRequest>,
+    cache_dir: PathBuf,
+) -> RuntimeConfig {
+    // Seeded from the setting events of the first configure before
+    // `init` runs, so the widget's first frame observes operator values.
+    let mut system = SystemSnapshot::default();
+    for setting in &initial.settings {
+        apply_setting_update(&mut system, setting);
+    }
+    RuntimeConfig {
+        params: bmc_wasm_runtime::parse_params_json(&initial.params).unwrap_or_else(|err| {
+            tracing::warn!(?err, "invalid initial params — empty map");
+            BTreeMap::default()
+        }),
+        system,
+        fetch_agent,
+        credentials: bmc_wasm_runtime::parse_credentials_json(&initial.credentials),
+        credential_secrets: initial.credential_secrets.clone(),
+        files: bmc_wasm_runtime::parse_files_json(&initial.files),
+        led_request_sender: Some(led_tx),
+        image_decode_lock_path: Some(image_decode_lock_path),
+        asset_cache: Some(DiskCache::new(cache_dir, WIDGET_CACHE_BUCKET_MAX_BYTES)),
+        package_assets: asset_root.map(bmc_wasm_runtime::PackageAssetStore::new),
+        widget_uid,
+        instance_token: Some(initial.token.clone()),
+        ..RuntimeConfig::default()
+    }
+}
+
 impl WidgetSlot {
     #[expect(
         clippy::too_many_arguments,
@@ -362,6 +400,7 @@ impl WidgetSlot {
     pub(crate) fn from_configured(
         wasm_path: &Path,
         asset_root: Option<&Path>,
+        widget_uid: Option<bmc_widget_protocol::WidgetUid>,
         shared: &SharedHost,
         surface: DeckWidgetSurfaceClient,
         initial: InitialState,
@@ -391,17 +430,6 @@ impl WidgetSlot {
             outcome = ?module_load.outcome,
             "wasm module loaded"
         );
-        // Seed the system snapshot from the per-field setting events
-        // the compositor included in the initial configure batch.
-        //
-        // The runtime takes it through `RuntimeConfig` before `init` runs,
-        // so the widget's first frame observes operator values.
-        let mut pending_system = SystemSnapshot::default();
-        for setting in &initial.settings {
-            apply_setting_update(&mut pending_system, setting);
-        }
-        let credentials = bmc_wasm_runtime::parse_credentials_json(&initial.credentials);
-        let credential_secrets = initial.credential_secrets.clone();
         let viewport_shape = bmc_ui::ViewportShape::from(initial.viewport_shape);
         let display = bmc_wasm_runtime::RuntimeDisplayInfo::from(initial.display);
         let token = initial.token.clone();
@@ -410,6 +438,21 @@ impl WidgetSlot {
         bmc_wasm_runtime::reclaim_orphaned_temps(&cache_dir);
         let ((led_tx, led_rx), (store_tx, store_rx)) =
             (mpsc::channel(), mpsc::sync_channel(STORE_REQUESTS_QUEUED));
+        let config = RuntimeConfig {
+            store_request_sender: Some(store_tx),
+            ..runtime_config(
+                &initial,
+                asset_root,
+                widget_uid,
+                shared.fetch_agent.clone(),
+                shared.image_decode_lock_path.clone(),
+                led_tx,
+                cache_dir,
+            )
+        };
+        let pending_system = config.system.clone();
+        let credentials = config.credentials.clone();
+        let credential_secrets = config.credential_secrets.clone();
         let (runtime, module_lease) = instantiate_cached_runtime(
             module_load.lease,
             initial.width,
@@ -417,26 +460,7 @@ impl WidgetSlot {
             viewport_shape,
             display,
             chrono::Local::now().fixed_offset(),
-            RuntimeConfig {
-                params: bmc_wasm_runtime::parse_params_json(&initial.params).unwrap_or_else(
-                    |err| {
-                        tracing::warn!(?err, "invalid initial params — empty map");
-                        BTreeMap::default()
-                    },
-                ),
-                system: pending_system.clone(),
-                fetch_agent: shared.fetch_agent.clone(),
-                credentials: credentials.clone(),
-                credential_secrets: credential_secrets.clone(),
-                files: bmc_wasm_runtime::parse_files_json(&initial.files),
-                led_request_sender: Some(led_tx),
-                store_request_sender: Some(store_tx),
-                image_decode_lock_path: Some(shared.image_decode_lock_path.clone()),
-                asset_cache: Some(DiskCache::new(cache_dir, WIDGET_CACHE_BUCKET_MAX_BYTES)),
-                package_assets: asset_root.map(bmc_wasm_runtime::PackageAssetStore::new),
-                instance_token: Some(token.clone()),
-                ..RuntimeConfig::default()
-            },
+            config,
         )?;
         tracing::info!(
             ?peer_pid,
@@ -1739,12 +1763,13 @@ mod tests {
     use super::{
         FrameTimings, HostRenderFrameContext, RendererAssetEvictor, RepaintProfile, SystemSnapshot,
         apply_setting_update, evict_renderer_assets, install_view, instantiate_cached_runtime,
-        led_request_to_action, release_runtime_and_module, unsent_reply,
+        led_request_to_action, release_runtime_and_module, runtime_config, unsent_reply,
     };
     use crate::module_cache::ModuleCache;
     use bmc_wasm_runtime::{
-        LedEffect, LedRequest, LedScope, Rgb, RuntimeConfig, RuntimeDisplayInfo,
+        FetchAgent, LedEffect, LedRequest, LedScope, Rgb, RuntimeConfig, RuntimeDisplayInfo,
     };
+    use bmc_widget::surface::InitialState;
     use bmc_widget_protocol::{
         ActionPayload, LedEffect as ProtoEffect, LedScope as ProtoScope,
         NextAlarm as WireNextAlarm, RgbColor, SettingUpdate,
@@ -1812,6 +1837,41 @@ mod tests {
     fn blocked_round_trips_through_the_wire() {
         let view = install_view(3, bmc_widget_protocol::WidgetInstallStatus::Blocked);
         assert_eq!(view.status as u8, 7);
+    }
+
+    #[test]
+    fn the_packages_uid_and_assets_reach_the_runtime_config() {
+        const UID: &str = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
+        let initial = InitialState {
+            width: 320,
+            height: 240,
+            viewport_shape: bmc_widget_protocol::ViewportShape::Rectangular,
+            display: bmc_widget_protocol::DisplayInfo::BMC100,
+            params: serde_json::Map::new(),
+            credentials: serde_json::Map::new(),
+            credential_secrets: bmc_widget_protocol::CredentialSecrets::default(),
+            files: serde_json::Map::new(),
+            settings: Vec::new(),
+            token: "instance".to_owned(),
+        };
+        let (led_tx, _led_rx) = std::sync::mpsc::channel();
+        let config = runtime_config(
+            &initial,
+            Some(Path::new("/package/assets")),
+            Some(UID.parse().expect("BUG: a test uid is canonical")),
+            FetchAgent::default(),
+            "/run/image-decode.lock".into(),
+            led_tx,
+            "/cache/instance".into(),
+        );
+        assert_eq!(
+            config.widget_uid.map(|uid| uid.to_string()).as_deref(),
+            Some(UID)
+        );
+        assert!(
+            config.package_assets.is_some(),
+            "the package's translator files are read from its asset store"
+        );
     }
 
     #[test]

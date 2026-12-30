@@ -294,7 +294,7 @@ pub fn prompt_body(prompt: &Prompt, name_chars: usize, intl: &Intl) -> String {
             intl,
             default_message: "{requester} asks to remove {name} from this Deck. It is on {scenes, plural, one {{scenes} scene} other {{scenes} scenes}}, which will lose it. This cannot be undone.",
             description: "Widget removal confirmation screen, the text of the dialog titled \"Remove {name}?\" when the widget is on one or more scenes, which lose it once it is removed; the removal has no undo; requester is the name of the widget that asks, name the name of the installed widget to remove, scenes how many scenes it is on, at least 1",
-            values: { requester: requester, name: name, scenes: u64::try_from(scenes).expect("BUG: a scene count fits in u64") },
+            values: { requester: requester, name: name, scenes: scenes },
         ),
     }
 }

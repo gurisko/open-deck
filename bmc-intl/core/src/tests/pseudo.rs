@@ -18,12 +18,13 @@
 // under any terms, and such a grant shall be considered distinct from
 // the grant above.
 
+use bmc_ui::{FontWeight, Span};
 use formatjs_icu_messageformat::{Value, Values};
 use formatjs_intl::MessageDescriptorRef;
 use serde::Deserialize;
 
 use super::{Root, base_blob, translator_file};
-use crate::{Intl, Language, Translations, runs};
+use crate::{Intl, Language, Translations, format_message};
 
 #[derive(Deserialize)]
 struct Sample {
@@ -106,18 +107,16 @@ fn every_sample_is_spoken_as_the_descriptor_says() {
 
 #[test]
 fn a_bold_stretch_keeps_the_brackets_outside_it() {
-    let source = "Tap <b>here</b> to start";
-    let intl = speaking(&[source]);
-    let mut values = Values::new();
-    values.insert("b".to_owned(), Value::tag(crate::bold));
-    let text = intl.format_message_to_string_or_default_ref(
-        MessageDescriptorRef::new(source, source),
-        &values,
+    let intl = speaking(&["Tap <b>here</b> to start"]);
+    let spans = format_message!(
+        intl.prose(),
+        id: "Tap <b>here</b> to start",
+        default_message: "Tap <b>here</b> to start",
+        values: { b: |span| Span { weight: Some(FontWeight::BOLD), ..span } },
     );
-    let runs = runs(&text);
-    let spoken: Vec<(&str, bool)> = runs
+    let spoken: Vec<(&str, bool)> = spans
         .iter()
-        .map(|run| (run.text.as_str(), run.bold))
+        .map(|span| (span.text().unwrap_or_default(), span.weight.is_some()))
         .collect();
     assert_eq!(
         spoken,

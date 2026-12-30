@@ -87,6 +87,8 @@ fn manifest_with(key: &str, value: Value) -> Value {
 fn fixtures() -> Vec<Negative> {
     let over_cap_string = "x".repeat(MAX_PARAM_STRING_LENGTH + 1);
     let over_cap_key = "a".repeat(MAX_PARAM_KEY_LENGTH + 1);
+    let over_cap_name = "x".repeat(51);
+    let noted = |message: &str| json!({ "message": message, "description": "Fixture note" });
     let bounded_string = |bounds: Value| {
         let mut param = json!({ "name": "S", "type": "string", "optional": true });
         param
@@ -277,6 +279,22 @@ fn fixtures() -> Vec<Negative> {
                 "params",
                 json!({
                     "count": { "name": "N", "type": "integer", "optional": true, "unit": "" },
+                }),
+            ),
+            schema_accepts: false,
+            manifest_accepts: false,
+        },
+        Negative {
+            label: "integer: empty unit with a translator's note (structural via minLength)",
+            manifest: manifest_with(
+                "params",
+                json!({
+                    "count": {
+                        "name": "N",
+                        "type": "integer",
+                        "optional": true,
+                        "unit": { "message": "", "description": "Unit after the count" },
+                    },
                 }),
             ),
             schema_accepts: false,
@@ -642,7 +660,36 @@ fn fixtures() -> Vec<Negative> {
             schema_accepts: true,
             manifest_accepts: false,
         },
+        Negative {
+            label: "envelope: over-cap name (structural via maxLength)",
+            manifest: manifest_with("name", json!(over_cap_name)),
+            schema_accepts: false,
+            manifest_accepts: false,
+        },
+        Negative {
+            label: "envelope: over-cap name with a translator's note (structural via maxLength)",
+            manifest: manifest_with("name", noted(&over_cap_name)),
+            schema_accepts: false,
+            manifest_accepts: false,
+        },
+        Negative {
+            label: "envelope: over-cap subname with a translator's note (structural via maxLength)",
+            manifest: manifest_with("subname", noted(&"x".repeat(31))),
+            schema_accepts: false,
+            manifest_accepts: false,
+        },
         // ── Credential slots ──────────────────────────────────────────────
+        Negative {
+            label: "credentials: over-cap label with a translator's note (structural via maxLength)",
+            manifest: manifest_with(
+                "credentials",
+                json!({
+                    "pool": { "type": "generic-token", "label": noted(&"x".repeat(41)) },
+                }),
+            ),
+            schema_accepts: false,
+            manifest_accepts: false,
+        },
         Negative {
             label: "credentials: slot type is a number (structural)",
             manifest: manifest_with(

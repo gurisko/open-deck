@@ -27,10 +27,10 @@ use std::sync::Arc;
 use bmc_intl_figure::{Affixed, Figure, ListText};
 use bmc_shared_time::time::{DateFormat, DateLayout, TimeSystem};
 use bmc_shared_utils::number_format::{NumberFormat, NumberStyle};
-use bmc_shared_utils::typography::ENDASH;
+use bmc_shared_utils::typography::{ENDASH, NBSP};
 use bmc_ui::TextTransform;
 use chrono::{Datelike as _, NaiveDate, NaiveTime};
-use formatjs_icu_messageformat::Locale;
+use formatjs_icu_messageformat::{Locale, Part};
 use formatjs_intl::{IntlContext, MessageCatalog, MessageDescriptor, MessageDescriptorRef};
 use icu_datetime::input::Time;
 
@@ -42,8 +42,6 @@ use crate::{Clock, DateShape, NameWidth, Side, TimePiece, TimePrecision};
 use crate::{DEFAULT_LOCALE, Language, Values};
 
 /// A `formatjs_intl::Intl` for one device language.
-///
-/// The methods are those `format_message!` expands to, so the macro works on this as on the original.
 pub struct Intl {
     language: Language,
     /// The language its dates and letter case follow: `language`,
@@ -334,12 +332,35 @@ impl Intl {
             .unwrap_or_default()
     }
 
-    /// `count` of `unit` alone, abbreviated: "30s".
+    /// `count` of `unit` alone, abbreviated: "30s", the two kept on one line.
     /// Spelled out, a count can decline with the words around it, so that is left to whole messages.
     #[must_use]
     pub fn time_count(&self, count: u64, unit: TimeUnit) -> String {
         self.by_quantities(|quantities| quantities.count(count, unit))
             .unwrap_or_default()
+    }
+
+    /// The counts of one span, each as [`Self::time_count`] writes it,
+    /// joined as [`Self::unit_list`] joins them: "9h 30m", Chinese "9小时30分钟".
+    #[must_use]
+    pub fn time_span(&self, counts: &[(u64, TimeUnit)]) -> String {
+        let written = counts
+            .iter()
+            .map(|&(count, unit)| self.time_count(count, unit))
+            .collect::<Vec<_>>();
+        let list = self.unit_list(&written);
+        if list.after.len() != written.len() {
+            tracing::warn!(language = %self.language, ?counts, "a span's unit list does not match its counts");
+            return written.join(NBSP);
+        }
+        written
+            .iter()
+            .zip(&list.after)
+            .fold(list.before, |mut span, (count, after)| {
+                span.push_str(count);
+                span.push_str(after);
+                span
+            })
     }
 
     /// `figure` as this language writes it, its digits and signs by `numbers`.
@@ -424,6 +445,17 @@ impl Intl {
     ) -> String {
         self.inner
             .format_message_to_string_or_default_ref(descriptor, values)
+    }
+
+    /// [`Self::format_message_to_string_or_default_ref`] in parts, its values' objects among them.
+    pub(crate) fn format_message_to_parts_or_default<T: Clone>(
+        &self,
+        descriptor: MessageDescriptorRef<'_>,
+        values: &Values<T>,
+    ) -> Vec<Part<T>> {
+        self.inner
+            .format_message_to_parts_ref(descriptor, values)
+            .unwrap_or_else(|_| vec![Part::Literal(descriptor.default_message.to_owned())])
     }
 }
 

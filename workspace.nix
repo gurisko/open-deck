@@ -422,11 +422,22 @@ let
       || pkgs.lib.hasPrefix "LICENSE-" (baseNameOf path);
   };
 
+  # The packs the wasm test runner and the capture tool word in,
+  # installed from BMC_INTL_DIR: the profile's and the pseudo-locale's,
+  # laid out as under assets/intl.
+  intlPacks = builtins.path {
+    name = "bmc-intl-packs";
+    path = ./assets/intl;
+    filter = path: _type:
+      let rel = pkgs.lib.removePrefix (toString ./assets/intl + "/") (toString path);
+      in pkgs.lib.any (dir: rel == dir || pkgs.lib.hasPrefix (dir + "/") rel) [ "profile-languages" "pseudo" ];
+  };
+
   # Runtime deps for dlopen'd libraries.
   # Functions accepting pkgs — resolved at the point of use.
   deps = {
     frontend = frontend.build;
-    inherit sounds fonts;
+    inherit sounds fonts intlPacks;
     # The custom Mesa provides EGL directly; upstream Mesa needs libGL's GLVND loader.
     widgetRuntimeDeps = pkgs: with pkgs; [
       wayland
@@ -495,6 +506,7 @@ let
     gallery-deps = bmc.profiles.gallery.deps;
     workspace-deps = bmc.profiles.fast.deps;
     workspace-deps-wasm-widgets = bmc.profiles.wasm-widgets-debug.deps;
+    workspace-deps-wasm-examples = bmc.profiles.wasm-examples-debug.deps;
     inherit (bmc.profiles.ci) build clippy test nextest;
     workspace-deps-armv7 = bmc.profiles.armv7-glibc-release.deps;
     workspace-deps-armv7-musl = armv7MuslDeps;
@@ -682,6 +694,7 @@ in
     bmc-nix-cli = bmc.profiles.fast.buildCrate bmc.crates.bmc-nix-cli { };
     wasm-test-runner = bmc.profiles.ci-optimised.buildCrate bmc.crates.wasm-test-runner {
       env.BMC_FONTS_DIR = "${fonts}";
+      env.BMC_INTL_DIR = "${intlPacks}";
     };
     bmc-nix-cli-armv7-release =
       let package = bmc.profiles.armv7-musl-release.buildCrate bmc.crates.bmc-nix-cli { features = [ "release-log-debug" ]; };
@@ -701,6 +714,7 @@ in
     # The catalog of `widgets` with nothing compiled, for a bmc-mock that renders none.
     widget-manifests = pkgs.callPackage ./nix/widget-manifests.nix {
       inherit wasmWidgetCatalog;
+      wasmAssets = nativeWasmAssets;
     };
 
     frontend = frontend.build;
