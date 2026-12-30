@@ -10,6 +10,8 @@ mod intl 'bmc-intl/tools/justfile'
 mod manifest 'bmc-widget-manifest/justfile'
 # Simulated device APIs for widget development.
 mod netsim 'bmc-netsim/justfile'
+# App Store: check the store list and build it locally without publishing.
+mod store 'app-store/justfile'
 # Development VM: lifecycle, logs, and guest harness.
 mod virt 'bmc-virt/justfile'
 # WASM widget tooling: dev testbed, capture, profiling, size gates.
@@ -37,6 +39,7 @@ validate: format clippy python
     # `--workspace` run cannot build (bmc-wasm-sdk loses bmc_render_macros under
     # workspace-wide feature unification), so each has to be named.
     just test bmc-netsim
+    just test bmc-store-publish
 
     # One flake evaluation for every nix gate, each failing check reported.
     # The gates read the tree, so they build for this host; the checks build for the system checks run on:

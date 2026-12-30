@@ -1496,6 +1496,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "bmc-store-publish"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "bmc-nix",
+ "bmc-upgrade",
+ "clap",
+ "hex",
+ "image",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 1.0.69",
+ "toml",
+]
+
+[[package]]
 name = "bmc-support"
 version = "0.1.0"
 dependencies = [
