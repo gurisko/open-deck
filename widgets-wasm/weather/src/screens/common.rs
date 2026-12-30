@@ -20,7 +20,7 @@
 
 use crate::{
     display,
-    screens::{bar, icons},
+    screens::{bar, icons, words},
     weather_code,
 };
 
@@ -293,6 +293,7 @@ impl ForecastRowStyle {
 
 #[must_use]
 pub fn forecast_row(
+    intl: &Intl,
     day: &crate::model::DayForecast,
     is_today: bool,
     range: &crate::model::ForecastRange,
@@ -300,7 +301,7 @@ pub fn forecast_row(
     style: ForecastRowStyle,
 ) -> Node {
     let label = if is_today {
-        "Today".to_string()
+        words::today(intl)
     } else {
         weekday(&day.time_rfc3339)
     };

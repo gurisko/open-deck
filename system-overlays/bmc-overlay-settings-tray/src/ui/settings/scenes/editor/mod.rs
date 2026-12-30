@@ -30,7 +30,7 @@ use bmc_forge_ui::shape::{RADIUS_LARGE, RADIUS_SMALL, Radii, pill};
 use bmc_forge_ui::spacing::{BLOCK_GAP, GAP_SMALL, ROW_GAP, SCREEN_MARGIN};
 use bmc_forge_ui::tile_body::TileBody;
 use bmc_forge_ui::{Availability, IconButton, PillButton, Scheme, TypeRole};
-use bmc_intl::{Intl, format_message, runs};
+use bmc_intl::{Intl, format_message};
 use bmc_render::ui::{
     CrossAlign, Draw, Easing, FontWeight, Justify, LoopMode, Node, Span, SvgId, canvas, col, props,
     row, touchable,
@@ -38,7 +38,7 @@ use bmc_render::ui::{
 use bmc_system_overlay::{InstalledWidget, ListedScene, ListedWidget, SlotGrid, WidgetSize};
 
 use super::super::SettingsScreen;
-use super::{over_the_whole, pill_button, refused_style, scene_label, whole, widget_names};
+use super::{over_the_whole, pill_button, refused_style, scene_label, widget_names};
 pub use crate::scenes::editor::grid::Cell;
 use crate::scenes::editor::grid::{Direction, Layout, Spot, Step};
 use crate::scenes::editor::{
@@ -300,7 +300,7 @@ fn editor_title(intl: &Intl, editor: &SceneEditorView, scenes: &[ListedScene]) -
             intl,
             default_message: "Scene {number}",
             description: "Scene editor, the title of an existing scene: its place in the scene list, counted from 1; number is a whole number",
-            values: { number: whole(index + 1) },
+            values: { number: index + 1 },
         )
     } else {
         format_message!(
@@ -363,41 +363,47 @@ fn delete_question(screen: &SettingsScreen<'_>, scene: Option<&ListedScene>, wid
     )
 }
 
-/// A size's name with its slots across and down, the slots in a `<dim>` stretch.
-fn size_words(intl: &Intl, size: WidgetSize) -> String {
+/// A size's name with its slots across and down, the slots in a `<dim>` stretch `dim` styles.
+fn size_words(
+    intl: &Intl,
+    size: WidgetSize,
+    dim: impl Fn(Span) -> Span + Send + Sync + 'static,
+) -> Vec<Span> {
     match size {
         WidgetSize::Small => format_message!(
-            intl,
+            intl.prose(),
             default_message: "Small <dim>1×1</dim>",
             description: "Scene editor, a widget size: one slot across and one down, an eighth of the screen; <dim> marks the slots across and down, drawn lighter, and may move",
-            values: { dim: bmc_intl::bold },
+            values: { dim: dim },
         ),
         WidgetSize::Medium => format_message!(
-            intl,
+            intl.prose(),
             default_message: "Medium <dim>2×1</dim>",
             description: "Scene editor, a widget size: two slots across and one down, a quarter of the screen; <dim> marks the slots across and down, drawn lighter, and may move",
-            values: { dim: bmc_intl::bold },
+            values: { dim: dim },
         ),
         WidgetSize::Large => format_message!(
-            intl,
+            intl.prose(),
             default_message: "Large <dim>2×2</dim>",
             description: "Scene editor, a widget size: two slots across and two down, half the screen; <dim> marks the slots across and down, drawn lighter, and may move",
-            values: { dim: bmc_intl::bold },
+            values: { dim: dim },
         ),
-        WidgetSize::Full => format_message!(
-            intl,
-            default_message: "Full screen",
-            description: "Scene editor, a widget size: the whole screen",
-        ),
+        WidgetSize::Full => {
+            let full = format_message!(
+                intl,
+                default_message: "Full screen",
+                description: "Scene editor, a widget size: the whole screen",
+            );
+            vec![Span::plain(full)]
+        }
     }
 }
 
 /// A size's name without its slots, which a picker tile has no room for.
 fn size_name(intl: &Intl, size: WidgetSize) -> String {
-    let name: String = runs(&size_words(intl, size))
-        .into_iter()
-        .filter(|run| !run.bold)
-        .map(|run| run.text)
+    let name: String = size_words(intl, size, |_| Span::plain(""))
+        .iter()
+        .filter_map(Span::text)
         .collect();
     name.trim().to_owned()
 }
@@ -867,14 +873,11 @@ fn size_pill(screen: &SettingsScreen<'_>, size: WidgetSize, chosen: bool, fits: 
         )
     };
     let key = resize_key(size);
-    let spans = runs(&size_words(screen.intl, size))
-        .into_iter()
-        .map(|run| Span {
-            weight: run.bold.then_some(FontWeight::REGULAR),
-            color: run.bold.then_some(dim),
-            ..Span::plain(run.text)
-        })
-        .collect();
+    let spans = size_words(screen.intl, size, move |span| Span {
+        weight: Some(FontWeight::REGULAR),
+        color: Some(dim),
+        ..span
+    });
     let height = bmc_forge_ui::pill_button::HEIGHT;
     row(
         props!(

@@ -104,13 +104,13 @@ export function LocalizationFields(props: LocalizationFieldsProps & { $: IdOf })
     const temperatureOptions = Array.from(pb.temperatureUnitOptions.entries()).map<ButtonSwitchItem<TemperatureUnit>>(
         ([key, Icon]) => ({
             id: key,
-            text: pb.temperatureUnitToString(intl, key) ?? notAvailable,
+            text: pb.temperatureUnitToString(intl, key),
             icon: Icon,
         }),
     );
     const unitSystemOptions = pb.unitSystemOptions.map<ButtonSwitchItem<UnitSystem>>(key => ({
         id: key,
-        text: pb.unitSystemToString(intl, key) ?? notAvailable,
+        text: pb.unitSystemToString(intl, key),
     }));
 
     return (

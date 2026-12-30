@@ -32,13 +32,13 @@ impl SceneController {
     /// The uid and manifest name of the widget the package `package` installed.
     pub(crate) fn installed_widget(&self, package: &str) -> Option<(Uuid, String)> {
         let info = self.registry.installed_by_package(package)?;
-        Some((info.manifest.uid, info.manifest.name))
+        Some((info.manifest.uid, info.manifest.name.into()))
     }
 
     /// The manifest name and version of the widget the package `package` installed.
     pub(crate) fn installed_widget_summary(&self, package: &str) -> Option<(String, String)> {
         let info = self.registry.installed_by_package(package)?;
-        Some((info.manifest.name, info.manifest.version.to_string()))
+        Some((info.manifest.name.into(), info.manifest.version.to_string()))
     }
 
     /// How many scenes hold at least one instance of the widget `uid`.

@@ -25,7 +25,7 @@ use bmc_render::renderer::prelude::*;
 use bmc_render::renderer::{FrameBackground, FrameClear};
 use bmc_render::ui::{
     ArcAnchor, ArcCap, ArcFill, ArcSegments, ArcTextFacing, AutoFit, BitmapId, Color, Fill, MeshId,
-    Span, SvgId, TextStyle,
+    SvgId, TextSpan, TextStyle,
 };
 
 #[derive(Default)]
@@ -164,7 +164,7 @@ impl RenderText for TestRenderer {
     fn measure_paragraph(
         &mut self,
         _style: &TextStyle,
-        _spans: &[Span],
+        _spans: &[TextSpan],
         _max_width: Option<f32>,
     ) -> (f32, f32) {
         (0.0, 0.0)
@@ -173,7 +173,7 @@ impl RenderText for TestRenderer {
     fn draw_paragraph(
         &mut self,
         _style: &TextStyle,
-        _spans: &[Span],
+        _spans: &[TextSpan],
         _x: f32,
         _y: f32,
         _max_width: f32,
@@ -183,7 +183,7 @@ impl RenderText for TestRenderer {
     fn draw_paragraph_clipped(
         &mut self,
         _style: &TextStyle,
-        _spans: &[Span],
+        _spans: &[TextSpan],
         _x: f32,
         _y: f32,
         _max_width: f32,

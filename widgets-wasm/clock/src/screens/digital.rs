@@ -28,7 +28,7 @@ use clocks::alarm;
 use crate::manifest_params::Params;
 use crate::model::Frame;
 use crate::screens::parts::{
-    ClockPalette, TzLabel, font_weight, push_tz_caption, resolve_tz_for_label, time_font_family,
+    ClockPalette, TzLabel, font_weight, resolve_tz_for_label, time_font_family, timezone_caption,
 };
 
 // ── Per-size template parameters ───────────────────────────────────────
@@ -242,7 +242,7 @@ fn header(
     let date_str: Option<String> = params.show_date.then(|| compose_date(now, size, tz));
     let zone_caption = params
         .show_timezone
-        .then(|| compose_timezone(label, palette));
+        .then(|| timezone_caption(label, palette));
     let date_style = style!(
         size: u32::from(size.header_font_size),
         weight: FontWeight::REGULAR,
@@ -278,17 +278,6 @@ fn compose_date(now: SystemTime, size: &DigitalSizeParams, tz: Option<&Tz>) -> S
     };
     now.format_date(tz, shape, NameWidth::Abbreviated)
         .unwrap_or_default()
-}
-
-/// `City (±H)`, or a red `City (unknown)` so an operator typo shows at a glance.
-fn compose_timezone(label: &TzLabel, palette: &ClockPalette) -> (String, Color) {
-    let mut line = String::new();
-    push_tz_caption(&mut line, label);
-    let color = match label {
-        TzLabel::Resolved { .. } => palette.text,
-        TzLabel::Unknown { .. } => RED_50,
-    };
-    (line, color)
 }
 
 // ── Time row (digits + optional inline day period) ─────────────────────

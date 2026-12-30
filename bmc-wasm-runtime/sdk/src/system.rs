@@ -95,6 +95,8 @@ mod wasm;
 #[cfg(not(target_arch = "wasm32"))]
 use native::Host as Platform;
 #[cfg(not(target_arch = "wasm32"))]
+pub(crate) use native::device_language;
+#[cfg(not(target_arch = "wasm32"))]
 pub use native::set_current;
 #[cfg(target_arch = "wasm32")]
 use wasm::Host as Platform;

@@ -9,15 +9,15 @@
     "translation": "此场景不存在。",
     "description": "Error for a request naming a scene by a malformed ID"
   },
-  "+SR1j9Py5N": {
-    "source": "Starting setup Wi-Fi...",
-    "translation": "正在启动设置 Wi-Fi…",
-    "description": "Device-info setup title while the device's own network is coming up"
-  },
   "+VdwzdCxqV": {
     "source": "Can't restart now: {reason}",
     "translation": "暂时无法重启：{reason}",
     "description": "Settings › System, under Restart for a few seconds after the Deck refused to restart; reason is the Deck's own sentence, such as An upgrade is in progress"
+  },
+  "+ZKZqMinWx": {
+    "source": "Restarting {device_name}…",
+    "translation": "正在重启 {device_name}…",
+    "description": "Device-info setup failure line while the BMC application restarts the device; device_name is the product name"
   },
   "+f/wbF8Rx2": {
     "source": "Set up from your phone?",
@@ -169,6 +169,11 @@
     "translation": "铃声无效！",
     "description": "Error when playing a sound the device does not have"
   },
+  "1fYUEobjbp": {
+    "source": "Setup is on: close Settings to continue",
+    "translation": "Wi-Fi 设置进行中：关闭“设置”即可继续",
+    "description": "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup, the first setup or a reconfiguration, already runs on the device's own screen, behind Settings"
+  },
   "1v3Ut3pX3U": {
     "source": "Couldn't start Wi-Fi setup. Try again.",
     "translation": "无法启动 Wi-Fi 设置，请重试。",
@@ -214,15 +219,15 @@
     "translation": "正在校验固件",
     "description": "Upgrade overlay title while the downloaded firmware is checked"
   },
-  "2Iz1yoG1of": {
-    "source": "{label} {percent}%...",
-    "translation": "{label} {percent}%…",
-    "description": "Upgrade overlay title during a download; label is the phase title (e.g. Downloading firmware), percent a whole number"
-  },
   "2QuRIbKT+M": {
     "source": "Cancel",
     "translation": "取消",
     "description": "Asked before Settings restarts the Deck or forgets a Wi-Fi network, the button that closes the question without acting"
+  },
+  "2UCpkgqg32": {
+    "source": "Keep the device plugged in{br}and online during the update",
+    "translation": "更新期间请保持设备接通电源并联网",
+    "description": "Firmware upgrade overlay, below the title: warning not to unplug or disconnect the device; {br} breaks the line where the small screen wraps it in two, and is a space elsewhere; a translation that needs no break may leave it out"
   },
   "2afFIUI02s": {
     "source": "Snoozed · in {duration}",
@@ -259,11 +264,6 @@
     "translation": "正在启动 Wi-Fi 设置…",
     "description": "Settings › Network, under Reconfigure Wi-Fi while the Deck brings up its Wi-Fi setup network, which takes a while"
   },
-  "3KMjhU/aZV": {
-    "source": "Restarting {device_name}...",
-    "translation": "正在重启 {device_name}…",
-    "description": "Device-info setup failure line while the BMC application restarts the device; device_name is the product name"
-  },
   "3POrQLfFIe": {
     "source": "Password",
     "translation": "密码",
@@ -274,10 +274,25 @@
     "translation": "{time} 开启",
     "description": "Settings tray main page, after Night Mode's Off: when its schedule turns it on; time is such as 22:00"
   },
+  "3XpP/Hl62f": {
+    "source": "Join this Wi-Fi",
+    "translation": "加入此 Wi-Fi",
+    "description": "Device-info setup title asking to join the device's own network; the network's name is shown below it, under a label"
+  },
   "3arvN1+0Xn": {
     "source": "Couldn't take the alarm off. Try again.",
     "translation": "无法取消闹钟响铃，请重试。",
     "description": "Asked before an alarm is deleted, in place of the question's explanation after deleting failed because the Deck could not stop the alarm from ringing"
+  },
+  "3ePiy3650Z": {
+    "source": "Line {line}: brackets can only open an IPv6 literal.",
+    "translation": "第 {line} 行：方括号只能用于开头的 IPv6 地址。",
+    "description": "Error under an account's allowed hosts list on an entry holding a bracket that does not start with one, as foo[::1]; line is the entry's line number, a literal is an IPv6 address in brackets, as [::1]"
+  },
+  "3f9sYKx0sg": {
+    "source": "This device does not support that transition effect.",
+    "translation": "此设备不支持该过渡效果。",
+    "description": "Error when saving scene cycling with a transition this firmware does not know"
   },
   "3iGrpBDfUZ": {
     "source": "Adding took too long",
@@ -298,6 +313,11 @@
     "source": "Invalid account ID!",
     "translation": "账户 ID 无效！",
     "description": "Error when a request names a credentials account by an identifier that is malformed"
+  },
+  "442x0KV3+q": {
+    "source": "Connecting to network…",
+    "translation": "正在连接网络…",
+    "description": "Device-info screen title while the device waits on its Ethernet cable, no Wi-Fi join under way"
   },
   "465v/DJW3P": {
     "source": "WPA",
@@ -328,11 +348,6 @@
     "source": "Combined Scene",
     "translation": "组合场景",
     "description": "Name of a scene that shows several widgets side by side, in a list of the scenes a widget is on"
-  },
-  "5MRDD18SBl": {
-    "source": "Connect to {device_name} Wi-Fi",
-    "translation": "连接 {device_name} 的 Wi-Fi",
-    "description": "Device-info setup title asking to join the device's own network; device_name is the product name"
   },
   "5RW3NcOhU6": {
     "source": "Not enough space on disk to perform upgrade!",
@@ -379,20 +394,15 @@
     "translation": "无网络连接",
     "description": "Device-info title when the boot connect over the Ethernet cable got no address"
   },
-  "62xcXwpGep": {
-    "source": "{primary} {secondary}",
-    "translation": "{primary}{secondary}",
-    "description": "Relative time, the two segments side by side: 7m 30s"
-  },
   "66OsX/Rmz7": {
     "source": "Restarting…",
     "translation": "正在重启…",
     "description": "Asked before Settings restarts the Deck, the Restart button while the Deck goes down"
   },
-  "6HtpeFGawJ": {
-    "source": "Wi-Fi setup is open on the screen",
-    "translation": "Wi-Fi 设置已在屏幕上打开",
-    "description": "Settings tray main page in Wi-Fi setup mode, under the SETUP badge: the setup waits on the device's own screen, behind Settings"
+  "6MAwmqzrHG": {
+    "source": "Restart the device?",
+    "translation": "重启设备？",
+    "description": "Asked before Settings restarts the Deck, the question"
   },
   "6QnSiNeebi": {
     "source": "Looking for your networks…",
@@ -478,6 +488,11 @@
     "source": "Open the setup in a web browser",
     "translation": "在浏览器中打开设置",
     "description": "Device-info Wi-Fi setup over the Ethernet cable, headline beside the QR code that opens the device's setup page"
+  },
+  "8HYKIUA8Gn": {
+    "source": "{count, plural, one {{on} of {count} in rotation} other {{on} of {count} in rotation}}",
+    "translation": "{count, plural, other {{count} 个中 {on} 个轮播中}}",
+    "description": "Settings, under Scenes in the category list: how many of the Deck's scenes take their turn on screen; on and count are whole numbers"
   },
   "8Z3TBFtnsS": {
     "source": "Retrying",
@@ -574,10 +589,10 @@
     "translation": "使用默认设置继续",
     "description": "Device-info setup, a button on the settings step that finishes the setup on the device itself, keeping the settings it already has, instead of in a web browser; keep it short"
   },
-  "AKPs1HdVyD": {
-    "source": "{count, plural, other {{on} of {count} in rotation}}",
-    "translation": "{count, plural, other {{count} 个中 {on} 个轮播中}}",
-    "description": "Settings, under Scenes in the category list: how many of the Deck's scenes take their turn on screen; on and count are whole numbers"
+  "AHDFVfBbXG": {
+    "source": "Switching to the Ethernet cable…",
+    "translation": "正在切换到网线…",
+    "description": "Device-info title while a device redoing its Wi-Fi gives up its setup network and continues over its Ethernet cable"
   },
   "AhqbIuEic/": {
     "source": "Done",
@@ -588,11 +603,6 @@
     "source": "Delete this empty scene?",
     "translation": "删除这个空场景？",
     "description": "Scene editor, the question beside Delete and Cancel after Delete scene was tapped on a scene with no installed widget"
-  },
-  "BD5it9Z4Fq": {
-    "source": "{hours} {minutes}",
-    "translation": "{hours}{minutes}",
-    "description": "A span of hours and minutes, both abbreviated, such as 9h 30m; the order may change"
   },
   "BMkojZoTtL": {
     "source": "Settings",
@@ -633,6 +643,11 @@
     "source": "Invalid ID!",
     "translation": "ID 无效！",
     "description": "Error on a form field holding a malformed ID"
+  },
+  "CMmRCwIx56": {
+    "source": "{label} {percent}%…",
+    "translation": "{label} {percent}%…",
+    "description": "Upgrade overlay title during a download; label is the phase title (e.g. Downloading firmware), percent a whole number"
   },
   "CZXaPkl37T": {
     "source": "Couldn't continue with defaults. Try again.",
@@ -688,6 +703,11 @@
     "source": "Access the device at",
     "translation": "访问设备地址：",
     "description": "Device-info connect-info title above the device address after boot"
+  },
+  "E87uA6iJuR": {
+    "source": "Must be at most {size}",
+    "translation": "不能超过 {size}",
+    "description": "Error under a widget text setting; size is the largest size allowed, a number with the unit symbol B for bytes, such as 256 B"
   },
   "EEh3965+Co": {
     "source": "Up",
@@ -844,6 +864,11 @@
     "translation": "{value} 不是有效的 IPv4 地址。",
     "description": "Error under a network address field; value is what was typed"
   },
+  "H5KVU5PcMC": {
+    "source": "Last refresh {ago}",
+    "translation": "上次刷新：{ago}",
+    "description": "Small pill over a widget whose data is out of date; ago is a relative time such as 7m ago"
+  },
   "H67z4i0D0J": {
     "source": "Not installed",
     "translation": "未安装",
@@ -904,11 +929,6 @@
     "translation": "正在加载闹钟…",
     "description": "Settings › Alarms, the disabled Add alarm button beside the title while the alarm list has not arrived"
   },
-  "IyPL5sYhJO": {
-    "source": "Choose a transition effect",
-    "translation": "请选择过渡效果",
-    "description": "Error when saving widget cycling with no transition between widgets"
-  },
   "J/JoKCQfec": {
     "source": "Retrying in {time}",
     "translation": "{time}后重试",
@@ -919,6 +939,16 @@
     "translation": "{page} / {count}",
     "description": "Device-info Wi-Fi list, between the pager's arrows: the page shown and how many pages there are"
   },
+  "J5Ug9WFXp9": {
+    "source": "Widget package rejected: \"{path}\" is larger than the {size} limit.",
+    "translation": "小组件软件包被拒绝：“{path}”超过了 {size} 的限制。",
+    "description": "Error when a file in an uploaded widget package is too big; path is its path in the package; size is the largest size allowed, a number with the unit symbol B for bytes, such as 4,096 B"
+  },
+  "JCr7Q2ibhY": {
+    "source": "Wi-Fi setup is open on the screen",
+    "translation": "Wi-Fi 设置已在屏幕上打开",
+    "description": "Settings tray main page in Wi-Fi setup mode, on the first setup as on a reconfiguration, under the SETUP badge: the setup waits on the device's own screen, behind Settings"
+  },
   "JMdhXNUZAD": {
     "source": "{requester} asks to remove {name} from this Deck. It is on {scenes, plural, one {{scenes} scene} other {{scenes} scenes}}, which will lose it. This cannot be undone.",
     "translation": "{requester} 请求从此 Deck 移除 {name}。它正用于 {scenes, plural, other {{scenes} 个场景}}，移除后这些场景将不再包含它。此操作无法撤销。",
@@ -928,6 +958,11 @@
     "source": "A widget here is no longer installed or can't be this size. Change it and try again.",
     "translation": "此处有小组件已被卸载或无法使用此尺寸。请更改后重试。",
     "description": "Scene editor, in the bar for a few seconds after a save was refused because one of the scene's widgets was uninstalled meanwhile or does not draw at the size chosen"
+  },
+  "JPfVIYKY5p": {
+    "source": "Not available on this device",
+    "translation": "此设备不支持",
+    "description": "Settings › Network, under Reconfigure Wi-Fi on a Deck that cannot start Wi-Fi setup from here"
   },
   "JaclmV/9sO": {
     "source": "Must be an absolute path",
@@ -1109,6 +1144,16 @@
     "translation": "下次：{when}",
     "description": "Settings tray, when the next alarm rings: under Alarms in Settings and on the main page's Alarms tile; when is the weekday and the time of day, such as Tue, 07:00"
   },
+  "Nr0QwHxni+": {
+    "source": "Not available on this device",
+    "translation": "此设备不支持",
+    "description": "Settings › System, under Restart on a Deck whose system cannot restart it from here"
+  },
+  "NzMFp32AMx": {
+    "source": "The scene cycling settings are missing!",
+    "translation": "缺少场景轮播设置！",
+    "description": "Error when saving scene cycling with no settings in the request"
+  },
   "O/OiMgIk4g": {
     "source": "Cannot check for upgrade: no packages are published for firmware {firmware} yet.",
     "translation": "无法检查升级：固件 {firmware} 的软件包尚未发布。",
@@ -1139,6 +1184,11 @@
     "translation": "此小组件未安装。",
     "description": "Error when adding or editing a widget whose package is gone from the device"
   },
+  "OsmGtxo0D2": {
+    "source": "Starting setup Wi-Fi…",
+    "translation": "正在启动设置 Wi-Fi…",
+    "description": "Device-info setup title while the device's own network is coming up"
+  },
   "P+UosMugNf": {
     "source": "Tu",
     "translation": "二",
@@ -1168,6 +1218,11 @@
     "source": "{uploaded} has the uid of the installed widget {installed}: only one of them would show.",
     "translation": "{uploaded} 的 uid 与已安装的小组件 {installed} 相同：两者只有一个会显示。",
     "description": "Error when an uploaded widget has the identifier of an installed one; uploaded and installed are folder names; uid is short for unique identifier"
+  },
+  "Q7pFERz0UQ": {
+    "source": "The device will shut down and start again.",
+    "translation": "设备将关机并重新启动。",
+    "description": "Asked before Settings restarts the Deck, under the question"
   },
   "Q8SgKnJKOg": {
     "source": "Widget package rejected: widget was built with WASM protocol v{package}, but this device supports only v{device}. Rebuild it with a matching SDK, or update the device if the widget's protocol is newer.",
@@ -1208,11 +1263,6 @@
     "source": "Update Failed",
     "translation": "更新失败",
     "description": "Upgrade overlay title once the upgrade has failed"
-  },
-  "RKTaOddcJj": {
-    "source": "Connecting to Wi-Fi...",
-    "translation": "正在连接 Wi-Fi…",
-    "description": "Device-info screen title while the device joins a Wi-Fi network"
   },
   "ROOuiaa8x5": {
     "source": "Failed to apply the settings to the widget!",
@@ -1399,15 +1449,15 @@
     "translation": "无法执行检查，因此无法验证此令牌。",
     "description": "Error under an account's token field when the device could not start the check"
   },
-  "UfnzFnesQd": {
-    "source": "Must be at most {max} bytes",
-    "translation": "最多 {max} 个字节",
-    "description": "Error under a widget text setting; max is a whole number"
-  },
   "UkW/zUhInw": {
     "source": "SETUP",
     "translation": "设置",
     "description": "Settings tray, short badge in capitals beside the Wi-Fi setup network's name; five characters or fewer"
+  },
+  "V+4c5HcZHG": {
+    "source": "Connecting to Wi-Fi…",
+    "translation": "正在连接 Wi-Fi…",
+    "description": "Device-info screen title while the device joins a Wi-Fi network"
   },
   "V+CNTuUhBO": {
     "source": "This position is past the end of the list!",
@@ -1418,11 +1468,6 @@
     "source": "Reconfigure Wi-Fi",
     "translation": "重新配置 Wi-Fi",
     "description": "Device-info eyebrow above the setup screens while a device redoes its Wi-Fi"
-  },
-  "VH1ha1g3d5": {
-    "source": "This device does not support that transition effect.",
-    "translation": "此设备不支持该过渡效果。",
-    "description": "Error when saving widget cycling with a transition this firmware does not know"
   },
   "VkC76W/AsH": {
     "source": "The alarm stays as it was.",
@@ -1564,11 +1609,6 @@
     "translation": "已连接",
     "description": "Device-info Wi-Fi list, a quiet note at the end of a network's row: the device is on this network now, and stays on it while the list is open; keep it as short as the English"
   },
-  "YhMJTmrA8+": {
-    "source": "Line {line}: brackets can only open an IPv6 literal.",
-    "translation": "第 {line} 行：方括号只能用于开头的 IPv6 地址。",
-    "description": "Error under an account's allowed hosts list; line is the entry's line number, a literal is an address written out in full"
-  },
   "Z+u4emuLEZ": {
     "source": "This is only available while the device is being set up.",
     "translation": "此功能仅在设备设置期间可用。",
@@ -1628,11 +1668,6 @@
     "source": "Couldn't restart. Try again.",
     "translation": "无法重启，请重试。",
     "description": "Settings › System, under Restart for a few seconds after the Deck did not restart"
-  },
-  "ZytF+u89Vc": {
-    "source": "Keep the device plugged in and online during the update",
-    "translation": "更新期间请保持设备接通电源并联网",
-    "description": "Firmware upgrade overlay, below the title: warning not to unplug or disconnect the device"
   },
   "a6Q04bMOSz": {
     "source": "Open the web browser at",
@@ -1699,15 +1734,15 @@
     "translation": "设备完成初始设置后才能使用此功能。",
     "description": "Error when a network setting is used before the device's first-time setup is done"
   },
+  "ba0CiPS4ES": {
+    "source": "Widget package rejected: archive is larger than the {size} limit.",
+    "translation": "小组件软件包被拒绝：归档超过了 {size} 的限制。",
+    "description": "Error when an uploaded widget package is too big; size is the largest size allowed, a number with the unit symbol MiB for mebibytes, such as 64 MiB"
+  },
   "bdi248Xqec": {
     "source": "{first}, {second}, {third}",
     "translation": "{first}、{second}、{third}",
     "description": "Settings › Scenes, the title of a scene row: the names of its three widgets"
-  },
-  "blNMiDaEpY": {
-    "source": "{first}, {second} {more, plural, other {+{more} more}}",
-    "translation": "{first}、{second} {more, plural, other {等另外 {more} 个}}",
-    "description": "Settings › Scenes, the title of a scene row with four widgets or more: the names of the first two, then how many more it holds; more is a whole number"
   },
   "bnaWI/VxIK": {
     "source": "We",
@@ -1734,16 +1769,6 @@
     "translation": "连接",
     "description": "Device-info Wi-Fi setup, the button that joins the network typed into the form; keep it short"
   },
-  "cO2q6MNGXD": {
-    "source": "Not available on this Deck",
-    "translation": "此 Deck 不支持",
-    "description": "Settings › System, under Restart on a Deck whose system cannot restart it from here"
-  },
-  "cO4YOH0q/x": {
-    "source": "Widget package rejected: \"{path}\" is larger than the {limit}-byte limit.",
-    "translation": "小组件软件包被拒绝：“{path}”超过了 {limit} 字节的限制。",
-    "description": "Error when a file in an uploaded widget package is too big; path is its path in the package; limit is a whole number"
-  },
   "cPNcF89Mog": {
     "source": "No IP address assigned",
     "translation": "未分配 IP 地址",
@@ -1759,16 +1784,6 @@
     "translation": "小组件软件包被拒绝：“{path}”是符号链接；软件包中不得包含符号链接。",
     "description": "Error on an uploaded widget package with a symbolic link in it; path is its path in the package"
   },
-  "cZqcZaIhE2": {
-    "source": "Restart the Deck?",
-    "translation": "重启 Deck？",
-    "description": "Asked before Settings restarts the Deck, the question"
-  },
-  "ccL4Ft7EDs": {
-    "source": "Continue setup",
-    "translation": "继续 Wi-Fi 设置",
-    "description": "Settings tray main page in Wi-Fi setup mode, the button that closes Settings and goes back to the Wi-Fi setup screen"
-  },
   "ceHuNUfmiN": {
     "source": "Start",
     "translation": "开始",
@@ -1783,6 +1798,11 @@
     "source": "Failed to get IP address!",
     "translation": "获取 IP 地址失败！",
     "description": "Error when the device could not read its own IP address"
+  },
+  "cuNqXsdU22": {
+    "source": "{first}, {second} {more, plural, one {+{more} more} other {+{more} more}}",
+    "translation": "{first}、{second} {more, plural, other {等另外 {more} 个}}",
+    "description": "Settings › Scenes, the title of a scene row with four widgets or more: the names of the first two, then how many more it holds; more is a whole number"
   },
   "cxvXawi7wL": {
     "source": "Empty scene",
@@ -1803,21 +1823,6 @@
     "source": "This device does not support that size.",
     "translation": "此设备不支持该尺寸。",
     "description": "Error when placing a widget at a size the display has no slot for"
-  },
-  "ddjBqgy8qw": {
-    "source": "Not available on this Deck",
-    "translation": "此 Deck 不支持",
-    "description": "Settings › Network, under Reconfigure Wi-Fi on a Deck that cannot start Wi-Fi setup from here"
-  },
-  "dfahNQHOhF": {
-    "source": "Switching to the Ethernet cable...",
-    "translation": "正在切换到网线…",
-    "description": "Device-info title while a device redoing its Wi-Fi gives up its setup network and continues over its Ethernet cable"
-  },
-  "dh8asj/2l4": {
-    "source": "The Deck will shut down and start again.",
-    "translation": "Deck 将关机并重新启动。",
-    "description": "Asked before Settings restarts the Deck, under the question"
   },
   "dzJXETyuv7": {
     "source": "All alarms off",
@@ -1868,6 +1873,11 @@
     "source": "Keep editing",
     "translation": "继续编辑",
     "description": "Asked when Save would replace a change made in the web app, the button that goes back to editing without saving"
+  },
+  "fIrOfL8hU7": {
+    "source": "{city} (unknown)",
+    "translation": "{city} (未知)",
+    "description": "Caption under a clock whose time zone's offset is not known; city is the zone's city, such as Prague. A known offset reads Prague (+2)"
   },
   "fSLXeUo9lJ": {
     "source": "Add alarm",
@@ -1969,11 +1979,6 @@
     "translation": "未找到账户！",
     "description": "Error when a request names a credentials account the device does not have"
   },
-  "hPccsCm8wS": {
-    "source": "Connecting to network...",
-    "translation": "正在连接网络…",
-    "description": "Device-info screen title while the device waits on its Ethernet cable, no Wi-Fi join under way"
-  },
   "hXwfdCnjxR": {
     "source": "Must be text",
     "translation": "必须是文本",
@@ -1988,6 +1993,11 @@
     "source": "Or finish it here",
     "translation": "或在此处完成设置",
     "description": "Device-info setup, the line above the settings step's \"Continue with defaults\" button, offering it as another way to finish the setup than the address and QR code above; it is the setup named in the screen's title, here is the device itself"
+  },
+  "hdxI0aUCbr": {
+    "source": "Your device is being set up…",
+    "translation": "正在设置您的设备…",
+    "description": "Device-info title while a device gives up its setup network and continues over its Ethernet cable"
   },
   "i2ZVRjvv6L": {
     "source": "Failed to show or hide the seconds in the status bar!",
@@ -2018,6 +2028,11 @@
     "source": "Must be a whole number",
     "translation": "必须是整数",
     "description": "Error under a whole-number widget setting"
+  },
+  "jAYMs7llda": {
+    "source": "The alarm name must be at most {size} long.",
+    "translation": "闹钟名称不能超过 {size}。",
+    "description": "Error under an alarm's name field when it is too long; size is the largest size allowed, a number with the unit symbol B for bytes, such as 256 B"
   },
   "jFG6CBqTXb": {
     "source": "Couldn't set the alarm to ring",
@@ -2224,10 +2239,10 @@
     "translation": "正在重启",
     "description": "Upgrade overlay title while the device restarts into the upgrade"
   },
-  "nQBiEek1ql": {
-    "source": "{days} {hours}",
-    "translation": "{days}{hours}",
-    "description": "A span of days and hours, both abbreviated, such as 1d 8h; the order may change"
+  "nHP84eF99K": {
+    "source": "Choose a transition effect",
+    "translation": "请选择过渡效果",
+    "description": "Error when saving scene cycling with no transition between scenes"
   },
   "nRSS5SujIl": {
     "source": "Saving…",
@@ -2303,11 +2318,6 @@
     "source": "Verifying packages",
     "translation": "正在校验软件包",
     "description": "Upgrade overlay title while the downloaded packages are checked"
-  },
-  "pQLGOoIQLO": {
-    "source": "The alarm name must be at most {max} bytes long.",
-    "translation": "闹钟名称不能超过 {max} 字节。",
-    "description": "Error under an alarm's name field when it is too long; max is a whole number"
   },
   "pU1cDG8ooQ": {
     "source": "{limit, plural, one {Widget package rejected: \"{path}\" is nested deeper than {limit} directory.} other {Widget package rejected: \"{path}\" is nested deeper than {limit} directories.}}",
@@ -2499,11 +2509,6 @@
     "translation": "返回",
     "description": "Device-info setup, the dialog's button that closes it and stays on the settings step's address and QR code"
   },
-  "tcm6DL9Aa8": {
-    "source": "Your device is being set up...",
-    "translation": "正在设置您的设备…",
-    "description": "Device-info title while a device gives up its setup network and continues over its Ethernet cable"
-  },
   "tjc63KHV4L": {
     "source": "Add",
     "translation": "添加",
@@ -2583,11 +2588,6 @@
     "source": "Stop Alarm",
     "translation": "停止闹钟",
     "description": "Ringing alarm screen, button that dismisses the alarm"
-  },
-  "vPR+ubYHrq": {
-    "source": "Widget package rejected: archive is larger than the {limit} MiB limit.",
-    "translation": "小组件软件包被拒绝：归档超过了 {limit} MiB 的限制。",
-    "description": "Error when an uploaded widget package is too big; limit is a whole number"
   },
   "vRbCrkZYmj": {
     "source": "Failed to set the night mode sound volume!",
@@ -2689,11 +2689,6 @@
     "translation": "无法检查升级：软件包升级无法完成。",
     "description": "Error when checking for an upgrade and no package server offers some of the packages it needs"
   },
-  "xbmH97RPv1": {
-    "source": "Setup is on: close Settings to continue",
-    "translation": "Wi-Fi 设置进行中：关闭“设置”即可继续",
-    "description": "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup already runs on the device's own screen, behind Settings"
-  },
   "xoKqourfyC": {
     "source": "Starting the setup Wi-Fi…",
     "translation": "正在启动设置 Wi-Fi…",
@@ -2734,11 +2729,6 @@
     "translation": "重启命令执行失败",
     "description": "Settings tray notice, under its title when the restart is declined: the device's reboot call failed"
   },
-  "yFW+ftEArY": {
-    "source": "The widget cycling settings are missing!",
-    "translation": "缺少小组件轮播设置！",
-    "description": "Error when saving widget cycling with no settings in the request"
-  },
   "yGWLOBVkoP": {
     "source": "Widget package rejected: archive must contain exactly one widget folder (holding manifest.json) under lib/bmc-widgets/, found: {found}.",
     "translation": "小组件软件包被拒绝：归档必须在 lib/bmc-widgets/ 下包含且仅包含一个小组件文件夹（内含 manifest.json），实际找到：{found}。",
@@ -2768,6 +2758,11 @@
     "source": "WPA / WPA2",
     "translation": "WPA / WPA2",
     "description": "Device-info Wi-Fi setup, a security type: WPA and WPA2 mixed; both are product names"
+  },
+  "z1AR2poqP8": {
+    "source": "Continue setup",
+    "translation": "继续 Wi-Fi 设置",
+    "description": "Settings tray main page in Wi-Fi setup mode, on the first setup as on a reconfiguration: the button that closes Settings and goes back to the Wi-Fi setup screen"
   },
   "zAcY6uH+5f": {
     "source": "Looking for networks…",

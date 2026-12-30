@@ -20,7 +20,7 @@
 // the grant above.
 
 use crate::config::ConfigHandle;
-use crate::i18n::{I18nMarker, Languages};
+use crate::i18n::{Languages, OfferedLists};
 use crate::sound::Sounds;
 use crate::system_manager::SystemManager;
 
@@ -72,7 +72,7 @@ pub(crate) struct ConfigurationService<T: DisplayBacklightDriver> {
     system_manager: SystemManager<T>,
     sound_controller: SoundController,
     config_handle: Arc<RwLock<ConfigHandle>>,
-    i18n: I18nMarker,
+    i18n: OfferedLists,
 }
 
 impl<T: DisplayBacklightDriver> ConfigurationService<T> {
@@ -80,7 +80,7 @@ impl<T: DisplayBacklightDriver> ConfigurationService<T> {
         system_manager: SystemManager<T>,
         sound_controller: SoundController,
         config_handle: Arc<RwLock<ConfigHandle>>,
-        i18n: I18nMarker,
+        i18n: OfferedLists,
     ) -> Self {
         Self {
             system_manager,
@@ -361,8 +361,8 @@ impl<T: DisplayBacklightDriver> GrpcConfigurationService for ConfigurationServic
             .await
             .localization_config()
             .clone();
-        let languages = self.i18n.languages();
-        let (date_format, number_format) = localization.formats(languages);
+        let offer = self.i18n.offer();
+        let (date_format, number_format) = localization.formats(Languages::from(&offer));
 
         Response::ok(GeneralSettingsDataResponse {
             time_format: map_time_system_to_proto(localization.time_system).into(),
@@ -371,11 +371,9 @@ impl<T: DisplayBacklightDriver> GrpcConfigurationService for ConfigurationServic
             first_day_of_week: map_weekday_to_proto(localization.first_day_of_week).into(),
             temperature_unit: map_temperature_unit_to_proto(localization.temperature_unit).into(),
             unit_system: map_unit_system_to_proto(localization.unit_system).into(),
-            // Absent without the marker, as the BMC application sent it before the setting.
-            language: match languages {
-                Languages::Offered => listed_tag(&Translations::shared(), localization.language()),
-                Languages::Off => None,
-            },
+            language: offer
+                .select(&Translations::shared())
+                .and_then(|offered| listed_tag(&offered, localization.language())),
             show_seconds_status_bar: BoolValue {
                 value: localization.show_seconds_in_status_bar,
                 ..Default::default()
@@ -538,7 +536,13 @@ impl<T: DisplayBacklightDriver> GrpcConfigurationService for ConfigurationServic
         ctx: RequestContext,
         request: ServiceRequest<'_, SetLanguageRequest>,
     ) -> ServiceResult<Empty> {
-        save_language(&intl(&ctx), &self.config_handle, request.language).await?;
+        save_language(
+            &intl(&ctx),
+            &self.config_handle,
+            &self.i18n,
+            request.language,
+        )
+        .await?;
         Response::ok(Empty::default())
     }
 

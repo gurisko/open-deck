@@ -25,8 +25,9 @@ use super::{
 };
 use crate::tree::{AnimationDef, Draw, Node, TransitionDef};
 use bmc_ui::{
-    AnimProperty, ArcCap, ArcFill, ArcSegments, Color, ColorSpace, Easing, LoopMode, PropsData,
-    RelTimeBreaks, RelTimeClamp, RelTimeFormat, RelTimeLength, RelTimeSegments, TagKind, TextStyle,
+    AnimProperty, ArcCap, ArcFill, ArcSegments, Color, ColorSpace, Easing, FontWeight, LiveText,
+    LoopMode, PropsData, RelTimeBreaks, RelTimeClamp, RelTimeFormat, RelTimeLength,
+    RelTimeSegments, Span, TagKind, TextStyle,
 };
 use bmc_ui::{ProgressMode, TagIcon};
 
@@ -230,6 +231,154 @@ fn a_rel_time_that_stops_breaking_moves_the_layout_key() {
 fn a_guest_anchor_at_the_ends_of_time_keys_without_overflow() {
     let _ = host_layout_key(&rel_time_at(i64::MIN), 90);
     let _ = host_layout_key(&rel_time_at(i64::MAX), -90);
+}
+
+/// `words`, then a relative time anchored
+/// at `anchor`, in one paragraph.
+fn live_paragraph(words: &str, anchor: i64) -> Node {
+    live_paragraph_breaking(words, anchor, RelTimeBreaks::Anywhere)
+}
+
+fn live_paragraph_breaking(words: &str, anchor: i64, breaks: RelTimeBreaks) -> Node {
+    Node::Paragraph {
+        props: PropsData::default(),
+        base_style: TextStyle::default(),
+        spans: vec![
+            Span::plain(words),
+            Span::live(LiveText::RelTime {
+                anchor,
+                format: RelTimeFormat {
+                    length: RelTimeLength::Short,
+                    segments: RelTimeSegments::Single,
+                    breaks,
+                },
+                clamp: RelTimeClamp::default(),
+            }),
+        ],
+    }
+}
+
+/// Whether the time breaks sizes the row's static siblings,
+/// yet the label it words is the same either way.
+#[test]
+fn a_live_paragraph_that_stops_breaking_moves_the_layout_key() {
+    assert_ne!(
+        host_layout_key(
+            &live_paragraph_breaking("Updated ", 0, RelTimeBreaks::Anywhere),
+            0
+        ),
+        host_layout_key(
+            &live_paragraph_breaking("Updated ", 0, RelTimeBreaks::Never),
+            0
+        )
+    );
+}
+
+#[test]
+fn a_live_paragraphs_label_change_moves_the_layout_key() {
+    let paragraph = live_paragraph("Updated ", 0);
+    assert_ne!(
+        host_layout_key(&paragraph, 9),
+        host_layout_key(&paragraph, 10)
+    );
+}
+
+#[test]
+fn a_live_paragraph_holding_its_label_holds_the_layout_key() {
+    let paragraph = live_paragraph("Updated ", 0);
+    assert_eq!(
+        host_layout_key(&paragraph, 90),
+        host_layout_key(&paragraph, 91)
+    );
+}
+
+/// The decoder keys none of a live paragraph's bytes,
+/// so its words reach the layer only through this key.
+#[test]
+fn a_live_paragraphs_words_move_the_layout_key() {
+    assert_ne!(
+        host_layout_key(&live_paragraph("Updated ", 0), 90),
+        host_layout_key(&live_paragraph("Refreshed ", 0), 90)
+    );
+}
+
+/// The decoder keys none of a live paragraph's bytes,
+/// so its style and props reach the layer only through this key.
+#[test]
+fn a_live_paragraphs_font_size_moves_the_layout_key() {
+    let sized = |size: u32| {
+        let mut paragraph = live_paragraph("Updated ", 0);
+        let Node::Paragraph { base_style, .. } = &mut paragraph else {
+            panic!("BUG: live_paragraph builds a paragraph");
+        };
+        base_style.size = size;
+        paragraph
+    };
+    assert_ne!(
+        host_layout_key(&sized(14), 90),
+        host_layout_key(&sized(28), 90)
+    );
+}
+
+#[test]
+fn a_live_paragraphs_props_move_the_layout_key() {
+    let padded = |padding: f32| {
+        let mut paragraph = live_paragraph("Updated ", 0);
+        let Node::Paragraph { props, .. } = &mut paragraph else {
+            panic!("BUG: live_paragraph builds a paragraph");
+        };
+        props.padding = padding;
+        paragraph
+    };
+    assert_ne!(
+        host_layout_key(&padded(0.0), 90),
+        host_layout_key(&padded(8.0), 90)
+    );
+}
+
+#[test]
+fn a_live_spans_style_moves_the_layout_key() {
+    let weighted = |weight| {
+        let mut paragraph = live_paragraph("Updated ", 0);
+        let Node::Paragraph { spans, .. } = &mut paragraph else {
+            panic!("BUG: live_paragraph builds a paragraph");
+        };
+        let live = spans
+            .last_mut()
+            .expect("BUG: live_paragraph ends on its live span");
+        live.weight = weight;
+        paragraph
+    };
+    assert_ne!(
+        host_layout_key(&weighted(None), 90),
+        host_layout_key(&weighted(Some(FontWeight::BOLD)), 90)
+    );
+}
+
+/// The anchor itself changes every refresh of the guest's data,
+/// and only the label it words for now is measured.
+#[test]
+fn a_live_paragraph_reanchored_to_the_same_label_holds_the_layout_key() {
+    assert_eq!(
+        host_layout_key(&live_paragraph("Updated ", 0), 90),
+        host_layout_key(&live_paragraph("Updated ", 1), 91)
+    );
+}
+
+#[test]
+fn a_paragraph_is_static_content_unless_it_holds_live_text() {
+    let plain = Node::Paragraph {
+        props: PropsData::default(),
+        base_style: TextStyle::default(),
+        spans: vec![Span::plain("Updated")],
+    };
+    assert_eq!(
+        [
+            has_static_content(&plain),
+            has_static_content(&live_paragraph("Updated ", 0))
+        ],
+        [true, false]
+    );
 }
 
 /// A tree the clock cannot touch must key identically forever, or every

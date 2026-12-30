@@ -23,9 +23,7 @@ set -eu
 
 script="$1"
 busybox="$2"
-expected_launcher="$3"
-expected_host="$4"
-expected_system_config="$5"
+expected_dependencies="$3"
 tmp="${TMPDIR:-/tmp}/bmc-compositor-service-test-$$"
 root="$tmp/root"
 calls="$tmp/calls"
@@ -135,8 +133,8 @@ assert_script_contains 'mkdir -p /mnt/data/bmc/cache' \
     "generated service does not create the persistent cache directory"
 assert_script_contains 'chmod 0700 /mnt/data/bmc/cache' \
     "generated service does not secure the persistent cache directory"
-assert_script_contains "DEPENDS_ON=\"$expected_launcher $expected_host $expected_system_config\"" \
-    "generated service does not depend on the wasm launcher, host, and system config"
+assert_script_contains "DEPENDS_ON=\"$expected_dependencies\"" \
+    "generated service does not depend on exactly: $expected_dependencies"
 
 # shellcheck source=/dev/null
 . "$script"

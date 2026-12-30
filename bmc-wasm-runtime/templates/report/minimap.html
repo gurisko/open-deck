@@ -1,0 +1,17 @@
+<nav class="panel small" aria-label="Widgets">
+    {% for widget in widgets %}
+    <a class="to-widget {{ widget.tallies.classes() }}" href="#{{ widget.id }}"{% if let Some(workspace) = widget.workspace %} title="{{ workspace }}"{% endif %}>
+        <span class="mark" aria-hidden="true"></span>
+        <span class="name">{{ widget.name }}</span>
+        <span class="aside digits">{% if widget.no_baseline %}—{% else %}{{ widget.tallies.summary() }}{% endif %}</span>
+    </a>
+    {% for scenario in &widget.scenarios %}
+    {% if scenario.tallies.any_failed() %}
+    <a class="to-scenario aside {{ scenario.tallies.classes() }}" href="#{{ scenario.id }}">
+        <span class="name">{{ scenario.name() }}</span>
+        <span class="digits">{{ scenario.tallies.summary() }}</span>
+    </a>
+    {% endif %}
+    {% endfor %}
+    {% endfor %}
+</nav>

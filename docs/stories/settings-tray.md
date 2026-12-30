@@ -43,8 +43,8 @@ It also opens Settings, where the alarms are managed.
 > As a user, I want to restart the device from the tray, with a confirmation step, so that a stray tap can never reboot
 > it.
 
-- Restart lives in Settings › System. A tap asks first: "Restart the Deck?", with Cancel and Restart. The question stays
-  while the Deck goes down, its button reading "Restarting…", and if the Deck does not restart it says why in the
+- Restart lives in Settings › System. A tap asks first: "Restart the device?", with Cancel and Restart. The question
+  stays while the Deck goes down, its button reading "Restarting…", and if the Deck does not restart it says why in the
   question until it is closed, with Restart there to try again.
 - While a firmware upgrade is being applied the device declines the restart and says why, so an upgrade can never be
   corrupted by a manual reboot.
@@ -106,7 +106,7 @@ It also opens Settings, where the alarms are managed.
   alarm as it was stored.
 - A save or a delete the device refuses keeps the editor and its changes, and says why: the change was not stored, the
   alarm could not be set to ring, or the device took too long to answer.
-- A new alarm the Deck said took too long to add never rings: if the device adds it late after all, the Deck deletes it,
+- A new alarm the tray said took too long to add never rings: if the device adds it late after all, the tray deletes it,
   and saving again leaves one alarm.
 - Changes made in the web UI while the tray is open show at once in the list. An open editor keeps what is on its
   wheels, so nothing moves under the finger; saving over a change to its time or days made in the web UI meanwhile asks

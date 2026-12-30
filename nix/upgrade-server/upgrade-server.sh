@@ -180,18 +180,21 @@ for spec in "${widgets[@]}"; do
         || die "no widget manifest under $store_path/lib/bmc-widgets"
     widget_dir=$(dirname "$manifest")
     entry=$(jq --arg name "$name" --arg version "$version" \
-        --arg store_path "$store_path" --arg dir "$widget_dir" '{
+        --arg store_path "$store_path" --arg dir "$widget_dir" '
+     # A manifest text is a string or { message, description }.
+     def text: if type == "object" then .message else . end;
+     {
        name: $name,
        version: $version,
        store_path: $store_path,
        category: "widget",
-       description: .description,
+       description: (.description | text),
        upgrade_strategy: null,
        install_strategy: null,
        metadata: (
          { widget: (
-             { uid: .uid, display_name: .name, category: .category }
-             + (if .subname then { subname: .subname } else {} end)
+             { uid: .uid, display_name: (.name | text), category: .category }
+             + (if .subname then { subname: (.subname | text) } else {} end)
            ) }
          + (if .icon then { assets: { icon: ($dir + "/" + .icon) } } else {} end)
        )

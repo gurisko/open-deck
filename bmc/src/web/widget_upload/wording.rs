@@ -28,9 +28,7 @@ use bmc_upgrade::widget_package::{
     MAX_WIDGET_NAME_LEN, UPLOAD_DEADLINE_MINS, WidgetPackageError, shown,
 };
 
-fn count(limit: usize) -> u64 {
-    u64::try_from(limit).expect("BUG: a package limit fits in u64")
-}
+use crate::web::grpc::intl::Wording;
 
 pub(super) fn wrong_content_type(intl: &Intl, content_type: &str) -> String {
     format_message!(
@@ -58,7 +56,7 @@ fn folder_taken(intl: &Intl, uploaded: &std::path::Path, installed: &FolderClash
     }
 }
 
-pub(super) fn install_failure(intl: &Intl, error: &WidgetInstallError) -> String {
+pub(super) fn install_failure(intl: &Wording, error: &WidgetInstallError) -> String {
     match error {
         WidgetInstallError::Rejected(rejected) => package_rejected(intl, rejected),
         WidgetInstallError::Downgrade {
@@ -154,13 +152,13 @@ pub(super) fn install_failure(intl: &Intl, error: &WidgetInstallError) -> String
     clippy::too_many_lines,
     reason = "one sentence per way a package can be refused"
 )]
-pub(super) fn package_rejected(intl: &Intl, error: &WidgetPackageError) -> String {
+pub(super) fn package_rejected(intl: &Wording, error: &WidgetPackageError) -> String {
     match error {
         WidgetPackageError::TooLarge => format_message!(
             intl,
-            default_message: "Widget package rejected: archive is larger than the {limit} MiB limit.",
-            description: "Error when an uploaded widget package is too big; limit is a whole number",
-            values: { limit: MAX_ARCHIVE_MIB.to_string() },
+            default_message: "Widget package rejected: archive is larger than the {size} limit.",
+            description: "Error when an uploaded widget package is too big; size is the largest size allowed, a number with the unit symbol MiB for mebibytes, such as 64 MiB",
+            values: { size: intl.mebibytes(MAX_ARCHIVE_MIB) },
         ),
         WidgetPackageError::Archive(_) => format_message!(
             intl,
@@ -171,7 +169,7 @@ pub(super) fn package_rejected(intl: &Intl, error: &WidgetPackageError) -> Strin
             intl,
             default_message: "{limit, plural, one {Widget package rejected: archive holds more than {limit} file or folder.} other {Widget package rejected: archive holds more than {limit} files and folders.}}",
             description: "Error when an uploaded widget package has too many files; limit is the most files and folders it may hold",
-            values: { limit: count(MAX_ARCHIVE_ENTRIES) },
+            values: { limit: MAX_ARCHIVE_ENTRIES },
         ),
         WidgetPackageError::Io { path, .. } => format_message!(
             intl,
@@ -181,9 +179,9 @@ pub(super) fn package_rejected(intl: &Intl, error: &WidgetPackageError) -> Strin
         ),
         WidgetPackageError::FileTooLarge { path, limit } => format_message!(
             intl,
-            default_message: "Widget package rejected: \"{path}\" is larger than the {limit}-byte limit.",
-            description: "Error when a file in an uploaded widget package is too big; path is its path in the package; limit is a whole number",
-            values: { path: shown(path), limit: limit.to_string() },
+            default_message: "Widget package rejected: \"{path}\" is larger than the {size} limit.",
+            description: "Error when a file in an uploaded widget package is too big; path is its path in the package; size is the largest size allowed, a number with the unit symbol B for bytes, such as 4,096 B",
+            values: { path: shown(path), size: intl.bytes(*limit) },
         ),
         WidgetPackageError::NotOneWidget(found) if found.is_empty() => format_message!(
             intl,
@@ -206,7 +204,7 @@ pub(super) fn package_rejected(intl: &Intl, error: &WidgetPackageError) -> Strin
             intl,
             default_message: "{limit, plural, one {Widget package rejected: directory name \"{name}\" must be at most {limit} lowercase letter, digit or dash, not starting with a dash.} other {Widget package rejected: directory name \"{name}\" must be at most {limit} lowercase letters, digits and dashes, not starting with a dash.}}",
             description: "Error on an uploaded widget package whose folder name is not allowed; name is that name; limit is the most characters it may have",
-            values: { name: shown(name), limit: count(MAX_WIDGET_NAME_LEN) },
+            values: { name: shown(name), limit: MAX_WIDGET_NAME_LEN },
         ),
         WidgetPackageError::NotUtf8Name(name) => format_message!(
             intl,
@@ -236,13 +234,13 @@ pub(super) fn package_rejected(intl: &Intl, error: &WidgetPackageError) -> Strin
             intl,
             default_message: "{limit, plural, one {Widget package rejected: \"{path}\" is nested deeper than {limit} directory.} other {Widget package rejected: \"{path}\" is nested deeper than {limit} directories.}}",
             description: "Error on an uploaded widget package with folders too deep; path is a path in the package; limit is the most levels of folders allowed",
-            values: { path: shown(path), limit: count(MAX_DEPTH) },
+            values: { path: shown(path), limit: MAX_DEPTH },
         ),
         WidgetPackageError::TooManyEntries(path) => format_message!(
             intl,
             default_message: "{limit, plural, one {Widget package rejected: \"{path}\" holds more than {limit} entry.} other {Widget package rejected: \"{path}\" holds more than {limit} entries.}}",
             description: "Error on an uploaded widget package with too many files in one folder; path is that folder's path in the package; limit is the most entries a folder may hold",
-            values: { path: shown(path), limit: count(MAX_DIR_ENTRIES) },
+            values: { path: shown(path), limit: MAX_DIR_ENTRIES },
         ),
         WidgetPackageError::Unexpected(path) => format_message!(
             intl,

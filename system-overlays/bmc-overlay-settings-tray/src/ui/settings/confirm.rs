@@ -121,7 +121,7 @@ fn restart_words(intl: &Intl, answer: &RequestView<Option<String>>) -> Words {
     let body = match answer {
         RequestView::Idle | RequestView::Pending => format_message!(
             intl,
-            default_message: "The Deck will shut down and start again.",
+            default_message: "The device will shut down and start again.",
             description: "Asked before Settings restarts the Deck, under the question",
         ),
         RequestView::Failed(Some(reason)) => format_message!(
@@ -139,7 +139,7 @@ fn restart_words(intl: &Intl, answer: &RequestView<Option<String>>) -> Words {
     Words {
         title: format_message!(
             intl,
-            default_message: "Restart the Deck?",
+            default_message: "Restart the device?",
             description: "Asked before Settings restarts the Deck, the question",
         ),
         body,

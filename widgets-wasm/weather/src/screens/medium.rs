@@ -35,7 +35,7 @@ const HOUR_STYLE: HourStyle = HourStyle {
     temp_weight: FontWeight::REGULAR,
 };
 
-fn current_left(current: Option<&crate::model::Current>) -> Node {
+fn current_left(intl: &Intl, current: Option<&crate::model::Current>) -> Node {
     let mut stack: Vec<Node> = Vec::new();
     if let Some(c) = current {
         stack.push(common::weather_icon(
@@ -52,7 +52,7 @@ fn current_left(current: Option<&crate::model::Current>) -> Node {
     stack.push(common::txt(
         current.map_or_else(
             || display::NOT_AVAILABLE.to_string(),
-            |c| weather_code::description(c.weather_code).to_string(),
+            |c| weather_code::description(intl, c.weather_code),
         ),
         24,
         FontWeight::REGULAR,
@@ -63,6 +63,7 @@ fn current_left(current: Option<&crate::model::Current>) -> Node {
 
 #[must_use]
 pub fn medium(
+    intl: &Intl,
     weather: &crate::model::Weather,
     params: &crate::manifest_params::Params,
     _size: WidgetSize,
@@ -94,7 +95,7 @@ pub fn medium(
 
     row(
         props!(background: BLACK, flex: 1.0, padding: 16.0, gap: 32.0, cross_align: CrossAlign::Center),
-        [current_left(weather.current.as_ref()), right],
+        [current_left(intl, weather.current.as_ref()), right],
     )
 }
 

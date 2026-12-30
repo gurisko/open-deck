@@ -19,13 +19,16 @@
 // the grant above.
 
 use super::*;
-use crate::web::grpc::tests::{assert_worded, pseudo_locale, sampled};
+use crate::web::grpc::intl::{Wording, default_formats};
+use crate::web::grpc::tests::{assert_worded_keeping, english_wording, pseudo_locale, sampled};
 use crate::web::test_sessions::{OneSession, SESSION_COOKIE};
 use axum::body::Body;
 use axum::http::{Request, header};
+use bmc_shared_utils::number_format::{NumberFormat, NumberStyle};
+use bmc_shared_utils::typography::NBSP;
 use bmc_upgrade::packages::WidgetInstallErrorDiscriminants as InstallName;
 use bmc_upgrade::widget_package::{
-    FolderClash, FolderClashDiscriminants as ClashName, MAX_SHOWN_CHARS,
+    FolderClash, FolderClashDiscriminants as ClashName, MAX_ARCHIVE_MIB, MAX_SHOWN_CHARS,
     WidgetPackageErrorDiscriminants as RejectionName,
 };
 use tokio::io::AsyncReadExt as _;
@@ -115,7 +118,11 @@ async fn send_to(
     installer: Arc<ScriptedInstaller>,
     request: Request<Body>,
 ) -> (StatusCode, serde_json::Value) {
-    let response = router(sessions, installer)
+    answer(router(sessions, installer, default_formats()), request).await
+}
+
+async fn answer(router: Router, request: Request<Body>) -> (StatusCode, serde_json::Value) {
+    let response = router
         .oneshot(request)
         .await
         .expect("BUG: the router is infallible");
@@ -172,10 +179,14 @@ async fn an_announced_oversized_archive_is_refused_without_uploading() {
         .body(Body::from(&b"short"[..]))
         .expect("BUG: static request");
 
-    let (status, _body) = send(installer.clone(), request).await;
+    let (status, body) = send(installer.clone(), request).await;
 
     assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
     assert!(installer.received().is_empty());
+    assert_eq!(
+        body["error"],
+        format!("Widget package rejected: archive is larger than the 64{NBSP}MiB limit.")
+    );
 }
 
 #[tokio::test]
@@ -191,6 +202,30 @@ async fn a_rejected_archive_is_the_clients_fault() {
         body["error"],
         "Widget package rejected: \"bin/flip-clock\" is a native widget binary; \
          only WASM widgets can be installed."
+    );
+}
+
+#[tokio::test]
+async fn a_file_size_limit_is_grouped_by_the_device_number_format() {
+    let installer = ScriptedInstaller::answering(Err(WidgetInstallError::Rejected(
+        WidgetPackageError::FileTooLarge {
+            path: "manifest.json".to_owned(),
+            limit: 262_144,
+        },
+    )));
+    let dot_grouped = FormatsSource::Fixed(NumberStyle::Fixed(NumberFormat::DotGroupCommaDecimal));
+
+    let (_status, body) = answer(
+        router(OneSession::locked(), installer, dot_grouped),
+        upload(Some(SESSION_COOKIE), b"nar"),
+    )
+    .await;
+
+    assert_eq!(
+        body["error"],
+        format!(
+            "Widget package rejected: \"manifest.json\" is larger than the 262.144{NBSP}B limit."
+        )
     );
 }
 
@@ -377,7 +412,7 @@ fn not_enough_space() -> WidgetInstallError {
 #[test]
 fn a_device_fault_keeps_its_detail_out_of_the_answer() {
     const DETAIL: &str = "/mnt/data/bmc/staging/x: Permission denied";
-    let english = bmc_intl::shared_formatter(bmc_intl::Language::EN);
+    let english = english_wording();
     for error in [
         WidgetInstallError::Store(bmc_nix::store::StoreCommandError::Exited {
             command: "--restore",
@@ -401,7 +436,7 @@ fn a_device_fault_keeps_its_detail_out_of_the_answer() {
 #[test]
 fn a_rejected_read_keeps_the_systems_own_text_out_of_the_answer() {
     const OS_TEXT: &str = "Permission denied";
-    let english = bmc_intl::shared_formatter(bmc_intl::Language::EN);
+    let english = english_wording();
     let error = WidgetPackageError::Io {
         path: "1".to_owned(),
         source: std::io::Error::other(OS_TEXT),
@@ -417,14 +452,19 @@ fn a_broken_manifest_quotes_its_detail_for_the_widgets_author() {
     let parse_failure = serde_json::from_str::<u8>("x").expect_err("BUG: x is no number");
     let manifest = bmc_widget_manifest::ManifestError::from(parse_failure);
     let detail = shown(&manifest.to_string());
+    let pseudo = Wording::new(Arc::new(pseudo_locale()), NumberStyle::default());
 
     assert_eq!(
-        wording::package_rejected(&pseudo_locale(), &WidgetPackageError::Manifest(manifest)),
+        wording::package_rejected(&pseudo, &WidgetPackageError::Manifest(manifest)),
         bmc_intl_pseudo::respell("Widget package rejected: manifest.json is invalid: {detail}.")
             .replace("{detail}", &detail),
         "the sentence is worded and the detail stays as written"
     );
 }
+
+/// Below a thousand, so grouping leaves
+/// the `Display` and the worded figure alike.
+const FILE_LIMIT_SAMPLE: usize = 7;
 
 /// A sample for each way a rejection is worded,
 /// such as finding no widget and finding others.
@@ -440,7 +480,7 @@ fn every_rejection() -> Vec<WidgetPackageError> {
         }],
         RejectionName::FileTooLarge => vec![WidgetPackageError::FileTooLarge {
             path: path(),
-            limit: 7,
+            limit: FILE_LIMIT_SAMPLE,
         }],
         RejectionName::NotOneWidget => vec![
             WidgetPackageError::NotOneWidget(path()),
@@ -546,7 +586,7 @@ fn every_install_failure() -> Vec<WidgetInstallError> {
 
 /// What `install_failure` should answer where another sample already yields that sentence:
 /// the carried rejection's, or the generic one `Failed` stands for.
-fn repeated_sentence(intl: &bmc_intl::Intl, error: &WidgetInstallError) -> Option<String> {
+fn repeated_sentence(intl: &Wording, error: &WidgetInstallError) -> Option<String> {
     match error {
         WidgetInstallError::Install(bmc_nix::upgrade::InstallError::NotEnoughSpace { .. })
         | WidgetInstallError::Downgrade { .. }
@@ -575,7 +615,9 @@ fn repeated_sentence(intl: &bmc_intl::Intl, error: &WidgetInstallError) -> Optio
 fn every_refused_upload_is_worded() {
     let rejected = every_rejection();
     let failed = every_install_failure();
-    assert_worded(|intl| {
+    let file_limit = english_wording().bytes(FILE_LIMIT_SAMPLE);
+    let archive_limit = english_wording().mebibytes(MAX_ARCHIVE_MIB);
+    assert_worded_keeping(&[&file_limit, &archive_limit], |intl| {
         let mut refusals = vec![wording::wrong_content_type(intl, "1")];
         refusals.extend(
             rejected
@@ -660,7 +702,7 @@ fn restates_its_display(error: &WidgetInstallError) -> bool {
 
 #[test]
 fn every_rejection_words_its_display_in_english() {
-    let english = bmc_intl::shared_formatter(bmc_intl::Language::EN);
+    let english = english_wording();
     for error in every_rejection() {
         let display = error.to_string();
         let worded = if leaves_detail_to_the_log(&error) {
@@ -680,7 +722,7 @@ fn every_rejection_words_its_display_in_english() {
 
 #[test]
 fn every_install_failure_restating_its_display_words_it_in_english() {
-    let english = bmc_intl::shared_formatter(bmc_intl::Language::EN);
+    let english = english_wording();
     for error in every_install_failure()
         .iter()
         .filter(|error| restates_its_display(error))
@@ -694,7 +736,7 @@ fn every_install_failure_restating_its_display_words_it_in_english() {
 
 #[test]
 fn an_upload_named_like_a_built_in_is_not_said_to_be_installed() {
-    let english = bmc_intl::shared_formatter(bmc_intl::Language::EN);
+    let english = english_wording();
     let error = WidgetInstallError::BuiltIn {
         package_name: "widget-clock".to_owned(),
     };

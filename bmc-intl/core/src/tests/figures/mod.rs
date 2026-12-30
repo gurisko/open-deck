@@ -127,10 +127,15 @@ fn the_language_groups_its_digits() {
 
 #[test]
 fn each_shipped_language_has_the_fixed_number_format_nearest_its_digits() {
-    for language in [Language::EN_GB, Language::EN_US, Language::ZH] {
+    for (language, format) in [
+        (Language::EN_GB, NumberFormat::CommaGroupDotDecimal),
+        (Language::EN_US, NumberFormat::CommaGroupDotDecimal),
+        (Language::ZH, NumberFormat::CommaGroupDotDecimal),
+        (super::czech(), NumberFormat::SpaceGroupCommaDecimal),
+    ] {
         assert_eq!(
             formatter(language).legacy_number_format(),
-            Some(NumberFormat::CommaGroupDotDecimal),
+            Some(format),
             "{language}"
         );
     }

@@ -24,6 +24,7 @@ use std::collections::BTreeSet;
 use std::str::FromStr;
 use std::sync::Arc;
 
+use bmc_intl::Translations;
 use bmc_net::JoinCancelled;
 use bmc_upgrade::firmware::FirmwareIndex;
 use bmc_widget_protocol::ActionPayload;
@@ -364,34 +365,44 @@ async fn dispatch_settings_command<T, U, F>(
             drop(initial_setup.stop_hotspot(compositor.wifi_setup_offers_staying_on()));
         }
         SettingsCommand::SetLanguage(tag) => {
-            let translations = bmc_intl::Translations::shared();
-            let changed = if let Some(language) = crate::i18n::offered(&translations, &tag) {
-                match system_manager.set_language(language).await {
-                    Ok(LanguageSave::Saved) => true,
-                    Ok(LanguageSave::AlreadyInEffect) => false,
-                    Err(e) => {
-                        warn!("overlay set_language failed: {e:#}");
-                        false
-                    }
-                }
-            } else {
-                warn!(
-                    tag,
-                    "overlay asked for a language this device does not offer"
-                );
+            set_language(system_manager, compositor, &Translations::shared(), &tag).await;
+        }
+    }
+}
+
+/// Sets the language an overlay asked for, if its display offers it.
+async fn set_language<U: crate::backlight::DisplayBacklightDriver>(
+    system_manager: &SystemManager<U>,
+    compositor: &std::sync::Arc<dyn Compositor>,
+    translations: &Translations,
+    tag: &str,
+) {
+    let offered = crate::i18n::offered_by(&**compositor, translations).unwrap_or_default();
+    let changed = if let Some(language) = crate::i18n::offered(&offered, tag) {
+        match system_manager.set_language(language).await {
+            Ok(LanguageSave::Saved) => true,
+            Ok(LanguageSave::AlreadyInEffect) => false,
+            Err(e) => {
+                warn!("overlay set_language failed: {e:#}");
                 false
-            };
-            // A request that changes nothing is answered with the language in effect,
-            // so the overlay that asked stops showing its choice as current.
-            if !changed {
-                let language = SettingUpdate::Language(crate::i18n::listed(
-                    &translations.languages(),
-                    system_manager.language().await,
-                ));
-                if let Err(e) = compositor.broadcast_setting(language) {
-                    warn!("answering overlay set_language failed: {e}");
-                }
             }
+        }
+    } else {
+        warn!(
+            tag,
+            "overlay asked for a language this device does not offer"
+        );
+        false
+    };
+    // A request that changes nothing is answered with the language in effect,
+    // so the overlay that asked stops showing its choice as current.
+    if !changed {
+        let language = SettingUpdate::Language(crate::i18n::listed(
+            &offered,
+            system_manager.language().await,
+        ));
+        if let Err(e) = compositor.broadcast_setting(language) {
+            warn!("answering overlay set_language failed: {e}");
         }
     }
 }
@@ -501,16 +512,22 @@ fn spawn_sound_manager(mut rx: mpsc::UnboundedReceiver<SoundCommand>, controller
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
     use std::sync::Arc;
     use std::sync::atomic::AtomicBool;
 
+    use bmc_intl::{Language, packs};
     use bmc_net::mock::MockNetworkManager;
+    use bmc_shared_time::time::Timezone;
+    use tokio::sync::{Mutex, RwLock};
 
-    use super::join_saved_wifi;
-    use crate::compositor::Compositor;
+    use super::*;
     use crate::compositor::testing::RecordingCompositor;
+    use crate::config::{ConfigDefaults, ConfigHandle};
+    use crate::i18n::Offer;
     use crate::initial_setup::{InitSetupState, JoinLock, OnScreenSetup, StateService, WifiJoins};
-    use crate::test_support::StubManager;
+    use crate::system_manager::ScreenRequest;
+    use crate::test_support::{StubBacklightDriver, StubManager};
 
     /// A Deck that saved Office, with the setup screens' feed and the compositor the tray hears from.
     struct Deck {
@@ -700,5 +717,68 @@ mod tests {
                 .await
                 .is_none()
         );
+    }
+
+    /// The device's language and display after an overlay asked for `tag`.
+    async fn after_asking(
+        setting: Language,
+        offer: Offer,
+        tag: &str,
+    ) -> (Language, Arc<RecordingCompositor>) {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let (mut config, _) = ConfigHandle::init(
+            dir.path().join("config.json"),
+            ConfigDefaults::for_tests(bmc_platform::Product::Bmc100),
+        )
+        .await;
+        config.set_language(setting);
+        let config = Arc::new(RwLock::new(config));
+        let manager = Arc::new(StubManager::default());
+        let system_manager = SystemManager::init(
+            config.clone(),
+            watch::channel(Timezone::default()).1,
+            Arc::new(Mutex::new(StubBacklightDriver)),
+            SoundController::new(config, dir.path().join("sounds")),
+            watch::channel(crate::led::LedState::Enabled).0,
+            manager,
+            watch::channel(ScreenRequest::Wake).0,
+            watch::channel(None).1,
+            watch::channel(false).1,
+        )
+        .await;
+        let display = Arc::new(RecordingCompositor::with_offer(offer));
+        let compositor: Arc<dyn Compositor> = display.clone();
+        let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let (translations, report) = Translations::load(&[packs::profile_root(&repository)]);
+        assert!(report.is_clean(), "{report}");
+
+        set_language(&system_manager, &compositor, &translations, tag).await;
+        (system_manager.language().await, display)
+    }
+
+    fn cs() -> Language {
+        Language::parse("cs").expect("BUG: `cs` is a tag")
+    }
+
+    #[tokio::test]
+    async fn an_overlay_sets_only_a_language_its_display_offers() {
+        let listing_czech = Offer::parse("cs");
+        for (offer, tag, language, why) in [
+            (listing_czech.clone(), "cs", cs(), "cs is on the list"),
+            (listing_czech, "zh", Language::EN_GB, "zh is off the list"),
+            (Offer::Nothing, "en-US", Language::EN_GB, "no list"),
+        ] {
+            let (set, _) = after_asking(Language::EN_GB, offer, tag).await;
+            assert_eq!(set, language, "{why}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_refused_overlay_is_not_told_a_language_held_back() {
+        let listing_czech = Offer::parse("cs");
+        let (_, display) = after_asking(Language::ZH, listing_czech, "kw").await;
+        display
+            .wait_for_setting(&SettingUpdate::Language(None))
+            .await;
     }
 }

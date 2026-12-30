@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>{{ headline }} · visual regression</title>
+    <link rel="icon" type="image/svg+xml" href="{{ favicon }}">
+    <style>{{ styles|safe }}</style>
+    <style>
+        {% for tally in tallies.filters() %}
+        {% let class = tally.tag.class() %}
+        body:has(#show-{{ class }}:checked) :is(.widget, .scenario, .frame, nav a):not(.{{ class }}) { display: none; }
+        {% endfor %}
+    </style>
+</head>
+<body>
+    <header class="row">
+        <h1>Visual regression</h1>
+        {# The address says what to show on a reload; the browser's memory of the radios would fight it. #}
+        <fieldset class="filter row">
+            <legend class="unseen">Show</legend>
+            <input type="radio" name="show" id="show-all" value="" autocomplete="off" checked>
+            <label for="show-all">All <b class="digits">{{ tallies.frames() }}</b></label>
+            {% for tally in tallies.filters() %}
+            {% let class = tally.tag.class() %}
+            <input type="radio" name="show" id="show-{{ class }}" value="{{ class }}" autocomplete="off">
+            <label for="show-{{ class }}" class="{{ class }}">{{ tally.tag|capitalize }} <b class="digits">{{ tally.count }}</b></label>
+            {% endfor %}
+        </fieldset>
+        {% if let Some(name) = renderer %}<span class="aside push">{{ name }}</span>{% endif %}
+    </header>
+    <main>
+        {% for widget in widgets %}
+        {% include "report/widget.html" %}
+        {% endfor %}
+    </main>
+    {% include "report/minimap.html" %}
+    {% include "report/lightbox.html" %}
+    <script>{{ script|safe }}</script>
+</body>
+</html>

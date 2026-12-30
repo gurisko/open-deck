@@ -1,0 +1,23 @@
+<dialog id="lightbox" aria-label="Frame viewer">
+    <div class="bar row">
+        <span class="place row digits" role="status"><b class="where"></b> <span class="scene"></span> <span class="nth"></span> <span class="verdict"></span> <span class="note aside"></span> <span class="path aside"></span></span>
+        <div class="group">
+            <fieldset class="versions" aria-label="Version"></fieldset>
+            <button type="button" class="toggle flicker" aria-pressed="false">Flicker <kbd>f</kbd></button>
+        </div>
+        <div class="group">
+            <button type="button" class="toggle fit" aria-pressed="false">Fit <kbd>z</kbd></button>
+            <button type="button" class="reset">Reset view <kbd>0</kbd></button>
+            <span class="zoom digits"></span>
+        </div>
+        <button type="button" class="close push">Close <kbd>Esc</kbd></button>
+    </div>
+    <div class="stage" tabindex="-1" autofocus><div class="picture"></div></div>
+    <div class="film"></div>
+    <div class="keys row aside">
+        <span><kbd>←</kbd><kbd>→</kbd><b>Frame</b></span>
+        <span><kbd>↑</kbd><kbd>↓</kbd><b>Version</b></span>
+        <span><kbd>Wheel</kbd>or<kbd>+</kbd><kbd>−</kbd><b>Zoom</b></span>
+        <span><kbd>Drag</kbd>or<kbd>Shift</kbd>+<kbd>Arrow</kbd><b>Pan</b></span>
+    </div>
+</dialog>

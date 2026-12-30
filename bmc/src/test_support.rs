@@ -40,6 +40,7 @@ use bmc_upgrade::widget_package::WidgetUpload;
 use indoc::{formatdoc, indoc};
 use tokio::sync::watch;
 
+use crate::backlight::DisplayBacklightDriver;
 use crate::bootloader_config::BootloaderConfig;
 use crate::manager::{BmcManager, UpgradeError, UpgradeMarker};
 use crate::session;
@@ -48,6 +49,35 @@ use crate::system_upgrade::WidgetLifecycle;
 pub(crate) mod manifest;
 
 const UNREACHABLE: &str = "BUG: the test stub must not be consulted by the code under test";
+
+#[derive(Clone, Debug)]
+pub(crate) struct StubBacklightDriver;
+
+impl DisplayBacklightDriver for StubBacklightDriver {
+    fn init(&mut self) -> anyhow::Result<()> {
+        Ok(())
+    }
+
+    fn change_state(&self, _enabled: bool) -> anyhow::Result<()> {
+        Ok(())
+    }
+
+    fn state(&self) -> anyhow::Result<bool> {
+        Ok(true)
+    }
+
+    fn brightness(&self) -> anyhow::Result<u8> {
+        Ok(100)
+    }
+
+    fn max_brightness(&self) -> u8 {
+        u8::MAX
+    }
+
+    fn set_brightness(&self, _value: u8) -> anyhow::Result<()> {
+        Ok(())
+    }
+}
 
 #[derive(Debug)]
 pub(crate) struct StubFirmwareIndex;
@@ -272,7 +302,7 @@ impl BmcManager for StubManager {
         return tokio::io::empty();
     }
     async fn sync_boot_environment(&self, _config: &BootloaderConfig) -> Result<(), Self::Error> {
-        unimplemented!("{UNREACHABLE}")
+        Ok(())
     }
     fn network_manager(&self) -> &dyn bmc_net::NetworkManager {
         self.network.as_ref().expect(UNREACHABLE)

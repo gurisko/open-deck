@@ -34,7 +34,7 @@ use bmc_render::renderer::Renderer;
 use bmc_render::tree::TouchHit;
 use bmc_render::ui::{
     AnimProperty, Color, CrossAlign, Draw, Easing, LoopMode, Node, PropsData, Span, SvgId,
-    TextAlign, TextOverflow, TextStyle,
+    TextAlign, TextOverflow, TextSpan, TextStyle,
 };
 
 use crate::icons;
@@ -1344,7 +1344,7 @@ fn placed(rect: FRect) -> PropsData {
 fn text_width(renderer: &mut dyn Renderer, text: &str, size: f32) -> f32 {
     let style = text_style(size, Color::default(), TextAlign::Left);
     renderer
-        .measure_paragraph(&style, &[Span::plain(text)], None)
+        .measure_paragraph(&style, &[TextSpan::new(text)], None)
         .0
 }
 

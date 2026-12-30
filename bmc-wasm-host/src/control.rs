@@ -39,6 +39,12 @@ fn parse_widget_key(value: &str) -> anyhow::Result<bmc_widget_protocol::WidgetIn
         .map_err(|err| anyhow::anyhow!("invalid widget key: {err}"))
 }
 
+fn parse_widget_uid(value: &str) -> anyhow::Result<bmc_widget_protocol::WidgetUid> {
+    value
+        .parse()
+        .map_err(|err| anyhow::anyhow!("invalid widget uid: {err}"))
+}
+
 #[derive(Debug)]
 pub struct ListenSocket {
     listener: UnixListener,
@@ -104,6 +110,7 @@ pub(crate) enum PendingAdmission {
         surface: Box<PendingDeckWidgetSurfaceClient>,
         wasm_path: PathBuf,
         asset_root: Option<PathBuf>,
+        widget_uid: Option<bmc_widget_protocol::WidgetUid>,
         peer_pid: Option<libc::pid_t>,
     },
 }
@@ -177,9 +184,14 @@ impl PendingAdmission {
                         widget_key,
                         wasm_path,
                         asset_root,
+                        widget_uid,
                     } = msg;
                     let widget_key = match parse_widget_key(&widget_key) {
                         Ok(key) => key,
+                        Err(error) => return reject(&client, "recv", error),
+                    };
+                    let widget_uid = match widget_uid.as_deref().map(parse_widget_uid).transpose() {
+                        Ok(uid) => uid,
                         Err(error) => return reject(&client, "recv", error),
                     };
                     let wasm_path = PathBuf::from(wasm_path);
@@ -187,6 +199,7 @@ impl PendingAdmission {
                     tracing::info!(
                         ?peer_pid,
                         wasm = %wasm_path.display(),
+                        ?widget_uid,
                         "thin requested wasm load"
                     );
                     match PendingDeckWidgetSurfaceClient::start_with_fd_and_key(
@@ -197,6 +210,7 @@ impl PendingAdmission {
                             surface: Box::new(surface),
                             wasm_path,
                             asset_root,
+                            widget_uid,
                             peer_pid,
                         }
                         .advance_control(now),
@@ -237,6 +251,7 @@ impl PendingAdmission {
             surface,
             wasm_path,
             asset_root,
+            widget_uid,
             peer_pid,
         } = self
         else {
@@ -249,6 +264,7 @@ impl PendingAdmission {
                     surface: Box::new(surface),
                     wasm_path,
                     asset_root,
+                    widget_uid,
                     peer_pid,
                 })
             }
@@ -264,6 +280,7 @@ impl PendingAdmission {
                     WidgetSlot::from_configured(
                         &wasm_path,
                         asset_root.as_deref(),
+                        widget_uid,
                         shared,
                         surface,
                         initial,
@@ -399,7 +416,11 @@ mod tests {
         assert!(dropped.get(), "failed Ack must release the loaded slot");
     }
 
-    fn admission_with_complete_hello() -> (PendingAdmission, UnixStream, UnixStream) {
+    const UID: &str = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
+
+    fn admission_with_complete_hello(
+        widget_uid: Option<&str>,
+    ) -> (PendingAdmission, UnixStream, UnixStream) {
         let (host, thin) = UnixStream::pair().expect("BUG: control socketpair");
         let (wayland_host, wayland_peer) = UnixStream::pair().expect("BUG: Wayland socketpair");
         let admission = PendingAdmission::new(host, Instant::now())
@@ -410,6 +431,7 @@ mod tests {
                 widget_key: "550e8400-e29b-41d4-a716-446655440000".to_owned(),
                 wasm_path: "/test/widget.wasm".to_owned(),
                 asset_root: None,
+                widget_uid: widget_uid.map(str::to_owned),
             },
             wayland_host.as_fd(),
         )
@@ -422,7 +444,7 @@ mod tests {
         let (stalled_host, _stalled_thin) = UnixStream::pair().expect("BUG: control socketpair");
         let stalled = PendingAdmission::new(stalled_host, Instant::now())
             .expect("BUG: stalled admission must start");
-        let (ready, _ready_thin, _wayland_peer) = admission_with_complete_hello();
+        let (ready, _ready_thin, _wayland_peer) = admission_with_complete_hello(None);
 
         assert!(matches!(
             stalled.advance_control(Instant::now()),
@@ -431,6 +453,29 @@ mod tests {
         assert!(matches!(
             ready.advance_control(Instant::now()),
             AdmissionAdvance::Pending(PendingAdmission::AwaitConfigure { .. })
+        ));
+    }
+
+    #[test]
+    fn the_hellos_uid_is_kept_for_the_slot() {
+        let (admission, _thin, _wayland_peer) = admission_with_complete_hello(Some(UID));
+
+        let AdmissionAdvance::Pending(PendingAdmission::AwaitConfigure { widget_uid, .. }) =
+            admission.advance_control(Instant::now())
+        else {
+            panic!("a complete Hello must move on to awaiting the configure");
+        };
+        assert_eq!(widget_uid.map(|uid| uid.to_string()).as_deref(), Some(UID));
+    }
+
+    #[test]
+    fn a_hello_with_a_malformed_uid_is_rejected() {
+        let (admission, _thin, _wayland_peer) =
+            admission_with_complete_hello(Some("6BA7B810-9DAD-11D1-80B4-00C04FD430C8"));
+
+        assert!(matches!(
+            admission.advance_control(Instant::now()),
+            AdmissionAdvance::Rejected(_)
         ));
     }
 

@@ -1,0 +1,167 @@
+{
+  "0OKOxbrlse": {
+    "source": "Snow",
+    "translation": "Sněžení",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "9Nh6qwLPTh": {
+    "source": "Rain Showers",
+    "translation": "Přeháňky",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "A+0t3e0t+p": {
+    "source": "Freezing Drizzle",
+    "translation": "Mrznoucí mrholení",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "CcM/bqAKl6": {
+    "source": "Cannot load data",
+    "translation": "Data nelze načíst",
+    "description": "Weather widget, across the empty widget when the forecast could not be loaded; at most 300 px at 32 px type, or a few short lines"
+  },
+  "DPxoAtlAEm": {
+    "source": "Mainly Clear",
+    "translation": "Skoro jasno",
+    "description": "Weather widget, the weather now, under the temperature: a sky with few clouds, by day or by night; at most 210 px at 24 px type"
+  },
+  "E0AB/daIo1": {
+    "source": "Wind From The {direction, select, north {North} northeast {Northeast} east {East} southeast {Southeast} south {South} southwest {Southwest} west {West} other {Northwest}} {speed}",
+    "translation": "{direction, select, north {Severní} northeast {Severovýchodní} east {Východní} southeast {Jihovýchodní} south {Jižní} southwest {Jihozápadní} west {Západní} other {Severozápadní}} vítr {speed}",
+    "description": "Weather widget, one line under the hourly forecast on the largest layout: the direction the wind blows from, other being northwest, and its speed with the unit, such as 3.5 m/s; about 440 px at 24 px type"
+  },
+  "FXp6pseNBS": {
+    "source": "Weather",
+    "translation": "Počasí",
+    "description": "Weather widget, its name in the web app"
+  },
+  "Fgx5q5DeS8": {
+    "source": "Sunset",
+    "translation": "Západ",
+    "description": "Weather widget, the caption over the time the sun sets today, after a sun icon; at most 70 px at 20 px type"
+  },
+  "GB5jddEAeZ": {
+    "source": "Current conditions and forecast for a chosen location",
+    "translation": "Aktuální počasí a předpověď pro zvolené místo",
+    "description": "Weather widget, the one-line description of it in the web app"
+  },
+  "GxbhIxhGSB": {
+    "source": "Time zone",
+    "translation": "Časové pásmo",
+    "description": "Weather widget, the name of a setting in the web app"
+  },
+  "KNkZ1GxBGr": {
+    "source": "Thunderstorm with Hail",
+    "translation": "Bouřka s kroupami",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type, which the English exceeds"
+  },
+  "LHIu1sL/0S": {
+    "source": "Thunderstorm",
+    "translation": "Bouřka",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "MmHlbbcqSj": {
+    "source": "Freezing Rain",
+    "translation": "Mrznoucí déšť",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "OWYilYoIjf": {
+    "source": "Overcast",
+    "translation": "Zataženo",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "P5iqDp3fGC": {
+    "source": "Clear",
+    "translation": "Jasno",
+    "description": "Weather widget, the weather now, under the temperature: a clear sky, by day or by night; at most 210 px at 24 px type"
+  },
+  "PCeTjZeRjS": {
+    "source": "Location",
+    "translation": "Místo",
+    "description": "Weather widget, the name of a setting in the web app"
+  },
+  "PIZ1vNDz46": {
+    "source": "Rain",
+    "translation": "Déšť",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "PWaKdBXkab": {
+    "source": "Snow Showers",
+    "translation": "Sněhové přeháňky",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "R2hI6X79LG": {
+    "source": "Low T.",
+    "translation": "Min.",
+    "description": "Weather widget, the caption over today's lowest temperature, after a down arrow; English abbreviates Temperature; at most 74 px at 20 px type"
+  },
+  "R8VXWp9BWW": {
+    "source": "Foggy",
+    "translation": "Mlha",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "RE6n9DnuGc": {
+    "source": "System",
+    "translation": "Podle zařízení",
+    "description": "Weather widget, an option of the setting “Time zone”, in the web app's settings and wherever the widget draws it"
+  },
+  "SHT/P+khSN": {
+    "source": "Drizzle",
+    "translation": "Mrholení",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "To5X5y4tCf": {
+    "source": "Enter location",
+    "translation": "Zadejte místo",
+    "description": "Weather widget, across the empty widget when its settings name no location; at most 300 px at 32 px type, or a few short lines"
+  },
+  "VZGMzKLTPk": {
+    "source": "Snow Grains",
+    "translation": "Sněhová zrna",
+    "description": "Weather widget, the weather now, under the temperature: very small grains of ice, the frozen counterpart of drizzle; at most 210 px at 24 px type"
+  },
+  "VayJCzDUh5": {
+    "source": "Unknown",
+    "translation": "Neznámé",
+    "description": "Weather widget, the weather now, under the temperature, when the forecast gives one the widget does not know; at most 210 px at 24 px type"
+  },
+  "ZIjDl/Bc4e": {
+    "source": "High T.",
+    "translation": "Max.",
+    "description": "Weather widget, the caption over today's highest temperature, after an up arrow; English abbreviates Temperature; at most 74 px at 20 px type"
+  },
+  "acwKMXb2J6": {
+    "source": "Location not found",
+    "translation": "Místo nenalezeno",
+    "description": "Weather widget, across the empty widget when no forecast is known for the location in its settings; at most 300 px at 32 px type, or a few short lines"
+  },
+  "b5qI/XQ3x4": {
+    "source": "Partly Cloudy",
+    "translation": "Polojasno",
+    "description": "Weather widget, the weather now, under the temperature; at most 210 px at 24 px type"
+  },
+  "d4LBA8YadN": {
+    "source": "Sunrise",
+    "translation": "Východ",
+    "description": "Weather widget, the caption over the time the sun rises today, after a sun icon; at most 70 px at 20 px type"
+  },
+  "fB8JnogYQG": {
+    "source": "City name for the weather forecast",
+    "translation": "Název města pro předpověď počasí",
+    "description": "Weather widget, the help for the setting “Location” in the web app; a setting or account it names goes by its own entry's translation"
+  },
+  "jmCv1W1SIY": {
+    "source": "Today",
+    "translation": "Dnes",
+    "description": "Weather widget, the first day of the forecast, above the names of the weekdays that follow; at most 120 px at 20 px type"
+  },
+  "kDGTg4Ebqz": {
+    "source": "Location local",
+    "translation": "Podle místa",
+    "description": "Weather widget, an option of the setting “Time zone”, in the web app's settings and wherever the widget draws it"
+  },
+  "rtEshSf+PK": {
+    "source": "Show times in the location''s time zone or the system time zone",
+    "translation": "Zobrazí časy v časovém pásmu místa, nebo v časovém pásmu zařízení",
+    "description": "Weather widget, the help for the setting “Time zone” in the web app; a setting or account it names goes by its own entry's translation"
+  }
+}

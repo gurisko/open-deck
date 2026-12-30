@@ -86,7 +86,14 @@ export const Progressbar = (props: ProgressbarProps) => {
                         type="button"
                         onClick={onCancel}
                         className={css.cancelButton}
-                        title={cancelTitle || formatMessage({ defaultMessage: 'Cancel' })}
+                        title={
+                            cancelTitle ||
+                            formatMessage({
+                                defaultMessage: 'Cancel',
+                                description:
+                                    "Button that cancels a dialog, an action in progress or a table's row selection",
+                            })
+                        }
                         children={<Close size={16} />}
                     />
                 ) : null}

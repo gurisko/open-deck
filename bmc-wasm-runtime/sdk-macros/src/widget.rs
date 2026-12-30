@@ -25,7 +25,8 @@ use quote::{format_ident, quote};
 use syn::punctuated::Punctuated;
 use syn::{Attribute, ImplItem, ImplItemFn, ItemImpl, Meta, Token, Type};
 
-/// The hooks a widget may leave out; the host calls only what the widget exports.
+/// The hooks a widget may leave out;
+/// the host calls only what the widget exports.
 const OPTIONAL_HOOKS: [&str; 7] = [
     "on_wake",
     "on_sleep",
@@ -43,13 +44,22 @@ pub(crate) fn expand(attr: TokenStream, item: TokenStream) -> TokenStream {
     }
 }
 
-fn try_expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> {
-    if !attr.is_empty() {
-        return Err(syn::Error::new_spanned(
-            attr,
-            "`#[widget]` takes no arguments",
-        ));
+/// Whether `#[widget]` is given `intl`, the one argument it takes.
+fn keeps_intl(attr: TokenStream) -> syn::Result<bool> {
+    if attr.is_empty() {
+        return Ok(false);
     }
+    match syn::parse2::<syn::Ident>(attr.clone()) {
+        Ok(ident) if ident == "intl" => Ok(true),
+        _ => Err(syn::Error::new_spanned(
+            attr,
+            "`#[widget]` takes only `intl`, which hands out the crate's `intl_handle!()` as `me.intl()`",
+        )),
+    }
+}
+
+fn try_expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> {
+    let keeps_intl = keeps_intl(attr)?;
     let imp: ItemImpl = syn::parse2(item)?;
     check_impl(&imp)?;
     check_cfg_attrs(&imp)?;
@@ -69,9 +79,21 @@ fn try_expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> 
             }
         }
     });
+    let intl = keeps_intl.then(|| {
+        quote! {
+            #(#impl_cfgs)*
+            impl ::bmc_wasm_sdk::widget::KeepsIntl for #widget {
+                fn __intl() -> ::bmc_wasm_sdk::Intl {
+                    crate::intl()
+                }
+            }
+        }
+    });
 
     Ok(quote! {
         #imp
+
+        #intl
 
         #(#impl_cfgs)*
         impl ::bmc_wasm_sdk::widget::Root for #widget {
@@ -614,30 +636,33 @@ mod tests {
     #[test]
     fn a_cfg_on_the_impl_gates_everything_generated() {
         let gate: syn::Attribute = parse_quote!(#[cfg(feature = "clock")]);
-        let expanded = try_expand(
-            TokenStream::new(),
-            quote! {
-                #gate
-                impl Widget for Facts {
-                    fn init(_: &Building<Self>) -> Self { Facts }
-                    fn render(&mut self, _delta_ms: u32) {}
-                }
-            },
-        )
-        .expect("BUG: a gated widget impl expands");
-        let file: syn::File = syn::parse2(expanded).expect("BUG: the expansion is a list of items");
+        for argument in [TokenStream::new(), quote!(intl)] {
+            let expanded = try_expand(
+                argument,
+                quote! {
+                    #gate
+                    impl Widget for Facts {
+                        fn init(_: &Building<Self>) -> Self { Facts }
+                        fn render(&mut self, _delta_ms: u32) {}
+                    }
+                },
+            )
+            .expect("BUG: a gated widget impl expands");
+            let file: syn::File =
+                syn::parse2(expanded).expect("BUG: the expansion is a list of items");
 
-        for item in &file.items {
-            let attrs = match item {
-                syn::Item::Impl(item) => &item.attrs,
-                syn::Item::Const(item) => &item.attrs,
-                other => panic!("unexpected item in the expansion: {other:?}"),
-            };
-            assert!(
-                attrs.contains(&gate),
-                "with the feature off, this item outlives the impl it needs: {}",
-                quote!(#item)
-            );
+            for item in &file.items {
+                let attrs = match item {
+                    syn::Item::Impl(item) => &item.attrs,
+                    syn::Item::Const(item) => &item.attrs,
+                    other => panic!("unexpected item in the expansion: {other:?}"),
+                };
+                assert!(
+                    attrs.contains(&gate),
+                    "with the feature off, this item outlives the impl it needs: {}",
+                    quote!(#item)
+                );
+            }
         }
     }
 
@@ -655,10 +680,64 @@ mod tests {
         assert!(try_expand(TokenStream::new(), item).is_err());
     }
 
-    #[test]
-    fn arguments_are_refused() {
-        let item = quote! { impl Widget for Facts { fn init(_: &Building<Self>) -> Self { Facts } fn render(&mut self, _: u32) {} } };
+    fn facts() -> TokenStream {
+        quote! { impl Widget for Facts { fn init(_: &Building<Self>) -> Self { Facts } fn render(&mut self, _: u32) {} } }
+    }
 
-        assert!(try_expand(quote!(touch), item).is_err());
+    #[test]
+    fn an_argument_but_intl_is_refused() {
+        for argument in [
+            quote!(touch),
+            quote!(lang_dir = "lang"),
+            quote!(intl = "i18n"),
+            quote!(intl, touch),
+        ] {
+            assert!(
+                try_expand(argument.clone(), facts()).is_err(),
+                "`{argument}` must be refused"
+            );
+        }
+    }
+
+    /// The top-level impls of `KeepsIntl` that expanding `facts()` with `argument` yields.
+    fn keeps_intl_impls(argument: TokenStream) -> Vec<syn::ItemImpl> {
+        let expanded = try_expand(argument, facts()).expect("BUG: a widget");
+        let file: syn::File = syn::parse2(expanded).expect("BUG: the expansion is a list of items");
+        file.items
+            .into_iter()
+            .filter_map(|item| match item {
+                syn::Item::Impl(imp)
+                    if imp.trait_.as_ref().is_some_and(|(_, path, _)| {
+                        path.segments
+                            .last()
+                            .is_some_and(|last| last.ident == "KeepsIntl")
+                    }) =>
+                {
+                    Some(imp)
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn intl_hands_out_the_crates_handle_on_every_target() {
+        let expected: syn::ItemImpl = parse_quote! {
+            impl ::bmc_wasm_sdk::widget::KeepsIntl for Facts {
+                fn __intl() -> ::bmc_wasm_sdk::Intl {
+                    crate::intl()
+                }
+            }
+        };
+        assert_eq!(
+            keeps_intl_impls(quote!(intl)),
+            [expected],
+            "outside the wasm32-only exports, so native gallery builds reach it too"
+        );
+        assert_eq!(
+            keeps_intl_impls(TokenStream::new()),
+            [],
+            "without intl, `me.intl()` does not compile"
+        );
     }
 }

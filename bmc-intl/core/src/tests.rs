@@ -20,6 +20,8 @@
 
 use std::path::{Path, PathBuf};
 
+use bmc_shared_utils::typography::NBSP;
+use bmc_ui::{FontWeight, Span};
 use formatjs_icu_messageformat::Locale;
 
 use super::*;
@@ -28,21 +30,26 @@ mod currency_patterns;
 mod dates;
 mod figures;
 mod markers;
+mod plurals;
+mod prose;
 mod pseudo;
 mod text_case;
+mod widget;
 
 type R<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
-/// The BMC application's own packs: Chinese, with its CLDR data and no translations yet.
+/// The BMC application's own packs.
 fn profile() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/intl/profile-languages")
+    crate::packs::profile_root(&repo())
 }
 
 /// The pseudo-locale's pack root, which a device carries only when installed by name.
 fn pseudo_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .join(bmc_intl_pseudo::PACK_ROOT)
+    crate::packs::pseudo_root(&repo())
+}
+
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 /// What [`Translations::languages`] lists over `packs`: the built-in Englishes, then the packs.
@@ -50,6 +57,10 @@ fn offered(packs: &[Language]) -> Vec<Language> {
     let mut languages = vec![Language::EN_GB, Language::EN_US];
     languages.extend_from_slice(packs);
     languages
+}
+
+fn czech() -> Language {
+    Language::parse("cs").expect("BUG: `cs` is a tag")
 }
 
 /// The profile's Chinese pack's `file`.
@@ -79,6 +90,12 @@ fn fixture_blob(tag: &str) -> Vec<u8> {
 
 /// What git leaves of a git-lfs file in a checkout that never pulled it.
 const LFS_POINTER_FILE: &str = "version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 1\n";
+
+const WIDGET: &str = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
+
+fn widget_file() -> String {
+    format!("widgets/{WIDGET}.json")
+}
 
 /// A root holding packs written by the test.
 struct Root(tempfile::TempDir);
@@ -159,7 +176,7 @@ fn a_message_speaks_english_with_no_pack() {
 fn the_pseudo_locale_is_offered_where_its_pack_is() {
     assert_eq!(
         Translations::load(&[profile()]).0.languages(),
-        offered(&[Language::ZH])
+        offered(&[czech(), Language::ZH])
     );
     let (translations, report) = Translations::load(&[profile(), pseudo_root()]).0.load_all();
     assert!(report.is_clean(), "{report}");
@@ -289,54 +306,27 @@ fn a_translation_puts_the_bold_stretch_where_its_language_wants_it() {
     );
     let (translations, report) = Translations::load(&[profile(), root.path()]);
     assert!(report.is_clean(), "{report}");
-    let runs_in = |language| {
+    let spans_in = |language| {
         let intl = translations.formatter(language);
-        runs(&format_message!(
-            intl,
+        format_message!(
+            intl.prose(),
             id: "probe.runs",
             default_message: "Then <b>swipe down</b>",
-            values: { b: bold },
-        ))
+            values: { b: |span| Span { weight: Some(FontWeight::BOLD), ..span } },
+        )
     };
-    let run = |text: &str, bold| Run {
-        text: text.to_owned(),
-        bold,
+    let bold = |text: &str| Span {
+        weight: Some(FontWeight::BOLD),
+        ..Span::plain(text)
     };
 
     assert_eq!(
-        runs_in(Language::EN),
-        [run("Then ", false), run("swipe down", true)]
+        spans_in(Language::EN),
+        [Span::plain("Then "), bold("swipe down")]
     );
     assert_eq!(
-        runs_in(Language::ZH),
-        [run("向下滑动", true), run("即可", false)]
-    );
-}
-
-#[test]
-fn a_translation_carrying_a_bold_mark_is_refused() {
-    let [open, _] = bmc_intl_message::BOLD_MARKS;
-    let root = Root::new();
-    root.write(
-        "zh",
-        "system.json",
-        &translator_file(&[("probe.marked", "Plain", Some(&format!("{open}纯文本")))]),
-    );
-
-    let (translations, report) = Translations::load(&[profile(), root.path()]);
-
-    assert!(
-        report
-            .invalid
-            .iter()
-            .any(|line| line.contains("probe.marked")),
-        "{report}"
-    );
-    let zh = translations.formatter(Language::ZH);
-    let text = format_message!(zh, id: "probe.marked", default_message: "Plain");
-    assert_eq!(
-        text, "Plain",
-        "a refused translation falls back to the English"
+        spans_in(Language::ZH),
+        [bold("向下滑动"), Span::plain("即可")]
     );
 }
 
@@ -408,8 +398,8 @@ fn a_later_root_overrides_an_earlier_one_entry_by_entry() {
 fn the_offered_languages_are_both_englishes_then_every_accepted_pack() -> R {
     let (translations, report) = Translations::load(&[profile()]);
     assert!(report.is_clean(), "{report}");
-    assert_eq!(report.languages, [Language::ZH]);
-    assert_eq!(translations.languages(), offered(&[Language::ZH]));
+    assert_eq!(report.languages, [czech(), Language::ZH]);
+    assert_eq!(translations.languages(), offered(&[czech(), Language::ZH]));
     assert_eq!(translations.info(Language::ZH).native_name, "简体中文");
     assert_eq!(
         translations.info(Language::EN_GB).native_name,
@@ -494,6 +484,7 @@ fn a_pack_is_named_by_its_pack_language_which_is_neither_a_built_in_english_nor_
     root.language("zh-Hans")
         .language("sr-Cyrl")
         .language("CS")
+        .language("EN")
         .language("en")
         .language("en-GB")
         .language("en-AU")
@@ -505,6 +496,10 @@ fn a_pack_is_named_by_its_pack_language_which_is_neither_a_built_in_english_nor_
     assert!(skipped.contains("zh-Hans: name it `zh`"), "{report}");
     assert!(skipped.contains("sr-Cyrl: name it `sr`"), "{report}");
     assert!(skipped.contains("CS: name it `cs`"), "{report}");
+    assert!(
+        skipped.contains("EN: English is the code's own") && !skipped.contains("name it `en`"),
+        "a name no spelling would mend is not told to respell: {report}"
+    );
     assert!(
         skipped.contains("en: English is the code's own"),
         "{report}"
@@ -581,7 +576,7 @@ fn a_later_roots_misspelt_direction_is_skipped_and_the_language_stays() {
     );
     assert_eq!(
         translations.languages(),
-        offered(&[Language::ZH]),
+        offered(&[czech(), Language::ZH]),
         "{report}"
     );
 }
@@ -601,9 +596,9 @@ fn a_later_root_turning_a_language_right_to_left_withdraws_it() {
             &translator_file(&[("web", "Settings", Some("设置"))]),
         );
     let (translations, report) = Translations::load(&[profile(), later.path()]);
-    assert_eq!(translations.languages(), offered(&[]), "{report}");
+    assert_eq!(translations.languages(), offered(&[czech()]), "{report}");
     assert_eq!(report.refused.len(), 1, "{report}");
-    assert!(report.languages.is_empty(), "{report}");
+    assert_eq!(report.languages, [czech()], "{report}");
     assert!(translations.web(Language::ZH).is_none(), "{report}");
 }
 
@@ -618,7 +613,7 @@ fn a_later_root_turning_a_language_left_to_right_offers_it_unrefused() {
     let (translations, report) = Translations::load(&[earlier.path(), profile()]);
     assert_eq!(
         translations.languages(),
-        offered(&[Language::ZH]),
+        offered(&[czech(), Language::ZH]),
         "{report}"
     );
     assert!(report.is_clean(), "{report}");
@@ -692,6 +687,80 @@ fn a_broken_entry_is_left_out_and_named_and_the_rest_loads() {
         waiting, "Loading",
         "an untranslated entry speaks its English"
     );
+}
+
+#[test]
+fn an_entry_short_of_a_plural_branch_is_kept_and_named_as_incomplete() -> R {
+    let czech = Language::parse("cs")?;
+    let days = "{n, plural, one {{n} day} other {{n} days}}";
+    let root = Root::new();
+    root.cldr("cs", &fixture_blob("cs")).write(
+        "cs",
+        "system.json",
+        &translator_file(&[
+            (
+                "short",
+                days,
+                Some("{n, plural, one {{n} den} other {{n} dní}}"),
+            ),
+            (
+                "whole",
+                days,
+                Some("{n, plural, one {{n} den} few {{n} dny} many {{n} dne} other {{n} dní}}"),
+            ),
+        ]),
+    );
+    let (translations, report) = Translations::load(&[root.path()]);
+    assert!(report.invalid.is_empty(), "{report}");
+    let [finding] = &report.incomplete[..] else {
+        panic!("one entry short of a branch, one finding: {report}");
+    };
+    assert!(
+        finding.ends_with(
+            "system.json: `short`: the plural on {n} lacks the `few` and `many` branches cs needs"
+        ),
+        "the file, the entry and what it lacks: {finding}"
+    );
+    let intl = translations.formatter(czech);
+    let short = format_message!(intl, id: "short", default_message: "{n, plural, one {{n} day} other {{n} days}}", values: { n: 3_u64 });
+    assert_eq!(short, "3 dní", "kept, its `few` number in the `other` form");
+    let whole = format_message!(intl, id: "whole", default_message: "{n, plural, one {{n} day} other {{n} days}}", values: { n: 3_u64 });
+    assert_eq!(whole, "3 dny");
+    Ok(())
+}
+
+#[test]
+fn a_parents_entry_short_of_a_plural_branch_is_named_once_with_a_regional_pack_over_it() -> R {
+    let root = Root::new();
+    root.cldr("cs", &fixture_blob("cs"))
+        .write(
+            "cs",
+            "system.json",
+            &translator_file(&[(
+                "short",
+                "{n, plural, one {{n} day} other {{n} days}}",
+                Some("{n, plural, one {{n} den} other {{n} dní}}"),
+            )]),
+        )
+        // A made-up region CLDR has no locale for,
+        // standing in for any pack over `cs`.
+        .cldr("cs-SK", &fixture_blob("cs"))
+        .write("cs-SK", "system.json", &translator_file(&[]));
+    let (translations, report) = Translations::load(&[root.path()]).0.load_all();
+    assert!(
+        translations
+            .languages()
+            .contains(&Language::parse("cs-SK")?),
+        "the regional pack loads over its parent: {report}"
+    );
+    let [finding] = &report.incomplete[..] else {
+        panic!("one entry short of a branch, one finding: {report}");
+    };
+    assert!(
+        finding.contains("cs/system.json: `short`:") && finding.ends_with("cs needs"),
+        "named for the pack that holds it: {finding}"
+    );
+    Ok(())
 }
 
 #[test]
@@ -786,7 +855,7 @@ fn what_a_pack_brings_beside_its_translations_is_skipped_when_it_does_not_parse(
     assert!(skipped.contains("web.json: not a JSON object"), "{report}");
     assert_eq!(
         report.languages,
-        [Language::ZH],
+        [czech(), Language::ZH],
         "a bad file is skipped, the language stays"
     );
     assert_eq!(
@@ -818,7 +887,7 @@ fn web_and_widget_translations_are_kept_by_language() {
     )
     .write(
         "zh",
-        "widgets/clock.json",
+        &widget_file(),
         &translator_file(&[("tick", "Tick", Some("滴答"))]),
     );
     let (translations, report) = Translations::load(&[profile(), root.path()]);
@@ -827,10 +896,89 @@ fn web_and_widget_translations_are_kept_by_language() {
         .web(Language::ZH)
         .expect("BUG: the pack's web.json");
     assert_eq!(web.get("web").map(String::as_str), Some("设置"));
-    let clock = translations
-        .widget("clock", Language::ZH)
+    let widget = translations
+        .widget(WIDGET, Language::ZH)
         .expect("BUG: the pack's widget file");
-    assert_eq!(clock.get("tick").map(String::as_str), Some("滴答"));
+    assert_eq!(widget.get("tick").map(String::as_str), Some("滴答"));
+}
+
+#[test]
+fn a_widget_file_not_named_by_its_canonical_uid_is_skipped() {
+    let root = Root::new();
+    let translated = translator_file(&[("tick", "Tick", Some("滴答"))]);
+    root.write(
+        "zh",
+        "widgets/6BA7B810-9DAD-11D1-80B4-00C04FD430C8.json",
+        &translated,
+    )
+    .write("zh", "widgets/clock.json", &translated);
+    let (translations, report) = Translations::load(&[profile(), root.path()]);
+    let skipped = skipped(&report);
+    assert!(
+        skipped.contains(&format!("name it `{WIDGET}.json`")),
+        "{report}"
+    );
+    assert!(skipped.contains("clock.json: not a widget uid"), "{report}");
+    for key in [WIDGET, "6BA7B810-9DAD-11D1-80B4-00C04FD430C8", "clock"] {
+        assert!(
+            translations.widget(key, Language::ZH).is_none(),
+            "a skipped file must not be read, so nothing is filed under `{key}`"
+        );
+    }
+}
+
+#[test]
+fn a_widget_file_is_filed_under_the_uid_after_its_label() {
+    let root = Root::new();
+    root.write(
+        "zh",
+        &format!("widgets/clock.v2.{WIDGET}.json"),
+        &translator_file(&[("tick", "Tick", Some("滴答"))]),
+    )
+    .write(
+        "zh",
+        "widgets/clock.v2.6BA7B810-9DAD-11D1-80B4-00C04FD430C8.json",
+        &translator_file(&[]),
+    );
+    let (translations, report) = Translations::load(&[profile(), root.path()]);
+    let widget = translations
+        .widget(WIDGET, Language::ZH)
+        .expect("BUG: the labelled file is read");
+    assert_eq!(widget.get("tick").map(String::as_str), Some("滴答"));
+    assert!(
+        skipped(&report).contains(&format!("name it `clock.v2.{WIDGET}.json`")),
+        "a respelling keeps the label: {report}"
+    );
+}
+
+#[test]
+fn of_two_files_for_one_widget_neither_is_read() {
+    let root = Root::new();
+    let translated = translator_file(&[("tick", "Tick", Some("滴答"))]);
+    root.write("zh", &format!("widgets/clock.{WIDGET}.json"), &translated)
+        .write("zh", &format!("widgets/{WIDGET}.json"), &translated);
+    let (translations, report) = Translations::load(&[profile(), root.path()]);
+    assert!(translations.widget(WIDGET, Language::ZH).is_none());
+    let skipped = skipped(&report);
+    for file in [format!("clock.{WIDGET}.json"), format!("/{WIDGET}.json")] {
+        assert!(
+            skipped.contains(&format!("{file}: more than one file for its widget")),
+            "{file}: {report}"
+        );
+    }
+}
+
+#[test]
+fn a_widget_file_is_read_in_full_only_with_nothing_skipped_or_invalid() {
+    let read = |skipped: &[&str], invalid: &[&str]| packs::WidgetFileFindings::Read {
+        translations: Messages::new(),
+        skipped: skipped.iter().map(|&line| line.to_owned()).collect(),
+        invalid: invalid.iter().map(|&line| line.to_owned()).collect(),
+    };
+    assert!(read(&[], &[]).is_read_in_full());
+    assert!(!read(&["`bare` is not an entry object"], &[]).is_read_in_full());
+    assert!(!read(&[], &["`tick`: drops a placeholder"]).is_read_in_full());
+    assert!(!packs::WidgetFileFindings::Refused(vec![]).is_read_in_full());
 }
 
 #[test]
@@ -894,7 +1042,7 @@ fn pack_with_broken_contents(root: &Root) {
         .write_bytes("cs", "flag.bin", &flag_bin)
         .write("cs", "system.json", "not json")
         .write("cs", "web.json", "[")
-        .write("cs", "widgets/clock.json", "x")
+        .write("cs", &widget_file(), "x")
         .write("cs", units::FILE, "x")
         .cldr("cs", b"not a blob");
 }
@@ -921,7 +1069,7 @@ fn reading_the_facts_opens_no_translation_or_cldr_data() -> R {
     for file in [
         "system.json",
         "web.json",
-        "widgets/clock.json",
+        widget_file().as_str(),
         units::FILE,
         "cldr.postcard",
     ] {
@@ -988,6 +1136,18 @@ fn english_writes_units_from_the_base_data() {
     for language in [Language::EN, Language::EN_GB, Language::EN_US] {
         assert_eq!(five_minutes(&translations, language), "5m", "{language}");
     }
+}
+
+#[test]
+fn a_time_span_joins_its_counts_where_no_line_breaks() {
+    let english = Translations::load(&[]).0.formatter(Language::EN_GB);
+    assert_eq!(
+        [
+            english.time_span(&[(9, TimeUnit::Hour), (30, TimeUnit::Minute)]),
+            english.time_span(&[(9, TimeUnit::Hour)]),
+        ],
+        [format!("9h{NBSP}30m"), "9h".to_owned()]
+    );
 }
 
 #[test]
@@ -1110,7 +1270,7 @@ fn a_pack_stands_on_its_own_cldr_data() {
         ["zh-SG"],
         "the zh pack's data does not stand in for a regional pack's own: {report}"
     );
-    assert_eq!(translations.languages(), offered(&[Language::ZH]));
+    assert_eq!(translations.languages(), offered(&[czech(), Language::ZH]));
 }
 
 /// A `zh` pack translating `a`, `b` and a `web.json` entry,
@@ -1200,7 +1360,7 @@ fn a_refused_regional_pack_names_only_its_own_files_as_left_out() {
     let root = regional_over_parent();
     root.cldr("zh-SG", &base_blob()).write(
         "zh-SG",
-        "widgets/clock.json",
+        &widget_file(),
         &translator_file(&[("clock", "Clock", Some("钟"))]),
     );
     let (_, report) = Translations::load(&[profile(), root.path()]);
@@ -1213,7 +1373,7 @@ fn a_refused_regional_pack_names_only_its_own_files_as_left_out() {
     );
     let skipped = skipped(&report);
     assert!(
-        skipped.contains("widgets/clock.json in zh-SG"),
+        skipped.contains(&format!("{} in zh-SG", widget_file())),
         "its own file is named: {report}"
     );
     assert!(
@@ -1241,10 +1401,10 @@ fn a_parent_refused_on_its_facts_still_lends_its_text() -> R {
 #[test]
 fn a_parents_finding_is_reported_once_with_a_regional_pack_over_it() {
     let root = regional_over_parent();
-    root.write("zh", "widgets/clock.json", "x");
+    root.write("zh", &widget_file(), "x");
     let (_, report) = Translations::load(&[profile(), root.path()]);
     let skipped = skipped(&report);
-    assert_eq!(skipped.matches("clock.json").count(), 1, "{report}");
+    assert_eq!(skipped.matches(&widget_file()).count(), 1, "{report}");
 }
 
 #[test]
@@ -1268,10 +1428,10 @@ fn the_base_blob_answers_every_argument_kind_the_runtime_formats() {
     let spoken = format_message!(
         intl,
         id: "kinds",
-        default_message: "{count, plural, one {{count} probe} other {{count} probes}}, {rank, selectordinal, one {{rank}st} other {{rank}th}}, {state, select, on {on} other {off}}",
-        values: { count: 2_i64, rank: 1_i64, state: "on" },
+        default_message: "{count, plural, one {{count} probe} other {{count} probes}}, {rank, selectordinal, one {{rank}st} other {{rank}th}}, {state, select, on {on} other {off}}, {slots, plural, one {{slots} slot} other {{slots} slots}}",
+        values: { count: 2_i64, rank: 1_i64, state: "on", slots: 1_usize },
     );
-    assert_eq!(spoken, "2 probes, 1st, on");
+    assert_eq!(spoken, "2 probes, 1st, on, 1 slot");
 }
 
 #[test]
@@ -1303,16 +1463,6 @@ fn a_lazy_message_is_worded_by_id_and_falls_back_to_its_english() {
 }
 
 #[test]
-fn a_pattern_parses_as_the_runtime_parses_it() {
-    assert!(parse_pattern("Connect to {ssid}").is_ok());
-    assert!(parse_pattern("Connect to {ssid").is_err());
-    assert!(
-        parse_pattern("{count, plural, one {{count} probe}}").is_err(),
-        "the runtime requires an `other` branch"
-    );
-}
-
-#[test]
 fn a_later_roots_units_stand_over_earlier_ones_and_a_broken_one_stands_over_none() {
     let profiles = profile_zh(units::FILE);
     let profiles = units::Units::from_bytes(&profiles).expect("BUG: the profile's units");
@@ -1336,8 +1486,9 @@ fn a_later_roots_units_stand_over_earlier_ones_and_a_broken_one_stands_over_none
     );
     assert_eq!(
         five_minutes(&translations, Language::ZH),
-        "5 later",
-        "the later root's units stand over the profile's, the broken last root takes nothing"
+        format!("5{NBSP}later"),
+        "the later root's units stand over the profile's, the broken last root takes nothing, \
+         and the count keeps to its unit"
     );
 }
 

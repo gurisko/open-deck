@@ -60,6 +60,15 @@ impl<'a> Writer<'a> {
         self.u16(v);
     }
 
+    /// A u32 count or length; `too_many` names the overflow if `n` does not fit.
+    pub fn count_u32(&mut self, n: usize, too_many: &'static str) {
+        let v = u32::try_from(n).unwrap_or_else(|_| {
+            self.overflow.get_or_insert(too_many);
+            u32::MAX
+        });
+        self.u32(v);
+    }
+
     /// A u8 count or index; `too_many` names the overflow if `n` does not fit.
     pub fn count_u8(&mut self, n: usize, too_many: &'static str) {
         let v = u8::try_from(n).unwrap_or_else(|_| {
@@ -95,6 +104,10 @@ impl<'a> Writer<'a> {
     }
 
     pub fn i64(&mut self, v: i64) {
+        self.out.extend_from_slice(&v.to_le_bytes());
+    }
+
+    pub fn u64(&mut self, v: u64) {
         self.out.extend_from_slice(&v.to_le_bytes());
     }
 
@@ -207,6 +220,10 @@ impl<'a> Reader<'a> {
 
     pub fn i64(&mut self) -> Result<i64, ReadError> {
         Ok(i64::from_le_bytes(self.array()?))
+    }
+
+    pub fn u64(&mut self) -> Result<u64, ReadError> {
+        Ok(u64::from_le_bytes(self.array()?))
     }
 
     /// Any bit pattern, NaN and the infinities included.

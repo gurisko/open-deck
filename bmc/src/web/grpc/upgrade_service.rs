@@ -278,9 +278,10 @@ where
             .as_ref()
             .map(|info| info.manifest.uid)
             .or_else(|| self.system_upgrade.installed_widget_uid(&package.name));
-        let display_name = loaded
-            .as_ref()
-            .map_or_else(|| package.name.clone(), |info| info.manifest.name.clone());
+        let display_name = loaded.as_ref().map_or_else(
+            || package.name.clone(),
+            |info| info.manifest.name.to_string(),
+        );
         let icon = loaded
             .as_ref()
             .filter(|info| info.icon_path.is_some())
@@ -701,7 +702,7 @@ fn package_check_failed(intl: &Intl, probe: &PackageProbeError) -> String {
                 default_message: "{count, plural, one {Cannot check for upgrade: package source is incomplete; required system package {names} is missing.} other {Cannot check for upgrade: package source is incomplete; required system packages {names} are missing.}}",
                 description: "Error when checking for an upgrade; count is how many packages are missing; names is a comma-separated list of their quoted names",
                 values: {
-                    count: u64::try_from(names.len()).expect("BUG: a list's length fits in u64"),
+                    count: names.len(),
                     names: quoted.join(", "),
                 },
             )

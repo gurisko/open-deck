@@ -19,6 +19,8 @@
 // the grant above.
 
 use bmc_gallery::prelude::*;
+use bmc_intl::NumberStyle;
+use bmc_intl::figure::{CldrUnit, Figure, Part};
 
 scene_meta! { title: "Components / Controls / NumberInput" }
 
@@ -38,16 +40,24 @@ const VALUE_MAX: f32 = 100.0;
 fn examples(ctx: &mut SceneCtx, ui: &mut Ui) {
     let knob = ctx.slider("Value", 25.0, VALUE_MIN, VALUE_MAX, 1.0);
     let value = knob.get();
+    let intl = intl();
+    let written = |unit: CldrUnit| {
+        intl.figure(
+            &Figure::new(f64::from(value), Part::cldr(unit), 0),
+            NumberStyle::FollowLanguage,
+        )
+        .map(|figure| figure.to_string())
+    };
 
     let fired = ctx.node_stage_input(ui,Page, || {
         col(
             props!(padding: 16, gap: 24),
             [
-                number_input!(KEY, value as i32, label: "Temperature", suffix: "°C", min: 0, max: 100),
-                number_input!(KEY, value as i32, label: "Disabled", suffix: "min", min: 1, max: 60, disabled: true),
-                number_input!(KEY, value as i32, label: "Normal", suffix: "V", min: 0, max: 100),
-                number_input!(KEY, value as i32, label: "Warning", suffix: "W", min: 0, max: 100, warning: "Value is high"),
-                number_input!(KEY, value as i32, label: "Error", suffix: "%", min: 0, max: 100, error: "Exceeds maximum"),
+                number_input!(KEY, value as i32, label: Some("Temperature".into()), written: written(CldrUnit::TemperatureCelsius), min: 0, max: 100),
+                number_input!(KEY, value as i32, label: Some("Disabled".into()), written: written(CldrUnit::DurationMinute), min: 1, max: 60, disabled: true),
+                number_input!(KEY, value as i32, label: Some("Normal".into()), written: written(CldrUnit::SpeedKilometerPerHour), min: 0, max: 100),
+                number_input!(KEY, value as i32, label: Some("Warning".into()), written: written(CldrUnit::PowerWatt), min: 0, max: 100, warning: Some("Value is high".into())),
+                number_input!(KEY, value as i32, label: Some("Error".into()), written: written(CldrUnit::ConcentrPercent), min: 0, max: 100, error: Some("Exceeds maximum".into())),
             ],
         )
     });

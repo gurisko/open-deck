@@ -84,8 +84,8 @@ impl Kind {
 
     fn keyboard(self, text: &str) -> KeyboardState {
         match self {
-            Self::Text => KeyboardState::for_text(text, "Device name", "Type here..."),
-            Self::Password => KeyboardState::for_password(text, "Wi-Fi Password", "Type here..."),
+            Self::Text => KeyboardState::for_text(text, "Device name", "Type here…"),
+            Self::Password => KeyboardState::for_password(text, "Wi-Fi Password", "Type here…"),
             Self::Number => KeyboardState::for_number(text, "Port", "Digits only"),
             Self::Pin => KeyboardState::for_pin(text, "Alarm code", "Digits only"),
         }

@@ -21,6 +21,9 @@ target_dir_tool := dir + "/../scripts/cargo_target_dir.py"
 # Visual regression output (shared across all widget roots).
 output_dir := dir + "/captures"
 
+# Runs a capture on the software EGL CI renders its baselines with.
+headless_gl := dir + "/tools/headless_gl.py"
+
 # === Build / clean ===
 
 # Remove cargo build artifacts for the host workspace and every widget workspace.
@@ -170,12 +173,12 @@ capture WIDGET ARGS="":
     #!/usr/bin/env bash
     set -euo pipefail
     root=$({{ dir }}/tools/widget_root.py {{ WIDGET }})
-    cargo run --features capture --bin capture --manifest-path {{ dir }}/Cargo.toml -- run-all --widget {{ WIDGET }} \
+    {{ headless_gl }} cargo run --features capture --bin capture --manifest-path {{ dir }}/Cargo.toml -- run-all --widget {{ WIDGET }} \
         --workspace "$root" --output-dir {{ output_dir }} {{ ARGS }}
 
 # Capture every widget in every workspace.
 capture-all ARGS="":
-    cargo run --features capture --bin capture --manifest-path {{ dir }}/Cargo.toml -- run-all \
+    {{ headless_gl }} cargo run --features capture --bin capture --manifest-path {{ dir }}/Cargo.toml -- run-all \
         --workspace {{ dir }}/../widgets-wasm-examples \
         --workspace {{ dir }}/../widgets-wasm \
         --output-dir {{ output_dir }} {{ ARGS }}
@@ -221,12 +224,12 @@ verify WIDGET:
     #!/usr/bin/env bash
     set -euo pipefail
     root=$({{ dir }}/tools/widget_root.py {{ WIDGET }})
-    cargo run --features capture --bin capture --manifest-path {{ dir }}/Cargo.toml -- verify --widget {{ WIDGET }} \
+    {{ headless_gl }} cargo run --features capture --bin capture --manifest-path {{ dir }}/Cargo.toml -- verify --widget {{ WIDGET }} \
         --workspace "$root" --output-dir {{ output_dir }}
 
 # Verify every widget in parallel, across every workspace.
 verify-all:
-    cargo run --features capture --bin capture --manifest-path {{ dir }}/Cargo.toml -- verify --parallel \
+    {{ headless_gl }} cargo run --features capture --bin capture --manifest-path {{ dir }}/Cargo.toml -- verify --parallel \
         --workspace {{ dir }}/../widgets-wasm-examples \
         --workspace {{ dir }}/../widgets-wasm \
         --output-dir {{ output_dir }}

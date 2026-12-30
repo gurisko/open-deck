@@ -26,7 +26,7 @@
 let
   intl = name: text: writeShellApplication {
     inherit name text;
-    # The toolchain for `cargo metadata`, which names the crates that can declare host copy.
+    # The toolchain for `cargo metadata`, which names the crates that can declare host copy and each widget's.
     runtimeInputs = [ formatjs-cli git ii.rust.toolchain intl-tools ];
   };
 in

@@ -184,7 +184,7 @@ fn hint_text(view: &SystemView, intl: &Intl) -> Option<String> {
         ),
         (RestartHint::Unavailable, _) => format_message!(
             intl,
-            default_message: "Not available on this Deck",
+            default_message: "Not available on this device",
             description: "Settings › System, under Restart on a Deck whose system cannot restart it from here",
         ),
     };

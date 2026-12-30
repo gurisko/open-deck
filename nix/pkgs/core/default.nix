@@ -23,10 +23,23 @@
 # `profile` and `openwrtFeatures` are supplied by the caller so a debug build
 # can flip on the compositor's `profiling` feature (ii-stopwatch timing + the
 # mesh::profile observability channel) without forking this file.
-{ bmc, armv7Pkgs, deps, profile, wasmLauncher, wasmHost, systemWidgets ? [ ], openwrtFeatures ? [ ], bmcVersion ? null }:
-assert armv7Pkgs.lib.assertMsg
+#
+# `offeredLanguages` lists pack tags, such as `[ "cs" ]`; see docs/deployment.md.
+{ bmc, armv7Pkgs, deps, profile, wasmLauncher, wasmHost, systemWidgets ? [ ], openwrtFeatures ? [ ], bmcVersion ? null, offeredLanguages ? null }:
+let
+  inherit (armv7Pkgs) lib;
+  languagePacks = lib.attrNames
+    (lib.filterAttrs (_: type: type == "directory")
+      (builtins.readDir ../../../assets/intl/profile-languages));
+  languagesWithoutPack = lib.subtractLists languagePacks (lib.defaultTo [ ] offeredLanguages);
+in
+assert lib.assertMsg
   (bmcVersion == null || builtins.match "[[:space:]]*" bmcVersion == null)
   "core: bmcVersion must not be blank, an empty /etc/bmc_version reads as no version";
+assert lib.assertMsg (offeredLanguages != [ ])
+  "core: offeredLanguages must not be empty, an empty list on the device offers every language; use null for none";
+assert lib.assertMsg (languagesWithoutPack == [ ])
+  "core: offeredLanguages without a pack in assets/intl/profile-languages: ${builtins.toJSON languagesWithoutPack}";
 let
   inherit (bmc.lib) mkPackage mkPrioritizedEntries autopatchelfBinaries
     mkOpenWrtService mkOpenWrtDaemon;
@@ -75,9 +88,7 @@ let
         ${./tests/bmc-compositor-service.sh} \
         ${bmc-compositor.service} \
         ${testBusybox}/bin/busybox \
-        ${wasmLauncher} \
-        ${wasmHost} \
-        ${bmcSystemConfig}
+        '${wasmLauncher} ${wasmHost} ${bmcSystemConfig}${lib.optionalString (offeredLanguages != null) " ${offeredLanguagesFile}"}'
     ${testBusybox}/bin/touch $out
   '';
 
@@ -135,12 +146,17 @@ let
     ];
   });
 
+  offeredLanguagesFile = armv7Pkgs.writeTextDir "languages/offered"
+    "${lib.concatStringsSep ", " offeredLanguages}\n";
+
   bmc-compositor = mkOpenWrtDaemon {
     name = "bmc-compositor";
     start = 95;
     enabled = true;
     command = "${bmc-openwrt}/bin/bmc-openwrt";
-    dependsOn = [ wasmLauncher wasmHost bmcSystemConfig ];
+    # The display reads the list only as it starts, so a new one has to restart it.
+    dependsOn = [ wasmLauncher wasmHost bmcSystemConfig ]
+      ++ lib.optional (offeredLanguages != null) offeredLanguagesFile;
     args = [ "--log-to-file" ];
     env = {
       MESA_SHADER_CACHE_MAX_SIZE = "16M";
@@ -301,7 +317,15 @@ let
     out = [
       { src = ./scripts; dest = "bin"; }
       # `/run/current-profile/languages`, the first of `bmc_intl::packs::DEFAULT_ROOTS`.
-      { src = ../../../assets/intl/profile-languages; dest = "languages"; }
+      # A pack's Markdown is for its translators, and no device reads it.
+      {
+        src = builtins.path {
+          name = "profile-languages";
+          path = ../../../assets/intl/profile-languages;
+          filter = path: _type: !armv7Pkgs.lib.hasSuffix ".md" path;
+        };
+        dest = "languages";
+      }
     ];
     postBuild = ''
       chmod u+w $out/bin
@@ -329,7 +353,14 @@ let
     ];
   };
 
-  unstamped = corePackage;
+  unstamped =
+    if offeredLanguages == null
+    then corePackage
+    else
+      armv7Pkgs.symlinkJoin {
+        inherit (corePackage) name;
+        paths = [ corePackage offeredLanguagesFile ];
+      };
 
   # Joined on top rather than listed in copyFiles, so a different version
   # moves only this farm and every path core links to stays the same.
@@ -363,12 +394,11 @@ let
     for file in cldr.postcard units.postcard info.json flag.svg flag.bin LICENSE LICENSE-unicode cldr.markers web.json; do
       test -f "${package}/languages/zh/$file"
     done
-    for file in cldr.postcard units.postcard flag.bin; do
-      if ${testBusybox}/bin/grep -q 'git-lfs.github.com/spec' "${package}/languages/zh/$file"; then
-        echo "languages/zh/$file is an LFS pointer, not the blob" >&2
-        exit 1
-      fi
-    done
+    # -R: every file here is a store symlink, which GNU grep -r would skip.
+    if ${testBusybox}/bin/grep -Rl '^version https://git-lfs\.github\.com/spec/' ${package}/languages/ >&2; then
+      echo "the files above are LFS pointers, not the blobs" >&2
+      exit 1
+    fi
     # The pack checker runs on the operator's computer; core carries none.
     test ! -e ${package}/bin/bmc-languages
     first="$(${testBusybox}/bin/printf '%s\n' "$signal" "$boundary" | ${testBusybox}/bin/sort | ${testBusybox}/bin/head -n 1)"

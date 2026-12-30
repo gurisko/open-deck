@@ -37,7 +37,7 @@ use crate::renderer::{GlyphCacheCounters, TextLayoutCounters};
 use bmc_ui::colors::Color;
 use bmc_ui::{ArcAnchor, ArcTextFacing, WHITE};
 use bmc_ui::{
-    AutoFit, FontFamily, FontWeight, Span, TextAlign, TextOverflow, TextStyle, VerticalAlign,
+    AutoFit, FontFamily, FontWeight, TextAlign, TextOverflow, TextSpan, TextStyle, VerticalAlign,
 };
 use femtovg::renderer::OpenGl;
 use femtovg::{Canvas, Paint};
@@ -411,16 +411,7 @@ impl RenderText for FemtoVgRenderer {
             text_overflow: TextOverflow::Wrap,
             ..*style
         };
-        let spans = [Span {
-            text: text.to_string(),
-            weight: None,
-            color: None,
-            size: None,
-            italic: false,
-            underline: false,
-            strikethrough: false,
-            text_transform: None,
-        }];
+        let spans = [TextSpan::new(text)];
 
         let (lower, upper) = autofit_bounds(
             style.size,
@@ -477,7 +468,7 @@ impl RenderText for FemtoVgRenderer {
     fn measure_paragraph(
         &mut self,
         style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         max_width: Option<f32>,
     ) -> (f32, f32) {
         self.paragraph_cache
@@ -487,7 +478,7 @@ impl RenderText for FemtoVgRenderer {
     fn draw_paragraph(
         &mut self,
         style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         x: f32,
         y: f32,
         max_width: f32,
@@ -511,7 +502,7 @@ impl RenderText for FemtoVgRenderer {
     fn draw_paragraph_clipped(
         &mut self,
         style: &TextStyle,
-        spans: &[Span],
+        spans: &[TextSpan],
         x: f32,
         y: f32,
         max_width: f32,
@@ -564,13 +555,13 @@ impl FemtoVgRenderer {
     }
 
     /// Borrowed while nothing dims, so a lit paragraph clones no spans.
-    fn dim_spans<'s>(&self, spans: &'s [Span]) -> Cow<'s, [Span]> {
+    fn dim_spans<'s>(&self, spans: &'s [TextSpan]) -> Cow<'s, [TextSpan]> {
         if self.brightness >= 1.0 {
             return Cow::Borrowed(spans);
         }
         spans
             .iter()
-            .map(|span| Span {
+            .map(|span| TextSpan {
                 color: span.color.map(|c| self.dim(c)),
                 ..span.clone()
             })

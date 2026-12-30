@@ -228,7 +228,7 @@ describe('SceneList', () => {
     test('with every widget slot in use, says so and offers no new scene', async () => {
         setup({ scenes: twoScenes(), running: { count: 6, max: 6 } });
 
-        expect(await screen.findByText('All widget slots are in use')).toBeTruthy();
+        expect(await screen.findByText('Running widget limit reached')).toBeTruthy();
         expect(screen.queryByRole('link', { name: 'Add a scene' })).toBeNull();
         expect((screen.getByRole('button', { name: 'Add a scene' }) as HTMLButtonElement).disabled).toBe(true);
     });

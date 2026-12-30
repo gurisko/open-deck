@@ -300,7 +300,7 @@ fn write_package(root: &Path, name: &str, uid: uuid::Uuid, display_name: &str, i
         317,
         238,
     );
-    display_name.clone_into(&mut manifest.name);
+    manifest.name = display_name.into();
     manifest.icon = icon.map(PathBuf::from);
     crate::test_support::manifest::write_manifest(&dir, &manifest);
     crate::test_support::write_executable(

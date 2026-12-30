@@ -28,7 +28,7 @@ use crate::FrameTimings;
 use crate::interaction::InteractionState;
 use crate::renderer::prelude::*;
 use crate::tree::{EmitMode, LayerUse, Node, ProcessContext, layout_and_render};
-use bmc_ui::{Color, FontFamily, PropsData, TextAlign, TextOverflow, TextStyle};
+use bmc_ui::{Color, FontFamily, PropsData, Span, TextAlign, TextOverflow, TextStyle};
 use taffy::prelude::TaffyTree;
 
 const X: f32 = 10.0;
@@ -160,7 +160,7 @@ fn a_clipped_row_keeps_its_descenders() {
         line_height: 1.0,
         ..style(TextOverflow::Clip, TextAlign::Left)
     };
-    let spans = vec![span("gjpqy gjpqy", None)];
+    let spans = [span("gjpqy gjpqy", None)];
     let line_box_bottom = style.size as usize;
 
     let unscissored = render(|r| r.draw_paragraph(&style, &spans, 0.0, 0.0, W as f32));
@@ -178,7 +178,7 @@ fn a_clipped_row_keeps_its_descenders() {
         vec![Node::Paragraph {
             props: PropsData::default(),
             base_style: style,
-            spans,
+            spans: vec![Span::plain("gjpqy gjpqy")],
         }],
     );
     let tree = Node::Column(PropsData::default(), vec![row]);

@@ -50,10 +50,15 @@ fn sends_hello_with_one_wayland_fd_and_reads_ok_ack() {
                 widget_key,
                 wasm_path,
                 asset_root,
+                widget_uid,
             } => {
                 assert_eq!(widget_key, "550e8400-e29b-41d4-a716-446655440000");
                 assert_eq!(wasm_path, "/tmp/widget.wasm");
                 assert_eq!(asset_root.as_deref(), Some("/tmp/assets"));
+                assert_eq!(
+                    widget_uid.as_deref(),
+                    Some("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+                );
             }
         }
         assert!(fd.as_raw_fd() >= 0);
@@ -65,6 +70,11 @@ fn sends_hello_with_one_wayland_fd_and_reads_ok_ack() {
         Path::new("/tmp/widget.wasm"),
         Some(Path::new("/tmp/assets")),
         widget_key(),
+        Some(
+            "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+                .parse()
+                .expect("BUG: canonical widget uid must parse"),
+        ),
         wayland_client,
         Duration::from_secs(1),
     )
@@ -88,6 +98,7 @@ fn ack_err_is_a_load_error() {
         Path::new("/tmp/bad.wasm"),
         None,
         widget_key(),
+        None,
         wayland_client,
         Duration::from_secs(1),
     )
@@ -111,6 +122,7 @@ fn silent_host_times_out_without_busy_looping() {
         Path::new("/tmp/widget.wasm"),
         None,
         widget_key(),
+        None,
         wayland_client,
         Duration::from_millis(50),
     )
@@ -133,6 +145,7 @@ fn eof_before_ack_is_startup_error() {
         Path::new("/tmp/widget.wasm"),
         None,
         widget_key(),
+        None,
         wayland_client,
         Duration::from_secs(1),
     )

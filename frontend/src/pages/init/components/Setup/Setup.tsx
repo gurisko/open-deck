@@ -74,8 +74,9 @@ export function Setup(props: SetupProps) {
             <p
                 className={css.note}
                 children={formatMessage({
-                    defaultMessage:
-                        'Configure essential settings like time, network, and access to prepare your clock for use.',
+                    defaultMessage: 'Choose a few basic settings to get your device ready.',
+                    description:
+                        "Introduction under the title of the setup page where the device's basic settings are chosen",
                 })}
             />
 

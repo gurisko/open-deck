@@ -102,7 +102,7 @@ export function PictureListHeader(props: PictureListHeaderProps) {
                     description={formatMessage(
                         {
                             defaultMessage:
-                                '{total, plural, =1 {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}',
+                                '{total, plural, one {Uploading the picture…} other {Uploading pictures: {done} of {total} done}}',
                             description:
                                 'Status under the drop zone of a widget picture list while its pictures upload, as the rows uploading may be out of view; done is how many the device has stored, total how many are uploading or stored',
                         },

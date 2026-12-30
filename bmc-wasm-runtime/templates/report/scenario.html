@@ -1,0 +1,17 @@
+<section class="scenario {{ scenario.tallies.classes() }}" id="{{ scenario.id }}" data-widget="{{ widget.name }}" data-name="{{ scenario.name() }}">
+    <h3 class="row">
+        <span class="mark" aria-hidden="true"></span>
+        <b>{{ scenario.target }}</b>
+        {% if let Some(dataset) = &scenario.dataset %}<span>{{ dataset }}</span>{% endif %}
+        {% let tallies = &scenario.tallies %}
+        {% include "report/tallies.html" %}
+        {% if let Some(href) = &scenario.comparison %}<a class="comparison small" href="{{ href }}">baseline beside diff</a>{% endif %}
+    </h3>
+    {% if !scenario.frames.is_empty() %}
+    <div class="strip row">
+        {% for frame in &scenario.frames %}
+        {% include "report/frame.html" %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>

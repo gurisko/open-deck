@@ -67,7 +67,12 @@ fn words(node: &Node) -> Vec<String> {
             children.iter().flat_map(words).collect()
         }
         Node::Paragraph { spans, .. } => {
-            vec![spans.iter().map(|span| span.text.as_str()).collect()]
+            vec![
+                spans
+                    .iter()
+                    .map(|span| span.text().unwrap_or_default())
+                    .collect(),
+            ]
         }
         _ => Vec::new(),
     }

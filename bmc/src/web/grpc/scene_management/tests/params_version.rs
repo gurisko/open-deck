@@ -28,6 +28,7 @@ use tokio::sync::RwLock;
 use super::{add_fullscreen_scene, add_widget, fields_one, string_value, update_widget};
 use crate::config::ConfigHandle;
 use crate::scene;
+use crate::web::grpc::intl::default_formats;
 use crate::web::grpc::scene_management::SceneManagementService;
 use crate::widget::Coordinator;
 use bmc_grpc::web;
@@ -59,7 +60,7 @@ pub(super) async fn fixture_with(
     (
         temp,
         Fixture {
-            service: SceneManagementService::new(scenes.scenes, led_coordinator),
+            service: SceneManagementService::new(scenes.scenes, led_coordinator, default_formats()),
             coordinator: scenes.coordinator,
             config: scenes.config,
             widget_uid: scenes.widget_uid,

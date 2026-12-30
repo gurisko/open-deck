@@ -36,6 +36,7 @@ required-features = ["cli"]
 
 [dev-dependencies]
 assert_matches.workspace = true
+tempfile.workspace = true
 wasm-encoder.workspace = true
 
 [lints]

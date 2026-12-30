@@ -165,7 +165,8 @@ enum Ranged {
 /// The ranges written. Where CLDR's range pattern writes a month or weekday
 /// at another width than its single date, ICU4X 2.4 writes `M12` in its place
 /// and panics in debug builds: https://github.com/unicode-org/icu4x/issues/8533.
-/// These come out whole in en-GB, en-US and Chinese, and the others wait for the fix.
+/// These come out whole in en-GB, en-US, Czech and Chinese,
+/// and the others wait for the fix.
 /// A language these fail in gets its two dates whole.
 const RANGES: [(DateShape, NameWidth); 1] = [(DateShape::DayMonth, NameWidth::Abbreviated)];
 

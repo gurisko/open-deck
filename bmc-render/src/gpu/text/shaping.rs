@@ -22,7 +22,7 @@
 
 #![expect(clippy::cast_precision_loss)]
 
-use bmc_ui::{FontFamily, FontWeight, Span, TextAlign, TextOverflow, TextStyle};
+use bmc_ui::{FontFamily, FontWeight, TextAlign, TextOverflow, TextSpan, TextStyle};
 use cosmic_text::{
     Align, Attrs, Buffer, Color, Ellipsize, EllipsizeHeightLimit, Family, FontSystem, LayoutGlyph,
     Metrics, Scroll, Shaping, Style, Weight, Wrap,
@@ -52,7 +52,7 @@ pub(super) const NO_SPAN: usize = usize::MAX;
 pub(super) fn shape_paragraph(
     font_system: &mut FontSystem,
     base_style: &TextStyle,
-    spans: &[Span],
+    spans: &[TextSpan],
     max_width: Option<f32>,
 ) -> (Buffer, f32, f32) {
     let line_height = base_style.size as f32 * base_style.line_height;
@@ -88,7 +88,7 @@ pub(super) fn shape_paragraph(
             let attrs = build_attrs(&resolved)
                 .metadata(i)
                 .metrics(Metrics::new(size, size * base_style.line_height));
-            (span.text.as_str(), attrs)
+            (span.content.as_str(), attrs)
         })
         .collect();
 
@@ -396,10 +396,10 @@ pub(crate) fn baseline_to_alphabetic(
 /// `BidiInfo` path and does break. `\r\n` is worse: ASCII gets one break,
 /// non-ASCII gets a break plus a spurious empty line.
 ///
-/// Borrows unchanged when there is no CR, which is the common case. Span count
-/// and order are preserved, so span indices stay valid for styling.
-pub(super) fn normalize_carriage_returns(spans: &[Span]) -> std::borrow::Cow<'_, [Span]> {
-    if !spans.iter().any(|s| s.text.contains('\r')) {
+/// Borrows unchanged when there is no CR, which is the common case.
+/// Span count and order are preserved, so span indices stay valid for styling.
+pub(super) fn normalize_carriage_returns(spans: &[TextSpan]) -> std::borrow::Cow<'_, [TextSpan]> {
+    if !spans.iter().any(|s| s.content.contains('\r')) {
         return std::borrow::Cow::Borrowed(spans);
     }
 
@@ -409,7 +409,8 @@ pub(super) fn normalize_carriage_returns(spans: &[Span]) -> std::borrow::Cow<'_,
     let normalized = spans
         .iter()
         .map(|span| {
-            let mut chars = span.text.chars().peekable();
+            let source = &span.content;
+            let mut chars = source.chars().peekable();
             if pending_cr && chars.peek() == Some(&'\n') {
                 chars.next();
             }
@@ -421,11 +422,11 @@ pub(super) fn normalize_carriage_returns(spans: &[Span]) -> std::borrow::Cow<'_,
             // buffer lines         = ["a", "", "b"] // expected ["a", "b"]
             //
             // Hence, we ignore empty spans.
-            if !span.text.is_empty() {
-                pending_cr = span.text.ends_with('\r');
+            if !source.is_empty() {
+                pending_cr = source.ends_with('\r');
             }
 
-            let mut text = String::with_capacity(span.text.len());
+            let mut text = String::with_capacity(source.len());
             while let Some(c) = chars.next() {
                 match c {
                     '\r' => {
@@ -438,10 +439,7 @@ pub(super) fn normalize_carriage_returns(spans: &[Span]) -> std::borrow::Cow<'_,
                     _ => text.push(c),
                 }
             }
-            Span {
-                text,
-                ..span.clone()
-            }
+            span.with_content(text)
         })
         .collect();
     std::borrow::Cow::Owned(normalized)

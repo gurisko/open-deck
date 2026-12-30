@@ -212,7 +212,6 @@ export interface BoundToggleProps extends iField<boolean> {
 }
 export function BoundToggle(props: BoundToggleProps) {
     const { id, labelText, hideLabel, helperText, value, onChange, disabled, error } = props;
-    const { formatMessage } = useIntl();
     const hiddenLabelId = `${id}-label`;
     const errorId = `${id}-error`;
     const helperId = `${id}-helper`;
@@ -230,8 +229,6 @@ export function BoundToggle(props: BoundToggleProps) {
             toggled={!!value}
             onToggle={onChange}
             disabled={disabled}
-            labelA={formatMessage({ defaultMessage: 'Off' })}
-            labelB={formatMessage({ defaultMessage: 'On' })}
             labelText={hideLabel ? undefined : labelText}
             aria-labelledby={hideLabel ? hiddenLabelId : undefined}
             aria-invalid={error ? true : undefined}
@@ -545,7 +542,18 @@ function ScalarField(props: ScalarFieldProps) {
 
         case 'paramTimezone': {
             const tzItems: Array<OptionItem<string>> = [
-                ...(isOptional ? [{ value: '', label: formatMessage({ defaultMessage: 'System time zone' }) }] : []),
+                ...(isOptional
+                    ? [
+                          {
+                              value: '',
+                              label: formatMessage({
+                                  defaultMessage: 'System time zone',
+                                  description:
+                                      'Option of an optional timezone field in the widget settings dialog: follow the timezone set for the whole device',
+                              }),
+                          },
+                      ]
+                    : []),
                 ...timezones.map(tz => ({ value: tz.id, label: `${tz.offset} ${tz.label}` })),
             ];
             return (
@@ -603,9 +611,33 @@ function displayName(
     unit: string | undefined,
     formatMessage: IntlShape['formatMessage'],
 ): string {
-    if (unit && isOptional) return formatMessage({ defaultMessage: '{name} ({unit}, optional)' }, { name, unit });
-    if (unit) return formatMessage({ defaultMessage: '{name} ({unit})' }, { name, unit });
-    if (isOptional) return formatMessage({ defaultMessage: '{name} (optional)' }, { name });
+    if (unit && isOptional)
+        return formatMessage(
+            {
+                defaultMessage: '{name} ({unit}, optional)',
+                description:
+                    "Form field label in the widget settings and account dialogs for a number that may be left empty; name is the field's name, unit the unit of the number, such as km/h",
+            },
+            { name, unit },
+        );
+    if (unit)
+        return formatMessage(
+            {
+                defaultMessage: '{name} ({unit})',
+                description:
+                    "Form field label in the widget settings and account dialogs for a number; name is the field's name, unit the unit of the number, such as km/h",
+            },
+            { name, unit },
+        );
+    if (isOptional)
+        return formatMessage(
+            {
+                defaultMessage: '{name} (optional)',
+                description:
+                    "Form field label in the widget settings and account dialogs for a field that may be left empty; name is the field's name",
+            },
+            { name },
+        );
     return name;
 }
 
@@ -671,7 +703,11 @@ function ObjectRow(props: ObjectRowProps) {
                     const fieldError = ownValue(error?.fields, field.key);
                     const rowError = fieldError ? undefined : error?.error;
                     const fieldLabel = formatMessage(
-                        { defaultMessage: '{row}, {field}' },
+                        {
+                            defaultMessage: '{row}, {field}',
+                            description:
+                                "List field in the widget settings and account dialogs: screen-reader label of one field within an item; row is the item's name, such as Locations, item 2, and field is the field's label",
+                        },
                         { row: labelText, field: fieldName(field, formatMessage) },
                     );
                     const fieldValue = ownValue(value, field.key) ?? null;
@@ -751,7 +787,14 @@ function ArrayField(props: ArrayFieldProps) {
         onChange(next);
     };
     const rowLabelOf = (index: number) =>
-        formatMessage({ defaultMessage: '{name}, item {n}' }, { name: labelText, n: index + 1 });
+        formatMessage(
+            {
+                defaultMessage: '{name}, item {n}',
+                description:
+                    "List field in the widget settings and account dialogs: an item's name for screen readers and its buttons; name is the field's label, n the item's position counted from 1",
+            },
+            { name: labelText, n: index + 1 },
+        );
 
     const listRef = useRef<HTMLDivElement>(null);
     const focusAfterRender = useRef<(() => HTMLElement | null | undefined) | null>(null);
@@ -901,7 +944,14 @@ function ArrayField(props: ArrayFieldProps) {
                                 className={css.dragHandle}
                                 children={
                                     <IconDraggable
-                                        aria-label={formatMessage({ defaultMessage: 'Move {row}' }, { row: rowLabel })}
+                                        aria-label={formatMessage(
+                                            {
+                                                defaultMessage: 'Move {row}',
+                                                description:
+                                                    "List field in the widget settings and account dialogs: screen-reader name of the handle that drags an item to reorder it; row is the item's name, such as Locations, item 2",
+                                            },
+                                            { row: rowLabel },
+                                        )}
                                     />
                                 }
                             />
@@ -946,7 +996,14 @@ function ArrayField(props: ArrayFieldProps) {
                                     size="sm"
                                     icon={IconSubtract}
                                     tooltipPosition="left"
-                                    title={formatMessage({ defaultMessage: 'Remove {row}' }, { row: rowLabel })}
+                                    title={formatMessage(
+                                        {
+                                            defaultMessage: 'Remove {row}',
+                                            description:
+                                                "List field in the widget settings and account dialogs: tooltip of the button removing an item; row is the item's name, such as Locations, item 2",
+                                        },
+                                        { row: rowLabel },
+                                    )}
                                     disabled={!canRemove}
                                     onClick={() => remove(item)}
                                 />
@@ -964,8 +1021,19 @@ function ArrayField(props: ArrayFieldProps) {
                         icon={IconAdd}
                         disabled={!canAdd}
                         onClick={add}
-                        aria-label={formatMessage({ defaultMessage: 'Add to {list}' }, { list: labelText })}
-                        children={formatMessage({ defaultMessage: 'Add' })}
+                        aria-label={formatMessage(
+                            {
+                                defaultMessage: 'Add to {list}',
+                                description:
+                                    "List field in the widget settings and account dialogs: screen-reader name of the Add button; list is the field's label",
+                            },
+                            { list: labelText },
+                        )}
+                        children={formatMessage({
+                            defaultMessage: 'Add',
+                            description:
+                                'List field in the widget settings and account dialogs: button under the list that adds an item',
+                        })}
                     />
                 </div>
             )}

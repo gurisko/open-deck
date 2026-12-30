@@ -41,7 +41,7 @@ impl Widget for RandomFact {
     }
 
     fn render(&mut self, _delta_ms: u32) {
-        let fact = self.fact.as_deref().unwrap_or("Loading...");
+        let fact = self.fact.as_deref().unwrap_or("Loading…");
         // …
     }
 
@@ -259,7 +259,7 @@ impl Widget for FactCard {
     }
 
     fn render(&mut self, _delta_ms: u32) {
-        let fact = self.fact.as_deref().unwrap_or("Loading...");
+        let fact = self.fact.as_deref().unwrap_or("Loading…");
         // …
     }
 }

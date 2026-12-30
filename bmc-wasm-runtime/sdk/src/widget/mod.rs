@@ -119,6 +119,13 @@ pub trait Root: Widget {
     }
 }
 
+/// The widget whose `impl Widget` carries `#[widget(intl)]`,
+/// handing out the crate's `intl()` as [`Building::intl`].
+#[doc(hidden)]
+pub trait KeepsIntl {
+    fn __intl() -> crate::Intl;
+}
+
 /// What a callback runs on: the SDK delivers it as a method of this receiver's value.
 ///
 /// Every SDK call that takes a method callback takes its receiver first, by reference:
@@ -336,6 +343,16 @@ impl<T> Building<T> {
     #[must_use]
     pub fn handle(&self) -> PartHandle<T> {
         PartHandle(self.0.clone())
+    }
+}
+
+impl<W: KeepsIntl> Building<W> {
+    /// What the widget words its copy through:
+    /// the one handle its crate's [`intl_handle!`](crate::intl_handle!) keeps,
+    /// which the gallery scenes drawing its views word through too.
+    #[must_use]
+    pub fn intl(&self) -> crate::Intl {
+        W::__intl()
     }
 }
 

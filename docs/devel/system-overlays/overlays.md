@@ -67,7 +67,7 @@ actually coming; the same failure during WiFi reconfiguration leaves the running
 - **Operational boot**: connecting (SSID, "waiting for IP") → connect-info (IP + QR, 10 s) on an address, or failure (5
   s) after 20 s without one → unmap. A touch dismisses this flow immediately; a post-upgrade boot skips it or opens on
   the upgrade-success screen (see "Opening after an upgrade" below — that applies to this flow only, never the setup
-  screens). A board waiting on its cable says "Connecting to network..." and "No network connection" with "Check the
+  screens). A board waiting on its cable says "Connecting to network…" and "No network connection" with "Check the
   Ethernet cable" instead, and never mentions WiFi.
 - **First boot** (`factory_default`): setup-start (the network list below where it is offered, else AP SSID + QR of the
   wizard URL, a placeholder until `access_point` arrives) → `connecting_to_wifi` → connected (5 s) → setup connect-info
@@ -106,13 +106,13 @@ actually coming; the same failure during WiFi reconfiguration leaves the running
 - **First boot over a cable** (`factory_default` with the cable in, or plugged in during the AP screen): on a board
   without the network list, setup-start shows the wizard address and its QR alone, since there is no AP to join, and a
   board with both uplinks offers the cable beside the SSID while the AP is up. Where the list is offered, it stays up
-  over the cable (see above). Skipping WiFi in the wizard raises the switchover screen ("Your device is being set
-  up...") until the lifecycle advances, which lands on the setup connect-info at once where the cable's address is
-  already known. A cable pulled during the AP-pending screen brings the SSID back once hotplug has the AP up; pulled
-  while the setup connect-info is up, it returns the screen to the connect progress after `ADDRESS_LOSS_GRACE` (10 s),
-  and the address comes back the way it first arrived. A cable pulled once the lifecycle has advanced to SetupPending
-  brings no AP back, since the platform's hotplug only acts while the board is factory-default, so the connect progress
-  is the end state until the cable returns. A board without WiFi asks for the cable in place of the AP.
+  over the cable (see above). Skipping WiFi in the wizard raises the switchover screen ("Your device is being set up…")
+  until the lifecycle advances, which lands on the setup connect-info at once where the cable's address is already
+  known. A cable pulled during the AP-pending screen brings the SSID back once hotplug has the AP up; pulled while the
+  setup connect-info is up, it returns the screen to the connect progress after `ADDRESS_LOSS_GRACE` (10 s), and the
+  address comes back the way it first arrived. A cable pulled once the lifecycle has advanced to SetupPending brings no
+  AP back, since the platform's hotplug only acts while the board is factory-default, so the connect progress is the end
+  state until the cable returns. A board without WiFi asks for the cable in place of the AP.
 - **SetupPending boot** (configured but unfinished): connecting, self-advancing to the setup connect-info when the
   station address appears; bmc's watchdog factory-resets if none comes, but only when every poll could actually read the
   uplink — a failed read is not evidence, and the reset destroys the configuration. Where the board has an ethernet port
@@ -132,7 +132,7 @@ actually coming; the same failure during WiFi reconfiguration leaves the running
   lifecycle names the flow, except on `operational`, which bmc reaches while a flow's last screens are still up: there
   the screen decides, the wizard's completed screen and its address-less connect progress reading "Initial Setup" and
   the rest "Reconfigure Wi-Fi". A mid-setup reconfiguration hands the eyebrow back to "Initial Setup" as the lifecycle
-  drops to `setup_pending`. Skipping WiFi raises the switchover as "Switching to the Ethernet cable...". On a set-up
+  drops to `setup_pending`. Skipping WiFi raises the switchover as "Switching to the Ethernet cable…". On a set-up
   device that skip lands the lifecycle on `operational`, so the switchover gives way to the operational connect-info.
 - **Wi-Fi change from the web UI** (operational): bmc reports the join on the setup feed, so the screens run
   `connecting_to_wifi` → connected (5 s) → the operational connect-info at the new address, as after a reconfiguration,

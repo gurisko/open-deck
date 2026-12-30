@@ -75,10 +75,7 @@ pub fn show(pack: &Path, repo: &Path) -> Result<ExitCode, String> {
     let profile = pack
         .to_str()
         .and_then(|key| Language::parse(key).ok())
-        .map(|language| {
-            repo.join(crate::surface::PROFILE_PACKS)
-                .join(language.tag())
-        })
+        .map(|language| bmc_intl::packs::profile_root(repo).join(language.tag()))
         .filter(|dir| dir.is_dir());
     let pack = profile.unwrap_or_else(|| pack.to_path_buf());
     let path = if pack.is_file() {

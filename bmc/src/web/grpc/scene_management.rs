@@ -29,7 +29,7 @@ use std::time::Duration;
 use bmc_field_schema::{UnreadableValue, Violation};
 use bmc_grpc::web;
 use bmc_grpc::web::SceneManagementService as GrpcSceneManagementService;
-use bmc_intl::{Intl, format_message};
+use bmc_intl::{Intl, Language, Translations, format_message};
 use bmc_widget_manifest::{
     ArrayParam, BooleanParam, DoubleParam, EnumControl, FileFormat, FileParam, IntegerParam,
     ListItems, ObjectParam, ParamDefinition, ParamKind, RowUniqueness, ScalarField, ScalarKind,
@@ -55,7 +55,7 @@ use crate::scene_controller::{
     CredentialRefusal, CredentialViolation, PlatformDescriptor, PreviewHold, SceneController,
     SceneError, WidgetEdit, WidgetSettings, WidgetValues,
 };
-use crate::web::grpc::intl::intl;
+use crate::web::grpc::intl::{FormatsSource, Wording, intl, wording};
 use crate::web::grpc::shared::{
     FieldViolations, bad_request, internal_error, missing_value, unchecked_field, violation_message,
 };
@@ -186,10 +186,7 @@ fn scene_status(intl: &Intl, error: SceneError) -> ConnectError {
             intl,
             default_message: "Too many widgets are running. The limit is {max}.",
             description: "Error when enabling more widgets than the device runs at once; max is a whole number",
-            values: {
-                max: u64::try_from(MAX_RUNNING_WIDGETS)
-                    .expect("BUG: running widget limit fits in u64"),
-            },
+            values: { max: MAX_RUNNING_WIDGETS },
         )),
         SceneError::SaveFailed => save_failed(intl),
         SceneError::PositionPastEnd { index, len } => {
@@ -223,20 +220,28 @@ fn scene_status(intl: &Intl, error: SceneError) -> ConnectError {
             default_message: "Another widget is already in that slot.",
             description: "Error when placing a widget in a combined scene over another one",
         )),
-        SceneError::ParamsRefused(violations) => {
-            bad_request_status(intl, params_violations(intl, &violations))
-        }
         SceneError::CredentialsRefused(violations) => {
             bad_request_status(intl, credential_violations(intl, &violations))
         }
         SceneError::PicturesGone(paths) => bad_request_status(intl, pictures_gone(intl, &paths)),
-        // Only a layout saved whole, which the web app does not send, is refused so.
-        error @ (SceneError::Conflict
+        // Only a layout saved whole, which the web app does not send, is refused so;
+        // only a widget edit checks settings, and it words them by `widget_edit_status`.
+        error @ (SceneError::ParamsRefused(_)
+        | SceneError::Conflict
         | SceneError::WidgetTwice(_)
         | SceneError::WidgetTypeChanged(_)
         | SceneError::DefaultsRefused(_)
         | SceneError::PictureMissing(_)) => internal_error(intl, &error.to_string()),
     }
+}
+
+/// [`scene_status`] for an edit that checks a widget's settings,
+/// whose refusals write a size in the device's number format.
+fn widget_edit_status(intl: &Wording, error: SceneError) -> ConnectError {
+    if let SceneError::ParamsRefused(violations) = &error {
+        return bad_request_status(intl, params_violations(intl, violations));
+    }
+    scene_status(intl, error)
 }
 
 /// Wrap FieldViolations into InvalidArgument + BadRequest details. Callers
@@ -465,13 +470,19 @@ fn save_failed(intl: &Intl) -> ConnectError {
 pub(crate) struct SceneManagementService {
     scenes: Arc<SceneController>,
     led_coordinator: LedCoordinatorHandle,
+    formats: FormatsSource,
 }
 
 impl SceneManagementService {
-    pub(crate) fn new(scenes: Arc<SceneController>, led_coordinator: LedCoordinatorHandle) -> Self {
+    pub(crate) fn new(
+        scenes: Arc<SceneController>,
+        led_coordinator: LedCoordinatorHandle,
+        formats: FormatsSource,
+    ) -> Self {
         Self {
             scenes,
             led_coordinator,
+            formats,
         }
     }
 }
@@ -548,8 +559,8 @@ pub(crate) fn param_definition_to_proto(
     };
     web::ManifestParamDefinition {
         key: key.to_owned(),
-        name: def.name.clone(),
-        description: def.description.clone(),
+        name: def.name.to_string(),
+        description: def.description.clone().map(String::from),
         is_optional: def.is_optional,
         kind: Some(kind),
     }
@@ -571,8 +582,8 @@ pub(crate) fn scalar_field_to_proto(
     };
     web::ManifestParamDefinition {
         key: key.to_owned(),
-        name: field.name.clone(),
-        description: field.description.clone(),
+        name: field.name.to_string(),
+        description: field.description.clone().map(String::from),
         is_optional: field.is_optional,
         kind: Some(kind),
     }
@@ -639,8 +650,8 @@ fn object_param_to_proto(ObjectParam { fields }: &ObjectParam) -> web::ParamObje
             .iter()
             .map(|(key, field)| web::ObjectFieldDefinition {
                 key: key.as_str().to_owned(),
-                name: field.name.clone(),
-                description: field.description.clone(),
+                name: field.name.to_string(),
+                description: field.description.clone().map(String::from),
                 is_optional: field.is_optional,
                 kind: Some(match &field.kind {
                     ScalarKind::String(p) => FK::ParamString(string_param_to_proto(p)),
@@ -677,12 +688,12 @@ fn string_param_to_proto(
             .iter()
             .map(|o| web::StringOption {
                 value: o.value.clone(),
-                label: o.label.clone(),
+                label: o.label.to_string(),
             })
             .collect(),
         enum_control: Some(enum_control_to_proto(*enum_control).into()),
         default_value: default_value.clone(),
-        placeholder: placeholder.clone(),
+        placeholder: placeholder.clone().map(String::from),
     }
 }
 
@@ -702,17 +713,17 @@ fn double_param_to_proto(
         min: *min,
         max: *max,
         step: *step,
-        unit: unit.clone(),
+        unit: unit.clone().map(String::from),
         enum_values: enum_values
             .iter()
             .map(|o| web::DoubleOption {
                 value: o.value,
-                label: o.label.clone(),
+                label: o.label.to_string(),
             })
             .collect(),
         enum_control: Some(enum_control_to_proto(*enum_control).into()),
         default_value: *default_value,
-        placeholder: placeholder.clone(),
+        placeholder: placeholder.clone().map(String::from),
     }
 }
 
@@ -732,17 +743,17 @@ fn integer_param_to_proto(
         min: *min,
         max: *max,
         step: *step,
-        unit: unit.clone(),
+        unit: unit.clone().map(String::from),
         enum_values: enum_values
             .iter()
             .map(|o| web::IntegerOption {
                 value: o.value,
-                label: o.label.clone(),
+                label: o.label.to_string(),
             })
             .collect(),
         enum_control: Some(enum_control_to_proto(*enum_control).into()),
         default_value: *default_value,
-        placeholder: placeholder.clone(),
+        placeholder: placeholder.clone().map(String::from),
     }
 }
 
@@ -769,7 +780,7 @@ fn timezone_param_to_proto(
 ) -> web::ParamTimezone {
     web::ParamTimezone {
         default_value: default_value.clone(),
-        placeholder: placeholder.clone(),
+        placeholder: placeholder.clone().map(String::from),
     }
 }
 
@@ -808,17 +819,31 @@ pub(crate) fn category_to_proto(c: bmc_widget_manifest::WidgetCategory) -> web::
     }
 }
 
+/// Runs `word` on a blocking thread:
+/// wording a manifest reads its package's translations from the disk.
+async fn worded_off_the_runtime<R: Send + 'static>(
+    intl: &Intl,
+    word: impl FnOnce(&Translations, Language) -> R + Send + 'static,
+) -> Result<R, ConnectError> {
+    let language = intl.language();
+    tokio::task::spawn_blocking(move || word(&Translations::shared(), language))
+        .await
+        .map_err(|error| internal_error(intl, &format!("failed to word a manifest: {error}")))
+}
+
 fn widget_info_to_proto(
     info: &crate::widget::WidgetInfo,
+    translations: &Translations,
+    language: Language,
     platform: &PlatformDescriptor,
 ) -> web::WidgetManifest {
-    let manifest = &info.manifest;
+    let manifest = info.manifest_in(translations, language);
     web::WidgetManifest {
         uid: manifest.uid.to_string(),
-        name: manifest.name.clone(),
-        subname: manifest.subname.clone(),
-        description: manifest.description.clone(),
-        config_help: manifest.config_help.clone(),
+        name: manifest.name.to_string(),
+        subname: manifest.subname.clone().map(String::from),
+        description: manifest.description.to_string(),
+        config_help: manifest.config_help.clone().map(String::from),
         version: manifest.version.to_string(),
         supported_sizes: platform
             .supported_sizes(&manifest.supported_viewports)
@@ -836,8 +861,8 @@ fn widget_info_to_proto(
             .map(|(key, slot)| web::CredentialSlotDefinition {
                 key: key.as_str().to_owned(),
                 type_id: slot.type_id.clone(),
-                label: slot.label.clone(),
-                description: slot.description.clone(),
+                label: slot.label.to_string(),
+                description: slot.description.clone().map(String::from),
                 required: slot.required,
             })
             .collect(),
@@ -851,7 +876,7 @@ fn widget_info_to_proto(
 }
 
 /// Words each param `violations` names, at the path the web app marks.
-fn params_violations(intl: &Intl, violations: &[Violation]) -> FieldViolations {
+fn params_violations(intl: &Wording, violations: &[Violation]) -> FieldViolations {
     let mut fields = FieldViolations::new();
     for violation in violations {
         fields.push(
@@ -1037,7 +1062,7 @@ fn parse_scene_cycling_transition(
             Err(ConnectError::invalid_argument(format_message!(
                 intl,
                 default_message: "Choose a transition effect",
-                description: "Error when saving widget cycling with no transition between widgets",
+                description: "Error when saving scene cycling with no transition between scenes",
             )))
         }
         EnumValue::Unknown(value) => {
@@ -1045,7 +1070,7 @@ fn parse_scene_cycling_transition(
             Err(ConnectError::invalid_argument(format_message!(
                 intl,
                 default_message: "This device does not support that transition effect.",
-                description: "Error when saving widget cycling with a transition this firmware does not know",
+                description: "Error when saving scene cycling with a transition this firmware does not know",
             )))
         }
     }
@@ -1054,16 +1079,18 @@ fn parse_scene_cycling_transition(
 impl GrpcSceneManagementService for SceneManagementService {
     async fn get_available_widgets(
         &self,
-        _ctx: RequestContext,
+        ctx: RequestContext,
         _request: ServiceRequest<'_, Empty>,
     ) -> ServiceResult<web::GetAvailableWidgetsResponse> {
         let platform = self.scenes.platform();
-        let widgets = self
-            .scenes
-            .widget_infos()
-            .iter()
-            .map(|info| widget_info_to_proto(info, &platform))
-            .collect();
+        let available = self.scenes.widget_infos();
+        let widgets = worded_off_the_runtime(&intl(&ctx), move |translations, language| {
+            available
+                .iter()
+                .map(|info| widget_info_to_proto(info, translations, language, &platform))
+                .collect()
+        })
+        .await?;
 
         Response::ok(web::GetAvailableWidgetsResponse { widgets })
     }
@@ -1080,7 +1107,13 @@ impl GrpcSceneManagementService for SceneManagementService {
             .scenes
             .installed(uid)
             .map_err(|_| widget_not_found(&intl, uid))?;
-        Response::ok(widget_info_to_proto(&info, &self.scenes.platform()))
+
+        let platform = self.scenes.platform();
+        let manifest = worded_off_the_runtime(&intl, move |translations, language| {
+            widget_info_to_proto(&info, translations, language, &platform)
+        })
+        .await?;
+        Response::ok(manifest)
     }
 
     // ── Scene read RPCs (from config) ──────────────────────────────────
@@ -1149,7 +1182,7 @@ impl GrpcSceneManagementService for SceneManagementService {
         ctx: RequestContext,
         request: ServiceRequest<'_, web::AddFullscreenSceneRequest>,
     ) -> ServiceResult<StringValue> {
-        let intl = intl(&ctx);
+        let intl = wording(&ctx, &self.formats).await;
         let ParsedAddFullscreenShape { config, widget_uid } =
             parse_add_fullscreen_shape(&intl, request.to_owned_message())?;
         let settings = widget_settings(
@@ -1160,7 +1193,7 @@ impl GrpcSceneManagementService for SceneManagementService {
             .scenes
             .add_fullscreen_scene(widget_uid, settings)
             .await
-            .map_err(|error| scene_status(&intl, error))?;
+            .map_err(|error| widget_edit_status(&intl, error))?;
         Response::ok(StringValue {
             value: scene_id.to_string(),
             ..Default::default()
@@ -1348,8 +1381,8 @@ impl GrpcSceneManagementService for SceneManagementService {
         let cycling = request.scene_cycling.as_option().ok_or_else(|| {
             ConnectError::invalid_argument(format_message!(
                 intl,
-                default_message: "The widget cycling settings are missing!",
-                description: "Error when saving widget cycling with no settings in the request",
+                default_message: "The scene cycling settings are missing!",
+                description: "Error when saving scene cycling with no settings in the request",
             ))
         })?;
 
@@ -1372,7 +1405,7 @@ impl GrpcSceneManagementService for SceneManagementService {
         ctx: RequestContext,
         request: ServiceRequest<'_, web::AddWidgetRequest>,
     ) -> ServiceResult<StringValue> {
-        let intl = intl(&ctx);
+        let intl = wording(&ctx, &self.formats).await;
         let ParsedAddWidgetShape {
             scene_id,
             position,
@@ -1392,7 +1425,7 @@ impl GrpcSceneManagementService for SceneManagementService {
             .scenes
             .add_widget(scene::SceneId::from(scene_id), widget_uid, edit)
             .await
-            .map_err(|error| scene_status(&intl, error))?;
+            .map_err(|error| widget_edit_status(&intl, error))?;
         Response::ok(StringValue {
             value: widget_id.to_string(),
             ..Default::default()
@@ -1404,7 +1437,7 @@ impl GrpcSceneManagementService for SceneManagementService {
         ctx: RequestContext,
         request: ServiceRequest<'_, web::UpdateWidgetRequest>,
     ) -> ServiceResult<Empty> {
-        let intl = intl(&ctx);
+        let intl = wording(&ctx, &self.formats).await;
         let parsed = parse_update_widget_shape(&intl, request.to_owned_message())?;
         let edit = WidgetEdit {
             position: parsed.position,
@@ -1429,7 +1462,7 @@ impl GrpcSceneManagementService for SceneManagementService {
         match updated {
             Ok(None) => Response::ok(Empty::default()),
             Ok(Some(live_error)) => Err(live_params_status(&intl, &live_error)),
-            Err(error) => Err(scene_status(&intl, error)),
+            Err(error) => Err(widget_edit_status(&intl, error)),
         }
     }
 }
@@ -1439,8 +1472,9 @@ mod tests {
     use super::*;
 
     use crate::compositor::testing::{ASYNC_TEST_TIMEOUT, RecordingCompositor};
+    use crate::web::grpc::intl::default_formats;
     use crate::web::grpc::tests::{
-        assert_worded, no_session, reasons, status_text, the_reason, wire_request,
+        assert_worded, english_wording, no_session, reasons, status_text, the_reason, wire_request,
     };
     use std::collections::HashMap;
 
@@ -1478,18 +1512,25 @@ mod tests {
             ValidateMode::Update => MissingValues::Reject,
         };
         widget_params(manifest, &super::wire_values(params), missing)
-            .map_err(|violations| super::params_violations(&english(), &violations))
+            .map_err(|violations| super::params_violations(&english_wording(), &violations))
     }
 
     fn english() -> Arc<Intl> {
         bmc_intl::shared_formatter(bmc_intl::Language::EN)
     }
 
+    fn widget_info_to_proto(
+        info: &crate::widget::WidgetInfo,
+        platform: &PlatformDescriptor,
+    ) -> web::WidgetManifest {
+        super::widget_info_to_proto(info, &Translations::shared(), Language::EN, platform)
+    }
+
     fn param_value_from_wire(
         value: &web::FieldValue,
     ) -> Result<bmc_widget_manifest::ParamValue, String> {
         decode_wire_value(value).map_err(|unreadable| {
-            violation_message(&english(), &ViolationKind::Unreadable(unreadable))
+            violation_message(&english_wording(), &ViolationKind::Unreadable(unreadable))
         })
     }
 
@@ -1550,7 +1591,7 @@ mod tests {
             capabilities,
             upload_store,
         );
-        SceneManagementService::new(Arc::new(scenes), led_coordinator)
+        SceneManagementService::new(Arc::new(scenes), led_coordinator, default_formats())
     }
 
     fn wrapped_string(value: &str) -> StringValue {
@@ -2054,13 +2095,18 @@ mod tests {
 
     #[test]
     fn validate_widget_params_string_over_the_length_cap_rejects() {
+        assert_eq!(
+            bmc_widget_manifest::MAX_PARAM_STRING_LENGTH,
+            1024,
+            "the expected reason below spells out the cap"
+        );
         let manifest = single_param_manifest("label", ParamKind::String(string_kind()), false);
         let params = fields_one("label", over_cap_string());
         assert_eq!(
             first_violation_desc(&manifest, &params),
             format!(
-                "Must be at most {} bytes",
-                bmc_widget_manifest::MAX_PARAM_STRING_LENGTH
+                "Must be at most 1{nbsp}024{nbsp}B",
+                nbsp = bmc_shared_utils::typography::NBSP
             )
         );
     }
@@ -3849,9 +3895,9 @@ mod tests {
         let manifest = bmc_widget_manifest::Manifest {
             uid: widget_type_id,
             version: semver::Version::new(1, 0, 0),
-            name: "test-widget".to_owned(),
+            name: "test-widget".into(),
             subname: None,
-            description: "Test widget".to_owned(),
+            description: "Test widget".into(),
             config_help: None,
             author: None,
             binary: std::path::PathBuf::from("bin/widget"),
@@ -3881,10 +3927,9 @@ mod tests {
         ]));
 
         let tmp = tempfile::tempdir().expect("BUG: tempdir creation must succeed in tests");
-        let config_path = tmp.path().join("bmc-config.json");
         let config_handle = Arc::new(RwLock::new(
             ConfigHandle::init(
-                config_path,
+                tmp.path().join("bmc-config.json"),
                 crate::config::ConfigDefaults::for_tests(bmc_platform::Product::Bmc100),
             )
             .await
@@ -4383,6 +4428,61 @@ mod tests {
             &crate::scene_controller::bmc100_platform_descriptor(),
         );
         assert_eq!(proto.icon_url, None);
+    }
+
+    #[tokio::test]
+    async fn a_panic_while_wording_a_manifest_is_an_internal_error() {
+        let error = worded_off_the_runtime(&english(), |_, _| panic!("this one is meant"))
+            .await
+            .expect_err("the panic must not count as wording");
+        assert_eq!(error.code, ErrorCode::Internal);
+    }
+
+    #[test]
+    fn a_manifest_is_sent_in_the_language_asked_for() {
+        use std::str::FromStr as _;
+
+        let uid = uuid::Uuid::new_v4();
+        let manifest = bmc_widget_manifest::Manifest::from_str(&format!(
+            r#"{{
+                "uid": "{uid}",
+                "version": "1.0.0",
+                "name": "Probe",
+                "description": "Untranslated",
+                "binary": "bin/test",
+                "supported_viewports": [{{"type":"rectangular","min_width":317,"max_width":317,"min_height":238,"max_height":238}}]
+            }}"#
+        ))
+        .expect("BUG: valid manifest");
+        let name = manifest.texts().swap_remove(0).id();
+        let file = format!(r#"{{"{name}": {{"source": "Probe", "translation": "translated"}}}}"#);
+        let package =
+            bmc_intl::TranslatorFile::new("zh", [1; 32], move || Ok(file.clone().into_bytes()));
+        let info = crate::widget::WidgetInfo {
+            catalog: bmc_intl::WidgetCatalog::shared(Some(&uid.to_string()), vec![package]),
+            ..crate::widget::WidgetInfo::for_test(
+                manifest,
+                std::path::PathBuf::from("/w"),
+                std::path::PathBuf::from("/w/bin/test"),
+                None,
+            )
+        };
+        let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let (translations, report) = Translations::load(&[bmc_intl::packs::profile_root(&repo)]);
+        assert!(report.is_clean(), "{report}");
+        let sent = |language| {
+            super::widget_info_to_proto(
+                &info,
+                &translations,
+                language,
+                &crate::scene_controller::bmc100_platform_descriptor(),
+            )
+        };
+
+        let chinese = sent(Language::ZH);
+        assert_eq!(chinese.name, "translated");
+        assert_eq!(chinese.description, "Untranslated");
+        assert_eq!(sent(Language::EN).name, "Probe");
     }
 
     #[test]

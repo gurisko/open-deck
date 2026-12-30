@@ -30,6 +30,14 @@ pub fn set_current(snapshot: Snapshot) {
     NATIVE_SNAPSHOT.with(|it| *it.borrow_mut() = snapshot);
 }
 
+/// The language [`current`](super::current) carries, or a fresh device's.
+pub(crate) fn device_language() -> bmc_intl::Language {
+    super::current()
+        .language()
+        .and_then(|tag| bmc_intl::Language::parse(tag).ok())
+        .unwrap_or_default()
+}
+
 pub(super) struct Host;
 
 impl SystemSnapshotProvider for Host {

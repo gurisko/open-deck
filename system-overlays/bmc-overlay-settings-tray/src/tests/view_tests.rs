@@ -184,7 +184,7 @@ fn a_deck_without_wifi_setup_draws_reconfigure_unavailable() {
         frame
             .paragraphs
             .iter()
-            .any(|paragraph| paragraph.text == "Not available on this Deck")
+            .any(|paragraph| paragraph.text == "Not available on this device")
     );
 }
 

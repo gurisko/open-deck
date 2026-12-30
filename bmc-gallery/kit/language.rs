@@ -24,28 +24,31 @@
 //! so a scene offers what such a device would.
 //! It adds test packs no device ships, for languages that write figures and dates unlike the profile's.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use bmc_intl::{Intl, Language, Translations};
+use bmc_intl::{Intl, Language, Translations, packs};
 use gallery::GlobalKey;
 
 /// The window bar's language switcher.
 pub const LANGUAGE: GlobalKey<Language> = GlobalKey::new("Language");
 
-const PROFILE_PACKS: &str = "../assets/intl/profile-languages";
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
+}
 
 /// Packs no device ships, carrying no translations:
 /// languages that write figures and dates unlike those the profile has.
-const TEST_PACKS: &str = "../assets/intl/test-languages";
+fn test_packs() -> PathBuf {
+    repo().join(packs::INTL_DIR).join("test-languages")
+}
 
 static OFFERED: LazyLock<Vec<Language>> = LazyLock::new(|| {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let tests = root.join(TEST_PACKS);
+    let tests = test_packs();
     let (translations, report) = Translations::load(&[
-        root.join(PROFILE_PACKS),
+        packs::profile_root(&repo()),
         tests.clone(),
-        root.join("..").join(bmc_intl_pseudo::PACK_ROOT),
+        packs::pseudo_root(&repo()),
     ]);
     if !report.is_clean() {
         tracing::warn!("{report}");
@@ -94,7 +97,7 @@ pub(crate) fn spoken() -> Language {
 }
 
 /// The language the switcher currently shows;
-/// `None` for a device that offers no languages, as one without the i18n marker.
+/// `None` for a device that offers no languages.
 #[must_use]
 pub fn language() -> Option<Language> {
     let selected = *SELECTED.lock().unwrap_or_else(PoisonError::into_inner);
@@ -126,8 +129,8 @@ mod tests {
     #[test]
     fn every_test_language_comes_between_the_profiles_packs_and_the_pseudo_locale() {
         let offered = languages();
-        let positions = |packs: &str| -> Vec<usize> {
-            std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(packs))
+        let positions = |root: PathBuf| -> Vec<usize> {
+            std::fs::read_dir(root)
                 .expect("BUG: the packs are in the repository")
                 .map(|entry| entry.expect("BUG: a readable directory"))
                 .filter(|entry| entry.path().is_dir())
@@ -140,11 +143,14 @@ mod tests {
                 })
                 .collect()
         };
-        let (profile, tests) = (positions(PROFILE_PACKS), positions(TEST_PACKS));
+        let (profile, tests) = (
+            positions(packs::profile_root(&repo())),
+            positions(test_packs()),
+        );
         let pseudo = offered.iter().position(|it| *it == Language::EN_XA);
         assert!(
             profile.iter().max() < tests.iter().min(),
-            "Chinese first, though Basque's tag sorts ahead of it: {offered:?}"
+            "the profile's packs first, though Basque's tag sorts ahead of Chinese's: {offered:?}"
         );
         assert!(tests.iter().max().copied() < pseudo, "{offered:?}");
     }

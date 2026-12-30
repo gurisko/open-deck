@@ -29,6 +29,7 @@ pub mod figure;
 pub mod ids;
 pub mod image_meta;
 pub mod json;
+pub mod message;
 pub mod params;
 pub mod system;
 pub mod tags;

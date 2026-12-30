@@ -65,7 +65,10 @@ pub(crate) fn card_params(widget: &Widget, manifest: &Manifest, intl: &Intl) -> 
         description: "On the Deck's screen, in place of a widget that needs a setting: under the widget's name, in place of the QR code while the Deck is on no network a phone can reach",
     );
     Map::from_iter([
-        (WIDGET_NAME.to_owned(), Value::from(manifest.name.clone())),
+        (
+            WIDGET_NAME.to_owned(),
+            Value::from(manifest.name.to_string()),
+        ),
         (
             LINK_PATH.to_owned(),
             Value::from(web_links::widget_setup_path(widget.id)),

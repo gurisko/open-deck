@@ -122,7 +122,7 @@ swipes and automatic rotation.
 > As a user, I want to pick how the display changes between scenes, so automatic cycling matches my taste — or gets out
 > of my way entirely.
 
-- The web UI's screen cycling settings offer three transition effects: Slide, Fade, and None.
+- The web UI's scene cycling settings offer three transition effects: Slide, Fade, and None.
 - Slide moves the outgoing scene off one side of the display while the incoming scene follows it in. The slide starts
   smoothly and comes to rest the way a released swipe does, in about 550 ms on the Deck.
 - Fade cross-fades in place: the outgoing scene dissolves as the incoming scene appears over it.

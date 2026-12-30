@@ -32,8 +32,17 @@ use tracing::{error, warn};
 use super::intl::intl;
 use super::shared::invalid_field;
 use crate::config::ConfigHandle;
+use crate::i18n::OfferedLists;
 
-pub(crate) struct LanguageService;
+pub(crate) struct LanguageService {
+    i18n: OfferedLists,
+}
+
+impl LanguageService {
+    pub(crate) fn new(i18n: OfferedLists) -> Self {
+        Self { i18n }
+    }
+}
 
 impl GrpcLanguageService for LanguageService {
     async fn list_languages(
@@ -41,7 +50,7 @@ impl GrpcLanguageService for LanguageService {
         _ctx: RequestContext,
         _request: ServiceRequest<'_, Empty>,
     ) -> ServiceResult<ListLanguagesResponse> {
-        Response::ok(list(&Translations::shared()))
+        Response::ok(list(&Translations::shared(), &self.i18n))
     }
 
     async fn get_web_catalog(
@@ -52,6 +61,7 @@ impl GrpcLanguageService for LanguageService {
         Response::ok(web_catalog(
             &intl(&ctx),
             &Translations::shared(),
+            &self.i18n,
             request.language,
         )?)
     }
@@ -60,9 +70,11 @@ impl GrpcLanguageService for LanguageService {
 fn web_catalog(
     intl: &Intl,
     translations: &Translations,
+    i18n: &OfferedLists,
     tag: &str,
 ) -> Result<GetWebCatalogResponse, ConnectError> {
-    let language = offered_language(intl, translations, tag)?;
+    let offered = i18n.offered(translations).unwrap_or_default();
+    let language = offered_language(intl, &offered, tag)?;
     Ok(GetWebCatalogResponse {
         messages: translations
             .web(language)
@@ -72,9 +84,10 @@ fn web_catalog(
     })
 }
 
-fn list(translations: &Translations) -> ListLanguagesResponse {
-    let languages = translations
-        .languages()
+fn list(translations: &Translations, i18n: &OfferedLists) -> ListLanguagesResponse {
+    let languages = i18n
+        .offered(translations)
+        .unwrap_or_default()
         .into_iter()
         .map(|language| {
             let info = translations.info(language);
@@ -96,10 +109,10 @@ fn list(translations: &Translations) -> ListLanguagesResponse {
 /// [`crate::i18n::offered`], refused as the request's mistake.
 pub(crate) fn offered_language(
     intl: &Intl,
-    translations: &Translations,
+    offered: &[Language],
     tag: &str,
 ) -> Result<Language, ConnectError> {
-    crate::i18n::offered(translations, tag).ok_or_else(|| {
+    crate::i18n::offered(offered, tag).ok_or_else(|| {
         let description = format_message!(
             intl,
             default_message: "This language is not available on this device.",
@@ -113,9 +126,11 @@ pub(crate) fn offered_language(
 pub(crate) async fn save_language(
     intl: &Intl,
     config_handle: &RwLock<ConfigHandle>,
+    i18n: &OfferedLists,
     tag: &str,
 ) -> Result<(), ConnectError> {
-    let language = offered_language(intl, &Translations::shared(), tag)?;
+    let offered = i18n.offered(&Translations::shared()).unwrap_or_default();
+    let language = offered_language(intl, &offered, tag)?;
     config_handle
         .write()
         .await
@@ -147,8 +162,8 @@ fn flag(translations: &Translations, language: Language) -> Option<Icon> {
 }
 
 /// [`crate::i18n::listed`], as the settings report it.
-pub(crate) fn listed_tag(translations: &Translations, language: Language) -> Option<String> {
-    crate::i18n::listed(&translations.languages(), language).map(Language::tag)
+pub(crate) fn listed_tag(offered: &[Language], language: Language) -> Option<String> {
+    crate::i18n::listed(offered, language).map(Language::tag)
 }
 
 #[cfg(test)]
@@ -160,10 +175,18 @@ mod tests {
     use bmc_intl::{Intl, Language, Translations};
     use connectrpc::ErrorCode;
 
-    use super::{list, listed_tag, offered_language, web_catalog};
+    use super::{list, listed_tag, offered_language, save_language, web_catalog};
+    use crate::config::{ConfigDefaults, ConfigHandle};
+    use crate::i18n::OfferedLists;
 
     fn english() -> std::sync::Arc<Intl> {
         bmc_intl::shared_formatter(Language::EN)
+    }
+
+    fn offering(dir: &tempfile::TempDir, text: &str) -> OfferedLists {
+        let list = dir.path().join("i18n");
+        std::fs::write(&list, text).expect("BUG: a writable temporary directory");
+        OfferedLists::new(list, PathBuf::new())
     }
 
     fn profile() -> PathBuf {
@@ -171,9 +194,51 @@ mod tests {
     }
 
     #[test]
+    fn a_language_held_back_is_neither_listed_nor_set_nor_read() {
+        let (translations, _) = Translations::load(&[profile()]);
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let i18n = offering(&dir, "cs");
+
+        let listed: Vec<String> = list(&translations, &i18n)
+            .languages
+            .into_iter()
+            .map(|info| info.tag)
+            .collect();
+        assert_eq!(listed, ["en-GB", "en-US", "cs"]);
+        let offered = i18n.offered(&translations).expect("BUG: the list names cs");
+        assert_eq!(listed_tag(&offered, Language::ZH), None);
+        let set = offered_language(&english(), &offered, "zh").expect_err("zh is held back");
+        assert_eq!(set.code, ErrorCode::InvalidArgument);
+        let read = web_catalog(&english(), &translations, &i18n, "zh")
+            .expect_err("zh's catalog is held back with it");
+        assert_eq!(read.code, ErrorCode::InvalidArgument);
+    }
+
+    #[tokio::test]
+    async fn a_device_offering_nothing_saves_no_language() {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let (config, _) = ConfigHandle::init(
+            dir.path().join("config.json"),
+            ConfigDefaults::for_tests(bmc_platform::Product::Bmc100),
+        )
+        .await;
+        let config = tokio::sync::RwLock::new(config);
+
+        let error = save_language(&english(), &config, &OfferedLists::unset(), "en-US")
+            .await
+            .expect_err("no list offers en-US");
+        assert_eq!(error.code, ErrorCode::InvalidArgument);
+        assert_eq!(
+            config.read().await.localization_config().language(),
+            Language::EN_GB
+        );
+    }
+
+    #[test]
     fn the_englishes_then_the_profile_packs_are_listed_each_named_in_itself() {
         let (translations, _) = Translations::load(&[profile()]);
-        let listed: Vec<(String, String)> = list(&translations)
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let listed: Vec<(String, String)> = list(&translations, &offering(&dir, ""))
             .languages
             .into_iter()
             .map(|info| (info.tag, info.native_name))
@@ -184,6 +249,7 @@ mod tests {
             [
                 named("en-GB", "English (UK)"),
                 named("en-US", "English (US)"),
+                named("cs", "Čeština"),
                 named("zh", "简体中文"),
             ]
         );
@@ -192,12 +258,10 @@ mod tests {
     #[test]
     fn a_stored_language_the_device_no_longer_offers_is_reported_as_none() {
         let (translations, _) = Translations::load(&[profile()]);
-        assert_eq!(
-            listed_tag(&translations, Language::ZH).as_deref(),
-            Some("zh")
-        );
-        let czech = Language::parse("cs").expect("BUG: `cs` is a tag");
-        assert_eq!(listed_tag(&translations, czech), None);
+        let offered = translations.languages();
+        assert_eq!(listed_tag(&offered, Language::ZH).as_deref(), Some("zh"));
+        let cornish = Language::parse("kw").expect("BUG: `kw` is a tag");
+        assert_eq!(listed_tag(&offered, cornish), None);
     }
 
     #[test]
@@ -208,7 +272,8 @@ mod tests {
         let (translations, report) = Translations::load(&[root.path().to_owned()]);
         assert!(report.is_clean(), "{report}");
 
-        for info in list(&translations).languages {
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        for info in list(&translations, &offering(&dir, "")).languages {
             assert_eq!(info.text_direction, web::TextDirection::TEXT_DIRECTION_LTR);
             match info.flag.as_option() {
                 None => assert_eq!(info.tag, "zh", "only the flagless pack goes without"),
@@ -226,13 +291,14 @@ mod tests {
     #[test]
     fn only_a_listed_tag_spelled_as_listed_sets_the_language() {
         let (translations, _) = Translations::load(&[profile()]);
-        for tag in ["en-GB", "en-US", "zh"] {
-            let language = offered_language(&english(), &translations, tag)
+        let offered = translations.languages();
+        for tag in ["en-GB", "en-US", "cs", "zh"] {
+            let language = offered_language(&english(), &offered, tag)
                 .unwrap_or_else(|error| panic!("BUG: {tag} is listed: {error:?}"));
             assert_eq!(language.tag(), tag);
         }
         for tag in ["en", "en-gb", "zh-Hans", "de", "not a tag", ""] {
-            let error = offered_language(&english(), &translations, tag)
+            let error = offered_language(&english(), &offered, tag)
                 .expect_err("only a listed spelling of a listed language is taken");
             assert_eq!(error.code, ErrorCode::InvalidArgument, "{tag:?}");
         }
@@ -250,11 +316,14 @@ mod tests {
         assert!(report.is_clean(), "{report}");
 
         let intl = english();
-        let zh = web_catalog(&intl, &translations, "zh").expect("BUG: zh is listed");
+        let dir = tempfile::tempdir().expect("BUG: a temporary directory");
+        let i18n = offering(&dir, "");
+        let catalog = |tag| web_catalog(&intl, &translations, &i18n, tag);
+        let zh = catalog("zh").expect("BUG: zh is listed");
         assert_eq!(zh.messages.get("save").map(String::as_str), Some("保存"));
-        let en_gb = web_catalog(&intl, &translations, "en-GB").expect("BUG: en-GB is listed");
+        let en_gb = catalog("en-GB").expect("BUG: en-GB is listed");
         assert!(en_gb.messages.is_empty());
-        let error = web_catalog(&intl, &translations, "de").expect_err("de is not listed");
+        let error = catalog("de").expect_err("de is not listed");
         assert_eq!(error.code, ErrorCode::InvalidArgument);
     }
 

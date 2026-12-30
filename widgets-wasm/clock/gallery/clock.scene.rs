@@ -103,7 +103,7 @@ fn face_stages(ctx: &mut SceneCtx, ui: &mut Ui, style: ClockStyle) {
             .map(|(bucket, label)| {
                 let view = fixtures::at_bucket(bucket, now, params.clone());
                 titled(label, bucket.design_size(), move || {
-                    clock_view(&view, &mut HandAngles::default())
+                    clock_view(&clock::intl(), &view, &mut HandAngles::default())
                 })
             }),
     );
@@ -133,6 +133,6 @@ fn round_viewport(ctx: &mut SceneCtx, ui: &mut Ui) {
     let diameter =
         usize::try_from(ROUND_DIAMETER).expect("BUG: a round frame is a few hundred pixels");
     ctx.node_stage(ui, Round(diameter), move || {
-        clock_view(&view, &mut HandAngles::default())
+        clock_view(&clock::intl(), &view, &mut HandAngles::default())
     });
 }

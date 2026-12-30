@@ -32,6 +32,7 @@ use std::process::Command;
 use std::time::Instant;
 
 use anyhow::{Context as _, Result, bail};
+use bmc_intl::Language;
 use owo_colors::OwoColorize;
 
 use bmc_wasm_runtime::capture_config;
@@ -67,6 +68,9 @@ pub struct RunAllArgs {
     /// Capture widgets in parallel. `Some(0)` = nproc/2 threads,
     /// `Some(n)` = n threads, `None` = sequential.
     pub parallel: Option<usize>,
+    /// Hold every replay in this language,
+    /// whatever its fixture recorded.
+    pub language: Option<Language>,
     pub stack_profiling: StackProfiling,
     pub layout_cache_profile: bool,
 }
@@ -222,6 +226,7 @@ pub fn execute(args: &RunAllArgs) -> Result<()> {
                 &args.output_dir,
                 &widgets,
                 threads,
+                args.language,
                 args.stack_profiling,
                 args.layout_cache_profile,
             )?;
@@ -230,6 +235,7 @@ pub fn execute(args: &RunAllArgs) -> Result<()> {
                 &capture_binary,
                 &args.output_dir,
                 &widgets,
+                args.language,
                 args.stack_profiling,
                 args.layout_cache_profile,
             )?;
@@ -239,6 +245,7 @@ pub fn execute(args: &RunAllArgs) -> Result<()> {
             &capture_binary,
             &args.output_dir,
             &widgets,
+            args.language,
             args.stack_profiling,
             args.layout_cache_profile,
         )?;
@@ -532,6 +539,7 @@ fn capture_widget(
     output_dir: &Path,
     entry: &WidgetEntry,
     show_progress: bool,
+    language: Option<Language>,
     stack_profiling: StackProfiling,
     layout_cache_profile: bool,
 ) -> Result<(f64, Option<u32>, Option<LayoutCacheMeasurement>)> {
@@ -560,6 +568,8 @@ fn capture_widget(
     let t0 = Instant::now();
     let mut stack_high_water = None;
     let mut layout_cache = layout_cache_profile.then(LayoutCacheMeasurement::default);
+    // A recording that fails leaves the widget's others to be captured.
+    let mut failures = Vec::new();
 
     for (dataset, target) in matrix {
         let output = CaptureConfig::frame_dir(&output_root, dataset, target);
@@ -579,6 +589,9 @@ fn capture_widget(
         if let Some(asset_root) = &asset_root {
             cmd.arg(format!("--asset-root={}", asset_root.display()));
         }
+        if let Some(language) = language {
+            cmd.arg(format!("--language={language}"));
+        }
         if stack_profiling.is_enabled() {
             let StackProfiling::Enabled { expected_origin } = stack_profiling else {
                 unreachable!("BUG: enabled stack profiling must carry its expected origin");
@@ -596,9 +609,17 @@ fn capture_widget(
             cmd.env("RUST_LOG", "bmc_wasm_runtime=info,capture=debug");
         }
 
-        let result = cmd
-            .output()
-            .with_context(|| format!("failed to spawn capture for {example} {label}"))?;
+        let result = match cmd.output() {
+            Ok(result) => result,
+            // The tool runs itself, so a spawn that fails
+            // most likely fails the widget's other recordings too.
+            Err(error) => {
+                failures.push(format!(
+                    "{example} {label}: failed to spawn capture: {error}"
+                ));
+                bail!("{}", failures.join("\n\n"));
+            }
+        };
 
         if let Some(name) = renderer_from_stderr(&result.stderr) {
             super::run::note_renderer(name);
@@ -617,41 +638,63 @@ fn capture_widget(
             let log_path = output.join("replay.log");
             let _ = std::fs::create_dir_all(&output);
             let _ = std::fs::write(&log_path, &stderr);
-            bail!(
-                "capture failed for {example} {label}\n{}\n\
+            failures.push(format!(
+                "{example} {label}: capture failed\n{}\n\
                  frames captured: {}\n\
                  replay log:      {}",
                 distill_capture_error(&stderr),
                 output.display(),
                 log_path.display(),
-            );
+            ));
+            continue;
         }
-        if stack_profiling.is_enabled() {
-            let stdout = std::str::from_utf8(&result.stdout)
-                .context("capture stack profile emitted non-UTF-8 output")?;
-            let value = stdout
-                .lines()
-                .filter_map(|line| line.strip_prefix("BMC_STACK_HIGH_WATER="))
-                .map(str::parse::<u32>)
-                .collect::<Result<Vec<_>, _>>()
-                .context("capture stack profile emitted an invalid measurement")?
-                .into_iter()
-                .max()
-                .context("capture stack profile emitted no measurement")?;
-            stack_high_water = Some(stack_high_water.map_or(value, |old: u32| old.max(value)));
-        }
-        if let Some(measurement) = layout_cache.as_mut() {
-            let stdout = std::str::from_utf8(&result.stdout)
-                .context("capture layout cache profile emitted non-UTF-8 output")?;
-            measurement.add_stdout(stdout)?;
+        if let Err(error) = read_profiles(
+            &result.stdout,
+            stack_profiling,
+            &mut stack_high_water,
+            layout_cache.as_mut(),
+        ) {
+            failures.push(format!("{example} {label}: {error:#}"));
         }
     }
 
+    if !failures.is_empty() {
+        bail!("{}", failures.join("\n\n"));
+    }
     if stack_profiling.is_enabled() && stack_high_water.is_none() {
         bail!("stack profile produced no measurement for {example}");
     }
 
     Ok((t0.elapsed().as_secs_f64(), stack_high_water, layout_cache))
+}
+
+/// Fold the profiles a recording printed into the widget's figures.
+fn read_profiles(
+    stdout: &[u8],
+    stack_profiling: StackProfiling,
+    stack_high_water: &mut Option<u32>,
+    layout_cache: Option<&mut LayoutCacheMeasurement>,
+) -> Result<()> {
+    if stack_profiling.is_enabled() {
+        let stdout = std::str::from_utf8(stdout)
+            .context("capture stack profile emitted non-UTF-8 output")?;
+        let value = stdout
+            .lines()
+            .filter_map(|line| line.strip_prefix("BMC_STACK_HIGH_WATER="))
+            .map(str::parse::<u32>)
+            .collect::<Result<Vec<_>, _>>()
+            .context("capture stack profile emitted an invalid measurement")?
+            .into_iter()
+            .max()
+            .context("capture stack profile emitted no measurement")?;
+        *stack_high_water = Some(stack_high_water.map_or(value, |old| old.max(value)));
+    }
+    if let Some(measurement) = layout_cache {
+        let stdout = std::str::from_utf8(stdout)
+            .context("capture layout cache profile emitted non-UTF-8 output")?;
+        measurement.add_stdout(stdout)?;
+    }
+    Ok(())
 }
 
 fn profile_value<T>(stdout: &str, prefix: &str) -> Result<T>
@@ -747,6 +790,7 @@ fn capture_sequential(
     binary: &Path,
     output_dir: &Path,
     widgets: &[WidgetEntry],
+    language: Option<Language>,
     stack_profiling: StackProfiling,
     layout_cache_profile: bool,
 ) -> Result<()> {
@@ -759,6 +803,7 @@ fn capture_sequential(
             output_dir,
             entry,
             is_tty,
+            language,
             stack_profiling,
             layout_cache_profile,
         ) {
@@ -827,6 +872,7 @@ fn capture_parallel(
     output_dir: &Path,
     widgets: &[WidgetEntry],
     threads: usize,
+    language: Option<Language>,
     stack_profiling: StackProfiling,
     layout_cache_profile: bool,
 ) -> Result<()> {
@@ -846,6 +892,7 @@ fn capture_parallel(
                     output_dir,
                     entry,
                     false,
+                    language,
                     stack_profiling,
                     layout_cache_profile,
                 );
@@ -931,11 +978,7 @@ fn report_capture_failures(failures: &[(&str, &str, String)]) -> Result<()> {
             ws.red().bold(),
             name.red().bold()
         );
-        // Header already names the widget; drop the redundant "capture failed for" line.
-        for line in err
-            .lines()
-            .filter(|l| !l.trim_start().starts_with("capture failed for"))
-        {
+        for line in err.lines() {
             eprintln!("      {line}");
         }
         eprintln!();
@@ -993,9 +1036,16 @@ fn format_time(seconds: f64) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    use anyhow::Result;
+    use bmc_intl::Language;
+
     use super::{
-        StackProfiling, WidgetEntry, distill_capture_error, ensure_profile_has_datasets,
-        ensure_profile_has_widgets, filter_profile_widgets, profile_value, renderer_from_stderr,
+        LayoutCacheMeasurement, StackProfiling, WidgetEntry, capture_widget, distill_capture_error,
+        ensure_profile_has_datasets, ensure_profile_has_widgets, filter_profile_widgets,
+        profile_value, renderer_from_stderr,
     };
 
     const STACK_PROFILING: StackProfiling = StackProfiling::Enabled {
@@ -1162,6 +1212,190 @@ mod tests {
                 .map(|widget| widget.name)
                 .collect::<Vec<_>>(),
             ["configured"]
+        );
+    }
+
+    /// A widget `clock` recorded at four sizes, replayed by a script
+    /// that logs each call and fails the `bmc100-large` one.
+    struct StandIn {
+        temp: tempfile::TempDir,
+        run: PathBuf,
+        calls: PathBuf,
+        entry: WidgetEntry,
+    }
+
+    const REPLAY_BROKE: &str = "echo 'error: replay broke' >&2; exit 1";
+
+    /// Write an executable script through a child process,
+    /// so this process never holds a write descriptor to it:
+    /// a test thread forking meanwhile inherits one until its exec,
+    /// and running the script then fails with ETXTBSY.
+    fn write_executable(path: &Path, body: &str) {
+        use std::io::Write as _;
+        let mut child = Command::new("sh")
+            .args(["-c", r#"cat > "$1" && chmod 755 "$1""#, "sh"])
+            .arg(path)
+            .stdin(std::process::Stdio::piped())
+            .spawn()
+            .expect("BUG: spawn sh");
+        child
+            .stdin
+            .take()
+            .expect("BUG: stdin was piped")
+            .write_all(body.as_bytes())
+            .expect("BUG: feed the script to sh");
+        let status = child.wait().expect("BUG: wait for sh");
+        assert!(
+            status.success(),
+            "writing {} failed: {status}",
+            path.display()
+        );
+    }
+
+    impl StandIn {
+        fn new() -> Self {
+            Self::failing_large_with(REPLAY_BROKE)
+        }
+
+        /// `failure` is the shell the script runs for `bmc100-large`.
+        fn failing_large_with(failure: &str) -> Self {
+            use indoc::formatdoc;
+
+            let temp = tempfile::tempdir().expect("temporary workspace must be created");
+            let capture = temp.path().join("clock/capture");
+            std::fs::create_dir_all(capture.join("fixtures"))
+                .expect("capture dir must be writable");
+            std::fs::write(capture.join("fixtures/common.jsonl.gz"), "")
+                .expect("fixture must be writable");
+            let config = ["full", "large", "medium", "small"].map(|size| {
+                formatdoc! {r#"
+                    [fixtures.bmc100-{size}]
+                    path = "fixtures/common.jsonl.gz"
+                    target = "bmc100:{size}"
+                "#}
+            });
+            std::fs::write(capture.join("config.toml"), config.join("\n"))
+                .expect("capture config must be writable");
+
+            let calls = temp.path().join("calls");
+            let run = temp.path().join("run");
+            write_executable(
+                &run,
+                &formatdoc! {r#"
+                    #!/bin/sh
+                    echo "$*" >> '{calls}'
+                    case "$*" in
+                        *--dataset=bmc100-large*) {failure} ;;
+                    esac
+                "#, calls = calls.display()},
+            );
+            let entry = WidgetEntry {
+                name: "clock".to_owned(),
+                workspace: temp.path().to_owned(),
+                wasm_dir: Some(temp.path().to_owned()),
+            };
+            Self {
+                temp,
+                run,
+                calls,
+                entry,
+            }
+        }
+
+        fn capture(
+            &self,
+            language: Option<Language>,
+            layout_cache_profile: bool,
+        ) -> Result<(f64, Option<u32>, Option<LayoutCacheMeasurement>)> {
+            capture_widget(
+                &self.run,
+                &self.temp.path().join("out"),
+                &self.entry,
+                false,
+                language,
+                StackProfiling::Disabled,
+                layout_cache_profile,
+            )
+        }
+
+        fn calls(&self) -> String {
+            std::fs::read_to_string(&self.calls).expect("the stand-in must have run")
+        }
+    }
+
+    #[test]
+    fn a_failing_recording_leaves_the_widgets_others_captured() {
+        let stand_in = StandIn::new();
+
+        let Err(failure) = stand_in.capture(None, false) else {
+            panic!("a failed recording fails the widget");
+        };
+
+        let ran = stand_in.calls();
+        assert!(
+            ran.contains("--dataset=bmc100-medium"),
+            "the recording after the failed one still runs: {ran}"
+        );
+        assert!(
+            failure.to_string().contains("bmc100-large"),
+            "the failure names its recording: {failure}"
+        );
+    }
+
+    #[test]
+    fn every_recording_is_held_in_the_language_asked_for() {
+        let stand_in = StandIn::new();
+
+        let _ = stand_in.capture(Some(Language::EN_XA), false);
+
+        let ran = stand_in.calls();
+        assert!(
+            ran.lines().all(|call| call.contains("--language=en-XA")),
+            "each replay is told the language: {ran}"
+        );
+    }
+
+    #[test]
+    fn a_profile_that_cannot_be_read_hides_no_other_failure() {
+        let stand_in = StandIn::new();
+
+        // The stand-in prints no profile, so `bmc100-full`, replayed first, fails to read one.
+        let Err(failure) = stand_in.capture(None, true) else {
+            panic!("a recording without its profile fails the widget");
+        };
+
+        let failure = failure.to_string();
+        assert!(
+            failure.contains("bmc100-full:"),
+            "the unreadable profile is reported: {failure}"
+        );
+        assert!(
+            failure.contains("bmc100-large"),
+            "the later failed recording is still reported: {failure}"
+        );
+    }
+
+    #[test]
+    fn a_capture_that_cannot_start_stops_the_widget_keeping_earlier_failures() {
+        // The script deletes itself, so `bmc100-medium`, replayed next, cannot be started.
+        let stand_in = StandIn::failing_large_with(&format!(r#"rm "$0"; {REPLAY_BROKE}"#));
+
+        let Err(failure) = stand_in.capture(None, false) else {
+            panic!("a capture that cannot start fails the widget");
+        };
+
+        let failure = failure.to_string();
+        assert!(
+            failure.contains("bmc100-large: capture failed"),
+            "the failure before it is kept: {failure}"
+        );
+        assert!(
+            failure.contains("bmc100-medium: failed to spawn capture"),
+            "the spawn is reported: {failure}"
+        );
+        assert!(
+            !failure.contains("bmc100-small"),
+            "no recording is tried after a spawn fails: {failure}"
         );
     }
 }

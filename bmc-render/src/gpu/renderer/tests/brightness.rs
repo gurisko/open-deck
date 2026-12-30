@@ -26,7 +26,7 @@ use crate::test_harness::{GlHarness, create_readback_fbo, read_pixels_top_down};
 use bmc_ui::colors::{TRANSPARENT, WHITE};
 use bmc_ui::{ArcCap, ArcFill, ArcSegments};
 use bmc_ui::{Fill, SVG_FLAG_HAS_FILL, SVG_OP_CLOSE, SVG_OP_LINE_TO, SVG_OP_MOVE_TO};
-use bmc_ui::{Span, TextStyle};
+use bmc_ui::{TextSpan, TextStyle};
 
 pub(super) const W: u32 = 64;
 const H: u32 = 64;
@@ -164,15 +164,9 @@ fn a_span_colour_dims() {
             color: TRANSPARENT,
             ..TextStyle::default()
         };
-        let spans = [Span {
-            text: "H".to_owned(),
-            weight: None,
+        let spans = [TextSpan {
             color: Some(WHITE),
-            size: None,
-            italic: false,
-            underline: false,
-            strikethrough: false,
-            text_transform: None,
+            ..TextSpan::new("H")
         }];
         let px = render(|r| {
             r.set_brightness(brightness);

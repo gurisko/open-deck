@@ -330,7 +330,11 @@ fn a_currency_pattern_is_refused_only_where_reading_it_would_trip_icu4x() {
 #[test]
 fn every_shipped_language_has_units_a_figure_can_use() {
     let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/intl");
-    for file in ["units-base.postcard", "profile-languages/zh/units.postcard"] {
+    for file in [
+        "units-base.postcard",
+        "profile-languages/cs/units.postcard",
+        "profile-languages/zh/units.postcard",
+    ] {
         let bytes = std::fs::read(assets.join(file)).expect("BUG: the shipped units are there");
         if let Err(refused) = Units::from_bytes(&bytes) {
             panic!("{file}: {refused}");

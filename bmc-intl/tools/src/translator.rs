@@ -47,6 +47,16 @@ pub struct Entry {
     pub description: Option<String>,
 }
 
+impl Entry {
+    /// Whether there is a translation,
+    /// a blank one being none to a device.
+    pub fn is_translated(&self) -> bool {
+        self.translation
+            .as_deref()
+            .is_some_and(|translation| !translation.trim().is_empty())
+    }
+}
+
 impl Extracted {
     /// The description a translator file keeps: none for an empty one.
     fn kept_description(&self) -> Option<String> {
@@ -128,17 +138,15 @@ pub fn untranslated<'e>(
         .filter_map(|parent| by_language.get(parent))
         .collect();
     let translated_beneath = move |id: &str| {
-        beneath.iter().any(|entries| {
-            entries
-                .get(id)
-                .is_some_and(|entry| entry.translation.is_some())
-        })
+        beneath
+            .iter()
+            .any(|entries| entries.get(id).is_some_and(Entry::is_translated))
     };
     by_language
         .get(language)
         .into_iter()
         .flatten()
-        .filter(move |(id, entry)| entry.translation.is_none() && !translated_beneath(id))
+        .filter(move |(id, entry)| !entry.is_translated() && !translated_beneath(id))
 }
 
 /// Translator entries for `extracted`, carrying over translations from `prior`.
@@ -174,7 +182,7 @@ pub fn merge(extracted: &Extraction, prior: &Entries) -> Entries {
                     .into_iter()
                     .flatten()
                     .copied()
-                    .filter(|entry| entry.translation.as_deref().is_some_and(|t| !t.is_empty()))
+                    .filter(|entry| entry.is_translated())
                     .collect();
                 if let [only] = same_source[..]
                     && new_by_source.get(message.message.as_str()) == Some(&1)
@@ -195,10 +203,10 @@ pub fn merge(extracted: &Extraction, prior: &Entries) -> Entries {
 }
 
 /// How a translator file lags the extraction: ids, then `source`
-/// and `description`, each naming `fix_command`, which brings it up to date.
+/// and `description`, each naming `fix`, what brings it up to date,
+/// worded to follow a semicolon (`run …`).
 #[must_use]
-pub fn stale_entries(extracted: &Extraction, entries: &Entries, fix_command: &str) -> Vec<String> {
-    let fix = format!("run {fix_command}");
+pub fn stale_entries(extracted: &Extraction, entries: &Entries, fix: &str) -> Vec<String> {
     let missing: Vec<(&String, &Extracted)> = extracted
         .iter()
         .filter(|(id, _)| !entries.contains_key(*id))
@@ -271,8 +279,8 @@ pub fn pseudo_entries(extracted: &Extraction) -> Entries {
 /// then a translation that is not its source respelled, each naming `fix_command`.
 #[must_use]
 pub fn stale_pseudo(extracted: &Extraction, entries: &Entries, fix_command: &str) -> Vec<String> {
-    let mut found = stale_entries(extracted, entries, fix_command);
     let fix = format!("run {fix_command}");
+    let mut found = stale_entries(extracted, entries, &fix);
     let expected = pseudo_entries(extracted);
     // A reworded source is already reported above, its translation with it.
     let not_respelled: Vec<&String> = entries
@@ -422,7 +430,7 @@ mod tests {
             ("zzz".to_owned(), Entry::new("Removed", None)),
         ]);
         assert_eq!(
-            stale_entries(&extracted(), &entries, "`fix`"),
+            stale_entries(&extracted(), &entries, "run `fix`"),
             [
                 "missing entry bbb (\"Loading…\"); run `fix` to add it",
                 "entry zzz no longer in the source; run `fix` to drop it",
@@ -439,7 +447,7 @@ mod tests {
             ("old2".to_owned(), Entry::new("Two", None)),
         ]);
         assert_eq!(
-            stale_entries(&extracted(), &entries, "`fix`"),
+            stale_entries(&extracted(), &entries, "run `fix`"),
             [
                 "2 entries missing; run `fix` to add them",
                 "2 entries no longer in the source; run `fix` to drop them",
@@ -450,7 +458,9 @@ mod tests {
     #[test]
     fn stale_entries_is_silent_for_a_current_file() {
         let extracted = extracted();
-        assert!(stale_entries(&extracted, &merge(&extracted, &Entries::new()), "fix").is_empty());
+        assert!(
+            stale_entries(&extracted, &merge(&extracted, &Entries::new()), "run fix").is_empty()
+        );
     }
 
     #[test]

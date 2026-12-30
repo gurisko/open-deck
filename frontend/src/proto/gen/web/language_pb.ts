@@ -81,7 +81,7 @@ export const LanguageInfoSchema: GenMessage<LanguageInfo> = /*@__PURE__*/
  */
 export type ListLanguagesResponse = Message<"braiins.bmc.web.ListLanguagesResponse"> & {
   /**
-   * British and American English first, then the language packs the device read.
+   * British and American English first, then the other languages the device offers.
    *
    * @generated from field: repeated braiins.bmc.web.LanguageInfo languages = 1;
    */

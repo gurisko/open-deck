@@ -24,7 +24,7 @@
 use super::{
     LineGlyphs, SpanGroup, extract_lines, normalize_carriage_returns, shape_paragraph, span_groups,
 };
-use bmc_ui::{Span, TextStyle};
+use bmc_ui::{TextSpan, TextStyle};
 
 /// An RTL script the shipped faces do not cover,
 /// so its glyphs come back as boxes —
@@ -32,20 +32,14 @@ use bmc_ui::{Span, TextStyle};
 /// and holds either way.
 const HEBREW: &str = "\u{5e9}\u{5dc}\u{5d5}\u{5dd}";
 
-fn span(text: &str, underline: bool) -> Span {
-    Span {
-        text: text.to_owned(),
-        weight: None,
-        color: None,
-        size: None,
-        italic: false,
+fn span(text: &str, underline: bool) -> TextSpan {
+    TextSpan {
         underline,
-        strikethrough: false,
-        text_transform: None,
+        ..TextSpan::new(text)
     }
 }
 
-fn only_line(spans: &[Span]) -> LineGlyphs {
+fn only_line(spans: &[TextSpan]) -> LineGlyphs {
     let normalized = normalize_carriage_returns(spans);
     let mut font_system = super::font_system();
     let (buffer, _, _) = shape_paragraph(

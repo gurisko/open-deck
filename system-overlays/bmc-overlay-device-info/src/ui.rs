@@ -30,7 +30,7 @@ use std::time::Instant;
 use bmc_forge_ui::dialog::Viewport;
 use bmc_forge_ui::spacing::BLOCK_GAP;
 use bmc_forge_ui::{Dialog, RippleSample};
-use bmc_intl::{Intl, Message, bold, format_lazy, format_message, message_descriptor, runs};
+use bmc_intl::{Intl, Message, format_lazy, format_message, message_descriptor};
 use bmc_render::renderer::Renderer;
 use bmc_render::ui::{
     ArcCap, ArcFill, ArcSegments, BLACK, ButtonSize, ButtonStyle, CrossAlign, Draw, Fill,
@@ -435,15 +435,15 @@ pub enum FlowKind {
 }
 
 const SETUP_AP_PENDING_TITLE: Message = message_descriptor!(
-    default_message: "Starting setup Wi-Fi...",
+    default_message: "Starting setup Wi-Fi…",
     description: "Device-info setup title while the device's own network is coming up",
 );
 const CONNECTING_TITLE: Message = message_descriptor!(
-    default_message: "Connecting to Wi-Fi...",
+    default_message: "Connecting to Wi-Fi…",
     description: "Device-info screen title while the device joins a Wi-Fi network",
 );
 const CONNECTING_CABLE_TITLE: Message = message_descriptor!(
-    default_message: "Connecting to network...",
+    default_message: "Connecting to network…",
     description: "Device-info screen title while the device waits on its Ethernet cable, no Wi-Fi join under way",
 );
 const WAITING_FOR_IP: Message = message_descriptor!(
@@ -826,16 +826,11 @@ pub(crate) fn close_affordance(icon_id: Icon) -> Node {
 /// `connect_info` screen, which said the same thing about a swipe up.
 fn tray_hint(intl: &Intl, tier: Tier, icon_id: Icon) -> Node {
     let hint = format_message!(
-        intl,
+        intl.prose(),
         default_message: "To access the controls, IP and Wi-Fi info, <b>swipe down</b>",
         description: "Device-info connect screen, corner hint; <b> marks the gesture that opens the settings tray, drawn bold, and may go wherever the sentence needs it",
-        values: { b: bold },
+        values: { b: |span| Span { weight: Some(FontWeight::BOLD), color: Some(WHITE), ..span } },
     );
-    let hint = runs(&hint).into_iter().map(|run| Span {
-        weight: run.bold.then_some(FontWeight::BOLD),
-        color: run.bold.then_some(WHITE),
-        ..Span::plain(run.text)
-    });
     let (glyph_width, glyph_height) = icon_id.size;
     let glyph = Node::Canvas {
         props: PropsData {
@@ -1048,8 +1043,9 @@ impl Switch<'_> {
         )
     }
 
-    fn line(self) -> Node {
-        self.render(PropsData::default(), 0.0, 1.0)
+    /// Chips `target` tall, each flag at its target's left edge.
+    fn line(self, target: f32) -> Node {
+        self.render(PropsData::default(), 0.0, target / FLAG_TARGET)
     }
 
     fn centred_line(self) -> Node {
@@ -1080,7 +1076,10 @@ impl Switch<'_> {
 
     fn placed(switch: Option<Self>, tier: Tier) -> (Option<Node>, Option<Node>) {
         match (switch, tier.switch) {
-            (Some(switch), SwitchPlacement::Line) => (Some(switch.line()), None),
+            // The Wi-Fi list's chips, so the setup screens share one size.
+            (Some(switch), SwitchPlacement::Line) => {
+                (Some(switch.line(tier.wifi_setup.control)), None)
+            }
             (Some(switch), SwitchPlacement::Corner) => (None, Some(switch.corner())),
             (None, _) => (None, None),
         }
@@ -1660,7 +1659,7 @@ fn connecting_tree(intl: &Intl, tier: Tier, icons: &DeviceInfoIcons, link: &Link
 /// or asks for the cable where there is no AP to wait for.
 #[expect(
     clippy::too_many_arguments,
-    reason = "the formatter, the panel, the flow, the artwork, the device, its AP and uplinks, and the switch"
+    reason = "the formatter, the panel, the flow, the artwork, the device's AP and uplinks, and the switch"
 )]
 fn setup_start_tree(
     intl: &Intl,
@@ -1668,7 +1667,6 @@ fn setup_start_tree(
     flow_kind: FlowKind,
     icons: &DeviceInfoIcons,
     device_icon: Icon,
-    device_name: &str,
     ap: Option<&AccessPoint>,
     uplinks: Uplinks,
     switch: Option<Switch<'_>>,
@@ -1691,9 +1689,8 @@ fn setup_start_tree(
         Some(ap) => {
             let join = format_message!(
                 intl,
-                default_message: "Connect to {device_name} Wi-Fi",
-                description: "Device-info setup title asking to join the device's own network; device_name is the product name",
-                values: { device_name: device_name },
+                default_message: "Join this Wi-Fi",
+                description: "Device-info setup title asking to join the device's own network; the network's name is shown below it, under a label",
             );
             let (switch_line, switch_corner) = Switch::placed(switch, tier);
             let mut lines = vec![ssid_line(intl, tier, &ap.ssid)];
@@ -1795,7 +1792,7 @@ fn setup_fatal_tree(
     let (icon_id, line) = if restarting {
         let line = format_message!(
             intl,
-            default_message: "Restarting {device_name}...",
+            default_message: "Restarting {device_name}…",
             description: "Device-info setup failure line while the BMC application restarts the device; device_name is the product name",
             values: { device_name: device_name },
         );
@@ -1824,12 +1821,12 @@ fn turning_ap_off_tree(intl: &Intl, tier: Tier, flow_kind: FlowKind, ethernet: I
     let title_text = match flow_kind {
         FlowKind::FirstBoot => format_message!(
             intl,
-            default_message: "Your device is being set up...",
+            default_message: "Your device is being set up…",
             description: "Device-info title while a device gives up its setup network and continues over its Ethernet cable",
         ),
         FlowKind::WifiReconfiguration => format_message!(
             intl,
-            default_message: "Switching to the Ethernet cable...",
+            default_message: "Switching to the Ethernet cable…",
             description: "Device-info title while a device redoing its Wi-Fi gives up its setup network and continues over its Ethernet cable",
         ),
     };
@@ -2050,7 +2047,6 @@ pub fn build_device_info_tree(
             flow_kind,
             icons,
             device_icon,
-            device_name,
             ap.as_ref(),
             *uplinks,
             switch,
@@ -2311,7 +2307,7 @@ mod tests {
         };
         let drawn: Vec<_> = spans
             .iter()
-            .map(|span| (span.text.as_str(), span.weight, span.color))
+            .map(|span| (span.text().unwrap_or_default(), span.weight, span.color))
             .collect();
         assert_eq!(
             drawn,
@@ -2555,7 +2551,11 @@ mod tests {
     pub(super) fn texts(node: &Node) -> Vec<String> {
         let mut out = Vec::new();
         if let Node::Paragraph { spans, .. } = node {
-            out.extend(spans.iter().map(|span| span.text.clone()));
+            out.extend(
+                spans
+                    .iter()
+                    .map(|span| span.text().unwrap_or_default().to_owned()),
+            );
         }
         for kid in children(node).unwrap_or_default() {
             out.extend(texts(kid));
@@ -2705,7 +2705,7 @@ mod tests {
                     ap: None,
                     uplinks: Uplinks::WIFI_ONLY,
                 },
-                &["Initial Setup", "Starting setup Wi-Fi..."],
+                &["Initial Setup", "Starting setup Wi-Fi…"],
             ),
             (
                 DeviceInfoView::SetupStart {
@@ -2713,7 +2713,7 @@ mod tests {
                     uplinks: Uplinks::WIFI_ONLY,
                 },
                 &[
-                    "Connect to Braiins Deck Wi-Fi",
+                    "Join this Wi-Fi",
                     "Wi-Fi SSID",
                     SETUP_SSID,
                     "Scan the code!",
@@ -2722,7 +2722,7 @@ mod tests {
             ),
             (
                 DeviceInfoView::SetupConnecting { link: wifi(None) },
-                &["Connecting to Wi-Fi...", "Waiting for Wi-Fi connection"],
+                &["Connecting to Wi-Fi…", "Waiting for Wi-Fi connection"],
             ),
             (
                 DeviceInfoView::SetupConnected {
@@ -2748,7 +2748,7 @@ mod tests {
                     link: wifi(Some("home")),
                     skip: SetupSkip::Unavailable,
                 },
-                &["Connecting to Wi-Fi...", "home"],
+                &["Connecting to Wi-Fi…", "home"],
             ),
             (
                 DeviceInfoView::FirstRunCompleted {
@@ -2765,7 +2765,7 @@ mod tests {
                     restarting: true,
                     dismissible: false,
                 },
-                &["Problem Occurred", "Restarting Braiins Deck..."],
+                &["Problem Occurred", "Restarting Braiins Deck…"],
             ),
             (
                 DeviceInfoView::SetupFatal {
@@ -2779,7 +2779,7 @@ mod tests {
                 DeviceInfoView::Connecting {
                     link: wifi(Some("home")),
                 },
-                &["Connecting to Wi-Fi...", "Wi-Fi SSID", "home"],
+                &["Connecting to Wi-Fi…", "Wi-Fi SSID", "home"],
             ),
             (
                 BOOT_SUCCESS,
@@ -2826,7 +2826,7 @@ mod tests {
                     ap: None,
                     uplinks: BOTH,
                 },
-                &["Starting setup Wi-Fi...", "or connect the Ethernet cable"],
+                &["Starting setup Wi-Fi…", "or connect the Ethernet cable"],
             ),
             (
                 DeviceInfoView::SetupStart {
@@ -2844,11 +2844,11 @@ mod tests {
             ),
             (
                 DeviceInfoView::SetupConnecting { link: Link::Cable },
-                &["Initial Setup", "Connecting to network..."],
+                &["Initial Setup", "Connecting to network…"],
             ),
             (
                 DeviceInfoView::Connecting { link: Link::Cable },
-                &["Connecting to network...", "Waiting for IP address"],
+                &["Connecting to network…", "Waiting for IP address"],
             ),
             (
                 DeviceInfoView::Failed { link: Link::Cable },
@@ -2898,7 +2898,7 @@ mod tests {
         assert!(
             rendered
                 .iter()
-                .any(|line| line == "Switching to the Ethernet cable..."),
+                .any(|line| line == "Switching to the Ethernet cable…"),
             "{rendered:?}"
         );
         assert!(
@@ -3437,7 +3437,7 @@ mod tests {
             current: None,
         };
         for (name, line) in [
-            ("line", switch.line()),
+            ("line", switch.line(34.0)),
             ("centred", switch.centred_line()),
             ("compact", switch.line_of(34.0)),
         ] {

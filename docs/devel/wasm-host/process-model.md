@@ -45,14 +45,14 @@ The high-level startup path is:
    name in `WAYLAND_DISPLAY`, restarts the host with bounded backoff, and stops it before tearing down Wayland.
 2. The host binds its WASM-protocol-major control socket and its compiled-in overlays connect to `WAYLAND_DISPLAY`.
 3. The coordinator registers and activates each configured widget in the compositor. `WidgetManager` then spawns the
-   widget binary from the manifest with `WAYLAND_DISPLAY`, `XDG_RUNTIME_DIR`, and the stable configured-instance key in
-   `BMC_WIDGET_KEY`.
+   widget binary from the manifest with `WAYLAND_DISPLAY`, `XDG_RUNTIME_DIR`, the stable configured-instance key in
+   `BMC_WIDGET_KEY`, and the manifest's uid in `BMC_WIDGET_UID`.
 4. For WASM widgets, that binary is a package wrapper. It execs `bmc-wasm-thin` with the absolute `.wasm` and package
    asset-root paths baked into the Nix store package.
 5. `bmc-wasm-thin` opens the compositor Wayland socket directly with `UnixStream::connect`, then waits up to its host
    readiness deadline for the host control socket. It never starts or replaces a host.
-6. The thin sends a single `Hello::Load { widget_key, wasm_path, asset_root }` message to the host control socket and
-   attaches the open Wayland fd with `SCM_RIGHTS`.
+6. The thin sends a single `Hello::Load { widget_key, wasm_path, asset_root, widget_uid }` message to the host control
+   socket and attaches the open Wayland fd with `SCM_RIGHTS`.
 7. The host receives the fd, creates the Wayland client-side objects, loads the WASM module, builds a `WidgetSlot`, and
    replies with `Ack::Ok`.
 8. The thin drops into an idle loop. From this point on, the control socket is only a lifetime witness. Each thin owns
@@ -94,12 +94,16 @@ The thin/host control protocol is intentionally small. It runs over an `AF_UNIX`
 request and one response:
 
 ```text
-thin -> host: Hello::Load { widget_key, wasm_path, asset_root } + one Wayland fd via SCM_RIGHTS
+thin -> host: Hello::Load { widget_key, wasm_path, asset_root, widget_uid } + one Wayland fd via SCM_RIGHTS
 host -> thin: Ack::Ok | Ack::Err(message)
 ```
 
 `Hello::Load` also carries the stable `widget_key` and optional `asset_root`. The key is copied from `BMC_WIDGET_KEY`;
 it is routing identity for the configured instance, not an authentication credential.
+
+The optional `widget_uid` is copied from `BMC_WIDGET_UID`. A language pack files its translations of the widget under
+it, and the host looks them up by it. A widget started without the variable runs with no uid. A value that is not a
+canonical lowercase hyphenated UUID stops the thin before it connects, and the host rejects a hello carrying one.
 
 The wire format lives in `bmc-wasm-thin-protocol`:
 

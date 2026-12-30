@@ -10,6 +10,7 @@ include = [
     "../../../../widgets-wasm-examples/metronome/assets/sounds/Perc_MetronomeQuartz_lo.wav",
     "../payloads/renew.svg",
     "../payloads/unknown.png",
+    "lang/*.json",
 ]
 
 [lib]

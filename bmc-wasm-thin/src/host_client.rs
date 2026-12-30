@@ -26,13 +26,14 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, Result, bail};
 use bmc_wasm_thin_protocol::{AckDecoder, AckMsg, HelloMsg, send_hello_with_fd};
-use bmc_widget_protocol::WidgetInstanceKey;
+use bmc_widget_protocol::{WidgetInstanceKey, WidgetUid};
 
 pub fn send_load_and_wait_ack(
     control: UnixStream,
     wasm: &Path,
     asset_root: Option<&Path>,
     widget_key: WidgetInstanceKey,
+    widget_uid: Option<WidgetUid>,
     wayland: UnixStream,
     ack_wait: Duration,
 ) -> Result<UnixStream> {
@@ -40,6 +41,7 @@ pub fn send_load_and_wait_ack(
         widget_key: widget_key.to_string(),
         wasm_path: wasm.display().to_string(),
         asset_root: asset_root.map(|path| path.display().to_string()),
+        widget_uid: widget_uid.map(|uid| uid.to_string()),
     };
     tracing::info!(wasm = %wasm.display(), "sending Hello with Wayland fd");
     send_hello_with_fd(&control, &msg, wayland.as_fd()).context("send Hello with Wayland fd")?;

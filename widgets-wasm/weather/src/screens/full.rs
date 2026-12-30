@@ -52,7 +52,7 @@ fn sun_item(svg: &'static Svg, at: Option<SystemTime>, tz: Option<&Tz>) -> Node 
     )
 }
 
-fn current_block(weather: &crate::model::Weather) -> Node {
+fn current_block(intl: &Intl, weather: &crate::model::Weather) -> Node {
     let current = weather.current.as_ref();
     let temp_and_icon = {
         let mut row_children: Vec<Node> = vec![common::txt(
@@ -84,7 +84,7 @@ fn current_block(weather: &crate::model::Weather) -> Node {
             common::txt(
                 current.map_or_else(
                     || display::NOT_AVAILABLE.to_string(),
-                    |c| weather_code::description(c.weather_code).to_string(),
+                    |c| weather_code::description(intl, c.weather_code),
                 ),
                 24,
                 FontWeight::REGULAR,
@@ -94,7 +94,7 @@ fn current_block(weather: &crate::model::Weather) -> Node {
     )
 }
 
-fn weather_info(weather: &crate::model::Weather, tz: Option<&Tz>) -> Node {
+fn weather_info(intl: &Intl, weather: &crate::model::Weather, tz: Option<&Tz>) -> Node {
     let mut children: Vec<Node> = Vec::new();
 
     let wind = weather
@@ -102,7 +102,7 @@ fn weather_info(weather: &crate::model::Weather, tz: Option<&Tz>) -> Node {
         .as_ref()
         .and_then(|c| match (c.wind_speed.as_option(), c.wind_direction.as_option()) {
             (Some(&speed), Some(&dir)) => Some(text(
-                display::wind_line(wind::cardinal(dir), &display::wind_speed(speed)),
+                wind::line(intl, dir, &display::wind_speed(speed)),
                 style!(size: 24, weight: FontWeight::REGULAR, color: TEXT_SECONDARY, flex: 1.0, line_height: 1.0),
             )),
             _ => None,
@@ -132,6 +132,7 @@ fn weather_info(weather: &crate::model::Weather, tz: Option<&Tz>) -> Node {
 
 #[must_use]
 pub fn full(
+    intl: &Intl,
     weather: &crate::model::Weather,
     params: &crate::manifest_params::Params,
     _size: WidgetSize,
@@ -156,13 +157,13 @@ pub fn full(
         props!(flex: 1.0, gap: 16.0),
         [
             common::hour_strip(strip),
-            weather_info(weather, tz.as_ref()),
+            weather_info(intl, weather, tz.as_ref()),
         ],
     );
 
     let today_section = row(
         props!(cross_align: CrossAlign::Start, gap: 96.0),
-        [current_block(weather), hourly_section],
+        [current_block(intl, weather), hourly_section],
     );
 
     let forecast = if let Some(daily) = &weather.daily {
@@ -179,6 +180,7 @@ pub fn full(
                     None
                 };
                 common::forecast_row(
+                    intl,
                     day,
                     is_today,
                     &range,

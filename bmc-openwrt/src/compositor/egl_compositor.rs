@@ -50,6 +50,7 @@ use bmc::compositor::{
     SetupProgress, WidgetAction, WidgetInstanceKey, WidgetRegistration, WidgetReply,
     WifiJoinAnswer, WifiJoinId, WifiScanAnswer, WifiSetupCommand, WifiStatus,
 };
+use bmc::i18n::Offer;
 use bmc::manager::BmcState;
 use bmc_platform::TouchTransform;
 use bmc_platform::backlight::ScreenVisibility;
@@ -285,7 +286,7 @@ pub struct EglCompositor {
     profile: bmc_platform::HardwareProfile,
     headless: bool,
     screen_visibility: Option<Arc<dyn ScreenVisibility>>,
-    offers_languages: bool,
+    offer: Offer,
     system_version: Option<String>,
 }
 
@@ -386,15 +387,15 @@ impl EglCompositor {
             profile,
             headless,
             screen_visibility: None,
-            offers_languages: false,
+            offer: Offer::Nothing,
             system_version: None,
         }
     }
 
-    /// Whether the device offers its languages to the overlays and the widgets.
+    /// The languages the device offers to the overlays and the widgets.
     #[must_use]
-    pub fn offering_languages(mut self, offers_languages: bool) -> Self {
-        self.offers_languages = offers_languages;
+    pub fn with_offer(mut self, offer: Offer) -> Self {
+        self.offer = offer;
         self
     }
 
@@ -3212,8 +3213,8 @@ impl Compositor for EglCompositor {
         self.profile.capabilities()
     }
 
-    fn offers_languages(&self) -> bool {
-        self.offers_languages
+    fn offer(&self) -> Offer {
+        self.offer.clone()
     }
 
     fn set_upgrade_state(

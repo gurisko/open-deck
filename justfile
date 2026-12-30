@@ -72,6 +72,9 @@ validate: format clippy python
         -p bmc-wasm-thin \
         -p bmc-wasm-thin-protocol
 
+    # The run above leaves out the capture tool, which its feature gates.
+    just nextest -p bmc-wasm-runtime --features capture --bin capture
+
     # The SDK's `#[wasm_test]`s again, on wasm32 under the wasm test runner.
     just test-wasm-sdk
 
@@ -88,6 +91,7 @@ format:
     # rejects, so without it a clean `just validate` says nothing about the fmt job.
     nix fmt -- --no-cache
     nix run .#fmt-svg
+    nix run .#fmt-capture-report
     # The members with a ruff config of their own; `scripts/` is treefmt's,
     # and handing it to both leaves them fighting for style.
     {{ NIX_DEV }} ruff format bmc-tui bmc-virt/harness web-probe bmc-intl/sweep
@@ -217,6 +221,23 @@ bounded +CMD:
       -p MemorySwapMax="${BMC_BOUNDED_SWAP_MAX:-0}" \
       -p OOMPolicy=kill -p KillMode=control-group \
       -- "$@"
+
+# Run a command, or one quoted shell line, then raise a desktop notification of how it ended.
+[positional-arguments]
+notified +CMD:
+    #!/usr/bin/env bash
+    job="$*"
+    if [ "$#" -eq 1 ]; then set -- sh -c "$1"; fi
+
+    status=0; "$@" || status=$?
+    if [ "$status" -eq 0 ]; then outcome="Passed"; else outcome="Failed (exit $status)"; fi
+    where="{{ invocation_directory() }}"
+
+    nix run "{{ justfile_directory() }}#pkgs.noti" -- \
+        --title "$outcome · ${where#"${where%/*/*}/"}" \
+        --message "$job"
+
+    exit "$status"
 
 # Recreate/repair the per-skill symlinks from .ai/skills into both tool dirs.
 link-skills:

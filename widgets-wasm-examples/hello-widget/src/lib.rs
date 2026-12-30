@@ -40,6 +40,8 @@ const HEXAGON: Svg = include_svg!("assets/hexagon.svg");
 /// which femtovg keeps and whose joins reach past the shape.
 const HEXAGON_RESIDUE: Svg = include_svg!("assets/hexagon-residue.svg");
 
+bmc_wasm_sdk::intl_handle!();
+
 thread_local! {
     static COUNTS: RefCell<[u32; 4]> = const { RefCell::new([0; 4]) };
     static MODAL_OPEN: Cell<bool> = const { Cell::new(false) };
@@ -74,15 +76,31 @@ fn hello_layout(variant: SizeVariant, shape: ViewportShape) -> HelloLayout {
 // Sections — each returns a Node, composed in render() like React components
 // ---------------------------------------------------------------------------
 
-fn buttons_section(counts: [u32; 4]) -> Node {
+/// The primary-style button's label, the same in every layout.
+fn primary_label(intl: &Intl, count: u32) -> String {
+    format_message!(
+        intl,
+        default_message: "Primary {count}",
+        description: "Example widget, label of the primary-style button; count is how often it was tapped, e.g. 3",
+        values: { count: count },
+    )
+}
+
+fn buttons_section(intl: &Intl, counts: [u32; 4]) -> Node {
+    let heading = format_message!(
+        intl,
+        default_message: "Buttons",
+        description: "Example widget, heading of the section showing the button styles",
+    );
+    let primary = primary_label(intl, counts[0]);
     col(
         props!(gap: 8.0, flex: 1.0),
         [
-            text("Buttons", style!(size: 20, color: GRAY_10)),
+            text(heading, style!(size: 20, color: GRAY_10)),
             row(
                 props!(gap: 8.0),
                 [
-                    button!("primary", fmt!("Primary {}", counts[0]), style: Primary),
+                    button!("primary", primary, style: Primary),
                     button!("secondary", fmt!("Secondary {}", counts[1]), style: Secondary),
                 ],
             ),
@@ -390,7 +408,7 @@ fn medium_controls_section(counts: [u32; 4]) -> Node {
                     row(
                         props!(gap: 5.0),
                         [
-                            button!("primary", fmt!("Primary {}", counts[0]), style: Primary, size: Small),
+                            button!("primary", primary_label(&intl(), counts[0]), style: Primary, size: Small),
                             button!("secondary", fmt!("Secondary {}", counts[1]), style: Secondary, size: Small),
                         ],
                     ),
@@ -430,7 +448,7 @@ fn small_controls_section(counts: [u32; 4]) -> Node {
     row(
         props!(gap: 5.0, wrap: true, cross_align: CrossAlign::Center),
         [
-            button!("primary", fmt!("Primary {}", counts[0]), style: Primary, size: Small),
+            button!("primary", primary_label(&intl(), counts[0]), style: Primary, size: Small),
             button!("secondary", fmt!("Secondary {}", counts[1]), style: Secondary, size: Small),
             button!("open_modal", "Open Modal", style: Primary, size: Small),
         ],
@@ -528,7 +546,7 @@ fn large_controls_section(counts: [u32; 4]) -> Node {
         [row(
             props!(gap: 6.0, wrap: true, cross_align: CrossAlign::Center),
             [
-                button!("primary", fmt!("Primary {}", counts[0]), style: Primary, size: Small),
+                button!("primary", primary_label(&intl(), counts[0]), style: Primary, size: Small),
                 button!("secondary", fmt!("Secondary {}", counts[1]), style: Secondary, size: Small),
                 button!("tertiary", fmt!("Tertiary {}", counts[2]), style: Tertiary, size: Small),
                 button!("danger", fmt!("Danger {}", counts[3]), style: Danger, size: Small),
@@ -795,7 +813,7 @@ fn full_showcase(time: &SystemTime, counts: [u32; 4]) -> Node {
             row(
                 props!(gap: 6.0),
                 [
-                    buttons_section(counts),
+                    buttons_section(&intl(), counts),
                     animations_section(time),
                     icons_section(),
                     colors_section(),
@@ -959,6 +977,12 @@ fn handle_clicks(result: &bmc_wasm_sdk::TreeRenderResult) {
 /// itself, so an interactive widget must ask for the frame here.
 #[unsafe(no_mangle)]
 pub extern "C" fn on_touch() {
+    request_frame();
+}
+
+/// Redraws the copy at once in a newly chosen language.
+#[unsafe(no_mangle)]
+pub extern "C" fn on_system_update() {
     request_frame();
 }
 

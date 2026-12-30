@@ -66,6 +66,7 @@ pub type Mesh = bmc_ui::Mesh<Source>;
 pub type NinePatchAsset = bmc_ui::NinePatchAsset<Source>;
 pub type SkinAsset = bmc_ui::SkinAsset<Source>;
 pub type Skin = bmc_ui::Skin<Source>;
+pub type Translation = bmc_ui::Translation<Source>;
 
 // ── Svg ─────────────────────────────────────────────────────────────
 

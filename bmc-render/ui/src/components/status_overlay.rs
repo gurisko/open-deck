@@ -23,18 +23,18 @@
 //! `Tag` for a bespoke one.
 
 use crate::colors::{Color, ORANGE_40, RED_50};
-use crate::components::relative_time::relative_time_live;
+use crate::components::relative_time::relative_time_span;
 use crate::components::tag::tag;
-use crate::components::text::text;
+use crate::components::text::{paragraph, text};
 use crate::display::ViewportShape;
 use crate::nodes::TagKind;
 use crate::props;
 use crate::relative_time::{
     RelTimeBreaks, RelTimeClamp, RelTimeFormat, RelTimeLength, RelTimeSegments,
 };
-use crate::text::{CrossAlign, TextStyle};
+use crate::text::TextStyle;
 use crate::time::SystemTime;
-use crate::tree::{Node, TagIcon, row, spacer};
+use crate::tree::{Node, Span, TagIcon, row, spacer};
 
 const LABEL_PX: u32 = 12; // Carbon label-01
 const INSET: f32 = 8.0; // Carbon $spacing-03
@@ -49,29 +49,30 @@ fn label_style(color: Color) -> TextStyle {
     }
 }
 
-/// Warning tag reading "Last refresh N ago", self-ticking against the host clock.
+/// Warning tag reading `label`, the age of the data worded by the caller.
 #[must_use]
-pub fn stale_tag(anchor: SystemTime) -> Node {
+pub fn stale_tag(label: impl IntoIterator<Item = Span>) -> Node {
     tag(
         TagKind::Warning,
         TagIcon::Default,
-        row(
-            props!(cross_align: CrossAlign::Center),
-            [
-                text("Last refresh ", label_style(ORANGE_40)),
-                relative_time_live(
-                    anchor,
-                    RelTimeFormat {
-                        length: RelTimeLength::Short,
-                        segments: RelTimeSegments::Single,
-                        breaks: RelTimeBreaks::Anywhere,
-                    },
-                    // A last-refresh pill only counts up; never "in …" on a clock step back.
-                    RelTimeClamp::ElapsedOnly,
-                    label_style(ORANGE_40),
-                ),
-            ],
-        ),
+        paragraph(label_style(ORANGE_40).into(), label),
+    )
+}
+
+/// How long ago `anchor` was, for a [`stale_tag`]'s
+/// label, self-ticking against the host clock.
+#[must_use]
+pub fn stale_age(anchor: SystemTime) -> Span {
+    relative_time_span(
+        anchor,
+        RelTimeFormat {
+            length: RelTimeLength::Short,
+            segments: RelTimeSegments::Single,
+            breaks: RelTimeBreaks::Anywhere,
+        },
+        // A last-refresh pill only counts up;
+        // never "in …" on a clock step back.
+        RelTimeClamp::ElapsedOnly,
     )
 }
 
@@ -109,10 +110,14 @@ pub fn with_overlay(mut root: Node, tag: Node, shape: ViewportShape) -> Node {
     root
 }
 
-/// Float a "Last refresh N ago" pill over `root`.
+/// Float a [`stale_tag`] over `root`.
 #[must_use]
-pub fn with_stale_overlay(root: Node, anchor: SystemTime, shape: ViewportShape) -> Node {
-    with_overlay(root, stale_tag(anchor), shape)
+pub fn with_stale_overlay(
+    root: Node,
+    label: impl IntoIterator<Item = Span>,
+    shape: ViewportShape,
+) -> Node {
+    with_overlay(root, stale_tag(label), shape)
 }
 
 /// Float a reason-specific error tag (e.g. "Image too large") over `root`.
@@ -131,7 +136,7 @@ mod tests {
     fn stale_overlay_attaches_one_absolute_child_to_a_column() {
         let out = with_stale_overlay(
             col(PropsData::default(), Vec::new()),
-            SystemTime { unix_secs: 0 },
+            [stale_age(SystemTime { unix_secs: 0 })],
             ViewportShape::Rectangular,
         );
         let Node::Column(_, children) = out else {

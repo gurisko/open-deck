@@ -55,8 +55,8 @@ export const wifiEncryptionTypeOptions: Array<Exclude<pb.EncryptionType, 0>> = [
     pb.EncryptionType.WPA2,
     pb.EncryptionType.WPA2_3,
 ];
-export function wifiEncryptionTypeToString(intl: IntlShape, x?: Maybe<pb.EncryptionType>): null;
 export function wifiEncryptionTypeToString(intl: IntlShape, x: Exclude<pb.EncryptionType, 0>): string;
+export function wifiEncryptionTypeToString(intl: IntlShape, x?: Maybe<pb.EncryptionType>): string | null;
 export function wifiEncryptionTypeToString(intl: IntlShape, x?: null | pb.EncryptionType) {
     const { formatMessage } = intl;
 
@@ -67,7 +67,10 @@ export function wifiEncryptionTypeToString(intl: IntlShape, x?: null | pb.Encryp
             return null;
 
         case pb.EncryptionType.NONE:
-            return formatMessage({ defaultMessage: 'None' });
+            return formatMessage({
+                defaultMessage: 'None',
+                description: 'Wi-Fi encryption type option: an open network with no password',
+            });
 
         case pb.EncryptionType.WEP:
             return formatMessage({ defaultMessage: 'WEP' });
@@ -117,7 +120,7 @@ export function weekdaysFrom(first: pb.Weekday): Array<Exclude<pb.Weekday, 0>> {
     return [...weekdayOptionsAll.slice(start), ...weekdayOptionsAll.slice(0, start)];
 }
 export function weekdayToString(intl: IntlShape, x: Exclude<pb.Weekday, 0>, long?: boolean): string;
-export function weekdayToString(intl: IntlShape, x?: Maybe<pb.Weekday>, long?: boolean): null;
+export function weekdayToString(intl: IntlShape, x?: Maybe<pb.Weekday>, long?: boolean): string | null;
 export function weekdayToString(intl: IntlShape, x?: null | pb.Weekday, long?: boolean) {
     const { formatMessage } = intl;
 
@@ -128,25 +131,88 @@ export function weekdayToString(intl: IntlShape, x?: null | pb.Weekday, long?: b
             return null;
 
         case pb.Weekday.MONDAY:
-            return long ? formatMessage({ defaultMessage: 'Monday' }) : formatMessage({ defaultMessage: 'Mon' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Monday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Mon',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.TUESDAY:
-            return long ? formatMessage({ defaultMessage: 'Tuesday' }) : formatMessage({ defaultMessage: 'Tue' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Tuesday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Tue',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.WEDNESDAY:
-            return long ? formatMessage({ defaultMessage: 'Wednesday' }) : formatMessage({ defaultMessage: 'Wed' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Wednesday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Wed',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.THURSDAY:
-            return long ? formatMessage({ defaultMessage: 'Thursday' }) : formatMessage({ defaultMessage: 'Thu' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Thursday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Thu',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.FRIDAY:
-            return long ? formatMessage({ defaultMessage: 'Friday' }) : formatMessage({ defaultMessage: 'Fri' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Friday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Fri',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.SATURDAY:
-            return long ? formatMessage({ defaultMessage: 'Saturday' }) : formatMessage({ defaultMessage: 'Sat' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Saturday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Sat',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         case pb.Weekday.SUNDAY:
-            return long ? formatMessage({ defaultMessage: 'Sunday' }) : formatMessage({ defaultMessage: 'Sun' });
+            return long
+                ? formatMessage({
+                      defaultMessage: 'Sunday',
+                      description: 'Day of the week, in full: an option of the first-day-of-the-week setting',
+                  })
+                : formatMessage({
+                      defaultMessage: 'Sun',
+                      description:
+                          "Day of the week, abbreviated: a day button under Repeat in the alarm form, and in an alarm's list of repeat days",
+                  });
 
         default:
             assertUnreachable(x, 'weekday');
@@ -158,13 +224,27 @@ export function weekdayListToString(intl: IntlShape, x: Maybe<pb.Weekday[]>, fir
     const { formatMessage } = intl;
     const unique: pb.Weekday[] = Array.from(new Set(x.filter(Boolean))).sort();
 
-    if (isEqual(unique, weekdayOptionsAll)) return formatMessage({ defaultMessage: 'All days' });
-    if (isEqual(unique, weekdayOptionsWeek)) return formatMessage({ defaultMessage: 'Weekdays' });
-    if (isEqual(unique, weekdayOptionsWeekend)) return formatMessage({ defaultMessage: 'Weekends' });
-    return weekdaysFrom(first)
-        .filter(x => unique.includes(x))
-        .map(x => weekdayToString(intl, x))
-        .join(', ');
+    if (isEqual(unique, weekdayOptionsAll))
+        return formatMessage({
+            defaultMessage: 'All days',
+            description: 'Alarm repeat days, in the alarms table and the delete confirmation: every day of the week',
+        });
+    if (isEqual(unique, weekdayOptionsWeek))
+        return formatMessage({
+            defaultMessage: 'Weekdays',
+            description: 'Alarm repeat days, in the alarms table and the delete confirmation: Monday to Friday',
+        });
+    if (isEqual(unique, weekdayOptionsWeekend))
+        return formatMessage({
+            defaultMessage: 'Weekends',
+            description: 'Alarm repeat days, in the alarms table and the delete confirmation: Saturday and Sunday',
+        });
+    return intl.formatList(
+        weekdaysFrom(first)
+            .filter(x => unique.includes(x))
+            .map(x => weekdayToString(intl, x)),
+        { type: 'conjunction' },
+    );
 }
 
 export const alarmSnoozeLimitOptions: Array<Exclude<pb.SnoozeLimit, 0>> = [
@@ -172,8 +252,8 @@ export const alarmSnoozeLimitOptions: Array<Exclude<pb.SnoozeLimit, 0>> = [
     pb.SnoozeLimit.SNOOZE_LIMIT_3,
     pb.SnoozeLimit.SNOOZE_LIMIT_5,
 ];
-export function alarmSnoozeLimitToString(intl: IntlShape, x?: Maybe<pb.SnoozeLimit>): null;
 export function alarmSnoozeLimitToString(intl: IntlShape, x: Exclude<pb.SnoozeLimit, 0>): string;
+export function alarmSnoozeLimitToString(intl: IntlShape, x?: Maybe<pb.SnoozeLimit>): string | null;
 export function alarmSnoozeLimitToString(intl: IntlShape, x?: null | pb.SnoozeLimit) {
     const { formatMessage } = intl;
 
@@ -184,13 +264,25 @@ export function alarmSnoozeLimitToString(intl: IntlShape, x?: null | pb.SnoozeLi
             return null;
 
         case pb.SnoozeLimit.SNOOZE_LIMIT_FOREVER:
-            return formatMessage({ defaultMessage: 'Forever' });
+            return formatMessage({
+                defaultMessage: 'Forever',
+                description:
+                    "Snooze limit, an option in the alarm form and part of an alarm's snooze summary: the alarm can be snoozed any number of times",
+            });
 
         case pb.SnoozeLimit.SNOOZE_LIMIT_3:
-            return formatMessage({ defaultMessage: '3 snoozes' });
+            return formatMessage({
+                defaultMessage: '3 snoozes',
+                description:
+                    "Snooze limit, an option in the alarm form and part of an alarm's snooze summary: how many times the alarm can be snoozed",
+            });
 
         case pb.SnoozeLimit.SNOOZE_LIMIT_5:
-            return formatMessage({ defaultMessage: '5 snoozes' });
+            return formatMessage({
+                defaultMessage: '5 snoozes',
+                description:
+                    "Snooze limit, an option in the alarm form and part of an alarm's snooze summary: how many times the alarm can be snoozed",
+            });
 
         default:
             assertUnreachable(x, 'alarm snooze limit');
@@ -203,8 +295,8 @@ export const alarmSnoozeDurationOptions: Array<Exclude<pb.SnoozeDuration, 0>> = 
     pb.SnoozeDuration.SNOOZE_DURATION_15_MINUTES,
     pb.SnoozeDuration.SNOOZE_DURATION_30_MINUTES,
 ];
-export function alarmSnoozeDurationToString(intl: IntlShape, x?: Maybe<pb.SnoozeDuration>): null;
 export function alarmSnoozeDurationToString(intl: IntlShape, x: Exclude<pb.SnoozeDuration, 0>): string;
+export function alarmSnoozeDurationToString(intl: IntlShape, x?: Maybe<pb.SnoozeDuration>): string | null;
 export function alarmSnoozeDurationToString(intl: IntlShape, x?: null | pb.SnoozeDuration) {
     const { formatMessage } = intl;
 
@@ -215,16 +307,32 @@ export function alarmSnoozeDurationToString(intl: IntlShape, x?: null | pb.Snooz
             return null;
 
         case pb.SnoozeDuration.SNOOZE_DURATION_5_MINUTES:
-            return formatMessage({ defaultMessage: '5 minutes' });
+            return formatMessage({
+                defaultMessage: '5 minutes',
+                description:
+                    "Snooze duration, an option in the alarm form and part of an alarm's snooze summary: how long a snoozed alarm waits before ringing again",
+            });
 
         case pb.SnoozeDuration.SNOOZE_DURATION_10_MINUTES:
-            return formatMessage({ defaultMessage: '10 minutes' });
+            return formatMessage({
+                defaultMessage: '10 minutes',
+                description:
+                    "Snooze duration, an option in the alarm form and part of an alarm's snooze summary: how long a snoozed alarm waits before ringing again",
+            });
 
         case pb.SnoozeDuration.SNOOZE_DURATION_15_MINUTES:
-            return formatMessage({ defaultMessage: '15 minutes' });
+            return formatMessage({
+                defaultMessage: '15 minutes',
+                description:
+                    "Snooze duration, an option in the alarm form and part of an alarm's snooze summary: how long a snoozed alarm waits before ringing again",
+            });
 
         case pb.SnoozeDuration.SNOOZE_DURATION_30_MINUTES:
-            return formatMessage({ defaultMessage: '30 minutes' });
+            return formatMessage({
+                defaultMessage: '30 minutes',
+                description:
+                    "Snooze duration, an option in the alarm form and part of an alarm's snooze summary: how long a snoozed alarm waits before ringing again",
+            });
 
         default:
             assertUnreachable(x, 'alarm snooze duration');
@@ -236,8 +344,8 @@ export const sceneCyclingEffectOptions: Array<Exclude<pb.SceneCyclingTransition,
     pb.SceneCyclingTransition.FADE,
     pb.SceneCyclingTransition.NONE,
 ];
-export function sceneCyclingEffectToString(intl: IntlShape, x?: Maybe<pb.SceneCyclingTransition>): null;
 export function sceneCyclingEffectToString(intl: IntlShape, x: Exclude<pb.SceneCyclingTransition, 0>): string;
+export function sceneCyclingEffectToString(intl: IntlShape, x?: Maybe<pb.SceneCyclingTransition>): string | null;
 export function sceneCyclingEffectToString(intl: IntlShape, x?: null | pb.SceneCyclingTransition) {
     const { formatMessage } = intl;
 
@@ -248,13 +356,23 @@ export function sceneCyclingEffectToString(intl: IntlShape, x?: null | pb.SceneC
             return null;
 
         case pb.SceneCyclingTransition.FADE:
-            return formatMessage({ defaultMessage: 'Fade' });
+            return formatMessage({
+                defaultMessage: 'Fade',
+                description: 'Scene-cycling transition option: the next scene fades in over the current one',
+            });
 
         case pb.SceneCyclingTransition.SLIDE:
-            return formatMessage({ defaultMessage: 'Slide' });
+            return formatMessage({
+                defaultMessage: 'Slide',
+                description:
+                    'Scene-cycling transition option: the next scene slides in from the side, pushing the current one out',
+            });
 
         case pb.SceneCyclingTransition.NONE:
-            return formatMessage({ defaultMessage: 'None' });
+            return formatMessage({
+                defaultMessage: 'None',
+                description: 'Scene-cycling transition option: the next scene replaces the current one at once',
+            });
 
         default:
             assertUnreachable(x, 'Widget transition effect');
@@ -316,8 +434,8 @@ export function dateFormatLabel(intl: IntlShape, x?: Maybe<pb.DateFormat>) {
 }
 
 /** A fixed layout's notation, `null` where no fixed layout is chosen. */
-export function dateFormatToString(x: Maybe<pb.DateFormat>): null;
 export function dateFormatToString(x: Exclude<pb.DateFormat, 0 | pb.DateFormat.FOLLOW_LANGUAGE>): string;
+export function dateFormatToString(x: Maybe<pb.DateFormat>): string | null;
 export function dateFormatToString(x: Maybe<pb.DateFormat>) {
     switch (x) {
         case null:
@@ -335,8 +453,8 @@ export const temperatureUnitOptions: Map<Exclude<pb.TemperatureUnit, 0>, CarbonI
     [pb.TemperatureUnit.CELSIUS, TemperatureCelsius],
     [pb.TemperatureUnit.FAHRENHEIT, TemperatureFahrenheit],
 ]);
-export function temperatureUnitToString(intl: IntlShape, x?: Maybe<pb.TemperatureUnit>): null;
 export function temperatureUnitToString(intl: IntlShape, x: Exclude<pb.TemperatureUnit, 0>): string;
+export function temperatureUnitToString(intl: IntlShape, x?: Maybe<pb.TemperatureUnit>): string | null;
 export function temperatureUnitToString(intl: IntlShape, x?: null | pb.TemperatureUnit) {
     switch (x) {
         case null:
@@ -356,8 +474,8 @@ export function temperatureUnitToString(intl: IntlShape, x?: null | pb.Temperatu
 }
 
 export const unitSystemOptions: Array<Exclude<pb.UnitSystem, 0>> = [pb.UnitSystem.METRIC, pb.UnitSystem.IMPERIAL];
-export function unitSystemToString(intl: IntlShape, x?: Maybe<pb.UnitSystem>): null;
 export function unitSystemToString(intl: IntlShape, x: Exclude<pb.UnitSystem, 0>): string;
+export function unitSystemToString(intl: IntlShape, x?: Maybe<pb.UnitSystem>): string | null;
 export function unitSystemToString(intl: IntlShape, x?: null | pb.UnitSystem) {
     switch (x) {
         case null:

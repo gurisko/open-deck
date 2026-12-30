@@ -1,0 +1,30 @@
+# `{n, number}`, `{d, date}` and `{t, time}` are formatted by the language alone,
+# which none of the device's preferences reach:
+# a figure there may be grouped, or a time take a 12-hour clock, unlike the one beside it.
+#
+# The value is formatted by the device's preference-aware helpers instead,
+# and enters the message as a plain argument.
+#
+# Any string with such an argument is a hit, as with `no-hash-in-plural`.
+
+id: no-styled-argument
+language: rust
+severity: error
+
+message: "`{x, number}`, `{x, date}` and `{x, time}` ignore the device's preferences — format the value first and pass it as `{x}`."
+
+files:
+  - "**/*.rs"
+ignores:
+  - "bmc-grpc/src/gen/**"
+  # The `intl` checker's tests and the widget catalog's parser-panic fixtures hold such copy on purpose.
+  - "bmc-intl/tools/**"
+  - "bmc-intl/core/src/tests/widget.rs"
+
+rule:
+  regex: "\\{\\s*[^,{}\\s]+\\s*,\\s*(number|date|time)\\b"
+  any:
+    - kind: string_literal
+    - kind: string_content
+      inside:
+        kind: raw_string_literal

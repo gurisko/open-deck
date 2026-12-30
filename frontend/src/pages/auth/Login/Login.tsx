@@ -61,7 +61,14 @@ class View extends Component<Props, State> {
     get #txt() {
         const { formatMessage } = this.props.intl;
         return {
-            login: formatMessage({ defaultMessage: 'Login' }),
+            title: formatMessage({
+                defaultMessage: 'Login',
+                description: 'Browser tab title of the login page',
+            }),
+            submit: formatMessage({
+                defaultMessage: 'Log in',
+                description: 'Button on the login page that signs in with the entered password',
+            }),
         };
     }
 
@@ -101,7 +108,7 @@ class View extends Component<Props, State> {
 
         return (
             <div className={css.root} ref={this.#ref}>
-                <Helmet title={this.#txt.login} />
+                <Helmet title={this.#txt.title} />
 
                 {/** biome-ignore lint/a11y/useKeyWithClickEvents: Irrelevant for keyboard navigation. */}
                 <div className={css.containerForm} onClick={this.#focusPassword}>
@@ -127,7 +134,7 @@ class View extends Component<Props, State> {
                         <Button
                             id={$('submit')}
                             type="submit"
-                            children={this.#txt.login}
+                            children={this.#txt.submit}
                             onClick={this.#submit}
                             className={css.submit}
                             icon={ArrowRight}

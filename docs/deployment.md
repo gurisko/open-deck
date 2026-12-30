@@ -232,18 +232,37 @@ To exercise a widget's dormant/wake path, the config needs **≥4 enabled scenes
 `Visible` and both cycle neighbours `Prepared`, so only a non-neighbour scene reaches `Dormant`. With 2–3 enabled scenes
 nothing ever goes dormant, and the evict/restore path never fires.
 
-### Turning the device's languages on
+### Choosing the languages a device offers
 
-Until their designs are approved, the device's languages are off: it behaves as the BMC application did before them,
-with no language picker and no language APIs. The marker file `/etc/bmc/i18n` turns them on, and removing it turns them
-off again. The web and its APIs follow at once; the display follows when bmc next starts, as its compositor offers the
-languages only at start. A factory reset removes it; a sysupgrade keeps it, as it does all of `/etc/bmc`. The mock reads
-the same file under its `--mockfs-path`.
+Every language pack ships, but a device offers only the languages on a list. A list is a text file of BCP-47 tags
+separated by commas, such as `cs, zh`; an empty one offers every installed language. British and American English come
+with any other language, so a list need not name them. The first of these files that can be read decides:
+
+- `/etc/bmc/i18n`, the device's own, for testing and review. Reboots and upgrades keep it, a factory reset removes it.
+- `/run/current-profile/languages/offered`, the build's, written from the `offeredLanguages` argument of the core
+  package.
+
+With neither, or with a list naming no other language, the device behaves as the BMC application did before the
+languages: it speaks American English, with no language picker and no language APIs.
 
 ```sh
-ssh root@192.168.1.2 'touch /etc/bmc/i18n'   # on
-ssh root@192.168.1.2 'rm /etc/bmc/i18n'      # off
+ssh root@192.168.1.2 ': > /etc/bmc/i18n'          # every installed language
+ssh root@192.168.1.2 'echo cs > /etc/bmc/i18n'    # Czech and both Englishes
+ssh root@192.168.1.2 'rm /etc/bmc/i18n'           # what the build offers
 ```
+
+The web and its APIs follow a change at once; the display follows when bmc next starts, as its compositor settles what
+it offers only then. An upgrade that changes the build's list restarts bmc. The mock is not built from the core package
+and has no such list: choose its languages with `etc/bmc/i18n` under its `--mockfs-path`.
+
+An entry that is no tag, such as `cs zh` without its comma, is skipped. A tag without a pack, such as `cz` for `cs`,
+still turns the choice on, with the two Englishes alone. bmc logs which file decided as it starts, and warns of both.
+
+To release a language, add its tag to the default of `offeredLanguages` in `nix/pkgs/core/default.nix`, such as
+`[ "cs" ]`. A build that needs another list overrides it with
+`deck-packages.core.override { offeredLanguages = [ "cs" "zh" ]; }`, and `mkInitArtifacts` takes the same argument.
+`null` ships no list. The evaluation refuses an empty list, which would offer every language to every device, and a tag
+without a pack.
 
 ### Turning the alarm's ring animation on
 

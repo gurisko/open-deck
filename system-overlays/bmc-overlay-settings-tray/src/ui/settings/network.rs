@@ -95,7 +95,7 @@ pub fn saved_page_count(saved: usize) -> usize {
 pub enum Connection<'a> {
     /// A Wi-Fi network, `None` while none is configured.
     Wifi(Option<&'a str>),
-    /// The setup network the Deck runs for a phone to join.
+    /// The setup network the Deck runs for another device to join.
     Setup(&'a str),
     Cable,
 }
@@ -512,11 +512,11 @@ impl NetworkPage<'_> {
             ReconfigureHint::SetupRunning => format_message!(
                 intl,
                 default_message: "Setup is on: close Settings to continue",
-                description: "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup already runs on the device's own screen, behind Settings",
+                description: "Settings › Network, under Reconfigure Wi-Fi while Wi-Fi setup, the first setup or a reconfiguration, already runs on the device's own screen, behind Settings",
             ),
             ReconfigureHint::Unavailable => format_message!(
                 intl,
-                default_message: "Not available on this Deck",
+                default_message: "Not available on this device",
                 description: "Settings › Network, under Reconfigure Wi-Fi on a Deck that cannot start Wi-Fi setup from here",
             ),
         };
