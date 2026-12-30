@@ -30,7 +30,10 @@ use bmc_render_keyboard::{
     ConfirmRule, KeyboardIcons, KeyboardInput, KeyboardResult, KeyboardState, KeyboardTheme,
     KeyboardTree,
 };
-use bmc_system_overlay::{FrameKind, OverlayFrame, RenderOutcome, TreeUi, WifiNetworkId};
+use bmc_system_overlay::{
+    FrameKind, OverlayFrame, RenderOutcome, RendererWidths, TreeUi, WifiNetworkId,
+    keyboard_strokes, register_keyboard_icons,
+};
 
 use crate::DeviceInfoRenderState;
 
@@ -217,7 +220,7 @@ impl TextEntry {
             theme: &KeyboardTheme::CARBON_DARK,
             icons: *self
                 .icons
-                .get_or_insert_with(|| KeyboardIcons::register(renderer)),
+                .get_or_insert_with(|| register_keyboard_icons(renderer)),
             width: width as f32,
             height: height as f32,
         }
@@ -235,15 +238,22 @@ impl TextEntry {
         self.word(intl);
         let keyboard = self.keyboard(renderer, size);
         let touches = tree.resolve_input();
+        let strokes = keyboard_strokes(&touches.strokes);
         let input = KeyboardInput {
             click: touches
                 .click
                 .as_ref()
                 .map(|(key, hit)| (key.as_str(), *hit)),
             held: touches.held.as_ref().map(|(key, hit)| (key.as_str(), *hit)),
-            strokes: &touches.strokes,
+            strokes: &strokes,
         };
-        let applied = keyboard.apply_at(&mut self.keyboard, input, now, &mut SilentSink, renderer);
+        let applied = keyboard.apply_at(
+            &mut self.keyboard,
+            input,
+            now,
+            &mut SilentSink,
+            &mut RendererWidths(renderer),
+        );
         match applied.result {
             KeyboardResult::Editing => Taken::Editing(Pending {
                 held: touches.held.map(|(key, _)| key),

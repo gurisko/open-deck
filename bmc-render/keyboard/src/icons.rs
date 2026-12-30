@@ -20,80 +20,27 @@
 
 //! Keyboard icon assets compiled from Carbon Design System SVGs (Apache 2.0).
 //!
-//! Icons are compiled at build time via `include_svg!` and registered with
-//! the renderer on each call. Registration is idempotent host-side, so
-//! re-registering returns the cached ID without re-parsing.
-//!
-//! ## Fail-soft on registration failure
-//!
-//! If [`bmc_render::renderer::RenderAssets::register_svg`] returns `None`
-//! (renderer-side parse failure or ID-space exhaustion — see BDK-458 for ID-lifecycle),
-//! the function key's icon spot renders blank: function keys (Shift / Backspace / Enter) carry
-//! an empty `key.label`, so the renderer's text path draws nothing. The
-//! keyboard remains operable — only the visual cue is missing. The first
-//! failure per tag is logged via `tracing`; subsequent failures are
-//! suppressed to avoid per-frame spam.
+//! The caller registers them, with the renderer or the widget SDK,
+//! through [`KeyboardIcons::register`](crate::KeyboardIcons::register).
+//! A failed registration leaves the function key's icon spot blank:
+//! function keys (Shift / Backspace / Enter) carry an empty `key.label`,
+//! so the keyboard stays operable and only the visual cue is missing.
 
-use std::cell::RefCell;
-use std::collections::HashSet;
+use bmc_render_macros::include_svg;
 
-use bmc_render::include_svg;
-use bmc_render::renderer::Renderer;
-use bmc_render::ui::{Svg, SvgId};
+/// An icon as both the renderer and the widget SDK register it.
+#[cfg(target_arch = "wasm32")]
+pub type Icon = bmc_ui::Svg<bmc_ui::PackageSource>;
+/// An icon as both the renderer and the widget SDK register it.
+#[cfg(not(target_arch = "wasm32"))]
+pub type Icon = bmc_ui::Svg<bmc_ui::EmbeddedSource>;
 
 // Carbon Design System icons (Apache 2.0).
 // TODO(kubijo): manually clean up SVGs — remove padding, scale to 24, union paths.
-const ICON_SHIFT: Svg = include_svg!("bmc-render/keyboard/assets/icons/shift.svg");
-const ICON_BACKSPACE: Svg = include_svg!("bmc-render/keyboard/assets/icons/backspace.svg");
-const ICON_ENTER: Svg = include_svg!("bmc-render/keyboard/assets/icons/enter.svg");
-const ICON_ARROW_LEFT: Svg = include_svg!("bmc-render/keyboard/assets/icons/arrow-left.svg");
-const ICON_ARROW_RIGHT: Svg = include_svg!("bmc-render/keyboard/assets/icons/arrow-right.svg");
-const ICON_VIEW: Svg = include_svg!("bmc-render/keyboard/assets/icons/view.svg");
-const ICON_VIEW_OFF: Svg = include_svg!("bmc-render/keyboard/assets/icons/view-off.svg");
-
-thread_local! {
-    static WARNED: RefCell<HashSet<&'static str>> = RefCell::new(HashSet::new());
-}
-
-fn id_for(renderer: &mut dyn Renderer, icon: &Svg) -> Option<SvgId> {
-    let id = renderer.register_svg(icon.name, icon.source.data());
-    if id.is_none() {
-        WARNED.with_borrow_mut(|w| {
-            if w.insert(icon.name) {
-                tracing::error!(
-                    icon = icon.name,
-                    "keyboard icon failed to register; the function key will render blank"
-                );
-            }
-        });
-    }
-    id
-}
-
-pub fn shift_id(renderer: &mut dyn Renderer) -> Option<SvgId> {
-    id_for(renderer, &ICON_SHIFT)
-}
-
-pub fn backspace_id(renderer: &mut dyn Renderer) -> Option<SvgId> {
-    id_for(renderer, &ICON_BACKSPACE)
-}
-
-pub fn enter_id(renderer: &mut dyn Renderer) -> Option<SvgId> {
-    id_for(renderer, &ICON_ENTER)
-}
-
-pub fn arrow_left_id(renderer: &mut dyn Renderer) -> Option<SvgId> {
-    id_for(renderer, &ICON_ARROW_LEFT)
-}
-
-pub fn arrow_right_id(renderer: &mut dyn Renderer) -> Option<SvgId> {
-    id_for(renderer, &ICON_ARROW_RIGHT)
-}
-
-pub fn view_id(renderer: &mut dyn Renderer) -> Option<SvgId> {
-    id_for(renderer, &ICON_VIEW)
-}
-
-pub fn view_off_id(renderer: &mut dyn Renderer) -> Option<SvgId> {
-    id_for(renderer, &ICON_VIEW_OFF)
-}
+pub const SHIFT: Icon = include_svg!(bmc_ui, "assets/icons/shift.svg");
+pub const BACKSPACE: Icon = include_svg!(bmc_ui, "assets/icons/backspace.svg");
+pub const ENTER: Icon = include_svg!(bmc_ui, "assets/icons/enter.svg");
+pub const ARROW_LEFT: Icon = include_svg!(bmc_ui, "assets/icons/arrow-left.svg");
+pub const ARROW_RIGHT: Icon = include_svg!(bmc_ui, "assets/icons/arrow-right.svg");
+pub const VIEW: Icon = include_svg!(bmc_ui, "assets/icons/view.svg");
+pub const VIEW_OFF: Icon = include_svg!(bmc_ui, "assets/icons/view-off.svg");

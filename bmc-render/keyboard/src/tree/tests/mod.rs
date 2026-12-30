@@ -21,17 +21,18 @@
 use std::cell::RefCell;
 use std::time::{Duration, Instant};
 
-use bmc_render::interaction::{Rect, Stroke, StrokeEnd};
+use bmc_render::renderer::RenderText as _;
 use bmc_render::renderer::test_support::ShapingRecorder;
-use bmc_render::tree::TouchHit;
-use bmc_render::ui::{AnimProperty, AnimationDef, Color, Draw, Node};
+use bmc_ui::tree::TouchHit;
+use bmc_ui::{AnimProperty, AnimationDef, Color, Draw, Node, TextSpan, TextStyle};
 
 use super::bar::bar_over;
 use super::{
     Applied, CANCEL_KEY, CONFIRM_KEY, DELETE_ACCELERATE_AT, FIELD_KEY, FIELD_PAD, FRect,
     KEY_REPEAT_INTERVAL_MS, KEY_REPEAT_START_MS, KeySet, KeyboardIcons, KeyboardInput,
-    KeyboardTree, LONG_PRESS_MS, RELEASE_FADE_MS, SHOW_KEY, Scale, THUMB_HIDE_MS, THUMB_KEY,
-    key_id, letters_touch_key, multi_tap_touch_key, number_pad_touch_key, text_width,
+    KeyboardTree, LONG_PRESS_MS, MeasureText, RELEASE_FADE_MS, Rect, SHOW_KEY, Scale, Stroke,
+    StrokeEnd, THUMB_HIDE_MS, THUMB_KEY, key_id, letters_touch_key, multi_tap_touch_key,
+    number_pad_touch_key, text_width,
 };
 use crate::layout::{ALL_LAYOUTS, KeyCode, LayerId, NUMBER_PAD, PhoneDigit};
 use crate::sound::SilentSink;
@@ -191,8 +192,19 @@ fn hit_at(x: f32) -> TouchHit {
     }
 }
 
+/// Text measured as the host's renderer shapes it.
+struct Shaped(ShapingRecorder);
+
+impl MeasureText for Shaped {
+    fn width(&mut self, style: &TextStyle, text: &str) -> f32 {
+        self.0
+            .measure_paragraph(style, &[TextSpan::new(text)], None)
+            .0
+    }
+}
+
 thread_local! {
-    static RENDERER: RefCell<ShapingRecorder> = RefCell::new(ShapingRecorder::new(1_280.0, 480.0));
+    static RENDERER: RefCell<Shaped> = RefCell::new(Shaped(ShapingRecorder::new(1_280.0, 480.0)));
 }
 
 fn apply(state: &mut KeyboardState, input: KeyboardInput<'_>) -> Applied {

@@ -1085,10 +1085,10 @@ dependencies = [
 name = "bmc-render-keyboard"
 version = "0.1.0"
 dependencies = [
- "bmc-render",
+ "bmc-render-macros",
  "bmc-shared-utils",
+ "bmc-ui",
  "roxmltree 0.20.0",
- "tracing",
  "unicode-segmentation",
 ]
 
@@ -1148,6 +1148,7 @@ dependencies = [
  "bmc-net-observe",
  "bmc-platform",
  "bmc-render",
+ "bmc-render-keyboard",
  "bmc-shared-utils",
  "bmc-widget",
  "deck-alarm-management-v1",

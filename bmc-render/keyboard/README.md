@@ -13,27 +13,28 @@ The host owns a `TreeUi` (`bmc-system-overlay`), feeds it the touches, and rende
 use bmc_render_keyboard::layout::QWERTY_US;
 use bmc_render_keyboard::sound::SilentSink;
 use bmc_render_keyboard::{
-    KeySet, KeyboardIcons, KeyboardInput, KeyboardResult, KeyboardState, KeyboardTheme,
-    KeyboardTree,
+    KeySet, KeyboardInput, KeyboardResult, KeyboardState, KeyboardTheme, KeyboardTree,
 };
+use bmc_system_overlay::{RendererWidths, keyboard_strokes, register_keyboard_icons};
 
 let mut state = KeyboardState::for_password("", "Wi-Fi Password", "");
 let keyboard = KeyboardTree {
     layout: &QWERTY_US,
     key_set: KeySet::Full,
     theme: &KeyboardTheme::CARBON_DARK,
-    icons: KeyboardIcons::register(&mut renderer),
+    icons: register_keyboard_icons(&mut renderer),
     width,
     height,
 };
 // Per frame: act on the touches first, so the frame built next already shows them.
 let touches = tree.resolve_input();
+let strokes = keyboard_strokes(&touches.strokes);
 let input = KeyboardInput {
     click: touches.click.as_ref().map(|(key, hit)| (key.as_str(), *hit)),
     held: touches.held.as_ref().map(|(key, hit)| (key.as_str(), *hit)),
-    strokes: &touches.strokes,
+    strokes: &strokes,
 };
-let applied = keyboard.apply_at(&mut state, input, now, &mut SilentSink, &mut renderer);
+let applied = keyboard.apply_at(&mut state, input, now, &mut SilentSink, &mut RendererWidths(&mut renderer));
 match applied.result {
     KeyboardResult::Editing => {}
     KeyboardResult::Confirmed(text) => { /* commit */ }
@@ -53,6 +54,11 @@ tree.render(overlay_frame, size, &mut renderer, &intl, || {
 // it alone moves the long-press bar's selection.
 ```
 
+The crate draws from `bmc-ui` primitives only, so it builds for a widget's wasm too. What only the host has comes in
+from the caller: the text widths the field lays its cursor out by (`MeasureText`), the key icons' ids
+(`KeyboardIcons::register`), and the frame's touches (`KeyboardInput`, with its own `Stroke`). `bmc-system-overlay`
+adapts an overlay's renderer and touches to them.
+
 ## Public API
 
 - `KeyboardState` — persistent session state (text, cursor, layer, shift, symbols page, clock), read and replaced by the
@@ -68,17 +74,21 @@ tree.render(overlay_frame, size, &mut renderer, &intl, || {
 - `Applied` — what `apply` or `apply_at` made of them: the `KeyboardResult`, whether the tree must be built again, and
   how long until the keyboard next changes on its own. `apply_at` times the frame from the last one, and `apply` takes
   the time that passed.
-- `KeyboardIcons` — the key icons, registered with the renderer ahead of the builds.
+- `KeyboardIcons` — the key icons, registered ahead of the builds through a closure that hands back each one's id.
+- `MeasureText` — how wide the host draws a line of text; any `FnMut(&TextStyle, &str) -> f32` is one.
+- `Stroke`, `StrokeEnd`, `Rect` — one finger's contact through the frame, which the field follows.
 - `KeyboardResult` — `Editing` / `Confirmed(String)` / `Cancelled`.
 - `KeyboardTheme`, `KeyDefaults`, `KeyOverride`, `KeyStyle`, `InputStyle`, `PopupStyle` — skinning surface.
-- `AudioSink` + `SilentSink`, `SoundTag`, `KeySound` — host-provided audio playback.
+- `AudioSink` + `SilentSink`, `SoundTag`, `KeySound` — host-provided audio playback. The `sounds` feature adds
+  `KeySound::ogg`, the sound's bytes, for a host that plays them.
 - `KeyboardLayout`, `LayerId`, `Key`, `KeyCode`, `layout::PhoneDigit` — layout types.
 
 ## Theming & skinning
 
 Per-key style resolves through a cascade: explicit `KeyOverride` → group default (letter / number / function / action) →
 palette lookup. `KeyOverride::Char` matches case-insensitively for ASCII letters only; non-ASCII chars compare exactly.
-Skin assets bind through `Renderer::register_icon`/`register_font` by stable \[`SoundTag`\]-style string keys.
+`KeyboardTheme::from_skin` reads a skin's palette and takes its 9-patches through a closure that registers them; the
+gallery's keyboard scene stages two skins this way.
 
 ## Layouts
 

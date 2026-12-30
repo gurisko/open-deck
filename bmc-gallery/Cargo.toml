@@ -111,7 +111,7 @@ bmc-overlay-upgrade = { path = "../system-overlays/bmc-overlay-upgrade" }
 # The per-product display geometry the overlay scenes stage at.
 bmc-platform = { path = "../bmc-platform" }
 bmc-render = { path = "../bmc-render", features = ["deferred-mesh-errors"] }
-bmc-render-keyboard = { path = "../bmc-render/keyboard" }
+bmc-render-keyboard = { path = "../bmc-render/keyboard", features = ["sounds"] }
 # The alarm scene's time system, which `bmc-intl` takes but does not re-export.
 bmc-shared-time = { path = "../bmc-shared/time" }
 # The figures scene's fixed number formats, which `bmc-intl` takes but does not re-export.

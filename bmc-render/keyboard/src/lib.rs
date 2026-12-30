@@ -22,7 +22,7 @@
 //!
 //! See `README.md` next to this crate for its use, theming and the layout pipeline.
 
-mod icons;
+pub mod icons;
 pub mod layout;
 pub mod theme;
 mod tree;
@@ -33,8 +33,8 @@ pub use layout::{Key, KeyCode, KeyboardLayout, LayerId};
 pub use sound::{AudioSink, KeySound, SoundTag};
 pub use theme::{InputStyle, KeyDefaults, KeyOverride, KeyStyle, KeyboardTheme, PopupStyle};
 pub use tree::{
-    Applied, KeySet, KeyboardIcons, KeyboardInput, KeyboardTree, letters_touch_key,
-    multi_tap_touch_key, number_pad_touch_key,
+    Applied, KeySet, KeyboardIcons, KeyboardInput, KeyboardTree, MeasureText, Rect, Stroke,
+    StrokeEnd, letters_touch_key, multi_tap_touch_key, number_pad_touch_key,
 };
 
 use std::time::Instant;
@@ -51,7 +51,7 @@ const CURSOR_BLINK_MS: u32 = 600;
 pub(crate) const REVEAL_MS: u32 = 1_500;
 
 /// What a masked field shows for each character.
-pub const MASK: &str = bmc_render::ui::typography::BLACK_STAR;
+pub const MASK: &str = bmc_ui::typography::BLACK_STAR;
 
 /// What the in-grid Enter slot is, and so where the keyboard confirms.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

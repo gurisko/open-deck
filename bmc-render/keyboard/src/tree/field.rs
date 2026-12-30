@@ -21,15 +21,14 @@
 //! The text field: drawing it with its show button and thumb,
 //! measuring and scrolling it, and the touches on it.
 
-use bmc_render::interaction::StrokeEnd;
-use bmc_render::renderer::Renderer;
-use bmc_render::ui::{Draw, Node, PropsData, TextAlign};
+use bmc_ui::{Draw, Node, PropsData, TextAlign};
 use unicode_segmentation::UnicodeSegmentation;
 
 use super::{
     BUTTON_FONT, CURSOR_W, FIELD_KEY, FIELD_PAD, FRect, FieldDrag, FieldGesture, Geometry,
-    KeyboardInput, KeyboardTree, MULTI_TAP_TINT, SHOW_KEY, Scale, TAP_SLOP, THUMB_ARC_STEPS,
-    THUMB_KEY, THUMB_W, Thumb, ThumbDrag, kept_dynamic, placed, text_style, text_width,
+    KeyboardInput, KeyboardTree, MULTI_TAP_TINT, MeasureText, SHOW_KEY, Scale, StrokeEnd, TAP_SLOP,
+    THUMB_ARC_STEPS, THUMB_KEY, THUMB_W, Thumb, ThumbDrag, kept_dynamic, placed, text_style,
+    text_width,
 };
 use crate::KeyboardState;
 
@@ -180,9 +179,9 @@ impl KeyboardTree<'_> {
         clippy::float_cmp,
         reason = "sizes the geometry derives the same way every frame, so any change is a real one"
     )]
-    pub(super) fn measure_field(&self, state: &mut KeyboardState, renderer: &mut dyn Renderer) {
+    pub(super) fn measure_field(&self, state: &mut KeyboardState, widths: &mut dyn MeasureText) {
         let font_size = self.geometry(state).font_size;
-        let mut width = |text: &str, size: f32| text_width(renderer, text, size);
+        let mut width = |text: &str, size: f32| text_width(widths, text, size);
         let rescaled = state.field.font_size != Some(font_size);
         let label_size = Scale::new(self.height).px(BUTTON_FONT);
         if rescaled {
@@ -246,7 +245,7 @@ impl KeyboardTree<'_> {
         &self,
         state: &mut KeyboardState,
         input: KeyboardInput<'_>,
-        renderer: &mut dyn Renderer,
+        widths: &mut dyn MeasureText,
     ) {
         let geometry = self.geometry(state);
         let slop = geometry.scale.px(TAP_SLOP);
@@ -282,7 +281,7 @@ impl KeyboardTree<'_> {
                 StrokeEnd::LiftedOn if drag.gesture == FieldGesture::Tap => {
                     let x = drag.last_x - geometry.scale.px(FIELD_PAD) + state.field.scroll;
                     let at = nearest_boundary(&state.shown_text(), x, |prefix| {
-                        text_width(renderer, prefix, geometry.font_size)
+                        text_width(widths, prefix, geometry.font_size)
                     });
                     state.place_cursor(state.text_index(at));
                     state.thumb = Some(Thumb::touched(state.monotonic_ms));
@@ -302,7 +301,7 @@ impl KeyboardTree<'_> {
         &self,
         state: &mut KeyboardState,
         input: KeyboardInput<'_>,
-        renderer: &mut dyn Renderer,
+        widths: &mut dyn MeasureText,
     ) {
         let font_size = self.geometry(state).font_size;
         for stroke in input
@@ -323,7 +322,7 @@ impl KeyboardTree<'_> {
             });
             let x = drag.cursor_x + on_screen(last) - drag.down_x;
             let at = nearest_boundary(&state.shown_text(), x, |prefix| {
-                text_width(renderer, prefix, font_size)
+                text_width(widths, prefix, font_size)
             });
             state.place_cursor(state.text_index(at));
             state.thumb = Some(Thumb {

@@ -27,6 +27,7 @@ pub mod gl_check;
 mod gpu;
 mod hosted;
 mod icon;
+mod keyboard;
 #[cfg(feature = "test-support")]
 pub mod layer_check;
 mod overlay;
@@ -44,6 +45,7 @@ pub use connectivity::{Snapshot, SnapshotVersion, VersionedSnapshot, snapshot_if
 pub use gpu::{OverlayRenderTarget, export_contents};
 pub use hosted::HostedOverlay;
 pub use icon::register_icon;
+pub use keyboard::{RendererWidths, keyboard_strokes, register_keyboard_icons};
 pub use overlay::monotonic_ms;
 pub use overlay::{
     AccessPoint, AlarmEvent, AlarmManagementRequest, AlarmNextRing, AlarmOutcome, AlarmRequest,

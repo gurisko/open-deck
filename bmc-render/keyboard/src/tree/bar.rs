@@ -21,12 +21,11 @@
 //! A held key's long press, and the bars of characters
 //! it and a pending phone pad letter raise over their keys.
 
-use bmc_render::interaction::StrokeEnd;
-use bmc_render::ui::{Draw, Node, PropsData, TextAlign};
+use bmc_ui::{Draw, Node, PropsData, TextAlign};
 
 use super::{
     FRect, Geometry, KeyboardInput, KeyboardTree, LONG_PRESS_MS, LongPressState, POPUP_PAD_RATIO,
-    PlacedKey, Scale, TAP_SLOP, key_id, phone_key_case, placed, text_style,
+    PlacedKey, Scale, StrokeEnd, TAP_SLOP, key_id, phone_key_case, placed, text_style,
 };
 use crate::layout::{Key, KeyCode, LayerId};
 use crate::sound::AudioSink;

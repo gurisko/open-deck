@@ -33,28 +33,17 @@
 
 use std::borrow::Cow;
 
-use bmc_render::assets::SkinRegistry as _;
-use bmc_render::ui::colors::{
+use bmc_ui::colors::{
     BLUE_50, BLUE_60, BLUE_70, GRAY_10, GRAY_20, GRAY_30, GRAY_40, GRAY_50, GRAY_60, GRAY_70,
     GRAY_80, GRAY_90, GRAY_100, TRANSPARENT, WHITE,
 };
-use bmc_render::ui::{Color, NinePatch, Skin, SkinEntry};
+use bmc_ui::{Color, NinePatch, Skin, SkinEntry};
 
 use crate::Shift;
 use crate::layout::KeyCode;
 
 /// Accent color used for confirm button and popup selection highlight.
 const CONFIRM_COLOR: Color = Color::from_hex(0x0F_62_FE);
-
-// ---------------------------------------------------------------------------
-// Bundled skins
-// ---------------------------------------------------------------------------
-
-/// Llama skin — bundled 9-patch assets with a classic media player aesthetic.
-pub static LLAMA_SKIN: Skin = bmc_render::include_skin!("assets/skins/llama/");
-
-/// Hyperfuse skin — GMK Hyperfuse-inspired colorway with per-key overrides.
-pub static HYPERFUSE_SKIN: Skin = bmc_render::include_skin!("assets/skins/hyperfuse/");
 
 // ---------------------------------------------------------------------------
 // KeyStyle
@@ -298,31 +287,6 @@ fn style_from_skin(
     }
 }
 
-/// Log skin palette and asset entries at debug level.
-fn log_skin(skin: &Skin) {
-    tracing::debug!(
-        name = skin.name,
-        description = skin.description,
-        palette_count = skin.palette.len(),
-        asset_count = skin.assets.len(),
-        "loading keyboard skin"
-    );
-    for &(name, color) in skin.palette {
-        tracing::debug!(
-            name,
-            color = format!("#{:06X}", color.to_u32() >> 8),
-            "  palette"
-        );
-    }
-    for asset in skin.assets {
-        tracing::debug!(
-            name = asset.name,
-            color = format!("#{:08X}", asset.color.to_u32()),
-            "  asset"
-        );
-    }
-}
-
 impl KeyboardTheme {
     /// Build a keyboard theme from a [`Skin`].
     ///
@@ -347,7 +311,7 @@ impl KeyboardTheme {
     /// - `popup_bg` / `popup_fg` / `popup_selected_bg` / `popup_selected_fg` / `popup_outline`
     /// - `key_value_{ch}_bg` / `_bg_pressed` / `_fg` — per-key overrides
     ///
-    /// ## `[assets.*]` entries (via [`Skin::get_nine_patch`])
+    /// ## `[assets.*]` entries (via `nine_patch`, which registers the skin's asset of that name)
     ///
     /// - `key` / `key_pressed` — character keys (also fallback for all groups)
     /// - `key_fn` / `key_fn_pressed` — function keys
@@ -356,16 +320,15 @@ impl KeyboardTheme {
     ///
     /// Each asset's `color` field overrides the palette text color for that element.
     #[must_use]
-    pub fn from_skin(skin: &Skin) -> Self {
-        log_skin(skin);
+    pub fn from_skin<S>(skin: &Skin<S>, nine_patch: impl Fn(&str) -> Option<SkinEntry>) -> Self {
         let d = &Self::CARBON_DARK;
 
         // Palette color lookup shorthand.
         let c = |name, fallback| skin.color_or(name, fallback);
 
         // -- Alpha group (character keys + space) --
-        let base = skin.get_nine_patch("key");
-        let base_pressed = skin.get_nine_patch("key_pressed");
+        let base = nine_patch("key");
+        let base_pressed = nine_patch("key_pressed");
         let alpha_fg = c("key_group_alpha_fg", d.keys.alpha.fg());
         let alpha_fg_pressed = c("key_group_alpha_fg_pressed", d.keys.alpha.fg_pressed());
         let alpha_bg = c("key_group_alpha_bg", GRAY_80);
@@ -388,8 +351,8 @@ impl KeyboardTheme {
         let fn_bg_pressed = c("key_group_fn_bg_pressed", alpha_bg_pressed);
 
         let fn_keys = style_from_skin(
-            skin.get_nine_patch("key_fn").or(base),
-            skin.get_nine_patch("key_fn_pressed").or(base_pressed),
+            nine_patch("key_fn").or(base),
+            nine_patch("key_fn_pressed").or(base_pressed),
             fn_fg,
             fn_fg_pressed,
             fn_bg,
@@ -398,16 +361,16 @@ impl KeyboardTheme {
 
         // -- Cancel / Confirm buttons --
         let cancel = style_from_skin(
-            skin.get_nine_patch("btn_cancel").or(base),
-            skin.get_nine_patch("btn_cancel_pressed").or(base_pressed),
+            nine_patch("btn_cancel").or(base),
+            nine_patch("btn_cancel_pressed").or(base_pressed),
             c("cancel_fg", alpha_fg),
             c("cancel_fg_pressed", alpha_fg_pressed),
             c("cancel_bg", alpha_bg),
             c("cancel_bg_pressed", alpha_bg_pressed),
         );
         let confirm = style_from_skin(
-            skin.get_nine_patch("btn_confirm").or(base),
-            skin.get_nine_patch("btn_confirm_pressed").or(base_pressed),
+            nine_patch("btn_confirm").or(base),
+            nine_patch("btn_confirm_pressed").or(base_pressed),
             c("confirm_fg", alpha_fg),
             c("confirm_fg_pressed", alpha_fg_pressed),
             c("confirm_bg", CONFIRM_COLOR),
@@ -465,8 +428,8 @@ impl KeyboardTheme {
     /// For each `key_value_<x>_bg` entry, builds a [`KeyOverride`] with style and hint.
     /// Also reads optional `key_value_<x>_fg`, `key_value_<x>_bg_pressed`, and
     /// `key_value_<x>_hint` (defaults inherit from the alpha group / default hint).
-    fn parse_key_overrides(
-        skin: &Skin,
+    fn parse_key_overrides<S>(
+        skin: &Skin<S>,
         alpha: &KeyStyle,
         default_hint: Color,
     ) -> Cow<'static, [KeyOverride]> {
@@ -510,7 +473,6 @@ impl KeyboardTheme {
             return Cow::Borrowed(&[]);
         }
 
-        tracing::debug!(count = overrides.len(), "per-key overrides");
         Cow::Owned(overrides)
     }
 }
@@ -566,7 +528,7 @@ pub(crate) fn resolve_key_style(
 
 #[cfg(test)]
 mod tests {
-    use bmc_render::ui::Color;
+    use bmc_ui::Color;
 
     use super::{KeyStyle, KeyboardTheme, resolve_key_style};
     use crate::Shift;
