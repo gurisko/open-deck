@@ -1,0 +1,287 @@
+{
+  "/7U4W4+2cU": {
+    "source": "{name} is removed.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen once a widget was uninstalled; name is the widget's name"
+  },
+  "0/LUSNSInI": {
+    "source": "Clock",
+    "translation": null,
+    "description": "App Store, the title of the shelf of time and date widgets, and the category line under such a widget"
+  },
+  "03vMDj9ZlD": {
+    "source": "App Store",
+    "translation": null,
+    "description": "App Store widget, its name in the web app"
+  },
+  "40PnqF66cQ": {
+    "source": "Sport",
+    "translation": null,
+    "description": "App Store, the title of the shelf of sports results and live timing widgets, and the category line under such a widget"
+  },
+  "5QLUMDYbTT": {
+    "source": "{name} is up to date.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen once a widget updated to its newest version; name is the widget's name"
+  },
+  "5w1ALWe8a4": {
+    "source": "Loading the store…",
+    "translation": null,
+    "description": "App Store, the one line in the middle of the screen while the widget catalogue is on its way"
+  },
+  "7NOZ9W+I/N": {
+    "source": "Name, category or word…",
+    "translation": null,
+    "description": "App Store search, the hint in the empty search field: what a search matches"
+  },
+  "8yljKrg9YD": {
+    "source": "Search widgets",
+    "translation": null,
+    "description": "App Store search, the title over the field the keyboard types the search into"
+  },
+  "9ZCC+sU21Y": {
+    "source": "Remove",
+    "translation": null,
+    "description": "App Store, the button on a widget's page or its row under Installed that uninstalls it; the Deck asks the user first"
+  },
+  "AUPcYn7w88": {
+    "source": "Browse, install, update and remove widgets from the Deck''s catalogue",
+    "translation": null,
+    "description": "App Store widget, the one-line description of it in the web app"
+  },
+  "AeT6QbrcoS": {
+    "source": "Mining",
+    "translation": null,
+    "description": "App Store, the title of the shelf of Bitcoin mining widgets (miners, pools, the network), and the category line under such a widget"
+  },
+  "BWkS0ocAy+": {
+    "source": "{category} · {version}",
+    "translation": null,
+    "description": "App Store, under the widget's name on its page: its category, such as Sport, and the version the store offers, such as 1.4.0"
+  },
+  "DZ0yjQa0PQ": {
+    "source": "Updates",
+    "translation": null,
+    "description": "App Store, the tab at the top that lists the installed widgets with a newer version; a count of them may follow it"
+  },
+  "DzVOiLgcQ1": {
+    "source": "Update available",
+    "translation": null,
+    "description": "App Store, the line under an installed widget's card when the store offers a newer version; drawn in the accent"
+  },
+  "Eu2+qwyHBm": {
+    "source": "Installed",
+    "translation": null,
+    "description": "App Store, the line under the card of a widget the Deck has installed; drawn in the accent"
+  },
+  "FAJ0ZGlAkf": {
+    "source": "Installing {name} failed.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen when the user allowed an install but it did not complete; name is the widget's name"
+  },
+  "G6HcvQLsDY": {
+    "source": "Media",
+    "translation": null,
+    "description": "App Store, the title of the shelf of audio, video and image widgets, and the category line under such a widget"
+  },
+  "LUBJ3TzegS": {
+    "source": "Install",
+    "translation": null,
+    "description": "App Store, the button on a widget's page that installs it; the Deck asks the user first"
+  },
+  "LqnmO/zAZd": {
+    "source": "The store can't be reached.",
+    "translation": null,
+    "description": "App Store, the one line in the middle of the screen when the widget catalogue could not be fetched and none was kept from before; a Try again button follows"
+  },
+  "Mb5HIgN7tD": {
+    "source": "{page} / {pages}",
+    "translation": null,
+    "description": "App Store, at the end of a shelf's title: which page of its cards shows, such as 1 / 3"
+  },
+  "NOqvL+aiVK": {
+    "source": "Size: {size}",
+    "translation": null,
+    "description": "App Store, a line on a widget's page: how much the widget takes on the Deck, such as 1.4 MB"
+  },
+  "NdiNDNJzSN": {
+    "source": "Utilities",
+    "translation": null,
+    "description": "App Store, the title of the shelf of tools and system widgets, and the category line under such a widget"
+  },
+  "OeaQ3dFH57": {
+    "source": "This needs a newer firmware. Update the Deck first.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen when a widget or its update needs a newer Deck firmware than the one installed"
+  },
+  "PHEQUX3wov": {
+    "source": "Type a widget's name, a category or a word it is described with.",
+    "translation": null,
+    "description": "App Store search, the line where results show before anything is typed"
+  },
+  "PgFwTSiS2P": {
+    "source": "{count, plural, one {Update} other {Update all}}",
+    "translation": null,
+    "description": "App Store, the button at the top of the Updates tab that updates every widget listed there; count is how many, the Deck asks the user first"
+  },
+  "PtbMEW8wCN": {
+    "source": "Finance",
+    "translation": null,
+    "description": "App Store, the title of the shelf of stock, currency and crypto price widgets, and the category line under such a widget"
+  },
+  "QgQdCvo6Hp": {
+    "source": "The update failed. Your widgets stay as they were.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen when the user allowed an update but it did not complete; the widgets keep their versions"
+  },
+  "SjRH8NuOJB": {
+    "source": "New in this version: {changes}",
+    "translation": null,
+    "description": "App Store, a line on a widget's page; changes is the store's own short note of what the version changed, such as 2027 calendar"
+  },
+  "TeqMXu7m0l": {
+    "source": "{name} can't be removed.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen when the Deck refused to remove a widget, such as one that ships with it; name is the widget's name"
+  },
+  "TnngFb4Nes": {
+    "source": "Your widgets are up to date.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen once Update all updated every widget"
+  },
+  "XLKJLYah+8": {
+    "source": "Update",
+    "translation": null,
+    "description": "App Store, the button on a widget's page or its row under Updates that installs its newer version; the Deck asks the user first"
+  },
+  "Yu+cv8cUk5": {
+    "source": "{name} is installed and has a scene of its own.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen once a widget installed; the Deck places it in a new scene; name is the widget's name"
+  },
+  "ZePFeLWuzY": {
+    "source": "Removing {name} failed.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen when the user allowed a removal but it did not complete; name is the widget's name"
+  },
+  "aen5y2wFKu": {
+    "source": "There is nothing to update.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen when an update found every widget it names already at its newest version"
+  },
+  "etQ9awcT9x": {
+    "source": "Space",
+    "translation": null,
+    "description": "App Store, the title of the shelf of space and astronomy widgets, and the category line under such a widget"
+  },
+  "gNsRR7FHs2": {
+    "source": "Knowledge",
+    "translation": null,
+    "description": "App Store, the title of the shelf of facts and trivia widgets, and the category line under such a widget"
+  },
+  "h87E4KkCHv": {
+    "source": "The Deck is busy with another change. Try again in a moment.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen when an install, update or removal could not start because another one, or a firmware update, is running"
+  },
+  "i0QgpOyvN2": {
+    "source": "Installed",
+    "translation": null,
+    "description": "App Store, the tab at the top that lists the widgets the Deck has installed"
+  },
+  "il6yULO04i": {
+    "source": "The store can't be reached. These are the widgets it had last time.",
+    "translation": null,
+    "description": "App Store, one line over the Discover shelves when the catalogue could not be fetched and the copy kept from the last time shows instead"
+  },
+  "ilJF5cInCx": {
+    "source": "Comes with the Deck",
+    "translation": null,
+    "description": "App Store, the second line of a widget's row in the Installed tab for a widget that ships with the firmware and cannot be removed"
+  },
+  "j7Y2uNfuwL": {
+    "source": "The Deck didn't take the request. Tap again.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen when a tap on Install, Update or Remove could not be passed on to the Deck"
+  },
+  "juTPZI254o": {
+    "source": "No widgets are installed.",
+    "translation": null,
+    "description": "App Store, the one line in the middle of the Installed tab when the Deck has no widget installed"
+  },
+  "kFl2pDeGCZ": {
+    "source": "Source: {source}",
+    "translation": null,
+    "description": "App Store, a line on a widget's page: where the widget's source code lives, a web address without its https:// such as github.com/BraiinsForge/bmc-main/tree/…"
+  },
+  "kdd7s/2bM6": {
+    "source": "You blocked the store from asking for an hour.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen when the user chose, on the Deck's prompt, to stop the store asking to install or remove widgets; the block ends after an hour or a restart"
+  },
+  "nVXWbhMmyl": {
+    "source": "Cancel",
+    "translation": null,
+    "description": "App Store search, the keyboard's button that leaves the search"
+  },
+  "ojrwC7ilpF": {
+    "source": "No widget matches “{query}”.",
+    "translation": null,
+    "description": "App Store search, the line where results show when none match; query is what the user typed"
+  },
+  "qC+7VPtmzr": {
+    "source": "{count, plural, one {One widget found} other {{count} widgets found}}",
+    "translation": null,
+    "description": "App Store search, the title of the shelf of results; count is how many widgets match"
+  },
+  "sKRoEeUQym": {
+    "source": "Other",
+    "translation": null,
+    "description": "App Store, the title of the shelf of widgets with no category, and the category line under such a widget"
+  },
+  "sZ6rLJQiXu": {
+    "source": "Featured",
+    "translation": null,
+    "description": "App Store, the title of the first shelf on Discover: the widgets the store's curators pick"
+  },
+  "swdaF1lKeX": {
+    "source": "Weather",
+    "translation": null,
+    "description": "App Store, the title of the shelf of weather and forecast widgets, and the category line under such a widget"
+  },
+  "uNkCBhZL5h": {
+    "source": "Calendar",
+    "translation": null,
+    "description": "App Store, the title of the shelf of calendar and dated-event widgets, and the category line under such a widget"
+  },
+  "v74dGDvYS5": {
+    "source": "Every widget is up to date.",
+    "translation": null,
+    "description": "App Store, the one line in the middle of the Updates tab when no installed widget has a newer version"
+  },
+  "wT3obN1CHD": {
+    "source": "{name} can't be installed on this Deck.",
+    "translation": null,
+    "description": "App Store, a notice at the bottom of the screen when the Deck refused to install a widget; name is the widget's name"
+  },
+  "xuuRUf7K5n": {
+    "source": "Try again",
+    "translation": null,
+    "description": "App Store, the button under “The store can't be reached.” that fetches the widget catalogue again"
+  },
+  "yu/hm+lAXr": {
+    "source": "Discover",
+    "translation": null,
+    "description": "App Store, the tab at the top that shows widgets on shelves by category"
+  },
+  "z/i1/IE1TN": {
+    "source": "Done",
+    "translation": null,
+    "description": "App Store search, the keyboard's button that hides the keyboard so the results get the whole screen"
+  },
+  "zl/703MgZr": {
+    "source": "{installed} → {offered}",
+    "translation": null,
+    "description": "App Store, after a widget's name in the Updates tab: the version installed and the newer one offered, such as 1.2.0 → 1.3.0"
+  }
+}

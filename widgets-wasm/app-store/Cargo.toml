@@ -1,0 +1,28 @@
+[package]
+name = "app-store"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+# The icons `include_svg!` embeds, the translator files, the manifest
+# `intl_handle!()` reads the uid from, and the store's own screenshots
+# the gallery scene stages as the mock catalogue's pictures.
+#
+# The nix source filter keeps only rust/toml/lock unless opted in here.
+[package.metadata.nix]
+include = ["assets/**", "lang/*.json", "manifest.json", "../../app-store/screenshots/**"]
+
+# `lib` (native rlib) beside the wasm `cdylib`, so the gallery and the tests
+# can render the screens off-device.
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+bmc-forge-ui = { path = "../../bmc-render/forge-ui" }
+bmc-wasm-sdk = { path = "../../bmc-wasm-runtime/sdk" }
+
+[dev-dependencies]
+bmc-wasm-sdk = { path = "../../bmc-wasm-runtime/sdk", features = ["test-support"] }
+
+[lints]
+workspace = true
