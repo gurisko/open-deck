@@ -22,6 +22,7 @@ impl bmc_nix::store::StoreOperations for RecordingStore {
     async fn estimate_realization(
         &self,
         _packages: &[bmc_nix::types::ResolvedPackage],
+        _substituters: &[bmc_nix::types::CacheEntry],
     ) -> Result<bmc_nix::store::RealizeEstimate, bmc_nix::store::StorePathError> {
         Ok(bmc_nix::store::RealizeEstimate {
             fetch_paths: 1,
@@ -37,6 +38,7 @@ impl bmc_nix::store::StoreOperations for RecordingStore {
     async fn realize_store_paths(
         &self,
         packages: &[bmc_nix::types::ResolvedPackage],
+        _substituters: &[bmc_nix::types::CacheEntry],
         _progress: Option<&dyn bmc_nix::store::RealizeProgress>,
     ) -> Result<(), bmc_nix::store::StorePathError> {
         self.realized
@@ -182,21 +184,59 @@ async fn the_catalogue_marks_what_the_profile_holds() {
     let upgrader =
         PackageUpgrader::with_store(feed_with_a_rebuilt_core(dir.path()).await, store.clone());
 
-    let mut catalogue: Vec<(String, bool)> = upgrader
+    let mut catalogue: Vec<(String, Option<String>)> = upgrader
         .list_catalogue_packages(None)
         .await
         .expect("BUG: the served feed lists")
         .into_iter()
-        .map(|entry| (entry.package.name, entry.installed))
+        .map(|entry| (entry.package.name, entry.installed_version))
         .collect();
     catalogue.sort();
 
     assert_eq!(
         catalogue,
         vec![
-            ("core".to_owned(), true),
-            ("widget-weather".to_owned(), false),
+            ("core".to_owned(), Some("1.0.0".to_owned())),
+            ("widget-weather".to_owned(), None),
         ]
+    );
+}
+
+#[tokio::test]
+async fn the_catalogue_tells_the_installed_version_from_the_offered_one() {
+    let dir = tempfile::tempdir().expect("BUG: tempdir");
+    let servers = dir.path().join("servers.json");
+    write_base_manifest_raw(
+        &dir.path().join("profile"),
+        &[("widget-weather", "1.0.0", "/nix/store/widget-weather-1")],
+    );
+    let base_url = spawn_index_server(index_json_raw(&[(
+        "widget-weather",
+        "1.1.0",
+        "/nix/store/widget-weather-2",
+    )]))
+    .await;
+    write_enabled_server(&servers, &base_url);
+    let upgrader = PackageUpgrader::with_store(
+        test_nix_config(dir.path(), &servers),
+        RecordingStore::default(),
+    );
+
+    let catalogue = upgrader
+        .list_catalogue_packages(None)
+        .await
+        .expect("BUG: the served index lists");
+
+    assert_eq!(
+        catalogue
+            .iter()
+            .map(|entry| (
+                entry.package.version.as_str(),
+                entry.installed_version.as_deref()
+            ))
+            .collect::<Vec<_>>(),
+        vec![("1.1.0", Some("1.0.0"))],
+        "an update shows only where the two differ"
     );
 }
 

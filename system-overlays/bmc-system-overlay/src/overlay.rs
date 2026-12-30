@@ -897,6 +897,10 @@ pub enum ConfirmKind {
     Uninstall {
         scenes: usize,
     },
+    /// Update `widgets` installed widgets; the prompt names the widget only when it is one.
+    Update {
+        widgets: usize,
+    },
 }
 
 /// A widget's request to install or remove a widget, as the overlay shows it.

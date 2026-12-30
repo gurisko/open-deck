@@ -1,9 +1,10 @@
-//! Full-screen prompt that asks the person at the device to allow a widget install or removal.
+//! Full-screen prompt that asks the person at the device to allow a widget install, removal or update.
 //!
 //! A widget may ask bmc to install another widget from the signed catalogue or a package file,
-//! or to remove an installed one; bmc goes ahead only once the user taps Install or Remove here.
-//! The prompt maps on `deck_widget_confirm_v1`'s `install_requested` or `uninstall_requested`
-//! and unmaps on an answer or on `install_withdrawn`.
+//! to remove an installed one, or to update installed ones;
+//! bmc goes ahead only once the user taps Install, Remove or Update here.
+//! The prompt maps on `deck_widget_confirm_v1`'s `install_requested`, `uninstall_requested`
+//! or `update_requested`, and unmaps on an answer or on `install_withdrawn`.
 //! Cancel fills as bmc's deadline runs; bmc withdraws the prompt once it passes,
 //! and the overlay sends no answer of its own.
 
@@ -296,6 +297,18 @@ pub fn prompt_body(prompt: &Prompt, name_chars: usize, intl: &Intl) -> String {
             description: "Widget removal confirmation screen, the text of the dialog titled \"Remove {name}?\" when the widget is on one or more scenes, which lose it once it is removed; the removal has no undo; requester is the name of the widget that asks, name the name of the installed widget to remove, scenes how many scenes it is on, at least 1",
             values: { requester: requester, name: name, scenes: scenes },
         ),
+        ConfirmKind::Update { widgets: 1 } => format_message!(
+            intl,
+            default_message: "{requester} asks to update {name} to the newest version in the widget catalogue.",
+            description: "Widget update confirmation screen, the text of the dialog titled \"Update {name}?\"; requester is the name of the widget that asks, name the name of the installed widget to update",
+            values: { requester: requester, name: name },
+        ),
+        ConfirmKind::Update { widgets } => format_message!(
+            intl,
+            default_message: "{requester} asks to update {widgets, plural, one {{widgets} widget} other {{widgets} widgets}} to the newest versions in the widget catalogue.",
+            description: "Widget update confirmation screen, the text of the dialog when several installed widgets would be updated at once; requester is the name of the widget that asks, widgets how many widgets the update changes, at least 2",
+            values: { requester: requester, widgets: widgets },
+        ),
     }
 }
 
@@ -377,12 +390,24 @@ pub fn build_prompt_tree(
             description: "Widget removal confirmation screen, the title of the dialog asking whether to remove an installed widget another widget asked to remove; name is the widget's name",
             values: { name: name.as_str() },
         ),
+        ConfirmKind::Update { widgets: 1 } => format_message!(
+            intl,
+            default_message: "Update {name}?",
+            description: "Widget update confirmation screen, the title of the dialog asking whether to update an installed widget another widget asked to update; name is the widget's name",
+            values: { name: name.as_str() },
+        ),
+        ConfirmKind::Update { widgets } => format_message!(
+            intl,
+            default_message: "Update {widgets, plural, one {{widgets} widget} other {{widgets} widgets}}?",
+            description: "Widget update confirmation screen, the title of the dialog asking whether to update several installed widgets at once, which another widget asked for; widgets is how many, at least 2",
+            values: { widgets: widgets },
+        ),
     };
     let wording = prompt_body(prompt, NAME_CHARS, intl);
     let cancel = format_message!(
         intl,
         default_message: "Cancel",
-        description: "Install and widget removal confirmation screens, the button that refuses to install or remove the widget; keep it short",
+        description: "Install, widget removal and widget update confirmation screens, the button that refuses to install, remove or update the widget; keep it short",
     );
     let install = match prompt.kind {
         ConfirmKind::Install { .. } => format_message!(
@@ -394,6 +419,11 @@ pub fn build_prompt_tree(
             intl,
             default_message: "Remove",
             description: "Widget removal confirmation screen, the button that allows removing the widget; keep it short",
+        ),
+        ConfirmKind::Update { .. } => format_message!(
+            intl,
+            default_message: "Update",
+            description: "Widget update confirmation screen, the button that allows updating the widget or widgets; keep it short",
         ),
     };
     let theme = Theme::default();
@@ -451,7 +481,7 @@ fn block_form<'a>(
     let label = format_message!(
         intl,
         default_message: "Don't let {requester} ask again for an hour",
-        description: "Install and widget removal confirmation screens, the label beside a switch under the dialog's text; turned on, Cancel also stops the widget that asked from asking to install or remove anything for an hour; requester is that widget's name",
+        description: "Install, widget removal and widget update confirmation screens, the label beside a switch under the dialog's text; turned on, Cancel also stops the widget that asked from asking to install, remove or update anything for an hour; requester is that widget's name",
         values: { requester: requester },
     );
     let role = DialogSize::with_control(viewport).body_role();

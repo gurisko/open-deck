@@ -869,3 +869,76 @@ fn the_uninstall_prompt_keeps_its_actions_on_the_panel() {
 
     assert!(room >= ROOM_BELOW_THE_ACTIONS, "{room} px below Remove");
 }
+
+fn updating(widgets: usize) -> Prompt {
+    Prompt {
+        name: if widgets == 1 {
+            "Weather".to_owned()
+        } else {
+            String::new()
+        },
+        kind: ConfirmKind::Update { widgets },
+        ..weather()
+    }
+}
+
+fn update_body(widgets: usize) -> String {
+    prompt_body(
+        &updating(widgets),
+        NAME_CHARS,
+        &bmc_intl::formatter(Language::default()),
+    )
+}
+
+#[test]
+fn an_update_of_one_widget_names_it() {
+    assert_eq!(
+        update_body(1),
+        "App Store asks to update Weather to the newest version in the widget catalogue."
+    );
+}
+
+#[test]
+fn an_update_of_several_widgets_counts_them() {
+    assert_eq!(
+        update_body(3),
+        "App Store asks to update 3 widgets to the newest versions in the widget catalogue."
+    );
+}
+
+#[test]
+fn an_update_of_one_widget_is_titled_by_it() {
+    let node = tree(&updating(1), Toggle::Off, Instant::now());
+
+    assert_eq!(
+        texts(&node).first().map(String::as_str),
+        Some("Update Weather?")
+    );
+}
+
+#[test]
+fn an_update_of_several_widgets_is_titled_by_their_count() {
+    let node = tree(&updating(2), Toggle::Off, Instant::now());
+
+    assert_eq!(
+        texts(&node).first().map(String::as_str),
+        Some("Update 2 widgets?")
+    );
+}
+
+#[test]
+fn an_update_prompt_confirms_with_update() {
+    let node = tree(&updating(2), Toggle::Off, Instant::now());
+
+    assert_eq!(
+        pill_label(&node, INSTALL_KEY),
+        Some(vec!["Update".to_owned()])
+    );
+}
+
+#[test]
+fn the_update_prompt_keeps_its_actions_on_the_panel() {
+    let room = room_below_the_actions(ConfirmKind::Update { widgets: 1 }, true);
+
+    assert!(room >= ROOM_BELOW_THE_ACTIONS, "{room} px below Update");
+}

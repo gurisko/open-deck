@@ -80,7 +80,7 @@ pub struct Provenance {
 }
 
 /// A single cache entry from the index
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct CacheEntry {
     pub name: String,
     pub cache_url: String,
@@ -277,6 +277,9 @@ pub struct ServerEntry {
     /// merge. When false, the failure degrades to a warning and the merge
     /// proceeds with the remaining servers.
     pub required: bool,
+    /// The index is only taken with a valid `<index_url>.sig` beside it,
+    /// signed by `known_public_key`; only then are the caches it names trusted.
+    pub signed_index: bool,
 }
 
 /// Wire shape of [`ServerEntry`]: the source enum flattens to optional
@@ -294,6 +297,8 @@ struct RawServerEntry {
     enabled: bool,
     #[serde(default = "default_true")]
     required: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    signed_index: bool,
 }
 
 impl TryFrom<RawServerEntry> for ServerEntry {
@@ -301,6 +306,12 @@ impl TryFrom<RawServerEntry> for ServerEntry {
 
     fn try_from(raw: RawServerEntry) -> Result<Self, Self::Error> {
         let source = match (raw.feed_url, raw.index_url) {
+            (Some(_), None) if raw.signed_index => {
+                return Err(format!(
+                    "server '{}' asks for a signed index, which only an index_url carries",
+                    raw.id
+                ));
+            }
             (Some(feed_url), None) => {
                 validate_content_url("feed_url", &feed_url)?;
                 ServerSource::Feed { feed_url }
@@ -323,6 +334,7 @@ impl TryFrom<RawServerEntry> for ServerEntry {
             priority: raw.priority,
             enabled: raw.enabled,
             required: raw.required,
+            signed_index: raw.signed_index,
         })
     }
 }
@@ -341,6 +353,7 @@ impl From<ServerEntry> for RawServerEntry {
             priority: entry.priority,
             enabled: entry.enabled,
             required: entry.required,
+            signed_index: entry.signed_index,
         }
     }
 }
@@ -400,12 +413,25 @@ pub struct MergedIndex {
     pub packages: Vec<MergedPackageEntry>,
     /// Lookup by package name → indices into `packages`.
     pub by_name: BTreeMap<String, Vec<usize>>,
+    /// The binary caches each server's signed index names, by server id.
+    /// Only a signed index's caches are kept: their keys are trusted
+    /// because the signature vouches for them.
+    pub caches: ServerCaches,
+}
+
+/// Binary caches by the id of the server whose signed index names them.
+pub type ServerCaches = BTreeMap<String, Vec<CacheEntry>>;
+
+/// One `nix-store` run: `packages` and the only caches it may use.
+#[derive(Debug, Clone)]
+pub struct RealiseBatch {
+    pub substituters: Vec<CacheEntry>,
+    pub packages: Vec<ResolvedPackage>,
 }
 
 /// A package entry within a [`MergedIndex`], tagged with server metadata.
 ///
-/// Cache metadata is intentionally absent — store paths are realised
-/// through configured Nix substituters.
+/// Its caches are the server's, in [`MergedIndex::caches`].
 #[derive(Debug, Clone, Hash)]
 pub struct MergedPackageEntry {
     pub name: String,
@@ -985,6 +1011,33 @@ mod server_entry_serde_tests {
         let entry: ServerEntry = serde_json::from_str(json).expect("BUG: valid index entry");
         assert!(matches!(&entry.source, ServerSource::Index { .. }));
         assert!(!entry.required);
+    }
+
+    #[test]
+    fn a_signed_index_round_trips_and_an_unsigned_one_writes_no_flag() {
+        let signed = r#"{"id":"s","index_url":"https://a/i.json","known_public_key":"k","priority":1,"enabled":true,"signed_index":true}"#;
+        let entry: ServerEntry = serde_json::from_str(signed).expect("BUG: valid signed entry");
+        let unsigned = ServerEntry {
+            signed_index: false,
+            ..entry.clone()
+        };
+
+        assert_eq!(
+            (
+                entry.signed_index,
+                serde_json::to_string(&unsigned)
+                    .expect("BUG: an entry serialises")
+                    .contains("signed_index"),
+            ),
+            (true, false),
+            "an older reader must see an unsigned entry exactly as before"
+        );
+    }
+
+    #[test]
+    fn a_feed_cannot_ask_for_a_signed_index() {
+        let json = r#"{"id":"s","feed_url":"https://a/f.json","known_public_key":"k","priority":1,"enabled":true,"signed_index":true}"#;
+        assert!(serde_json::from_str::<ServerEntry>(json).is_err());
     }
 
     #[test]

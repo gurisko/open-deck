@@ -516,6 +516,7 @@ thread_local! {
 const INSTALL_FILLS: [&str; 3] = ["empty", "half", "full"];
 /// How many scenes the widget to remove is on: the knob's index is the count.
 const UNINSTALL_SCENES: [&str; 4] = ["0", "1", "2", "3"];
+const UPDATED_WIDGETS: [&str; 3] = ["1", "2", "3"];
 /// bmc's answer deadline, which the prompt's Cancel fill spans.
 const INSTALL_SPAN: Duration = Duration::from_secs(10);
 
@@ -528,7 +529,10 @@ fn install_confirm(ctx: &mut SceneCtx, ui: &mut Ui) {
         InstallOrigin::Catalogue
     };
     let scenes = ctx.select("Scenes", &UNINSTALL_SCENES, 2).get();
-    let kind = if ctx.toggle("Uninstall", false).get() {
+    let updated = ctx.select("Updated widgets", &UPDATED_WIDGETS, 0).get() + 1;
+    let kind = if ctx.toggle("Update", false).get() {
+        ConfirmKind::Update { widgets: updated }
+    } else if ctx.toggle("Uninstall", false).get() {
         ConfirmKind::Uninstall { scenes }
     } else {
         ConfirmKind::Install { origin }
@@ -548,7 +552,8 @@ fn install_confirm(ctx: &mut SceneCtx, ui: &mut Ui) {
     ui.heading("Install confirmation");
     ui.label(
         "a widget asks to install another one, from the catalogue or a package file, \
-         or to remove an installed one; a repeated ask offers to block the widget",
+         to remove an installed one, or to update installed ones; \
+         a repeated ask offers to block the widget",
     );
     ctx.custom_stage(
         ui,
@@ -566,7 +571,11 @@ fn install_confirm(ctx: &mut SceneCtx, ui: &mut Ui) {
             let left = INSTALL_SPAN.mul_f32(1.0 - fill as f32 / 2.0);
             let prompt = Prompt {
                 request_id: 1,
-                name: name.to_owned(),
+                name: if updated > 1 && matches!(kind, ConfirmKind::Update { .. }) {
+                    String::new()
+                } else {
+                    name.to_owned()
+                },
                 kind: kind.clone(),
                 requester: requester.to_owned(),
                 deadline: now + left,

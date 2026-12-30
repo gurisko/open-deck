@@ -5,8 +5,7 @@ use tracing::debug;
 
 use super::protocol_major;
 
-/// Packages every Deck carries, installed by the system rather than the user.
-pub const BUILTIN_PACKAGES: &[&str] = &["widget-clock"];
+pub use bmc_nix::index::BUILTIN_PACKAGES;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub enum UpgradeScope {

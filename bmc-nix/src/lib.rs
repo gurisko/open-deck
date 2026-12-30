@@ -51,3 +51,4 @@ pub mod signature;
 pub mod store;
 pub mod types;
 pub mod upgrade;
+pub mod widget_name;

@@ -623,6 +623,7 @@ impl bmc_nix::store::StoreOperations for StubStore {
     fn estimate_realization(
         &self,
         _packages: &[bmc_nix::types::ResolvedPackage],
+        _substituters: &[bmc_nix::types::CacheEntry],
     ) -> impl std::future::Future<
         Output = Result<bmc_nix::store::RealizeEstimate, bmc_nix::store::StorePathError>,
     > + Send {
@@ -662,6 +663,7 @@ impl bmc_nix::store::StoreOperations for StubStore {
     async fn realize_store_paths(
         &self,
         _packages: &[bmc_nix::types::ResolvedPackage],
+        _substituters: &[bmc_nix::types::CacheEntry],
         _progress: Option<&dyn bmc_nix::store::RealizeProgress>,
     ) -> Result<(), bmc_nix::store::StorePathError> {
         unreachable!("BUG: StubStore serves probe estimates only")
@@ -701,6 +703,7 @@ impl bmc_nix::store::StoreOperations for ApplyStore {
     async fn estimate_realization(
         &self,
         _packages: &[bmc_nix::types::ResolvedPackage],
+        _substituters: &[bmc_nix::types::CacheEntry],
     ) -> Result<bmc_nix::store::RealizeEstimate, bmc_nix::store::StorePathError> {
         Ok(bmc_nix::store::RealizeEstimate {
             fetch_paths: 1,
@@ -719,6 +722,7 @@ impl bmc_nix::store::StoreOperations for ApplyStore {
     async fn realize_store_paths(
         &self,
         _packages: &[bmc_nix::types::ResolvedPackage],
+        _substituters: &[bmc_nix::types::CacheEntry],
         _progress: Option<&dyn bmc_nix::store::RealizeProgress>,
     ) -> Result<(), bmc_nix::store::StorePathError> {
         match self.outcome {

@@ -46,6 +46,7 @@ fn packages(version: &str) -> PackageOffer {
         index: MergedIndex {
             packages: Vec::new(),
             by_name: BTreeMap::new(),
+            caches: BTreeMap::new(),
         },
         manifest: Manifest::default(),
         preview: PackagesPreview {

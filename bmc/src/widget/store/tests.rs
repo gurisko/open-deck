@@ -198,6 +198,7 @@ fn weather() -> InstallableWidget {
         icon: None,
         previews: Vec::new(),
         supported_viewports: Vec::new(),
+        store: crate::installable_widgets::StoreListing::default(),
     }
 }
 
@@ -758,10 +759,10 @@ fn an_uploaded_widget_is_listed_as_installed() {
         vec![InstallableWidgetEntry {
             package: "widget-uploaded".to_owned(),
             name: "Uploaded".to_owned(),
-            description: String::new(),
-            category: String::new(),
             version: "0.3.1".to_owned(),
             installed: true,
+            installed_version: "0.3.1".to_owned(),
+            ..InstallableWidgetEntry::default()
         }]
     );
 }
@@ -862,4 +863,407 @@ async fn a_package_file_of_a_new_uid_is_asked_about() {
     let (answer, ()) = tokio::join!(asking, answering);
 
     assert!(answer.is_ok() && prompted.load(Ordering::Relaxed));
+}
+
+#[test]
+fn a_catalogue_entry_carries_its_store_listing() {
+    let listed = InstallableWidget {
+        store: crate::installable_widgets::StoreListing {
+            screenshots: vec![crate::installable_widgets::StoreScreenshot {
+                full: "https://example.test/full.png".to_owned(),
+                card: "https://example.test/card.png".to_owned(),
+            }],
+            source: Some("https://example.test/source".to_owned()),
+            changes: Some("Faster".to_owned()),
+            featured: Some(1),
+            category: Some("sport".to_owned()),
+            size_bytes: Some(42),
+        },
+        ..weather()
+    };
+
+    assert_eq!(
+        entry(listed, Some("1.1.0".to_owned())),
+        InstallableWidgetEntry {
+            package: "widget-weather".to_owned(),
+            name: "Weather".to_owned(),
+            version: "1.2.0".to_owned(),
+            installed: true,
+            screenshots: vec![StoreScreenshot {
+                full: "https://example.test/full.png".to_owned(),
+                card: "https://example.test/card.png".to_owned(),
+            }],
+            source: "https://example.test/source".to_owned(),
+            changes: "Faster".to_owned(),
+            featured: Some(1),
+            installed_version: "1.1.0".to_owned(),
+            size_bytes: Some(42),
+            store_category: "sport".to_owned(),
+            update_available: true,
+            ..InstallableWidgetEntry::default()
+        }
+    );
+}
+
+#[test]
+fn an_installed_widget_newer_than_the_catalogue_has_no_update() {
+    assert!(!entry(weather(), Some("1.3.0".to_owned())).update_available);
+}
+
+#[test]
+fn a_widget_at_the_catalogue_version_has_no_update() {
+    assert!(!entry(weather(), Some("1.2.0".to_owned())).update_available);
+}
+
+#[test]
+fn a_catalogue_entry_not_installed_has_no_installed_version() {
+    let entry = entry(weather(), None);
+
+    assert_eq!(
+        (entry.installed, entry.installed_version.as_str()),
+        (false, "")
+    );
+}
+
+/// Offers `updated` as an update for whatever is asked, unless scripted otherwise,
+/// and records what it runs.
+struct FakeUpdater {
+    requester: Option<Requester>,
+    check: Result<UpdateCheck<Vec<String>>, SystemUpgradeError>,
+    run: Result<(), SystemUpgradeError>,
+    asked: std::sync::Mutex<Vec<Vec<String>>>,
+    ran: std::sync::Mutex<Vec<Vec<String>>>,
+}
+
+fn update_of(updated: &[&str]) -> UpdateCheck<Vec<String>> {
+    let updated: Vec<String> = updated.iter().map(|name| (*name).to_owned()).collect();
+    UpdateCheck::Available {
+        update: updated.clone(),
+        updated,
+    }
+}
+
+impl Default for FakeUpdater {
+    fn default() -> Self {
+        Self {
+            requester: Some(app(1)),
+            check: Ok(update_of(&[WEATHER])),
+            run: Ok(()),
+            asked: std::sync::Mutex::default(),
+            ran: std::sync::Mutex::default(),
+        }
+    }
+}
+
+impl FakeUpdater {
+    fn ran(&self) -> Vec<Vec<String>> {
+        self.ran.lock().expect("BUG: run log").clone()
+    }
+}
+
+impl WidgetUpdater for FakeUpdater {
+    type Update = Vec<String>;
+
+    async fn requester(&self, _instance_id: &InstanceId) -> Option<Requester> {
+        self.requester.clone()
+    }
+
+    async fn check(
+        &self,
+        only: Vec<String>,
+    ) -> Result<UpdateCheck<Vec<String>>, SystemUpgradeError> {
+        self.asked.lock().expect("BUG: ask log").push(only);
+        match &self.check {
+            Ok(UpdateCheck::Available { updated, update }) => Ok(UpdateCheck::Available {
+                updated: updated.clone(),
+                update: update.clone(),
+            }),
+            Ok(UpdateCheck::UpToDate {
+                needs_system_update,
+            }) => Ok(UpdateCheck::UpToDate {
+                needs_system_update: *needs_system_update,
+            }),
+            Err(SystemUpgradeError::UpgradeInProgress) => {
+                Err(SystemUpgradeError::UpgradeInProgress)
+            }
+            Err(_) => Err(SystemUpgradeError::UpgradeFailed),
+        }
+    }
+
+    fn widget_name(&self, package: &str) -> String {
+        if package == WEATHER {
+            "Weather".to_owned()
+        } else {
+            package.to_owned()
+        }
+    }
+
+    async fn run(&self, update: Vec<String>) -> Result<(), SystemUpgradeError> {
+        self.ran.lock().expect("BUG: run log").push(update);
+        match &self.run {
+            Ok(()) => Ok(()),
+            Err(SystemUpgradeError::UpgradeInProgress) => {
+                Err(SystemUpgradeError::UpgradeInProgress)
+            }
+            Err(_) => Err(SystemUpgradeError::UpgradeFailed),
+        }
+    }
+}
+
+impl Prompts {
+    /// Run an update of `packages`, giving `answer` to the prompt it shows, if any.
+    async fn update(
+        &self,
+        updater: &FakeUpdater,
+        packages: &[&str],
+        answer: Option<InstallAnswer>,
+    ) -> Vec<WidgetInstallStatus> {
+        let statuses = std::sync::Mutex::new(Vec::new());
+        let instance_id = "instance-1".to_owned();
+        let updating = update(
+            updater,
+            &self.confirm,
+            |status| statuses.lock().expect("BUG: statuses lock").push(status),
+            &instance_id,
+            packages.iter().map(|name| (*name).to_owned()).collect(),
+        );
+        let answering = async {
+            let Some(answer) = answer else {
+                return;
+            };
+            let request_id = loop {
+                if let Some(prompt) = self.shown().first() {
+                    break prompt.request_id;
+                }
+                tokio::task::yield_now().await;
+            };
+            self.answers
+                .send(InstallConfirmAnswer { request_id, answer })
+                .expect("BUG: the router listens");
+        };
+        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            tokio::join!(updating, answering)
+        })
+        .await
+        .expect("BUG: an update must finish once its prompt is answered");
+        statuses.into_inner().expect("BUG: statuses lock")
+    }
+}
+
+#[tokio::test]
+async fn an_allowed_update_runs_what_the_check_found() {
+    let updater = FakeUpdater::default();
+
+    let statuses = Prompts::new()
+        .update(&updater, &[WEATHER], Some(InstallAnswer::Accept))
+        .await;
+
+    assert_eq!(
+        (statuses, updater.ran()),
+        (
+            vec![
+                WidgetInstallStatus::Accepted,
+                WidgetInstallStatus::Succeeded
+            ],
+            vec![vec![WEATHER.to_owned()]]
+        )
+    );
+}
+
+#[tokio::test]
+async fn an_update_checks_the_packages_the_widget_named() {
+    let updater = FakeUpdater::default();
+
+    Prompts::new()
+        .update(&updater, &[], Some(InstallAnswer::Decline))
+        .await;
+
+    assert_eq!(
+        *updater.asked.lock().expect("BUG: ask log"),
+        vec![Vec::<String>::new()],
+        "an empty list asks for every widget"
+    );
+}
+
+#[tokio::test]
+async fn an_update_of_one_widget_names_it_in_the_prompt() {
+    let prompts = Prompts::new();
+
+    prompts
+        .update(&FakeUpdater::default(), &[], Some(InstallAnswer::Decline))
+        .await;
+
+    let shown = prompts.shown();
+    assert_eq!(
+        (shown[0].name.as_str(), &shown[0].change),
+        ("Weather", &WidgetChange::Update { widgets: 1 })
+    );
+}
+
+#[tokio::test]
+async fn an_update_of_several_widgets_counts_them_in_the_prompt() {
+    let prompts = Prompts::new();
+    let updater = FakeUpdater {
+        check: Ok(update_of(&[WEATHER, "widget-formula-1"])),
+        ..FakeUpdater::default()
+    };
+
+    prompts
+        .update(&updater, &[], Some(InstallAnswer::Decline))
+        .await;
+
+    let shown = prompts.shown();
+    assert_eq!(
+        (shown[0].name.as_str(), &shown[0].change),
+        ("", &WidgetChange::Update { widgets: 2 })
+    );
+}
+
+#[tokio::test]
+async fn a_declined_update_runs_nothing() {
+    let updater = FakeUpdater::default();
+
+    let statuses = Prompts::new()
+        .update(&updater, &[WEATHER], Some(InstallAnswer::Decline))
+        .await;
+
+    assert_eq!(
+        (statuses, updater.ran()),
+        (
+            vec![WidgetInstallStatus::Accepted, WidgetInstallStatus::Declined],
+            Vec::<Vec<String>>::new()
+        )
+    );
+}
+
+#[tokio::test]
+async fn nothing_to_update_is_unavailable_and_asks_nobody() {
+    let prompts = Prompts::new();
+    let updater = FakeUpdater {
+        check: Ok(UpdateCheck::UpToDate {
+            needs_system_update: false,
+        }),
+        ..FakeUpdater::default()
+    };
+
+    let statuses = prompts.update(&updater, &[WEATHER], None).await;
+
+    assert_eq!(
+        (statuses, prompts.shown().len()),
+        (vec![WidgetInstallStatus::Unavailable], 0)
+    );
+}
+
+#[tokio::test]
+async fn an_update_waiting_for_a_newer_core_needs_the_firmware() {
+    let updater = FakeUpdater {
+        check: Ok(UpdateCheck::UpToDate {
+            needs_system_update: true,
+        }),
+        ..FakeUpdater::default()
+    };
+
+    let statuses = Prompts::new().update(&updater, &[WEATHER], None).await;
+
+    assert_eq!(statuses, vec![WidgetInstallStatus::NeedsFirmware]);
+}
+
+#[tokio::test]
+async fn a_check_finding_an_upgrade_running_is_busy() {
+    let updater = FakeUpdater {
+        check: Err(SystemUpgradeError::UpgradeInProgress),
+        ..FakeUpdater::default()
+    };
+
+    let statuses = Prompts::new().update(&updater, &[WEATHER], None).await;
+
+    assert_eq!(statuses, vec![WidgetInstallStatus::Busy]);
+}
+
+#[tokio::test]
+async fn an_unreadable_catalogue_is_unavailable() {
+    let updater = FakeUpdater {
+        check: Err(SystemUpgradeError::UpgradeFailed),
+        ..FakeUpdater::default()
+    };
+
+    let statuses = Prompts::new().update(&updater, &[WEATHER], None).await;
+
+    assert_eq!(statuses, vec![WidgetInstallStatus::Unavailable]);
+}
+
+#[tokio::test]
+async fn a_failed_update_reports_failed() {
+    let updater = FakeUpdater {
+        run: Err(SystemUpgradeError::UpgradeFailed),
+        ..FakeUpdater::default()
+    };
+
+    let statuses = Prompts::new()
+        .update(&updater, &[WEATHER], Some(InstallAnswer::Accept))
+        .await;
+
+    assert_eq!(
+        statuses,
+        vec![WidgetInstallStatus::Accepted, WidgetInstallStatus::Failed]
+    );
+}
+
+#[tokio::test]
+async fn an_upgrade_taking_the_device_after_the_answer_reads_busy() {
+    let updater = FakeUpdater {
+        run: Err(SystemUpgradeError::UpgradeInProgress),
+        ..FakeUpdater::default()
+    };
+
+    let statuses = Prompts::new()
+        .update(&updater, &[WEATHER], Some(InstallAnswer::Accept))
+        .await;
+
+    assert_eq!(
+        statuses,
+        vec![WidgetInstallStatus::Accepted, WidgetInstallStatus::Busy]
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_blocked_app_cannot_update_and_checks_nothing() {
+    let prompts = Prompts {
+        confirm: blocking_app().await,
+        ..Prompts::new()
+    };
+    let updater = FakeUpdater::default();
+
+    let statuses = prompts.update(&updater, &[WEATHER], None).await;
+
+    assert_eq!(
+        (statuses, updater.asked.lock().expect("BUG: ask log").len()),
+        (vec![WidgetInstallStatus::Blocked], 0),
+        "an app looping on requests while blocked must cost no index fetch"
+    );
+}
+
+#[tokio::test]
+async fn update_waits_its_turn() {
+    let prompts = Prompts::new();
+    let _standing =
+        take_turn(&prompts.confirm, Some(app(9))).expect("BUG: nothing holds the turn yet");
+
+    let statuses = prompts
+        .update(&FakeUpdater::default(), &[WEATHER], None)
+        .await;
+
+    assert_eq!(statuses, vec![WidgetInstallStatus::Busy]);
+}
+
+#[tokio::test]
+async fn an_unknown_requester_cannot_update() {
+    let updater = FakeUpdater {
+        requester: None,
+        ..FakeUpdater::default()
+    };
+
+    let statuses = Prompts::new().update(&updater, &[WEATHER], None).await;
+
+    assert_eq!(statuses, vec![WidgetInstallStatus::Unavailable]);
 }

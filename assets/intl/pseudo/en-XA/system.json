@@ -1299,11 +1299,6 @@
     "translation": "[{package_name} ħȧȧş ŧħḗḗ īḓḗḗƞŧīƒīḗḗř ǿǿƒ ȧȧ ẇīḓɠḗḗŧ şŧīŀŀ ǿǿƞ ẏǿǿŭŭř şƈḗḗƞḗḗş.]",
     "description": "Error when a widget asked to install a package whose identifier matches widgets placed on scenes; package_name is its name"
   },
-  "SHKRTPlFP0": {
-    "source": "Don't let {requester} ask again for an hour",
-    "translation": "[Ḓǿǿƞ'ŧ ŀḗḗŧ {requester} ȧȧşķ ȧȧɠȧȧīƞ ƒǿǿř ȧȧƞ ħǿǿŭŭř]",
-    "description": "Install and widget removal confirmation screens, the label beside a switch under the dialog's text; turned on, Cancel also stops the widget that asked from asking to install or remove anything for an hour; requester is that widget's name"
-  },
   "SRD3jRV1NY": {
     "source": "Upgrade failed!",
     "translation": "[Ŭƥɠřȧȧḓḗḗ ƒȧȧīŀḗḗḓ!]",
@@ -1489,11 +1484,6 @@
     "translation": "[Ŧħ]",
     "description": "Thursday, shortened to fit a small round button and a row of seven day letters; two letters, or one character"
   },
-  "VzAD34Zc4g": {
-    "source": "Cancel",
-    "translation": "[Ƈȧȧƞƈḗḗŀ]",
-    "description": "Install and widget removal confirmation screens, the button that refuses to install or remove the widget; keep it short"
-  },
   "WL8AgmmVmt": {
     "source": "Cannot check for upgrade: the firmware index is unusable for this system version.",
     "translation": "[Ƈȧȧƞƞǿǿŧ ƈħḗḗƈķ ƒǿǿř ŭŭƥɠřȧȧḓḗḗ: ŧħḗḗ ƒīřḿẇȧȧřḗḗ īƞḓḗḗẋ īş ŭŭƞŭŭşȧȧƀŀḗḗ ƒǿǿř ŧħīş şẏşŧḗḗḿ ṽḗḗřşīǿǿƞ.]",
@@ -1549,6 +1539,11 @@
     "translation": "[Ŀīƞḗḗ {line}: ŧħḗḗ \"[\" īş ƞḗḗṽḗḗř ƈŀǿǿşḗḗḓ.]",
     "description": "Error under an account's allowed hosts list; line is the entry's line number"
   },
+  "XW2OYm2tOC": {
+    "source": "Update",
+    "translation": "[Ŭƥḓȧȧŧḗḗ]",
+    "description": "Widget update confirmation screen, the button that allows updating the widget or widgets; keep it short"
+  },
   "XbKUxAW12P": {
     "source": "This device does not support that size.",
     "translation": "[Ŧħīş ḓḗḗṽīƈḗḗ ḓǿǿḗḗş ƞǿǿŧ şŭŭƥƥǿǿřŧ ŧħȧȧŧ şīẑḗḗ.]",
@@ -1583,6 +1578,11 @@
     "source": "This network needs a password.",
     "translation": "[Ŧħīş ƞḗḗŧẇǿǿřķ ƞḗḗḗḗḓş ȧȧ ƥȧȧşşẇǿǿřḓ.]",
     "description": "Device-info Wi-Fi setup, the body of the dialog when the network's password was left empty"
+  },
+  "Y9MPNwywjP": {
+    "source": "Don't let {requester} ask again for an hour",
+    "translation": "[Ḓǿǿƞ'ŧ ŀḗḗŧ {requester} ȧȧşķ ȧȧɠȧȧīƞ ƒǿǿř ȧȧƞ ħǿǿŭŭř]",
+    "description": "Install, widget removal and widget update confirmation screens, the label beside a switch under the dialog's text; turned on, Cancel also stops the widget that asked from asking to install, remove or update anything for an hour; requester is that widget's name"
   },
   "YBaDTp75gI": {
     "source": "Restart {device_name} to try again",
@@ -1723,6 +1723,11 @@
     "source": "Cannot check for upgrade: package server configuration is unavailable.",
     "translation": "[Ƈȧȧƞƞǿǿŧ ƈħḗḗƈķ ƒǿǿř ŭŭƥɠřȧȧḓḗḗ: ƥȧȧƈķȧȧɠḗḗ şḗḗřṽḗḗř ƈǿǿƞƒīɠŭŭřȧȧŧīǿǿƞ īş ŭŭƞȧȧṽȧȧīŀȧȧƀŀḗḗ.]",
     "description": "Error when checking for an upgrade and the list of package servers cannot be read"
+  },
+  "b3vrRlfmGQ": {
+    "source": "Update {name}?",
+    "translation": "[Ŭƥḓȧȧŧḗḗ {name}?]",
+    "description": "Widget update confirmation screen, the title of the dialog asking whether to update an installed widget another widget asked to update; name is the widget's name"
   },
   "bFKhQ/MiVz": {
     "source": "Downloading packages",
@@ -2249,6 +2254,11 @@
     "translation": "[Şȧȧṽīƞɠ…]",
     "description": "Alarm editor, the Save button while the Deck saves the alarm"
   },
+  "nSCI96UwiH": {
+    "source": "{requester} asks to update {widgets, plural, one {{widgets} widget} other {{widgets} widgets}} to the newest versions in the widget catalogue.",
+    "translation": "[{requester} ȧȧşķş ŧǿǿ ŭŭƥḓȧȧŧḗḗ {widgets, plural, one {{widgets} ẇīḓɠḗḗŧ} other {{widgets} ẇīḓɠḗḗŧş}} ŧǿǿ ŧħḗḗ ƞḗḗẇḗḗşŧ ṽḗḗřşīǿǿƞş īƞ ŧħḗḗ ẇīḓɠḗḗŧ ƈȧȧŧȧȧŀǿǿɠŭŭḗḗ.]",
+    "description": "Widget update confirmation screen, the text of the dialog when several installed widgets would be updated at once; requester is the name of the widget that asks, widgets how many widgets the update changes, at least 2"
+  },
   "nWIgEogReV": {
     "source": "Connect the Ethernet cable",
     "translation": "[Ƈǿǿƞƞḗḗƈŧ ŧħḗḗ Ḗŧħḗḗřƞḗḗŧ ƈȧȧƀŀḗḗ]",
@@ -2589,6 +2599,11 @@
     "translation": "[Şŧǿǿƥ Ȧŀȧȧřḿ]",
     "description": "Ringing alarm screen, button that dismisses the alarm"
   },
+  "vNtQDgwehX": {
+    "source": "Update {widgets, plural, one {{widgets} widget} other {{widgets} widgets}}?",
+    "translation": "[Ŭƥḓȧȧŧḗḗ {widgets, plural, one {{widgets} ẇīḓɠḗḗŧ} other {{widgets} ẇīḓɠḗḗŧş}}?]",
+    "description": "Widget update confirmation screen, the title of the dialog asking whether to update several installed widgets at once, which another widget asked for; widgets is how many, at least 2"
+  },
   "vRbCrkZYmj": {
     "source": "Failed to set the night mode sound volume!",
     "translation": "[Ƒȧȧīŀḗḗḓ ŧǿǿ şḗḗŧ ŧħḗḗ ƞīɠħŧ ḿǿǿḓḗḗ şǿǿŭŭƞḓ ṽǿǿŀŭŭḿḗḗ!]",
@@ -2603,6 +2618,11 @@
     "source": "Turning on…",
     "translation": "[Ŧŭŭřƞīƞɠ ǿǿƞ…]",
     "description": "Settings tray main page, a tile's state while it waits to turn on, such as Night Mode"
+  },
+  "vtIuJ8awJb": {
+    "source": "Cancel",
+    "translation": "[Ƈȧȧƞƈḗḗŀ]",
+    "description": "Install, widget removal and widget update confirmation screens, the button that refuses to install, remove or update the widget; keep it short"
   },
   "vvZ41n1Csg": {
     "source": "Choose a timezone",
@@ -2673,6 +2693,11 @@
     "source": "This can't be undone.",
     "translation": "[Ŧħīş ƈȧȧƞ'ŧ ƀḗḗ ŭŭƞḓǿǿƞḗḗ.]",
     "description": "Asked before an alarm is deleted, under the question"
+  },
+  "xQyTHjvUyD": {
+    "source": "{requester} asks to update {name} to the newest version in the widget catalogue.",
+    "translation": "[{requester} ȧȧşķş ŧǿǿ ŭŭƥḓȧȧŧḗḗ {name} ŧǿǿ ŧħḗḗ ƞḗḗẇḗḗşŧ ṽḗḗřşīǿǿƞ īƞ ŧħḗḗ ẇīḓɠḗḗŧ ƈȧȧŧȧȧŀǿǿɠŭŭḗḗ.]",
+    "description": "Widget update confirmation screen, the text of the dialog titled \"Update {name}?\"; requester is the name of the widget that asks, name the name of the installed widget to update"
   },
   "xURZ+SwxKo": {
     "source": "Try now",

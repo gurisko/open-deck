@@ -1,4 +1,4 @@
-//! Catalogue browse and widget install and uninstall guest imports.
+//! Catalogue browse and widget install, uninstall and update guest imports.
 //!
 //! Answers reach the guest as system snapshot fields,
 //! so a list or a status fires `on_system_update`.
@@ -9,7 +9,9 @@ use bmc_widget_protocol::{MAX_PACKAGE_FILE_BYTES, PackageFile};
 use wasmi::{Caller, Linker};
 
 use crate::host_api::HostState;
-use crate::store_request::{MAX_STORE_PACKAGE_NAME_BYTES, StoreRequest};
+use crate::store_request::{
+    MAX_STORE_PACKAGE_NAME_BYTES, MAX_STORE_UPDATE_LIST_BYTES, StoreRequest,
+};
 
 use super::super::memory::read_string;
 use super::guards::forbid_unload;
@@ -28,6 +30,7 @@ pub(super) fn register(linker: &mut Linker<HostState>) -> Result<()> {
     linker.func_wrap("env", "host_store_install", install)?;
     linker.func_wrap("env", "host_store_install_fetched", install_fetched)?;
     linker.func_wrap("env", "host_store_uninstall", uninstall)?;
+    linker.func_wrap("env", "host_store_update", update)?;
     Ok(())
 }
 
@@ -106,6 +109,58 @@ fn uninstall(caller: Caller<'_, HostState>, package_ptr: u32, package_len: u32) 
             package,
         },
     )
+}
+
+/// Asks to update the packages the list names, one per line, under a fresh id:
+/// the id, or 0 when refused. An empty list names every widget the user installed.
+fn update(mut caller: Caller<'_, HostState>, list_ptr: u32, list_len: u32) -> u32 {
+    const IMPORT: &str = "host_store_update";
+    if !forbid_unload(&mut caller, IMPORT) {
+        return 0;
+    }
+    if list_len > MAX_STORE_UPDATE_LIST_BYTES {
+        return 0;
+    }
+    let Some(list) = read_string(&caller, list_ptr, list_len) else {
+        return 0;
+    };
+    let Some(packages) = update_list(&list) else {
+        return 0;
+    };
+    let state = caller.data_mut();
+    if !state.tap_gate.spend() {
+        tracing::warn!("{IMPORT} refused: not in answer to a tap");
+        return 0;
+    }
+    let request_id = state.store_request_alloc.alloc();
+    if send(
+        state,
+        StoreRequest::Update {
+            request_id,
+            packages,
+        },
+    ) {
+        request_id
+    } else {
+        0
+    }
+}
+
+/// The names `list` holds one per line, or `None` for an empty, overlong or NUL-holding one,
+/// which a Wayland string cannot carry.
+fn update_list(list: &str) -> Option<Vec<String>> {
+    if list.is_empty() {
+        return Some(Vec::new());
+    }
+    list.split('\n')
+        .map(|package| {
+            let fits = !package.is_empty()
+                && u32::try_from(package.len())
+                    .is_ok_and(|len| len <= MAX_STORE_PACKAGE_NAME_BYTES)
+                && !package.contains('\0');
+            fits.then(|| package.to_owned())
+        })
+        .collect()
 }
 
 fn request_package(

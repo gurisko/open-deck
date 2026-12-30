@@ -22,10 +22,10 @@ use std::path::{Path, PathBuf};
 
 use crate::manifest::{ComputeUpgradePlanError, DowngradePolicy};
 use crate::types::{
-    GcConfig, InstallResult, Manifest, MergedIndex, PlanScope, ProfileGeneration, ResolvedPackage,
-    StrategySummary, UpgradePlan,
+    GcConfig, InstallResult, Manifest, MergedIndex, PlanScope, ProfileGeneration, RealiseBatch,
+    ResolvedPackage, ServerCaches, StrategySummary, UpgradePlan,
 };
-use crate::{activation, gc, manifest, profile, store};
+use crate::{activation, gc, index, manifest, profile, store};
 use tracing::debug;
 
 /// Errors that can occur during an install/upgrade operation.
@@ -198,6 +198,9 @@ impl gc::CollectGarbageProgress for UpgradeCollectGarbageProgress<'_> {
 /// `downgrade`: what happens to an added package older than the installed one;
 /// see [`DowngradePolicy`].
 ///
+/// `caches`: caches by server beside those `merged` names;
+/// each serves only the plan's packages resolved from its server.
+///
 /// The no-op short-circuit (empty plan → skip rebuild, return the
 /// resolved current generation) applies ONLY when `base_manifest`
 /// is `None`. With an explicit base, a new generation is always
@@ -220,6 +223,7 @@ pub async fn apply_profile_change(
     hooks_dir: &str,
     hooks_override_path: Option<&Path>,
     scope: &PlanScope,
+    caches: &ServerCaches,
 ) -> Result<InstallResult, InstallError> {
     let lock = profile::lock_profile(profile_dir)
         .await
@@ -239,6 +243,7 @@ pub async fn apply_profile_change(
         hooks_dir,
         hooks_override_path,
         scope,
+        caches,
     )
     .await
 }
@@ -264,6 +269,7 @@ pub async fn apply_locked_profile_change(
     hooks_dir: &str,
     hooks_override_path: Option<&Path>,
     scope: &PlanScope,
+    caches: &ServerCaches,
 ) -> Result<InstallResult, InstallError> {
     let (base, explicit_base) = resolve_base_manifest(profile_dir, base_manifest)?;
 
@@ -289,10 +295,20 @@ pub async fn apply_locked_profile_change(
         return Ok(install_result_from_plan(plan, generation, Ok(())));
     }
 
+    let mut caches = caches.clone();
+    if let Some(merged) = merged {
+        for (server, server_caches) in &merged.caches {
+            caches
+                .entry(server.clone())
+                .or_insert_with(|| server_caches.clone());
+        }
+    }
+    let batches = index::realise_batches(&caches, &plan.packages);
     let generation = realize_and_build_generation(
         store,
         profile_dir,
         &plan,
+        &batches,
         progress,
         hooks_dir,
         hooks_override_path,
@@ -370,13 +386,10 @@ fn should_skip_rebuild(explicit_base: bool, plan: &UpgradePlan) -> bool {
 async fn ensure_store_space(
     store: &impl store::StoreOperations,
     profile_dir: &Path,
-    plan: &UpgradePlan,
+    batches: &[RealiseBatch],
 ) -> Result<(), InstallError> {
-    let sizing = tokio::time::timeout(
-        store::ESTIMATE_TIMEOUT,
-        store.estimate_realization(&plan.packages),
-    )
-    .await;
+    let sizing =
+        tokio::time::timeout(store::ESTIMATE_TIMEOUT, estimate_batches(store, batches)).await;
     let estimate = match sizing {
         Ok(Ok(estimate)) => estimate,
         // A path no substituter provides dooms the realise itself,
@@ -431,28 +444,49 @@ async fn ensure_store_space(
     Ok(())
 }
 
+/// What realising every batch would fetch, summed.
+pub async fn estimate_batches(
+    store: &impl store::StoreOperations,
+    batches: &[RealiseBatch],
+) -> Result<store::RealizeEstimate, store::StorePathError> {
+    let mut total = store::RealizeEstimate::default();
+    for batch in batches {
+        let estimate = store
+            .estimate_realization(&batch.packages, &batch.substituters)
+            .await?;
+        total.fetch_paths += estimate.fetch_paths;
+        total.download_bytes += estimate.download_bytes;
+        total.unpacked_bytes += estimate.unpacked_bytes;
+    }
+    Ok(total)
+}
+
 async fn realize_and_build_generation(
     store: &impl store::StoreOperations,
     profile_dir: &Path,
     plan: &UpgradePlan,
+    batches: &[RealiseBatch],
     progress: Option<&dyn UpgradeProgress>,
     hooks_dir: &str,
     hooks_override_path: Option<&Path>,
 ) -> Result<ProfileGeneration, InstallError> {
-    ensure_store_space(store, profile_dir, plan).await?;
+    ensure_store_space(store, profile_dir, batches).await?;
 
     if let Some(p) = progress {
         p.on_phase(UpgradePhase::Realizing);
     }
     let realize_progress = progress.map(UpgradeRealizeProgress);
-    store
-        .realize_store_paths(
-            &plan.packages,
-            realize_progress
-                .as_ref()
-                .map(|p| p as &dyn store::RealizeProgress),
-        )
-        .await?;
+    for batch in batches {
+        store
+            .realize_store_paths(
+                &batch.packages,
+                &batch.substituters,
+                realize_progress
+                    .as_ref()
+                    .map(|p| p as &dyn store::RealizeProgress),
+            )
+            .await?;
+    }
 
     if let Some(p) = progress {
         p.on_phase(UpgradePhase::Verifying);
@@ -707,6 +741,9 @@ mod tests {
         Hangs,
     }
 
+    /// One realise's package names and the cache keys it was told to trust.
+    type Realised = (Vec<String>, Vec<String>);
+
     /// A [`StoreOperations`] that never touches nix: it records which store
     /// operations the orchestration invoked and returns typed outcomes, so
     /// `apply_profile_change` can be driven end-to-end without a live store.
@@ -718,6 +755,7 @@ mod tests {
         unpacked_bytes: u64,
         /// `None` fails the probe, simulating an unmeasurable filesystem.
         free_bytes: Option<u64>,
+        realised: std::sync::Arc<Mutex<Vec<Realised>>>,
     }
 
     impl Default for FakeStore {
@@ -728,6 +766,7 @@ mod tests {
                 estimate: FakeEstimate::Succeeds,
                 unpacked_bytes: 0,
                 free_bytes: Some(u64::MAX),
+                realised: std::sync::Arc::default(),
             }
         }
     }
@@ -746,6 +785,7 @@ mod tests {
         fn estimate_realization(
             &self,
             _packages: &[ResolvedPackage],
+            _substituters: &[crate::types::CacheEntry],
         ) -> impl std::future::Future<
             Output = Result<store::RealizeEstimate, store::StorePathError>,
         > + Send {
@@ -784,10 +824,21 @@ mod tests {
 
         fn realize_store_paths(
             &self,
-            _packages: &[ResolvedPackage],
+            packages: &[ResolvedPackage],
+            substituters: &[crate::types::CacheEntry],
             _progress: Option<&dyn store::RealizeProgress>,
         ) -> impl std::future::Future<Output = Result<(), store::StorePathError>> + Send {
             self.record("realize");
+            self.realised.lock().expect("BUG: realised lock").push((
+                packages
+                    .iter()
+                    .map(|package| package.name.clone())
+                    .collect(),
+                substituters
+                    .iter()
+                    .map(|cache| cache.cache_key.clone())
+                    .collect(),
+            ));
             let result = if self.realize_fails {
                 use std::os::unix::process::ExitStatusExt as _;
                 Err(store::StorePathError::RealiseExited {
@@ -872,6 +923,7 @@ mod tests {
             "hooks",
             None,
             &PlanScope::default(),
+            &ServerCaches::new(),
         )
         .await
         .expect("BUG: staged build must succeed");
@@ -916,6 +968,67 @@ mod tests {
         assert!(!should_skip_rebuild(false, &plan));
     }
 
+    #[tokio::test]
+    async fn a_core_package_is_realised_without_the_store_servers_cache_or_key() {
+        let tmp = tempfile::tempdir().expect("BUG: tempdir");
+        let profile_dir = tmp.path().join("bmc");
+        std::fs::create_dir_all(&profile_dir).expect("BUG: mkdir");
+        let package = |name: &str, server: &str| {
+            let store_path = tmp.path().join(format!("store-{name}"));
+            std::fs::create_dir_all(&store_path).expect("BUG: mkdir store path");
+            ResolvedPackage {
+                name: name.into(),
+                version: "1.0.0".into(),
+                store_path: store_path.to_string_lossy().into_owned(),
+                category: None,
+                description: None,
+                upgrade_strategy: None,
+                install_strategy: None,
+                installed_by: crate::types::InstalledBy::System,
+                installed_from: server.into(),
+                pinned: None,
+                metadata: std::collections::BTreeMap::new(),
+            }
+        };
+        let store_cache = crate::types::CacheEntry {
+            name: "store".into(),
+            cache_url: "https://example.test/snapshot-7".into(),
+            cache_key: "store-cache-1:CCCC".into(),
+        };
+        let store = FakeStore::default();
+
+        apply_profile_change(
+            &store,
+            &profile_dir,
+            Some(Manifest::default()),
+            None,
+            &[package("core", "core"), package("widget-f1", "app-store")],
+            DowngradePolicy::Allow,
+            &[],
+            ActivationMode::Skip,
+            None,
+            None,
+            "hooks",
+            None,
+            &PlanScope::default(),
+            &ServerCaches::from([("app-store".to_owned(), vec![store_cache])]),
+        )
+        .await
+        .expect("BUG: the build must succeed");
+
+        let realised = store.realised.lock().expect("BUG: realised lock").clone();
+        assert_eq!(
+            realised,
+            vec![
+                (vec!["core".to_owned()], Vec::new()),
+                (
+                    vec!["widget-f1".to_owned()],
+                    vec!["store-cache-1:CCCC".to_owned()]
+                ),
+            ]
+        );
+    }
+
     /// One package plan against a profile, driven through `apply_profile_change`.
     async fn run_with_store(store: &FakeStore) -> Result<InstallResult, InstallError> {
         let tmp = tempfile::tempdir().expect("BUG: tempdir");
@@ -950,6 +1063,7 @@ mod tests {
             "hooks",
             None,
             &PlanScope::default(),
+            &ServerCaches::new(),
         )
         .await
     }
@@ -1148,6 +1262,7 @@ mod tests {
             "hooks",
             None,
             &PlanScope::default(),
+            &ServerCaches::new(),
         )
         .await;
 
@@ -1187,6 +1302,7 @@ mod tests {
             "hooks",
             None,
             &PlanScope::default(),
+            &ServerCaches::new(),
         )
         .await
         .expect("BUG: no-op profile change must succeed");
@@ -1228,6 +1344,7 @@ mod tests {
             "hooks",
             None,
             &PlanScope::default(),
+            &ServerCaches::new(),
         )
         .await
         .expect("BUG: profile change should succeed");
@@ -1274,6 +1391,7 @@ mod tests {
             "hooks",
             None,
             &PlanScope::default(),
+            &ServerCaches::new(),
         )
         .await
         .expect("BUG: profile change should succeed");

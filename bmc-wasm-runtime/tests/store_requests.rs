@@ -13,10 +13,12 @@ fn store_probe_wat() -> String {
       (import "env" "host_store_list" (func $list (result i32)))
       (import "env" "host_store_install" (func $install (param i32 i32) (result i32)))
       (import "env" "host_store_uninstall" (func $uninstall (param i32 i32) (result i32)))
+      (import "env" "host_store_update" (func $update (param i32 i32) (result i32)))
 
       (memory (export "memory") 1)
       (data (i32.const 0) "widget-weather")
       (data (i32.const 32) "widget\00weather")
+      (data (i32.const 64) "widget-weather\0awidget-f1")
 
       (func (export "__bmc_sdk_init") (result i64)
         i64.const {protocol})
@@ -44,10 +46,31 @@ fn store_probe_wat() -> String {
       (func (export "uninstall") (result i32)
         i32.const 0
         i32.const 14
-        call $uninstall))
+        call $uninstall)
+
+      (func (export "update_two") (result i32)
+        i32.const 64
+        i32.const 24
+        call $update)
+
+      (func (export "update_all") (result i32)
+        i32.const 0
+        i32.const 0
+        call $update)
+
+      (func (export "update_with_a_blank_line") (result i32)
+        i32.const 64
+        i32.const 15
+        call $update)
+
+      (func (export "update_overlong") (result i32)
+        i32.const 0
+        i32.const {overlong_list}
+        call $update))
     "#,
         protocol = bmc_wasm_protocol::version_pack(WasmWidgetRuntime::host_protocol_version()),
         overlong = bmc_wasm_runtime::MAX_STORE_PACKAGE_NAME_BYTES + 1,
+        overlong_list = bmc_wasm_runtime::MAX_STORE_UPDATE_LIST_BYTES + 1,
     )
 }
 
@@ -111,11 +134,12 @@ fn a_list_request_needs_no_tap() {
 fn a_host_without_a_store_refuses_every_request() {
     let mut runtime = runtime(None);
 
-    let answers = ["list", "install", "uninstall"].map(|export| runtime.call_export_i32(export));
+    let answers = ["list", "install", "uninstall", "update_all"]
+        .map(|export| runtime.call_export_i32(export));
 
     assert_eq!(
         answers,
-        [Some(0); 3],
+        [Some(0); 4],
         "0 tells the guest no answer will come"
     );
 }
@@ -216,5 +240,72 @@ fn an_install_naming_a_package_with_a_nul_is_refused() {
     let mut runtime = runtime(Some(tx));
 
     assert_eq!(tapped(&mut runtime, "install_with_nul"), Some(0));
+    assert_eq!(rx.try_iter().count(), 0, "nothing is queued");
+}
+
+#[test]
+fn an_update_nobody_tapped_for_is_refused() {
+    let (tx, rx) = mpsc::sync_channel(8);
+    let mut runtime = runtime(Some(tx));
+
+    assert_eq!(runtime.call_export_i32("update_two"), Some(0));
+    assert_eq!(rx.try_iter().count(), 0, "nothing is queued");
+}
+
+#[cfg(feature = "testing")]
+#[test]
+fn an_update_names_each_package_of_its_list() {
+    let (tx, rx) = mpsc::sync_channel(8);
+    let mut runtime = runtime(Some(tx));
+
+    assert_eq!(tapped(&mut runtime, "update_two"), Some(1));
+    assert_eq!(
+        rx.try_recv(),
+        Ok(StoreRequest::Update {
+            request_id: 1,
+            packages: vec!["widget-weather".to_owned(), "widget-f1".to_owned()],
+        })
+    );
+}
+
+#[cfg(feature = "testing")]
+#[test]
+fn an_empty_update_list_names_no_package() {
+    let (tx, rx) = mpsc::sync_channel(8);
+    let mut runtime = runtime(Some(tx));
+
+    tapped(&mut runtime, "update_all");
+
+    assert_eq!(
+        rx.try_recv(),
+        Ok(StoreRequest::Update {
+            request_id: 1,
+            packages: Vec::new(),
+        }),
+        "the host updates every widget the user installed"
+    );
+}
+
+#[cfg(feature = "testing")]
+#[test]
+fn an_update_list_with_a_blank_line_is_refused() {
+    let (tx, rx) = mpsc::sync_channel(8);
+    let mut runtime = runtime(Some(tx));
+
+    assert_eq!(tapped(&mut runtime, "update_with_a_blank_line"), Some(0));
+    assert_eq!(
+        rx.try_iter().count(),
+        0,
+        "a blank name must not read as every widget"
+    );
+}
+
+#[cfg(feature = "testing")]
+#[test]
+fn an_overlong_update_list_is_refused() {
+    let (tx, rx) = mpsc::sync_channel(8);
+    let mut runtime = runtime(Some(tx));
+
+    assert_eq!(tapped(&mut runtime, "update_overlong"), Some(0));
     assert_eq!(rx.try_iter().count(), 0, "nothing is queued");
 }

@@ -608,6 +608,11 @@ pub enum WidgetChange {
     Uninstall {
         scenes: usize,
     },
+    /// Move `widgets` installed widgets to the versions the catalogue offers;
+    /// the prompt's name is the widget's when `widgets` is 1, else empty.
+    Update {
+        widgets: usize,
+    },
 }
 
 /// Where a package to install comes from.

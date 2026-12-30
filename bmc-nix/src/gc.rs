@@ -812,6 +812,7 @@ mod tests {
         async fn estimate_realization(
             &self,
             _packages: &[crate::types::ResolvedPackage],
+            _substituters: &[crate::types::CacheEntry],
         ) -> Result<crate::store::RealizeEstimate, crate::store::StorePathError> {
             unreachable!("BUG: profile gc never estimates realization")
         }
@@ -823,6 +824,7 @@ mod tests {
         async fn realize_store_paths(
             &self,
             _packages: &[crate::types::ResolvedPackage],
+            _substituters: &[crate::types::CacheEntry],
             _progress: Option<&dyn crate::store::RealizeProgress>,
         ) -> Result<(), crate::store::StorePathError> {
             unreachable!("BUG: profile gc never realizes store paths")

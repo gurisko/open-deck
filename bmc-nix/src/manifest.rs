@@ -571,6 +571,7 @@ mod tests {
         MergedIndex {
             packages: entries,
             by_name,
+            caches: BTreeMap::new(),
         }
     }
 

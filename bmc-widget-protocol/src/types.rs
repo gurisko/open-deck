@@ -584,6 +584,11 @@ pub enum ActionPayload {
         request_id: u32,
         package: String,
     },
+    /// Update the named installed widgets; none named means every widget the user installed.
+    UpdateWidgets {
+        request_id: u32,
+        packages: Vec<String>,
+    },
 }
 
 /// The most bytes a widget package file sent with `install_widget_file` may hold.
@@ -600,7 +605,7 @@ impl std::fmt::Debug for PackageFile {
     }
 }
 
-/// Progress of an `InstallWidget`, `InstallWidgetFile` or `UninstallWidget` request,
+/// Progress of an `InstallWidget`, `InstallWidgetFile`, `UninstallWidget` or `UpdateWidgets` request,
 /// as the compositor reports it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -617,7 +622,10 @@ pub enum WidgetInstallStatus {
 }
 
 /// One entry of the `installable_widgets` event's JSON array.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+///
+/// Fields only ever join at the end, defaulted,
+/// so either peer reads what the other one wrote before they existed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InstallableWidgetEntry {
     pub package: String,
     pub name: String,
@@ -625,6 +633,36 @@ pub struct InstallableWidgetEntry {
     pub category: String,
     pub version: String,
     pub installed: bool,
+    #[serde(default)]
+    pub screenshots: Vec<StoreScreenshot>,
+    /// Where the widget's source lives; empty when no store lists it.
+    #[serde(default)]
+    pub source: String,
+    /// What `version` changed; empty when no store says.
+    #[serde(default)]
+    pub changes: String,
+    /// Rank on the store's Featured shelf, lower first.
+    #[serde(default)]
+    pub featured: Option<u32>,
+    /// Empty when not installed. An update is offered where it differs from `version`.
+    #[serde(default)]
+    pub installed_version: String,
+    #[serde(default)]
+    pub size_bytes: Option<u64>,
+    /// The store shelf; empty when no store lists the widget,
+    /// which then shelves under `category`.
+    #[serde(default)]
+    pub store_category: String,
+    /// The catalogue offers a newer version than the installed one.
+    #[serde(default)]
+    pub update_available: bool,
+}
+
+/// One screenshot of a store widget, as URLs of its full and card sizes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StoreScreenshot {
+    pub full: String,
+    pub card: String,
 }
 
 #[cfg(test)]

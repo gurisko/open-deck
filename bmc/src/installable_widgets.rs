@@ -56,6 +56,71 @@ impl<'de> Deserialize<'de> for InstallableCategory {
     }
 }
 
+/// One screenshot of a store widget, at full size (1280×480) and card size (320×120).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StoreScreenshot {
+    pub full: String,
+    pub card: String,
+}
+
+/// What the App Store's index says of a widget beside its packaging,
+/// read from `metadata.store`. Empty for a widget no store lists.
+/// A field of the wrong shape reads as absent, so one bad value
+/// costs only itself.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StoreListing {
+    pub screenshots: Vec<StoreScreenshot>,
+    /// Where the widget's source lives, at the revision the store built.
+    pub source: Option<String>,
+    /// What this version changed.
+    pub changes: Option<String>,
+    /// Rank on the Featured shelf, lower first; `None` when not featured.
+    pub featured: Option<u32>,
+    /// The store shelf, which need not be a manifest category.
+    pub category: Option<String>,
+    pub size_bytes: Option<u64>,
+}
+
+impl StoreListing {
+    fn from_metadata(metadata: &std::collections::BTreeMap<String, serde_json::Value>) -> Self {
+        let Some(store) = metadata.get("store") else {
+            return Self::default();
+        };
+        let text = |key: &str| {
+            store
+                .get(key)
+                .and_then(serde_json::Value::as_str)
+                .map(ToOwned::to_owned)
+        };
+        let screenshots = store
+            .get("screenshots")
+            .and_then(serde_json::Value::as_array)
+            .map(|shots| {
+                shots
+                    .iter()
+                    .filter_map(|shot| {
+                        Some(StoreScreenshot {
+                            full: shot.get("full")?.as_str()?.to_owned(),
+                            card: shot.get("card")?.as_str()?.to_owned(),
+                        })
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        Self {
+            screenshots,
+            source: text("source"),
+            changes: text("changes"),
+            featured: store
+                .get("featured")
+                .and_then(serde_json::Value::as_u64)
+                .and_then(|rank| u32::try_from(rank).ok()),
+            category: text("category"),
+            size_bytes: store.get("size_bytes").and_then(serde_json::Value::as_u64),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InstallableWidget {
     pub package_name: String,
@@ -68,6 +133,7 @@ pub struct InstallableWidget {
     pub icon: Option<String>,
     pub previews: Vec<InstallablePreview>,
     pub supported_viewports: Vec<WidgetViewportConstraint>,
+    pub store: StoreListing,
 }
 
 #[must_use]
@@ -130,6 +196,7 @@ pub fn from_packages(packages: Vec<InstallablePackage>) -> Vec<InstallableWidget
                     .and_then(|widget| widget.get("supported_viewports"))
                     .and_then(|value| Vec::<WidgetViewportConstraint>::deserialize(value).ok())
                     .unwrap_or_default(),
+                store: StoreListing::from_metadata(&resolved.metadata),
                 package_name: resolved.name,
                 version: resolved.version,
                 description: resolved.description,
@@ -330,6 +397,80 @@ mod tests {
         let unknown: InstallableCategory =
             serde_json::from_value(serde_json::json!("teleportation")).expect("BUG: unknown ok");
         assert_eq!(unknown, InstallableCategory::Unknown);
+    }
+
+    fn store_listing_of(store: &serde_json::Value) -> StoreListing {
+        let merged = merged_with(&[(
+            "widget-formula-1",
+            "widget",
+            Some(serde_json::json!({"widget": {"uid": "uid-f1"}, "store": store.clone()})),
+        )]);
+        installable_widgets_from(&merged, &std::collections::BTreeSet::new())
+            .pop()
+            .expect("BUG: the widget is listed")
+            .store
+    }
+
+    #[test]
+    fn installable_widgets_read_the_store_listing() {
+        let listing = store_listing_of(&serde_json::json!({
+            "screenshots": [{"full": "https://example.test/race.png", "card": "https://example.test/race-card.png"}],
+            "source": "https://github.com/example/widgets/tree/abc/formula-1",
+            "changes": "2027 calendar",
+            "featured": 2,
+            "category": "sport",
+            "size_bytes": 1_450_000
+        }));
+
+        assert_eq!(
+            listing,
+            StoreListing {
+                screenshots: vec![StoreScreenshot {
+                    full: "https://example.test/race.png".to_owned(),
+                    card: "https://example.test/race-card.png".to_owned(),
+                }],
+                source: Some("https://github.com/example/widgets/tree/abc/formula-1".to_owned()),
+                changes: Some("2027 calendar".to_owned()),
+                featured: Some(2),
+                category: Some("sport".to_owned()),
+                size_bytes: Some(1_450_000),
+            }
+        );
+    }
+
+    #[test]
+    fn a_widget_no_store_lists_has_an_empty_listing() {
+        let merged = merged_with(&[(
+            "widget-weather",
+            "widget",
+            Some(serde_json::json!({"widget": {"uid": "uid-weather"}})),
+        )]);
+
+        let widgets = installable_widgets_from(&merged, &std::collections::BTreeSet::new());
+
+        assert_eq!(widgets[0].store, StoreListing::default());
+    }
+
+    #[test]
+    fn a_malformed_store_field_costs_only_itself() {
+        let listing = store_listing_of(&serde_json::json!({
+            "screenshots": [{"full": "https://example.test/race.png"}, {"full": "f", "card": "c"}],
+            "featured": "first",
+            "size_bytes": -1,
+            "changes": "2027 calendar"
+        }));
+
+        assert_eq!(
+            listing,
+            StoreListing {
+                screenshots: vec![StoreScreenshot {
+                    full: "f".to_owned(),
+                    card: "c".to_owned(),
+                }],
+                changes: Some("2027 calendar".to_owned()),
+                ..StoreListing::default()
+            }
+        );
     }
 
     #[test]

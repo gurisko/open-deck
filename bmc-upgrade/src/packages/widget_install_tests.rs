@@ -88,6 +88,7 @@ impl StoreOperations for DiskStore {
     async fn estimate_realization(
         &self,
         _packages: &[ResolvedPackage],
+        _substituters: &[bmc_nix::types::CacheEntry],
     ) -> Result<RealizeEstimate, StorePathError> {
         Ok(RealizeEstimate {
             fetch_paths: 0,
@@ -103,6 +104,7 @@ impl StoreOperations for DiskStore {
     async fn realize_store_paths(
         &self,
         _packages: &[ResolvedPackage],
+        _substituters: &[bmc_nix::types::CacheEntry],
         _progress: Option<&dyn bmc_nix::store::RealizeProgress>,
     ) -> Result<(), StorePathError> {
         Ok(())

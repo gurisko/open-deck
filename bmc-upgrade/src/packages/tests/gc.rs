@@ -52,6 +52,7 @@ impl bmc_nix::store::StoreOperations for GcStore {
     async fn estimate_realization(
         &self,
         _packages: &[bmc_nix::types::ResolvedPackage],
+        _substituters: &[bmc_nix::types::CacheEntry],
     ) -> Result<bmc_nix::store::RealizeEstimate, bmc_nix::store::StorePathError> {
         unreachable!("BUG: GcStore only serves garbage collection")
     }
@@ -70,6 +71,7 @@ impl bmc_nix::store::StoreOperations for GcStore {
     async fn realize_store_paths(
         &self,
         _packages: &[bmc_nix::types::ResolvedPackage],
+        _substituters: &[bmc_nix::types::CacheEntry],
         _progress: Option<&dyn bmc_nix::store::RealizeProgress>,
     ) -> Result<(), bmc_nix::store::StorePathError> {
         unreachable!("BUG: GcStore only serves garbage collection")

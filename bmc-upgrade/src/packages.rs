@@ -19,7 +19,7 @@
 // the grant above.
 
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -166,6 +166,15 @@ impl std::fmt::Display for PackageProbeError {
 
 impl std::error::Error for PackageProbeError {}
 
+/// The read-only shipped registry beside `servers_config_path`, under a literal
+/// `.default` suffix, as the CLI derives it.
+#[must_use]
+pub fn default_servers_config_path(servers_config_path: &Path) -> PathBuf {
+    let mut derived = servers_config_path.as_os_str().to_owned();
+    derived.push(".default");
+    PathBuf::from(derived)
+}
+
 /// Classify a dry-run estimate failure. An unsubstitutable store path means
 /// the upgrade could never realize, so the probe must fail loud instead of
 /// offering a doomed upgrade. Every other estimate failure is transient — a
@@ -231,7 +240,8 @@ pub enum ApplyError {
 #[derive(Clone, Debug)]
 pub struct CataloguePackage {
     pub package: InstallablePackage,
-    pub installed: bool,
+    /// The version the profile holds, `None` when the package is not installed.
+    pub installed_version: Option<String>,
 }
 
 /// How an uploaded widget package ended up in the profile.
@@ -382,7 +392,7 @@ pub trait PackageBackend: Send + Sync + std::fmt::Debug + 'static {
             .into_iter()
             .map(|package| CataloguePackage {
                 package,
-                installed: false,
+                installed_version: None,
             })
             .collect())
     }
@@ -509,7 +519,11 @@ impl<N> PackageUpgrader<N> {
     /// so a package another writer installed meanwhile is skipped, not replaced.
     /// Passing no merged index is what keeps the rest:
     /// with one, every installed package would move to the index's build too.
-    async fn add_packages(&self, add: &[bmc_nix::types::ResolvedPackage]) -> Result<(), ApplyError>
+    async fn add_packages(
+        &self,
+        add: &[bmc_nix::types::ResolvedPackage],
+        caches: &bmc_nix::types::ServerCaches,
+    ) -> Result<(), ApplyError>
     where
         N: bmc_nix::store::StoreOperations,
     {
@@ -541,6 +555,7 @@ impl<N> PackageUpgrader<N> {
             &self.config.hooks_dir,
             self.config.hooks_override_path.as_deref(),
             &bmc_nix::types::PlanScope::default(),
+            caches,
         )
         .await
         .map(|_| ())
@@ -589,13 +604,7 @@ impl<N> PackageUpgrader<N> {
         &self,
         firmware: Option<&str>,
     ) -> Result<bmc_nix::types::MergedIndex, PackageProbeError> {
-        // Same convention as the CLI: the read-only shipped default lives
-        // next to the runtime config under a literal ".default" suffix.
-        let default_path = {
-            let mut derived = self.config.servers_config_path.as_os_str().to_owned();
-            derived.push(".default");
-            PathBuf::from(derived)
-        };
+        let default_path = default_servers_config_path(&self.config.servers_config_path);
         let config = bmc_nix::servers_config::load_servers_config(
             &self.config.servers_config_path,
             &default_path,
@@ -758,7 +767,10 @@ impl<N: bmc_nix::store::StoreOperations> PackageBackend for PackageUpgrader<N> {
             EstimateMode::Estimate if !unchanged => {
                 match tokio::time::timeout(
                     ESTIMATE_TIMEOUT,
-                    self.nix.estimate_realization(&plan.packages),
+                    bmc_nix::upgrade::estimate_batches(
+                        &self.nix,
+                        &bmc_nix::index::realise_batches(&merged.caches, &plan.packages),
+                    ),
                 )
                 .await
                 {
@@ -829,6 +841,7 @@ impl<N: bmc_nix::store::StoreOperations> PackageBackend for PackageUpgrader<N> {
             &self.config.hooks_dir,
             self.config.hooks_override_path.as_deref(),
             &change.plan_scope,
+            &bmc_nix::types::ServerCaches::new(),
         )
         .await
         .map_err(ApplyError::Install)?;
@@ -856,7 +869,10 @@ impl<N: bmc_nix::store::StoreOperations> PackageBackend for PackageUpgrader<N> {
             installable_packages_from(&merged, &std::collections::BTreeSet::new())
                 .into_iter()
                 .map(|package| CataloguePackage {
-                    installed: base.packages.contains_key(&package.name),
+                    installed_version: base
+                        .packages
+                        .get(&package.name)
+                        .map(|installed| installed.version.clone()),
                     package,
                 })
                 .collect(),
@@ -888,7 +904,7 @@ impl<N: bmc_nix::store::StoreOperations> PackageBackend for PackageUpgrader<N> {
                 }
             }
         }
-        self.add_packages(&installs).await
+        self.add_packages(&installs, &merged.caches).await
     }
 
     async fn remove_packages(&self, remove: &[String]) -> Result<(), ApplyError> {
@@ -921,6 +937,7 @@ impl<N: bmc_nix::store::StoreOperations> PackageBackend for PackageUpgrader<N> {
             &self.config.hooks_dir,
             self.config.hooks_override_path.as_deref(),
             &bmc_nix::types::PlanScope::default(),
+            &bmc_nix::types::ServerCaches::new(),
         )
         .await
         .map(|_| ())
@@ -1013,6 +1030,7 @@ impl<N: bmc_nix::store::StoreOperations> PackageBackend for PackageUpgrader<N> {
             &self.config.hooks_dir,
             self.config.hooks_override_path.as_deref(),
             &bmc_nix::types::PlanScope::default(),
+            &bmc_nix::types::ServerCaches::new(),
         )
         .await;
         // A crash between the add and here leaves the path unreferenced

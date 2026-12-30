@@ -891,6 +891,7 @@ mod tests {
                 min_dpi: None,
                 max_dpi: None,
             }],
+            store: crate::installable_widgets::StoreListing::default(),
         };
 
         let mapped = map_installable_widget(&platform, widget);

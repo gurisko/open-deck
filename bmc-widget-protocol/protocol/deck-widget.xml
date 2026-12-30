@@ -5,7 +5,7 @@
     SPDX-License-Identifier: MIT
   </copyright>
 
-  <interface name="deck_widget_manager_v3" version="4">
+  <interface name="deck_widget_manager_v3" version="5">
     <description summary="keyed Deck widget manager">
       Global interface for creating a widget surface identified by its
       configured widget instance key.
@@ -38,7 +38,7 @@
     </enum>
   </interface>
 
-  <interface name="deck_widget_surface_v2" version="4">
+  <interface name="deck_widget_surface_v2" version="5">
     <description summary="Deck widget surface">
       Interface for a widget surface. On surface creation, the compositor
       emits initial configuration as a sequence of events, terminated by
@@ -193,6 +193,22 @@
       </description>
       <arg name="request_id" type="uint" summary="widget-chosen id echoed in widget_install_status"/>
       <arg name="package" type="string" summary="package name, as installable_widgets lists it"/>
+    </request>
+
+    <request name="update_widgets" since="5">
+      <description summary="update installed widgets from the catalogue">
+        Move the named installed widgets to the versions the device's signed
+        catalogue offers once the person at the device allows it,
+        leaving every other package as it is.
+        `packages` holds the package names, as installable_widgets lists them,
+        one per line; an empty string names every widget the user installed.
+        A name that is not such a widget is left as it is.
+        When nothing named has an update, the request is refused with unavailable
+        without a prompt, or with needs_firmware when an update waits for a newer core.
+        Each step is reported in widget_install_status events under `request_id`.
+      </description>
+      <arg name="request_id" type="uint" summary="widget-chosen id echoed in widget_install_status"/>
+      <arg name="packages" type="string" summary="newline-separated package names, empty for all"/>
     </request>
 
     <!-- Events (Compositor → Widget) -->
@@ -483,6 +499,11 @@
         in the sealed-memfd form the params event uses: a JSON array of
         {"package", "name", "description", "category", "version", "installed"} objects.
         An empty array when the catalogue cannot be read.
+        Newer compositors append keys to each object, which a widget ignores
+        until it knows them: "screenshots" (a list of {"full", "card"} URLs),
+        "source", "changes", "featured" (a rank or null), "installed_version"
+        (empty when not installed), "size_bytes" (or null), "store_category"
+        and "update_available" (true when "version" is newer than "installed_version").
       </description>
       <arg name="fd" type="fd" summary="sealed memfd holding the JSON array"/>
       <arg name="size" type="uint" summary="byte length of the JSON"/>
@@ -491,7 +512,7 @@
     <event name="widget_install_status" since="4">
       <description summary="progress of an install or uninstall request">
         `request_id` echoes the value the widget supplied to install_widget,
-        install_widget_file or uninstall_widget.
+        install_widget_file, uninstall_widget or update_widgets.
       </description>
       <arg name="request_id" type="uint" summary="echoed widget request id"/>
       <arg name="status" type="uint" enum="widget_install_status"/>

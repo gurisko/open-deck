@@ -1299,11 +1299,6 @@
     "translation": "{package_name} 与仍在您的场景中的小组件标识符相同。",
     "description": "Error when a widget asked to install a package whose identifier matches widgets placed on scenes; package_name is its name"
   },
-  "SHKRTPlFP0": {
-    "source": "Don't let {requester} ask again for an hour",
-    "translation": "一小时内不再允许 {requester} 发出请求",
-    "description": "Install and widget removal confirmation screens, the label beside a switch under the dialog's text; turned on, Cancel also stops the widget that asked from asking to install or remove anything for an hour; requester is that widget's name"
-  },
   "SRD3jRV1NY": {
     "source": "Upgrade failed!",
     "translation": "升级失败！",
@@ -1489,11 +1484,6 @@
     "translation": "四",
     "description": "Thursday, shortened to fit a small round button and a row of seven day letters; two letters, or one character"
   },
-  "VzAD34Zc4g": {
-    "source": "Cancel",
-    "translation": "取消",
-    "description": "Install and widget removal confirmation screens, the button that refuses to install or remove the widget; keep it short"
-  },
   "WL8AgmmVmt": {
     "source": "Cannot check for upgrade: the firmware index is unusable for this system version.",
     "translation": "无法检查升级：固件索引无法用于当前系统版本。",
@@ -1549,6 +1539,11 @@
     "translation": "第 {line} 行：“[”没有闭合。",
     "description": "Error under an account's allowed hosts list; line is the entry's line number"
   },
+  "XW2OYm2tOC": {
+    "source": "Update",
+    "translation": null,
+    "description": "Widget update confirmation screen, the button that allows updating the widget or widgets; keep it short"
+  },
   "XbKUxAW12P": {
     "source": "This device does not support that size.",
     "translation": "此设备不支持该尺寸。",
@@ -1583,6 +1578,11 @@
     "source": "This network needs a password.",
     "translation": "此网络需要密码。",
     "description": "Device-info Wi-Fi setup, the body of the dialog when the network's password was left empty"
+  },
+  "Y9MPNwywjP": {
+    "source": "Don't let {requester} ask again for an hour",
+    "translation": "一小时内不再允许 {requester} 发出请求",
+    "description": "Install, widget removal and widget update confirmation screens, the label beside a switch under the dialog's text; turned on, Cancel also stops the widget that asked from asking to install, remove or update anything for an hour; requester is that widget's name"
   },
   "YBaDTp75gI": {
     "source": "Restart {device_name} to try again",
@@ -1723,6 +1723,11 @@
     "source": "Cannot check for upgrade: package server configuration is unavailable.",
     "translation": "无法检查升级：软件包服务器配置不可用。",
     "description": "Error when checking for an upgrade and the list of package servers cannot be read"
+  },
+  "b3vrRlfmGQ": {
+    "source": "Update {name}?",
+    "translation": null,
+    "description": "Widget update confirmation screen, the title of the dialog asking whether to update an installed widget another widget asked to update; name is the widget's name"
   },
   "bFKhQ/MiVz": {
     "source": "Downloading packages",
@@ -2249,6 +2254,11 @@
     "translation": "正在保存…",
     "description": "Alarm editor, the Save button while the Deck saves the alarm"
   },
+  "nSCI96UwiH": {
+    "source": "{requester} asks to update {widgets, plural, one {{widgets} widget} other {{widgets} widgets}} to the newest versions in the widget catalogue.",
+    "translation": null,
+    "description": "Widget update confirmation screen, the text of the dialog when several installed widgets would be updated at once; requester is the name of the widget that asks, widgets how many widgets the update changes, at least 2"
+  },
   "nWIgEogReV": {
     "source": "Connect the Ethernet cable",
     "translation": "请连接网线",
@@ -2589,6 +2599,11 @@
     "translation": "停止闹钟",
     "description": "Ringing alarm screen, button that dismisses the alarm"
   },
+  "vNtQDgwehX": {
+    "source": "Update {widgets, plural, one {{widgets} widget} other {{widgets} widgets}}?",
+    "translation": null,
+    "description": "Widget update confirmation screen, the title of the dialog asking whether to update several installed widgets at once, which another widget asked for; widgets is how many, at least 2"
+  },
   "vRbCrkZYmj": {
     "source": "Failed to set the night mode sound volume!",
     "translation": "设置夜间模式音量失败！",
@@ -2603,6 +2618,11 @@
     "source": "Turning on…",
     "translation": "正在开启…",
     "description": "Settings tray main page, a tile's state while it waits to turn on, such as Night Mode"
+  },
+  "vtIuJ8awJb": {
+    "source": "Cancel",
+    "translation": "取消",
+    "description": "Install, widget removal and widget update confirmation screens, the button that refuses to install, remove or update the widget; keep it short"
   },
   "vvZ41n1Csg": {
     "source": "Choose a timezone",
@@ -2673,6 +2693,11 @@
     "source": "This can't be undone.",
     "translation": "此操作无法撤销。",
     "description": "Asked before an alarm is deleted, under the question"
+  },
+  "xQyTHjvUyD": {
+    "source": "{requester} asks to update {name} to the newest version in the widget catalogue.",
+    "translation": null,
+    "description": "Widget update confirmation screen, the text of the dialog titled \"Update {name}?\"; requester is the name of the widget that asks, name the name of the installed widget to update"
   },
   "xURZ+SwxKo": {
     "source": "Try now",

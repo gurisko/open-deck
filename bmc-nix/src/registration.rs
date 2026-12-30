@@ -342,6 +342,7 @@ mod tests {
             priority: 10,
             enabled: true,
             required: true,
+            signed_index: false,
         }
     }
 
