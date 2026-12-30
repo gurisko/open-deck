@@ -823,6 +823,7 @@ async fn cmd_build_profile(
         &hooks_dir,
         hooks_override_path.as_deref(),
         &bmc_nix::types::PlanScope::default(),
+        &bmc_nix::types::ServerCaches::new(),
     )
     .await?;
 
@@ -869,6 +870,7 @@ async fn cmd_add_packages(
         &hooks_dir,
         hooks_override_path.as_deref(),
         &bmc_nix::types::PlanScope::default(),
+        &bmc_nix::types::ServerCaches::new(),
     )
     .await?;
 
@@ -942,6 +944,7 @@ async fn cmd_remove_packages(
         &hooks_dir,
         hooks_override_path.as_deref(),
         &bmc_nix::types::PlanScope::default(),
+        &bmc_nix::types::ServerCaches::new(),
     )
     .await?;
 
@@ -982,6 +985,7 @@ async fn cmd_reset_profile(
         &hooks_dir,
         hooks_override_path.as_deref(),
         &bmc_nix::types::PlanScope::default(),
+        &bmc_nix::types::ServerCaches::new(),
     )
     .await?;
 
@@ -1086,6 +1090,7 @@ async fn cmd_upgrade(
         &hooks_dir,
         hooks_override_path.as_deref(),
         &bmc_nix::types::PlanScope::default(),
+        &bmc_nix::types::ServerCaches::new(),
     )
     .await?;
 
@@ -1363,6 +1368,7 @@ fn cmd_register_server(
         priority,
         enabled: true,
         required: !optional,
+        signed_index: false,
     };
     let prepared = bmc_nix::registration::prepare_registration(
         servers_config,
@@ -1782,6 +1788,7 @@ mod tests {
         async fn estimate_realization(
             &self,
             _packages: &[bmc_nix::types::ResolvedPackage],
+            _substituters: &[bmc_nix::types::CacheEntry],
         ) -> Result<bmc_nix::store::RealizeEstimate, bmc_nix::store::StorePathError> {
             unreachable!("BUG: gc command never estimates realization")
         }
@@ -1793,6 +1800,7 @@ mod tests {
         async fn realize_store_paths(
             &self,
             _packages: &[bmc_nix::types::ResolvedPackage],
+            _substituters: &[bmc_nix::types::CacheEntry],
             _progress: Option<&dyn bmc_nix::store::RealizeProgress>,
         ) -> Result<(), bmc_nix::store::StorePathError> {
             unreachable!("BUG: gc command never realizes store paths")
@@ -2483,6 +2491,7 @@ mod tests {
             priority,
             enabled: true,
             required: true,
+            signed_index: false,
         }
     }
 
@@ -2626,6 +2635,7 @@ mod tests {
             priority: 10,
             enabled: true,
             required: true,
+            signed_index: false,
         };
 
         let client = reqwest::Client::new();
@@ -2712,6 +2722,7 @@ mod tests {
             priority: 10,
             enabled: true,
             required: true,
+            signed_index: false,
         }];
         let customs = vec![format!("file://{}", custom_path.display())];
 

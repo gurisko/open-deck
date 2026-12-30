@@ -67,6 +67,7 @@ fn offer(scope: &UpgradeScope, index: Index) -> PackageOffer {
         index: bmc_nix::types::MergedIndex {
             packages: Vec::new(),
             by_name: std::collections::BTreeMap::new(),
+            caches: std::collections::BTreeMap::new(),
         },
         manifest: bmc_nix::types::Manifest::default(),
         preview: bmc_upgrade::packages::PackagesPreview {

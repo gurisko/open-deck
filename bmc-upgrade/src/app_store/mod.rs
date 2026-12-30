@@ -79,6 +79,7 @@ pub fn register_app_store_server(
         priority,
         enabled: true,
         required: false,
+        signed_index: true,
     };
     prepare_registration(
         servers_config_path,

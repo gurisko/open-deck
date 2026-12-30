@@ -50,8 +50,8 @@ pub const UPLOAD_DEADLINE: Duration = Duration::from_secs(UPLOAD_DEADLINE_MINS *
 /// would exec a launcher that is not in the profile.
 pub const WASM_PROTOCOL_MAJOR: u16 = bmc_wasm_protocol::PROTOCOL_VERSION.0;
 
-/// Package-name prefix shared with `nix/packages.nix`.
-pub const PACKAGE_NAME_PREFIX: &str = "widget-";
+use bmc_nix::widget_name::is_widget_name;
+pub use bmc_nix::widget_name::{MAX_WIDGET_NAME_LEN, PACKAGE_NAME_PREFIX, is_widget_package_name};
 
 /// The folder below a package's root that holds its widget folder.
 const WIDGETS_ROOT: [&str; 2] = ["lib", "bmc-widgets"];
@@ -473,18 +473,6 @@ fn package_name(maintainer: Option<&str>, name: &str) -> String {
     }
 }
 
-/// Whether `name` is one [`WidgetPackage::package_name`] could give.
-#[must_use]
-pub fn is_widget_package_name(name: &str) -> bool {
-    let Some(folders) = name.strip_prefix(PACKAGE_NAME_PREFIX) else {
-        return false;
-    };
-    match folders.split_once('_') {
-        Some((maintainer, name)) => is_widget_name(maintainer) && is_widget_name(name),
-        None => is_widget_name(folders),
-    }
-}
-
 /// The package holding the installed widget folder `widget_dir`,
 /// read from its path inside that package: `lib/bmc-widgets/[<maintainer>/]<name>`.
 #[must_use]
@@ -631,20 +619,6 @@ fn directory(path: &Path, rel: &str) -> Result<PathBuf, WidgetPackageError> {
     } else {
         Err(WidgetPackageError::NotADirectory(rel.to_owned()))
     }
-}
-
-/// Nix refuses store names over 211 bytes. Two names at this cap keep
-/// `bmc-widget-<maintainer>_<widget>` well below it,
-/// so a long name is a rejection the uploader sees, not an import failure.
-pub const MAX_WIDGET_NAME_LEN: usize = 64;
-
-fn is_widget_name(name: &str) -> bool {
-    let mut chars = name.chars();
-    name.len() <= MAX_WIDGET_NAME_LEN
-        && chars
-            .next()
-            .is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
-        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }
 
 /// Reads the raw manifest, since the typed one drops program kinds it does not know.

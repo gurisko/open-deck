@@ -319,6 +319,7 @@ fn empty_merged_index() -> MergedIndex {
     MergedIndex {
         packages: Vec::new(),
         by_name: BTreeMap::new(),
+        caches: BTreeMap::new(),
     }
 }
 

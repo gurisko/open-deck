@@ -75,6 +75,21 @@ fn the_store_is_added_as_an_optional_index_server() {
 }
 
 #[test]
+fn the_store_index_is_taken_only_when_signed() {
+    let registry = Registry::with_runtime(CORE_ONLY);
+
+    registry.register(KEY);
+
+    let config = registry.read();
+    assert!(
+        store_entry(&config)
+            .expect("BUG: the store is registered")
+            .signed_index,
+        "an unsigned store index could name any cache and have its key trusted"
+    );
+}
+
+#[test]
 fn the_store_ranks_below_every_other_server() {
     let registry = Registry::with_runtime(CORE_ONLY);
 

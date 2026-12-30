@@ -128,6 +128,12 @@ pub fn verify_package_index(
     verify_in_domain(PACKAGE_INDEX_DOMAIN, trusted_public_key, digest, signature)
 }
 
+/// Whether `line` is a `name:base64` Ed25519 public key, as Nix reads one.
+#[must_use]
+pub fn is_public_key(line: &str) -> bool {
+    decode_line(line, ED25519_PUBLIC_KEY_LEN).is_ok_and(|(name, _)| !name.is_empty())
+}
+
 fn verify_in_domain(
     domain: &str,
     trusted_public_key: &str,

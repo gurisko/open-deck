@@ -2074,6 +2074,7 @@ mod tests {
         bmc_nix::types::MergedIndex {
             packages: Vec::new(),
             by_name: std::collections::BTreeMap::new(),
+            caches: std::collections::BTreeMap::new(),
         }
     }
 

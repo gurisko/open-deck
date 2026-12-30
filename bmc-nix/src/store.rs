@@ -24,7 +24,7 @@ pub mod progress;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-use crate::types::{FactoryServerEntry, ResolvedPackage};
+use crate::types::{CacheEntry, FactoryServerEntry, ResolvedPackage};
 
 /// Errors that can occur when verifying or realising store paths.
 #[derive(Debug, thiserror::Error)]
@@ -461,6 +461,24 @@ pub trait RealizeProgress: Send + Sync {
     fn on_download_status(&self, snapshot: &progress::DownloadSnapshot);
 }
 
+/// `nix-store` options adding `substituters` and trusting their keys.
+fn substituter_options(substituters: &[CacheEntry]) -> Vec<String> {
+    if substituters.is_empty() {
+        return Vec::new();
+    }
+    let join = |field: fn(&CacheEntry) -> &str| {
+        substituters.iter().map(field).collect::<Vec<_>>().join(" ")
+    };
+    vec![
+        "--option".to_owned(),
+        "extra-substituters".to_owned(),
+        join(|cache| cache.cache_url.as_str()),
+        "--option".to_owned(),
+        "extra-trusted-public-keys".to_owned(),
+        join(|cache| cache.cache_key.as_str()),
+    ]
+}
+
 /// Collect the unique store paths of `packages`, sorted.
 fn unique_store_paths(packages: &[ResolvedPackage]) -> std::collections::BTreeSet<&str> {
     packages.iter().map(|p| p.store_path.as_str()).collect()
@@ -496,9 +514,12 @@ fn realise_failure_messages(
 ///
 /// Returns `Ok(())` immediately for an empty package list without
 /// spawning any command.
+///
+/// `substituters` join nix.conf's for this run, with their keys trusted.
 pub async fn realize_store_paths(
     runner: &impl CommandRunner,
     packages: &[ResolvedPackage],
+    substituters: &[CacheEntry],
     progress: Option<&dyn RealizeProgress>,
 ) -> Result<(), StorePathError> {
     let paths = unique_store_paths(packages);
@@ -510,7 +531,9 @@ pub async fn realize_store_paths(
         p.on_realization_started(paths.len());
     }
 
-    let mut args: Vec<&str> = vec!["--log-format", "internal-json", "--realise", "--"];
+    let options = substituter_options(substituters);
+    let mut args: Vec<&str> = options.iter().map(String::as_str).collect();
+    args.extend(["--log-format", "internal-json", "--realise", "--"]);
     args.extend(paths.iter().copied());
 
     let mut tracker = progress::DownloadStatusTracker::default();
@@ -616,19 +639,22 @@ pub fn required_with_headroom(unpacked_bytes: u64) -> u64 {
 pub async fn estimate_realization(
     runner: &impl CommandRunner,
     packages: &[ResolvedPackage],
+    substituters: &[CacheEntry],
 ) -> Result<RealizeEstimate, StorePathError> {
     let paths = unique_store_paths(packages);
     if paths.is_empty() {
         return Ok(RealizeEstimate::default());
     }
 
-    let mut args: Vec<&str> = vec![
+    let options = substituter_options(substituters);
+    let mut args: Vec<&str> = options.iter().map(String::as_str).collect();
+    args.extend([
         "--log-format",
         "internal-json",
         "--realise",
         "--dry-run",
         "--",
-    ];
+    ]);
     args.extend(paths.iter().copied());
 
     let mut diagnostics = progress::RealizeDiagnostics::default();
@@ -684,6 +710,7 @@ pub trait StoreOperations: Send + Sync + std::fmt::Debug + 'static {
     fn estimate_realization(
         &self,
         packages: &[ResolvedPackage],
+        substituters: &[CacheEntry],
     ) -> impl std::future::Future<Output = Result<RealizeEstimate, StorePathError>> + Send;
 
     /// Free bytes on the filesystem holding `profile_dir`.
@@ -693,6 +720,7 @@ pub trait StoreOperations: Send + Sync + std::fmt::Debug + 'static {
     fn realize_store_paths(
         &self,
         packages: &[ResolvedPackage],
+        substituters: &[CacheEntry],
         progress: Option<&dyn RealizeProgress>,
     ) -> impl std::future::Future<Output = Result<(), StorePathError>> + Send;
 
@@ -729,8 +757,9 @@ impl StoreOperations for Nix {
     fn estimate_realization(
         &self,
         packages: &[ResolvedPackage],
+        substituters: &[CacheEntry],
     ) -> impl std::future::Future<Output = Result<RealizeEstimate, StorePathError>> + Send {
-        estimate_realization(&TokioCommandRunner, packages)
+        estimate_realization(&TokioCommandRunner, packages, substituters)
     }
 
     fn store_free_bytes(&self, profile_dir: &Path) -> std::io::Result<u64> {
@@ -740,9 +769,10 @@ impl StoreOperations for Nix {
     fn realize_store_paths(
         &self,
         packages: &[ResolvedPackage],
+        substituters: &[CacheEntry],
         progress: Option<&dyn RealizeProgress>,
     ) -> impl std::future::Future<Output = Result<(), StorePathError>> + Send {
-        realize_store_paths(&TokioCommandRunner, packages, progress)
+        realize_store_paths(&TokioCommandRunner, packages, substituters, progress)
     }
 
     fn verify_store_paths(
@@ -1607,7 +1637,7 @@ mod tests {
             test_resolved("a", "/nix/store/a"),
             test_resolved("a-dup", "/nix/store/a"),
         ];
-        realize_store_paths(&runner, &packages, None)
+        realize_store_paths(&runner, &packages, &[], None)
             .await
             .expect("BUG: realise should succeed");
 
@@ -1629,10 +1659,66 @@ mod tests {
         );
     }
 
+    fn store_cache(url: &str, key: &str) -> CacheEntry {
+        CacheEntry {
+            name: "store".to_owned(),
+            cache_url: url.to_owned(),
+            cache_key: key.to_owned(),
+        }
+    }
+
+    #[tokio::test]
+    async fn a_realise_adds_the_signed_indexes_caches_and_trusts_their_keys() {
+        let runner = MockCommandRunner::new(vec![]);
+        let packages = vec![test_resolved("a", "/nix/store/a")];
+        let caches = [
+            store_cache("https://a.example.com/c", "a-1:AAAA"),
+            store_cache("https://b.example.com/c", "b-1:BBBB"),
+        ];
+
+        realize_store_paths(&runner, &packages, &caches, None)
+            .await
+            .expect("BUG: realise should succeed");
+
+        let invocations = runner.invocations.lock().expect("BUG: mutex poisoned");
+        assert_eq!(
+            invocations[0].1[..6],
+            [
+                "--option",
+                "extra-substituters",
+                "https://a.example.com/c https://b.example.com/c",
+                "--option",
+                "extra-trusted-public-keys",
+                "a-1:AAAA b-1:BBBB",
+            ]
+            .map(str::to_owned)
+        );
+    }
+
+    #[tokio::test]
+    async fn an_estimate_asks_the_signed_indexes_caches_too() {
+        let runner = MockCommandRunner::new(vec![]);
+        let packages = vec![test_resolved("a", "/nix/store/a")];
+
+        let _ = estimate_realization(
+            &runner,
+            &packages,
+            &[store_cache("https://a.example.com/c", "a-1:AAAA")],
+        )
+        .await;
+
+        let invocations = runner.invocations.lock().expect("BUG: mutex poisoned");
+        assert_eq!(
+            invocations[0].1[..3],
+            ["--option", "extra-substituters", "https://a.example.com/c"].map(str::to_owned),
+            "a path only the store's cache holds must not read as unsubstitutable"
+        );
+    }
+
     #[tokio::test]
     async fn realize_store_paths_empty_list_does_not_spawn_nix_store() {
         let runner = MockCommandRunner::new(vec![]);
-        realize_store_paths(&runner, &[], None)
+        realize_store_paths(&runner, &[], &[], None)
             .await
             .expect("BUG: empty list should succeed");
 
@@ -1684,7 +1770,7 @@ mod tests {
         let packages = vec![test_resolved("a", "/nix/store/a")];
         let collector = SnapshotCollector::new();
 
-        realize_store_paths(&runner, &packages, Some(&collector))
+        realize_store_paths(&runner, &packages, &[], Some(&collector))
             .await
             .expect("BUG: realise should succeed");
 
@@ -1732,7 +1818,7 @@ mod tests {
         let runner = MockCommandRunner::new(vec![]).with_realise_failure(stderr_lines);
         let packages = vec![test_resolved("a", "/nix/store/a")];
 
-        let err = realize_store_paths(&runner, &packages, None)
+        let err = realize_store_paths(&runner, &packages, &[], None)
             .await
             .expect_err("BUG: realise failed, should error");
 
@@ -1765,7 +1851,7 @@ mod tests {
             .with_realise_failure(vec!["something opaque went wrong".to_owned()]);
         let packages = vec![test_resolved("a", "/nix/store/a")];
 
-        let err = realize_store_paths(&runner, &packages, None)
+        let err = realize_store_paths(&runner, &packages, &[], None)
             .await
             .expect_err("BUG: realise failed, should error");
 
@@ -1783,7 +1869,7 @@ mod tests {
         ]);
         let packages = vec![test_resolved("a", "/nix/store/a")];
 
-        let estimate = estimate_realization(&runner, &packages)
+        let estimate = estimate_realization(&runner, &packages, &[])
             .await
             .expect("BUG: dry run succeeded, should estimate");
 
@@ -1820,7 +1906,7 @@ mod tests {
         let runner = MockCommandRunner::new(vec![]);
         let packages = vec![test_resolved("a", "/nix/store/a")];
 
-        let estimate = estimate_realization(&runner, &packages)
+        let estimate = estimate_realization(&runner, &packages, &[])
             .await
             .expect("BUG: nothing to fetch, should estimate zeros");
 
@@ -1831,7 +1917,7 @@ mod tests {
     async fn estimate_realization_empty_list_does_not_spawn_nix_store() {
         let runner = MockCommandRunner::new(vec![]);
 
-        let estimate = estimate_realization(&runner, &[])
+        let estimate = estimate_realization(&runner, &[], &[])
             .await
             .expect("BUG: empty list should always succeed");
 
@@ -1852,7 +1938,7 @@ mod tests {
         ]);
         let packages = vec![test_resolved("a", "/nix/store/a")];
 
-        let err = estimate_realization(&runner, &packages)
+        let err = estimate_realization(&runner, &packages, &[])
             .await
             .expect_err("BUG: unsubstitutable path must fail the estimate");
 
@@ -1869,7 +1955,7 @@ mod tests {
         ]);
         let packages = vec![test_resolved("a", "/nix/store/a")];
 
-        let err = estimate_realization(&runner, &packages)
+        let err = estimate_realization(&runner, &packages, &[])
             .await
             .expect_err("BUG: unparseable summary must not yield a zero estimate");
 
@@ -1886,7 +1972,7 @@ mod tests {
         ]);
         let packages = vec![test_resolved("a", "/nix/store/a")];
 
-        let err = estimate_realization(&runner, &packages)
+        let err = estimate_realization(&runner, &packages, &[])
             .await
             .expect_err("BUG: dry run failed, should error");
 

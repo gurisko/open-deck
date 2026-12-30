@@ -25,11 +25,15 @@ use semver::{Version, VersionReq};
 use tracing::{debug, warn};
 
 use crate::types::{
-    FetchedIndex, InstalledBy, ManifestPackage, MergedIndex, MergedPackageEntry, PackageIndex,
-    ResolvedPackage, ServerEntry, ServerSource,
+    CacheEntry, FetchedIndex, InstalledBy, ManifestPackage, MergedIndex, MergedPackageEntry,
+    PackageEntry, PackageIndex, RealiseBatch, ResolvedPackage, ServerCaches, ServerEntry,
+    ServerSource,
 };
 
 pub const PACKAGE_INDEX_VERSION: u32 = 1;
+
+/// Packages every Deck carries, installed by the system rather than the user.
+pub const BUILTIN_PACKAGES: &[&str] = &["widget-clock"];
 
 #[must_use]
 pub fn make_index_url(base_url: &str) -> String {
@@ -171,6 +175,13 @@ pub enum FetchIndexesError {
     },
     #[error("server '{server_id}' links a package feed but no firmware scope is available")]
     MissingFirmwareScope { server_id: String },
+    #[error("server '{server_id}': index at {url} is not signed by its key: {source}")]
+    IndexSignature {
+        server_id: String,
+        url: String,
+        #[source]
+        source: crate::signature::SignatureError,
+    },
 }
 
 /// Maximum accepted size of a single fetched index, in bytes.
@@ -181,6 +192,14 @@ pub enum FetchIndexesError {
 /// `metadata` length before reading. This bounds the memory an oversized
 /// or hostile response can allocate.
 const MAX_INDEX_BYTES: u64 = 16 * 1024 * 1024;
+
+/// A signature file holds one `name:base64` line, well under this.
+const MAX_INDEX_SIGNATURE_BYTES: u64 = 4 * 1024;
+
+/// The publisher replaces an index and its signature one after the other,
+/// so a fetch may see one new and one old; a second try reads them matched.
+const SIGNED_INDEX_ATTEMPTS: usize = 2;
+const SIGNED_INDEX_RETRY_DELAY: std::time::Duration = std::time::Duration::from_secs(2);
 
 /// Reject an index whose byte length exceeds `cap`.
 fn check_index_size_with_cap(location: &str, len: u64, cap: u64) -> Result<(), FetchIndexesError> {
@@ -388,8 +407,11 @@ async fn fetch_server_index(
     server: &ServerEntry,
     firmware: Option<&str>,
 ) -> Result<PackageIndex, FetchIndexesError> {
-    match &server.source {
-        ServerSource::Index { index_url } => fetch_index_document(client, index_url).await,
+    let mut index = match &server.source {
+        ServerSource::Index { index_url } if server.signed_index => {
+            return fetch_signed_index_document(client, server, index_url).await;
+        }
+        ServerSource::Index { index_url } => fetch_index_document(client, index_url).await?,
         ServerSource::Feed { feed_url } => {
             let Some(firmware) = firmware else {
                 return Err(FetchIndexesError::MissingFirmwareScope {
@@ -414,9 +436,114 @@ async fn fetch_server_index(
             let index_url = crate::feed::require_index_url(feed_url, entry).map_err(wrap_feed)?;
             fetch_index_document(client, index_url)
                 .await
-                .map_err(wrap_fetch)
+                .map_err(wrap_fetch)?
+        }
+    };
+    index.caches.clear();
+    Ok(index)
+}
+
+/// Fetch the index at `index_url` and the signature beside it,
+/// taking the index only when `server`'s key signed it.
+/// Its caches stay, keeping only the ones a substituter can use.
+async fn fetch_signed_index_document(
+    client: &reqwest::Client,
+    server: &ServerEntry,
+    index_url: &str,
+) -> Result<PackageIndex, FetchIndexesError> {
+    let signature_url = signature_url(index_url);
+    let mut attempt = 1;
+    loop {
+        let (location, body) = fetch_document_bytes(client, index_url, MAX_INDEX_BYTES).await?;
+        let (_, signature) =
+            fetch_document_bytes(client, &signature_url, MAX_INDEX_SIGNATURE_BYTES).await?;
+        match verify_index_signature(&server.known_public_key, &body, &signature) {
+            Ok(()) => {
+                let mut index = parse_and_validate_index(&location, &body)?;
+                index.caches.retain(|cache| usable_cache(&server.id, cache));
+                index
+                    .packages
+                    .retain(|entry| signed_index_may_offer(&server.id, entry));
+                if !index.indexes.is_empty() {
+                    warn!(server_id = %server.id, "a signed index's children carry no signature; not following them");
+                    index.indexes.clear();
+                }
+                return Ok(index);
+            }
+            Err(source) if attempt >= SIGNED_INDEX_ATTEMPTS => {
+                return Err(FetchIndexesError::IndexSignature {
+                    server_id: server.id.clone(),
+                    url: location,
+                    source,
+                });
+            }
+            Err(error) => {
+                warn!(server_id = %server.id, %error, "index signature does not match, retrying");
+                attempt += 1;
+                tokio::time::sleep(SIGNED_INDEX_RETRY_DELAY).await;
+            }
         }
     }
+}
+
+/// A signed index is the App Store's, and it may offer only widgets that are not built in:
+/// never the core, nor a package every Deck carries.
+/// The name is checked as well as the category, or `core` could pass as a widget.
+fn signed_index_may_offer(server_id: &str, entry: &PackageEntry) -> bool {
+    let allowed = crate::widget_name::is_widget_package_name(&entry.name)
+        && entry
+            .category
+            .as_deref()
+            .is_none_or(|category| category == "widget")
+        && !BUILTIN_PACKAGES.contains(&entry.name.as_str());
+    if !allowed {
+        warn!(
+            %server_id,
+            package = %entry.name,
+            "a signed index may offer only widgets that are not built in; ignoring the entry"
+        );
+    }
+    allowed
+}
+
+/// `<index_url>.sig`, the `.sig` going on the path, before any query.
+fn signature_url(index_url: &str) -> String {
+    match reqwest::Url::parse(index_url) {
+        Ok(mut url) => {
+            let path = format!("{}.sig", url.path());
+            url.set_path(&path);
+            url.to_string()
+        }
+        Err(_) => format!("{index_url}.sig"),
+    }
+}
+
+fn verify_index_signature(
+    public_key: &str,
+    index: &[u8],
+    signature: &[u8],
+) -> Result<(), crate::signature::SignatureError> {
+    let signature = std::str::from_utf8(signature).map_err(|_| {
+        crate::signature::SignatureError::MalformedSignature("not UTF-8".to_owned())
+    })?;
+    let digest: [u8; 32] = ring::digest::digest(&ring::digest::SHA256, index)
+        .as_ref()
+        .try_into()
+        .expect("BUG: a SHA-256 digest is 32 bytes");
+    crate::signature::verify_package_index(public_key.trim(), &digest, signature.trim())
+}
+
+/// A cache Nix can substitute from: an absolute http(s) URL and a key.
+fn usable_cache(server_id: &str, cache: &CacheEntry) -> bool {
+    let usable = crate::signature::is_public_key(&cache.cache_key)
+        && (cache.cache_url.starts_with("https://") || cache.cache_url.starts_with("http://"))
+        && crate::types::validate_content_url("cache_url", &cache.cache_url).is_ok()
+        && !cache.cache_url.contains(char::is_whitespace)
+        && !cache.cache_key.contains(char::is_whitespace);
+    if !usable {
+        warn!(server_id, cache = %cache.name, "ignoring a cache Nix cannot use");
+    }
+    usable
 }
 
 /// Upper bound on the total number of indexes fetched in a single
@@ -554,7 +681,8 @@ async fn fetch_primary_indexes(
 
     let ad_hoc_results: Vec<Result<FetchedIndex, FetchIndexesError>> =
         join_all(ad_hoc.iter().map(|reference| async move {
-            let index = fetch_index(client, &reference.reference).await?;
+            let mut index = fetch_index(client, &reference.reference).await?;
+            index.caches.clear();
             Ok::<_, FetchIndexesError>(FetchedIndex {
                 server_id: reference.id.clone(),
                 server_priority: AD_HOC_INDEX_PRIORITY,
@@ -637,7 +765,9 @@ async fn fetch_and_merge_indexes_with_cap(
             continue;
         }
         match fetch_index(client, &base_url).await {
-            Ok(child) => {
+            Ok(mut child) => {
+                // A child carries no signature of its own, so its caches are not trusted.
+                child.caches.clear();
                 let url = make_index_url(&base_url);
                 let commit = child
                     .provenance
@@ -703,6 +833,7 @@ pub fn parse_package_version(raw: &str) -> Option<Version> {
 pub fn merge_indexes(fetched: Vec<FetchedIndex>) -> MergedIndex {
     let mut packages = Vec::new();
     let mut by_name: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    let mut caches: BTreeMap<String, Vec<CacheEntry>> = BTreeMap::new();
 
     for fi in fetched {
         let FetchedIndex {
@@ -710,6 +841,12 @@ pub fn merge_indexes(fetched: Vec<FetchedIndex>) -> MergedIndex {
             server_priority,
             index,
         } = fi;
+
+        if !index.caches.is_empty() {
+            caches
+                .entry(server_id.clone())
+                .or_insert_with(|| index.caches.clone());
+        }
 
         for entry in &index.packages {
             let Some(version) = parse_package_version(&entry.version) else {
@@ -739,7 +876,39 @@ pub fn merge_indexes(fetched: Vec<FetchedIndex>) -> MergedIndex {
         }
     }
 
-    MergedIndex { packages, by_name }
+    MergedIndex {
+        packages,
+        by_name,
+        caches,
+    }
+}
+
+/// `packages` split so that a server's caches, and the keys they bring,
+/// serve only the packages resolved from that server:
+/// first those from servers without caches, then one batch per server with caches.
+/// An empty plan is one empty batch, so it is still sized and realised.
+#[must_use]
+pub fn realise_batches(caches: &ServerCaches, packages: &[ResolvedPackage]) -> Vec<RealiseBatch> {
+    let mut plain = Vec::new();
+    let mut by_server: BTreeMap<&str, RealiseBatch> = BTreeMap::new();
+    for package in packages {
+        match caches.get(&package.installed_from) {
+            Some(server_caches) if !server_caches.is_empty() => by_server
+                .entry(package.installed_from.as_str())
+                .or_insert_with(|| RealiseBatch {
+                    substituters: server_caches.clone(),
+                    packages: Vec::new(),
+                })
+                .packages
+                .push(package.clone()),
+            Some(_) | None => plain.push(package.clone()),
+        }
+    }
+    let plain = (!plain.is_empty() || by_server.is_empty()).then(|| RealiseBatch {
+        substituters: Vec::new(),
+        packages: plain,
+    });
+    plain.into_iter().chain(by_server.into_values()).collect()
 }
 
 /// Resolve a new package by name and optional version constraint.
@@ -2218,6 +2387,374 @@ mod tests {
         );
     }
 
+    // ---- signed indexes ----
+
+    /// A throwaway key from a fixed seed, never a real one.
+    fn throwaway_index_key() -> (String, String) {
+        use base64::Engine as _;
+        use ring::signature::KeyPair as _;
+        let seed = [9_u8; 32];
+        let pair = ring::signature::Ed25519KeyPair::from_seed_unchecked(&seed)
+            .expect("BUG: any 32-byte seed is a valid Ed25519 seed");
+        let public = pair.public_key().as_ref().to_vec();
+        let mut secret = seed.to_vec();
+        secret.extend_from_slice(&public);
+        let encode = |bytes: &[u8]| base64::engine::general_purpose::STANDARD.encode(bytes);
+        (
+            format!("store-test-1:{}", encode(&secret)),
+            format!("store-test-1:{}", encode(&public)),
+        )
+    }
+
+    const STORE_CACHE_INDEX: &str = r#"{"version":1,"provenance":null,"indexes":[],
+        "caches":[{"name":"store","cache_url":"https://example.test/snapshot-7","cache_key":"store-cache-1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}],
+        "packages":[{"name":"widget-f1","version":"1.0.0","store_path":"/nix/store/f1"}]}"#;
+
+    /// Writes `index` and, signed with `secret`, its `.sig`; returns the index's URL.
+    fn write_signed_index(dir: &std::path::Path, index: &str, secret: &str) -> String {
+        let path = dir.join("nix-package-index.v1.json");
+        std::fs::write(&path, index).expect("BUG: write index");
+        let digest: [u8; 32] = ring::digest::digest(&ring::digest::SHA256, index.as_bytes())
+            .as_ref()
+            .try_into()
+            .expect("BUG: a SHA-256 digest is 32 bytes");
+        let signature = crate::signature::sign_package_index(secret, &digest)
+            .expect("BUG: the throwaway key signs");
+        std::fs::write(
+            dir.join("nix-package-index.v1.json.sig"),
+            format!("{signature}\n"),
+        )
+        .expect("BUG: write signature");
+        format!("file://{}", path.display())
+    }
+
+    fn signed_server(index_url: &str, public_key: &str) -> ServerEntry {
+        ServerEntry {
+            known_public_key: public_key.to_owned(),
+            signed_index: true,
+            ..optional_server("app-store", index_url, 51)
+        }
+    }
+
+    #[tokio::test]
+    async fn a_signed_index_brings_its_cache() {
+        let dir = tempfile::tempdir().expect("BUG: temp dir");
+        let (secret, public) = throwaway_index_key();
+        let url = write_signed_index(dir.path(), STORE_CACHE_INDEX, &secret);
+
+        let merged = fetch_and_merge_indexes(
+            &reqwest::Client::new(),
+            &[signed_server(&url, &public)],
+            &[],
+            None,
+        )
+        .await
+        .expect("BUG: a signed index is taken");
+
+        assert_eq!(
+            merged.caches["app-store"][0].cache_url,
+            "https://example.test/snapshot-7"
+        );
+    }
+
+    /// The App Store's signed index listing `packages`, merged as the only server.
+    async fn merged_store_offering(packages: &str) -> MergedIndex {
+        let dir = tempfile::tempdir().expect("BUG: temp dir");
+        let (secret, public) = throwaway_index_key();
+        let index = format!(
+            r#"{{"version":1,"provenance":null,"indexes":[],"caches":[],"packages":[{packages}]}}"#
+        );
+        let url = write_signed_index(dir.path(), &index, &secret);
+        fetch_and_merge_indexes(
+            &reqwest::Client::new(),
+            &[signed_server(&url, &public)],
+            &[],
+            None,
+        )
+        .await
+        .expect("BUG: a signed index is taken")
+    }
+
+    fn installed_locally(category: &str) -> ManifestPackage {
+        ManifestPackage {
+            version: "1.0.0".into(),
+            store_path: "/nix/store/current".into(),
+            category: Some(category.to_owned()),
+            description: None,
+            upgrade_strategy: None,
+            install_strategy: None,
+            installed_by: InstalledBy::System,
+            installed_from: "local".into(),
+            pinned: None,
+        }
+    }
+
+    #[tokio::test]
+    async fn a_signed_index_offering_a_newer_core_is_ignored() {
+        let merged = merged_store_offering(
+            r#"{"name":"core","version":"9.0.0","store_path":"/nix/store/core","category":"system"}"#,
+        )
+        .await;
+
+        let resolved = resolve_installed_package(&merged, "core", &installed_locally("system"));
+
+        assert!(
+            matches!(resolved, Err(ResolvePackageError::PackageNotFound(_))),
+            "the store must never offer the core, got {resolved:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_signed_index_offering_a_core_labelled_widget_is_ignored() {
+        let merged = merged_store_offering(
+            r#"{"name":"core","version":"9.0.0","store_path":"/nix/store/core","category":"widget"}"#,
+        )
+        .await;
+
+        assert!(!merged.by_name.contains_key("core"));
+    }
+
+    #[tokio::test]
+    async fn a_signed_index_offering_the_built_in_clock_is_ignored() {
+        let merged = merged_store_offering(
+            r#"{"name":"widget-clock","version":"9.0.0","store_path":"/nix/store/clock","category":"widget"}"#,
+        )
+        .await;
+
+        let resolved =
+            resolve_installed_package(&merged, "widget-clock", &installed_locally("widget"));
+
+        assert!(
+            matches!(resolved, Err(ResolvePackageError::PackageNotFound(_))),
+            "a built-in moves with the core, got {resolved:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_signed_index_offering_a_malformed_widget_name_is_ignored() {
+        let merged = merged_store_offering(
+            r#"{"name":"widget-a_b_c","version":"1.0.0","store_path":"/nix/store/abc","category":"widget"}"#,
+        )
+        .await;
+
+        assert!(merged.by_name.is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_signed_index_keeps_its_widgets() {
+        let merged = merged_store_offering(
+            r#"{"name":"widget-weather","version":"1.0.0","store_path":"/nix/store/weather","category":"widget"}"#,
+        )
+        .await;
+
+        assert!(merged.by_name.contains_key("widget-weather"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_index_signed_by_another_key_is_refused() {
+        let dir = tempfile::tempdir().expect("BUG: temp dir");
+        let (secret, _) = throwaway_index_key();
+        let url = write_signed_index(dir.path(), STORE_CACHE_INDEX, &secret);
+        let server = signed_server(
+            &url,
+            "store-test-1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        );
+
+        let error = fetch_server_index(&reqwest::Client::new(), &server, None)
+            .await
+            .expect_err("an index its key did not sign must be refused");
+
+        assert!(
+            matches!(error, FetchIndexesError::IndexSignature { .. }),
+            "got {error:?}"
+        );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_index_changed_after_signing_is_refused() {
+        let dir = tempfile::tempdir().expect("BUG: temp dir");
+        let (secret, public) = throwaway_index_key();
+        let url = write_signed_index(dir.path(), STORE_CACHE_INDEX, &secret);
+        std::fs::write(
+            dir.path().join("nix-package-index.v1.json"),
+            STORE_CACHE_INDEX.replace("snapshot-7", "elsewhere"),
+        )
+        .expect("BUG: rewrite index");
+
+        let error =
+            fetch_server_index(&reqwest::Client::new(), &signed_server(&url, &public), None)
+                .await
+                .expect_err("an index changed after signing must be refused");
+
+        assert!(
+            matches!(error, FetchIndexesError::IndexSignature { .. }),
+            "got {error:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_signed_index_without_its_signature_is_refused() {
+        let dir = tempfile::tempdir().expect("BUG: temp dir");
+        let (secret, public) = throwaway_index_key();
+        let url = write_signed_index(dir.path(), STORE_CACHE_INDEX, &secret);
+        std::fs::remove_file(dir.path().join("nix-package-index.v1.json.sig"))
+            .expect("BUG: remove signature");
+
+        assert!(
+            fetch_server_index(&reqwest::Client::new(), &signed_server(&url, &public), None)
+                .await
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn a_signature_sits_beside_its_index_before_any_query() {
+        assert_eq!(
+            signature_url("https://example.test/i.json?token=x"),
+            "https://example.test/i.json.sig?token=x"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_signed_index_keeps_only_caches_with_a_real_key() {
+        let dir = tempfile::tempdir().expect("BUG: temp dir");
+        let (secret, public) = throwaway_index_key();
+        let url = write_signed_index(
+            dir.path(),
+            &STORE_CACHE_INDEX.replace(
+                "store-cache-1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                "store-cache-1:not-a-key",
+            ),
+            &secret,
+        );
+
+        let index =
+            fetch_server_index(&reqwest::Client::new(), &signed_server(&url, &public), None)
+                .await
+                .expect("BUG: the index is signed");
+
+        assert!(index.caches.is_empty(), "nix would refuse a malformed key");
+    }
+
+    #[tokio::test]
+    async fn a_signed_index_does_not_follow_unsigned_children() {
+        let dir = tempfile::tempdir().expect("BUG: temp dir");
+        let (secret, public) = throwaway_index_key();
+        let url = write_signed_index(
+            dir.path(),
+            &STORE_CACHE_INDEX.replace(
+                r#""indexes":[]"#,
+                r#""indexes":["https://child.example.test"]"#,
+            ),
+            &secret,
+        );
+
+        let index =
+            fetch_server_index(&reqwest::Client::new(), &signed_server(&url, &public), None)
+                .await
+                .expect("BUG: the index is signed");
+
+        assert!(
+            index.indexes.is_empty(),
+            "a child would bring packages nothing signed under the store's caches"
+        );
+    }
+
+    #[tokio::test]
+    async fn an_unsigned_index_brings_no_cache() {
+        let dir = tempfile::tempdir().expect("BUG: temp dir");
+        let path = dir.path().join("index.json");
+        std::fs::write(&path, STORE_CACHE_INDEX).expect("BUG: write index");
+        let url = format!("file://{}", path.display());
+
+        let merged = fetch_and_merge_indexes(
+            &reqwest::Client::new(),
+            &[required_server("core", &url, 10)],
+            &[],
+            None,
+        )
+        .await
+        .expect("BUG: the index is taken");
+
+        assert!(
+            merged.caches.is_empty(),
+            "a cache key nothing vouches for must never be trusted"
+        );
+    }
+
+    fn store_cache() -> CacheEntry {
+        CacheEntry {
+            name: "store".to_owned(),
+            cache_url: "https://example.test/snapshot-7".to_owned(),
+            cache_key: "store-cache-1:CCCC".to_owned(),
+        }
+    }
+
+    fn resolved_from(name: &str, server: &str) -> ResolvedPackage {
+        ResolvedPackage {
+            name: name.to_owned(),
+            version: "1.0.0".to_owned(),
+            store_path: format!("/nix/store/{name}"),
+            category: None,
+            description: None,
+            upgrade_strategy: None,
+            install_strategy: None,
+            installed_by: InstalledBy::User,
+            installed_from: server.to_owned(),
+            pinned: None,
+            metadata: BTreeMap::new(),
+        }
+    }
+
+    /// Each batch as its cache keys and its package names.
+    fn batch_names(batches: &[RealiseBatch]) -> Vec<(Vec<&str>, Vec<&str>)> {
+        batches
+            .iter()
+            .map(|batch| {
+                (
+                    batch
+                        .substituters
+                        .iter()
+                        .map(|cache| cache.cache_key.as_str())
+                        .collect(),
+                    batch
+                        .packages
+                        .iter()
+                        .map(|package| package.name.as_str())
+                        .collect(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_servers_cache_serves_only_the_packages_resolved_from_it() {
+        let caches = ServerCaches::from([("app-store".to_owned(), vec![store_cache()])]);
+        let packages = [
+            resolved_from("core", "core"),
+            resolved_from("widget-f1", "app-store"),
+            resolved_from("widget-f2", "app-store"),
+        ];
+
+        assert_eq!(
+            batch_names(&realise_batches(&caches, &packages)),
+            vec![
+                (vec![], vec!["core"]),
+                (vec!["store-cache-1:CCCC"], vec!["widget-f1", "widget-f2"]),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_plan_from_servers_without_caches_is_one_plain_batch() {
+        let caches = ServerCaches::from([("app-store".to_owned(), vec![store_cache()])]);
+
+        assert_eq!(
+            batch_names(&realise_batches(&caches, &[resolved_from("core", "core")])),
+            vec![(vec![], vec!["core"])]
+        );
+    }
+
     // ---- federation walk / canonicalization / streaming-cap tests ----
 
     fn write_index(
@@ -2256,6 +2793,7 @@ mod tests {
             priority,
             enabled: true,
             required: true,
+            signed_index: false,
         }
     }
 
@@ -2276,6 +2814,7 @@ mod tests {
             priority,
             enabled: true,
             required,
+            signed_index: false,
         }
     }
 
