@@ -10,7 +10,7 @@
     dismiss request is dropped: hide is owned by deck_screen_edge_v1.
   </copyright>
 
-  <interface name="deck_settings_v1" version="5">
+  <interface name="deck_settings_v1" version="6">
     <description summary="Deck settings control interface">
       Lightweight compositor-relayed IPC for the settings-tray overlay to control
       system state it must not touch directly. The target platform (OpenWrt/ARMv7)
@@ -253,5 +253,32 @@
         wifi_status reports the outcome. Needs the wifi_setup capability.
       </description>
     </request>
+
+    <request name="open_store" since="6">
+      <description summary="open the App Store above the scenes">
+        Request that the device open the App Store full screen above the
+        current scene, which stays as it is under it. Ignored while the App
+        Store is not installed or already open. One-way: store reports the
+        outcome.
+      </description>
+    </request>
+
+    <request name="close_store" since="6">
+      <description summary="close the App Store opened above the scenes">
+        Request that the device close the App Store open_store opened,
+        showing the scene it covered again. Ignored while it is not open.
+        One-way: store reports the outcome.
+      </description>
+    </request>
+
+    <event name="store" since="6">
+      <description summary="whether the App Store can open and is open">
+        Sent on bind and whenever either value changes. available is 1
+        while the App Store is installed, so open_store can open it; open
+        is 1 while it shows above the scenes.
+      </description>
+      <arg name="available" type="uint" summary="1 while the App Store is installed"/>
+      <arg name="open" type="uint" summary="1 while it shows above the scenes"/>
+    </event>
   </interface>
 </protocol>

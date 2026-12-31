@@ -40,6 +40,12 @@ pub(crate) trait WidgetStore: Send + Sync {
     /// Updates the user's widgets `packages` names, every one when empty.
     /// Answers like [`WidgetStore::install`].
     fn update(&self, instance_id: InstanceId, request_id: u32, packages: Vec<String>);
+
+    /// Opens the App Store full screen above the scenes.
+    fn open_tray(&self);
+
+    /// Closes the App Store opened above the scenes.
+    fn close_tray(&self);
 }
 
 pub(crate) struct UpgradeWidgetStore<T: FirmwareIndex, U: BmcManager> {
@@ -68,6 +74,16 @@ impl<T: FirmwareIndex, U: BmcManager> UpgradeWidgetStore<T, U> {
 }
 
 impl<T: FirmwareIndex, U: BmcManager> WidgetStore for UpgradeWidgetStore<T, U> {
+    fn open_tray(&self) {
+        let scenes = self.scenes.clone();
+        tokio::spawn(async move { scenes.open_tray_store().await });
+    }
+
+    fn close_tray(&self) {
+        let scenes = self.scenes.clone();
+        tokio::spawn(async move { scenes.close_tray_store().await });
+    }
+
     fn list(&self, instance_id: InstanceId) {
         let Some(running) = self.running.start(&instance_id, Errand::List) else {
             return;

@@ -55,11 +55,11 @@ pub use overlay::{
     ListedAlarm, ListedScene, ListedWidget, LocalizationRequest, NextFrame, OverlayViewport,
     PlatformCaps, RenderOutcome, RestartDeclined, RingKind, SURFACE_LAYERING, SavedWidget,
     SceneManagementRequest, SceneOutcome, SceneResult, ScreenEdge, SettingsCaps, SettingsRequest,
-    SetupStep, SlotGrid, SystemOverlay, TickOutcome, TimeSystem, TouchEvent, TreeFrameProfile,
-    UpgradeKind, UpgradePhase, UpgradeSnapshot, UpgradeState, UpgradeUpdate, Weekday, WidgetSize,
-    WifiConnectDeclineReason, WifiConnectDeclined, WifiJoinAnswer, WifiJoinTicket, WifiNetworkId,
-    WifiScanEntry, WifiSecurity, WifiSetupRequest, WifiState, WifiStatus, begin_surface_frame,
-    paint_surface_frame,
+    SetupStep, SlotGrid, StoreStatus, SystemOverlay, TickOutcome, TimeSystem, TouchEvent,
+    TreeFrameProfile, UpgradeKind, UpgradePhase, UpgradeSnapshot, UpgradeState, UpgradeUpdate,
+    Weekday, WidgetSize, WifiConnectDeclineReason, WifiConnectDeclined, WifiJoinAnswer,
+    WifiJoinTicket, WifiNetworkId, WifiScanEntry, WifiSecurity, WifiSetupRequest, WifiState,
+    WifiStatus, begin_surface_frame, paint_surface_frame,
 };
 pub use standalone::run_standalone;
 pub use surface::{LayerSurfaceClient, TimedTouch, TouchStamp, TouchStampKind};

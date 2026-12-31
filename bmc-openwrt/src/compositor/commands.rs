@@ -61,6 +61,10 @@ pub enum CompositorCommand {
     SetSceneCyclingSuspended {
         suspended: bool,
     },
+    /// Whether the App Store is installed, for the settings tray.
+    SetStoreAvailable {
+        available: bool,
+    },
     ResetToFirstScene,
     BroadcastSetting {
         setting: SettingUpdate,

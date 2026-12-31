@@ -107,6 +107,7 @@ pub(crate) struct RecordingCompositor {
     pub(crate) wifi_join_answers: Mutex<Vec<(WifiJoinId, WifiJoinAnswer)>>,
     pub(crate) wifi_setup_clients: Mutex<Vec<bool>>,
     pub(crate) wifi_join_failures: Mutex<Vec<String>>,
+    pub(crate) store_available: Mutex<Vec<bool>>,
     pub(crate) staying_on: Mutex<Vec<Option<String>>>,
     pub(crate) access_points: Mutex<Vec<Option<AccessPointInfo>>>,
     alarm_messages: Mutex<Vec<AlarmMessage>>,
@@ -592,6 +593,14 @@ impl Compositor for RecordingCompositor {
     }
 
     fn set_scene_cycling_suspended(&self, _suspended: bool) -> Result<(), CompositorError> {
+        Ok(())
+    }
+
+    fn set_store_available(&self, available: bool) -> Result<(), CompositorError> {
+        self.store_available
+            .lock()
+            .expect("BUG: store availability lock must not be poisoned")
+            .push(available);
         Ok(())
     }
 

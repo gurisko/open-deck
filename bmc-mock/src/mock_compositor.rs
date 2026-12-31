@@ -326,6 +326,11 @@ impl Compositor for MockCompositor {
         Ok(())
     }
 
+    fn set_store_available(&self, available: bool) -> Result<(), CompositorError> {
+        tracing::info!("MockCompositor: set store available={available}");
+        Ok(())
+    }
+
     fn reset_to_first_scene(&self) -> Result<(), CompositorError> {
         tracing::info!("MockCompositor: reset to first scene");
         Ok(())

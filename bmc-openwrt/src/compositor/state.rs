@@ -868,6 +868,15 @@ impl CompositorState {
             .is_some_and(|raised| self.widget_buffers.iter().any(|(_, id)| *id == raised))
     }
 
+    /// Tell the tray whether the App Store is open: the only widget ever raised is the tray's.
+    pub fn report_store(&mut self) {
+        let store = super::settings::StoreState {
+            open: self.raised_widget().is_some(),
+            ..self.settings.last_store
+        };
+        self.settings.set_store(store);
+    }
+
     /// Whether something opaque hides the scenes: a full-screen layer or the raised widget.
     #[must_use]
     pub fn scene_covered(&self) -> bool {

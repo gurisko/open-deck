@@ -443,6 +443,10 @@ pub enum SettingsCommand {
     StopWifiHotspot,
     /// Device language picked on an overlay, as the BCP-47 tag it sent; bmc refuses one it does not offer.
     SetLanguage(String),
+    /// Open the App Store above the scenes, asked from the settings-tray overlay.
+    OpenStore,
+    /// Close the App Store the tray opened, asked from the settings-tray overlay.
+    CloseStore,
 }
 
 /// Lossless requests about alarms an overlay sends over `deck_alarm_management_v1`.
@@ -870,6 +874,9 @@ pub trait Compositor: Send + Sync {
     /// `SceneCycling.enabled`, so resuming cannot override a user who turned
     /// cycling off themselves.
     fn set_scene_cycling_suspended(&self, suspended: bool) -> Result<(), CompositorError>;
+
+    /// Tell the settings tray whether the App Store is installed, so its tile can open it.
+    fn set_store_available(&self, available: bool) -> Result<(), CompositorError>;
 
     /// Jump the cycler back to the first scene.
     fn reset_to_first_scene(&self) -> Result<(), CompositorError>;

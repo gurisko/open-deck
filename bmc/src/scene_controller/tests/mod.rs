@@ -25,6 +25,7 @@ mod placed_widget;
 mod platform;
 mod remove_everywhere;
 mod setup_card;
+mod tray_store;
 
 use std::sync::Arc;
 

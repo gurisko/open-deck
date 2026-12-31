@@ -848,6 +848,7 @@ impl EglCompositor {
             app_state.apply_neighbors_suppressed(suppressed, Instant::now());
             let covered = app_state.compositor.scene_covered();
             app_state.apply_scene_covered(covered);
+            app_state.compositor.report_store();
 
             // A modal full-screen overlay (alarm, startup) mapping or unmapping
             // is not a scene command either, so — like the suppression check
@@ -2723,6 +2724,13 @@ fn handle_command(state: &mut AppState, cmd: CompositorCommand) {
         CompositorCommand::SetSceneCyclingSuspended { suspended } => {
             handle_set_scene_cycling_suspended_command(state, suspended);
         }
+        CompositorCommand::SetStoreAvailable { available } => {
+            let store = crate::compositor::settings::StoreState {
+                available,
+                ..state.compositor.settings.last_store
+            };
+            state.compositor.settings.set_store(store);
+        }
         CompositorCommand::ResetToFirstScene => handle_reset_to_first_scene_command(state),
         CompositorCommand::BroadcastSetting { setting } => {
             tracing::debug!("Broadcasting setting: {:?}", setting);
@@ -3006,6 +3014,8 @@ fn process_protocol_events(state: &mut AppState) {
             SettingsAction::RetryWifiNow => SettingsCommand::RetryWifiNow,
             SettingsAction::StopWifiHotspot => SettingsCommand::StopWifiHotspot,
             SettingsAction::StopWifiJoin => SettingsCommand::StopWifiJoin,
+            SettingsAction::OpenStore => SettingsCommand::OpenStore,
+            SettingsAction::CloseStore => SettingsCommand::CloseStore,
         };
         if let Err(e) = state.settings_tx.send(cmd) {
             tracing::error!(
@@ -3307,6 +3317,12 @@ impl Compositor for EglCompositor {
     fn set_scene_cycling_suspended(&self, suspended: bool) -> Result<(), CompositorError> {
         self.command_tx
             .send(CompositorCommand::SetSceneCyclingSuspended { suspended })
+            .map_err(|e| CompositorError::SendError(e.to_string()))
+    }
+
+    fn set_store_available(&self, available: bool) -> Result<(), CompositorError> {
+        self.command_tx
+            .send(CompositorCommand::SetStoreAvailable { available })
             .map_err(|e| CompositorError::SendError(e.to_string()))
     }
 
