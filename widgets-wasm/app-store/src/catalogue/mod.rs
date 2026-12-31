@@ -32,6 +32,26 @@ pub struct ShelfSpec {
     pub widgets: Vec<usize>,
 }
 
+/// The catalogue as the screens lay it out, worked out once per catalogue:
+/// sorting by folded names costs more than drawing a frame.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Arranged {
+    pub discover: Vec<ShelfSpec>,
+    pub installed: Vec<usize>,
+    pub updates: Vec<usize>,
+}
+
+impl Arranged {
+    #[must_use]
+    pub fn of(widgets: &[InstallableWidget]) -> Self {
+        Self {
+            discover: discover(widgets),
+            installed: installed_widgets(widgets),
+            updates: updates(widgets),
+        }
+    }
+}
+
 /// What a widget's one button does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {

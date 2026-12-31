@@ -13,6 +13,20 @@ fn no_pictures(_: &str) -> Option<BitmapId> {
 
 /// The screen `screen` over `listing`, with nothing scrolled and nothing out.
 fn render(listing: Listing<'_>, screen: &Screen, edit: impl FnOnce(&mut Store<'_>)) -> Node {
+    let arranged = match listing {
+        Listing::Catalogue { widgets, .. } => crate::catalogue::Arranged::of(widgets),
+        Listing::Loading | Listing::Unreachable => crate::catalogue::Arranged::default(),
+    };
+    render_arranged(listing, &arranged, screen, edit)
+}
+
+/// [`render`] with `arranged` as the catalogue's layout, whatever the listing.
+fn render_arranged(
+    listing: Listing<'_>,
+    arranged: &crate::catalogue::Arranged,
+    screen: &Screen,
+    edit: impl FnOnce(&mut Store<'_>),
+) -> Node {
     let intl = crate::intl();
     let theme = Theme::default();
     let mut store = Store {
@@ -31,6 +45,7 @@ fn render(listing: Listing<'_>, screen: &Screen, edit: impl FnOnce(&mut Store<'_
         notice: None,
         query: "",
         found: &[],
+        arranged,
         keyboard: None,
     };
     edit(&mut store);
@@ -335,4 +350,17 @@ fn every_tab_offers_back_where_the_store_can_close() {
             "{tab:?} hides Back"
         );
     }
+}
+
+#[wasm_test]
+fn an_unreachable_store_counts_no_updates() {
+    let widgets = mock::catalogue();
+    let arranged = crate::catalogue::Arranged::of(&widgets);
+    let tree = render_arranged(
+        Listing::Unreachable,
+        &arranged,
+        &Screen::Tab(Tab::Discover),
+        |_| {},
+    );
+    assert!(!says(&tree, "2"));
 }

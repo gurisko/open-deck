@@ -86,6 +86,7 @@ fn app_store(ctx: &mut SceneCtx, ui: &mut Ui) {
             }
         }
         let intl = app_store::intl();
+        let arranged = app_store::catalogue::Arranged::of(&widgets);
         let found = app_store::catalogue::search(&widgets, &query, |slug| {
             app_store::view::words::category_title(&intl, slug)
         });
@@ -151,6 +152,7 @@ fn app_store(ctx: &mut SceneCtx, ui: &mut Ui) {
             notice: notice.then_some("Nameday is up to date."),
             query: &query,
             found: &found,
+            arranged: &arranged,
             keyboard,
         }
         .view()

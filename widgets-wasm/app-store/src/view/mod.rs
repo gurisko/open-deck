@@ -138,6 +138,8 @@ pub struct Store<'a> {
     pub query: &'a str,
     /// What the query finds, as indices into the catalogue.
     pub found: &'a [usize],
+    /// The catalogue's shelves and lists.
+    pub arranged: &'a crate::catalogue::Arranged,
     /// The keyboard's tree, while the search types.
     pub keyboard: Option<Node>,
 }
@@ -194,7 +196,11 @@ impl Store<'_> {
             default_message: "Updates",
             description: "App Store, the tab at the top that lists the installed widgets with a newer version; a count of them may follow it",
         );
-        let count = crate::catalogue::updates(self.widgets()).len();
+        let count = if self.widgets().is_empty() {
+            0
+        } else {
+            self.arranged.updates.len()
+        };
         let mut figure = String::new();
         if count > 0 {
             push_int(&mut figure, i64::try_from(count).unwrap_or(i64::MAX));

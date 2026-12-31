@@ -22,7 +22,7 @@ use bmc_wasm_sdk::{
     request_frame_after, store, system, widget,
 };
 
-use crate::catalogue::{self, Action, SearchIndex, ShelfSpec};
+use crate::catalogue::{self, Action, Arranged, SearchIndex};
 use crate::view::{
     self, ACTION_KEY, BACK_KEY, CARD, DISCOVER_KEY, INSTALLED_KEY, Icons, Listing, Pending,
     QUERY_KEY, RETRY_KEY, SCROLL_KEY, SEARCH_KEY, SHOTS_KEY, Screen, Store, Tab, UPDATE_ALL_KEY,
@@ -167,6 +167,8 @@ struct AppStore {
     /// The screens back leads to.
     history: Vec<Screen>,
     widgets: Vec<InstallableWidget>,
+    /// `widgets` laid out as the screens show them, kept in step with it.
+    arranged: Arranged,
     listing: ListingState,
     /// The catalogue as the host last sent it, to tell a new answer from the same one.
     answer: Option<String>,
@@ -215,6 +217,7 @@ impl Widget for AppStore {
             screen: Screen::Tab(Tab::Discover),
             history: Vec::new(),
             widgets: Vec::new(),
+            arranged: Arranged::default(),
             listing: ListingState::Loading,
             answer: None,
             asked: false,
@@ -332,6 +335,7 @@ impl AppStore {
             notice: self.notice.as_ref().map(|(words, _)| words.as_str()),
             query: &self.query,
             found: &self.found,
+            arranged: &self.arranged,
             keyboard,
         }
         .view()
@@ -392,6 +396,7 @@ impl AppStore {
             self.widgets = widgets;
             self.listing = ListingState::Unreachable;
         }
+        self.arranged = Arranged::of(&self.widgets);
         self.index_the_catalogue();
         self.pictures.retry_failed();
         self.fit_scrolls();
@@ -420,14 +425,6 @@ impl AppStore {
         self.ask_for_the_catalogue();
     }
 
-    fn discover_shelves(&self) -> Vec<ShelfSpec> {
-        catalogue::discover(&self.widgets)
-    }
-
-    fn search_results(&self) -> Vec<usize> {
-        self.found.clone()
-    }
-
     /// Folds the new catalogue's search text and searches it again.
     fn index_the_catalogue(&mut self) {
         let intl = &self.intl;
@@ -443,22 +440,19 @@ impl AppStore {
         let stale = self.listing == ListingState::Kept;
         let content = match &self.screen {
             Screen::Tab(Tab::Discover) => {
-                view::discover_content_height(self.discover_shelves().len(), stale)
+                view::discover_content_height(self.arranged.discover.len(), stale)
             }
-            Screen::Tab(Tab::Installed) => {
-                view::list_content_height(catalogue::installed_widgets(&self.widgets).len())
-            }
-            Screen::Tab(Tab::Updates) => {
-                view::list_content_height(catalogue::updates(&self.widgets).len())
-            }
+            Screen::Tab(Tab::Installed) => view::list_content_height(self.arranged.installed.len()),
+            Screen::Tab(Tab::Updates) => view::list_content_height(self.arranged.updates.len()),
             Screen::Search { .. } | Screen::Page { .. } => 0.0,
         };
         self.scroll
             .set_max((content - view::CONTENT_HEIGHT).max(0.0), now);
         let counts: Vec<usize> = match &self.screen {
-            Screen::Search { .. } => vec![self.search_results().len()],
+            Screen::Search { .. } => vec![self.found.len()],
             _ => self
-                .discover_shelves()
+                .arranged
+                .discover
                 .iter()
                 .map(|shelf| shelf.widgets.len())
                 .collect(),
@@ -524,7 +518,7 @@ impl AppStore {
                 .into_iter()
                 .collect(),
             Screen::Tab(Tab::Discover) => {
-                let shelves = self.discover_shelves();
+                let shelves = &self.arranged.discover;
                 let stale = self.listing == ListingState::Kept;
                 view::visible_shelves(shelves.len(), stale, scroll)
                     .flat_map(|at| {
@@ -540,9 +534,9 @@ impl AppStore {
             }
             Screen::Tab(tab @ (Tab::Installed | Tab::Updates)) => {
                 let rows = if *tab == Tab::Installed {
-                    catalogue::installed_widgets(&self.widgets)
+                    &self.arranged.installed
                 } else {
-                    catalogue::updates(&self.widgets)
+                    &self.arranged.updates
                 };
                 view::visible_rows(rows.len(), scroll)
                     .filter_map(|row| self.card_url(rows[row]))
@@ -550,7 +544,7 @@ impl AppStore {
                     .collect()
             }
             Screen::Search { typing } => {
-                let results = self.search_results();
+                let results = &self.found;
                 let geometry = view::shelf_geometry(view::results_card(*typing), results.len());
                 geometry
                     .visible(self.shelf_offset(0))
@@ -850,7 +844,7 @@ impl AppStore {
                 let point = (at.0, at.1 + self.scroll.offset(self.now));
                 view::shelf_under(
                     point,
-                    self.discover_shelves().len(),
+                    self.arranged.discover.len(),
                     self.listing == ListingState::Kept,
                 )
                 .map(|(shelf, _)| shelf)
@@ -865,7 +859,7 @@ impl AppStore {
         let point = (at.0, at.1 + self.scroll.offset(now));
         match self.screen.clone() {
             Screen::Tab(Tab::Discover) => {
-                let shelves = self.discover_shelves();
+                let shelves = &self.arranged.discover;
                 let card_height = ShelfCard::height(CARD.image_height);
                 let Some((tapped, on_cards)) =
                     view::shelf_under(point, shelves.len(), self.listing == ListingState::Kept)
@@ -886,7 +880,7 @@ impl AppStore {
             }
             Screen::Search { typing } => {
                 let card = view::results_card(typing);
-                let results = self.search_results();
+                let results = &self.found;
                 let offset = self
                     .shelves
                     .first()
@@ -904,9 +898,9 @@ impl AppStore {
             }
             Screen::Tab(tab @ (Tab::Installed | Tab::Updates)) => {
                 let rows = if tab == Tab::Installed {
-                    catalogue::installed_widgets(&self.widgets)
+                    &self.arranged.installed
                 } else {
-                    catalogue::updates(&self.widgets)
+                    &self.arranged.updates
                 };
                 let Some(hit) = view::list_hit(point, rows.len()) else {
                     return;

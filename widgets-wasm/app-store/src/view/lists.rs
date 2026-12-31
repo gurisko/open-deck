@@ -89,7 +89,7 @@ enum Kind {
 
 impl Store<'_> {
     pub(super) fn installed(&self, widgets: &[InstallableWidget]) -> Node {
-        let picked = catalogue::installed_widgets(widgets);
+        let picked = &self.arranged.installed;
         if picked.is_empty() {
             let intl = self.intl;
             let words = format_message!(
@@ -102,11 +102,11 @@ impl Store<'_> {
                 &words,
             )]);
         }
-        self.list(widgets, &picked, Kind::Installed)
+        self.list(widgets, picked, Kind::Installed)
     }
 
     pub(super) fn updates(&self, widgets: &[InstallableWidget]) -> Node {
-        let picked = catalogue::updates(widgets);
+        let picked = &self.arranged.updates;
         if picked.is_empty() {
             let intl = self.intl;
             let words = format_message!(
@@ -119,7 +119,7 @@ impl Store<'_> {
                 &words,
             )]);
         }
-        self.list(widgets, &picked, Kind::Updates)
+        self.list(widgets, picked, Kind::Updates)
     }
 
     fn list(&self, widgets: &[InstallableWidget], picked: &[usize], kind: Kind) -> Node {

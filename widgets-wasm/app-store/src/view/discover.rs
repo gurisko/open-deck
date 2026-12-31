@@ -10,7 +10,7 @@ use bmc_wasm_sdk::store::InstallableWidget;
 use bmc_wasm_sdk::{Intl, Node, col, format_message, props, row};
 
 use super::{CARD, CONTENT_HEIGHT, CardSize, SCROLL_KEY, Store, WIDTH, line, words};
-use crate::catalogue::{self, ShelfKind, ShelfSpec};
+use crate::catalogue::{ShelfKind, ShelfSpec};
 
 /// The line over the shelves that says they are a kept copy.
 const STALE_LINE: f32 = 40.0;
@@ -90,7 +90,7 @@ pub fn geometry(card: CardSize, count: usize) -> ShelfGeometry {
 
 impl Store<'_> {
     pub(super) fn discover(&self, widgets: &[InstallableWidget], stale: bool) -> Node {
-        let shelves = catalogue::discover(widgets);
+        let shelves = &self.arranged.discover;
         let area = ScrollArea {
             width: WIDTH,
             height: CONTENT_HEIGHT,
