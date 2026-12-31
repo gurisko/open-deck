@@ -13,7 +13,7 @@ mod tests;
 pub mod words;
 
 use bmc_forge_ui::pill_button::{Emphasis, HEIGHT as BUTTON_HEIGHT};
-use bmc_forge_ui::spacing::{BLOCK_GAP, GAP_SMALL, SCREEN_MARGIN};
+use bmc_forge_ui::spacing::{BLOCK_GAP, SCREEN_MARGIN};
 use bmc_forge_ui::{Availability, IconButton, PillButton, ProgressRing, Theme, TypeRole};
 use bmc_wasm_sdk::store::InstallableWidget;
 use bmc_wasm_sdk::{
@@ -360,11 +360,11 @@ fn bar(theme: &Theme, leading: Vec<Node>, trailing: Vec<Node>) -> Node {
         [
             canvas(props!(width: SCREEN_MARGIN - BLOCK_GAP), []),
             row(
-                props!(flex: 1.0, gap: GAP_SMALL, cross_align: CrossAlign::Center),
+                props!(flex: 1.0, gap: BLOCK_GAP, cross_align: CrossAlign::Center),
                 leading,
             ),
             row(
-                props!(gap: GAP_SMALL, cross_align: CrossAlign::Center),
+                props!(gap: BLOCK_GAP, cross_align: CrossAlign::Center),
                 trailing,
             ),
         ],
