@@ -78,6 +78,9 @@ fn main_tree(
         alarms: view.offers_alarms.then_some(ui::main_page::AlarmsTile {
             detail: alarms_line.as_deref(),
         }),
+        store: view
+            .store_open
+            .map(|open| ui::main_page::StoreTile { open }),
         connection: connection(view),
         ip: view.ip.as_deref(),
         hostname: view.hostname.as_deref(),
