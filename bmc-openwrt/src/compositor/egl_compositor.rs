@@ -846,7 +846,7 @@ impl EglCompositor {
             // edge reveals, then restored to `Prepared` when it goes away.
             let suppressed = app_state.compositor.neighbors_suppressed();
             app_state.apply_neighbors_suppressed(suppressed, Instant::now());
-            let covered = app_state.compositor.opaque_layer_covers_output();
+            let covered = app_state.compositor.scene_covered();
             app_state.apply_scene_covered(covered);
 
             // A modal full-screen overlay (alarm, startup) mapping or unmapping
@@ -913,10 +913,12 @@ impl EglCompositor {
                     let frame_time = Instant::now();
                     let transition_frame = app_state.automatic_cycling.transition_frame(frame_time);
                     let layer_items = app_state.compositor.layer_render_items();
-                    let scene_hidden = app_state.compositor.opaque_layer_covers_output();
+                    let scene_hidden = app_state.compositor.scene_covered();
+                    let raised = app_state.compositor.raised_layout();
                     let (rendered, unconsumed_captures, capture_failed) = renderer
                         .render_scene(
                             scene_hidden,
+                            raised.as_ref(),
                             &app_state.compositor.widgets,
                             transition_frame,
                             frame_time,
@@ -1402,6 +1404,8 @@ impl AppState {
             return;
         }
         self.last_scene_covered = covered;
+        // A raised widget's frames damage only its own placement, not the scene they cover or uncover.
+        self.compositor.mark_output_damage();
         self.automatic_cycling.set_covered(covered);
         self.reevaluate_automatic_cycling(Instant::now());
         if !self.pending_lifecycle_emission {

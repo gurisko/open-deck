@@ -740,6 +740,17 @@ impl DeckWidgetProtocolState {
         self.widgets.get(&instance_id.parse().ok()?)
     }
 
+    /// The widget registered to show above the scenes, once it may connect.
+    #[must_use]
+    pub fn raised_instance(&self) -> Option<InstanceId> {
+        self.widgets
+            .values()
+            .find(|widget| {
+                widget.config.raised && widget.connection_mode == WidgetConnectionMode::Accepting
+            })
+            .map(|widget| widget.instance_id.clone())
+    }
+
     /// Whether `instance_id` was registered to show above the scenes.
     #[must_use]
     pub fn is_raised(&self, instance_id: &str) -> bool {
@@ -1569,6 +1580,42 @@ mod tests {
             .widget_config(TEST_INSTANCE_ID)
             .expect("BUG: test widget should be registered");
         assert_eq!(stored.display, bmc_widget_protocol::DisplayInfo::BMC100);
+    }
+
+    fn raised_config() -> WidgetInitialConfig {
+        WidgetInitialConfig {
+            raised: true,
+            ..make_config()
+        }
+    }
+
+    #[test]
+    fn an_active_raised_widget_is_the_raised_instance() {
+        let mut state = DeckWidgetProtocolState::new();
+        register_test_widget(&mut state, TEST_INSTANCE_ID.to_owned(), raised_config());
+
+        assert_eq!(state.raised_instance().as_deref(), Some(TEST_INSTANCE_ID));
+    }
+
+    #[test]
+    fn a_widget_in_a_tile_is_not_the_raised_instance() {
+        let mut state = DeckWidgetProtocolState::new();
+        register_test_widget(&mut state, TEST_INSTANCE_ID.to_owned(), make_config());
+
+        assert_eq!(state.raised_instance(), None);
+    }
+
+    #[test]
+    fn a_deactivated_raised_widget_is_not_the_raised_instance() {
+        let mut state = DeckWidgetProtocolState::new();
+        register_test_widget(&mut state, TEST_INSTANCE_ID.to_owned(), raised_config());
+        state.deactivate_widget(
+            TEST_INSTANCE_ID
+                .parse()
+                .expect("BUG: the test instance id is a canonical key"),
+        );
+
+        assert_eq!(state.raised_instance(), None);
     }
 
     #[test]

@@ -216,6 +216,26 @@ pub fn emitted_lifecycle(
     states
 }
 
+/// `states` with the `raised` widget, shown above the scenes, which no scene lists:
+/// `Visible` over the scenes it covers itself, and parked in `Prepared`
+/// while an opaque layer covers it too.
+#[must_use]
+pub fn with_raised(
+    mut states: HashMap<InstanceId, LifecycleState>,
+    raised: Option<&InstanceId>,
+    layer_covered: bool,
+) -> HashMap<InstanceId, LifecycleState> {
+    if let Some(raised) = raised {
+        let state = if layer_covered {
+            LifecycleState::Prepared
+        } else {
+            LifecycleState::Visible
+        };
+        states.insert(raised.clone(), state);
+    }
+    states
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LayerCommitEffects {
     pub geometry_changed: bool,
@@ -665,6 +685,32 @@ mod tests {
             (LifecycleState::Prepared, LifecycleState::Dormant),
             "the cover parks the active widget after the suppression, which would drop it"
         );
+    }
+
+    #[test]
+    fn the_raised_widget_is_visible_over_its_covered_scene() {
+        let parked = emitted_lifecycle(active_and_neighbour(), false, true);
+        let raised = "store".to_owned();
+
+        let told = with_raised(parked, Some(&raised), false);
+
+        assert_eq!(told.get("store"), Some(&LifecycleState::Visible));
+    }
+
+    #[test]
+    fn the_raised_widget_is_parked_under_an_opaque_layer() {
+        let raised = "store".to_owned();
+
+        let told = with_raised(active_and_neighbour(), Some(&raised), true);
+
+        assert_eq!(told.get("store"), Some(&LifecycleState::Prepared));
+    }
+
+    #[test]
+    fn nothing_raised_leaves_the_states_as_they_are() {
+        let before = active_and_neighbour();
+
+        assert_eq!(with_raised(before.clone(), None, false), before);
     }
 
     #[test]
