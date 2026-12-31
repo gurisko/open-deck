@@ -53,6 +53,15 @@ pub enum SettingsAction {
     RetryWifiNow,
     StopWifiHotspot,
     StopWifiJoin,
+    OpenStore,
+    CloseStore,
+}
+
+/// Whether the App Store can open from the tray, and whether it is open.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct StoreState {
+    pub available: bool,
+    pub open: bool,
 }
 
 /// Tracks bound settings resources and the values replayed to late binders.
@@ -66,6 +75,7 @@ pub struct SettingsState {
     pub last_wifi_ap: Option<String>,
     pub last_night_mode: Option<(bool, Option<String>)>,
     pub last_wifi_status: Option<CachedWifiStatus>,
+    pub last_store: StoreState,
     pub pending_actions: Vec<SettingsAction>,
 }
 
@@ -112,6 +122,7 @@ impl SettingsState {
             last_wifi_ap: None,
             last_night_mode: None,
             last_wifi_status: None,
+            last_store: StoreState::default(),
             pending_actions: Vec::new(),
         }
     }
@@ -186,6 +197,18 @@ impl SettingsState {
         self.last_wifi_status = Some(CachedWifiStatus::new(status, Instant::now()));
     }
 
+    /// Record the App Store's state and, when it changed, emit it to every resource that knows the event.
+    pub fn set_store(&mut self, store: StoreState) {
+        if store == self.last_store {
+            return;
+        }
+        self.last_store = store;
+        self.prune();
+        for r in &self.resources {
+            send_store(r, store);
+        }
+    }
+
     /// One-shot decline notification: no cache, no bind replay.
     pub fn restart_declined(&mut self, reason: DeclineReason) {
         let reason = match reason {
@@ -223,6 +246,12 @@ impl SettingsState {
         for r in self.resources.iter().filter(|r| r.version() >= 3) {
             r.preempted(active);
         }
+    }
+}
+
+fn send_store(resource: &DeckSettingsV1, store: StoreState) {
+    if resource.version() >= deck_settings_v1::EVT_STORE_SINCE {
+        resource.store(u32::from(store.available), u32::from(store.open));
     }
 }
 
@@ -281,11 +310,13 @@ impl GlobalDispatch<DeckSettingsV1, ()> for CompositorState {
         if let Some(cached) = &state.settings.last_wifi_status {
             send_wifi_status(&resource, &cached.at(Instant::now()));
         }
+        send_store(&resource, state.settings.last_store);
         state.settings.resources.push(resource);
     }
 }
 
 impl Dispatch<DeckSettingsV1, ()> for CompositorState {
+    #[expect(clippy::too_many_lines, reason = "one arm per protocol request")]
     fn request(
         state: &mut Self,
         _client: &Client,
@@ -388,6 +419,18 @@ impl Dispatch<DeckSettingsV1, ()> for CompositorState {
                     .settings
                     .pending_actions
                     .push(SettingsAction::StopWifiJoin);
+            }
+            deck_settings_v1::Request::OpenStore => {
+                state
+                    .settings
+                    .pending_actions
+                    .push(SettingsAction::OpenStore);
+            }
+            deck_settings_v1::Request::CloseStore => {
+                state
+                    .settings
+                    .pending_actions
+                    .push(SettingsAction::CloseStore);
             }
             deck_settings_v1::Request::Destroy => {
                 // Remove this session by resource identity, mirroring
@@ -501,6 +544,7 @@ mod tests {
 /// a v3 bind is sent the English sentence, a v4 bind the reason as a kind.
 #[cfg(test)]
 mod bind_wire_test {
+    use super::StoreState;
     use std::io::ErrorKind;
     use std::os::unix::net::UnixStream;
     use std::sync::Arc;
@@ -526,6 +570,7 @@ mod bind_wire_test {
         reasons: Vec<WEnum<DeclineReason>>,
         retry_in: Vec<u32>,
         join_failures: Vec<String>,
+        stores: Vec<(u32, u32)>,
     }
 
     impl Dispatch<wl_registry::WlRegistry, ()> for TestClient {
@@ -571,6 +616,8 @@ mod bind_wire_test {
                 state.retry_in.push(retry_in);
             } else if let client_api::Event::WifiJoinFailed { ssid } = event {
                 state.join_failures.push(ssid);
+            } else if let client_api::Event::Store { available, open } = event {
+                state.stores.push((available, open));
             }
         }
     }
@@ -705,6 +752,51 @@ mod bind_wire_test {
             |settings| settings.wifi_join_failed("Office"),
         );
         assert_eq!(client.join_failures, ["Office"]);
+    }
+
+    const STORE_OPEN: StoreState = StoreState {
+        available: true,
+        open: true,
+    };
+
+    #[test]
+    fn a_tray_binding_is_told_the_store_as_it_is() {
+        let client = bound_at(
+            super::deck_settings_v1::EVT_STORE_SINCE,
+            |settings| settings.set_store(STORE_OPEN),
+            |_| {},
+        );
+        assert_eq!(client.stores, [(1, 1)]);
+    }
+
+    #[test]
+    fn a_tray_is_told_when_the_store_opens() {
+        let client = bound_at(
+            super::deck_settings_v1::EVT_STORE_SINCE,
+            |_| {},
+            |settings| settings.set_store(STORE_OPEN),
+        );
+        assert_eq!(client.stores, [(0, 0), (1, 1)]);
+    }
+
+    #[test]
+    fn an_unchanged_store_is_not_told_again() {
+        let client = bound_at(
+            super::deck_settings_v1::EVT_STORE_SINCE,
+            |settings| settings.set_store(STORE_OPEN),
+            |settings| settings.set_store(STORE_OPEN),
+        );
+        assert_eq!(client.stores, [(1, 1)]);
+    }
+
+    #[test]
+    fn an_older_tray_is_not_told_the_store() {
+        let client = bound_at(
+            super::deck_settings_v1::EVT_STORE_SINCE - 1,
+            |_| {},
+            |settings| settings.set_store(STORE_OPEN),
+        );
+        assert!(client.stores.is_empty(), "{:?}", client.stores);
     }
 
     #[test]

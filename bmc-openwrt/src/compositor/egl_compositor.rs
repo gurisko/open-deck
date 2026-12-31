@@ -846,8 +846,9 @@ impl EglCompositor {
             // edge reveals, then restored to `Prepared` when it goes away.
             let suppressed = app_state.compositor.neighbors_suppressed();
             app_state.apply_neighbors_suppressed(suppressed, Instant::now());
-            let covered = app_state.compositor.opaque_layer_covers_output();
+            let covered = app_state.compositor.scene_covered();
             app_state.apply_scene_covered(covered);
+            app_state.compositor.report_store();
 
             // A modal full-screen overlay (alarm, startup) mapping or unmapping
             // is not a scene command either, so — like the suppression check
@@ -913,10 +914,12 @@ impl EglCompositor {
                     let frame_time = Instant::now();
                     let transition_frame = app_state.automatic_cycling.transition_frame(frame_time);
                     let layer_items = app_state.compositor.layer_render_items();
-                    let scene_hidden = app_state.compositor.opaque_layer_covers_output();
+                    let scene_hidden = app_state.compositor.scene_covered();
+                    let raised = app_state.compositor.raised_layout();
                     let (rendered, unconsumed_captures, capture_failed) = renderer
                         .render_scene(
                             scene_hidden,
+                            raised.as_ref(),
                             &app_state.compositor.widgets,
                             transition_frame,
                             frame_time,
@@ -1402,6 +1405,8 @@ impl AppState {
             return;
         }
         self.last_scene_covered = covered;
+        // A raised widget's frames damage only its own placement, not the scene they cover or uncover.
+        self.compositor.mark_output_damage();
         self.automatic_cycling.set_covered(covered);
         self.reevaluate_automatic_cycling(Instant::now());
         if !self.pending_lifecycle_emission {
@@ -2719,6 +2724,13 @@ fn handle_command(state: &mut AppState, cmd: CompositorCommand) {
         CompositorCommand::SetSceneCyclingSuspended { suspended } => {
             handle_set_scene_cycling_suspended_command(state, suspended);
         }
+        CompositorCommand::SetStoreAvailable { available } => {
+            let store = crate::compositor::settings::StoreState {
+                available,
+                ..state.compositor.settings.last_store
+            };
+            state.compositor.settings.set_store(store);
+        }
         CompositorCommand::ResetToFirstScene => handle_reset_to_first_scene_command(state),
         CompositorCommand::BroadcastSetting { setting } => {
             tracing::debug!("Broadcasting setting: {:?}", setting);
@@ -3002,6 +3014,8 @@ fn process_protocol_events(state: &mut AppState) {
             SettingsAction::RetryWifiNow => SettingsCommand::RetryWifiNow,
             SettingsAction::StopWifiHotspot => SettingsCommand::StopWifiHotspot,
             SettingsAction::StopWifiJoin => SettingsCommand::StopWifiJoin,
+            SettingsAction::OpenStore => SettingsCommand::OpenStore,
+            SettingsAction::CloseStore => SettingsCommand::CloseStore,
         };
         if let Err(e) = state.settings_tx.send(cmd) {
             tracing::error!(
@@ -3303,6 +3317,12 @@ impl Compositor for EglCompositor {
     fn set_scene_cycling_suspended(&self, suspended: bool) -> Result<(), CompositorError> {
         self.command_tx
             .send(CompositorCommand::SetSceneCyclingSuspended { suspended })
+            .map_err(|e| CompositorError::SendError(e.to_string()))
+    }
+
+    fn set_store_available(&self, available: bool) -> Result<(), CompositorError> {
+        self.command_tx
+            .send(CompositorCommand::SetStoreAvailable { available })
             .map_err(|e| CompositorError::SendError(e.to_string()))
     }
 

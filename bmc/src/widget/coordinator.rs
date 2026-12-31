@@ -60,6 +60,9 @@ use super::params_migration::{self, MigratorStatus};
 use super::setup_card::{self, SETUP_CARD_UID};
 use super::{WidgetInfo, WidgetManager, WidgetRegistry};
 
+mod tray_store;
+pub(crate) use tray_store::{TRAY_STORE_ID, TRAY_STORE_PACKAGE};
+
 #[must_use]
 pub(crate) fn fullscreen_descriptor_for_widget(
     widget: &Widget,
@@ -321,6 +324,8 @@ pub struct Coordinator {
     scene_edits: RwLock<()>,
     /// Off until the device's own setup is done: its setup screens own the display until then.
     setup_cards_shown: AtomicBool,
+    /// Held through each open or close of the tray's App Store, so the two never interleave.
+    tray_store: Mutex<()>,
 }
 
 /// How long a scene edit waits for a reload or boot gate before it is refused.
@@ -777,6 +782,7 @@ impl Coordinator {
             file_tokens: FileTokenCache::new(),
             scene_edits: RwLock::new(()),
             setup_cards_shown: AtomicBool::new(false),
+            tray_store: Mutex::new(()),
         }
     }
 
@@ -1218,6 +1224,8 @@ impl Coordinator {
         self.refresh_configured_widget_credentials(config_handle)
             .await;
 
+        self.refresh_tray_store().await;
+
         info!("finished handling widget reload");
     }
 
@@ -1245,6 +1253,8 @@ impl Coordinator {
         for setting in Self::localization_updates(localization, offered) {
             let _ = self.compositor.broadcast_setting(setting);
         }
+
+        self.report_tray_store();
 
         let _booting = self.scene_edits.write().await;
         self.migrate_stale_params(config_handle).await;
@@ -1633,6 +1643,7 @@ impl Coordinator {
                             widget.id.as_uuid(),
                             placement_tag(&widget.placement)
                         ),
+                        raised: false,
                     },
                 };
             }
@@ -1658,6 +1669,7 @@ impl Coordinator {
                     widget.id.as_uuid(),
                     placement_tag(&widget.placement)
                 ),
+                raised: false,
             },
         }
     }

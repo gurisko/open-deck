@@ -48,7 +48,7 @@ fn filled(key: &'static str, label: &'static str) -> PillButton<'static> {
     }
 }
 
-fn states(ripple: Option<RippleSample>, progress: f32) -> [PillButton<'static>; 13] {
+fn states(ripple: Option<RippleSample>, progress: f32) -> [PillButton<'static>; 16] {
     let cog = ensure_registered(&icons::COG);
     let plus = ensure_registered(&icons::PLUS);
     [
@@ -89,6 +89,18 @@ fn states(ripple: Option<RippleSample>, progress: f32) -> [PillButton<'static>; 
             progress: Some(progress),
             ripple,
             ..tonal("progress pressed", None, "Cancel")
+        },
+        PillButton {
+            count: Some("2"),
+            ..tonal("count", None, "Updates")
+        },
+        PillButton {
+            count: Some("2"),
+            ..filled("filled count", "Updates")
+        },
+        PillButton {
+            count: Some("12"),
+            ..tonal("count of two digits", None, "Updates")
         },
     ]
 }

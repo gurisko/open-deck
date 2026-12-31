@@ -110,10 +110,10 @@ The neutral roles make up the **scheme**. Only a dark scheme exists:
 | Role                        | Value       | Used for                                                                    |
 | --------------------------- | ----------- | --------------------------------------------------------------------------- |
 | `surface`                   | `#0D0D0D`   | the screen                                                                  |
-| `surface_container_low`     | `#1E1E1E`   | grouped list rows                                                           |
-| `surface_container`         | `#262626`   | an off switch's track, a disabled round button, a dialog                    |
+| `surface_container_low`     | `#1E1E1E`   | grouped list rows, the store's cards                                        |
+| `surface_container`         | `#262626`   | an off switch's track, a disabled round button, a dialog, a screen's bezel  |
 | `surface_container_highest` | `#3D3D3D`   | an off tile, round and pill buttons, a slider's track, an unlit day chip    |
-| `outline_variant`           | `#5A5A5A`   | a nav tile's outline, a disabled round button's icon                        |
+| `outline_variant`           | `#5A5A5A`   | a nav tile's outline, a disabled round button's icon, the hairline          |
 | `outline`                   | `#8A8A8A`   | an off switch's outline and thumb, an unselected category's supporting line |
 | `on_surface`                | `#F8F4F2`   | text, icons, the QR pattern                                                 |
 | `on_surface_variant`        | `#C8C8C8`   | secondary text, info icons, an unselected category                          |
@@ -142,11 +142,12 @@ be its own.
 
 Some colours are not roles but follow from them, so they change with the scheme and the accent by themselves:
 
-| Colour         | How it is made                             | With Delicate White | Used for                                                                               |
-| -------------- | ------------------------------------------ | ------------------- | -------------------------------------------------------------------------------------- |
-| State layer    | `on_surface` at 16 % opacity               | —                   | the press ripple, over any fill                                                        |
-| Disabled       | the colour at 40 %, blended over `surface` | —                   | a disabled tile, slider, switch or list row; each button sets its own, see its section |
-| Selection tint | `primary_container` at 30 % over `surface` | `#484136`           | the selected category's pill, the time wheel's band                                    |
+| Colour         | How it is made                                 | With Delicate White | Used for                                                                               |
+| -------------- | ---------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------- |
+| State layer    | `on_surface` at 16 % opacity                   | —                   | the press ripple, over any fill                                                        |
+| Disabled       | the colour at 40 %, blended over `surface`     | —                   | a disabled tile, slider, switch or list row; each button sets its own, see its section |
+| Selection tint | `primary_container` at 30 % over `surface`     | `#484136`           | the selected category's pill, the time wheel's band                                    |
+| Hairline       | `outline_variant` at 70 % over what it lies on | —                   | the outline round a screenshot                                                         |
 
 Disabled and selection tint are blended to an opaque colour rather than drawn translucent: a control's shapes overlap,
 and translucent ones would show the seams.
@@ -389,8 +390,9 @@ centre:
 ### Lines
 
 - **No separator lines.** Rows, groups and zones are split by space, never by a 1 px rule.
-- **An outline only where it means something:** a nav tile's 3 px outline sets it apart from a toggle tile, and an off
-  switch's 2 px outline draws its track. Nothing casts a shadow.
+- **An outline only where it means something:** a nav tile's 3 px outline sets it apart from a toggle tile, an off
+  switch's 2 px outline draws its track, and a screenshot's 1 px hairline gives a black widget an edge. Nothing casts a
+  shadow.
 
 ### In code
 
@@ -790,6 +792,10 @@ alone is the round icon button.
   ms.
 - **Disabled:** `on_surface` at 12 % for its body and 38 % for its label, blended over what it lies on, so it keeps a
   body a step above a dialog's panel as well as above the screen.
+- **Count:** an optional count after the label, such as how many updates wait, in a 24 px circle 8 px from the label and
+  12 px from the pill's end, its digits in bold `caption_small`. The circle takes the label's colour and the digits the
+  pill's fill, so the count reads as well as the label on either emphasis; a count of more digits stretches the circle
+  into a pill.
 
 ### Toggle tile
 
@@ -940,9 +946,12 @@ last whole one is cut off at the edge, which shows there is more; there is no fa
   edge.
 - **Page:** the page of the first whole card, as many cards to a page as show whole, and the last page once the shelf
   reaches its end.
-- **Card:** a store card is the widget's picture, 320 × 120 with 20 px corners, its name in `title` type and a line
-  under it in `caption` type, in `on_surface_variant` or, for a state such as "Installed", in the light accent. Pressed,
-  the ripple spreads over the picture, clipped to its corners.
+- **Card:** a store card is a raised tile in `surface_container_low` with 20 px corners. It holds the widget's picture,
+  320 × 120 with 12 px corners and the hairline round it, 8 px in from the tile's edges, and under the picture its name
+  in `title` type and a line in `caption` type, in `on_surface_variant` or, for a state such as "Installed", in the
+  light accent. Widgets are mostly black, and the tile and the hairline give the picture an edge on the dark screen
+  without brightening it. Pressed, the ripple spreads over the whole tile, clipped to its corners. A card whose picture
+  is late keeps the same tile and shape, with the placeholder in the picture's place.
 - One touch area lies over the cards. A move past 8 px decides the axis, so a shelf inside an upright list takes only
   the sideways drags; a lift within 8 px taps the card under it.
 
@@ -966,9 +975,19 @@ the spin the caller samples. A tap does nothing.
 ### Remote image
 
 A picture the caller fetched, such as a widget's screenshot, decoded by the device (the SDK's `Picture::decode` reads
-PNG, JPEG and WebP) and drawn at the size the caller gives, with rounded corners: 20 px on a shelf card, 6 px as a list
+PNG, JPEG and WebP) and drawn at the size the caller gives, with rounded corners: 12 px in a shelf card, 6 px as a list
 row's thumbnail. Until it arrives, or when it fails, a static placeholder of the same shape in
 `surface_container_highest` holds its place. Pressed, the ripple stays inside its corners.
+
+- **Outlined:** a screenshot takes a 1 px hairline round it, inside its size, following its corners, so a black widget's
+  edge shows on the surface; the picture draws within the hairline, at the size the caller decodes it to.
+
+### Framed screen
+
+A widget's screenshot drawn as the Deck's screen, as the store's widget page shows it: the outlined picture inside a 6
+px bezel in `surface_container`, the bezel's corners 20 px and the screen's 14 px, sharing one centre. It reads as "this
+is how it looks on your Deck", and gives a black screenshot an edge. A late screenshot keeps the bezel, with the
+placeholder in the screen.
 
 ### Keyboard
 

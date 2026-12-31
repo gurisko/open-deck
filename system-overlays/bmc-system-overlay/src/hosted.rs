@@ -195,6 +195,9 @@ impl HostedOverlay {
             if let Some(ssid) = self.client.take_wifi_join_failed() {
                 self.overlay.on_wifi_join_failed(&ssid);
             }
+            if let Some(store) = self.client.take_store() {
+                self.overlay.on_store(store);
+            }
             if let Some(v) = self.client.take_volume() {
                 self.overlay.on_volume(v);
             }

@@ -242,6 +242,9 @@ fn deliver_settings_events(client: &mut LayerSurfaceClient, overlay: &mut dyn Sy
     if let Some(ssid) = client.take_wifi_join_failed() {
         overlay.on_wifi_join_failed(&ssid);
     }
+    if let Some(store) = client.take_store() {
+        overlay.on_store(store);
+    }
     if let Some(v) = client.take_volume() {
         overlay.on_volume(v);
     }

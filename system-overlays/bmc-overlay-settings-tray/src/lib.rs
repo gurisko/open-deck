@@ -52,8 +52,8 @@ use bmc_system_overlay::{
     InstalledWidget, Layer, LayerConfig, Layering, ListedAlarm, ListedScene, NextFrame,
     OverlayFrame, OverlayViewport, PlatformCaps, RenderOutcome, RestartDeclined, SURFACE_LAYERING,
     SceneManagementRequest, SceneResult, ScreenEdge, SettingsRequest, SlotGrid, SnapshotVersion,
-    SystemOverlay, TickOutcome, TimeSystem, TouchEvent, TouchInput, TreeUi, VersionedSnapshot,
-    WifiState, WifiStatus,
+    StoreStatus, SystemOverlay, TickOutcome, TimeSystem, TouchEvent, TouchInput, TreeUi,
+    VersionedSnapshot, WifiState, WifiStatus,
 };
 
 pub use crate::alarm_editor::Draft;
@@ -169,6 +169,8 @@ pub struct SettingsTrayView {
     /// Where bmc says the Wi-Fi stands; `None` from a bmc that does not say,
     /// where Settings reads it off the connectivity snapshot.
     pub wifi_status: Option<NetworkStatus>,
+    /// Whether the App Store shows above the scenes; `None` while it is not installed.
+    pub store_open: Option<bool>,
 }
 
 impl SettingsTrayView {
@@ -211,6 +213,7 @@ impl SettingsTrayView {
             reconfigure: ReconfigureHint::Rest,
             confirm: None,
             wifi_status: None,
+            store_open: None,
         }
     }
 
@@ -307,6 +310,7 @@ pub(crate) struct TrayInput {
     /// Where along the volume slider the finger is, while it is down.
     pub volume_drag: Option<f32>,
     pub night_mode_tapped: bool,
+    pub store_tapped: bool,
     pub close_tapped: bool,
     pub nav: Option<Nav>,
     pub ask: Option<Ask>,
@@ -455,6 +459,7 @@ impl TrayInput {
             brightness_drag: drag(ui::BRIGHTNESS_SLIDER_KEY),
             volume_drag: drag(ui::main_page::VOLUME_SLIDER_KEY),
             night_mode_tapped: touches.click(ui::NIGHT_MODE_KEY).is_some(),
+            store_tapped: touches.click(ui::main_page::STORE_KEY).is_some(),
             close_tapped: touches.click(ui::CLOSE_KEY).is_some()
                 || touches.click(ui::main_page::CONTINUE_SETUP_KEY).is_some(),
             nav: Nav::from_touches(touches),
@@ -511,6 +516,7 @@ pub struct SettingsTrayOverlay {
     wifi: Option<WifiReport>,
     /// The join a tap on a saved network asked for, while the page shows it.
     join: Option<TrayJoin>,
+    store: StoreStatus,
 
     button: ButtonState,
 
@@ -594,6 +600,7 @@ impl SettingsTrayOverlay {
             station_ip: None,
             wifi: None,
             join: None,
+            store: StoreStatus::default(),
             setup_ssid: None,
             button: ButtonState::default(),
             restart: Restart::default(),
@@ -653,6 +660,7 @@ impl SettingsTrayOverlay {
             .map(|ssid| self.joins_saved(ssid))
             .collect();
         view.cable = self.cable;
+        view.store_open = self.store.available.then_some(self.store.open);
         view.screen = self.screen;
         view.dragging = self.dragging;
         view.night_pending = self
@@ -1067,6 +1075,14 @@ impl SettingsTrayOverlay {
                 Step::Down => (self.saved_page + 1).min(last),
             };
             self.content_dirty = true;
+        }
+        if input.store_tapped && self.store.available {
+            self.pending_requests.push(if self.store.open {
+                SettingsRequest::CloseStore
+            } else {
+                SettingsRequest::OpenStore
+            });
+            self.begin_dismiss();
         }
         if input.close_tapped {
             self.begin_dismiss();
@@ -1505,6 +1521,13 @@ impl SystemOverlay for SettingsTrayOverlay {
 
     fn on_wifi_join_failed(&mut self, ssid: &str) {
         self.on_wifi_join_failed_at(ssid, Instant::now());
+    }
+
+    fn on_store(&mut self, store: StoreStatus) {
+        if store != self.store {
+            self.store = store;
+            self.content_dirty = true;
+        }
     }
 
     fn tick(&mut self, now: Instant) -> TickOutcome {

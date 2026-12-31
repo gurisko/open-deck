@@ -1,0 +1,24 @@
+{
+  "$schema": "../../bmc-widget-manifest/manifest.schema.json",
+  "uid": "d2bdedcc-23c7-40af-86b2-6e99098f7863",
+  "version": "0.1.0",
+  "name": "App Store",
+  "description": "Browse, install, update and remove widgets from the Deck's catalogue",
+  "author": {
+    "name": "Open Deck",
+    "url": "https://github.com/gurisko/open-deck"
+  },
+  "binary": "bin/app-store",
+  "icon": "assets/icon.svg",
+  "category": "utility",
+  "settings": [],
+  "supported_viewports": [
+    {
+      "type": "rectangular",
+      "min_width": 1280,
+      "max_width": 1280,
+      "min_height": 480,
+      "max_height": 480
+    }
+  ]
+}

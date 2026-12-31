@@ -30,4 +30,6 @@ pub enum StoreRequest {
         request_id: u32,
         packages: Vec<String>,
     },
+    /// Take the widget off the screen, when the settings tray raised it above the scenes.
+    Close,
 }

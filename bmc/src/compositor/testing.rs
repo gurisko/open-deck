@@ -107,6 +107,7 @@ pub(crate) struct RecordingCompositor {
     pub(crate) wifi_join_answers: Mutex<Vec<(WifiJoinId, WifiJoinAnswer)>>,
     pub(crate) wifi_setup_clients: Mutex<Vec<bool>>,
     pub(crate) wifi_join_failures: Mutex<Vec<String>>,
+    pub(crate) store_available: Mutex<Vec<bool>>,
     pub(crate) staying_on: Mutex<Vec<Option<String>>>,
     pub(crate) access_points: Mutex<Vec<Option<AccessPointInfo>>>,
     alarm_messages: Mutex<Vec<AlarmMessage>>,
@@ -595,6 +596,14 @@ impl Compositor for RecordingCompositor {
         Ok(())
     }
 
+    fn set_store_available(&self, available: bool) -> Result<(), CompositorError> {
+        self.store_available
+            .lock()
+            .expect("BUG: store availability lock must not be poisoned")
+            .push(available);
+        Ok(())
+    }
+
     fn reset_to_first_scene(&self) -> Result<(), CompositorError> {
         Ok(())
     }
@@ -931,6 +940,7 @@ mod tests {
                 credential_secrets: CredentialSecrets::default(),
                 files: BTreeMap::new(),
                 token: key.to_string(),
+                raised: false,
             },
         }
     }

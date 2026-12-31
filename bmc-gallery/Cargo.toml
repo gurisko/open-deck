@@ -119,6 +119,7 @@ bmc-shared-utils = { path = "../bmc-shared/utils" }
 # re-export, and the touch regions the tree scenes read off a drawn frame.
 bmc-system-overlay = { path = "../system-overlays/bmc-system-overlay", features = ["scene"] }
 # The kit's settings and image helpers, and the widget scenes until they run as wasm.
+app-store = { path = "../widgets-wasm/app-store" }
 bmc-wasm-sdk = { path = "../bmc-wasm-runtime/sdk" }
 chrono = "0.4"
 clock = { path = "../widgets-wasm/clock" }
@@ -149,6 +150,7 @@ gallery-build = { git = "https://github.com/kubijo/rs-gallery.git", tag = "v0.17
 # through the glob — nothing under this manifest's own directory names them.
 [package.metadata.cargo-machete]
 ignored = [
+    "app-store",
     "bmc-forge-ui",
     "bmc-overlay-alarm",
     "bmc-overlay-device-info",

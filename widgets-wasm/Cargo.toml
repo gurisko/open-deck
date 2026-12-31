@@ -13,6 +13,7 @@ workspace = true
 [workspace]
 resolver = "3"
 members = [
+    "app-store",
     "clock",
     "lib/clocks",
     "setup-card",

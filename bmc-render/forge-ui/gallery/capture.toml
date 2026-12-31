@@ -267,6 +267,11 @@ Done = 0.4
 "Turned for (ms)" = 300
 
 [[shot]]
+name = "framed-screen"
+scene = "bmc_gallery::framed_screen::Framed Screen"
+frames = 4
+
+[[shot]]
 name = "remote-image"
 scene = "bmc_gallery::remote_image::Remote Image"
 frames = 4

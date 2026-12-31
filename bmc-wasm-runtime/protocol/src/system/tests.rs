@@ -35,6 +35,7 @@ fn system_field_kind_round_trips_every_tag() {
         (9, SystemFieldKind::Language),
         (10, SystemFieldKind::InstallableWidgets),
         (11, SystemFieldKind::WidgetInstall),
+        (12, SystemFieldKind::Raised),
     ];
     for (tag, variant) in expected {
         assert_eq!(
@@ -44,7 +45,7 @@ fn system_field_kind_round_trips_every_tag() {
         );
         assert_eq!(variant as u8, tag);
     }
-    assert_eq!(SystemFieldKind::try_from(12), Err(12));
+    assert_eq!(SystemFieldKind::try_from(13), Err(13));
     assert_eq!(SystemFieldKind::try_from(255), Err(255));
 }
 
@@ -327,6 +328,20 @@ fn each_field_decodes_its_own_entry() {
         assert_eq!(s.night_mode(), Some(fields.night));
         assert_eq!(s.language(), Some(fields.language));
     }
+}
+
+#[test]
+fn a_raised_widget_reads_raised() {
+    let s = SnapshotBuilder::new().raised(true).build();
+    assert_eq!(s.raised(), Some(true));
+}
+
+#[test]
+fn a_snapshot_without_the_field_reads_no_raise() {
+    assert_eq!(
+        SnapshotBuilder::new().night_mode(true).build().raised(),
+        None
+    );
 }
 
 #[test]

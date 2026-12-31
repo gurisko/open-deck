@@ -33,6 +33,7 @@ use tokio::task::JoinHandle;
 use tokio::time::sleep_until;
 use tracing::{info, warn};
 
+use super::coordinator::TRAY_STORE_ID;
 use super::led_state::LedSceneManager;
 use super::store::WidgetStore;
 use crate::backlight::MIN_BRIGHTNESS_PCT;
@@ -146,6 +147,7 @@ pub(crate) fn spawn_action_handler<T, U, F>(
                         &night_mode_active_rx,
                         &upgrade_state_rx,
                         &compositor,
+                        store.as_ref(),
                     )
                     .await;
                 }
@@ -294,6 +296,10 @@ async fn restart(
 /// must persist to the night config via `set_night_mode_brightness`; otherwise
 /// it persists to the day config via `set_brightness`. The same day/night split
 /// applies to volume via `set_sound_volume_night_mode` / `set_sound_volume`.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each tray command needs a different subsystem handle, as the handler's own spawn does"
+)]
 async fn dispatch_settings_command<T, U, F>(
     cmd: SettingsCommand,
     system_manager: &SystemManager<U>,
@@ -302,12 +308,15 @@ async fn dispatch_settings_command<T, U, F>(
     night_mode_active_rx: &watch::Receiver<bool>,
     upgrade_state_rx: &watch::Receiver<Option<SystemUpgradeState>>,
     compositor: &std::sync::Arc<dyn Compositor>,
+    store: &dyn WidgetStore,
 ) where
     T: BmcManager,
     U: crate::backlight::DisplayBacklightDriver,
     F: FirmwareIndex,
 {
     match cmd {
+        SettingsCommand::OpenStore => store.open_tray(),
+        SettingsCommand::CloseStore => store.close_tray(),
         SettingsCommand::SetBrightness(value) => {
             let v = value.clamp(MIN_BRIGHTNESS_PCT, 100);
             let result = if *night_mode_active_rx.borrow() {
@@ -407,6 +416,16 @@ async fn set_language<U: crate::backlight::DisplayBacklightDriver>(
     }
 }
 
+/// Take the widget `instance_id` off the screen it was raised over.
+/// Only the tray's App Store is ever raised.
+fn close_raised(instance_id: &str, store: &dyn WidgetStore) {
+    if instance_id == TRAY_STORE_ID.to_string() {
+        store.close_tray();
+    } else {
+        warn!(widget = %instance_id, "only the tray's App Store is raised; ignoring close");
+    }
+}
+
 /// Route a single widget action to the sound channel or the LED manager.
 fn dispatch_widget_action(
     action: WidgetAction,
@@ -466,6 +485,7 @@ fn dispatch_widget_action(
             request_id,
             packages,
         } => store.update(action.instance_id, request_id, packages),
+        ActionPayload::Close {} => close_raised(&action.instance_id, store),
     }
 }
 
@@ -526,6 +546,7 @@ mod tests {
     use tokio::sync::{Mutex, RwLock};
 
     use super::*;
+    use crate::compositor::InstanceId;
     use crate::compositor::testing::RecordingCompositor;
     use crate::config::{ConfigDefaults, ConfigHandle};
     use crate::i18n::Offer;
@@ -588,6 +609,40 @@ mod tests {
                 .expect("BUG: Wi-Fi join failure lock must not be poisoned")
                 .clone()
         }
+    }
+
+    /// Counts the times the tray's App Store was asked to close.
+    #[derive(Default)]
+    struct ClosingStore(std::sync::atomic::AtomicUsize);
+
+    impl WidgetStore for ClosingStore {
+        fn list(&self, _: InstanceId) {}
+        fn install(&self, _: InstanceId, _: u32, _: String) {}
+        fn install_file(&self, _: InstanceId, _: u32, _: bmc_widget_protocol::PackageFile) {}
+        fn uninstall(&self, _: InstanceId, _: u32, _: String) {}
+        fn update(&self, _: InstanceId, _: u32, _: Vec<String>) {}
+        fn open_tray(&self) {}
+        fn close_tray(&self) {
+            self.0.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
+
+    #[test]
+    fn the_tray_store_asking_to_close_is_closed() {
+        let store = ClosingStore::default();
+
+        close_raised(&TRAY_STORE_ID.to_string(), &store);
+
+        assert_eq!(store.0.into_inner(), 1);
+    }
+
+    #[test]
+    fn a_widget_in_a_scene_cannot_close_the_tray_store() {
+        let store = ClosingStore::default();
+
+        close_raised(&uuid::Uuid::new_v4().to_string(), &store);
+
+        assert_eq!(store.0.into_inner(), 0);
     }
 
     #[tokio::test]

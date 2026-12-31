@@ -594,6 +594,11 @@
     "translation": "正在切换到网线…",
     "description": "Device-info title while a device redoing its Wi-Fi gives up its setup network and continues over its Ethernet cable"
   },
+  "AJ/p7QaFTe": {
+    "source": "App Store",
+    "translation": null,
+    "description": "Settings tray main page, the title of the tile that opens the App Store, where widgets are installed and updated"
+  },
   "AhqbIuEic/": {
     "source": "Done",
     "translation": "完成",
@@ -1258,6 +1263,11 @@
     "source": "Reconfigure Wi-Fi",
     "translation": "重新配置 Wi-Fi",
     "description": "Device-info Wi-Fi setup, the screen's one-line heading while a device redoes its Wi-Fi; keep it about as short as the English"
+  },
+  "RIS7VGtWBp": {
+    "source": "Open · tap to close",
+    "translation": null,
+    "description": "Settings tray main page, under App Store while it shows above the scenes: a tap closes it"
   },
   "RKPljShnpm": {
     "source": "Update Failed",

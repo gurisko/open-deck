@@ -313,6 +313,17 @@ pub enum SettingsRequest {
     StopWifiHotspot,
     /// Stop the Wi-Fi join under way, the device going back to the network it was on.
     StopWifiJoin,
+    /// Open the App Store full screen above the scenes.
+    OpenStore,
+    /// Close the App Store opened above the scenes.
+    CloseStore,
+}
+
+/// Whether the App Store is installed, so it can open, and whether it is open.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct StoreStatus {
+    pub available: bool,
+    pub open: bool,
 }
 
 /// What the device's Wi-Fi is doing, as bmc reports it.
@@ -1652,6 +1663,10 @@ pub trait SystemOverlay {
     /// One-shot notification that the join a `JoinWifi` request asked for, of `ssid`,
     /// failed or did not start. Called after `on_wifi_status`, before `tick`. Default: no-op.
     fn on_wifi_join_failed(&mut self, _ssid: &str) {}
+
+    /// The App Store's status: on bind and on every change.
+    /// Never called on a compositor without the event. Called before `tick`. Default: no-op.
+    fn on_store(&mut self, _store: StoreStatus) {}
 
     /// Preemption state reported by the compositor: `true` while a modal
     /// full-screen overlay (alarm, startup) is covering the scene, `false` once

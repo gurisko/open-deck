@@ -60,6 +60,7 @@
 //!     Language        → u16 len, utf-8 BCP 47 tag
 //!     InstallableWidgets → u32 len, utf-8 JSON array
 //!     WidgetInstall   → u32 request_id, u8 WidgetInstallStatus wire tag
+//!     Raised          → u8 raised (0 = in a scene's tile, 1 = above the scenes)
 //! ```
 //!
 //! A widget built before Follow reads its tag as no value
@@ -90,6 +91,7 @@ pub enum SystemFieldKind {
     Language = 9,
     InstallableWidgets = 10,
     WidgetInstall = 11,
+    Raised = 12,
 }
 
 impl TryFrom<u8> for SystemFieldKind {
@@ -111,6 +113,7 @@ impl TryFrom<u8> for SystemFieldKind {
             9 => Ok(Self::Language),
             10 => Ok(Self::InstallableWidgets),
             11 => Ok(Self::WidgetInstall),
+            12 => Ok(Self::Raised),
             _ => Err(tag),
         }
     }
@@ -753,6 +756,15 @@ impl Snapshot {
         Some(WidgetInstallView { request_id, status })
     }
 
+    /// Whether the widget shows full screen above the scenes, opened from the settings tray,
+    /// rather than in a scene's tile: such a widget may ask to close.
+    #[must_use]
+    pub fn raised(&self) -> Option<bool> {
+        self.find(SystemFieldKind::Raised)
+            .and_then(read_u8_tag)
+            .map(|b| b != 0)
+    }
+
     /// Walk the buffer looking for the entry tagged with `kind`.
     /// Returns the slice starting at the entry's payload
     /// (i.e. immediately after the kind byte).
@@ -796,7 +808,8 @@ fn entry_payload_len(bytes: &[u8], offset: usize, kind: SystemFieldKind) -> Opti
         | SystemFieldKind::FirstDayOfWeek
         | SystemFieldKind::TemperatureUnit
         | SystemFieldKind::UnitSystem
-        | SystemFieldKind::NightMode => Some(1),
+        | SystemFieldKind::NightMode
+        | SystemFieldKind::Raised => Some(1),
         SystemFieldKind::NextAlarm => match *bytes.get(offset)? {
             0 => Some(1),
             1 => {
@@ -968,6 +981,14 @@ impl SnapshotBuilder {
         self.out.push(SystemFieldKind::WidgetInstall as u8);
         self.out.extend_from_slice(&request_id.to_le_bytes());
         self.out.push(status as u8);
+        self
+    }
+
+    #[must_use]
+    pub fn raised(mut self, raised: bool) -> Self {
+        self.count += 1;
+        self.out.push(SystemFieldKind::Raised as u8);
+        self.out.push(u8::from(raised));
         self
     }
 

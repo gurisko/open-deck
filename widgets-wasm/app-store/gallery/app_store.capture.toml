@@ -1,0 +1,140 @@
+# The store's screens over the mock catalogue, at the Deck's size.
+# `GALLERY_SOFTWARE_GL=1 just gallery::capture "$PWD/widgets-wasm/app-store/gallery/app_store.capture.toml" store`
+
+size = "1280x480"
+sheet = "sheet.png"
+report = "capture.json"
+settle = true
+
+[[shot]]
+name = "discover"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[[shot]]
+name = "discover-shelf-scrolled"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+"Featured shelf scrolled (cards)" = 1.5
+
+[[shot]]
+name = "discover-scrolled-down"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+"Scrolled (px)" = 300
+
+[[shot]]
+name = "installed"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+Screen = "Installed"
+
+[[shot]]
+name = "updates"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+Screen = "Updates"
+
+[[shot]]
+name = "search-typing"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+Screen = "Search, typing"
+Search = "spa"
+
+[[shot]]
+name = "search-done"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+Screen = "Search, done"
+Search = "space"
+
+[[shot]]
+name = "page"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+Screen = "Page"
+
+[[shot]]
+name = "page-second-screenshot"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+Screen = "Page"
+Screenshot = 1
+
+[[shot]]
+name = "page-installing"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+Screen = "Page"
+"Request out" = true
+
+[[shot]]
+name = "page-installed-update"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+Screen = "Page"
+Widget = "widget-nameday"
+
+[[shot]]
+name = "updates-updating"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+Screen = "Updates"
+Widget = "widget-nameday"
+"Request out" = true
+Notice = true
+
+[[shot]]
+name = "offline-kept"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+"Kept catalogue" = true
+
+[[shot]]
+name = "offline"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+Screen = "Unreachable"
+
+[[shot]]
+name = "discover-from-tray"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+"Opened from the tray" = true
+
+[[shot]]
+name = "tabs-no-updates"
+scene = "bmc_gallery::app_store::App Store"
+frames = 4
+
+[shot.knobs]
+"Every widget up to date" = true

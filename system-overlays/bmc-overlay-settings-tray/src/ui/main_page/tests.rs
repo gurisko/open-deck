@@ -22,8 +22,8 @@ use bmc_forge_ui::{Theme, Toggle};
 use bmc_render::ui::Node;
 
 use super::{
-    ALARMS_KEY, AlarmsTile, CONTINUE_SETUP_KEY, MainIcons, MainPage, NightTile, QR_SIZE,
-    VOLUME_SLIDER_KEY,
+    ALARMS_KEY, AlarmsTile, CONTINUE_SETUP_KEY, MainIcons, MainPage, NightTile, QR_SIZE, STORE_KEY,
+    StoreTile, VOLUME_SLIDER_KEY,
 };
 use crate::ui::settings::Connection;
 use crate::ui::test_support::{answers, children, english, shows, texts};
@@ -53,6 +53,7 @@ fn page(edit: impl FnOnce(&mut MainPage<'_>)) -> Node {
         alarms: Some(AlarmsTile {
             detail: Some("Next: Tue, 07:00"),
         }),
+        store: Some(StoreTile { open: false }),
         connection: Connection::Wifi(Some("Home")),
         ip: Some("192.168.1.42"),
         hostname: Some("braiins-deck"),
@@ -70,6 +71,7 @@ fn every_control_answers_a_touch() {
         BRIGHTNESS_SLIDER_KEY,
         NIGHT_MODE_KEY,
         ALARMS_KEY,
+        STORE_KEY,
         crate::ui::settings::OPEN_KEY,
         CLOSE_KEY,
     ] {
@@ -167,4 +169,22 @@ fn setup_mode_leaves_the_setup_steps_to_the_setup_screen() {
 #[test]
 fn outside_setup_there_is_no_setup_to_continue() {
     assert!(!answers(&page(|_| {}), CONTINUE_SETUP_KEY));
+}
+
+#[test]
+fn without_the_app_store_there_is_no_store_tile() {
+    let tree = page(|page| page.store = None);
+    assert!(!answers(&tree, STORE_KEY));
+}
+
+#[test]
+fn an_open_store_says_a_tap_closes_it() {
+    let tree = page(|page| page.store = Some(StoreTile { open: true }));
+    assert!(shows(&tree, "Open · tap to close"));
+}
+
+#[test]
+fn a_closed_store_tile_shows_only_its_title() {
+    let tree = page(|_| {});
+    assert!(!shows(&tree, "Open · tap to close"));
 }

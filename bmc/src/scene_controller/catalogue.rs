@@ -7,12 +7,17 @@ use crate::compositor::WidgetInstanceKey;
 use crate::config::ConfigHandle;
 use crate::scene::{Scene, SceneId, SceneKind, WidgetId};
 use crate::widget::WidgetInfo;
+use crate::widget::coordinator::{TRAY_STORE_ID, TRAY_STORE_PACKAGE};
 use crate::widget::install_confirm::Requester;
 
 impl SceneController {
     /// The app behind the configured widget `instance_id`, or `None` for an unknown instance.
     pub(crate) async fn requester(&self, instance_id: &str) -> Option<Requester> {
         let widget_id: Uuid = instance_id.parse().ok()?;
+        if widget_id == TRAY_STORE_ID {
+            let (uid, name) = self.installed_widget(TRAY_STORE_PACKAGE)?;
+            return Some(Requester { uid, name });
+        }
         let widget_uid = self
             .config
             .read()
@@ -27,6 +32,14 @@ impl SceneController {
             uid: widget_uid,
             name,
         })
+    }
+
+    pub(crate) async fn open_tray_store(&self) {
+        self.coordinator.open_tray_store().await;
+    }
+
+    pub(crate) async fn close_tray_store(&self) {
+        self.coordinator.close_tray_store().await;
     }
 
     /// The uid and manifest name of the widget the package `package` installed.

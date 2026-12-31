@@ -152,6 +152,7 @@ struct State {
     pending_wifi_status: Option<crate::overlay::WifiStatus>,
     /// Set on a one-shot `wifi_join_failed` event: the network the failed join asked for.
     pending_wifi_join_failed: Option<String>,
+    pending_store: Option<crate::overlay::StoreStatus>,
 
     /// Whether this overlay opted into `deck_alarm_v1` (its
     /// `SystemOverlay::uses_alarm`).
@@ -292,6 +293,7 @@ impl Default for State {
             pending_wifi_ap: None,
             pending_wifi_status: None,
             pending_wifi_join_failed: None,
+            pending_store: None,
             wants_alarm: false,
             alarm: None,
             pending_alarm_event: None,
@@ -936,6 +938,10 @@ impl LayerSurfaceClient {
         self.state.pending_wifi_join_failed.take()
     }
 
+    pub fn take_store(&mut self) -> Option<crate::overlay::StoreStatus> {
+        self.state.pending_store.take()
+    }
+
     pub fn take_alarm_event(&mut self) -> Option<AlarmEvent> {
         self.state.pending_alarm_event.take()
     }
@@ -1072,6 +1078,19 @@ impl LayerSurfaceClient {
             }
             SettingsRequest::StopWifiJoin => {
                 tracing::warn!("dropping stop_wifi_join on a compositor without it");
+            }
+            SettingsRequest::OpenStore
+                if settings.version() >= deck_settings_v1::REQ_OPEN_STORE_SINCE =>
+            {
+                settings.open_store();
+            }
+            SettingsRequest::CloseStore
+                if settings.version() >= deck_settings_v1::REQ_CLOSE_STORE_SINCE =>
+            {
+                settings.close_store();
+            }
+            SettingsRequest::OpenStore | SettingsRequest::CloseStore => {
+                tracing::warn!(?req, "dropping a store request on a compositor without it");
             }
         }
         self.flush()
@@ -1416,7 +1435,7 @@ impl State {
                 self.screen_edge_manager = Some(manager);
             }
             "deck_settings_v1" if self.wants_settings => {
-                let settings = registry.bind::<DeckSettingsV1, _, _>(name, version.min(5), qh, ());
+                let settings = registry.bind::<DeckSettingsV1, _, _>(name, version.min(6), qh, ());
                 self.settings = Some(settings);
             }
             "deck_alarm_v1" if self.wants_alarm => {
@@ -1602,6 +1621,12 @@ impl Dispatch<DeckSettingsV1, ()> for State {
             }
             deck_settings_v1::Event::WifiJoinFailed { ssid } => {
                 state.pending_wifi_join_failed = Some(ssid);
+            }
+            deck_settings_v1::Event::Store { available, open } => {
+                state.pending_store = Some(crate::overlay::StoreStatus {
+                    available: available != 0,
+                    open: open != 0,
+                });
             }
             other => tracing::debug!(?other, "unhandled deck_settings_v1 event"),
         }

@@ -33,7 +33,7 @@ use super::widget_tracker::{LifecycleState, WidgetTracker};
 use crate::compositor::layer_surface::{
     LayerEntry, LayerRenderItem, region_covers, replace_buffer,
 };
-use bmc::compositor::InstanceId;
+use bmc::compositor::{InstanceId, Position, SceneLayout, WidgetPlacement};
 use bmc_widget_protocol::server::{
     deck_widget_manager_v3::DeckWidgetManagerV3, deck_widget_surface_v2::DeckWidgetSurfaceV2,
 };
@@ -537,6 +537,14 @@ impl CompositorState {
             return None;
         }
 
+        if self.raised_widget_shown() {
+            return self
+                .raised_widget()
+                .and_then(|raised| self.render_surfaces.get(&raised))
+                .filter(|surface| surface.is_alive())
+                .map(|surface| (surface.clone(), Point::from((0.0, 0.0))));
+        }
+
         let scene = self.widgets.active_scene();
 
         for widget in &scene.widgets {
@@ -593,7 +601,8 @@ impl CompositorState {
         &self,
         up_to: CallbacksUpTo,
     ) -> std::collections::HashMap<InstanceId, NonZeroU64> {
-        let visible_widgets = self.widgets.presented_widget_ids();
+        let mut visible_widgets = self.widgets.presented_widget_ids();
+        visible_widgets.extend(self.raised_widget());
         let mut eligible = std::collections::HashMap::new();
 
         for (_buffer, instance_id) in &self.widget_buffers {
@@ -841,7 +850,55 @@ impl CompositorState {
 
     #[must_use]
     pub fn neighbors_suppressed(&self) -> bool {
-        self.fullscreen_blocker_active() || self.any_screen_edge_revealed()
+        self.fullscreen_blocker_active()
+            || self.any_screen_edge_revealed()
+            || self.raised_widget_shown()
+    }
+
+    /// The widget shown full screen above the scenes, such as the App Store opened from the tray.
+    #[must_use]
+    pub fn raised_widget(&self) -> Option<InstanceId> {
+        self.deck_widget_state.raised_instance()
+    }
+
+    /// Whether the raised widget has a frame up. Until then the scene it opens over stays in view.
+    #[must_use]
+    pub fn raised_widget_shown(&self) -> bool {
+        self.raised_widget()
+            .is_some_and(|raised| self.widget_buffers.iter().any(|(_, id)| *id == raised))
+    }
+
+    /// Tell the tray whether the App Store is open: the only widget ever raised is the tray's.
+    pub fn report_store(&mut self) {
+        let store = super::settings::StoreState {
+            open: self.raised_widget().is_some(),
+            ..self.settings.last_store
+        };
+        self.settings.set_store(store);
+    }
+
+    /// Whether something opaque hides the scenes: a full-screen layer or the raised widget.
+    #[must_use]
+    pub fn scene_covered(&self) -> bool {
+        self.opaque_layer_covers_output() || self.raised_widget_shown()
+    }
+
+    /// The raised widget placed over the whole output, as the renderer draws a scene.
+    #[must_use]
+    pub fn raised_layout(&self) -> Option<SceneLayout> {
+        let raised = self.raised_widget()?;
+        Some(SceneLayout {
+            widgets: vec![WidgetPlacement {
+                instance_id: raised,
+                position: Position { x: 0, y: 0 },
+                size: bmc::compositor::Size {
+                    width: self.width,
+                    height: self.height,
+                },
+                visible: true,
+            }],
+            ..SceneLayout::default()
+        })
     }
 
     /// The lifecycle each widget is told,
@@ -850,9 +907,14 @@ impl CompositorState {
     /// [`emitted_lifecycle`]: crate::compositor::layer_surface::emitted_lifecycle
     #[must_use]
     pub fn emitted_lifecycle_states(&self) -> HashMap<InstanceId, LifecycleState> {
-        crate::compositor::layer_surface::emitted_lifecycle(
+        let states = crate::compositor::layer_surface::emitted_lifecycle(
             self.widgets.lifecycle_states(),
             self.neighbors_suppressed(),
+            self.scene_covered(),
+        );
+        crate::compositor::layer_surface::with_raised(
+            states,
+            self.raised_widget().as_ref(),
             self.opaque_layer_covers_output(),
         )
     }
@@ -2012,6 +2074,7 @@ pub(super) mod compositor_protocol_test {
             credential_secrets: CredentialSecrets::new(serde_json::Map::new()),
             files,
             token: "files-test".to_owned(),
+            raised: false,
         }
     }
 
@@ -2127,6 +2190,7 @@ pub(super) mod compositor_protocol_test {
                 credential_secrets: CredentialSecrets::new(serde_json::Map::new()),
                 files: BTreeMap::new(),
                 token: "settings-test".to_owned(),
+                raised: false,
             },
         );
         for setting in replayed {
@@ -2302,6 +2366,7 @@ pub(super) mod compositor_protocol_test {
             credential_secrets: CredentialSecrets::default(),
             files: BTreeMap::new(),
             token: "payload-test".to_owned(),
+            raised: false,
         }
     }
 
@@ -2536,6 +2601,7 @@ pub(super) mod compositor_protocol_test {
                 ),
                 files: BTreeMap::new(),
                 token: "keyed-v2-test".to_owned(),
+                raised: false,
             },
         );
 
@@ -2601,6 +2667,7 @@ pub(super) mod compositor_protocol_test {
                 credential_secrets: CredentialSecrets::default(),
                 files: BTreeMap::new(),
                 token: "replacement-test".to_owned(),
+                raised: false,
             },
         );
 

@@ -159,6 +159,22 @@ pub fn update(packages: &[&str]) -> Option<u32> {
     (request_id != 0).then_some(request_id)
 }
 
+/// Whether the widget shows full screen above the scenes, opened from the settings tray,
+/// so it may [`close`] itself; `false` in a scene's tile.
+#[must_use]
+pub fn raised() -> bool {
+    crate::system::current().raised().unwrap_or(false)
+}
+
+/// Take the widget off the screen in answer to a tap, showing the scene it covered again.
+/// Only a [`raised`] widget is taken off; the device ignores any other.
+/// `false` when the host has no store or no tap to answer.
+#[cfg(target_arch = "wasm32")]
+#[must_use]
+pub fn close() -> bool {
+    unsafe { wasm::host_store_close() != 0 }
+}
+
 /// `packages` one per line, as the host reads them;
 /// `None` for a name a line cannot hold, which an empty one would read as "all".
 #[cfg(any(target_arch = "wasm32", test))]
@@ -178,55 +194,89 @@ pub fn installable() -> Option<Vec<InstallableWidget>> {
     Some(parse(crate::system::current().installable_widgets()?))
 }
 
+/// The catalogue in `json`, as [`installable`] reads it from the system snapshot's
+/// `installable_widgets`: for a copy the widget kept, such as the last catalogue it reached.
+#[must_use]
+pub fn parse_installable(json: &str) -> Vec<InstallableWidget> {
+    parse(json)
+}
+
 /// The latest status of the latest install, uninstall or update.
 #[must_use]
 pub fn latest_install() -> Option<WidgetInstallView> {
     crate::system::current().widget_install()
 }
 
+/// The most widgets not installed a catalogue is read to; the rest are dropped.
+pub const MAX_ENTRIES: usize = 512;
+/// The most screenshots an entry is read to.
+pub const MAX_SCREENSHOTS: usize = 8;
+/// The longest package name, version, category or widget name read, in bytes.
+pub const MAX_NAME: usize = 128;
+/// The longest description, change note or source address read, in bytes.
+pub const MAX_TEXT: usize = 2048;
+/// The longest screenshot address read, in bytes.
+pub const MAX_URL: usize = 2048;
+
+/// The catalogue in `json`, each string and list capped, since the listing is the store's,
+/// not the widget's: a string past its cap reads empty, or drops its entry or screenshot
+/// where the field is required, and offers and screenshots past theirs are dropped.
 fn parse(json: &str) -> Vec<InstallableWidget> {
     let doc = JsonDoc::parse(json.as_bytes());
     let count = doc.len("").unwrap_or(0);
-    (0..count)
-        .filter_map(|index| {
-            let path = |name: &str| {
-                let mut path = String::new();
-                ufmt::uwrite!(&mut path, "/{}/{}", index, name)
-                    .expect("BUG: String uWrite cannot fail");
-                path
-            };
-            let field = |name: &str| doc.str(&path(name));
-            let number = |name: &str| doc.i64(&path(name));
-            Some(InstallableWidget {
-                package: field("package")?,
-                name: field("name").unwrap_or_default(),
-                description: field("description").unwrap_or_default(),
-                category: field("category").unwrap_or_default(),
-                version: field("version").unwrap_or_default(),
-                installed: doc.bool(&path("installed")).unwrap_or(false),
-                screenshots: screenshots(&doc, &path("screenshots")),
-                source: field("source").unwrap_or_default(),
-                changes: field("changes").unwrap_or_default(),
-                featured: number("featured").and_then(|rank| u32::try_from(rank).ok()),
-                installed_version: field("installed_version").unwrap_or_default(),
-                size_bytes: number("size_bytes").and_then(|bytes| u64::try_from(bytes).ok()),
-                store_category: field("store_category").unwrap_or_default(),
-                update_available: doc.bool(&path("update_available")).unwrap_or(false),
-            })
-        })
-        .collect()
+    let mut widgets = Vec::new();
+    let mut offered = 0;
+    for index in 0..count {
+        let path = |name: &str| {
+            let mut path = String::new();
+            ufmt::uwrite!(&mut path, "/{}/{}", index, name)
+                .expect("BUG: String uWrite cannot fail");
+            path
+        };
+        let installed = doc.bool(&path("installed")).unwrap_or(false);
+        // The installed widgets are the device's own, so only the store's offers are capped.
+        if !installed {
+            if offered == MAX_ENTRIES {
+                continue;
+            }
+            offered += 1;
+        }
+        let name = |field: &str| doc.str_max(&path(field), MAX_NAME);
+        let text = |field: &str| doc.str_max(&path(field), MAX_TEXT).unwrap_or_default();
+        let number = |field: &str| doc.i64(&path(field));
+        let Some(package) = name("package") else {
+            continue;
+        };
+        widgets.push(InstallableWidget {
+            package,
+            name: name("name").unwrap_or_default(),
+            description: text("description"),
+            category: name("category").unwrap_or_default(),
+            version: name("version").unwrap_or_default(),
+            installed,
+            screenshots: screenshots(&doc, &path("screenshots")),
+            source: text("source"),
+            changes: text("changes"),
+            featured: number("featured").and_then(|rank| u32::try_from(rank).ok()),
+            installed_version: name("installed_version").unwrap_or_default(),
+            size_bytes: number("size_bytes").and_then(|bytes| u64::try_from(bytes).ok()),
+            store_category: name("store_category").unwrap_or_default(),
+            update_available: doc.bool(&path("update_available")).unwrap_or(false),
+        });
+    }
+    widgets
 }
 
 /// The screenshots at `path`, skipping any without both sizes.
 fn screenshots(doc: &JsonDoc, path: &str) -> Vec<Screenshot> {
-    let count = doc.len(path).unwrap_or(0);
+    let count = doc.len(path).unwrap_or(0).min(MAX_SCREENSHOTS);
     (0..count)
         .filter_map(|index| {
             let size = |name: &str| {
                 let mut at = String::new();
                 ufmt::uwrite!(&mut at, "{}/{}/{}", path, index, name)
                     .expect("BUG: String uWrite cannot fail");
-                doc.str(&at)
+                doc.str_max(&at, MAX_URL)
             };
             Some(Screenshot {
                 full: size("full")?,
@@ -245,6 +295,7 @@ mod wasm {
         pub(super) fn host_store_install_fetched(fetch_request_id: u32) -> u32;
         pub(super) fn host_store_uninstall(package_ptr: *const u8, package_len: u32) -> u32;
         pub(super) fn host_store_update(list_ptr: *const u8, list_len: u32) -> u32;
+        pub(super) fn host_store_close() -> u32;
     }
 }
 
@@ -338,6 +389,65 @@ mod tests {
     #[test]
     fn an_update_naming_a_line_break_is_refused() {
         assert_eq!(update_list(&["widget-weather\nwidget-f1"]), None);
+    }
+
+    fn entries(count: usize) -> String {
+        let one = r#"{"package":"widget-a"}"#;
+        let mut json = String::from("[");
+        json.push_str(&vec![one; count].join(","));
+        json.push(']');
+        json
+    }
+
+    #[test]
+    fn entries_past_the_cap_are_dropped() {
+        assert_eq!(parse(&entries(MAX_ENTRIES + 5)).len(), MAX_ENTRIES);
+    }
+
+    #[test]
+    fn an_installed_widget_past_the_cap_is_kept() {
+        let mut json = entries(MAX_ENTRIES + 5);
+        json.pop();
+        json.push_str(r#",{"package":"widget-mine","installed":true}]"#);
+        assert!(
+            parse(&json)
+                .iter()
+                .any(|widget| widget.package == "widget-mine")
+        );
+    }
+
+    #[test]
+    fn screenshots_past_the_cap_are_dropped() {
+        let shot = r#"{"full":"https://example.test/f.png","card":"https://example.test/c.png"}"#;
+        let shots = [shot; MAX_SCREENSHOTS + 3].join(",");
+        let json = [r#"[{"package":"widget-a","screenshots":["#, &shots, "]}]"].concat();
+        assert_eq!(parse(&json)[0].screenshots.len(), MAX_SCREENSHOTS);
+    }
+
+    #[test]
+    fn an_overlong_description_reads_empty() {
+        let long = "x".repeat(MAX_TEXT + 1);
+        let json = [r#"[{"package":"widget-a","description":""#, &long, r#""}]"#].concat();
+        assert_eq!(parse(&json)[0].description, "");
+    }
+
+    #[test]
+    fn an_entry_with_an_overlong_package_is_skipped() {
+        let long = "x".repeat(MAX_NAME + 1);
+        let json = [r#"[{"package":""#, &long, r#""}]"#].concat();
+        assert_eq!(parse(&json), Vec::new());
+    }
+
+    #[test]
+    fn a_screenshot_with_an_overlong_url_is_skipped() {
+        let long = "x".repeat(MAX_URL + 1);
+        let json = [
+            r#"[{"package":"widget-a","screenshots":[{"full":""#,
+            &long,
+            r#"","card":"c"}]}]"#,
+        ]
+        .concat();
+        assert!(parse(&json)[0].screenshots.is_empty());
     }
 
     #[test]

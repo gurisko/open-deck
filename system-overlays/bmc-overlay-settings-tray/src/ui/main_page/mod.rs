@@ -45,6 +45,8 @@ use crate::ui::parts::{line, setup_badge_label};
 pub const VOLUME_SLIDER_KEY: &str = "volume_slider";
 /// The Alarms tile, which opens Settings on its alarms.
 pub const ALARMS_KEY: &str = "main_alarms";
+/// The App Store tile, which opens the store above the scenes or closes it.
+pub const STORE_KEY: &str = "main_store";
 /// The button that closes the tray onto a running Wi-Fi setup.
 pub const CONTINUE_SETUP_KEY: &str = "main_continue_setup";
 
@@ -97,6 +99,12 @@ pub struct AlarmsTile<'a> {
     pub detail: Option<&'a str>,
 }
 
+/// The tile that opens the App Store, or closes it while it shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StoreTile {
+    pub open: bool,
+}
+
 /// The icons the main page draws.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct MainIcons {
@@ -124,6 +132,8 @@ pub struct MainPage<'a> {
     pub night: Option<NightTile<'a>>,
     /// `None` on a device without alarms.
     pub alarms: Option<AlarmsTile<'a>>,
+    /// `None` while the App Store is not installed.
+    pub store: Option<StoreTile>,
     pub connection: Connection<'a>,
     pub ip: Option<&'a str>,
     pub hostname: Option<&'a str>,
@@ -238,10 +248,42 @@ impl MainPage<'_> {
                 .view(self.theme),
             );
         }
+        let store_title = format_message!(
+            self.intl,
+            default_message: "App Store",
+            description: "Settings tray main page, the title of the tile that opens the App Store, where widgets are installed and updated",
+        );
+        let store_detail = format_message!(
+            self.intl,
+            default_message: "Open · tap to close",
+            description: "Settings tray main page, under App Store while it shows above the scenes: a tap closes it",
+        );
+        if let Some(store) = self.store {
+            tiles.push(
+                NavTile {
+                    icon: self.icons.forge.tag,
+                    chevron: self.icons.chevron,
+                    title: &store_title,
+                    supporting: store.open.then_some(store_detail.as_str()),
+                    ripple: self.ripple(STORE_KEY),
+                    key: STORE_KEY,
+                    width: CELL_WIDTH,
+                }
+                .view(self.theme),
+            );
+        }
         let tiles_top = SCREEN_MARGIN + bmc_forge_ui::slider::HEIGHT + SCREEN_MARGIN;
-        row(
+        let mut rows = Vec::new();
+        let mut tiles = tiles.into_iter();
+        while let Some(first) = tiles.next() {
+            rows.push(row(
+                props!(gap: BLOCK_GAP),
+                [first].into_iter().chain(tiles.next()),
+            ));
+        }
+        col(
             props!(inset_top: tiles_top, inset_left: SCREEN_MARGIN, gap: BLOCK_GAP),
-            tiles,
+            rows,
         )
     }
 

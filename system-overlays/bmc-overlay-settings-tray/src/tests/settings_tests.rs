@@ -1606,3 +1606,60 @@ fn a_join_from_the_hotspot_offers_no_stop() {
     tap(&mut overlay, ui::settings::STOP_HOTSPOT_KEY, t0);
     assert!(overlay.drain_settings_requests().is_empty());
 }
+
+const STORE_INSTALLED: StoreStatus = StoreStatus {
+    available: true,
+    open: false,
+};
+
+#[test]
+fn tapping_the_store_opens_it_and_closes_the_tray() {
+    let t0 = Instant::now();
+    let mut overlay = overlay(t0);
+    overlay.on_store(STORE_INSTALLED);
+    tap(&mut overlay, ui::main_page::STORE_KEY, t0);
+    assert_eq!(
+        (
+            overlay.drain_settings_requests(),
+            overlay.slide.is_dismissing()
+        ),
+        (vec![SettingsRequest::OpenStore], true)
+    );
+}
+
+#[test]
+fn tapping_the_open_store_closes_it() {
+    let t0 = Instant::now();
+    let mut overlay = overlay(t0);
+    overlay.on_store(StoreStatus {
+        open: true,
+        ..STORE_INSTALLED
+    });
+    tap(&mut overlay, ui::main_page::STORE_KEY, t0);
+    assert_eq!(
+        overlay.drain_settings_requests(),
+        vec![SettingsRequest::CloseStore]
+    );
+}
+
+#[test]
+fn the_store_tile_shows_only_while_the_store_is_installed() {
+    let t0 = Instant::now();
+    let mut overlay = overlay(t0);
+    let before = overlay.view(t0, &english()).store_open;
+    overlay.on_store(STORE_INSTALLED);
+    assert_eq!(
+        (before, overlay.view(t0, &english()).store_open),
+        (None, Some(false))
+    );
+}
+
+#[test]
+fn a_store_that_went_away_is_not_asked_to_open() {
+    let t0 = Instant::now();
+    let mut overlay = overlay(t0);
+    overlay.on_store(STORE_INSTALLED);
+    overlay.on_store(StoreStatus::default());
+    tap(&mut overlay, ui::main_page::STORE_KEY, t0);
+    assert!(overlay.drain_settings_requests().is_empty());
+}

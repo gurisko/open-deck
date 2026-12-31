@@ -1189,6 +1189,7 @@ mod tests {
                         credential_secrets: CredentialSecrets::default(),
                         files: BTreeMap::new(),
                         token: widget.id.to_string(),
+                        raised: false,
                     },
                 })
                 .expect("BUG: seed retained widget");

@@ -671,6 +671,7 @@ impl SceneRenderer {
     pub fn render_scene(
         &mut self,
         scene_hidden: bool,
+        raised: Option<&bmc::compositor::SceneLayout>,
         widgets: &WidgetTracker,
         transition_frame: Option<TransitionFrame>,
         now: Instant,
@@ -753,6 +754,10 @@ impl SceneRenderer {
                     }
                 }
             }
+        }
+
+        if let Some(raised) = raised {
+            collect_scene_widgets(raised, buffers, 0, 1.0, &mut to_render);
         }
 
         self.branding_overlay
