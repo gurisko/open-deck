@@ -60,6 +60,8 @@ enum Picturing {
     /// Dropping the fetch cancels it.
     Fetching(Fetch),
     Decoding(ImageJobId),
+    /// Held back while the content moves: drawing a picture first uploads it.
+    Decoded(Picture),
     Shown(Picture),
     Failed,
 }
@@ -123,6 +125,16 @@ impl Pictures {
                 .map(|(at, _)| at)
         {
             self.kept.remove(oldest);
+        }
+    }
+
+    /// Lets the pictures decoded while the content moved be drawn.
+    fn reveal(&mut self) {
+        for kept in &mut self.kept {
+            kept.state = match kept.state.take() {
+                Some(Picturing::Decoded(picture)) => Some(Picturing::Shown(picture)),
+                other => other,
+            };
         }
     }
 
@@ -253,9 +265,13 @@ impl Widget for AppStore {
         {
             self.notice = None;
         }
-        self.pictures.frame += 1;
-        self.want_pictures();
-        self.fetch_next_picture();
+        // A picture uploads in the frame that first draws it, which stutters a fling.
+        if !self.content_moving() {
+            self.pictures.reveal();
+            self.pictures.frame += 1;
+            self.want_pictures();
+            self.fetch_next_picture();
+        }
 
         let keyboard =
             matches!(self.screen, Screen::Search { typing: true }).then(|| self.keyboard_tree());
@@ -354,11 +370,16 @@ impl AppStore {
 
     fn moving(&self) -> bool {
         self.request.is_some()
-            || self.scroll.moving(self.now)
+            || self.content_moving()
+            || matches!(self.screen, Screen::Search { typing: true })
+    }
+
+    /// Whether a finger holds the content or it still glides.
+    fn content_moving(&self) -> bool {
+        self.scroll.moving(self.now)
             || self.shelves.iter().any(|shelf| shelf.moving(self.now))
             || self.pan.down_at().is_some()
             || self.shots_pan.down_at().is_some()
-            || matches!(self.screen, Screen::Search { typing: true })
     }
 
     fn ask_for_the_catalogue(&mut self) {
@@ -614,7 +635,7 @@ impl AppStore {
             )
         {
             kept.state = match outcome {
-                PictureOutcome::Ready(picture) => Some(Picturing::Shown(picture)),
+                PictureOutcome::Ready(picture) => Some(Picturing::Decoded(picture)),
                 PictureOutcome::Failed => Some(Picturing::Failed),
                 PictureOutcome::WhileDormant => None,
             };
