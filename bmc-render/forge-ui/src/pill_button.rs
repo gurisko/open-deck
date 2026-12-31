@@ -25,7 +25,10 @@
 //! a progress fill sharing the pill's width, a canvas over the whole pill for the ripple,
 //! and one pinned to each end for the corner masks that cut both to the pill's shape.
 
-use bmc_ui::{Color, CrossAlign, Node, SvgId, canvas, col, props, row, text, typography};
+use bmc_ui::{
+    Color, CrossAlign, FontWeight, Justify, Node, SvgId, TextStyle, canvas, col, props, row, text,
+    typography,
+};
 
 use crate::layout::{hit_area, icon_slot, over_the_whole, space};
 use crate::motion::RippleSample;
@@ -39,6 +42,10 @@ const ICON_SIZE: f32 = 24.0;
 const ICON_GAP: f32 = 8.0;
 const LEADING_PADDING_BESIDE_ICON: f32 = 20.0;
 const PADDING: f32 = 24.0;
+const TRAILING_PADDING_BESIDE_COUNT: f32 = 12.0;
+/// The count's circle, as tall as an icon; a count of more digits stretches it into a pill.
+const COUNT_SIZE: f32 = 24.0;
+const COUNT_PADDING: f32 = 7.0;
 /// How much of `on_surface` a disabled pill's body shows over what the pill lies on,
 /// so it keeps a body a step above a dialog's panel as well as above the screen.
 const DISABLED_BODY: f32 = 0.12;
@@ -73,6 +80,9 @@ pub struct PillButton<'a> {
     /// How far a deadline has run, filling that share of the width from the leading end,
     /// clamped to 0 to 1; `None` draws no fill. A disabled button shows none.
     pub progress: Option<f32>,
+    /// A count after the label, such as how many updates wait, localised by the caller;
+    /// `None` for the label alone.
+    pub count: Option<&'a str>,
     pub key: &'a str,
 }
 
@@ -88,6 +98,7 @@ impl<'a> PillButton<'a> {
             availability: Availability::Enabled,
             ripple: None,
             progress: None,
+            count: None,
             key,
         }
     }
@@ -138,7 +149,13 @@ impl PillButton<'_> {
             children.push(space(PADDING));
         }
         children.push(words(self.pending.unwrap_or(self.label), content));
-        children.push(space(PADDING));
+        if let Some(count) = self.count {
+            children.push(space(ICON_GAP));
+            children.push(count_circle(count, fill, content));
+            children.push(space(TRAILING_PADDING_BESIDE_COUNT));
+        } else {
+            children.push(space(PADDING));
+        }
         if fill_share > 0.0 || ripple_sample.is_some() {
             children.extend(press(ripple_sample, theme, backdrop));
         }
@@ -153,6 +170,29 @@ impl PillButton<'_> {
             children,
         )
     }
+}
+
+/// `count` in a circle of the label's colour, its digits in the pill's fill,
+/// so it reads as well as the label on either emphasis.
+fn count_circle(count: &str, fill: Color, content: Color) -> Node {
+    col(
+        props!(
+            height: COUNT_SIZE,
+            width: if count.chars().count() == 1 { COUNT_SIZE } else { 0.0 },
+            padding: COUNT_PADDING,
+            border_radius: pill(COUNT_SIZE),
+            background: content,
+            justify_content: Justify::Center,
+            cross_align: CrossAlign::Center,
+        ),
+        [text(
+            typography::unbroken(count),
+            TextStyle {
+                weight: FontWeight::BOLD,
+                ..TypeRole::CAPTION_SMALL.style(fill)
+            },
+        )],
+    )
 }
 
 fn words(label: &str, color: Color) -> Node {
@@ -244,6 +284,61 @@ mod tests {
             .next()
             .expect("BUG: a pill has a label");
         spans.iter().filter_map(bmc_ui::Span::text).collect()
+    }
+
+    fn labels(node: &Node) -> Vec<String> {
+        paragraphs(node)
+            .into_iter()
+            .map(|(_, spans)| spans.iter().filter_map(bmc_ui::Span::text).collect())
+            .collect()
+    }
+
+    fn counted(emphasis: Emphasis) -> PillButton<'static> {
+        PillButton {
+            emphasis,
+            count: Some("2"),
+            ..button(Availability::Enabled, None)
+        }
+    }
+
+    #[test]
+    fn a_count_follows_the_label_inside_the_pill() {
+        let node = counted(Emphasis::Tonal).view(&Theme::default());
+        assert_eq!(labels(&node), ["Settings", "2"]);
+    }
+
+    #[test]
+    fn a_count_reads_on_either_fill() {
+        let theme = Theme::default();
+        for emphasis in [Emphasis::Tonal, Emphasis::Filled] {
+            let node = counted(emphasis).view(&theme);
+            let (circle, digits) = count_colours(&node);
+            let pill = background(&node);
+            let legible = wcag_ratio(circle, digits);
+            let apart = wcag_ratio(circle, pill);
+            assert!(legible >= 4.5, "{emphasis:?}: digits at {legible:.2}:1");
+            assert!(
+                apart >= 3.0,
+                "{emphasis:?}: the circle at {apart:.2}:1 against the pill"
+            );
+        }
+    }
+
+    /// The count's circle and the colour of its digits.
+    fn count_colours(node: &Node) -> (Color, Color) {
+        let Node::Row(_, children) = node else {
+            panic!("a pill is a row the host lays out");
+        };
+        children
+            .iter()
+            .find_map(|child| {
+                let Node::Column(props, inner) = child else {
+                    return None;
+                };
+                let (style, _) = paragraphs(inner.first()?).into_iter().next()?;
+                Some((props.background, style.color))
+            })
+            .expect("BUG: a counted pill holds its count in a circle")
     }
 
     #[test]

@@ -15,7 +15,8 @@ const CARD_PICTURES: [Bitmap; 2] = [
     include_bitmap!("assets/mock-widget-previews/weather-full.png"),
     include_bitmap!("assets/mock-widget-previews/weather-medium.png"),
 ];
-const CARD_WIDTH: f32 = 320.0;
+/// A 320 × 120 picture inside the tile's padding.
+const CARD_WIDTH: f32 = 336.0;
 const PICTURE_HEIGHT: f32 = 120.0;
 const FEATURED: [(&str, &str); 7] = [
     ("Formula 1", "Sport"),

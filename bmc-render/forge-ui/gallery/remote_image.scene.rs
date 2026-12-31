@@ -1,4 +1,4 @@
-//! A fetched picture at a shelf card's size and a list row's, loaded, late and pressed.
+//! A fetched picture at a shelf card's size and a list row's, loaded, late, pressed and outlined.
 
 use std::time::Duration;
 
@@ -60,6 +60,18 @@ fn remote_image(ctx: &mut SceneCtx, ui: &mut Ui) {
                 height,
                 radius,
                 ripple,
+                outlined: false,
+            }
+            .view(&theme)
+        };
+        let outlined = |bitmap| {
+            RemoteImage {
+                bitmap,
+                width: CARD.0,
+                height: CARD.1,
+                radius: RADIUS_LARGE,
+                ripple: None,
+                outlined: true,
             }
             .view(&theme)
         };
@@ -89,6 +101,8 @@ fn remote_image(ctx: &mut SceneCtx, ui: &mut Ui) {
                     "row thumbnail, late",
                     image(None, THUMB, RADIUS_SMALL, None),
                 ),
+                captioned(&theme, "outlined", outlined(picture)),
+                captioned(&theme, "outlined, late", outlined(None)),
             ],
         )
     });
