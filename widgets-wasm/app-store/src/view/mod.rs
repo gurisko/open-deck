@@ -131,7 +131,7 @@ pub struct Store<'a> {
     /// The decoded picture at a URL, `None` while it loads or when it failed.
     pub image: &'a dyn Fn(&str) -> Option<BitmapId>,
     pub pending: Option<Pending<'a>>,
-    /// Whether ‹ on Discover closes the store: opened over the scenes, not placed in one.
+    /// Whether ‹ on the tabs closes the store: opened over the scenes, not placed in one.
     pub can_close: bool,
     /// A line that says how a request ended.
     pub notice: Option<&'a str>,
@@ -212,7 +212,7 @@ impl Store<'_> {
             .view(self.theme)
         };
         let mut leading = Vec::new();
-        if self.can_close && tab == Tab::Discover {
+        if self.can_close {
             leading.push(self.back_button());
         }
         leading.push(tab_button(&discover, DISCOVER_KEY, Tab::Discover));

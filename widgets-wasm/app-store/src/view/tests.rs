@@ -234,13 +234,10 @@ fn no_catalogue_at_all_offers_to_try_again() {
 }
 
 #[wasm_test]
-fn discover_offers_back_only_where_the_store_can_close() {
+fn a_store_in_a_scene_offers_no_back() {
     let widgets = mock::catalogue();
-    let screen = Screen::Tab(Tab::Discover);
-    let placed = render(live(&widgets), &screen, |_| {});
-    let opened = render(live(&widgets), &screen, |store| store.can_close = true);
-    assert!(!interaction_keys(&placed).contains(&BACK_KEY.to_owned()));
-    assert!(interaction_keys(&opened).contains(&BACK_KEY.to_owned()));
+    let tree = render(live(&widgets), &Screen::Tab(Tab::Discover), |_| {});
+    assert!(!interaction_keys(&tree).contains(&BACK_KEY.to_owned()));
 }
 
 #[wasm_test]
@@ -324,4 +321,18 @@ fn discover_scrolled_down_shows_the_shelves_under_the_fold() {
 #[wasm_test]
 fn a_list_scrolled_down_shows_its_later_rows() {
     assert_eq!(visible_rows(30, 20.0 * lists::ROW_HEIGHT), 19..25);
+}
+
+#[wasm_test]
+fn every_tab_offers_back_where_the_store_can_close() {
+    let widgets = mock::catalogue();
+    for tab in [Tab::Discover, Tab::Installed, Tab::Updates] {
+        let tree = render(live(&widgets), &Screen::Tab(tab), |store| {
+            store.can_close = true;
+        });
+        assert!(
+            interaction_keys(&tree).contains(&BACK_KEY.to_owned()),
+            "{tab:?} hides Back"
+        );
+    }
 }
