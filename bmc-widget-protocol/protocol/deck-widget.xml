@@ -5,7 +5,7 @@
     SPDX-License-Identifier: MIT
   </copyright>
 
-  <interface name="deck_widget_manager_v3" version="5">
+  <interface name="deck_widget_manager_v3" version="6">
     <description summary="keyed Deck widget manager">
       Global interface for creating a widget surface identified by its
       configured widget instance key.
@@ -38,7 +38,7 @@
     </enum>
   </interface>
 
-  <interface name="deck_widget_surface_v2" version="5">
+  <interface name="deck_widget_surface_v2" version="6">
     <description summary="Deck widget surface">
       Interface for a widget surface. On surface creation, the compositor
       emits initial configuration as a sequence of events, terminated by
@@ -209,6 +209,14 @@
       </description>
       <arg name="request_id" type="uint" summary="widget-chosen id echoed in widget_install_status"/>
       <arg name="packages" type="string" summary="newline-separated package names, empty for all"/>
+    </request>
+
+    <request name="close" since="6">
+      <description summary="ask to be taken off the screen">
+        Ask the compositor to take a raised widget off the screen,
+        showing the scene it covered again.
+        The compositor ignores the request from a widget it did not raise.
+      </description>
     </request>
 
     <!-- Events (Compositor → Widget) -->
@@ -516,6 +524,15 @@
       </description>
       <arg name="request_id" type="uint" summary="echoed widget request id"/>
       <arg name="status" type="uint" enum="widget_install_status"/>
+    </event>
+
+    <event name="raised" since="6">
+      <description summary="the widget shows above the scenes">
+        Delivered once, before configure_done, to a widget the compositor
+        shows full screen above the scenes rather than in a scene's tile,
+        such as one opened from the settings tray.
+        Such a widget may send close; a widget not told this may not.
+      </description>
     </event>
 
     <!-- Touch input is handled via standard wl_seat/wl_touch rather than

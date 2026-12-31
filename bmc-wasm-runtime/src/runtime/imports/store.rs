@@ -31,7 +31,24 @@ pub(super) fn register(linker: &mut Linker<HostState>) -> Result<()> {
     linker.func_wrap("env", "host_store_install_fetched", install_fetched)?;
     linker.func_wrap("env", "host_store_uninstall", uninstall)?;
     linker.func_wrap("env", "host_store_update", update)?;
+    linker.func_wrap("env", "host_store_close", close)?;
     Ok(())
+}
+
+/// Asks to be taken off the screen, in answer to a tap: 1 when sent, 0 when refused.
+fn close(mut caller: Caller<'_, HostState>) -> u32 {
+    if !forbid_unload(&mut caller, "host_store_close") {
+        return 0;
+    }
+    let state = caller.data_mut();
+    if state.store_request_sender.is_none() {
+        return 0;
+    }
+    if !state.tap_gate.spend() {
+        tracing::warn!("host_store_close refused: not in answer to a tap");
+        return 0;
+    }
+    u32::from(send(state, StoreRequest::Close))
 }
 
 /// Asks to install the package under a fresh id: the id, or 0 when refused.

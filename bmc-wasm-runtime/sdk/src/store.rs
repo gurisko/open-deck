@@ -159,6 +159,22 @@ pub fn update(packages: &[&str]) -> Option<u32> {
     (request_id != 0).then_some(request_id)
 }
 
+/// Whether the widget shows full screen above the scenes, opened from the settings tray,
+/// so it may [`close`] itself; `false` in a scene's tile.
+#[must_use]
+pub fn raised() -> bool {
+    crate::system::current().raised().unwrap_or(false)
+}
+
+/// Take the widget off the screen in answer to a tap, showing the scene it covered again.
+/// Only a [`raised`] widget is taken off; the device ignores any other.
+/// `false` when the host has no store or no tap to answer.
+#[cfg(target_arch = "wasm32")]
+#[must_use]
+pub fn close() -> bool {
+    unsafe { wasm::host_store_close() != 0 }
+}
+
 /// `packages` one per line, as the host reads them;
 /// `None` for a name a line cannot hold, which an empty one would read as "all".
 #[cfg(any(target_arch = "wasm32", test))]
@@ -279,6 +295,7 @@ mod wasm {
         pub(super) fn host_store_install_fetched(fetch_request_id: u32) -> u32;
         pub(super) fn host_store_uninstall(package_ptr: *const u8, package_len: u32) -> u32;
         pub(super) fn host_store_update(list_ptr: *const u8, list_len: u32) -> u32;
+        pub(super) fn host_store_close() -> u32;
     }
 }
 

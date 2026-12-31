@@ -448,6 +448,16 @@ where
                     ),
                 }
             }
+            deck_widget_surface_v2::Request::Close => {
+                let protocol_state = state.deck_widget_state();
+                if !protocol_state.is_raised(&instance_id) {
+                    tracing::warn!("Widget {instance_id} close: not raised; ignoring");
+                    return;
+                }
+                tracing::info!("Widget {instance_id} close");
+                protocol_state
+                    .add_action(instance_id, bmc_widget_protocol::ActionPayload::Close {});
+            }
             other => {
                 // `deck_widget_surface_v2::Request` is `#[non_exhaustive]`,
                 // so the compiler cannot guarantee exhaustiveness. Any

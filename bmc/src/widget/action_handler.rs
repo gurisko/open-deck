@@ -466,6 +466,9 @@ fn dispatch_widget_action(
             request_id,
             packages,
         } => store.update(action.instance_id, request_id, packages),
+        ActionPayload::Close {} => {
+            warn!(widget = %action.instance_id, "no raised widget to take off the screen; ignoring close");
+        }
     }
 }
 

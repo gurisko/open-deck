@@ -368,7 +368,10 @@ fn runtime_config(
 ) -> RuntimeConfig {
     // Seeded from the setting events of the first configure before
     // `init` runs, so the widget's first frame observes operator values.
-    let mut system = SystemSnapshot::default();
+    let mut system = SystemSnapshot {
+        raised: initial.raised,
+        ..SystemSnapshot::default()
+    };
     for setting in &initial.settings {
         apply_setting_update(&mut system, setting);
     }
@@ -1383,7 +1386,8 @@ fn unsent_reply(req: &StoreRequest) -> Option<StoreReply> {
         StoreRequest::ListInstallable
         | StoreRequest::Install { .. }
         | StoreRequest::Uninstall { .. }
-        | StoreRequest::Update { .. } => None,
+        | StoreRequest::Update { .. }
+        | StoreRequest::Close => None,
     }
 }
 
@@ -1418,6 +1422,7 @@ fn store_request_to_action(req: StoreRequest) -> ActionPayload {
             request_id,
             packages,
         },
+        StoreRequest::Close => ActionPayload::Close {},
     }
 }
 
@@ -1847,10 +1852,8 @@ mod tests {
         assert_eq!(view.status as u8, 7);
     }
 
-    #[test]
-    fn the_packages_uid_and_assets_reach_the_runtime_config() {
-        const UID: &str = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
-        let initial = InitialState {
+    fn initial_state(raised: bool) -> InitialState {
+        InitialState {
             width: 320,
             height: 240,
             viewport_shape: bmc_widget_protocol::ViewportShape::Rectangular,
@@ -1861,7 +1864,29 @@ mod tests {
             files: serde_json::Map::new(),
             settings: Vec::new(),
             token: "instance".to_owned(),
-        };
+            raised,
+        }
+    }
+
+    #[test]
+    fn a_raised_widget_reads_so_from_its_first_snapshot() {
+        let (led_tx, _led_rx) = std::sync::mpsc::channel();
+        let config = runtime_config(
+            &initial_state(true),
+            None,
+            None,
+            FetchAgent::default(),
+            "/run/image-decode.lock".into(),
+            led_tx,
+            "/cache/instance".into(),
+        );
+        assert!(config.system.raised);
+    }
+
+    #[test]
+    fn the_packages_uid_and_assets_reach_the_runtime_config() {
+        const UID: &str = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
+        let initial = initial_state(false);
         let (led_tx, _led_rx) = std::sync::mpsc::channel();
         let config = runtime_config(
             &initial,

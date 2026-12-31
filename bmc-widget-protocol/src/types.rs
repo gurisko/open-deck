@@ -339,6 +339,10 @@ pub struct WidgetInitialConfig {
     /// per-instance resources (e.g. the asset cache), stable across
     /// dormancy and restart.
     pub token: String,
+    /// Shown full screen above the scenes rather than in a scene's tile,
+    /// as the App Store opened from the settings tray is; such a widget may ask to close.
+    #[serde(default)]
+    pub raised: bool,
 }
 
 fn default_viewport_shape() -> ViewportShape {
@@ -589,6 +593,8 @@ pub enum ActionPayload {
         request_id: u32,
         packages: Vec<String>,
     },
+    /// Take a raised widget off the screen.
+    Close {},
 }
 
 /// The most bytes a widget package file sent with `install_widget_file` may hold.
@@ -842,6 +848,7 @@ mod tests {
             credential_secrets: secrets_of("pool", "token", "s3cr3t"),
             files: BTreeMap::new(),
             token: "t".to_owned(),
+            raised: false,
         };
 
         assert!(

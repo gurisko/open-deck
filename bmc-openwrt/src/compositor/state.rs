@@ -2012,6 +2012,7 @@ pub(super) mod compositor_protocol_test {
             credential_secrets: CredentialSecrets::new(serde_json::Map::new()),
             files,
             token: "files-test".to_owned(),
+            raised: false,
         }
     }
 
@@ -2127,6 +2128,7 @@ pub(super) mod compositor_protocol_test {
                 credential_secrets: CredentialSecrets::new(serde_json::Map::new()),
                 files: BTreeMap::new(),
                 token: "settings-test".to_owned(),
+                raised: false,
             },
         );
         for setting in replayed {
@@ -2302,6 +2304,7 @@ pub(super) mod compositor_protocol_test {
             credential_secrets: CredentialSecrets::default(),
             files: BTreeMap::new(),
             token: "payload-test".to_owned(),
+            raised: false,
         }
     }
 
@@ -2536,6 +2539,7 @@ pub(super) mod compositor_protocol_test {
                 ),
                 files: BTreeMap::new(),
                 token: "keyed-v2-test".to_owned(),
+                raised: false,
             },
         );
 
@@ -2601,6 +2605,7 @@ pub(super) mod compositor_protocol_test {
                 credential_secrets: CredentialSecrets::default(),
                 files: BTreeMap::new(),
                 token: "replacement-test".to_owned(),
+                raised: false,
             },
         );
 

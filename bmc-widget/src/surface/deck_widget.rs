@@ -152,6 +152,18 @@ pub struct InitialState {
     /// Opaque, stable per-instance token delivered on the handshake (via
     /// `configure`); keys per-instance resources such as the asset cache.
     pub token: String,
+    /// The compositor shows the widget above the scenes, and it may ask to close.
+    pub raised: bool,
+}
+
+/// Where the compositor shows the widget.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+enum Placement {
+    /// In a scene's tile.
+    #[default]
+    Tile,
+    /// Full screen above the scenes.
+    Raised,
 }
 
 /// Surface state for a `deck_widget` widget with DMA-BUF support.
@@ -199,6 +211,8 @@ pub struct DeckWidgetSurfaceState {
     pending_files: serde_json::Map<String, serde_json::Value>,
     /// Accumulated setting events emitted before `configure_done`.
     pending_initial_settings: Vec<SettingUpdate>,
+    /// Set by the `raised` event of the initial batch.
+    pending_placement: Placement,
 
     pending_events: Vec<DeckWidgetEvent>,
     buffer_slots: BufferSlotMap,
@@ -264,6 +278,7 @@ impl DeckWidgetSurfaceState {
             pending_secrets: serde_json::Map::new(),
             pending_files: serde_json::Map::new(),
             pending_initial_settings: Vec::new(),
+            pending_placement: Placement::Tile,
             pending_events: Vec::new(),
             buffer_slots: BufferSlotMap::new(),
             released_buffers: ReleasedBufferSet::new(),
@@ -818,6 +833,12 @@ impl DeckWidgetSurfaceClient {
                 }
                 surface.update_widgets(*request_id, wayland_string(&packages.join("\n"))?);
             }
+            ActionPayload::Close {} => {
+                if surface.version() < deck_widget_surface_v2::REQ_CLOSE_SINCE {
+                    return Ok(());
+                }
+                surface.close();
+            }
         }
         self.conn.flush().context("Wayland flush after action")?;
         Ok(())
@@ -943,8 +964,8 @@ impl Dispatch<wl_registry::WlRegistry, ()> for DeckWidgetSurfaceState {
                 "deck_widget_manager_v3" => {
                     // Version 3 adds the `files` event, version 4 `follow_language`
                     // in `date_format` and `number_format`, and the widget store,
-                    // version 5 `update_widgets`.
-                    let version = version.min(5);
+                    // version 5 `update_widgets`, version 6 `raised` and `close`.
+                    let version = version.min(6);
                     let widget_manager =
                         registry.bind::<DeckWidgetManagerV3, _, _>(name, version, qh, ());
                     tracing::debug!("Bound deck_widget_manager_v3 v{version}");
@@ -1206,6 +1227,7 @@ impl Dispatch<DeckWidgetSurfaceV2, ()> for DeckWidgetSurfaceState {
                         .push(DeckWidgetEvent::WidgetInstallStatus { request_id, status });
                 }
             }
+            deck_widget_surface_v2::Event::Raised => state.pending_placement = Placement::Raised,
             _ => {}
         }
     }
@@ -1255,6 +1277,7 @@ fn take_initial_state(
         files: std::mem::take(&mut state.pending_files),
         settings: std::mem::take(&mut state.pending_initial_settings),
         token,
+        raised: std::mem::take(&mut state.pending_placement) == Placement::Raised,
     }
 }
 
@@ -1441,7 +1464,7 @@ mod tests {
     use wayland_client::WEnum;
 
     use super::{
-        DeckWidgetEvent, DeckWidgetSurfaceState, ReleasableTouch, TouchCapabilityChange,
+        DeckWidgetEvent, DeckWidgetSurfaceState, Placement, ReleasableTouch, TouchCapabilityChange,
         ViewportShape, WidgetEvent, apply_files_json, handle_params_json, sync_touch_capability,
         take_initial_state, wayland_string,
     };
@@ -1470,6 +1493,7 @@ mod tests {
             pending_secrets: serde_json::Map::new(),
             pending_files: serde_json::Map::new(),
             pending_initial_settings: Vec::new(),
+            pending_placement: Placement::Tile,
             pending_events: Vec::new(),
             buffer_slots: super::BufferSlotMap::new(),
             released_buffers: super::ReleasedBufferSet::new(),
@@ -1598,6 +1622,17 @@ mod tests {
     }
 
     #[test]
+    fn a_raised_widget_learns_it_in_the_initial_state() {
+        let mut state = test_surface_state();
+        state.pending_placement = Placement::Raised;
+
+        let initial =
+            take_initial_state(&mut state, ViewportShape::Rectangular, 1, 1, String::new());
+
+        assert!(initial.raised);
+    }
+
+    #[test]
     fn files_before_configure_reach_the_initial_state() {
         let mut state = test_surface_state();
         apply_files_json(&mut state, r#"{"ab": "/data/uploads/ab"}"#);
@@ -1659,6 +1694,7 @@ mod tests {
             pending_secrets: serde_json::Map::new(),
             pending_files: serde_json::Map::new(),
             pending_initial_settings: Vec::new(),
+            pending_placement: Placement::Tile,
             pending_events: Vec::new(),
             buffer_slots: super::BufferSlotMap::new(),
             released_buffers: super::ReleasedBufferSet::new(),
@@ -1696,6 +1732,7 @@ mod tests {
             pending_secrets: serde_json::Map::new(),
             pending_files: serde_json::Map::new(),
             pending_initial_settings: Vec::new(),
+            pending_placement: Placement::Tile,
             pending_events: Vec::new(),
             buffer_slots: super::BufferSlotMap::new(),
             released_buffers: super::ReleasedBufferSet::new(),

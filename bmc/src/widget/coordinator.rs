@@ -1633,6 +1633,7 @@ impl Coordinator {
                             widget.id.as_uuid(),
                             placement_tag(&widget.placement)
                         ),
+                        raised: false,
                     },
                 };
             }
@@ -1658,6 +1659,7 @@ impl Coordinator {
                     widget.id.as_uuid(),
                     placement_tag(&widget.placement)
                 ),
+                raised: false,
             },
         }
     }

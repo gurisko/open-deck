@@ -106,6 +106,8 @@ trait WidgetSurface {
     fn credentials_json(&self, credentials_json: String, secrets_json: String);
     /// `spoken` decides what a surface bound before Follow is told in its place.
     fn emit_setting(&self, setting: &SettingUpdate, spoken: Language);
+    /// Dropped below `since="6"`: an older client cannot decode it, nor ask to close.
+    fn raised(&self);
     fn configure_done(&self);
 }
 
@@ -165,6 +167,12 @@ impl WidgetSurface for DeckWidgetSurfaceV2 {
 
     fn emit_setting(&self, setting: &SettingUpdate, spoken: Language) {
         emit_setting(self, setting, spoken);
+    }
+
+    fn raised(&self) {
+        if self.version() >= deck_widget_surface_v2::EVT_RAISED_SINCE {
+            self.raised();
+        }
     }
 
     fn configure_done(&self) {
@@ -588,6 +596,10 @@ impl DeckWidgetProtocolState {
             surface.emit_setting(setting, spoken);
         }
 
+        if config.raised {
+            surface.raised();
+        }
+
         surface.configure_done();
     }
 
@@ -726,6 +738,13 @@ impl DeckWidgetProtocolState {
 
     fn widget(&self, instance_id: &str) -> Option<&WidgetData> {
         self.widgets.get(&instance_id.parse().ok()?)
+    }
+
+    /// Whether `instance_id` was registered to show above the scenes.
+    #[must_use]
+    pub fn is_raised(&self, instance_id: &str) -> bool {
+        self.widget(instance_id)
+            .is_some_and(|widget| widget.config.raised)
     }
 
     fn widget_mut(&mut self, instance_id: &str) -> Option<&mut WidgetData> {
@@ -898,6 +917,7 @@ enum RecordedEvent {
     Credentials(String),
     CredentialSecrets(String),
     Setting,
+    Raised,
     ConfigureDone,
 }
 
@@ -954,6 +974,10 @@ impl WidgetSurface for RecordingSurface {
         self.events.borrow_mut().push(RecordedEvent::Setting);
     }
 
+    fn raised(&self) {
+        self.events.borrow_mut().push(RecordedEvent::Raised);
+    }
+
     fn configure_done(&self) {
         self.events.borrow_mut().push(RecordedEvent::ConfigureDone);
     }
@@ -984,6 +1008,7 @@ impl RecordedEvents {
                 | RecordedEvent::Files
                 | RecordedEvent::Params
                 | RecordedEvent::Setting
+                | RecordedEvent::Raised
                 | RecordedEvent::ConfigureDone => None,
             })
             .collect()
@@ -1000,6 +1025,7 @@ impl RecordedEvents {
                 RecordedEvent::Credentials(_) => "credentials",
                 RecordedEvent::CredentialSecrets(_) => "credential_secrets",
                 RecordedEvent::Setting => "setting",
+                RecordedEvent::Raised => "raised",
                 RecordedEvent::ConfigureDone => "configure_done",
             })
             .collect()
@@ -1112,6 +1138,7 @@ mod tests {
             credential_secrets: bmc_widget_protocol::CredentialSecrets::default(),
             files: BTreeMap::new(),
             token: "test-instance-2x1".to_owned(),
+            raised: false,
         }
     }
 
@@ -1542,6 +1569,37 @@ mod tests {
             .widget_config(TEST_INSTANCE_ID)
             .expect("BUG: test widget should be registered");
         assert_eq!(stored.display, bmc_widget_protocol::DisplayInfo::BMC100);
+    }
+
+    #[test]
+    fn a_raised_widget_is_told_so_just_before_configure_done() {
+        let mut state = DeckWidgetProtocolState::new();
+        let config = WidgetInitialConfig {
+            raised: true,
+            ..make_config()
+        };
+        register_test_widget(&mut state, TEST_INSTANCE_ID.to_owned(), config);
+
+        let events = state
+            .test_emit_initial_state_events(TEST_INSTANCE_ID)
+            .expect("BUG: test widget must be registered");
+
+        assert_eq!(
+            events.names()[events.names().len() - 2..],
+            ["raised", "configure_done"]
+        );
+    }
+
+    #[test]
+    fn a_widget_in_a_tile_is_not_told_it_is_raised() {
+        let mut state = DeckWidgetProtocolState::new();
+        register_test_widget(&mut state, TEST_INSTANCE_ID.to_owned(), make_config());
+
+        let events = state
+            .test_emit_initial_state_events(TEST_INSTANCE_ID)
+            .expect("BUG: test widget must be registered");
+
+        assert!(!events.names().contains(&"raised"));
     }
 
     #[test]

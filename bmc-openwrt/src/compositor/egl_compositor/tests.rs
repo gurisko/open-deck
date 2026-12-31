@@ -118,6 +118,7 @@ fn make_widget_config() -> WidgetInitialConfig {
         credential_secrets: bmc_widget_protocol::CredentialSecrets::default(),
         files: BTreeMap::new(),
         token: "test-instance-2x1".to_owned(),
+        raised: false,
     }
 }
 

@@ -931,6 +931,7 @@ mod tests {
                 credential_secrets: CredentialSecrets::default(),
                 files: BTreeMap::new(),
                 token: key.to_string(),
+                raised: false,
             },
         }
     }

@@ -49,6 +49,7 @@
 //!   u8 kind = SystemFieldKind::Language        → u16 len, utf-8 BCP 47 tag
 //!   u8 kind = SystemFieldKind::InstallableWidgets → u32 len, utf-8 JSON array
 //!   u8 kind = SystemFieldKind::WidgetInstall   → u32 request_id, u8 WidgetInstallStatus wire tag
+//!   u8 kind = SystemFieldKind::Raised          → u8 raised (0 = no, 1 = yes)
 //! ```
 //!
 //! Per-field kind-tagging keeps wire layout extensible:
@@ -94,6 +95,9 @@ pub struct SystemSnapshot {
     pub installable_widgets: Option<String>,
     #[serde(default)]
     pub widget_install: Option<WidgetInstallView>,
+    /// The widget shows above the scenes, opened from the settings tray, and may ask to close.
+    #[serde(default)]
+    pub raised: bool,
 }
 
 /// Operator-controlled settings affecting widget rendering.
@@ -237,6 +241,10 @@ pub fn encode(snapshot: &SystemSnapshot) -> Vec<u8> {
         count += 1;
     }
 
+    push_kind(&mut out, SystemFieldKind::Raised);
+    out.push(u8::from(snapshot.raised));
+    count += 1;
+
     out[0..4].copy_from_slice(&count.to_le_bytes());
     out
 }
@@ -272,6 +280,7 @@ impl From<&Snapshot> for SystemSnapshot {
             night_mode: snapshot.night_mode().unwrap_or_default(),
             installable_widgets: snapshot.installable_widgets().map(str::to_owned),
             widget_install: snapshot.widget_install(),
+            raised: snapshot.raised().unwrap_or_default(),
         }
     }
 }
@@ -335,7 +344,7 @@ fn estimate_size(snapshot: &SystemSnapshot) -> usize {
     if snapshot.widget_install.is_some() {
         total += 1 + 4 + 1;
     }
-    total
+    total + 2
 }
 
 #[cfg(test)]
@@ -361,14 +370,15 @@ mod tests {
             night_mode: true,
             installable_widgets: None,
             widget_install: None,
+            raised: false,
         }
     }
 
     #[test]
     fn encode_emits_correct_count_header_and_kind_bytes() {
         let bytes = encode(&sample());
-        // count = 10 (timezone + 6 enums + next_alarm + night_mode + language)
-        assert_eq!(&bytes[0..4], &10_u32.to_le_bytes());
+        // count = 11 (timezone + 6 enums + next_alarm + night_mode + language + raised)
+        assert_eq!(&bytes[0..4], &11_u32.to_le_bytes());
 
         // First entry's kind byte is `Timezone`.
         assert_eq!(bytes[4], SystemFieldKind::Timezone as u8);
@@ -381,7 +391,7 @@ mod tests {
         let snap = sample();
         let bytes = encode(&snap);
         let count = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
-        assert_eq!(count, 10);
+        assert_eq!(count, 11);
 
         let mut offset = 4;
         // Timezone
@@ -431,7 +441,7 @@ mod tests {
         assert_eq!(bytes[offset], 1, "night_mode active");
         offset += 1;
 
-        // Language: last, after every kind an older SDK reads.
+        // Language: after every kind an older SDK reads.
         assert_eq!(bytes[offset], SystemFieldKind::Language as u8);
         offset += 1;
         let tag_len = u16::from_le_bytes([bytes[offset], bytes[offset + 1]]) as usize;
@@ -441,6 +451,12 @@ mod tests {
             Ok("zh")
         );
         offset += tag_len;
+
+        // Raised: last, so a widget that predates it stops before it.
+        assert_eq!(bytes[offset], SystemFieldKind::Raised as u8);
+        offset += 1;
+        assert_eq!(bytes[offset], 0, "not raised");
+        offset += 1;
         assert_eq!(offset, bytes.len());
     }
 
@@ -452,6 +468,7 @@ mod tests {
             night_mode: false,
             installable_widgets: None,
             widget_install: None,
+            raised: false,
         };
         let bytes = encode(&snap);
         // Night mode reads right only if the absent alarm took exactly one byte.
@@ -495,7 +512,8 @@ mod tests {
                 | SystemFieldKind::FirstDayOfWeek
                 | SystemFieldKind::TemperatureUnit
                 | SystemFieldKind::UnitSystem
-                | SystemFieldKind::NightMode => 1,
+                | SystemFieldKind::NightMode
+                | SystemFieldKind::Raised => 1,
                 SystemFieldKind::NextAlarm => {
                     if bytes[offset] == 0 {
                         1
@@ -673,6 +691,7 @@ mod tests {
                 night_mode,
                 installable_widgets: None,
                 widget_install: None,
+                raised: false,
             }
         };
         // Every field changes between the snapshots, so a reader
@@ -753,6 +772,7 @@ mod tests {
             night_mode: false,
             installable_widgets: None,
             widget_install: None,
+            raised: false,
         };
         let bytes = encode(&snap);
         let decoded = Snapshot::from_bytes(bytes);
@@ -819,6 +839,7 @@ mod tests {
             night_mode: false,
             installable_widgets: None,
             widget_install: None,
+            raised: false,
         };
         let decoded = Snapshot::from_bytes(encode(&snap));
         let next = decoded
@@ -847,6 +868,7 @@ mod tests {
             night_mode: false,
             installable_widgets: None,
             widget_install: None,
+            raised: false,
         };
         let json = serde_json::to_value(&original).expect("BUG: serialize");
         let parsed: SystemSnapshot = serde_json::from_value(json).expect("BUG: deserialize");

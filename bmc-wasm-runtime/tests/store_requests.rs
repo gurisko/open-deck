@@ -14,6 +14,7 @@ fn store_probe_wat() -> String {
       (import "env" "host_store_install" (func $install (param i32 i32) (result i32)))
       (import "env" "host_store_uninstall" (func $uninstall (param i32 i32) (result i32)))
       (import "env" "host_store_update" (func $update (param i32 i32) (result i32)))
+      (import "env" "host_store_close" (func $close (result i32)))
 
       (memory (export "memory") 1)
       (data (i32.const 0) "widget-weather")
@@ -66,7 +67,10 @@ fn store_probe_wat() -> String {
       (func (export "update_overlong") (result i32)
         i32.const 0
         i32.const {overlong_list}
-        call $update))
+        call $update)
+
+      (func (export "close") (result i32)
+        call $close))
     "#,
         protocol = bmc_wasm_protocol::version_pack(WasmWidgetRuntime::host_protocol_version()),
         overlong = bmc_wasm_runtime::MAX_STORE_PACKAGE_NAME_BYTES + 1,
@@ -308,4 +312,23 @@ fn an_overlong_update_list_is_refused() {
 
     assert_eq!(tapped(&mut runtime, "update_overlong"), Some(0));
     assert_eq!(rx.try_iter().count(), 0, "nothing is queued");
+}
+
+#[test]
+fn a_close_nobody_tapped_for_is_refused() {
+    let (tx, rx) = mpsc::sync_channel(8);
+    let mut runtime = runtime(Some(tx));
+
+    assert_eq!(runtime.call_export_i32("close"), Some(0));
+    assert_eq!(rx.try_iter().count(), 0, "nothing is queued");
+}
+
+#[cfg(feature = "testing")]
+#[test]
+fn a_tapped_close_asks_the_host_to_close() {
+    let (tx, rx) = mpsc::sync_channel(8);
+    let mut runtime = runtime(Some(tx));
+
+    assert_eq!(tapped(&mut runtime, "close"), Some(1));
+    assert_eq!(rx.try_iter().collect::<Vec<_>>(), vec![StoreRequest::Close]);
 }
