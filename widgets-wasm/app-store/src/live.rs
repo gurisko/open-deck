@@ -313,7 +313,7 @@ impl AppStore {
             shot: self.shot,
             image: &image,
             pending,
-            can_close: false,
+            can_close: store::raised(),
             notice: self.notice.as_ref().map(|(words, _)| words.as_str()),
             query: &self.query,
             found: &self.found,
@@ -477,8 +477,9 @@ impl AppStore {
     }
 
     fn back(&mut self) {
-        if let Some(screen) = self.history.pop() {
-            self.go(screen);
+        match self.history.pop() {
+            Some(screen) => self.go(screen),
+            None => close(),
         }
     }
 
@@ -1073,6 +1074,14 @@ fn outcome(intl: &Intl, request: &Request, status: WidgetInstallStatus) -> Optio
             description: "App Store, a notice at the bottom of the screen when the user allowed an update but it did not complete; the widgets keep their versions",
         ),
     })
+}
+
+/// Takes the store off the screen it was raised over, showing the scene it covered again.
+fn close() {
+    use bmc_wasm_sdk::ufmt;
+    if !store::close() {
+        bmc_wasm_sdk::log_warn!("app-store: the host refused to close the store");
+    }
 }
 
 #[cfg(test)]
