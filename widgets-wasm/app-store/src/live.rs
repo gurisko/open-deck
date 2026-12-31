@@ -159,6 +159,8 @@ struct AppStore {
     theme: Theme,
     icons: Icons,
     keyboard_icons: KeyboardIcons,
+    /// Registering an icon needs the renderer, which only a frame has.
+    icons_registered: bool,
     /// The time the frames have added up to: a widget has no clock.
     now: Duration,
     screen: Screen,
@@ -204,10 +206,11 @@ impl Widget for AppStore {
             intl,
             theme: Theme::default(),
             icons: Icons {
-                back: ensure_registered(&bmc_forge_ui::icons::ARROW_LEFT),
-                search: ensure_registered(&MAGNIFY),
+                back: None,
+                search: None,
             },
-            keyboard_icons: KeyboardIcons::register(ensure_registered),
+            keyboard_icons: KeyboardIcons::register(|_| None),
+            icons_registered: false,
             now: Duration::ZERO,
             screen: Screen::Tab(Tab::Discover),
             history: Vec::new(),
@@ -234,6 +237,9 @@ impl Widget for AppStore {
 
     fn render(&mut self, delta_ms: u32) {
         self.now += Duration::from_millis(u64::from(delta_ms));
+        if !self.icons_registered {
+            self.register_icons();
+        }
         if !self.asked {
             self.ask_for_the_catalogue();
         }
@@ -290,6 +296,15 @@ impl Widget for AppStore {
 }
 
 impl AppStore {
+    fn register_icons(&mut self) {
+        self.icons = Icons {
+            back: ensure_registered(&bmc_forge_ui::icons::ARROW_LEFT),
+            search: ensure_registered(&MAGNIFY),
+        };
+        self.keyboard_icons = KeyboardIcons::register(ensure_registered);
+        self.icons_registered = true;
+    }
+
     fn store(&self, keyboard: Option<bmc_wasm_sdk::Node>) -> bmc_wasm_sdk::Node {
         let shelves: Vec<f32> = self
             .shelves
